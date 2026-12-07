@@ -209,14 +209,14 @@ export function starPath(g, x, y, R, r, rot = 0) {
 }
 
 // ---------- comet ----------
-export function drawTail(g, trail, skin, t) {
+export function drawTail(g, trail, skin, t, wm = 1) {
   const n = trail.length; if (n < 2) return;
   const rainbow = skin.tail[0] === 'rainbow';
   g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalCompositeOperation = 'lighter';
   for (let i = 1; i < n; i++) {
     const f = i / n;
     g.strokeStyle = rainbow ? `hsla(${(t * 120 + i * 9) % 360},90%,70%,${f * 0.9})` : mix(skin.tail[1], skin.tail[0], f, f * 0.9);
-    g.lineWidth = 2 + f * 14;
+    g.lineWidth = (2 + f * 14) * wm;
     g.beginPath(); g.moveTo(trail[i - 1][0], trail[i - 1][1]); g.lineTo(trail[i][0], trail[i][1]); g.stroke();
   }
   g.restore();

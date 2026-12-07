@@ -13,3 +13,7 @@ const meta = '<meta name="claude:search" content="Comet Kip is a one-tap space a
 mkdirSync('dist/preview', { recursive: true });
 writeFileSync('dist/preview/index.html', html.replace(/<script src="https:\/\/sdk\.crazygames\.com[^>]*><\/script>\n?/, '').replace('</title>', '</title>\n' + meta).replace('<title>Comet Kip</title>', '<title>Comet Kip (preview)</title>'));
 console.log('dist/index.html', (statSync('dist/index.html').size / 1024).toFixed(1) + ' KB');
+// store-cover renderer (not shipped to players)
+const rc = await build({ entryPoints: ['src/cover.js'], bundle: true, minify: true, format: 'iife', write: false });
+const fontCss = `@font-face{font-family:Fredoka;font-weight:700;src:url(${f(700)}) format('woff2')}body{margin:0}`;
+writeFileSync('dist/cover.html', `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${fontCss}</style></head><body><canvas id="c"></canvas><script>${rc.outputFiles[0].text}</script></body></html>`);
