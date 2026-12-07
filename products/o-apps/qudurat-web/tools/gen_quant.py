@@ -6,7 +6,7 @@ and drops any variant whose distractors collide with the answer or each other.
 from fractions import Fraction as F
 import random
 
-VARIANTS = 6
+VARIANTS = 30
 
 
 def fnum(v):
@@ -31,6 +31,7 @@ NOUNS = {  # singular genitive, dual (accusative/genitive), plural, singular acc
     "box": ("علبة", "علبتين", "علب", "علبة"),
     "riyal": ("ريال", "ريالين", "ريالات", "ريالًا"),
     "visitor": ("زائر", "زائرين", "زوار", "زائرًا"),
+    "year": ("سنة", "سنتين", "سنوات", "سنة"),
 }
 
 
@@ -228,8 +229,84 @@ def frac_cmp(r, i):
                 trick="اضرب تبادليًا: بسط الأول × مقام الثاني مقابل بسط الثاني × مقام الأول.")
 
 
+def profit(r, i):
+    cost = r.choice([40, 50, 80, 120, 150, 200, 250, 400]); p = r.choice([10, 20, 25, 30, 40, 50])
+    sell = cost + cost * p // 100
+    if cost * p % 100: return None
+    return T(f"g-prof-{i}", "arithmetic", 2, f"اشترى تاجر سلعة بـ{cnt(cost, 'riyal')} وباعها بـ{cnt(sell, 'riyal')}. ما نسبة الربح؟",
+             p, [(F(sell - cost, sell) * 100, "قسمت الربح على سعر البيع بدل سعر الشراء."), (sell - cost, "هذا مقدار الربح بالريال لا نسبته."), (p + 10, "خطأ حسابي؛ الربح ÷ سعر الشراء × 100.")],
+             f"الربح {sell - cost}، ونسبته إلى سعر الشراء {cost} تساوي {p}%.", "القسمة على سعر البيع خطأ شائع.", "نسبة الربح دائمًا على سعر الشراء.", unit="%")
+
+
+def sequence(r, i):
+    a = r.choice([2, 3, 5, 7]); d = r.choice([3, 4, 6, 7, 9]); kind = r.choice(["add", "mul"])
+    if kind == "add":
+        seq = [a + d * k for k in range(4)]; nxt = a + 4 * d
+        return T(f"g-seq-{i}", "arithmetic", 1, "ما الحد التالي في المتتابعة: " + "، ".join(map(str, seq)) + "، ...؟", nxt,
+                 [(nxt + d, "تخطيت حدًا؛ أضف الفرق مرة واحدة."), (nxt - 1, "خطأ في الجمع؛ الفرق الثابت " + str(d) + "."), (seq[-1] * 2, "ضاعفت الحد الأخير، والمتتابعة جمعية لا ضربية.")],
+                 f"الفرق الثابت {d}، فالحد التالي {seq[-1]} + {d} = {nxt}.", "مضاعفة الحد الأخير تخلط بين المتتابعة الجمعية والضربية.", "احسب الفرق بين كل حدّين متتاليين.")
+    q = r.choice([2, 3]); seq = [a * q ** k for k in range(4)]; nxt = a * q ** 4
+    return T(f"g-seq-{i}", "arithmetic", 2, "ما الحد التالي في المتتابعة: " + "، ".join(map(str, seq)) + "، ...؟", nxt,
+             [(seq[-1] + (seq[-1] - seq[-2]), "أضفت الفرق الأخير، والمتتابعة ضربية."), (seq[-1] * (q + 1), "ضربت في عدد أكبر من النسبة الثابتة."), (nxt + q, "خطأ حسابي بعد الضرب.")],
+             f"كل حد يساوي السابق × {q}، فالحد التالي {seq[-1]} × {q} = {nxt}.", "إضافة الفرق تصلح للمتتابعة الجمعية فقط.", "اقسم كل حد على سابقه لتكشف النسبة.")
+
+
+def probability(r, i):
+    red = r.choice([3, 4, 5, 6]); blue = r.choice([3, 4, 5, 7, 9])
+    if red == blue: return None
+    ans = F(red, red + blue)
+    return T(f"g-prob-{i}", "data", 2, f"كيس فيه {red} كرات حمراء و{blue} كرات زرقاء. سُحبت كرة عشوائيًا. ما احتمال أن تكون حمراء؟", ans,
+             [(F(red, blue), "قسمت على عدد الزرقاء بدل العدد الكلي."), (F(blue, red + blue), "هذا احتمال الزرقاء."), (F(1, 2), "افترضت أن اللونين متساويان في الاحتمال.")],
+             f"الاحتمال = عدد الحمراء ÷ العدد الكلي = {red}/{red + blue}.", "القسمة على عدد اللون الآخر خطأ شائع.", "المقام دائمًا هو العدد الكلي.")
+
+
+def ages(r, i):
+    s = r.choice([9, 10, 11, 12, 13, 14]); k = r.choice([3, 4]); y = r.choice([2, 3, 4, 5, 6])
+    f = k * s
+    return T(f"g-age-{i}", "algebra", 2, f"عمر أب {cnt(f, 'year')}، وهو {k} أمثال عمر ابنه. كم يكون مجموع عمريهما بعد {cnt(y, 'year')}؟",
+             f + s + 2 * y, [(f + s + y, "أضفت السنوات لشخص واحد فقط، والزمن يمر على الاثنين."), (f + s, "هذا مجموع العمرين الآن لا بعد السنوات."), (f + s + 2 * y + k, "خطأ حسابي؛ أعد جمع العمرين.")],
+             f"عمر الابن {f} ÷ {k} = {s}، والمجموع الآن {f + s}، وبعد {cnt(y, 'year')} يزيد عمر كل منهما {y} فيصبح المجموع {f + s + 2 * y}.", "إضافة السنوات مرة واحدة فقط خطأ شائع.", "كل شخص يكبر بالمقدار نفسه.")
+
+
+def clock_angle(r, i):
+    h = r.choice([2, 3, 4, 5, 8, 9, 10])
+    ans = min(30 * h, 360 - 30 * h)
+    if ans in (90, 180): pass
+    return T(f"g-clk-{i}", "geometry", 2, f"ما قياس الزاوية الصغرى بين عقربي الساعة عند الساعة {h}:00 تمامًا؟", ans,
+             [(360 - ans, "هذه الزاوية الكبرى لا الصغرى."), (h * 6 if h * 6 != ans else ans + 15, "استخدمت 6° لكل ساعة، وهي لكل دقيقة."), (ans + 30, "أضفت ساعة زائدة؛ كل ساعة على الوجه = 30°.")],
+             f"كل ساعة على وجه الساعة = 360 ÷ 12 = 30°، والزاوية {min(h, 12 - h)} × 30 = {ans}°.", "الخلط بين 30° للساعة و6° للدقيقة.", "اضرب عدد الساعات بين العقربين في 30.", unit="°")
+
+
+def square_diag(r, i):
+    a = r.choice([3, 4, 5, 6, 7, 8, 9, 10, 12])
+    return T(f"g-sq-{i}", "geometry", 2, f"مربع طول قطره {a}√2 سم. ما مساحته؟", a * a,
+             [(2 * a * a, "ربّعت القطر كاملًا ونسيت القسمة على 2."), (4 * a, "هذا المحيط لا المساحة."), (a * a + a, "خطأ حسابي؛ القطر = الضلع × √2.")],
+             f"قطر المربع = الضلع × √2، فالضلع {a} سم والمساحة {a * a} سم².", "تربيع القطر دون القسمة على 2.", "مساحة المربع = نصف مربع القطر.", unit=" سم²")
+
+
+def exp_cmp(r, i):
+    a, b, c, d = r.choice([(2, 10, 10, 3), (3, 4, 4, 3), (2, 6, 6, 2), (5, 2, 2, 5), (3, 5, 5, 3), (2, 8, 4, 4), (9, 2, 3, 4), (4, 3, 8, 2)])
+    x, y = a ** b, c ** d
+    res = CMP[0] if x > y else CMP[1] if y > x else CMP[2]
+    return dict(id=f"g-ecmp-{i}", type="comparison", difficulty=3,
+                stem=f"قارن بين: القيمة الأولى: {a}^{b} | القيمة الثانية: {c}^{d}".replace("^", " أُس "), choices=CMP,
+                solve=lambda v=res: v,
+                why=f"{a} أُس {b} = {x}، و{c} أُس {d} = {y}، إذن {res}.",
+                trap="المقارنة بالأساس أو الأس وحده تضلل.",
+                trick="احسب القيمتين أو وحّد الأساس (مثل 4 = 2²، 9 = 3²).")
+
+
+def simple_interest(r, i):
+    pr = r.choice([1000, 2000, 5000, 10000]); rate = r.choice([2, 3, 4, 5, 10]); yrs = r.choice([2, 3, 4, 5])
+    ans = pr * rate * yrs // 100
+    return T(f"g-int-{i}", "arithmetic", 2, f"أودع شخص {cnt(pr, 'riyal')} بعائد بسيط {rate}% سنويًا. كم يبلغ العائد بعد {cnt(yrs, 'year')}؟",
+             ans, [(pr * rate // 100, "حسبت عائد سنة واحدة فقط."), (pr + ans, "هذا المبلغ الكلي مع الأصل، والسؤال عن العائد."), (ans * 2, "ضاعفت النتيجة؛ راجع عدد السنوات.")],
+             f"العائد السنوي {pr} × {rate}% = {pr * rate // 100}، وفي {cnt(yrs, 'year')} يصبح {ans}.", "نسيان الضرب في عدد السنوات أو إضافة الأصل.", "العائد البسيط = الأصل × النسبة × المدة.")
+
+
 TEMPLATES = [percent_of, percent_change, unit_rate, avg_add, discounts, work_rate, speed, rect, pyth, circle,
-             triangle_angle, linear, system, median, ratio, frac_cmp]
+             triangle_angle, linear, system, median, ratio, frac_cmp, profit, sequence, probability, ages,
+             clock_angle, square_diag, exp_cmp, simple_interest]
 
 
 def generate(seed=2026):
@@ -237,7 +314,7 @@ def generate(seed=2026):
     out, stems = [], set()
     for t in TEMPLATES:
         made, tries = 0, 0
-        while made < VARIANTS and tries < 60:
+        while made < VARIANTS and tries < 400:
             tries += 1
             it = t(r, made + 1)
             if it is None or it["stem"] in stems:
