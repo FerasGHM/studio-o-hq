@@ -147,6 +147,7 @@
   }
 
   function start() {
+    if (state.days.indexOf(today()) >= 0 && !isPremium()) { paywall(start); return; }
     session = { items: pickSet(), i: 0, answers: [], t0: Date.now(), qStart: Date.now() };
     question();
   }
@@ -230,6 +231,46 @@
   }
 
 
+
+  // ---------- premium (Gumroad membership, verified server-side) ----------
+  var CFG = window.DURBA_CONFIG || null; // { checkoutUrl, licenseUrl, anonKey }
+  function isPremium() { return !CFG || !!(state.premium && state.premium.active); } // no config = local development
+  function verifyKey(key) {
+    return fetch(CFG.licenseUrl, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.anonKey, Authorization: "Bearer " + CFG.anonKey }, body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { state.premium = { key: key, active: !!d.active, reason: d.reason, checked: Date.now() }; save(); return d; });
+  }
+  function revalidate() {
+    if (CFG && state.premium && state.premium.key && Date.now() - (state.premium.checked || 0) > 864e5) verifyKey(state.premium.key).catch(function () {});
+  }
+  function requirePremium(then) { if (isPremium()) then(); else paywall(then); }
+  function paywall(then) {
+    var key = el("input", { placeholder: "مفتاح الاشتراك من رسالة Gumroad", "aria-label": "مفتاح الاشتراك", style: "width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);margin-top:8px" });
+    var msg = el("p", { class: "muted" });
+    render([
+      el("div", { class: "top" }, [el("div", { class: "logo", text: "دُربة" }), el("span", { class: "chip", text: "بريميوم" })]),
+      el("div", { class: "card" }, [
+        el("h1", { text: "تدرّب بلا حدود" }),
+        el("p", { class: "muted", text: "تدريب اليوم مجاني دائمًا. مع بريميوم:" }),
+        el("p", { text: "• تدريبات إضافية بلا حدود تركّز على نقاط ضعفك" }),
+        el("p", { text: "• اختبارات تجريبية بنظام الاختبار المحوسب" }),
+        el("p", { style: "font-weight:700", text: digits("39 ريالًا شهريًا، أو 99 ريالًا لثلاثة أشهر حتى موعد اختبارك. يمكنك الإلغاء في أي وقت.") }),
+        el("a", { class: "btn btn-primary", href: CFG.checkoutUrl, target: "_blank", rel: "noopener", style: "text-align:center;text-decoration:none" }, ["اشترك الآن"])
+      ]),
+      el("div", { class: "card" }, [
+        el("h2", { text: "اشتركت بالفعل؟" }),
+        el("p", { class: "muted", text: "أدخل مفتاح الاشتراك الذي وصلك في رسالة الشراء." }), key, msg,
+        el("button", { class: "btn btn-primary", onclick: function () {
+          msg.textContent = "جارٍ التحقق…";
+          verifyKey(key.value.trim()).then(function (d) {
+            if (d.active) then(); else msg.textContent = d.reason === "payment_failed" ? "تعذّر تجديد الدفع. حدّث بطاقتك في Gumroad ثم حاول مجددًا." : d.reason === "ended" ? "انتهى هذا الاشتراك." : "لم نجد اشتراكًا فعّالًا بهذا المفتاح.";
+          }, function () { msg.textContent = "تعذّر الاتصال. حاول مجددًا."; });
+        } }, ["تفعيل"])
+      ]),
+      el("button", { class: "btn btn-ghost", onclick: home }, ["رجوع"])
+    ]);
+  }
+
   // ---------- mini mock exam (digital format: timed sections, no going back to a finished section) ----------
   var MOCK_PER_SECTION = 12, MOCK_SECS = 12 * 60;
   var mock = null;
@@ -245,6 +286,7 @@
     return section === "verbal" ? out.concat(reading) : out;
   }
   function mockStart() {
+    if (!isPremium()) { paywall(mockStart); return; }
     mock = { sections: [{ name: "القسم الكمي", items: mockPick("quant") }, { name: "القسم اللفظي", items: mockPick("verbal") }], s: 0, i: 0, ans: {}, flags: {}, results: [] };
     sectionStart();
   }
@@ -318,6 +360,7 @@
     mock = null;
   }
 
+  revalidate();
   window.__durba = { pickSet: pickSet, state: function () { return state; } };
   home();
 })();
