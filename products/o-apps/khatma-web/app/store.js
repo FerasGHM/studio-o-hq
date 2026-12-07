@@ -42,5 +42,39 @@
     },
     subscribe: function (fn) { window.addEventListener("storage", function (e) { if (e.key === KEY) fn(); }); }
   };
-  window.Store = LocalStore;
+  // Shared store for the public test: the separate products Supabase project, publishable key only.
+  // All calls are RPCs (db/001_khatma.sql); the member secret is this browser's uid.
+  function SupabaseStore(cfg) {
+    var self = this;
+    function rpc(fn, args) {
+      return fetch(cfg.url + "/rest/v1/rpc/" + fn, {
+        method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.key, Authorization: "Bearer " + cfg.key },
+        body: JSON.stringify(args)
+      }).then(function (r) { if (!r.ok) throw new Error("server " + r.status); return r.json(); });
+    }
+    function visited(id) { var v = JSON.parse(localStorage.getItem("khatma.visited") || "[]"); if (v.indexOf(id) < 0) { v.unshift(id); localStorage.setItem("khatma.visited", JSON.stringify(v.slice(0, 30))); } }
+    function shape(k, uid) {
+      if (!k) return null;
+      return { id: k.id, title: k.title, intent: k.intent, deadline: k.deadline || "", owner: k.is_owner ? uid : "other",
+        interested: k.noted ? (function () { var o = {}; o[uid] = 1; return o; })() : null,
+        parts: k.parts.map(function (p) { return { n: p.n, name: p.name, done: p.done, holder: p.mine ? uid : p.holder_key }; }) };
+    }
+    self.uid = LocalStore.uid;
+    self.create = function (o) { return rpc("khatma_create", { p_title: o.title, p_intent: o.intent, p_deadline: o.deadline || null, p_secret: self.uid() }).then(function (id) { visited(id); return id; }); };
+    self.get = function (id) { return rpc("khatma_get", { p_id: id, p_secret: self.uid() }).then(function (k) { if (k) visited(id); return shape(k, self.uid()); }); };
+    self.mine = function () {
+      var ids = JSON.parse(localStorage.getItem("khatma.visited") || "[]");
+      return Promise.all(ids.map(self.get)).then(function (l) { return l.filter(Boolean); });
+    };
+    function must(ok) { if (!ok) throw new Error("taken"); return ok; }
+    self.claim = function (id, n, uid, name) { return rpc("khatma_claim", { p_id: id, p_n: n, p_secret: uid, p_name: name }).then(must); };
+    self.release = function (id, n, uid) { return rpc("khatma_release", { p_id: id, p_n: n, p_secret: uid }).then(must); };
+    self.setDone = function (id, n, uid, done) { return rpc("khatma_set_done", { p_id: id, p_n: n, p_secret: uid, p_done: done }).then(must); };
+    self.interest = function (id, uid, contact) { return rpc("khatma_interest_add", { p_id: id, p_secret: uid, p_contact: contact }); };
+    // Poll while the page is visible so members see each other's claims.
+    self.subscribe = function (fn) { setInterval(function () { if (!document.hidden) fn(); }, 8000); };
+  }
+
+  var cfg = window.KHATMA_CONFIG;
+  window.Store = cfg && cfg.url && cfg.key ? new SupabaseStore(cfg) : LocalStore;
 })();
