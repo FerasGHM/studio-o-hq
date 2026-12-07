@@ -38,6 +38,12 @@ for (const i of args.filter(a => a !== '--write').map(Number)) {
   // prefer most hops, then widest windows
   const ideal = lv.planets.length - 1;
   all.sort((a, b) => Math.abs(a.length - ideal) - Math.abs(b.length - ideal) || Math.min(...b.map(x => x.win)) - Math.min(...a.map(x => x.win)));
+  // feature the level's mechanic: prefer routes that warp or bend close to a black hole
+  const feat = w => { const { s, hops } = replay(lv, w); if (!s.done) return -1e9; let sc = 0;
+    if ((lv.worms || []).length) sc += hops.some(tr => tr.some((pt, k) => k && Math.hypot(pt[0] - tr[k - 1][0], pt[1] - tr[k - 1][1]) > 40)) ? 100 : 0;
+    for (const h of lv.holes || []) { const md = Math.min(...hops.flat().map(pt => Math.hypot(pt[0] - h.x, pt[1] - h.y))); sc += Math.max(0, 100 - md / 2); }
+    return sc - Math.abs(w.length - (lv.planets.length - 1)) * 10; };
+  if ((lv.worms || []).length || (lv.holes || []).length) { const top = all.slice(0, 40).map(w => [feat(w), w]).sort((a, b) => b[0] - a[0]); all[0] = top[0][1]; }
   const waits = all[0]; const { s, hops } = replay(lv, waits);
   if (!s.done) { console.log(i, lv.name, 'replay failed'); continue; }
   const safe = ([x, y, t]) => (lv.mines || []).every(m => { const [mx, my] = posAt(m, t); return Math.hypot(x - mx, y - my) > m.r + 26; })
