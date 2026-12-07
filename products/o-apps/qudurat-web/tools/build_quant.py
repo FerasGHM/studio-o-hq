@@ -267,6 +267,9 @@ def parse_choice(c):
 
 
 def main():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from gen_quant import generate
+    ITEMS.extend(generate())
     out, errors = [], []
     ids = set()
     for it in ITEMS:

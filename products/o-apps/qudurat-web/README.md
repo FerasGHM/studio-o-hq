@@ -12,7 +12,7 @@ Demand-test prototype for O Apps candidate 1 (`ventures/o-apps/plan.md`). Static
 - Streak, per-type accuracy, review of the day's mistakes; Eastern or Western digits.
 
 ## Content status
-- 30 quant items: every key computed by `tools/build_quant.py` solvers; the build fails on any mismatch, duplicate or ambiguous choice.
+- 121 quant items: 30 hand-written with independent solvers, plus 91 variants from 16 templates in `tools/gen_quant.py` (seeded, so the bank is reproducible). Template keys are computed in code from the parameters and distractors come from named student errors; the build fails on any mismatch, duplicate or ambiguous choice. Templates still need one Auditor read for wording.
 - 20 verbal items: original, keyed by the GM, **pending native Saudi review and Auditor check** before any public test.
 - Target before the content test: 300 items (quality bar: `ventures/o-apps/quality/qudurat-app.md`).
 
