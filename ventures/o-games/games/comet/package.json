@@ -1,0 +1,14 @@
+{
+  "name": "o-games-comet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "solve": "node tools/solve.mjs",
+    "test": "node tools/solve.mjs && node tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "@fontsource/fredoka": "5.3.1"
+  }
+}

@@ -1,5 +1,7 @@
 # O Games: plan for product 1
 
+Product plan for game 1 (evidence, revenue model, marketing, gates): [`games/comet/PRODUCT.md`](games/comet/PRODUCT.md).
+
 Type: Studio (each game is a test; the studio is reviewed after 90 days).
 Written: 2026-12-07 by the GM. Evidence: `research/2026-12-07-first-market-scan.md`.
 
