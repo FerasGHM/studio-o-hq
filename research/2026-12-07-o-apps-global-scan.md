@@ -16,7 +16,18 @@ Same mechanism as Durba (Qudurat): a paid test, a fail costs money and time, can
 - Competitors: 20+ App Store apps; e.g. "Life in the UK Test 2026 Prep" 4.3 (823 ratings), ads + GBP 4.99/6 mo or 9.99 lifetime; BritPass on TrustMRR shows ~$2.99/wk or $9.99 one-time (TrustMRR figures inconsistent, not used). Free web: lifetest.uk ("no paywall"), passlifeuk.com. Official TSO app #40 grossing.
 - Read: real money, real volume, but crowded and cheap; money is in app stores, not web. Differentiation would have to be quality + translations (13-language apps exist).
 
-## Candidates to check next
+- More pricing: BritReady (Steady Lamp Ltd, London) GBP 2.99/wk, 8.99/mo, 14.99 lifetime, 501 questions; BritPass $2.99/wk or $9.99 one-time, 1,200+ questions, video lessons. Price band GBP 5-15 one-time.
+- Rough money: ~300K unique candidates/yr; newcomer capturing 1-3% at ~GBP 10 = GBP 30-90K/yr gross. To be tested in the full study.
+- Requirements: the official handbook (3rd ed., TSO, ~GBP 13) as the fact source (we can't write accurate items without it; small money ask); channel decision web (SEO + Gumroad/Paddle) vs stores (where the grossing apps are).
+
+## Candidates checked
+- B. Germany: Jagdschein ~21,104 exams in 2024 (topagrar), courses cost EUR 1.5K+, Waidwissen #30 DE grossing. High WTP but small, German, expert/legal content: fails our capability check today. IHK Sach-/Fachkunde total ~149K participants (ihk.de), no per-exam split.
+- C. US: EPA 608 / EMS: medical/technical accuracy stakes, Pocket Prep-level incumbents. Parked.
+
+## GM read (2026-12-07)
+Life in the UK is the lead candidate: English, biggest and rising volume, unpublished pool, proven payers, low regulatory risk. Next: full business study + Auditor, then build on the Durba engine.
+
+## Candidates to check next (old list)
 - B. German licensing niches: Jagdschein (hunting), Sachkunde 34a (security), AEVO. Evidence: in DE top grossing. Needs native-level German, legal accuracy.
 - C. US trade licensing: EPA 608 (HVAC), EMS (NREMT). Pocket Prep model (subscription).
 - Rejected: US civics/Einbürgerungstest (public pools, free official tools); DVSA theory (licensed DVSA content needed).
