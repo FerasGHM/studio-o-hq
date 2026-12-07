@@ -15,7 +15,7 @@ export function solve(lv, { stride = 2, maxDepth = 14, maxNodes = 4000 } = {}) {
   const hopStats = []; // success ratio for each hop on the best path
   function rec(st, depth, path) {
     if (++nodes > maxNodes || depth > maxDepth) return;
-    const per = Math.ceil(orbitPeriod(lv, st) / DT);
+    const per = Math.ceil(orbitPeriod(lv, st) / DT) * (dyn ? 3 : 1);
     const outs = new Map();
     let tries = 0, okTries = 0;
     const base = clone(st);
@@ -28,7 +28,7 @@ export function solve(lv, { stride = 2, maxDepth = 14, maxNodes = 4000 } = {}) {
       if (s.dead) continue;
       okTries++;
       const mask = s.stars.map(b => (b ? 1 : 0)).join('');
-      const key = s.done ? 'D' + mask : s.k + ':' + mask + (dyn ? ':' + Math.round((s.t % 60) * 3) : '');
+      const key = s.done ? 'D' + mask : s.k + ':' + s.dir + ':' + mask + (dyn ? ':' + Math.round((s.t % 60) * 3) : '');
       if (!outs.has(key)) outs.set(key, { s, w });
     }
     for (const [key, { s, w }] of outs) {

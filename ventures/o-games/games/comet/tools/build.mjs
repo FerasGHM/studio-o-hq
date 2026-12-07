@@ -8,4 +8,8 @@ const css = readFileSync('src/style.css', 'utf8').replace('FONT500', f(500)).rep
 const html = readFileSync('src/index.html', 'utf8').replace('/*CSS*/', () => css).replace('/*JS*/', () => js.replace(/<\/script/g, '<\\/script'));
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/index.html', html);
+// preview build for a private claude.ai artifact: no portal SDK, search description added
+const meta = '<meta name="claude:search" content="Comet Kip is a one-tap space arcade game. You circle a planet as a small comet and tap to slingshot along the tangent into the next orbit ring, collecting stars on the way to the flag planet. Pastel planets on deep starry nebula backgrounds; three worlds of levels, unlockable comet skins and an endless mode.">';
+mkdirSync('dist/preview', { recursive: true });
+writeFileSync('dist/preview/index.html', html.replace(/<script src="https:\/\/sdk\.crazygames\.com[^>]*><\/script>\n?/, '').replace('</title>', '</title>\n' + meta).replace('<title>Comet Kip</title>', '<title>Comet Kip (preview)</title>'));
 console.log('dist/index.html', (statSync('dist/index.html').size / 1024).toFixed(1) + ' KB');

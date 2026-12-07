@@ -41,8 +41,9 @@ A one-tap space game. Kip, a small comet, circles a planet; tap to let go and fl
 | 8 to 12 Dec | Full build: engine, 45 levels tuned by solver, art, audio, menus, saves, SDK, endless | Every level proven solvable with 3 stars by the solver in CI; e2e tests pass |
 | 12 to 15 Dec | Two clean-context playtests; fix list; thumbnails | No bug in 15 minutes of play; first-time player clears 1-1 without help |
 | 16 Dec | Auditor release gate against `quality/game.md` | SHIP |
-| 16 to 17 Dec | Feras plays the build (first output of this type) | Feras says yes |
-| 18 Dec | Submit to CrazyGames (Feras's developer account) | Submitted |
+| 18 Dec | Submit to CrazyGames (developer account in Feras's name; requested through the GM) | Submitted |
 | QA + 7 to 21 days | Basic Launch | Metrics read |
 
 **Gate (set before launch, from `ventures/o-games/plan.md`):** succeed if CrazyGames gives Full Launch, or 2 of 4: D1 retention at least 10%, average play time at least 10 min, conversion at least 80%, CTR in the top 20% of its category. Kill if D1 under 5%, or under 500 plays by day 21, or two QA rejections. One retry in between.
+
+Business study with market size, competition and revenue scenarios: [`BUSINESS-STUDY.md`](BUSINESS-STUDY.md).
