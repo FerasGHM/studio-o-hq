@@ -1,4 +1,5 @@
 import { createState, step, tap, canTap, posAt, ringActive, sweeperPos, bounds, DT } from './sim.js';
+import { RANGE } from './sim.js';
 import { LEVELS, WORLDS } from './levels.js';
 import { createEndless, extendEndless } from './endless.js';
 import * as R from './render.js';
@@ -25,7 +26,8 @@ const levelRec = i => save.levels[i] || (save.levels[i] = { done: false, stars: 
 const totalStars = () => Object.values(save.levels).reduce((n, l) => n + l.stars.filter(Boolean).length, 0);
 const unlocked = i => i === 0 || !!(save.levels[i - 1] && save.levels[i - 1].done);
 const worldOf = i => WORLDS.findIndex(w => i >= w.from && i < w.to);
-const endlessUnlocked = () => !!(save.levels[WORLDS[0].to - 1] && save.levels[WORLDS[0].to - 1].done);
+const ENDLESS_AT = 4; // unlocked once level 1-5 is cleared
+const endlessUnlocked = () => !!(save.levels[ENDLESS_AT] && save.levels[ENDLESS_AT].done);
 const skinObj = () => R.SKINS.find(s => s.id === save.skin) || R.SKINS[0];
 
 // ---------------- game state ----------------
@@ -40,6 +42,7 @@ let cam = { x: 0, y: 0, z: 1, init: false };
 let clearsSinceAd = 0, lastAd = 0;
 let tutorial = false;
 let revived = false;
+let rotateShown = false;
 
 function startLevel(i, { instant = false } = {}) {
   mode = 'play'; endless = null;
@@ -49,12 +52,15 @@ function startLevel(i, { instant = false } = {}) {
   save.lastLevel = li; persist();
   resetFx();
   tutorial = li === 0 && !save.levels[0]?.done;
+  hint = hintFor(li);
+  if (hint && !levelRec(li).done) setTimeout(() => toast(hint, 4200), 250);
+  if (W < H * 0.9 && matchMedia('(pointer:coarse)').matches && !rotateShown) { rotateShown = true; setTimeout(() => toast('Turn your phone sideways for a bigger view', 3500), 4600); }
   if (!instant) cam.init = false;
   setScene('game');
   playMusic(world);
 }
 function startEndless() {
-  mode = 'endless'; revived = false; endless = createEndless(); lv = endless.lv; st = endless.st; world = 2;
+  mode = 'endless'; revived = false; tutorial = false; hint = null; endless = createEndless(); lv = endless.lv; st = endless.st; world = 2;
   resetFx(); cam.init = false; setScene('game'); playMusic(2);
 }
 function resetFx() { parts = []; trail = []; pops = []; deadT = 0; clearT = 0; slow = 1; fadeIn = 0.25; time = 0; }
@@ -152,6 +158,37 @@ async function maybeAd() {
   setAdPause(false);
 }
 
+// ---------------- aim prediction ----------------
+function predict() {
+  const c = structuredClone(st); c.ev = [];
+  tap(lv, c);
+  const pts = []; let n = 0;
+  while (c.mode === 'fly' && !c.dead && n < 400) { step(lv, c); if (++n % 9 === 0) pts.push([c.x, c.y]); }
+  return pts;
+}
+
+// ---------------- hints for new mechanics ----------------
+const MECH = [
+  ['mines', lv => (lv.mines || []).length, 'Spiky mines: don\'t touch'],
+  ['rev', lv => lv.planets.some(p => p.rev), 'Arrow rings flip your spin'],
+  ['move', lv => lv.planets.some(p => p.path), 'Planets move: lead your shot'],
+  ['sweep', lv => (lv.sweepers || []).length, 'Mines patrol some orbits'],
+  ['pulse', lv => lv.planets.some(p => p.pulse), 'Blinking rings only catch when lit'],
+  ['hole', lv => (lv.holes || []).length, 'Black holes bend your path'],
+  ['worm', lv => (lv.worms || []).length, 'Wormholes jump you across'],
+];
+const FIRST = {}; MECH.forEach(([k, has]) => { FIRST[k] = LEVELS.findIndex(has); });
+let hint = null;
+function hintFor(i) { const m = MECH.find(([k]) => FIRST[k] === i); return m ? m[2] : null; }
+
+// ---------------- toast ----------------
+let toastEl = null, toastTimer = 0;
+function toast(text, ms = 2600) {
+  if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast'; document.body.append(toastEl); }
+  toastEl.textContent = text; toastEl.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), ms);
+}
+
 // ---------------- fx ----------------
 function burst(x, y, c, n, sp) {
   for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * (0.25 + Math.random() * 0.9); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.5 + Math.random() * 0.5, m: 1, c, s: 2 + Math.random() * 3 }); }
@@ -240,8 +277,8 @@ function draw() {
   for (const sw of lv.sweepers || []) { const [x, y] = sweeperPos(lv, sw, t); R.drawMine(g, x, y, sw.r, realTime, 1); }
   // aim guide in world 1 and the tutorial
   const sk = skinObj();
-  const showAim = mode === 'play' && world === 0 && canTap(st);
-  if (showAim) R.drawAim(g, st.x, st.y, st.a, st.dir, li < 3 ? 260 : 150, realTime);
+  const showAim = mode === 'play' && canTap(st) && (world === 0 || (hint && !levelRec(li).done));
+  if (showAim) R.drawPath(g, predict(), realTime, world === 0 ? 0.55 : 0.4);
   R.drawTail(g, trail, sk, realTime);
   if (!st.dead) {
     const vx = st.mode === 'fly' ? st.vx : -Math.sin(st.a) * st.dir, vy = st.mode === 'fly' ? st.vy : Math.cos(st.a) * st.dir;
@@ -343,9 +380,10 @@ function updateHud() {
       [...hudStars.children].forEach((s, i) => s.classList.toggle('got', !!st.stars[i]));
     } else {
       hudTitle.textContent = 'Endless'; hudStars.style.display = 'none'; progress.style.display = 'none';
-      hudScore.style.display = ''; hudScore.textContent = `${endlessScore()}   best ${save.endlessBest}`;
+      hudScore.style.display = ''; hudScore.textContent = `${endlessScore()}   best ${Math.max(save.endlessBest, endlessScore())}`;
     }
   }
+  hudRight.style.visibility = scene === 'game' ? 'visible' : 'hidden';
   progress.firstChild.style.width = (st.far * 100).toFixed(1) + '%';
 }
 
@@ -387,7 +425,7 @@ function pausePanel() {
     h('div', { class: 'row' },
       mode === 'play' ? h('button', { class: 'btn', onclick: () => { sfx.click(); retry(); } }, h('span', { html: ICON.retry }), 'Restart') : null,
       h('button', { class: 'btn', onclick: () => { sfx.click(); setScene('map'); } }, h('span', { html: ICON.map }), 'Levels'),
-      h('button', { class: 'btn', onclick: () => { sfx.click(); setScene('skins'); } }, h('span', { html: ICON.comet }), 'Comets')),
+      h('button', { class: 'btn', onclick: () => { sfx.click(); skinsFrom = 'paused'; setScene('skins'); } }, h('span', { html: ICON.comet }), 'Comets')),
     toggles()));
 }
 
@@ -421,20 +459,20 @@ function mapPanel(wsel) {
   const head = h('div', { class: 'maphead' },
     iconBtn('back', 'Back', () => { if (lv) setScene(st.dead || st.done ? 'map' : 'game'); if (!lv || st.done) startLevel(save.lastLevel); }),
     h('div', { class: 'tot' }, h('span', { class: 'hstar got', html: STAR_SVG }), `${totalStars()} / ${LEVELS.length * 3}`),
-    iconBtn('comet', 'Comets', () => setScene('skins')));
+    iconBtn('comet', 'Comets', () => { skinsFrom = 'map'; setScene('skins'); }));
   const tabs = h('div', { class: 'tabs' }, WORLDS.map((w, i) => {
     const open = unlocked(w.from);
     const got = LEVELS.slice(w.from, w.to).reduce((n, _, j) => n + (save.levels[w.from + j]?.stars.filter(Boolean).length || 0), 0);
     return h('button', { class: `tab w${i}` + (i === wsel ? ' on' : '') + (open ? '' : ' locked'), onclick: () => { sfx.click(); wrap.replaceWith(panel = mapPanel(i)); } },
       h('div', { class: 'tname' }, w.name), h('div', { class: 'tsub', html: open ? `${STAR_SVG} ${got}/${(w.to - w.from) * 3}` : ICON.lock }));
-  }), h('button', { class: 'tab endless' + (endlessUnlocked() ? '' : ' locked'), onclick: () => { if (!endlessUnlocked()) { sfx.deny(); return; } sfx.click(); startEndless(); } },
-    h('div', { class: 'tname' }, 'Endless'), h('div', { class: 'tsub', html: endlessUnlocked() ? `best ${save.endlessBest}` : `${ICON.lock}<small>Finish Dawn Belt</small>` })));
+  }), h('button', { class: 'tab endless' + (endlessUnlocked() ? '' : ' locked'), onclick: () => { if (!endlessUnlocked()) { sfx.deny(); toast('Clear level 1-5 to unlock Endless'); return; } sfx.click(); startEndless(); } },
+    h('div', { class: 'tname' }, 'Endless'), h('div', { class: 'tsub', html: endlessUnlocked() ? `best ${save.endlessBest}` : `${ICON.lock}<small>Clear 1-5</small>` })));
   const w = WORLDS[wsel];
   const grid = h('div', { class: `grid w${wsel}` });
   for (let i = w.from; i < w.to; i++) {
     const rec = save.levels[i], open = unlocked(i);
     grid.append(h('button', { class: 'node' + (open ? '' : ' locked') + (rec?.done ? ' done' : '') + (i === save.lastLevel ? ' cur' : ''),
-      onclick: () => { if (!open) { sfx.deny(); return; } sfx.click(); startLevel(i); } },
+      onclick: () => { if (!open) { sfx.deny(); toast('Clear the level before it first'); return; } sfx.click(); startLevel(i); } },
       h('div', { class: 'num', html: open ? String(i - w.from + 1) : ICON.lock }),
       h('div', { class: 'ns' }, [0, 1, 2].map(k => h('span', { class: 'hstar' + (rec?.stars[k] ? ' got' : ''), html: STAR_SVG })))));
   }
@@ -442,10 +480,11 @@ function mapPanel(wsel) {
   return wrap;
 }
 
+let skinsFrom = 'map';
 function skinsPanel() {
   const wrap = h('div', { class: 'overlay solid' });
   const ts = totalStars();
-  const head = h('div', { class: 'maphead' }, iconBtn('back', 'Back', () => setScene('map')), h('div', { class: 'tot' }, h('span', { class: 'hstar got', html: STAR_SVG }), `${ts}`), h('div', { style: 'width:44px' }));
+  const head = h('div', { class: 'maphead' }, iconBtn('back', 'Back', () => setScene(skinsFrom)), h('div', { class: 'tot' }, h('span', { class: 'hstar got', html: STAR_SVG }), `${ts}`), h('div', { style: 'width:44px' }));
   const grid = h('div', { class: 'skins' });
   for (const s of R.SKINS) {
     const open = ts >= s.need;
@@ -454,7 +493,7 @@ function skinsPanel() {
     const tr = []; for (let k = 0; k < 18; k++) tr.push([12 + k * 2.6, 44 - Math.sin(k * 0.25) * 6]);
     R.drawTail(gg, tr, s, 1); R.drawComet(gg, tr[tr.length - 1][0], tr[tr.length - 1][1], 1, -0.2, s, 1);
     grid.append(h('button', { class: 'skin' + (open ? '' : ' locked') + (s.id === save.skin ? ' on' : ''), onclick: () => {
-      if (!open) { sfx.deny(); return; } sfx.click(); save.skin = s.id; persist(); wrap.replaceWith(panel = skinsPanel());
+      if (!open) { sfx.deny(); toast(`Collect ${s.need - ts} more stars to unlock`); return; } sfx.click(); save.skin = s.id; persist(); wrap.replaceWith(panel = skinsPanel());
     } }, c, h('div', { class: 'sname' }, s.name), open ? null : h('div', { class: 'need', html: `${STAR_SVG}${s.need}` })));
   }
   wrap.append(head, h('h2', {}, 'Comets'), grid);

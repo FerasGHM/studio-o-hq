@@ -24,7 +24,7 @@ function reachable(lv, from) {
     tap(sub, s); let n = 0; while (s.mode === 'fly' && !s.dead && n++ < 900) step(sub, s);
     if (s.done) ok++;
   }
-  return ok >= 2;
+  return ok >= 5;
 }
 
 export function addPlanet(lv, gen) {
@@ -47,11 +47,12 @@ export function addPlanet(lv, gen) {
     const added = [];
     if (lvl > 4 && r() < Math.min(0.75, 0.25 + lvl * 0.02)) {
       // a mine near the straight line between the two, pushed to one side so a route stays open
-      const t = 0.4 + r() * 0.2, side = (r() < 0.5 ? -1 : 1) * (20 + r() * 40);
+      const t = 0.45 + r() * 0.1, side = (r() < 0.5 ? -1 : 1) * (55 + r() * 35);
       const mx = prev.x + (p.x - prev.x) * t - Math.sin(h) * side, my = prev.y + (p.y - prev.y) * t + Math.cos(h) * side;
       const m = { x: mx, y: my, r: 14 + r() * 6 };
+      const clear = q => Math.hypot(mx - q.x, my - q.y) > q.o + m.r + 26;
       if (lvl > 14 && r() < 0.4) m.path = { dy: 50 + r() * 50, T: 2 + r() * 1.5, ph: r() };
-      added.push(m);
+      if (clear(prev) && clear(p)) added.push(m);
     }
     lv.planets.push(p); lv.mines.push(...added);
     if (reachable(lv, lv.planets.length - 2)) {

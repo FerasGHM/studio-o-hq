@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #ui{position:fixed;inset:0;pointer-events:none}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(14px*var(--u));background:rgba(8,6,24,.55);pointer-events:auto;animation:fade .18s ease-out}
 .overlay.soft{background:rgba(8,6,24,.35)}
-.overlay.solid{background:radial-gradient(120% 90% at 50% 0%,#24306a 0%,#0c1533 60%);justify-content:flex-start;padding:calc(14px*var(--u));overflow:auto}
+.overlay.solid{touch-action:pan-y;-webkit-overflow-scrolling:touch;background:radial-gradient(120% 90% at 50% 0%,#24306a 0%,#0c1533 60%);justify-content:flex-start;padding:calc(14px*var(--u));overflow:auto}
 @keyframes fade{from{opacity:0}}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.18);border-radius:calc(26px*var(--u));padding:calc(22px*var(--u)) calc(28px*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(14px*var(--u));min-width:calc(300px*var(--u));box-shadow:0 20px 60px rgba(0,0,0,.35);backdrop-filter:blur(10px);animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
@@ -74,3 +74,7 @@ h2{margin:0;font-weight:700;font-size:calc(30px*var(--u));letter-spacing:.3px;te
 .skin.locked canvas{filter:brightness(.35) grayscale(1)}
 .sname{font-weight:700}
 .need{display:flex;align-items:center;gap:3px;color:var(--gold);font-weight:700}
+.toast{position:fixed;left:50%;top:calc(58px*var(--u));transform:translate(-50%,-10px);background:rgba(15,10,35,.82);border:1px solid rgba(255,255,255,.2);padding:calc(9px*var(--u)) calc(18px*var(--u));border-radius:999px;font-weight:700;font-size:calc(18px*var(--u));opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;z-index:5}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-height:420px){.grid{grid-template-columns:repeat(8,1fr);width:min(100%,860px)}.node{aspect-ratio:1.15}.node .num{font-size:calc(20px*var(--u))}.tabs{margin-top:4px}.overlay.solid{gap:8px}}
+@media (min-height:800px){.overlay.solid{justify-content:center}}

@@ -281,3 +281,15 @@ export function drawAim(g, x, y, a, dir, len, t) {
 }
 
 export { posAt, ringActive, sweeperPos, SPEED };
+
+// Predicted flight: dots along the real simulated path (bends round black holes, follows warps).
+export function drawPath(g, pts, t, alpha = 0.55) {
+  const n = pts.length; if (!n) return;
+  g.fillStyle = '#ffffff';
+  for (let i = 0; i < n; i++) {
+    const f = 1 - i / n;
+    g.globalAlpha = alpha * (0.25 + 0.75 * f);
+    g.beginPath(); g.arc(pts[i][0], pts[i][1], 2.3, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+}
