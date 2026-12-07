@@ -50,7 +50,7 @@ def jar_svg(w, h, items=30, label_ar="", label_en=""):
          f"L{f(94*u)} {f(top+30*u)}C{f(94*u)} {f(top+16*u)} {f(90*u)} {f(top+6*u)} {f(72*u)} {f(top)}Z")
     g.append(f'<path d="{d}" fill="#fff" stroke="{INK}" stroke-width="{sw*1.2}" stroke-linejoin="round"/>')
     # shine
-    g.append(f'<path d="M{f(10*u)} {f(top+48*u)}L{f(10*u)} {f(top+70*u)}" stroke="{INK}" stroke-width="{sw}" stroke-linecap="round" opacity=".35"/>')
+    g.append(f'<path d="M{f(10*u)} {f(top+8*u)}L{f(10*u)} {f(top+16*u)}" stroke="{INK}" stroke-width="{sw}" stroke-linecap="round" opacity=".35"/>')
     # label band
     ly = top + 22 * u
     g.append(f'<rect x="{f(14*u)}" y="{f(ly)}" width="{f(72*u)}" height="{f(19*u)}" rx="{f(3*u)}" fill="#fff" stroke="{INK}" stroke-width="{sw}"/>')

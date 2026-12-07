@@ -38,8 +38,8 @@ def cover(ink, total=50, sample=False):
   </div>
   <div class="grow" style="margin-top:4mm">{art}</div>
   <div style="display:flex;justify-content:space-between;align-items:center;color:{txt};margin-top:4mm">
-    <div class="en" style="font-size:11pt;font-weight:800">{"FREE SAMPLE · 7 of " + str(total) + " pages" if sample else "Ages 3–12 · " + str(total) + " printable pages"}</div>
-    <div class="ar" style="font-size:13pt;font-weight:700">{"عيّنة مجانية · 7 من " + str(total) + " صفحة" if sample else "للأعمار من 3 إلى 12 · " + str(total) + " صفحة للطباعة"}</div>
+    <div class="en" style="font-size:11pt;font-weight:800">{"FREE SAMPLE · 7 pages from the " + str(total) + "-page pack" if sample else "Ages 3–12 · " + str(total) + " printable pages"}</div>
+    <div class="ar" style="font-size:13pt;font-weight:700">{"عيّنة مجانية · 7 صفحات من الباقة الكاملة (" + str(total) + " صفحة)" if sample else "للأعمار من 3 إلى 12 · " + str(total) + " صفحة للطباعة"}</div>
   </div>
 </div>"""
     return page("", "", body, ink=ink, bare=True, style="padding:0")
@@ -139,7 +139,7 @@ def moon_diary(ink):
 def little_tracker(ink, start):
     cols = [("sun", "صُمتُ ولو قليلًا", "I fasted, even a little"),
             ("mosque", "صلّيتُ", "I prayed"),
-            ("book", "قرأتُ القرآن", "I read or heard Quran"),
+            ("book", "قرأتُ القرآن", "I read Quran"),
             ("heart", "عملتُ عملًا طيبًا", "I did a good deed")]
     head = '<div></div>' + "".join(
         f'<div style="display:flex;flex-direction:column;align-items:center;gap:1mm;padding:1.5mm 1mm;background:{[ROSE,SKY,MINT,SAND][i] if not ink else "#fff"};border-radius:3mm;{"border:0.3mm solid #999;" if ink else ""}">'
@@ -164,8 +164,8 @@ def big_tracker(ink, start):
     hdr_c = CREAM if not ink else INK
     def h(ar, en):
         return (f'<div style="background:{hdr_bg};color:{hdr_c};border-radius:2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1mm .5mm;{"border:0.3mm solid #999;" if ink else ""}">'
-                f'<div class="ar" style="font-size:9pt;font-weight:700;line-height:1.1">{ar}</div><div class="en" style="font-size:6.8pt;font-weight:800;line-height:1.1">{en}</div></div>')
-    head = h("اليوم", "Day") + h("صيام", "Fast") + "".join(h(a, e) for a, e in prayers) + h("التراويح", "Taraweeh") + h("صفحات القرآن", "Quran pages") + h("عمل طيب", "Good deed")
+                f'<div class="ar" style="font-size:9pt;font-weight:700;line-height:1.1;text-align:center">{ar}</div><div class="en" style="font-size:6.8pt;font-weight:800;line-height:1.1">{en}</div></div>')
+    head = h("اليوم", "Day") + h("صيام", "Fast") + "".join(h(a, e) for a, e in prayers) + h("التراويح", "Taraweeh") + h("صفحات<br>القرآن", "Quran pages") + h("عمل طيب", "Good deed")
     box = f'<div style="width:5.5mm;height:5.5mm;border:0.35mm solid {INK};border-radius:1.2mm"></div>'
     rows = ""
     for d in range(start, start + 15):
