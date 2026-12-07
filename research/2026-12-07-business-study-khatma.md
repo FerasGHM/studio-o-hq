@@ -1,6 +1,6 @@
 # Business study: ختمتنا معًا (Khatma Together), group Quran completion
 
-Date: 2026-12-07. Author: GM. Status: for Auditor check. Facts carry links; estimates are labelled.
+Date: 2026-12-07. Author: GM. Status: Auditor-checked (`audits/2026-12-07-business-studies.md`). **GM decision: KILLED at study stage (see section 9).** Facts carry links; estimates are labelled.
 
 ## 1. The opportunity
 Muslims worldwide organise group Quran completions (khatma): families every Ramadan, mosques and Quran circles all year, and memorial khatmas for someone who has died. Today this runs as a numbered list in a WhatsApp group. The job is global, not only Arab: the product works in any language because the loop is a shared link.
@@ -14,30 +14,14 @@ Muslims worldwide organise group Quran completions (khatma): families every Rama
 ## 3. Customer
 The organiser: a family elder, an imam or Quran-circle teacher, a student society, or someone arranging a memorial khatma. Members are everyone they invite (10-30 per khatma; estimate).
 
-## 4. Competition
-WhatsApp lists (free, familiar; weakness: manual, double claims, no progress view). Small khatma apps (weak, require installs). Big Muslim apps (Muslim Pro, Tarteel) do not offer group khatma (TechCabal list, Feb 2026), but could add it.
-Our edge: no install and no account for members, 15 seconds from link to claimed juz', live board, completion card worth sharing.
+## 4. Competition (corrected after audit)
+WhatsApp lists, plus several free products that already do the job: [khatma.eu](https://khatma.eu/?lang=en) (free web app, no account needed to reserve a part, EN/AR/FR), [Quran Club](https://apps.apple.com/us/app/quran-club/id1105888001) (group, shared and live khatams, 4.8★ from 44 ratings), [Telawa](https://apps.apple.com/us/app/id1521928077) (4.8★ from 49), [KhatmApp](https://www.producthunt.com/products/khatmapp), Hatim Dagit (Turkish web app), Khitmitna, Hateam. All are free and all are small. Our "no install, no account" edge already exists for free. Whether Muslim Pro or Tarteel offer group khatma is not established.
 
 ## 5. Revenue model (the weak point)
 - Members free forever; no ads (religious practice).
 - Organiser Premium (hypothesis): ~$12-13/year: many khatmas at once, recurring monthly khatma, memorial pages, family-branded cards.
-- Unit economics (estimate): 1,000 organisers x 3% paying x $13 ≈ **$390/year**. To reach $1K/month it needs ~30,000 active organisers. **On its own this is a small business at best.**
-- Honest value: each khatma reaches 10-30 people at $0 cost. That is a cheap, global audience of practising Muslims that a future paid Muslim-lifestyle app could be marketed to (with consent).
+- Unit economics (estimate, net of ~15% fees): 1,000 organisers x 3% paying x ~$11 net ≈ **$330/year**; $1K/month needs ~38,000 active organisers, and the 3% conversion has no evidence behind it. **Not a business.**
+- Audience value is undefined: we have no paid Muslim-lifestyle product to send that audience to.
 
-## 6. Marketing
-Built-in loop (every khatma is shared into a group, the completion card is shared again). Pre-Ramadan short videos in Arabic and English; organisers in mosques, Quran circles and Muslim student societies in the US, UK and Europe (higher willingness to pay than most markets, per RevenueCat regional conversion: NA ~2.6-2.8%, W. Europe 2.0% vs India/SEA 0.7-1.4%; [RevenueCat SOSA 2026](https://www.revenuecat.com/state-of-subscription-apps-2026/)).
-
-## 7. Plan
-Launch the complete web product in Arabic and English by 15 Jan (other languages, e.g. Urdu, Indonesian, Turkish, Malay, only if usage shows demand). Cost: a domain (~$10-15) and free hosting/database shared with Durba. Early read 25 Jan: ≥ 50 khatmas with ≥ 3 members on average, else stop spending effort. Final read at Eid (~10 Mar): keep and launch Premium if ≥ 500 khatmas and ≥ 3% of organisers leave a contact for Premium; otherwise archive.
-
-## 8. Risks
-| Risk | Mitigation |
-| --- | --- |
-| People stay with WhatsApp | The early read decides; cheap to stop |
-| Nobody pays | Treated as an audience asset; capped effort |
-| Religious sensitivity | No ads, no leaderboards, correct terms; no Quran text bundled (links to Quran.com) |
-| Big apps copy the feature | Speed; we spend little |
-| Spam khatmas on an open endpoint | Rate limit before launch |
-
-## 9. GM recommendation
-Launch it because it costs almost nothing and Ramadan fixes the date, but cap the effort: Durba is the priority, and the khatma app is a cheap global audience test, not a main revenue bet.
+## 9. GM decision: kill at study stage
+Free competitors already offer the same job (including a no-account web app), none shows anyone paying, and the best-case economics are a few hundred dollars a year. Feras's goal is money. The code stays in the repo (`products/o-apps/khatma-web`) in case a paid Muslim-lifestyle product later needs a group feature. Lesson: check for free web competitors, not only app-store apps, before building.

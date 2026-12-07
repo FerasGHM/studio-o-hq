@@ -39,7 +39,9 @@ No test versions. Each product launches complete and polished on its own domain,
 
 Read at launch + 14 days (written before launch): keep and scale if ≥ 20 paying subscribers or ≥ 3% of weekly active users paying, with ≥ 300 users and D7 ≥ 15%. Kill if under 100 users and no post over 5K views, or ≥ 300 users and nobody pays. In between: one more 14-day round fixing the weakest link (pricing, checkout or content). A native app is considered only after a keep, if the numbers show the web is the bottleneck.
 
-## Candidate 2: Ramadan group khatma (hard date), working name ختمتنا معًا
+## Candidate 2: Ramadan group khatma, working name ختمتنا معًا: KILLED 2026-12-07
+Killed at study stage: free competitors already do the job (khatma.eu, Quran Club, Telawa), and there's no evidence anyone pays. See `research/2026-12-07-business-study-khatma.md`. The rest of this section is kept for the record.
+
 
 ### Why it might be a good product (evidence and doubts)
 - The job is real and seasonal: families and friends organise group khatmas every Ramadan, usually as a numbered list in a WhatsApp group.
