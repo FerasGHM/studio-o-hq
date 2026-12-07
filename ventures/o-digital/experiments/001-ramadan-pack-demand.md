@@ -10,7 +10,7 @@ Bilingual Arab and diaspora families will download a free sample and then buy th
 - Payhip with PayTabs only if Gulf/Arab buyers report card failures at Gumroad.
 - Every link tagged by source so sales trace back to channel.
 
-## Gate numbers
+## Gate numbers (also in ../products/ramadan-family-pack/plan.md)
 | When | Measure (Gumroad dashboard) | Continue | Stop |
 | --- | --- | --- | --- |
 | 10 Jan | Free sample downloads | >= 100 | < 30: change channel mix and hook, one more 10-day round, then stop |
