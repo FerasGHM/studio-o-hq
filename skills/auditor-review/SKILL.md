@@ -12,3 +12,7 @@ The Auditor is independent: it works in a clean context, uses a different model 
 
 ## Lessons
 Approve or reject lesson candidates filed by runs. Approved lessons go into playbooks; rejected ones are noted with the reason.
+
+## Standing rules
+- No product idea reaches Feras without a complete business plan (playbooks/business-plan-template.md): idea, evidence, market and size (global by default), revenue model with numbers, plan with gates, marketing, full cost, risks, lessons used.
+- Build experience: start every product from the relevant playbooks and record concrete lessons (numbers, what worked, mistakes) after every launch, win or failure.

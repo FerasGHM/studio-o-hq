@@ -29,3 +29,5 @@ All runs are scheduled tasks bound to the GM session. Times are Amman/Doha (UTC+
 9. Feras is asked only for money and identity items, via board/action-list.md, surfaced in the 09:00 report. Emergencies (legal, security, suspended account) are posted immediately.
 10. Commit and push all outputs. Don't post to the thread unless the run is a report or an emergency.
 11. Events (ready_to_ship, blocked) are handled at the next scheduled run.
+12. No product idea goes to Feras without a complete business plan (playbooks/business-plan-template.md), Auditor-checked. Global market by default.
+13. Build experience: every product starts from the relevant playbooks; every launch, win and failure adds concrete lessons (numbers, what worked, mistakes). Friday run checks this for every product.

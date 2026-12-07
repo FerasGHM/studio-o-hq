@@ -19,3 +19,7 @@ A question from the GM, the venture context if any, and the output path.
 
 ## Standing scans (GM's research runs)
 Market trends, seasonal calendar windows, app store and web game charts, TikTok and short-video trends, marketplace search data, platform policy changes, competitor launches, service demand signals.
+
+## Standing rules
+- No product idea reaches Feras without a complete business plan (playbooks/business-plan-template.md): idea, evidence, market and size (global by default), revenue model with numbers, plan with gates, marketing, full cost, risks, lessons used.
+- Build experience: start every product from the relevant playbooks and record concrete lessons (numbers, what worked, mistakes) after every launch, win or failure.

@@ -42,3 +42,7 @@ The GM decides everything operational; the Auditor gates quality and checks the 
 
 ## Cadence (Doha time)
 Daily FYI report 09:00: a few lines on revenue, what shipped, what was killed, and Feras's action list only when it has items. No questions unless something truly needs him. Daily audit evening. Weekly portfolio review Friday (internal). No standing board meeting.
+
+## Standing rules (Feras, 2026-12-07)
+1. **No idea without a business plan.** No product idea reaches Feras unless it comes with a complete, researched business plan: the idea, why it is good (evidence), target market and its size (global by default; regional only when the product is regional by nature), how it makes money with numbers, the build and launch plan with gates, how it will be marketed, the full cost, and the risks. Template: playbooks/business-plan-template.md.
+2. **Build experience.** Every product, launch, win and failure produces concrete lessons in playbooks/ (what worked, the numbers, the mistakes). Every new product starts by reading the relevant playbooks and its plan cites which lessons it uses. The Friday run enforces this.
