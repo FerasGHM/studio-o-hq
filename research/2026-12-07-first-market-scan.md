@@ -1,6 +1,8 @@
 # First market scan: which ventures Studio O starts first
 
-Date: 2026-12-07. Author: GM (Chief Researcher job). Status: Auditor verdict APPROVE WITH FIXES; all 9 required fixes applied (see `audits/2026-12-07-first-market-scan.md`).
+Date: 2026-12-07. Author: GM (Chief Researcher job).
+
+> **Correction (2026-12-07):** Feras is based in Jordan, not Qatar. The payout table below is superseded by `2026-12-07-jordan-rails-and-mobile-apps.md` (Etsy and Stripe are closed from Jordan too; Google Play, Gumroad, Paddle and CrazyGames are open). The board chose to start O Apps, O Digital and O Games. Status: Auditor verdict APPROVE WITH FIXES; all 9 required fixes applied (see `audits/2026-12-07-first-market-scan.md`).
 
 ## Answer
 
