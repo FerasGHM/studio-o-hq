@@ -23,7 +23,7 @@ Speed comes from agents, never from a lower bar.
 2. Capability check before committing: if we cannot reach the bar, drop the idea.
 3. Truthful and creative marketing: real product, native hooks and formats.
 4. Nothing ships below the bar: Auditor review, blind side-by-side, "would a paying customer accept this?".
-5. Feras approves the first output of each new type.
+5. The Auditor's gate is final; Feras does not review work.
 6. Every miss becomes a playbook lesson.
 Quality beats cost; best tools are used when needed, via a costed tool case.
 
@@ -37,8 +37,8 @@ Quality beats cost; best tools are used when needed, via a costed tool case.
 ## Capital
 No up-front budget. Tests start at $0 organic. Money only via an investment case (spend, expected return, kill point) -> Auditor review -> Feras approves.
 
-## Decision tiers
-0 GM decides (in daily report) / 1 default unless Feras objects in 48h / 2 needs Feras's yes / 3 Feras's action list, batched weekly.
+## Decisions
+The GM decides everything operational; the Auditor gates quality and checks the GM. Feras is asked only for money (investment cases, paid tools) and identity items (accounts, payments, signatures, publishing in his name), batched into one action list. Emergencies get an immediate notification.
 
 ## Cadence (Doha time)
-Daily board report 09:00. Daily audit evening. Weekly portfolio review Friday. Weekly board meeting (slot TBD). Monthly strategy review.
+Daily FYI report 09:00: a few lines on revenue, what shipped, what was killed, and Feras's action list only when it has items. No questions unless something truly needs him. Daily audit evening. Weekly portfolio review Friday (internal). No standing board meeting.

@@ -23,5 +23,5 @@ Use before creating any new type of customer-facing output (product, art asset, 
 ## 3. Learn
 Every REWORK or KILL adds a dated lesson (with the evidence) to the right `playbooks/<domain>/` file via pull request.
 
-## First of a kind
-The first output of each new type also goes to Feras for approval before release.
+## Who decides
+Feras does not review work. The GM sets the bar from the market; the Auditor's gate is final.
