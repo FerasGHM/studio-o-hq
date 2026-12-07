@@ -61,7 +61,13 @@
   function pickSet() {
     var nVerbal = Math.round(SET_SIZE * VERBAL_SHARE[state.track]);
     var picked = [];
-    var reading = BANK.filter(function (q) { return q.type === "reading"; });
+    // Reading comes as one passage group; pick the passage seen least.
+    var groups = {};
+    BANK.forEach(function (q) { if (q.type === "reading") (groups[q.passage_id] = groups[q.passage_id] || []).push(q); });
+    var reading = Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) {
+      var sa = a.filter(function (q) { return state.items[q.id]; }).length, sb = b.filter(function (q) { return state.items[q.id]; }).length;
+      return sa - sb || Math.random() - 0.5;
+    })[0] || [];
     // Reading items come as a passage group; include them when reading is weak or not yet seen.
     var readSeen = reading.some(function (q) { return state.items[q.id]; });
     // One passage for now: show it first time, then every third session while reading is weak.
@@ -277,7 +283,9 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function mockPick(section) {
     var pool = BANK.filter(function (q) { return q.section === section; });
-    var reading = pool.filter(function (q) { return q.type === "reading"; });
+    var pids = {}; pool.forEach(function (q) { if (q.type === "reading") pids[q.passage_id] = 1; });
+    var pk = shuffle(Object.keys(pids))[0];
+    var reading = pool.filter(function (q) { return q.type === "reading" && String(q.passage_id) === pk; });
     var rest = shuffle(pool.filter(function (q) { return q.type !== "reading"; }));
     // one of each type first, then fill, so every type appears
     var byType = {}, out = [];
