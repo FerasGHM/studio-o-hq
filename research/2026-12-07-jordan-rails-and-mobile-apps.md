@@ -14,6 +14,7 @@ Supersedes the Qatar payout table in `2026-12-07-first-market-scan.md`: Feras is
 | Lemon Squeezy | Jordan bank payouts listed, but no new sign-ups, shuts 31 Mar 2027 | [Lemon Squeezy docs](https://docs.lemonsqueezy.com/help/getting-started/supported-countries) |
 | CrazyGames | Yes (wire or PayPal, €100 minimum) | [CrazyGames FAQ](https://docs.crazygames.com/faq/) |
 | Fiverr | PayPal / Payoneer payouts; country limits per provider | [Fiverr Help](https://help.fiverr.com/hc/en-us/articles/360010530058-Withdrawing-your-earnings-managing-payout-methods) |
+| Payhip + PayTabs | **Yes**: Payhip connects PayTabs, which lists Jordan (also KSA, UAE, Egypt, Kuwait, Oman, Iraq); PayTabs fee about 2.25% per transaction, regional setup/monthly fees possible. Useful for Arabic/MENA card buyers | [Payhip Help](https://help.payhip.com/article/372-connect-your-paytabs-account) |
 | Etsy | **No**, Jordan not on Etsy Payments list | [Etsy Help](https://help.etsy.com/hc/articles/115015710408) |
 | Stripe | **No** ("Stripe is not supported in Jordan", doola, an interested source) | [doola](https://www.doola.com/stripe-guide/how-to-open-a-stripe-account-in-jordan) |
 | Shopify Payments | No; local gateways such as PayTabs exist as Shopify apps | [PayTabs Jordan app](https://apps.shopify.com/paytabs-jordan) |
