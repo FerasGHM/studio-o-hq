@@ -48,3 +48,6 @@ Studio-level marker for the 90-day review (about 7 March 2027): at least one gam
 1. Create a CrazyGames developer account and add the GM's builds (or share login through the cloud environment's secrets, never in chat). Needed by 17 Dec.
 2. Later, only once a game earns: PayPal or bank details for the €100 payout.
 3. Optional, when we start clips: a TikTok account for O Games.
+
+## Concept pick (7 Dec 2026)
+Three 1-hour prototypes in `experiments/prototypes/`: A orbit slingshot, B smash-and-upgrade, C trap platformer. Auditor's blind pick: **A** (25/35 vs B 23, C 18), see `audits/2026-12-07-o-games-concept-pick.md`. C dropped (reads as a Level Devil clone). B kept as a candidate for product 2. The lead accepts the pick and the Auditor's five must-haves as the build spec.
