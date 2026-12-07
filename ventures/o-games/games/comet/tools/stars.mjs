@@ -13,13 +13,13 @@ function paths(lv, maxNodes = 2500) {
     const per = Math.ceil(orbitPeriod(lv, st) / DT) * (dyn ? 3 : 1); let wait = clone(st); const outs = new Map();
     for (let w = 0; w < per; w += 2) { if (w) { step(lv, wait); step(lv, wait); } if (wait.dead) break;
       const s = clone(wait); tap(lv, s); let n = 0; while (s.mode === 'fly' && !s.dead && n++ < 1200) step(lv, s); if (s.dead) continue;
-      const key = s.done ? 'D' : s.k + (dyn ? ':' + Math.round(s.t * 3) : '');
+      const key = s.done ? 'D' : s.k + '/' + s.dir + (dyn ? ':' + Math.round(s.t * 3) : '');
       if (!outs.has(key)) outs.set(key, { s, w, ws: [] }); outs.get(key).ws.push(w); }
     for (const [key, o] of outs) {
       // use the middle of the window of taps that lead to the same planet: most forgiving line
       const ws = o.ws, mid = ws[Math.floor(ws.length / 2)];
       const s = clone(st); for (let i = 0; i < mid; i++) step(lv, s); tap(lv, s); { let n = 0; while (s.mode === 'fly' && !s.dead && n++ < 1200) step(lv, s); }
-      if (s.dead || (s.done ? 'D' : String(s.k)) !== key.split(':')[0]) continue;
+      if (s.dead || (s.done ? 'D' : s.k + '/' + s.dir) !== key.split(':')[0]) continue;
       const nw = [...waits, { w: mid, win: ws.length }];
       if (s.done) { done.push(nw); continue; }
       if (visited.includes(s.k) && !dyn) continue;
