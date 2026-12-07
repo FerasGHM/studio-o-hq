@@ -13,8 +13,9 @@ export function solve(lv, { stride = 2, maxDepth = 14, maxNodes = 4000 } = {}) {
   const seen = new Set();
   let best = null, nodes = 0;
   const hopStats = []; // success ratio for each hop on the best path
+  const target = (lv.stars || []).length;
   function rec(st, depth, path) {
-    if (++nodes > maxNodes || depth > maxDepth) return;
+    if (++nodes > maxNodes || depth > maxDepth || (best && best.stars === target)) return;
     const per = Math.ceil(orbitPeriod(lv, st) / DT) * (dyn ? 3 : 1);
     const outs = new Map();
     let tries = 0, okTries = 0;
