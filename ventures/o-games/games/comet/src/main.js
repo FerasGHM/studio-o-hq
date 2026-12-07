@@ -42,6 +42,7 @@ let cam = { x: 0, y: 0, z: 1, init: false };
 let clearsSinceAd = 0, lastAd = 0;
 let tutorial = false;
 let revived = false;
+let onStep = null; // test/recording hook
 let rotateShown = false;
 
 function startLevel(i, { instant = false } = {}) {
@@ -231,7 +232,7 @@ function update(dtReal) {
   const dt = dtReal * slow;
   if (scene === 'game' && !st.dead && !st.done) {
     acc += dt;
-    while (acc >= DT) { step(lv, st); acc -= DT; if (st.dead || st.done) { acc = 0; break; } }
+    while (acc >= DT) { step(lv, st); if (onStep) onStep(st); acc -= DT; if (st.dead || st.done) { acc = 0; break; } }
     if (mode === 'endless' && !st.dead) extendEndless(endless);
     time = st.t;
     handleEvents();
@@ -516,6 +517,6 @@ async function boot() {
   document.getElementById('boot')?.remove();
   PF.loadingStop();
   requestAnimationFrame(frame);
-  window.__game = { get st() { return st; }, get lv() { return lv; }, get scene() { return scene; }, startLevel, startEndless, save: () => save, press };
+  window.__game = { get st() { return st; }, get lv() { return lv; }, get scene() { return scene; }, startLevel, startEndless, save: () => save, press, set onStep(f) { onStep = f; } };
 }
 boot();

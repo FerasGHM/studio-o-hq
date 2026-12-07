@@ -45,6 +45,7 @@ for (const i of args.filter(a => a !== '--write').map(Number)) {
     return sc - Math.abs(w.length - (lv.planets.length - 1)) * 10; };
   if ((lv.worms || []).length || (lv.holes || []).length) { const top = all.slice(0, 40).map(w => [feat(w), w]).sort((a, b) => b[0] - a[0]); all[0] = top[0][1]; }
   const waits = all[0]; const { s, hops } = replay(lv, waits);
+  if (process.env.ROUTE) { console.log(JSON.stringify({ level: i, waits: waits.map(x => x.w), stars: s.stars })); continue; }
   if (!s.done) { console.log(i, lv.name, 'replay failed'); continue; }
   const safe = ([x, y, t]) => (lv.mines || []).every(m => { const [mx, my] = posAt(m, t); return Math.hypot(x - mx, y - my) > m.r + 26; })
     && (lv.sweepers || []).every(sw => { const [mx, my] = sweeperPos(lv, sw, t); return Math.hypot(x - mx, y - my) > sw.r + 26; })
