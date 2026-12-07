@@ -1,6 +1,6 @@
-# دُربة (Durba): Qudurat daily coach, web prototype
+# دُربة (Durba): Qudurat daily coach (web product)
 
-Demand-test prototype for O Apps candidate 1 (`ventures/o-apps/plan.md`). Static site, no backend yet; progress is kept in the browser.
+The product for O Apps candidate 1; it launches as is on its own domain (`ventures/o-apps/plan.md`). Static site, no backend yet; progress is kept in the browser.
 
 ## Run
 `./tools/build.sh` builds both item banks and `app/bank.js`; then open `app/index.html` (works from file:// or any static host).
@@ -14,7 +14,8 @@ Demand-test prototype for O Apps candidate 1 (`ventures/o-apps/plan.md`). Static
 ## Content status
 - 121 quant items: 30 hand-written with independent solvers, plus 91 variants from 16 templates in `tools/gen_quant.py` (seeded, so the bank is reproducible). Template keys are computed in code from the parameters and distractors come from named student errors; the build fails on any mismatch, duplicate or ambiguous choice. Templates still need one Auditor read for wording.
 - 20 verbal items: original, keyed by the GM, **pending native Saudi review and Auditor check** before any public test.
-- Target before the content test: 300 items (quality bar: `ventures/o-apps/quality/qudurat-app.md`).
+- Mini mock exam (2 timed sections of 12, no going back) built.
+- Target for launch: grow verbal items with native review (quality bar: `ventures/o-apps/quality/qudurat-app.md`).
 
 ## Next
 1. Grow the bank to 300 (quant generators per type; verbal batches with review).

@@ -121,6 +121,11 @@
         el("p", { class: "muted", text: digits("10 أسئلة في نحو 10 دقائق، تختارها لك دُربة حسب نقاط ضعفك، مع شرح لكل إجابة.") }),
         el("button", { class: "btn btn-primary", onclick: start }, [state.days.indexOf(today()) >= 0 ? "تدريب إضافي" : "ابدأ تدريب اليوم"])
       ]),
+      el("div", { class: "card" }, [
+        el("h2", { text: "اختبار تجريبي مصغّر" }),
+        el("p", { class: "muted", text: digits("قسمان بنظام الاختبار المحوسب: 12 سؤالًا كميًا ثم 12 سؤالًا لفظيًا، 12 دقيقة لكل قسم، ولا رجوع إلى القسم السابق بعد إنهائه.") }),
+        el("button", { class: "btn btn-ghost", onclick: mockStart }, ["ابدأ الاختبار التجريبي"])
+      ]),
       el("div", { class: "card stats" }, [
         el("div", { class: "stat" }, [el("b", { text: digits(streak()) }), "أيام متتالية"]),
         el("div", { class: "stat" }, [el("b", { text: digits(totalA) }), "سؤالًا محلولًا"]),
@@ -222,6 +227,95 @@
       el("button", { class: "btn btn-primary", onclick: home }, ["الرئيسية"]),
       el("button", { class: "btn btn-ghost", onclick: start }, ["تدريب إضافي"])
     ]);
+  }
+
+
+  // ---------- mini mock exam (digital format: timed sections, no going back to a finished section) ----------
+  var MOCK_PER_SECTION = 12, MOCK_SECS = 12 * 60;
+  var mock = null;
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function mockPick(section) {
+    var pool = BANK.filter(function (q) { return q.section === section; });
+    var reading = pool.filter(function (q) { return q.type === "reading"; });
+    var rest = shuffle(pool.filter(function (q) { return q.type !== "reading"; }));
+    // one of each type first, then fill, so every type appears
+    var byType = {}, out = [];
+    rest.forEach(function (q) { if (!byType[q.type]) { byType[q.type] = 1; out.push(q); } });
+    rest.forEach(function (q) { if (out.indexOf(q) < 0 && out.length < MOCK_PER_SECTION - (section === "verbal" ? reading.length : 0)) out.push(q); });
+    return section === "verbal" ? out.concat(reading) : out;
+  }
+  function mockStart() {
+    mock = { sections: [{ name: "القسم الكمي", items: mockPick("quant") }, { name: "القسم اللفظي", items: mockPick("verbal") }], s: 0, i: 0, ans: {}, flags: {}, results: [] };
+    sectionStart();
+  }
+  function sectionStart() { mock.i = 0; mock.deadline = Date.now() + MOCK_SECS * 1000; clearInterval(mock.timer); mock.timer = setInterval(tick, 1000); mockQuestion(); }
+  function left() { return Math.max(0, Math.round((mock.deadline - Date.now()) / 1000)); }
+  function clock(t) { return digits(Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2)); }
+  function tick() { var c = document.getElementById("clock"); if (c) c.textContent = clock(left()); if (left() <= 0) sectionEnd(); }
+  function mockQuestion() {
+    var sec = mock.sections[mock.s], q = sec.items[mock.i], n = sec.items.length;
+    var choices = q.choices.map(function (c, idx) {
+      var b = el("button", { class: "choice", onclick: function () { mock.ans[q.id] = idx; mockQuestion(); } },
+        [el("span", { class: "l", text: LETTERS[idx] }), el("span", { text: digits(c) })]);
+      if (mock.ans[q.id] === idx) b.style.borderColor = "var(--brand)", b.style.background = "var(--brand-2)";
+      return b;
+    });
+    var grid = el("div", { class: "seg", style: "flex-wrap:wrap" }, sec.items.map(function (it, k) {
+      return el("button", { "aria-pressed": String(k === mock.i), style: "flex:0 0 calc(16.66% - 8px);padding:6px" + (mock.ans[it.id] !== undefined ? ";background:#eef3f1" : "") + (mock.flags[it.id] ? ";border-color:var(--gold)" : ""),
+        onclick: function () { mock.i = k; mockQuestion(); } }, [digits(k + 1)]);
+    }));
+    render([
+      el("div", { class: "qhead" }, [el("span", { text: sec.name + " · " + digits((mock.i + 1) + " / " + n) }), el("b", { id: "clock", text: clock(left()) })]),
+      q.passage ? el("div", { class: "passage", text: digits(q.passage) }) : null,
+      el("div", { class: "stem", text: digits(q.stem) }),
+      el("div", { class: "choices" }, choices),
+      el("div", { class: "row", style: "display:flex;gap:10px;margin-top:14px" }, [
+        el("button", { class: "btn btn-ghost", style: "margin:0", disabled: mock.i === 0 ? "disabled" : null, onclick: function () { if (mock.i > 0) { mock.i--; mockQuestion(); } } }, ["السابق"]),
+        el("button", { class: "btn btn-ghost", style: "margin:0", onclick: function () { mock.flags[q.id] = !mock.flags[q.id]; mockQuestion(); } }, [mock.flags[q.id] ? "إلغاء العلامة" : "علّم للمراجعة"]),
+        el("button", { class: "btn btn-primary", style: "margin:0", onclick: function () { if (mock.i < n - 1) { mock.i++; mockQuestion(); } else confirmEnd(); } }, [mock.i < n - 1 ? "التالي" : "إنهاء القسم"])
+      ]),
+      el("div", { class: "card", style: "margin-top:14px" }, [el("p", { class: "muted", text: "انتقل بين أسئلة هذا القسم بحرية. بعد إنهاء القسم لا يمكن الرجوع إليه." }), grid])
+    ]);
+  }
+  function confirmEnd() {
+    var sec = mock.sections[mock.s], open = sec.items.filter(function (q) { return mock.ans[q.id] === undefined; }).length;
+    var box = el("div", { class: "card", role: "alert" }, [
+      el("p", { text: open ? digits("بقي " + open + " من الأسئلة دون إجابة. هل تريد إنهاء القسم؟") : "هل تريد إنهاء القسم؟ لن تستطيع الرجوع إليه." }),
+      el("button", { class: "btn btn-primary", onclick: sectionEnd }, ["نعم، أنهِ القسم"]),
+      el("button", { class: "btn btn-ghost", onclick: mockQuestion }, ["رجوع"])
+    ]);
+    root.appendChild(box); box.scrollIntoView();
+  }
+  function sectionEnd() {
+    clearInterval(mock.timer);
+    var sec = mock.sections[mock.s];
+    mock.results.push({ name: sec.name, items: sec.items, used: MOCK_SECS - left() });
+    sec.items.forEach(function (q) {
+      var s2 = state.stats[q.type] || (state.stats[q.type] = { a: 0, c: 0 }); s2.a++; if (mock.ans[q.id] === q.answer) s2.c++;
+      var h = state.items[q.id] || (state.items[q.id] = {}); h.seen = (h.seen || 0) + 1; h.wrong = mock.ans[q.id] !== q.answer;
+    });
+    save();
+    if (mock.s === 0) { mock.s = 1; render([el("div", { class: "card" }, [el("h2", { text: "انتهى القسم الكمي" }), el("p", { class: "muted", text: "القسم التالي لفظي، ومدته ١٢ دقيقة." }), el("button", { class: "btn btn-primary", onclick: sectionStart }, ["ابدأ القسم اللفظي"])])]); }
+    else mockResult();
+  }
+  function mockResult() {
+    var cards = mock.results.map(function (r) {
+      var c = r.items.filter(function (q) { return mock.ans[q.id] === q.answer; }).length;
+      return el("div", { class: "stat" }, [el("b", { text: digits(c + "/" + r.items.length) }), r.name]);
+    });
+    var wrong = [].concat.apply([], mock.results.map(function (r) { return r.items; })).filter(function (q) { return mock.ans[q.id] !== q.answer; }).map(function (q) {
+      var a = mock.ans[q.id];
+      return el("div", { class: "review-item" }, [el("div", { text: digits(q.stem) }),
+        el("div", { class: "muted", text: (a === undefined ? "لم تُجب · " : "إجابتك: " + digits(q.choices[a]) + " · ") + "الصواب: " + digits(q.choices[q.answer]) }),
+        el("div", { class: "muted", text: digits(a !== undefined && q.explanation.traps && q.explanation.traps[q.choices[a]] ? q.explanation.traps[q.choices[a]] : q.explanation.why) })]);
+    });
+    render([
+      el("div", { class: "card" }, [el("h2", { text: "نتيجة الاختبار التجريبي" }), el("div", { class: "stats", style: "grid-template-columns:1fr 1fr" }, cards),
+        el("p", { class: "muted", text: "هذه نتيجة تدريبية وليست تقديرًا لدرجتك في اختبار القدرات." })]),
+      wrong.length ? el("div", { class: "card" }, [el("h2", { text: "راجع أخطاءك" })].concat(wrong)) : null,
+      el("button", { class: "btn btn-primary", onclick: home }, ["الرئيسية"])
+    ]);
+    mock = null;
   }
 
   window.__durba = { pickSet: pickSet, state: function () { return state; } };

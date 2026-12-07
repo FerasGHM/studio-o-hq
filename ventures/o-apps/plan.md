@@ -2,8 +2,8 @@
 
 Written: 2026-12-07 by the GM. Evidence: `research/2026-12-07-o-apps-idea-scan.md`, `research/2026-12-07-jordan-rails-and-mobile-apps.md`.
 
-## Approach
-Test demand with real product and content before any store build. For each candidate: a working web prototype of the core loop (not a mockup) plus an Arabic content account posting native, useful content that points to it. Store build only for ideas that pass their gate. Two candidates run in parallel; #3 waits.
+## Approach (revised 2026-12-07 on Feras's direction)
+No test versions. Each product launches complete and polished on its own domain, charging from day one, and the market is the test: are people coming, engaging and paying? Kill or keep on those numbers. The web product is the product; a native app is built only if evidence shows the web leaves money on the table (e.g. app-store discovery or retention needing push notifications), not as a default next step. #3 waits.
 
 ## Candidate 1: Qudurat/Tahsili practice coach (Saudi students), working name دُربة
 
@@ -29,13 +29,15 @@ Test demand with real product and content before any store build. For each candi
 - Arabic App Store/Play keywords (قدرات، تحصيلي، اختبار القدرات).
 - Referral: a free week of Premium for each friend who joins.
 - Once a format proves itself organically: Saudi student UGC creators ($15-150 a video) through an investment case.
-| When (Doha/Amman time) | Step | Done when |
+### Plan and gates
+| When (Amman time) | Step | Done when |
 | --- | --- | --- |
-| 8-9 Dec | Research: top 5 prep apps (pricing, paywall, complaints), exam sections and format, test calendar | Quality bar in `quality/qudurat-app.md` |
-| 9-12 Dec | Web prototype: 10-question daily set, adaptive, Arabic explanations; 300 original questions checked by code (quant) and by Auditor (verbal) | Auditor SHIP on content accuracy |
-| 12-26 Dec | Content test: 2 posts a day (question-of-the-day, speed tricks) on TikTok and Snapchat-style vertical | 14 days of numbers |
+| Done 7 Dec | Product built: adaptive daily set, per-answer explanations, mini mock exam, Auditor review and fixes | In repo |
+| 8-11 Dec | Launch setup after the one yes (domain, Cloudflare hosting, Gumroad membership, Supabase products project, TikTok); native Saudi review of verbal items; grow verbal bank; Auditor SHIP | Live on its domain, charging |
+| From launch | 2 posts a day on TikTok/Snapchat from the real product | Daily numbers in the database |
+| Launch + 14 days | Read the numbers | Decision below |
 
-Gate at 26 Dec (written now, revised same day to include money): pass if ≥ 20 paying subscribers or ≥ 3% of weekly active users paying, AND ≥ 300 users with D7 retention ≥ 15%. Kill if under 100 users and no post over 5K views, or zero paying users with ≥ 300 users (people use it but won't pay). In between: one more two-week round with the weakest link fixed (pricing, checkout or content).
+Read at launch + 14 days (written before launch): keep and scale if ≥ 20 paying subscribers or ≥ 3% of weekly active users paying, with ≥ 300 users and D7 ≥ 15%. Kill if under 100 users and no post over 5K views, or ≥ 300 users and nobody pays. In between: one more 14-day round fixing the weakest link (pricing, checkout or content). A native app is considered only after a keep, if the numbers show the web is the bottleneck.
 
 ## Candidate 2: Ramadan group khatma (hard date), working name ختمتنا معًا
 
@@ -53,20 +55,19 @@ Gate at 26 Dec (written now, revised same day to include money): pass if ≥ 20 
 - Built-in loop: every khatma is shared into a WhatsApp group of 10-30 people, and the completion card is shared again.
 - TikTok/Reels in the 4 weeks before Ramadan: "organise your family khatma in a minute" from the real product, Ramadan-prep content.
 - Mosque and Quran-circle organisers as early users.
+### Plan and gates
+The web product is the product (same approach as Durba). It works today with a tested shared backend.
 | When | Step | Done when |
 | --- | --- | --- |
-| 8-9 Dec | Research: existing khatma/Quran tracker apps, ratings, gaps; Quran text licence (Tanzil/King Fahd Complex terms) | Bar in `quality/khatma-app.md` |
-| 9-14 Dec | Web prototype: create a khatma, invite by link, claim juz', progress card to share | Auditor SHIP |
-| 14-28 Dec | Content test (Arabic): khatma invites, progress cards, Ramadan prep | Numbers |
-| by 2 Jan | Store build starts if gate passes; Google closed test (12 testers x 14 days) must start by 8 Jan; target live by 25 Jan | Live before 8 Feb |
+| By 15 Jan | Launch on its own domain after Durba's setup (same hosting, Supabase products project); its own small launch case | Live |
+| 15 Jan - 8 Feb | Ramadan-prep content (TikTok/Reels), mosque and Quran-circle organisers | Khatmas created before Ramadan |
+| 25 Jan | Early read: ≥ 50 khatmas created with ≥ 3 members on average, else stop spending effort on it | Decision |
+| Eid (~10 Mar) | Final read | Decision below |
 
-Gate at 28 Dec: pass if ≥ 150 khatma groups created with ≥ 3 members on average AND a willingness-to-pay signal (≥ 3% of group creators choose a clearly labelled "notify me when Premium launches" option, or ≥ 20 pre-orders/supporters). Kill otherwise (the date does not move). Competitors are free and small (see research addendum), so usage alone does not prove a business. No Quran text bundled in the prototype; it links out to the user's mushaf app.
+Final read: keep (and run a Premium offer) if ≥ 500 khatmas with ≥ 3 members on average and ≥ 3% of organisers leave a contact for Premium; otherwise archive after Ramadan. Native app only if organisers ask for it in numbers. No Quran text bundled; reading links out to Quran.com.
 
-## Feras's actions
-1. Google Play developer account (personal, $25 once). Start now: identity checks take days, and every new app needs 12 testers for 14 days. Line up 12 people with Android phones and Gmail who will install test builds.
-2. Apple developer account (individual, $99/year). Enrolment takes days; confirm Jordan in App Store Connect banking.
-3. One TikTok account (and Snapchat if easy) for the O Apps Arabic content brand, credentials into the cloud environment secrets, never in chat.
-4. Hosting for web prototypes: shared with O Games if that thread sets one up.
+## What Feras gives
+One yes per launch case (Durba: ~$165, `durba-launch-case.md`). Setup is done by the GM through the built-in browser; Feras only handles card, ID and 2FA moments in one sitting. Store developer accounts are not needed until a native app is justified.
 
 ## Costs
-$124 for store accounts (only spend so far). Claude API cost for AI explanations tracked per active user in the prototype; investment case before any paid content.
+Durba launch ~$165 (see launch case). No live AI cost at launch (explanations are pre-written and checked). Paid content only via an investment case.
