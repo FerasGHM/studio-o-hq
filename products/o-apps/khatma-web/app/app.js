@@ -4,6 +4,7 @@
   var S = window.Store, uid = S.uid(), root = document.getElementById("app");
   var current = null;
 
+  function participants(n) { return n === 1 ? "مشارك واحد" : n === 2 ? "مشاركان" : n <= 10 ? ar(n) + " مشاركين" : ar(n) + " مشاركًا"; }
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -114,10 +115,19 @@
     var noted = k.interested && k.interested[uid];
     return el("div", { class: "card" }, [
       el("h2", { text: "قريبًا: باقة المنظِّم" }),
-      el("p", { class: "muted", text: "ختمات متعددة في وقت واحد، ختمة شهرية متكررة، صفحة ختمة لذكرى من نحب، وبطاقة ختم باسم العائلة. لم تُطلق بعد." }),
-      noted ? el("p", { text: "سنخبرك عند إطلاقها إن شاء الله." }) :
-        el("button", { class: "btn btn-ghost", onclick: function () { S.interest(k.id, uid).then(function () { board(k.id); }); } }, ["أعلمني عند الإطلاق"])
+      el("p", { class: "muted", text: "ختمات متعددة في وقت واحد، ختمة شهرية متكررة، صفحة ختمة لذكرى من نحب، وبطاقة ختم باسم العائلة. لم تُطلق بعد، والسعر المتوقع ٤٩ ريالًا في السنة." }),
+      noted ? el("p", { text: "شكرًا، سنراسلك عند إطلاقها إن شاء الله." }) : contactForm(k)
     ]);
+  }
+
+  function contactForm(k) {
+    var inp = el("input", { type: "text", inputmode: "email", placeholder: "بريدك أو رقم واتساب", "aria-label": "بريدك أو رقم واتساب", maxlength: "60" });
+    return el("div", {}, [inp, el("button", { class: "btn btn-ghost", onclick: function () {
+      var v = inp.value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(v) && !/^\+?[0-9 ]{8,16}$/.test(v)) { inp.focus(); inp.setAttribute("aria-invalid", "true"); return; }
+      S.interest(k.id, uid, v).then(function () { board(k.id); });
+    } }, ["أعلمني عند الإطلاق"]),
+      el("p", { class: "muted", text: "نستخدمه لهذا الإشعار فقط." })]);
   }
 
   function sheet(k, p) {
@@ -176,7 +186,7 @@
     x.fillStyle = "#ffffff"; x.font = "700 56px 'IBM Plex Sans Arabic', sans-serif"; wrap(x, k.title, W / 2, 560, 860, 72);
     if (k.intent) { x.fillStyle = "#e0c58a"; x.font = "700 46px Amiri, serif"; wrap(x, k.intent, W / 2, 720, 860, 60); }
     x.fillStyle = "#cfe0e5"; x.font = "500 40px 'IBM Plex Sans Arabic', sans-serif";
-    x.fillText(ar(30) + " جزءًا · " + ar(people) + " مشاركًا", W / 2, 920);
+    x.fillText(ar(30) + " جزءًا · " + participants(people), W / 2, 920);
     x.fillText(new Date().toLocaleDateString("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }), W / 2, 990);
     x.fillStyle = "rgba(255,255,255,.6)"; x.font = "400 30px 'IBM Plex Sans Arabic', sans-serif"; x.fillText("ختمتنا معًا", W / 2, H - 190);
   }

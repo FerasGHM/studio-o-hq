@@ -39,6 +39,7 @@
     return n;
   }
   function render(nodes) { root.innerHTML = ""; nodes.forEach(function (n) { if (n) root.appendChild(n); }); window.scrollTo(0, 0); }
+  function minutes(n) { return n === 1 ? "دقيقة واحدة" : n === 2 ? "دقيقتين" : n <= 10 ? n + " دقائق" : n + " دقيقة"; }
   function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
 
   function mastery(type) {
@@ -62,7 +63,9 @@
     var picked = [];
     var reading = BANK.filter(function (q) { return q.type === "reading"; });
     // Reading items come as a passage group; include them when reading is weak or not yet seen.
-    var readFirst = mastery("reading") < 0.7 || !(state.stats.reading && state.stats.reading.a);
+    var readSeen = reading.some(function (q) { return state.items[q.id]; });
+    // One passage for now: show it first time, then every third session while reading is weak.
+    var readFirst = !readSeen || (mastery("reading") < 0.6 && state.sessions % 3 === 2);
     if (readFirst && nVerbal >= reading.length + 1) { picked = picked.concat(reading); nVerbal -= reading.length; }
     picked = picked.concat(pickFrom("verbal", nVerbal, picked));
     picked = picked.concat(pickFrom("quant", SET_SIZE - picked.length, picked));
@@ -126,7 +129,7 @@
       el("div", { class: "card" }, [
         el("h2", { text: "مسارك" }),
         el("div", { class: "seg" }, [trackBtn("science", "علمي"), trackBtn("theory", "نظري")]),
-        el("p", { class: "muted", text: state.track === "science" ? digits("توزيع الأسئلة: 55% لفظي و45% كمي، كما في الاختبار.") : digits("توزيع الأسئلة: 75% لفظي و25% كمي، كما في الاختبار.") }),
+        el("p", { class: "muted", text: state.track === "science" ? digits("كل تدريب: 6 لفظي و4 كمي، قريب من توزيع الاختبار (55% لفظي و45% كمي).") : digits("كل تدريب: 8 لفظي و2 كمي، قريب من توزيع الاختبار (75% لفظي و25% كمي).") }),
         el("h2", { text: "الأرقام", style: "margin-top:10px" }),
         el("div", { class: "seg" }, [
           el("button", { "aria-pressed": String(state.eastern), onclick: function () { state.eastern = true; save(); home(); } }, ["١٢٣"]),
@@ -185,7 +188,8 @@
     after.appendChild(el("div", { class: "explain" }, [
       el("div", { class: "verdict " + (ok ? "ok" : "bad"), text: ok ? "إجابة صحيحة" : "الإجابة الصحيحة: " + LETTERS[q.answer] }),
       el("p", {}, [el("span", { class: "k", text: "لماذا؟ " }), digits(q.explanation.why)]),
-      el("p", {}, [el("span", { class: "k", text: ok ? "فخ شائع: " : "لماذا يغري الخطأ؟ " }), digits(q.explanation.trap)]),
+      !ok ? el("p", {}, [el("span", { class: "k", text: "إجابتك: " }), digits(LETTERS[idx] + ") " + q.choices[idx])]) : null,
+      el("p", {}, [el("span", { class: "k", text: "فخ شائع: " }), digits(q.explanation.trap)]),
       el("p", {}, [el("span", { class: "k", text: "طريقة أسرع: " }), digits(q.explanation.trick)]),
       el("p", { class: "muted", text: digits("وقتك: " + secs + " ث (المعدل في الاختبار نحو 60 ث)") })
     ]));
@@ -211,7 +215,7 @@
       el("div", { class: "card" }, [
         el("p", { class: "muted", text: "نتيجة تدريب اليوم", style: "text-align:center;margin:0" }),
         el("div", { class: "big", text: digits(c + " / " + a.length) }),
-        el("p", { class: "muted", text: digits("في " + mins + " دقيقة. سيركّز تدريب الغد على الأنواع التي أخطأت فيها."), style: "text-align:center" })
+        el("p", { class: "muted", text: digits("في " + minutes(mins) + ". سيركّز تدريب الغد على الأنواع التي أخطأت فيها."), style: "text-align:center" })
       ]),
       wrong.length ? el("div", { class: "card" }, [el("h2", { text: "راجع أخطاءك" })].concat(wrong)) : null,
       el("button", { class: "btn btn-primary", onclick: home }, ["الرئيسية"]),

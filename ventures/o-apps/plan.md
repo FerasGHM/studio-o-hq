@@ -5,19 +5,19 @@ Written: 2026-12-07 by the GM. Evidence: `research/2026-12-07-o-apps-idea-scan.m
 ## Approach
 Test demand with real product and content before any store build. For each candidate: a working web prototype of the core loop (not a mockup) plus an Arabic content account posting native, useful content that points to it. Store build only for ideas that pass their gate. Two candidates run in parallel; #3 waits.
 
-## Candidate 1: Qudurat/Tahsili AI coach (Saudi students), working name دُربة
+## Candidate 1: Qudurat/Tahsili practice coach (Saudi students), working name دُربة
 
 ### Why it's a good product (evidence)
-- Paying demand is proven: four Qudurat/Tahsili prep apps by individual Saudi developers sit in the SA top-40 grossing Education chart (AppBrain, Nov 2026), and competitors charge $9.99/month or $39.99/year ([Jahez](https://apps.apple.com/us/app/id1609697872)) or $11.99 one-off ([Qodorat](https://apps.apple.com/app/id1663636321)).
+- Paying demand is proven: four Qudurat/Tahsili prep apps by individual developers sit in the SA top-40 grossing Education chart (AppBrain, Nov 2026), and competitors charge $9.99/month or $39.99/year ([Jahez](https://apps.apple.com/us/app/id1609697872)) or $11.99 one-off ([Qodorat](https://apps.apple.com/app/id1663636321)).
 - Recurring, high-stakes need: the GAT decides university admission; five attempts in three years, so students prep repeatedly.
-- Incumbents are static question banks; the biggest free one has 1M+ downloads but a 3.5 average on written reviews ([MWM](https://mwm.ai/apps/qys-lqdrt/953441582)). Our wedge is AI: adaptive daily practice and an explanation of every mistake.
+- Most incumbents are question banks (one, Jahez, now claims AI-powered courses); the biggest free one has 1M+ downloads, 4.3★ from 6.2K ratings, but written reviews average 3.5 ([MWM](https://mwm.ai/apps/qys-lqdrt/953441582)). Our wedge: adaptive daily practice and a three-part explanation of every mistake (why, the trap, the faster method). Explanations are written with AI and checked; the app itself does not run live AI yet, and marketing must not say it does.
 - We can build it to the bar: quant keys verified by code, verbal reviewed by a native Saudi reviewer.
 
 ### How it makes money
 - Free: 10-question daily set with full explanations (the hook).
 - Paid (hard paywall on everything beyond the daily set): unlimited adaptive practice, full mock exams in the digital format, weakness reports. Prices to test: 39 SAR/month, 99 SAR "until your exam" (3 months). Benchmarked to competitors above.
 - Store fee 15% under the small business programs ([Apple](https://developer.apple.com/app-store/small-business-program/), [Google](https://support.google.com/googleplay/android-developer/answer/112622?hl=en)).
-- Planning math (assumptions, not forecasts): 10,000 installs in the first 3 months from organic content x 5% paying (between RevenueCat's 2.1% freemium and 10.7% hard-paywall medians) = 500 payers x ~80 SAR net ≈ 40,000 SAR (~$10.7K). Bad case: 2% = ~$4K. AI cost per active user is tracked and must stay under 10% of revenue.
+- Planning math (assumptions, not forecasts): 10,000 installs in the first 3 months from organic content x 5% paying (between the 2.1% freemium and 10.7% hard-paywall medians in [RevenueCat State of Subscription Apps 2026](https://www.revenuecat.com/state-of-subscription-apps-2026/)) = 500 payers x ~80 SAR net ≈ 40,000 SAR (~$10.7K). Bad case: 2% = ~$4K. AI cost per active user is tracked and must stay under 10% of revenue.
 
 - **Web version charges from day one (GM decision, 2026-12-07).** Checkout via a Gumroad membership (Gumroad pays out to Jordan; it is merchant of record and handles VAT). Gumroad supports monthly and quarterly memberships and 1-week or 1-month free trials ([docs](https://www.mintlify.com/antiwork/gumroad/features/subscriptions)). Access is unlocked with the membership's license key, checked against `/v2/licenses/verify`, which needs no token and returns `subscription_cancelled_at`, `subscription_failed_at` and `subscription_ended_at` ([docs](https://www.mintlify.com/antiwork/gumroad/api/licenses/verify)); the check runs server-side (Supabase edge function) so the key isn't trusted from the browser alone.
 - Fees on Gumroad: about 10% + $0.50 plus card processing, roughly 13% + $0.80 per charge ([Checkout Page, a competitor's summary](https://checkoutpage.com/blog/gumroad-fees)). On 39 SAR (~$10.40) that is ~20%, so the 99 SAR quarterly plan is the one we push. Store apps later pay 15%.
@@ -41,7 +41,7 @@ Gate at 26 Dec (written now, revised same day to include money): pass if ≥ 20 
 
 ### Why it might be a good product (evidence and doubts)
 - The job is real and seasonal: families and friends organise group khatmas every Ramadan, usually as a numbered list in a WhatsApp group.
-- Existing apps are weak: small, free, some unmaintained since 2020 (see research addendum).
+- Existing apps are weak: small and free, and one has not been updated since 2020 (see research addendum).
 - Doubt: none of them shows that people pay. This is the riskiest assumption, so the gate tests it directly.
 
 ### How it makes money (hypothesis)

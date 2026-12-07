@@ -37,8 +37,8 @@
     setDone: function (id, n, uid, done) {
       return this._mut(id, n, function (p) { if (p.holder !== uid) return "forbidden"; p.done = done; });
     },
-    interest: function (id, uid) {
-      return this._mut(id, 1, function (p, k) { k.interested = k.interested || {}; k.interested[uid] = Date.now(); });
+    interest: function (id, uid, contact) {
+      return this._mut(id, 1, function (p, k) { k.interested = k.interested || {}; k.interested[uid] = { at: Date.now(), contact: contact }; });
     },
     subscribe: function (fn) { window.addEventListener("storage", function (e) { if (e.key === KEY) fn(); }); }
   };

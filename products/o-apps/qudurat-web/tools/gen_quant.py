@@ -26,8 +26,31 @@ def counted(n, one, two, few, many):
     return f"{n} {many}"
 
 
-def hrs(n): return counted(n, "ساعة واحدة", "ساعتين", "ساعات", "ساعة")
-def boxes(n): return counted(n, "علبة واحدة", "علبتين", "علب", "علبة")
+NOUNS = {  # singular genitive, dual (accusative/genitive), plural, singular accusative (tamyiz 11-99)
+    "hour": ("ساعة", "ساعتين", "ساعات", "ساعة"),
+    "box": ("علبة", "علبتين", "علب", "علبة"),
+    "riyal": ("ريال", "ريالين", "ريالات", "ريالًا"),
+    "visitor": ("زائر", "زائرين", "زوار", "زائرًا"),
+}
+
+
+def cnt(n, noun):
+    """Number + counted noun with Arabic agreement (tamyiz al-adad).
+    1 and 2 are written as words; 3-10 take the genitive plural; 11-99 the accusative
+    singular; round hundreds/thousands the genitive singular. For n > 100 the last two
+    digits decide (x03-x10 plural, x11-x99 accusative singular)."""
+    sg, du, pl, acc = NOUNS[noun]
+    if n == 1: return sg + " واحد" + ("ة" if sg.endswith("ة") else "")
+    if n == 2: return du
+    r = n % 100
+    if n > 100 and r in (1, 2): return f"{n} {sg}"
+    if 3 <= r <= 10: return f"{n} {pl}"
+    if 11 <= r <= 99: return f"{n} {acc}"
+    return f"{n} {sg}"  # r == 0: 100, 200, 1000 ...
+
+
+def hrs(n): return cnt(n, "hour")
+def boxes(n): return cnt(n, "box")
 
 
 def T(id_, type_, diff, stem, ans, wrong, why, trap, trick, unit=""):
@@ -48,9 +71,10 @@ def percent_of(r, i):
 def percent_change(r, i):
     a = r.choice([40, 50, 80, 120, 150, 200, 250]); p = r.choice([10, 20, 25, 40, 50]); b = a + a * p // 100
     if (b - a) * 100 % a or (b - a) * 100 % b: return None
+    if (a, p) in ((80, 25), (120, 25)): return None  # same numbers as hand items q-ar-03, q-da-02
     ans = F(b - a, a) * 100
     return dict(id=f"g-chg-{i}", type="data", difficulty=2,
-                stem=f"ارتفع عدد زوار موقع من {a} إلى {b} زائر. ما نسبة الزيادة؟",
+                stem=f"ارتفع عدد زوار موقع من {a} إلى {cnt(b, 'visitor')}. ما نسبة الزيادة؟",
                 choices=[fnum(ans) + "%", fnum(F(b - a, b) * 100) + "%", fnum(F(b, a) * 100) + "%", fnum(ans * 2) + "%"],
                 solve=lambda v=ans: v, unit="%",
                 why=f"الزيادة {b - a}، ونسبتها إلى القيمة الأصلية {a} تساوي {fnum(ans)}%.",
@@ -62,8 +86,8 @@ def unit_rate(r, i):
     k = r.choice([3, 4, 5, 6]); u = r.choice([3, 4, 6, 7, 8, 9]); m = r.choice([7, 9, 11, 12, 15])
     if m == k: return None
     c = k * u; ans = u * m
-    return T(f"g-rate-{i}", "arithmetic", 1, f"ثمن {boxes(k)} {c} ريالًا. كم ثمن {boxes(m)}؟", ans, [c * m // k + u, k * m, c + m],
-             f"ثمن العلبة {c} ÷ {k} = {u}، إذن {m} علبة = {ans} ريالًا.",
+    return T(f"g-rate-{i}", "arithmetic", 1, f"ثمن {boxes(k)} {cnt(c, 'riyal')}. كم ثمن {boxes(m)}؟", ans, [c * m // k + u, k * m, c + m],
+             f"ثمن العلبة {c} ÷ {k} = {u}، إذن ثمن {boxes(m)} = {cnt(ans, 'riyal')}.",
              f"{k * m} تأتي من ضرب عدد العلب في بعضها بدل سعر الوحدة.",
              "أوجد سعر الوحدة ثم اضرب.")
 
@@ -81,6 +105,7 @@ def avg_add(r, i):
 
 def discounts(r, i):
     p = r.choice([10, 20, 25, 30, 40, 50]); q = r.choice([10, 20, 50])
+    if (p, q) == (20, 10): return None  # same as hand item q-ar-08
     ans = (1 - F(100 - p, 100) * F(100 - q, 100)) * 100
     return dict(id=f"g-disc-{i}", type="arithmetic", difficulty=3,
                 stem=f"خُصم {p}% من سعر سلعة، ثم خُصم {q}% من السعر بعد الخصم. ما نسبة الخصم الكلية؟",
@@ -92,11 +117,11 @@ def discounts(r, i):
 
 
 def work_rate(r, i):
-    a, b = r.choice([(6, 3), (4, 12), (10, 15), (12, 6), (20, 30), (8, 24), (6, 12)])
+    a, b = r.choice([(4, 12), (10, 15), (6, 12), (20, 30), (8, 24), (12, 24)])  # unordered, none equal to hand item q-ar-10 (6, 3)
     ans = 1 / (F(1, a) + F(1, b))
     return T(f"g-work-{i}", "arithmetic", 3, f"تملأ حنفية حوضًا في {hrs(a)}، وتملؤه أخرى في {hrs(b)}. في كم ساعة تملآنه معًا؟",
              ans, [F(a + b, 2), a + b, abs(a - b)],
-             f"في الساعة تملآن 1/{a} + 1/{b} = {fnum(1 / ans)} من الحوض، إذن الزمن {fnum(ans)} ساعة.",
+             f"في الساعة تملآن 1/{a} + 1/{b} = {fnum(1 / ans)} من الحوض، إذن الزمن " + (hrs(int(ans)) if F(ans).denominator == 1 else f"{fnum(ans)} ساعة") + ".",
              "متوسط الزمنين خطأ شائع، والعمل المشترك أسرع من الأسرع منهما.",
              f"الجواب يجب أن يكون أقل من {min(a, b)}، فاستبعد ما سواه.")
 
@@ -174,7 +199,7 @@ def median(r, i):
 def ratio(r, i):
     a, b = r.choice([(2, 3), (3, 5), (1, 4), (4, 5), (2, 5), (3, 7)]); k = r.choice([4, 6, 8, 10, 12])
     n = (a + b) * k
-    return T(f"g-ratio-{i}", "arithmetic", 2, f"قُسّم مبلغ {n} ريالًا بين أخوين بنسبة {a} : {b}. كم نصيب الأكبر حظًا؟",
+    return T(f"g-ratio-{i}", "arithmetic", 2, f"قُسّم مبلغ {cnt(n, 'riyal')} بين أخوين بنسبة {a} : {b}. كم نصيب الأكبر حظًا؟",
              b * k, [a * k, F(n, b), F(n, 2)],
              f"عدد الأجزاء {a + b}، والجزء {n} ÷ {a + b} = {k}، ونصيب الأكبر {b} × {k} = {b * k}.",
              f"{a * k} هو نصيب الأصغر.", "اجمع أجزاء النسبة ثم أوجد قيمة الجزء الواحد.")
