@@ -19,6 +19,10 @@ Test demand with real product and content before any store build. For each candi
 - Store fee 15% under the small business programs ([Apple](https://developer.apple.com/app-store/small-business-program/), [Google](https://support.google.com/googleplay/android-developer/answer/112622?hl=en)).
 - Planning math (assumptions, not forecasts): 10,000 installs in the first 3 months from organic content x 5% paying (between RevenueCat's 2.1% freemium and 10.7% hard-paywall medians) = 500 payers x ~80 SAR net ≈ 40,000 SAR (~$10.7K). Bad case: 2% = ~$4K. AI cost per active user is tracked and must stay under 10% of revenue.
 
+- **Web version charges from day one (GM decision, 2026-12-07).** Checkout via a Gumroad membership (Gumroad pays out to Jordan; it is merchant of record and handles VAT). Gumroad supports monthly and quarterly memberships and 1-week or 1-month free trials ([docs](https://www.mintlify.com/antiwork/gumroad/features/subscriptions)). Access is unlocked with the membership's license key, checked against `/v2/licenses/verify`, which needs no token and returns `subscription_cancelled_at`, `subscription_failed_at` and `subscription_ended_at` ([docs](https://www.mintlify.com/antiwork/gumroad/api/licenses/verify)); the check runs server-side (Supabase edge function) so the key isn't trusted from the browser alone.
+- Fees on Gumroad: about 10% + $0.50 plus card processing, roughly 13% + $0.80 per charge ([Checkout Page, a competitor's summary](https://checkoutpage.com/blog/gumroad-fees)). On 39 SAR (~$10.40) that is ~20%, so the 99 SAR quarterly plan is the one we push. Store apps later pay 15%.
+- Risk: Gumroad checkout is card/PayPal; many Saudi students use mada. If checkout drop-off is high, add PayTabs (has mada; Jordan merchant) before blaming the product.
+
 ### How we market it
 - TikTok and Snapchat (Snapchat is big in KSA): daily "سؤال قدرات في 10 ثوانٍ" videos recorded from the real app, speed tricks, common traps; Arabic, Saudi-friendly. Jordan location helps reach MENA feeds.
 - Exam-calendar pushes around ETEC registration and test windows.
@@ -31,7 +35,7 @@ Test demand with real product and content before any store build. For each candi
 | 9-12 Dec | Web prototype: 10-question daily set, adaptive, Arabic explanations; 300 original questions checked by code (quant) and by Auditor (verbal) | Auditor SHIP on content accuracy |
 | 12-26 Dec | Content test: 2 posts a day (question-of-the-day, speed tricks) on TikTok and Snapchat-style vertical | 14 days of numbers |
 
-Gate at 26 Dec (written now): pass if prototype has ≥ 300 users with D7 retention ≥ 15%, or ≥ 500 waitlist signups, and at least 2 posts over 10K views from KSA. Kill if under 100 users and no post over 5K views.
+Gate at 26 Dec (written now, revised same day to include money): pass if ≥ 20 paying subscribers or ≥ 3% of weekly active users paying, AND ≥ 300 users with D7 retention ≥ 15%. Kill if under 100 users and no post over 5K views, or zero paying users with ≥ 300 users (people use it but won't pay). In between: one more two-week round with the weakest link fixed (pricing, checkout or content).
 
 ## Candidate 2: Ramadan group khatma (hard date), working name ختمتنا معًا
 
