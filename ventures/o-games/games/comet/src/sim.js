@@ -3,7 +3,7 @@ export const DT = 1 / 120;
 export const SPEED = 250;      // comet speed, world units per second
 export const COMET_R = 7;      // comet hit radius (inside the drawn body)
 export const STAR_R = 20;      // pickup radius
-const MAX_FLIGHT = 4;          // seconds adrift before "lost"
+export const RANGE = 1.3;       // seconds of flight before the comet fizzles out
 
 const TAU = Math.PI * 2;
 
@@ -140,7 +140,7 @@ export function step(lv, st) {
       }
     }
     if (st.mode === 'fly') {
-      if (st.ft > MAX_FLIGHT || st.x < st.lim.x0 || st.x > st.lim.x1 || st.y < st.lim.y0 || st.y > st.lim.y1) { kill(st, 'lost'); return; }
+      if (st.ft > (lv.range || RANGE) || st.x < st.lim.x0 || st.x > st.lim.x1 || st.y < st.lim.y0 || st.y > st.lim.y1) { kill(st, 'lost'); return; }
     }
   }
   // hazards hit in orbit or in flight
