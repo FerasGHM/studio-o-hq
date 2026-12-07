@@ -20,4 +20,4 @@ Demand-test prototype for O Apps candidate 1 (`ventures/o-apps/plan.md`). Static
 1. Grow the bank to 300 (quant generators per type; verbal batches with review).
 2. Mock-exam mode copying the digital format (no going back between sections).
 3. Hosting plus a sign-up so we can measure D1/D7 retention (Supabase).
-4. Auditor gate, then Feras reviews (first output of this type).
+4. Auditor gate (Feras does not review work; the Auditor is the gate).
