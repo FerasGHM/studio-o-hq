@@ -296,7 +296,7 @@ def main():
         answer = rotated.index(ch[matches[0]])
         out.append(dict(id=it["id"], section="quant", type=it["type"], difficulty=it["difficulty"],
                         stem=it["stem"], choices=rotated, answer=answer,
-                        explanation=dict(why=it["why"], trap=it["trap"], trick=it["trick"]),
+                        explanation=dict(why=it["why"], trap=it["trap"], trick=it["trick"], traps=it.get("traps", {})),
                         review=dict(key_check="code", status="key verified by solver")))
     if errors:
         print("BUILD FAILED"); print("\n".join(errors)); sys.exit(1)

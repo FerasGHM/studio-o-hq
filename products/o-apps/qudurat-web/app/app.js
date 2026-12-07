@@ -189,7 +189,8 @@
       el("div", { class: "verdict " + (ok ? "ok" : "bad"), text: ok ? "إجابة صحيحة" : "الإجابة الصحيحة: " + LETTERS[q.answer] }),
       el("p", {}, [el("span", { class: "k", text: "لماذا؟ " }), digits(q.explanation.why)]),
       !ok ? el("p", {}, [el("span", { class: "k", text: "إجابتك: " }), digits(LETTERS[idx] + ") " + q.choices[idx])]) : null,
-      el("p", {}, [el("span", { class: "k", text: "فخ شائع: " }), digits(q.explanation.trap)]),
+      !ok && q.explanation.traps && q.explanation.traps[q.choices[idx]] ? el("p", {}, [el("span", { class: "k", text: "من أين جاء هذا الخطأ؟ " }), digits(q.explanation.traps[q.choices[idx]])]) :
+        el("p", {}, [el("span", { class: "k", text: "فخ شائع: " }), digits(q.explanation.trap)]),
       el("p", {}, [el("span", { class: "k", text: "طريقة أسرع: " }), digits(q.explanation.trick)]),
       el("p", { class: "muted", text: digits("وقتك: " + secs + " ث (المعدل في الاختبار نحو 60 ث)") })
     ]));
