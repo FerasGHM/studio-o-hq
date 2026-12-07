@@ -21,10 +21,10 @@ Saudi students aged 17-19 in their final secondary year or retaking the GAT, stu
 | Jahez Academy | 15,000+ questions, 120 mocks, stats, AI courses claimed | $9.99/month, $27.99/3 months, $39.99/year ([App Store](https://apps.apple.com/us/app/id1609697872)) | Only 2 ratings; depth of explanations unknown |
 | قياس القدرات (bader alshammari) | Free bank, ads | Free + ad removal | 4.3★ from 6.2K ratings (well liked); written reviews average 3.5 ([MWM](https://mwm.ai/apps/qys-lqdrt/953441582)) |
 | Individual-dev apps (الموجه، مجتهد، دال…) | Banks, explanations | One-off or subscriptions | Unknown depth; not reviewed hands-on yet |
-Our edge: explanation of the specific wrong answer the student chose, adaptive selection by weak type, mock exams in the real digital format, clean and ad-free. Noon is the main threat: well funded and moving into AI paths. We do **not** win on price (Jahez costs about the same and has far more content) or on volume (166 items vs 15,000+). We can only win on explanation quality, adaptivity and polish, and we must grow the bank fast (see risks).
+Our edge: explanation of the specific wrong answer the student chose, adaptive selection by weak type, mock exams in the real digital format, clean and ad-free. Noon is the main threat: well funded and moving into AI paths. We do **not** win on price (Jahez costs about the same and has far more content) or on volume (553 items vs 15,000+). We can only win on explanation quality, adaptivity and polish, and we must grow the bank fast (see risks).
 
 ## 5. Product (built)
-Web app on its own domain. Free: 10-question daily set with full explanations. Premium: unlimited adaptive practice and mock exams. 166 questions now (118 maths with keys verified by code; 48 verbal pending native Saudi review). Target at launch: 300+.
+Web app on its own domain. Free: 10-question daily set with full explanations. Premium: unlimited adaptive practice and mock exams. 553 questions now (505 maths from 24 code-verified templates plus hand items; 48 verbal pending native Saudi review). Target at launch: 1,000+, with verbal the bottleneck.
 
 ## 6. Revenue model and unit economics
 - Prices: 39 SAR/month (~$10.40) and 99 SAR per 3 months (~$26.40), via Gumroad membership.
