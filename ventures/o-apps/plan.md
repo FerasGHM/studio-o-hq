@@ -22,7 +22,7 @@ Gate at 26 Dec (written now): pass if prototype has ≥ 300 users with D7 retent
 | 14-28 Dec | Content test (Arabic): khatma invites, progress cards, Ramadan prep | Numbers |
 | by 2 Jan | Store build starts if gate passes; Google closed test (12 testers x 14 days) must start by 8 Jan; target live by 25 Jan | Live before 8 Feb |
 
-Gate at 28 Dec: pass if ≥ 150 khatma groups created with ≥ 3 members on average, or ≥ 500 signups. Kill otherwise (the date does not move).
+Gate at 28 Dec: pass if ≥ 150 khatma groups created with ≥ 3 members on average AND a willingness-to-pay signal (≥ 3% of group creators choose a clearly labelled "notify me when Premium launches" option, or ≥ 20 pre-orders/supporters). Kill otherwise (the date does not move). Competitors are free and small (see research addendum), so usage alone does not prove a business. No Quran text bundled in the prototype; it links out to the user's mushaf app.
 
 ## Feras's actions
 1. Google Play developer account (personal, $25 once). Start now: identity checks take days, and every new app needs 12 testers for 14 days. Line up 12 people with Android phones and Gmail who will install test builds.

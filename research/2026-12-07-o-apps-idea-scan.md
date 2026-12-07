@@ -32,3 +32,12 @@ Google Play 12-tester rule applies per app for personal accounts created after 1
 - Revenue estimates per candidate competitor (paid tools like Appfigures/Sensor Tower would give these; not yet requested).
 - Number of Qudurat test takers per year (official Etec figure not yet found).
 - Group-khatma competitor check (Khatmah-style apps) and their ratings.
+
+## Addendum (same day): group khatma competitors
+- Khitmah الختمة الجماعية (Picasso Interactive): free, no Quran text, reserve juz'/hizb and mark done; last update April 2020; no ratings shown ([App Store](https://apps.apple.com/app/id1509779816)).
+- Khitmitna ختمتنا (individual): free, groups, chat, prayer times; under 1K downloads, 4.4 from 13 ratings ([MWM](https://mwm.ai/apps/khitmitna/1541461263)).
+- Hateam (Wisdomland): free, group khatm circles, auto page assignment, Ramadan planning; optional "support" purchases $4.99-$99.99; 5.0 from 4 ratings ([App Store](https://apps.apple.com/us/app/hateam/id6756115835)).
+- Large mushaf apps (e.g. ختمة Khatmah, [App Store](https://apps.apple.com/sa/app/id543090051)) cover individual khatma.
+- Quran text: Tanzil says its resources are for non-commercial purposes ([Tanzil FAQ](https://www.tanzil.net/docs/faq)). A khatma tracker can work without bundling the text (assign juz'/pages, open the user's own mushaf app), which avoids the licence question.
+
+GM judgment: the job is real and the existing apps are weak, but none shows that people pay; all are free or donation-based. Candidate 2 is a reach and brand test with an unproven revenue model, so its gate must include a willingness-to-pay signal. Candidate 1 stays the lead bet.
