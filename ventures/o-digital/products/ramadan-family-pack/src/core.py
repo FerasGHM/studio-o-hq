@@ -36,9 +36,9 @@ body {{ font-family: 'Nunito', sans-serif; color: {INK}; -webkit-print-color-adj
 .ph {{ position: relative; height: 27mm; border-radius: 5mm; overflow: hidden; background: {night};
        display: flex; align-items: center; justify-content: space-between; padding: 0 7mm; flex: none;
        {'border: 0.5mm solid ' + INK + ';' if ink else ''} }}
-.ph .pat {{ position: absolute; inset: 0; opacity: {0.5 if ink else 1}; }}
+.ph .pat {{ position: absolute; inset: 0; opacity: {0.5 if ink else 1}; -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 22%, #000 40%, #000 60%, transparent 78%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, transparent 22%, #000 40%, #000 60%, transparent 78%, transparent 100%); }}
 .ph .t-en, .ph .t-ar {{ position: relative; color: {hdr_txt}; z-index: 1; padding: 1.2mm 4mm; border-radius: 3mm;
-       background: {'#fff' if ink else NIGHT}; }}
+       background: transparent; }}
 .ph .t-en {{ font-family: 'Nunito'; font-weight: 900; font-size: 17pt; line-height: 1.05; }}
 .ph .t-en small {{ display: block; font-weight: 700; font-size: 9pt; color: {INK if ink else GOLD}; letter-spacing: .02em; }}
 .ph .t-ar {{ font-family: 'Baloo'; font-weight: 800; font-size: 21pt; line-height: 1.15; direction: rtl; text-align: right; }}

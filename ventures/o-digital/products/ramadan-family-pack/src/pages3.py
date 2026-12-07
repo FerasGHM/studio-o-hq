@@ -260,9 +260,9 @@ def puz_next(ink):
     for seq in NEXT_ROWS:
         cells = "".join(f'<div style="width:20mm;height:20mm;padding:2.5mm;border-radius:3mm;background:#fff;border:0.3mm solid #d9d3c2">{icon_svg(n, sw=1.6)}</div>' for n in seq)
         cells += f'<div style="width:20mm;height:20mm;border:0.6mm dashed {INK};border-radius:3mm;display:flex;align-items:center;justify-content:center;font-family:Nunito;font-weight:900;font-size:18pt;color:#b0adc4">?</div>'
-        rows += f'<div style="display:flex;gap:3mm;justify-content:center;align-items:center">{cells}</div>'
+        rows += f'<div style="display:flex;gap:3mm;justify-content:center;align-items:center;width:100%">{cells}</div>'
     body = (instr("Look at each row. What comes next? Draw it in the empty box.", "انظر إلى كل صف. ما الذي يأتي بعد ذلك؟ ارسمه في المربع الفارغ.") +
-            f'<div style="flex:1;display:flex;flex-direction:column;justify-content:space-around">{rows}</div>')
+            f'<div style="flex:1;display:flex;flex-direction:column;justify-content:space-around;align-items:center">{rows}</div>')
     return puz_page(ink, "What comes next?", "ماذا يأتي بعد ذلك؟", body, "ages 3–6", "من 3 إلى 6 سنوات")
 
 
@@ -285,7 +285,7 @@ def puz_match(ink):
     grid = f'<div style="flex:1;display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-rows:repeat(6,minmax(0,1fr));align-items:center;gap:0 14mm;padding:0 4mm">{rows}</div>'
     body = instr("Draw a line from each picture to its English word and to its Arabic word.",
                  "صِل كل صورة بكلمتها الإنجليزية وبكلمتها العربية.") + grid
-    return puz_page(ink, "Match the words", "صِل الكلمات", body, "ages 5–9", "من 5 إلى 9 سنوات")
+    return puz_page(ink, "Match the words", "صِل الكلمات", body, "ages 5–8", "من 5 إلى 8 سنوات")
 
 
 QUIZ = [
@@ -362,11 +362,11 @@ def certificate(ink):
   </div>
   <div style="width:100%;display:flex;justify-content:space-between;gap:10mm">
     <div class="en" style="flex:1;text-align:left;font-size:11pt;line-height:1.45">for fasting, praying, being kind and doing good deeds all through Ramadan.</div>
-    <div class="ar" style="flex:1;text-align:right;font-size:13pt;line-height:1.6">تقديرًا لصيامٍ وصلاةٍ ولطفٍ وأعمالٍ طيبة طوال شهر رمضان.</div>
+    <div class="ar" style="flex:1;text-align:right;font-size:13pt;line-height:1.6">تقديرًا لصيامٍ وصلاةٍ ولطفٍ وأعمالٍ طيبةٍ طوال شهر رمضان.</div>
   </div>
   <div style="width:100%;display:flex;justify-content:space-between;gap:16mm">
-    <div style="flex:1"><div style="border-bottom:0.4mm solid {INK};height:12mm"></div><div class="bi" style="margin-top:1mm"><span class="en" style="font-size:9pt">Signed</span><span class="ar" style="font-size:10pt">التوقيع</span></div></div>
-    <div style="flex:1"><div style="border-bottom:0.4mm solid {INK};height:12mm"></div><div class="bi" style="margin-top:1mm"><span class="en" style="font-size:9pt">Date</span><span class="ar" style="font-size:10pt">التاريخ</span></div></div>
+    <div style="flex:1"><div style="border-bottom:0.4mm solid {INK};height:12mm"></div><div class="bi" style="margin-top:1mm"><span class="en" style="font-size:11pt;font-weight:700">Signed</span><span class="ar" style="font-size:12pt;font-weight:700">التوقيع</span></div></div>
+    <div style="flex:1"><div style="border-bottom:0.4mm solid {INK};height:12mm"></div><div class="bi" style="margin-top:1mm"><span class="en" style="font-size:11pt;font-weight:700">Date</span><span class="ar" style="font-size:12pt;font-weight:700">التاريخ</span></div></div>
   </div>
 </div>"""
     return page("", "", inner, ink=ink, bare=True, style="padding:0")
@@ -392,9 +392,9 @@ def eid_cards(ink):
                   f'<div class="en" style="text-align:center;font-size:8.5pt;color:{TEAL};margin-bottom:2mm">May Allah accept from us and from you</div>'
                   f'<div class="bi"><span class="en" style="font-size:10pt;font-weight:800">From</span><span class="ar" style="font-size:11.5pt;font-weight:700">من</span></div></div>')
         return (f'<div class="cut" style="flex:1;display:flex;border-radius:4mm;position:relative;min-height:0">{front}'
-                f'<div style="width:0;border-left:0.4mm dashed {CORAL}"></div>{inside}</div>')
-    body = (instr("Cut out each card and fold it along the red line. Write your message inside.",
-                  "قصّ كل بطاقة واطوها على الخط الأحمر، ثم اكتب رسالتك في الداخل.") +
+                f'<div style="width:0;border-left:0.7mm solid {CORAL}"></div>{inside}</div>')
+    body = (instr("Cut out each card and fold it in half along the red line, printed side out. The picture becomes the front and your message goes on the back.",
+                  "قصّ كل بطاقة واطوها نصفين على الخط الأحمر بحيث يكون الوجه المطبوع للخارج، فتصبح الصورة في الأمام ورسالتك في الخلف.") +
             f'<div style="flex:1;display:flex;flex-direction:column;gap:6mm;min-height:0">{card(0)}{card(1)}</div>')
     return page("Eid cards", "بطاقات العيد", body, sub_en="Cut, fold and give", sub_ar="قصّ واطوِ وأهدِ", ink=ink)
 

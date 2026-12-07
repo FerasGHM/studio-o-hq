@@ -24,8 +24,8 @@ def cover(ink, total=50, sample=False):
     body = f"""
 <div style="position:absolute;inset:0;background:{bg}"></div>
 <div style="position:absolute;inset:0">{sky}</div>
-<div style="position:absolute;inset:7mm;border:0.8mm solid {acc};border-radius:7mm;opacity:.9"></div>
-<div style="position:absolute;inset:9.5mm;border:0.3mm solid {acc};border-radius:5.5mm;opacity:.7"></div>
+<div style="position:absolute;inset:10mm;border:0.8mm solid {acc};border-radius:7mm;opacity:.9"></div>
+<div style="position:absolute;inset:12.5mm;border:0.3mm solid {acc};border-radius:5.5mm;opacity:.7"></div>
 <div style="position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding:20mm 18mm 16mm">
   <div style="text-align:center">
     <div class="ar" style="font-size:62pt;font-weight:800;color:{acc};line-height:1.1">{BRAND_AR}</div>
@@ -139,7 +139,7 @@ def moon_diary(ink):
 def little_tracker(ink, start):
     cols = [("sun", "صُمتُ ولو قليلًا", "I fasted, even a little"),
             ("mosque", "صلّيتُ", "I prayed"),
-            ("book", "قرأتُ القرآن أو استمعتُ إليه", "I read or listened to Quran"),
+            ("book", "قرأتُ القرآن", "I read or heard Quran"),
             ("heart", "عملتُ عملًا طيبًا", "I did a good deed")]
     head = '<div></div>' + "".join(
         f'<div style="display:flex;flex-direction:column;align-items:center;gap:1mm;padding:1.5mm 1mm;background:{[ROSE,SKY,MINT,SAND][i] if not ink else "#fff"};border-radius:3mm;{"border:0.3mm solid #999;" if ink else ""}">'
@@ -165,7 +165,7 @@ def big_tracker(ink, start):
     def h(ar, en):
         return (f'<div style="background:{hdr_bg};color:{hdr_c};border-radius:2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1mm .5mm;{"border:0.3mm solid #999;" if ink else ""}">'
                 f'<div class="ar" style="font-size:9pt;font-weight:700;line-height:1.1">{ar}</div><div class="en" style="font-size:6.8pt;font-weight:800;line-height:1.1">{en}</div></div>')
-    head = h("اليوم", "Day") + h("صيام", "Fast") + "".join(h(a, e) for a, e in prayers) + h("التراويح", "Taraweeh") + h("القرآن (صفحات)", "Quran (pages)") + h("عمل طيب", "Good deed")
+    head = h("اليوم", "Day") + h("صيام", "Fast") + "".join(h(a, e) for a, e in prayers) + h("التراويح", "Taraweeh") + h("صفحات القرآن", "Quran pages") + h("عمل طيب", "Good deed")
     box = f'<div style="width:5.5mm;height:5.5mm;border:0.35mm solid {INK};border-radius:1.2mm"></div>'
     rows = ""
     for d in range(start, start + 15):
@@ -175,7 +175,7 @@ def big_tracker(ink, start):
         rows += "".join(cell(box) for _ in range(7))
         rows += cell("", "border-bottom:0.3mm solid #bdb8a8;border-radius:0")
         rows += cell("", "border-bottom:0.3mm solid #bdb8a8;border-radius:0")
-    grid = (f'<div style="flex:1;min-height:0;display:grid;grid-template-columns:10mm repeat(7,1fr) 17mm 1.9fr;grid-template-rows:auto repeat(15,minmax(0,1fr));gap:.8mm 1mm">'
+    grid = (f'<div style="flex:1;min-height:0;display:grid;grid-template-columns:10mm repeat(7,1fr) 19mm 1.8fr;grid-template-rows:auto repeat(15,minmax(0,1fr));gap:.8mm 1mm">'
             f'{head}{rows}</div>')
     body = name_line() + instr("Tick each box when you complete it. Write how many pages of Quran you read and one good deed you did.",
                                "ضع علامة في كل مربع عند إنجازه، واكتب عدد صفحات القرآن التي قرأتها وعملًا طيبًا قمت به.") + grid

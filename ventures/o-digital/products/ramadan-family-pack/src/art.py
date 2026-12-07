@@ -336,17 +336,15 @@ def rosette(cx, cy, R, sw=1.6, line=True, colors=None):
                     break
         return d
     g.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(R)}" fill="none" stroke="{st}" stroke-width="{f(sw)}"/>')
-    g.append(f'<path d="{star_poly(16, 5, R)}" fill="none" stroke="{st}" stroke-width="{f(sw)}" stroke-linejoin="round"/>')
-    g.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(R*0.62)}" fill="none" stroke="{st}" stroke-width="{f(sw)}"/>')
-    g.append(f'<path d="{star_poly(16, 3, R*0.62, -math.pi/2 + math.pi/16)}" fill="none" stroke="{st}" stroke-width="{f(sw)}" stroke-linejoin="round"/>')
-    g.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(R*0.36)}" fill="none" stroke="{st}" stroke-width="{f(sw)}"/>')
-    g.append(f'<path d="{star_poly(8, 3, R*0.36)}" fill="none" stroke="{st}" stroke-width="{f(sw)}" stroke-linejoin="round"/>')
-    g.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(R*0.12)}" fill="none" stroke="{st}" stroke-width="{f(sw)}"/>')
+    g.append(f'<path d="{star_poly(12, 5, R)}" fill="none" stroke="{st}" stroke-width="{f(sw)}" stroke-linejoin="round"/>')
+    g.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(R*0.5)}" fill="#fff" stroke="{st}" stroke-width="{f(sw)}"/>')
+    g.append(f'<path d="{star_poly(8, 3, R*0.5, -math.pi/2 + math.pi/8)}" fill="none" stroke="{st}" stroke-width="{f(sw)}" stroke-linejoin="round"/>')
+    g.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(R*0.16)}" fill="#fff" stroke="{st}" stroke-width="{f(sw)}"/>')
     # outer petals
-    for i in range(16):
-        a = -math.pi / 2 + 2 * math.pi * i / 16 + math.pi / 16
-        px, py = cx + R * 1.13 * math.cos(a), cy + R * 1.13 * math.sin(a)
-        g.append(f'<circle cx="{f(px)}" cy="{f(py)}" r="{f(R*0.085)}" fill="none" stroke="{st}" stroke-width="{f(sw)}"/>')
+    for i in range(12):
+        a = -math.pi / 2 + 2 * math.pi * i / 12 + math.pi / 12
+        px, py = cx + R * 1.14 * math.cos(a), cy + R * 1.14 * math.sin(a)
+        g.append(f'<circle cx="{f(px)}" cy="{f(py)}" r="{f(R*0.1)}" fill="none" stroke="{st}" stroke-width="{f(sw)}"/>')
     return "".join(g)
 
 
@@ -378,6 +376,10 @@ ICONS = {
     "dates": '<path d="M8 5.5c2.4-.2 4.2 3 4.3 6.9.1 4-1.5 7-3.8 7.2S4.2 16.6 4.1 12.6 5.6 5.7 8 5.5z"/><path d="M6.9 8.6c.5 2.3.5 4.8 0 7.2"/><path d="M8 5.5l.6-2"/><path d="M16.3 6c2.4 0 4 3 4 6.8s-1.6 6.8-4 6.8-4-3-4-6.8S13.9 6 16.3 6z"/><path d="M15.3 9.1c.5 2.2.5 4.5 0 6.8"/><path d="M16.3 6l-.4-2"/>',
     "clock": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
     "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    "dua": '<path d="M11 20c-3 0-6-2-7-5l-1.5-5.5a1.2 1.2 0 0 1 2.3-.6L6 12"/><path d="M6 12V6.5a1.2 1.2 0 0 1 2.4 0v5.5c0 2 1 3.5 2.6 4.5"/><path d="M13 20c3 0 6-2 7-5l1.5-5.5a1.2 1.2 0 0 0-2.3-.6L18 12"/><path d="M18 12V6.5a1.2 1.2 0 0 0-2.4 0v5.5c0 2-1 3.5-2.6 4.5"/>',
+    "bulb": '<path d="M9 17h6M10 20.5h4"/><path d="M12 3.5a5.5 5.5 0 0 0-3.2 10c.7.5 1.2 1.3 1.2 2.2V17h4v-1.3c0-.9.5-1.7 1.2-2.2A5.5 5.5 0 0 0 12 3.5z"/>',
+    "ball": '<circle cx="12" cy="12" r="8.5"/><path d="M3.8 9.5c3 1.5 6 4.5 7 11M20.2 9.5c-3 1.5-6 4.5-7 11M7 4.8c2.5 2 7.5 2 10 0"/>',
+    "hourglass": '<path d="M7 3.5h10M7 20.5h10"/><path d="M8 3.5c0 4 4 5.5 4 8.5s-4 4.5-4 8.5M16 3.5c0 4-4 5.5-4 8.5s4 4.5 4 8.5"/>',
 }
 
 

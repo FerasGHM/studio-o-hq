@@ -19,7 +19,7 @@ SECTIONS = [
     ("Family goals and charity", "أهداف العائلة والصدقة", lambda ink: [pages2.family_charity(ink)]),
     ("Colouring pages", "صفحات التلوين", lambda ink: [p3.col_lantern(ink), p3.col_lettering_ramadan(ink), p3.col_mosque(ink), p3.col_iftar(ink),
                                                        p3.col_pattern(ink), p3.col_rosette(ink), p3.col_hex_window(ink), p3.col_lettering_eid(ink)]),
-    ("Puzzles for ages 3–6", "ألغاز لعمر 3–6 سنوات", lambda ink: [p3.puz_maze(ink, "easy"), p3.puz_count(ink), p3.puz_next(ink), p3.puz_match(ink)]),
+    ("Puzzles for ages 3–8", "ألغاز لعمر 3–8 سنوات", lambda ink: [p3.puz_maze(ink, "easy"), p3.puz_count(ink), p3.puz_next(ink), p3.puz_match(ink)]),
     ("Puzzles for ages 7–12", "ألغاز لعمر 7–12 سنة", lambda ink: [p3.puz_maze(ink, "hard"), p3.puz_ws_en(ink), p3.puz_ws_ar(ink), p3.puz_quiz(ink)]),
     ("Answers", "الحلول", lambda ink: [p3.answers1(ink), p3.answers2(ink)]),
     ("Ramadan Star certificate", "شهادة نجم رمضان", lambda ink: [p3.certificate(ink)]),
