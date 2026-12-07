@@ -21,7 +21,7 @@ All runs are scheduled tasks bound to the GM session. Times are Amman/Doha (UTC+
 1. Pull FerasGHM/studio-o-hq. Read charter.md and the relevant skill.
 2. Read control.kill_switch in Supabase (project agfgiypyauefdpynvuab, via connector). If true, stop.
 3. Insert an agent_runs row; close it with outcome and cost at the end.
-4. If there is nothing to do, stop at once (no busywork).
+4. If there is nothing to do, stop at once (no busywork). Log it as outcome 'ok' with a summary starting "No-op:" (allowed outcomes: ok, failed, stopped_by_cap, stopped_by_kill_switch).
 5. Respect the time cap in the run prompt.
 6. GM is the only writer of decisions, plans and tasks. Builders write product code and task status. Auditor writes audits and gate verdicts.
 7. Nothing is published, posted or sent outside without an Auditor SHIP.
