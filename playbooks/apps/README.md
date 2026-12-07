@@ -15,3 +15,6 @@ From the Auditor's review of the first two O Apps prototypes (`audits/2026-12-07
 6. **2026-12-07, willingness-to-pay tests:** a "notify me" button must capture a contact, log it on the server and show the expected price. Otherwise it's an empty promise and the metric can't be measured.
 7. **2026-12-07, plans:** quote sources in full, and never call a feature "AI" before it exists.
 8. **2026-12-07, competitor scans:** search for free web tools too, not only store apps. The khatma app was built before we found khatma.eu, a free no-account web app doing the same job. Evidence: `audits/2026-12-07-business-studies.md`.
+
+## 2026-12-07: Check whether the category's money is on the web or in the stores (Life in the UK study)
+If every grossing competitor is a store app and free web sites already give a full bank and mocks for free, a paid web-only product has no edge. Check this in the scan, before writing the full study, and park such ideas until the store path is open.

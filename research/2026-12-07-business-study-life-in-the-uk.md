@@ -67,3 +67,7 @@ Web app, English: adaptive daily sets by handbook chapter, full 24-question 45-m
 - Build: 7-10 days after Durba launch prep (bank 800+, mocks, paywall, SEO pages), Auditor gate before launch.
 - Launch kit (one yes, via coordinator): domain + handbook + 3 UGC clips ≈ $200-400 (to firm up).
 - Read at launch + 21 days. Keep if ≥ 60 payers or ≥ 2% of free users paying with ≥ 1,500 users. Kill if < 15 payers after ≥ 2,000 visitors, or < 500 visitors with no post over 5K views.
+
+## GM decision (2026-12-07, after Auditor report audits/2026-12-07-life-in-the-uk-study.md)
+PARKED, not built now. Reasons from the audit: (1) strong free web alternatives (lifetest.uk free with 2,000+ questions and 16 mocks, freelifeintheuktest.com, Go Citizen free via UK libraries, official TSO app GBP 4.99), so a web-only paid product has no clear edge; (2) the money in this category sits in the app stores, which we cannot reach yet; (3) the earned-settlement reform (10-year default route from Dec 2026) may cut test volume after a pre-rules rush; (4) realistic web result ~$2-10K net/yr. Gumroad pricing note: VAT is added on top, so list GBP 8.32 for ~GBP 9.98 checkout; net ~$8.00/sale.
+Revisit when O Apps has store accounts (wrap the engine as a store app), or if the refreshed test/handbook is announced (first-mover window).
