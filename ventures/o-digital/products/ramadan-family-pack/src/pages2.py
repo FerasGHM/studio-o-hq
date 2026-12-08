@@ -124,7 +124,7 @@ def last_ten(ink):
     rows = ""
     for n in range(21, 31):
         odd = n % 2 == 1
-        badge_bg = (GOLD if odd else MINT) if not ink else "#fff"
+        badge_bg = (GOLD if odd else MINT) if not ink else ("#F2C76B" if odd else "#fff")
         star_svg = f'<svg viewBox="0 0 40 40" style="width:12mm;height:12mm">{star8(20,20,17,fill=badge_bg,stroke=INK,sw=1.2)}<text x="20" y="24.5" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="12" fill="{INK}">{n}</text></svg>'
         boxes = "".join(f'<div style="display:flex;align-items:center;justify-content:center"><div style="width:6.5mm;height:6.5mm;border:0.35mm solid {INK};border-radius:50%"></div></div>' for _ in acts)
         rows += f'<div style="display:flex;align-items:center;justify-content:center">{star_svg}</div>{boxes}<div style="border-bottom:0.3mm solid #c9c4b5;margin:0 1mm 2.5mm"></div>'
