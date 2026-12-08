@@ -1,0 +1,2 @@
+L1 y=450 target x 4.0..10.0 trolley samples 16.2,11.1,13.9,15.7,13.5 => demolished 76% in 7 s
+L1 y=650 target x 4.0..10.0 trolley samples 16.3,11.3,14.1,14.8,12.5 => demolished 76% in 7 s

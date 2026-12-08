@@ -1,0 +1,24 @@
+--- r7 build (6107cd8) run 1
+L40 cpu6x 1280x720@1 {"frame":"med 83.3 p95 133.3 max 250.1","pctOver20ms":100,"pctOver34ms":99,"js":"med 20.0 p95 38.5 max 165.6","gameSpeed":"0.58","clockPerSim":"1.00","clockPerWall":"0.58","scene":"game","pct":0}
+L40 cpu1x 1280x720@2 {"frame":"med 16.7 p95 33.4 max 50.0","pctOver20ms":15,"pctOver34ms":0,"js":"med 1.9 p95 3.8 max 31.8","gameSpeed":"0.98","clockPerSim":"1.00","clockPerWall":"0.98","scene":"game","pct":60}
+L40 cpu4x 1280x720@1 {"frame":"med 50.0 p95 83.3 max 133.3","pctOver20ms":93,"pctOver34ms":70,"js":"med 13.7 p95 21.2 max 94.0","gameSpeed":"0.83","clockPerSim":"1.00","clockPerWall":"0.83","scene":"game","pct":0}
+L33 cpu4x 960x540@1 {"frame":"med 33.3 p95 66.6 max 116.7","pctOver20ms":86,"pctOver34ms":26,"js":"med 7.5 p95 19.9 max 64.0","gameSpeed":"0.97","clockPerSim":"1.00","clockPerWall":"0.97","scene":"game","pct":49}
+L38 cpu4x 800x450@2 {"frame":"med 50.0 p95 83.4 max 216.7","pctOver20ms":89,"pctOver34ms":58,"js":"med 9.2 p95 48.1 max 175.3","gameSpeed":"0.83","clockPerSim":"1.00","clockPerWall":"0.83","scene":"game","pct":54}
+--- r6 build (fc34768) run 1
+L40 cpu6x 1280x720@1 {"frame":"med 66.7 p95 100.0 max 133.4","pctOver20ms":93,"pctOver34ms":90,"js":"med 21.6 p95 36.5 max 70.8","gameSpeed":"0.67","clockPerSim":"1.46","clockPerWall":"0.99","scene":"game","pct":33}
+L40 cpu1x 1280x720@2 {"frame":"med 16.7 p95 33.4 max 50.0","pctOver20ms":12,"pctOver34ms":0,"js":"med 1.5 p95 3.4 max 7.8","gameSpeed":"0.98","clockPerSim":"1.02","clockPerWall":"1.00","scene":"game","pct":43}
+L40 cpu4x 1280x720@1 {"frame":"med 33.4 p95 66.7 max 150.0","pctOver20ms":91,"pctOver34ms":42,"js":"med 9.4 p95 21.7 max 103.1","gameSpeed":"0.91","clockPerSim":"1.09","clockPerWall":"1.00","scene":"game","pct":55}
+L33 cpu4x 960x540@1 {"frame":"med 33.3 p95 50.0 max 83.4","pctOver20ms":65,"pctOver34ms":12,"js":"med 7.0 p95 16.1 max 41.0","gameSpeed":"0.98","clockPerSim":"1.02","clockPerWall":"1.00","scene":"game","pct":39}
+L38 cpu4x 800x450@2 {"frame":"med 33.3 p95 66.7 max 116.7","pctOver20ms":65,"pctOver34ms":21,"js":"med 6.2 p95 16.9 max 97.0","gameSpeed":"0.95","clockPerSim":"1.05","clockPerWall":"1.00","scene":"game","pct":43}
+--- r7 build (6107cd8) run 2
+L40 cpu6x 1280x720@1 {"frame":"med 83.2 p95 116.7 max 183.3","pctOver20ms":99,"pctOver34ms":99,"js":"med 19.3 p95 35.4 max 113.8","gameSpeed":"0.63","clockPerSim":"1.00","clockPerWall":"0.63","scene":"game","pct":50}
+L40 cpu1x 1280x720@2 {"frame":"med 16.7 p95 33.3 max 33.4","pctOver20ms":10,"pctOver34ms":0,"js":"med 1.6 p95 3.2 max 23.1","gameSpeed":"0.98","clockPerSim":"1.00","clockPerWall":"0.98","scene":"game","pct":56}
+L40 cpu4x 1280x720@1 {"frame":"med 33.4 p95 66.7 max 100.0","pctOver20ms":95,"pctOver34ms":44,"js":"med 8.3 p95 19.8 max 51.1","gameSpeed":"0.93","clockPerSim":"1.00","clockPerWall":"0.93","scene":"game","pct":60}
+L33 cpu4x 960x540@1 {"frame":"med 33.3 p95 33.5 max 66.7","pctOver20ms":60,"pctOver34ms":5,"js":"med 5.0 p95 11.2 max 37.4","gameSpeed":"1.00","clockPerSim":"1.00","clockPerWall":"1.00","scene":"game","pct":28}
+L38 cpu4x 800x450@2 {"frame":"med 33.4 p95 66.6 max 100.1","pctOver20ms":86,"pctOver34ms":42,"js":"med 7.6 p95 16.0 max 73.6","gameSpeed":"0.97","clockPerSim":"1.00","clockPerWall":"0.97","scene":"game","pct":43}
+--- r6 build (fc34768) run 2
+L40 cpu6x 1280x720@1 {"frame":"med 66.6 p95 100.0 max 233.3","pctOver20ms":100,"pctOver34ms":91,"js":"med 16.8 p95 34.0 max 140.9","gameSpeed":"0.73","clockPerSim":"1.34","clockPerWall":"0.98","scene":"game","pct":0}
+L40 cpu1x 1280x720@2 {"frame":"med 16.7 p95 33.3 max 66.6","pctOver20ms":10,"pctOver34ms":0,"js":"med 1.7 p95 3.3 max 48.5","gameSpeed":"0.98","clockPerSim":"1.02","clockPerWall":"1.00","scene":"game","pct":36}
+L40 cpu4x 1280x720@1 {"frame":"med 49.9 p95 66.7 max 116.8","pctOver20ms":96,"pctOver34ms":51,"js":"med 10.8 p95 21.7 max 88.6","gameSpeed":"0.93","clockPerSim":"1.07","clockPerWall":"1.00","scene":"game","pct":48}
+L33 cpu4x 960x540@1 {"frame":"med 33.3 p95 50.1 max 100.0","pctOver20ms":63,"pctOver34ms":22,"js":"med 6.8 p95 19.8 max 73.9","gameSpeed":"0.97","clockPerSim":"1.03","clockPerWall":"1.00","scene":"game","pct":28}
+L38 cpu4x 800x450@2 {"frame":"med 33.3 p95 66.6 max 133.3","pctOver20ms":74,"pctOver34ms":31,"js":"med 7.5 p95 17.5 max 104.8","gameSpeed":"0.97","clockPerSim":"1.03","clockPerWall":"1.00","scene":"game","pct":54}
