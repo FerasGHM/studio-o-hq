@@ -1,0 +1,1 @@
+Same scripts as gate 7 (crane7.cjs, perf7.cjs, shots4.cjs, portrait5.cjs, one6.mjs, aim6.mjs, prog.mjs) in ../2026-12-08-wrecking-crane-gate-7/, with output paths changed from /tmp/g7 to /tmp/g8 only.

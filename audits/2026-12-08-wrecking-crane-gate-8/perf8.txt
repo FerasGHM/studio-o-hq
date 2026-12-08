@@ -1,0 +1,50 @@
+== round 1 build OLD
+L40 cpu4x 1280x720@1 {"frame":"med 50.0 p95 83.3 max 133.4","pctOver20ms":98,"pctOver34ms":64,"js":"med 10.0 p95 21.2 max 78.1","gameSpeed":"0.89","clockPerSim":"1.00","clockPerWall":"0.89","scene":"game","pct":53}
+L40 cpu6x 1280x720@1 {"frame":"med 66.7 p95 116.7 max 150.0","pctOver20ms":100,"pctOver34ms":99,"js":"med 18.3 p95 41.1 max 77.4","gameSpeed":"0.64","clockPerSim":"1.00","clockPerWall":"0.64","scene":"game","pct":55}
+L38 cpu4x 800x450@2 {"frame":"med 33.3 p95 66.6 max 100.0","pctOver20ms":63,"pctOver34ms":30,"js":"med 6.0 p95 13.3 max 64.2","gameSpeed":"0.95","clockPerSim":"1.00","clockPerWall":"0.95","scene":"game","pct":48}
+L38 cpu6x 800x450@2 {"frame":"med 50.0 p95 83.3 max 150.0","pctOver20ms":100,"pctOver34ms":72,"js":"med 11.6 p95 23.0 max 106.0","gameSpeed":"0.82","clockPerSim":"1.00","clockPerWall":"0.82","scene":"game","pct":43}
+== round 1 build NEW
+L40 cpu4x 1280x720@1 {"frame":"med 49.9 p95 66.7 max 100.0","pctOver20ms":96,"pctOver34ms":54,"js":"med 9.2 p95 19.2 max 53.3","gameSpeed":"0.93","clockPerSim":"1.00","clockPerWall":"0.93","scene":"game","pct":45}
+L40 cpu6x 1280x720@1 {"frame":"med 66.6 p95 100.1 max 183.4","pctOver20ms":100,"pctOver34ms":97,"js":"med 10.9 p95 30.9 max 124.9","gameSpeed":"0.75","clockPerSim":"1.00","clockPerWall":"0.75","scene":"game","pct":0}
+L38 cpu4x 800x450@2 {"frame":"med 33.3 p95 50.1 max 66.8","pctOver20ms":73,"pctOver34ms":24,"js":"med 6.0 p95 13.1 max 47.9","gameSpeed":"0.99","clockPerSim":"1.00","clockPerWall":"0.99","scene":"game","pct":54}
+L38 cpu6x 800x450@2 {"frame":"med 50.0 p95 83.4 max 149.9","pctOver20ms":99,"pctOver34ms":67,"js":"med 10.1 p95 19.7 max 107.3","gameSpeed":"0.86","clockPerSim":"1.00","clockPerWall":"0.86","scene":"game","pct":43}
+== round 2 build NEW
+L40 cpu4x 1280x720@1 {"frame":"med 33.4 p95 66.6 max 83.3","pctOver20ms":96,"pctOver34ms":42,"js":"med 8.3 p95 15.6 max 52.5","gameSpeed":"0.96","clockPerSim":"1.00","clockPerWall":"0.96","scene":"game","pct":51}
+L40 cpu6x 1280x720@1 {"frame":"med 66.7 p95 116.7 max 150.0","pctOver20ms":100,"pctOver34ms":97,"js":"med 16.3 p95 34.6 max 87.5","gameSpeed":"0.67","clockPerSim":"1.00","clockPerWall":"0.67","scene":"game","pct":60}
+L38 cpu4x 800x450@2 {"frame":"med 33.4 p95 50.1 max 150.0","pctOver20ms":83,"pctOver34ms":37,"js":"med 6.8 p95 17.0 max 110.2","gameSpeed":"0.97","clockPerSim":"1.00","clockPerWall":"0.97","scene":"game","pct":54}
+L38 cpu6x 800x450@2 {"frame":"med 66.6 p95 100.0 max 166.7","pctOver20ms":99,"pctOver34ms":84,"js":"med 13.5 p95 30.2 max 124.4","gameSpeed":"0.75","clockPerSim":"1.00","clockPerWall":"0.75","scene":"game","pct":43}
+== round 2 build OLD
+L40 cpu4x 1280x720@1 {"frame":"med 49.9 p95 66.7 max 116.7","pctOver20ms":96,"pctOver34ms":52,"js":"med 9.5 p95 20.8 max 73.5","gameSpeed":"0.91","clockPerSim":"1.00","clockPerWall":"0.91","scene":"game","pct":54}
+L40 cpu6x 1280x720@1 {"frame":"med 66.6 p95 100.0 max 150.0","pctOver20ms":99,"pctOver34ms":96,"js":"med 14.8 p95 27.1 max 90.8","gameSpeed":"0.75","clockPerSim":"1.00","clockPerWall":"0.75","scene":"game","pct":0}
+L38 cpu4x 800x450@2 {"frame":"med 33.3 p95 50.1 max 100.1","pctOver20ms":78,"pctOver34ms":27,"js":"med 6.6 p95 14.0 max 62.3","gameSpeed":"0.99","clockPerSim":"1.00","clockPerWall":"0.99","scene":"game","pct":43}
+L38 cpu6x 800x450@2 {"frame":"med 66.6 p95 83.4 max 216.7","pctOver20ms":99,"pctOver34ms":87,"js":"med 13.5 p95 26.3 max 138.6","gameSpeed":"0.78","clockPerSim":"1.00","clockPerWall":"0.78","scene":"game","pct":48}
+== round 3 build OLD
+L40 cpu4x 1280x720@1 {"frame":"med 50.0 p95 83.3 max 100.0","pctOver20ms":100,"pctOver34ms":69,"js":"med 10.9 p95 21.6 max 56.8","gameSpeed":"0.86","clockPerSim":"1.00","clockPerWall":"0.86","scene":"game","pct":44}
+L40 cpu6x 1280x720@1 {"frame":"med 66.7 p95 100.0 max 133.3","pctOver20ms":99,"pctOver34ms":96,"js":"med 15.2 p95 29.1 max 59.0","gameSpeed":"0.75","clockPerSim":"1.00","clockPerWall":"0.75","scene":"game","pct":3}
+L38 cpu4x 800x450@2 {"frame":"med 33.3 p95 66.6 max 133.3","pctOver20ms":78,"pctOver34ms":30,"js":"med 6.9 p95 13.4 max 94.6","gameSpeed":"0.97","clockPerSim":"1.00","clockPerWall":"0.97","scene":"game","pct":43}
+L38 cpu6x 800x450@2 {"frame":"med 66.6 p95 100.0 max 133.4","pctOver20ms":100,"pctOver34ms":89,"js":"med 13.8 p95 27.0 max 97.5","gameSpeed":"0.78","clockPerSim":"1.00","clockPerWall":"0.78","scene":"game","pct":36}
+== round 3 build NEW
+L40 cpu4x 1280x720@1 {"frame":"med 50.0 p95 66.8 max 116.7","pctOver20ms":95,"pctOver34ms":60,"js":"med 10.2 p95 21.7 max 77.9","gameSpeed":"0.89","clockPerSim":"1.00","clockPerWall":"0.89","scene":"game","pct":53}
+L40 cpu6x 1280x720@1 {"frame":"med 66.7 p95 100.1 max 149.9","pctOver20ms":100,"pctOver34ms":99,"js":"med 17.2 p95 35.9 max 96.6","gameSpeed":"0.66","clockPerSim":"1.00","clockPerWall":"0.66","scene":"game","pct":58}
+L38 cpu4x 800x450@2 {"frame":"med 33.3 p95 66.6 max 66.7","pctOver20ms":72,"pctOver34ms":29,"js":"med 6.7 p95 13.0 max 40.8","gameSpeed":"0.97","clockPerSim":"1.00","clockPerWall":"0.97","scene":"game","pct":54}
+L38 cpu6x 800x450@2 {"frame":"med 50.0 p95 83.4 max 150.0","pctOver20ms":96,"pctOver34ms":70,"js":"med 9.4 p95 24.6 max 100.0","gameSpeed":"0.86","clockPerSim":"1.00","clockPerWall":"0.86","scene":"game","pct":48}
+== round 4 build NEW
+L40 cpu4x 1280x720@1 {"frame":"med 33.5 p95 66.7 max 133.3","pctOver20ms":98,"pctOver34ms":50,"js":"med 8.8 p95 16.1 max 76.5","gameSpeed":"0.95","clockPerSim":"1.00","clockPerWall":"0.95","scene":"game","pct":54}
+L40 cpu6x 1280x720@1 {"frame":"med 66.7 p95 100.0 max 166.6","pctOver20ms":100,"pctOver34ms":98,"js":"med 15.2 p95 27.4 max 123.3","gameSpeed":"0.71","clockPerSim":"1.00","clockPerWall":"0.71","scene":"game","pct":0}
+L38 cpu4x 800x450@2 {"frame":"med 33.3 p95 50.0 max 100.0","pctOver20ms":66,"pctOver34ms":23,"js":"med 5.7 p95 12.6 max 69.4","gameSpeed":"0.98","clockPerSim":"1.00","clockPerWall":"0.98","scene":"game","pct":48}
+L38 cpu6x 800x450@2 {"frame":"med 50.0 p95 83.4 max 116.7","pctOver20ms":100,"pctOver34ms":77,"js":"med 11.1 p95 22.5 max 87.9","gameSpeed":"0.85","clockPerSim":"1.00","clockPerWall":"0.85","scene":"game","pct":43}
+== round 4 build OLD
+L40 cpu4x 1280x720@1 {"frame":"med 33.4 p95 83.3 max 150.0","pctOver20ms":97,"pctOver34ms":45,"js":"med 8.2 p95 21.2 max 93.8","gameSpeed":"0.93","clockPerSim":"1.00","clockPerWall":"0.93","scene":"game","pct":23}
+L40 cpu6x 1280x720@1 {"frame":"med 66.7 p95 133.3 max 150.0","pctOver20ms":100,"pctOver34ms":100,"js":"med 17.4 p95 40.2 max 95.1","gameSpeed":"0.64","clockPerSim":"1.00","clockPerWall":"0.64","scene":"game","pct":60}
+L38 cpu4x 800x450@2 {"frame":"med 33.3 p95 50.1 max 83.4","pctOver20ms":68,"pctOver34ms":19,"js":"med 6.2 p95 12.7 max 63.0","gameSpeed":"0.98","clockPerSim":"1.00","clockPerWall":"0.98","scene":"game","pct":48}
+L38 cpu6x 800x450@2 {"frame":"med 50.0 p95 83.3 max 133.3","pctOver20ms":94,"pctOver34ms":61,"js":"med 9.8 p95 20.9 max 88.2","gameSpeed":"0.84","clockPerSim":"1.00","clockPerWall":"0.84","scene":"game","pct":54}
+== round 5 build OLD
+L40 cpu4x 1280x720@1 {"frame":"med 33.4 p95 66.7 max 100.0","pctOver20ms":96,"pctOver34ms":38,"js":"med 8.1 p95 18.8 max 51.4","gameSpeed":"0.94","clockPerSim":"1.00","clockPerWall":"0.94","scene":"game","pct":53}
+L40 cpu6x 1280x720@1 {"frame":"med 66.7 p95 100.0 max 183.3","pctOver20ms":99,"pctOver34ms":96,"js":"med 14.0 p95 25.2 max 111.5","gameSpeed":"0.71","clockPerSim":"1.00","clockPerWall":"0.71","scene":"game","pct":0}
+L38 cpu4x 800x450@2 {"frame":"med 33.3 p95 66.7 max 100.0","pctOver20ms":71,"pctOver34ms":27,"js":"med 6.7 p95 13.9 max 60.8","gameSpeed":"0.95","clockPerSim":"1.00","clockPerWall":"0.95","scene":"game","pct":48}
+L38 cpu6x 800x450@2 {"frame":"med 66.7 p95 100.0 max 150.0","pctOver20ms":100,"pctOver34ms":87,"js":"med 13.7 p95 31.5 max 106.0","gameSpeed":"0.73","clockPerSim":"1.00","clockPerWall":"0.73","scene":"game","pct":48}
+== round 5 build NEW
+L40 cpu4x 1280x720@1 {"frame":"med 50.0 p95 66.7 max 83.4","pctOver20ms":100,"pctOver34ms":65,"js":"med 9.4 p95 18.6 max 51.1","gameSpeed":"0.93","clockPerSim":"1.00","clockPerWall":"0.93","scene":"game","pct":0}
+L40 cpu6x 1280x720@1 {"frame":"med 66.7 p95 116.7 max 183.3","pctOver20ms":99,"pctOver34ms":99,"js":"med 17.6 p95 38.7 max 116.2","gameSpeed":"0.63","clockPerSim":"1.00","clockPerWall":"0.63","scene":"game","pct":42}
+L38 cpu4x 800x450@2 {"frame":"med 33.4 p95 66.7 max 150.0","pctOver20ms":75,"pctOver34ms":39,"js":"med 7.3 p95 14.8 max 97.1","gameSpeed":"0.92","clockPerSim":"1.00","clockPerWall":"0.92","scene":"game","pct":54}
+L38 cpu6x 800x450@2 {"frame":"med 50.1 p95 100.0 max 133.3","pctOver20ms":98,"pctOver34ms":69,"js":"med 11.9 p95 28.4 max 87.9","gameSpeed":"0.75","clockPerSim":"1.00","clockPerWall":"0.75","scene":"game","pct":43}
