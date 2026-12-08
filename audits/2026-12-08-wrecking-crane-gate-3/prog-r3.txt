@@ -1,0 +1,62 @@
+ARRIVE D1: gear ball 0 motor 0 payout 0 time 0, cash left $0, cumulative in-contract time 0.0 min
+L1 stars 3 2.9s +$213 gear b0m0p0t0 [sq,0.3,3.2]
+L2 stars 3 3.8s +$268 gear b0m0p0t0 [sin,0.3,1.6]
+   buy ball -> 1
+L3 stars 3 4.4s +$353 gear b1m0p0t0 [sin,0.15,1.6]
+   buy motor -> 1
+L4 stars 3 2.9s +$280 gear b1m1p0t0 [sin,0.15,1.6]
+   buy payout -> 1
+L5 stars 3 3.2s +$276 gear b1m1p1t0 [sin,0.3,2.4]
+L6 stars 3 3.2s +$427 gear b1m1p1t0 [sq,0.15,3.2]
+   buy motor -> 2
+L7 stars 3 3.5s +$382 gear b1m2p1t0 [sin,0.3,1.6]
+   buy time -> 1
+L8 stars 3 4.6s +$532 gear b1m2p1t1 [sin,0.3,1.6]
+L9 stars 3 3.9s +$261 gear b1m2p1t1 [sin,0.3,2.4]
+L10 stars 3 5.6s +$667 gear b1m2p1t1 [sin,0.3,1.6]
+   buy ball -> 2
+ARRIVE D2: gear ball 2 motor 2 payout 1 time 1, cash left $659, cumulative in-contract time 0.6 min
+L11 stars 3 3.7s +$423 gear b2m2p1t1 [sin,0.05,1.6]
+L12 stars 3 4.6s +$533 gear b2m2p1t1 [sq,0.05,1.6]
+   buy motor -> 3
+L13 stars 3 3.8s +$549 gear b2m3p1t1 [sq,0.05,1.6]
+L14 stars 3 9.6s +$933 gear b2m3p1t1 [sq,0.15,1.6]
+   buy payout -> 2
+L15 stars 3 3.1s +$781 gear b2m3p2t1 [sin,0.05,3.2]
+L16 stars 3 4.2s +$543 gear b2m3p2t1 [sin,0.3,1.6]
+   buy time -> 2
+L17 stars 3 13.0s +$543 gear b2m3p2t2 [sq,0.15,1.6]
+L18 stars 3 12.0s +$657 gear b2m3p2t2 [sq,0.15,1.6]
+L19 stars 3 7.8s +$771 gear b2m3p2t2 [sq,0.15,1.6]
+   buy ball -> 3
+L20 stars 3 6.4s +$1323 gear b3m3p2t2 [sq,0.05,1.6]
+ARRIVE D3: gear ball 3 motor 3 payout 2 time 2, cash left $1815, cumulative in-contract time 1.8 min
+L21 stars 3 8.8s +$694 gear b3m3p2t2 [sq,0.05,1.6]
+   buy time -> 3
+L22 stars 3 14.3s +$1131 gear b3m3p2t3 [sq,0.3,1.6]
+L23 stars 3 3.9s +$1183 gear b3m3p2t3 [sin,0.15,3.2]
+L24 stars 3 19.1s +$1203 gear b3m3p2t3 [sq,0.15,2.4]
+   buy motor -> 4
+L25 stars 3 13.0s +$1225 gear b3m4p2t3 [sq,0.15,1.6]
+L26 stars 3 20.2s +$1537 gear b3m4p2t3 [sq,0.05,1.6]
+   buy payout -> 3
+L27 stars 3 4.0s +$1064 gear b3m4p3t3 [sq,0.15,3.2]
+L28 stars 3 11.9s +$849 gear b3m4p3t3 [sin,0.15,2.4]
+L29 stars 3 5.2s +$1904 gear b3m4p3t3 [sq,0.05,1.6]
+   buy ball -> 4
+L30 stars 3 24.8s +$2452 gear b4m4p3t3 [sq,0.05,1.6]
+ARRIVE D4: gear ball 4 motor 4 payout 3 time 3, cash left $2857, cumulative in-contract time 3.9 min
+L31 stars 3 3.2s +$997 gear b4m4p3t3 [sq,0.05,1.6]
+L32 stars 3 10.1s +$1466 gear b4m4p3t3 [sq,0.15,1.6]
+   buy time -> 4
+L33 stars 3 5.1s +$1679 gear b4m4p3t4 [sin,0.3,3.2]
+L34 stars 3 5.1s +$1424 gear b4m4p3t4 [sin,0.15,1.6]
+L35 stars 3 3.6s +$1400 gear b4m4p3t4 [sin,0.3,1.6]
+L36 stars 3 5.1s +$1776 gear b4m4p3t4 [sq,0.3,3.2]
+   buy motor -> 5
+L37 stars 3 4.3s +$2100 gear b4m5p3t4 [sq,0.3,1.6]
+L38 stars 3 5.4s +$1046 gear b4m5p3t4 [sin,0.15,2.4]
+L39 stars 3 3.9s +$2004 gear b4m5p3t4 [sin,0.3,1.6]
+   buy payout -> 4
+L40 stars 3 4.0s +$2919 gear b4m5p4t4 [sq,0.05,1.6]
+END: gear {"ball":4,"motor":5,"time":4,"payout":4} cash $3668 in-contract time 4.7 min

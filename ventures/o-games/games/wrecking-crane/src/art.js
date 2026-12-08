@@ -171,11 +171,11 @@ export function shade(hex, amt) {
 // gable roof
 export function roofTex(b) {
   const style = b.protect ? 'p' : b.style;
-  const key = `r${style}${b.w.toFixed(2)}${b.h.toFixed(2)}`;
+  const key = `r${style}${b.skin}${b.w.toFixed(2)}${b.h.toFixed(2)}`;
   let c = cache.get(key); if (c) return c;
   const W = b.w * pxm, H = b.h * pxm, o = Math.max(1.5, pxm * 0.055);
   c = mk(W + o * 2, H + o * 2); const g = c.getContext('2d'); g.translate(o, o);
-  const col = b.protect ? '#4c9f5a' : ROOF[b.style % ROOF.length];
+  const col = b.protect ? (b.skin === 'harbor' ? '#4f7f8f' : b.skin === 'down' ? '#2f6f5a' : '#4c9f5a') : ROOF[b.style % ROOF.length];
   g.beginPath(); g.moveTo(0, H); g.lineTo(W / 2, 0); g.lineTo(W, H); g.closePath();
   g.fillStyle = col; g.fill();
   g.save(); g.clip();

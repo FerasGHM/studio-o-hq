@@ -264,7 +264,7 @@ function showHud() {
       <div class="timer">${I.clock}<span>0</span></div>
       <button class="ibtn" aria-label="Pause">${I.pause}</button>
     </div>
-    ${li === 0 && !(save.levels[0] && save.levels[0].stars) ? `<div class="hint"><span class="hand">${UI_ICON.hand}</span>${matchMedia('(pointer:coarse)').matches ? 'Drag to swing the ball' : 'Move the mouse to swing'}</div>` : ''}`;
+    ${li === 0 && !(save.levels[0] && save.levels[0].stars) ? `<div class="hint"><span class="hand">${UI_ICON.hand}</span>${matchMedia('(pointer:coarse)').matches ? 'Drag sideways and down to swing' : 'Move the mouse to swing'}</div>` : ''}`;
   ui.appendChild(hudEl);
   lastPct = lastSec = lastProt = -1;
   hudEl.querySelector('[aria-label=Pause]').onclick = () => { sfx.ui(); togglePause(); };
@@ -333,9 +333,9 @@ function results(why) {
   scene = 'end';
   const firstClear = stars > 0 && !prev.stars;
   const title = failProt ? 'Contract voided' : failTargets ? 'Targets missed' : stars === 3 ? 'Perfect wreck!' : stars ? 'Demolished!' : "Time's up!";
-  const sub = failProt ? 'You wrecked the neighbours' : failTargets ? 'Knock down every marked block' : stars ? (isDaily ? 'Daily bonus paid. New one tomorrow!' : '') : `Reach ${lv.stars[0]}% to pass`;
+  const sub = failProt ? 'You wrecked the neighbours' : failTargets ? 'Knock down every marked block' : stars ? (isDaily ? `Daily bonus paid${save.streak > 1 ? ` · ${save.streak} day streak` : ''}. New one tomorrow!` : '') : `Reach ${lv.stars[0]}% to pass`;
   const canNext = !isDaily && li < LEVELS.length - 1 && unlocked(li + 1);
-  const affordable = UPGRADES.some(u => (save.up[u.id] | 0) < u.max && save.cash >= u.cost[save.up[u.id] | 0]);
+  const affordable = UPGRADES.some(u => (save.up[u.id] | 0) < tierCap(u) && save.cash >= u.cost[save.up[u.id] | 0]);
   const o = overlay(`<div class="card">
     <h2 class="${stars ? '' : 'bad'}">${title}</h2>
     <div class="bigstars">${[0, 1, 2].map(i => `<span class="bstar ${i < stars ? 'got' : ''}" style="animation-delay:${0.25 + i * 0.28}s">${I.star}</span>`).join('')}</div>
@@ -435,7 +435,7 @@ function showMap(world) {
 }
 // upgrade tiers open up district by district, so gear keeps pace with the contracts
 const districtsOpen = () => WORLDS.filter((w, i) => { const k = LEVELS.findIndex(L => L.w === i); return k >= 0 && unlocked(k); }).length;
-const tierCap = u => Math.min(u.max, (u.max === 5 ? 1 : 0) + districtsOpen());
+const tierCap = u => Math.min(u.max, districtsOpen() + (u.max === 5 && districtsOpen() >= 4 ? 1 : 0));
 // level thumbnails: a silhouette of the contract's buildings in its district colours
 const thumbs = {};
 const TH_COL = { w: '#e8c99a', b: '#c8553d', c: '#b9bdc6', g: '#7fc0ea', s: '#2f7f8f', x: '#e0473c' };

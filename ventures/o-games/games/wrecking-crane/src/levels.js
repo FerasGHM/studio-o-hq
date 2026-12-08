@@ -86,25 +86,25 @@ export const LEVELS = [
     buildings: [tower(0, 3, 5, 's'), B(7.5, ['x']), B(9.5, ['cccc', 'cxxc', 'cccc', 'cccc', 'cccc']), nb(21)] },
 
   // ---------------- District 4: Downtown ----------------
-  { w: 3, name: 'Glass Box', time: 45, stars: [55, 78, 92], tip: 'Glass shatters!',
+  { w: 3, name: 'Glass Box', hpK: 2.5, time: 45, stars: [55, 78, 92], tip: 'Glass shatters!',
     buildings: [B(3, ['ggg', 'ggg', 'ccc', 'ggg', 'ccc'])] },
   { w: 3, name: 'Office Block', time: 55, stars: [50, 70, 88],
     buildings: [B(2, ['gggg', 'gggg', 'gccg', 'gccg', 'cccc', 'cccc'])] },
-  { w: 3, name: 'Glass Duo', time: 60, stars: [60, 80, 92],
+  { w: 3, name: 'Glass Duo', hpK: 0.8, time: 60, stars: [60, 80, 92],
     buildings: [B(0, ['gg', 'gg', 'gg', 'cc', 'gg', 'gg', 'cc']), B(7, ['ggg', 'ggg', 'ccc', 'ggg', 'ccc']), nb(16.5)] },
   { w: 3, name: 'Penthouse', time: 60, stars: [50, 70, 86], tip: 'Take out the penthouse',
     buildings: [B(2, ['.BB.', 'gggg', 'gggg', 'cccc', 'gggg', 'cccc', 'gggg']), nb(14)] },
-  { w: 3, name: 'Steel Spine', time: 65, stars: [50, 68, 85],
+  { w: 3, name: 'Steel Spine', hpK: 1.6, time: 65, stars: [50, 68, 85],
     buildings: [B(3, ['gsg', 'gsg', 'gsg', 'gsg', 'gsg', 'gsg', 'csc'])] },
   { w: 3, name: 'Gas Station', time: 65, stars: [50, 70, 86],
     buildings: [tower(0, 3, 5, 'g'), B(7.5, ['xx']), B(12.5, ['ccc', 'gcg', 'gcg', 'ccc', 'ccc'])] },
-  { w: 3, name: 'Hotel', time: 70, stars: [50, 68, 85],
+  { w: 3, name: 'Hotel', hpK: 1.3, time: 70, stars: [50, 68, 85],
     buildings: [B(0, ['ccccc', 'ggggg', 'ggggg', 'ccccc', 'ggggg', 'ggggg', 'ccccc', 'ggggg'])] },
-  { w: 3, name: 'Museum Next Door', time: 70, stars: [60, 78, 90],
+  { w: 3, name: 'Museum Next Door', time: 70, stars: [55, 68, 78],
     buildings: [tower(-2, 3, 3, 'b', { protect: true, skin: 'museum' }), B(6.5, ['gg', 'gg', 'cc', 'gg', 'gg', 'cc', 'gg', 'cc']), tower(13.5, 3, 3, 'b', { protect: true, skin: 'museum' })] },
   { w: 3, name: 'Twelve Swings', time: 80, hits: 12, stars: [60, 78, 90], tip: 'Only 12 swings!',
     buildings: [B(1, ['ggg.ggg', 'ggg.ggg', 'ccc.ccc', 'ggg.ggg', 'ggg.ggg', 'ccc.ccc'])] },
-  { w: 3, name: 'The Big One', time: 90, stars: [60, 78, 90],
+  { w: 3, name: 'The Big One', hpK: 1.12, time: 90, stars: [60, 78, 88],
     buildings: [B(0, ['..S..', '.ggg.', '.ggg.', 'ccccc', 'ggggg', 'ggggg', 'ccccc', 'gxgxg', 'ccccc']), B(13, ['x']), tower(15, 2, 5, 'g'), nb(22.5)] },
 ];
 
@@ -115,7 +115,8 @@ export function prepLevel(L) {
   lv.props = lv.props || (WORLDS[lv.w] || WORLDS[0]).props;
   lv.skin = (WORLDS[lv.w] || WORLDS[0]).id;
   // later districts are built sturdier, so upgrades matter without trivialising contracts
-  const hpMul = [1, 1.15, 1.5, 2.4][lv.w] || 1;
+  const wi = LEVELS.filter(x => x.w === lv.w).indexOf(L);
+  const hpMul = ([1, 1.15, 1.5, 2.6][lv.w] || 1) * (1 + [0, 0, 0.02, 0.09][lv.w] * Math.max(0, wi)) * (L.hpK || 1);
   lv.buildings.forEach(b => { if (b.hpMul == null) b.hpMul = hpMul; });
   let minX = Infinity, maxX = -Infinity, topY = 0, tMin = Infinity, tMax = -Infinity, tTop = 0;
   for (const b of lv.buildings) {

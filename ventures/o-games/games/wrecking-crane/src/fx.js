@@ -47,7 +47,7 @@ export function explosion(x, y, r) {
 }
 // cash popups merge when they land close together, so a collapse reads as one growing number
 export function cash(x, y, v) {
-  for (const t of texts) if (!t.lbl && t.t < 0.35 && Math.abs(t.x - x) < 3.5 && Math.abs(t.y - y) < 3.5) { t.v += v; t.s = '+$' + t.v; t.t = Math.min(t.t, 0.12); t.big = t.v >= 60; return; }
+  for (const t of texts) if (!t.lbl && t.t < 0.5 && Math.abs(t.x - x) < 5 && Math.abs(t.y - y) < 5) { t.v += v; t.s = '+$' + t.v; t.t = Math.min(t.t, 0.12); t.big = t.v >= 60; return; }
   if (texts.filter(t => !t.lbl).length > 6) texts.splice(texts.findIndex(t => !t.lbl), 1);
   texts.push({ x, y, t: 0, life: 1.1, s: '+$' + v, v, big: v >= 60 });
 }
@@ -56,7 +56,7 @@ export function label(x, y, s, col = '#ffffff', size = 1) {
   const live = texts.filter(t => t.lbl && t.t < 1.0);
   if (live.some(t => t.s === s)) return;
   if (live.length >= 3) texts.splice(texts.indexOf(live[0]), 1);
-  const yy = Math.max(y, ...live.map(t => t.y + 1.6 * (t.size || 1)));
+  const yy = Math.max(y, ...live.map(t => t.y + 2.2 * (t.size || 1)));
   texts.push({ x, y: yy, t: 0, life: 1.4, s, col, size, lbl: true });
 }
 export const quality = { k: 1 };

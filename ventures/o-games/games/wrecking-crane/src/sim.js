@@ -65,7 +65,7 @@ export function createSim(R, level, gear) {
     });
     if (bl.roof === 'gable') {
       const w = rows[0].length * TILE_W;
-      addBlock({ kind: 'roof', mat: bl.roofMat || 'w', w: w + 0.6, h: ROOF_H, x: bl.x + w / 2, y: n * TILE_H + ROOF_H / 2, b: bi, row: n, protect: !!bl.protect, style: bl.style || 0, hpMul });
+      addBlock({ kind: 'roof', mat: bl.roofMat || 'w', w: w + 0.6, h: ROOF_H, x: bl.x + w / 2, y: n * TILE_H + ROOF_H / 2, b: bi, row: n, protect: !!bl.protect, style: bl.style || 0, skin: bl.skin, hpMul });
     } else if (!bl.noProps && !bl.protect) {
       // rooftop props, picked per district, for life and extra debris
       const kinds = level.props || ['ac'];
@@ -209,10 +209,7 @@ export function createSim(R, level, gear) {
       want = Math.max(-maxV, Math.min(maxV, dx * 4.5));
       if (Math.abs(dx) < 0.03) want = 0;
     } else want = c.kx * maxV;
-    // reversing direction is slower than speeding up: a heavy trolley can't be pumped like a yo-yo
-    const reversing = T.v * (want - T.v) < 0 && Math.abs(T.v) > 0.5;
-    const a = reversing ? acc * 0.55 : acc;
-    T.v += Math.max(-a * dt, Math.min(a * dt, want - T.v));
+    T.v += Math.max(-acc * dt, Math.min(acc * dt, want - T.v));
     T.px = T.x;
     T.x += T.v * dt;
     const lo = level.minX + 0.5, hi = level.maxX - 0.5;
@@ -255,7 +252,7 @@ export function createSim(R, level, gear) {
       if (isBallA || isBallB) {
         const blk = isBallA ? B : A;
         if (blk) {
-          const dmg = (vn * vn - 2) * 3.6 * gear.power;
+          const dmg = (vn * vn - 2) * (S.level.dmgK || 2.2) * gear.power;
           if (vn > 3.2 && S.t - S.lastHitT > 0.4 && blk.kind !== 'chunk') { S.hits++; ev({ type: 'swing', n: S.hits }); }
           if (vn > 3.2) S.lastHitT = S.t;
           damage(blk, dmg, px, py, 'ball');
@@ -263,7 +260,7 @@ export function createSim(R, level, gear) {
         } else if (vn > 4) ev({ type: 'ballGround', x: S.ball.body.translation().x, y: 0, v: vn });
         return;
       }
-      const e2 = Math.max(0, vn * vn - 18) * 1.6;
+      const e2 = Math.max(0, vn * vn - 20) * 1.2;
       if (A) damage(A, e2 * Math.min(1.5, m2 / (m1 + m2) * 2), px, py, 'fall');
       if (B) damage(B, e2 * Math.min(1.5, m1 / (m1 + m2) * 2), px, py, 'fall');
       if (!A || !B) { const blk = A || B; if (vn > 5 && !blk.removed) ev({ type: 'land', x: px, y: py, mat: blk.mat, v: vn, kind: blk.kind }); }

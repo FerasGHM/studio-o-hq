@@ -1,0 +1,4 @@
+L19 Twin Chimneys: 94% scored, 2 blocks counted as demolished but upright within 1 m of start height
+L24 Grain Silo: 90% scored, 1 blocks counted as demolished but upright within 1 m of start height
+L31 Glass Box: 100% scored, 1 blocks counted as demolished but upright within 1 m of start height
+gear 1: 4 upright-but-counted blocks of 113 intact blocks counted down, over 40 contracts
