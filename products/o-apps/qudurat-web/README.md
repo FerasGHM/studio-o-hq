@@ -17,6 +17,9 @@ The product for O Apps candidate 1; it launches as is on its own domain (`ventur
 - Mini mock exam (2 timed sections of 12, no going back) built.
 - Target for launch: grow verbal items with native review (quality bar: `ventures/o-apps/quality/qudurat-app.md`).
 
+## Progress log
+- 2026-12-08 build run (10:00): +76 quantitative-comparison items from 4 new templates in `tools/gen_quant.py` (conditional comparisons with س verified on a dense grid of the stated domain, incl. 'insufficient data' cases with clean counterexamples; %-swap and square-vs-rectangle capped at 8 each so one trick isn't repeated 30 times; mean vs median). Bank 553 -> 629 (581 quant, 48 verbal). Comparison went from 20 to 96 items. Biggest remaining gap: verbal (48) vs the exam's 55-75% verbal share; verbal needs the native reviewer.
+
 ## Next
 1. Grow the bank to 300 (quant generators per type; verbal batches with review).
 2. Mock-exam mode copying the digital format (no going back between sections).

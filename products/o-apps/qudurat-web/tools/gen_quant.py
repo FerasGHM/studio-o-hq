@@ -304,9 +304,130 @@ def simple_interest(r, i):
              f"العائد السنوي {pr} × {rate}% = {pr * rate // 100}، وفي {cnt(yrs, 'year')} يصبح {ans}.", "نسيان الضرب في عدد السنوات أو إضافة الأصل.", "العائد البسيط = الأصل × النسبة × المدة.")
 
 
+# --- Quantitative comparison with conditions (added 2026-12-08, builder run) ---
+# The verdict is computed by evaluating both expressions over a dense grid of the
+# stated domain: all first>second -> first, all < -> second, all equal -> equal,
+# anything mixed (including ties at some points) -> insufficient data.
+
+def _grid(lo, hi, ints=False):
+    if ints:
+        return [F(n) for n in range(lo, hi + 1)]
+    pts = []
+    for k in range(1, 200):
+        pts.append(F(lo) + (F(hi) - F(lo)) * F(k, 200))
+    return pts
+
+DOMAINS = [
+    ("س > 1", _grid(1, 12)),
+    ("0 < س < 1", _grid(0, 1)),
+    ("س > 0", _grid(0, 12)),
+    ("س < 0", _grid(-12, 0)),
+    ("-1 < س < 0", _grid(-1, 0)),
+    ("س < -1", _grid(-12, -1)),
+    ("س عدد صحيح أكبر من 2", _grid(3, 40, ints=True)),
+]
+
+PAIRS = [
+    ("س²", lambda x: x * x, "س", lambda x: x),
+    ("س³", lambda x: x ** 3, "س²", lambda x: x * x),
+    ("1/س", lambda x: 1 / x, "س", lambda x: x),
+    ("س²", lambda x: x * x, "2س", lambda x: 2 * x),
+    ("س³", lambda x: x ** 3, "س", lambda x: x),
+]
+
+_COMBOS = [(d, p) for d in range(len(DOMAINS)) for p in range(len(PAIRS))]
+
+
+def _verdict(f, g, pts):
+    signs = set((f(x) > g(x)) - (f(x) < g(x)) for x in pts)
+    if signs == {1}: return CMP[0], None
+    if signs == {-1}: return CMP[1], None
+    if signs == {0}: return CMP[2], None
+    return CMP[3], signs
+
+
+_NICE = [F(2), F(3), F(1, 2), F(1), F(10), F(-2), F(-1, 2), F(-1), F(-3), F(-10), F(5), F(1, 4), F(-1, 4), F(4)]
+
+
+def _nice(pts):
+    lo, hi = min(pts), max(pts)
+    ints = all(p.denominator == 1 for p in pts)
+    out = [v for v in _NICE if (v in pts) if ints] if ints else [v for v in _NICE if lo <= v <= hi and v not in (lo, hi) or (lo < v < hi)]
+    return out
+
+
+def _show(v):
+    return fnum(v) if v >= 0 else "(" + fnum(v) + ")"
+
+
+def cond_cmp(r, i):
+    if i > len(_COMBOS):
+        return None
+    d, p = _COMBOS[(i - 1 + 0) % len(_COMBOS)]
+    dname, pts = DOMAINS[d]
+    a_lbl, f, b_lbl, g = PAIRS[p]
+    res, _ = _verdict(f, g, pts)
+    if res == CMP[3]:
+        nice = _nice(pts)
+        hi = next((x for x in nice if f(x) > g(x)), None) or next((x for x in nice if f(x) == g(x)), None)
+        lo = next((x for x in nice if f(x) < g(x)), None) or next((x for x in nice if f(x) == g(x)), None)
+        if hi is None or lo is None or hi == lo:
+            return None  # no clean counterexample pair: skip rather than show ugly numbers
+        why = (f"عند س = {_show(hi)}: {a_lbl} = {_show(f(hi))} و{b_lbl} = {_show(g(hi))}. "
+               f"وعند س = {_show(lo)}: {a_lbl} = {_show(f(lo))} و{b_lbl} = {_show(g(lo))}. "
+               "تغيّرت العلاقة بتغيّر س، إذن المعطيات غير كافية.")
+    else:
+        x = _nice(pts)[0]
+        why = (f"في المجال {dname} تبقى العلاقة ثابتة لكل قيم س؛ مثلًا عند س = {_show(x)}: "
+               f"{a_lbl} = {_show(f(x))} و{b_lbl} = {_show(g(x))}، إذن {res}.")
+    return dict(id=f"g-ccmp-{i}", type="comparison", difficulty=3,
+                stem=f"إذا كان {dname}، فقارن بين: القيمة الأولى: {a_lbl} | القيمة الثانية: {b_lbl}", choices=CMP,
+                solve=lambda v=res: v, why=why,
+                trap="التعويض بعدد واحد فقط (مثل 2) يوهم بأن الإجابة محددة.",
+                trick="جرّب قيمًا من أطراف المجال: كسرًا بين 0 و1، وعددًا كبيرًا، وسالبًا إن كان مسموحًا.")
+
+
+def pct_swap(r, i):
+    if i > 8:  # same idea every time: keep a few, not 30
+        return None
+    a, b = r.sample([4, 5, 8, 12, 15, 20, 25, 30, 40, 45, 50, 60, 75, 80], 2)
+    return dict(id=f"g-pswap-{i}", type="comparison", difficulty=2,
+                stem=f"قارن بين: القيمة الأولى: {a}% من {b} | القيمة الثانية: {b}% من {a}", choices=CMP,
+                solve=lambda v=(CMP[0] if F(a * b, 100) > F(b * a, 100) else CMP[2]): v,
+                why=f"{a}% من {b} = {a} × {b} ÷ 100 = {fnum(F(a * b, 100))}، و{b}% من {a} = {b} × {a} ÷ 100 = {fnum(F(a * b, 100))}، إذن القيمتان متساويتان.",
+                trap="يبدو أن النسبة الأكبر تعطي ناتجًا أكبر، لكن الضرب تبديلي.",
+                trick="أ% من ب = ب% من أ دائمًا.")
+
+
+def avg_median_cmp(r, i):
+    xs = sorted(r.sample(range(2, 40), 5))
+    mean, med = F(sum(xs), 5), F(xs[2])
+    res = CMP[0] if mean > med else CMP[1] if med > mean else CMP[2]
+    return dict(id=f"g-amcmp-{i}", type="comparison", difficulty=2,
+                stem=f"للأعداد: {'، '.join(map(str, xs))}. قارن بين: القيمة الأولى: الوسط الحسابي | القيمة الثانية: الوسيط", choices=CMP,
+                solve=lambda v=res: v,
+                why=f"المجموع {sum(xs)} والوسط {sum(xs)} ÷ 5 = {fnum(mean)}، والوسيط (العدد الأوسط بعد الترتيب) {xs[2]}، إذن {res}.",
+                trap="الخلط بين الوسط الحسابي والوسيط، أو أخذ الوسيط قبل ترتيب الأعداد.",
+                trick="قيمة كبيرة شاذة ترفع الوسط ولا تحرّك الوسيط.")
+
+
+def sq_rect_cmp(r, i):
+    if i > 8:  # same idea every time: keep a few, not 30
+        return None
+    s = r.randint(5, 30); k = r.randint(1, s - 2)
+    sq, rect_ = s * s, (s + k) * (s - k)
+    return dict(id=f"g-srcmp-{i}", type="comparison", difficulty=3,
+                stem=f"قارن بين: القيمة الأولى: مساحة مربع طول ضلعه {s} سم | القيمة الثانية: مساحة مستطيل بعداه {s + k} سم و{s - k} سم", choices=CMP,
+                solve=lambda v=(CMP[0] if sq > rect_ else CMP[1] if rect_ > sq else CMP[2]): v,
+                why=f"مساحة المربع {s}² = {sq}، ومساحة المستطيل {s + k} × {s - k} = {rect_}، والفرق {k}² = {k * k}، إذن القيمة الأولى أكبر.",
+                trap="المحيطان متساويان، فيظن الطالب أن المساحتين متساويتان.",
+                trick="(أ + ب)(أ − ب) = أ² − ب²، فهي أصغر من أ² دائمًا.")
+
+
 TEMPLATES = [percent_of, percent_change, unit_rate, avg_add, discounts, work_rate, speed, rect, pyth, circle,
              triangle_angle, linear, system, median, ratio, frac_cmp, profit, sequence, probability, ages,
-             clock_angle, square_diag, exp_cmp, simple_interest]
+             clock_angle, square_diag, exp_cmp, simple_interest,
+             cond_cmp, pct_swap, avg_median_cmp, sq_rect_cmp]
 
 
 def generate(seed=2026):
