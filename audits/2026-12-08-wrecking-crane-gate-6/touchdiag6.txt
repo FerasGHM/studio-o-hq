@@ -1,0 +1,9 @@
+L1 y=450 target x 4.0..10.0 samples
+  t15.9 L9.4 b(10.1,3.6) v6.7 hits0
+  t13.2 L9.4 b(17.7,2.8) v8.9 hits0
+  t12.4 L9.4 b(20.3,6.3) v2.9 hits0
+  t13.9 L9.4 b(17.7,2.4) v8.9 hits0
+  t13.5 L9.4 b(9.6,2.5) v7.4 hits1
+  t14.7 L9.4 b(7.3,5.2) v2.8 hits1
+  t12.2 L9.4 b(8.1,2.5) v3.8 hits2
+ => demolished 76% in 7 s

@@ -1,0 +1,122 @@
+=== new
+L40 The Big One gear b5m4t4 (limit 110s, stars 68/78/86)
+  1-star: 20/60; time over all 60: Q1 16.7  median never  Q3 never; fastest 4.9, 4.9, 5.5; under 6 s 5, under 20 s 15
+  2-star: 4/60; time over all 60: Q1 never  median never  Q3 never; fastest 18.7, 33.6, 45.0; under 6 s 0, under 20 s 1
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 41 median 61 Q3 69; all: 2,2,8,10,10,10,10,18,18,34,39,40,40,40,41,41,41,42,43,50,51,52,53,53,53,55,55,59,59,61,61,62,62,63,63,63,63,64,65,65,68,68,68,68,69,69,69,69,70,72,72,74,74,76,77,78,79,80,82,83
+  protected-hit fails: 0/60
+L40 The Big One gear b4m5t4 (limit 110s, stars 68/78/86)
+  1-star: 15/60; time over all 60: Q1 74.0  median never  Q3 never; fastest 5.2, 5.2, 8.7; under 6 s 2, under 20 s 6
+  2-star: 1/60; time over all 60: Q1 never  median never  Q3 never; fastest 107.6, never, never; under 6 s 0, under 20 s 0
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 37 median 62 Q3 66; all: 2,2,10,17,17,17,17,22,22,22,32,32,35,37,37,43,45,47,54,54,55,57,57,58,59,59,62,62,62,62,62,62,62,62,63,63,63,63,63,66,66,66,66,66,66,68,68,69,69,69,70,70,71,71,71,72,74,74,77,80
+  protected-hit fails: 0/60
+L40 The Big One gear b4m4t4 (limit 110s, stars 68/78/86)
+  1-star: 8/60; time over all 60: Q1 never  median never  Q3 never; fastest 8.7, 8.7, 13.0; under 6 s 0, under 20 s 4
+  2-star: 4/60; time over all 60: Q1 never  median never  Q3 never; fastest 26.6, 48.4, 48.4; under 6 s 0, under 20 s 0
+  3-star: 1/60; time over all 60: Q1 never  median never  Q3 never; fastest 60.5, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 41 median 54 Q3 63; all: 2,2,10,10,10,10,25,25,26,26,35,36,39,39,41,41,42,44,44,44,45,45,47,47,49,52,52,54,54,54,55,55,55,55,57,57,58,59,59,59,60,63,63,63,63,63,65,65,66,67,67,67,71,72,74,75,79,80,80,87
+  protected-hit fails: 0/60
+L40 The Big One gear b5m5t4 (limit 110s, stars 68/78/86)
+  1-star: 17/60; time over all 60: Q1 36.4  median never  Q3 never; fastest 5.4, 5.4, 5.8; under 6 s 4, under 20 s 11
+  2-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 45 median 62 Q3 68; all: 2,2,13,13,18,18,22,22,22,22,33,44,44,45,45,47,51,54,55,55,56,58,60,60,61,61,62,62,62,62,62,62,62,62,63,63,64,66,66,66,66,67,67,68,68,69,70,71,71,72,72,72,72,74,74,76,76,77,78,78
+  protected-hit fails: 0/60
+L31 Glass Box gear b4m4t3 (limit 60s, stars 60/80/92)
+  1-star: 36/60; time over all 60: Q1 3.4  median 5.2  Q3 never; fastest 2.6, 2.6, 2.6; under 6 s 31, under 20 s 34
+  2-star: 11/60; time over all 60: Q1 never  median never  Q3 never; fastest 2.8, 3.5, 3.8; under 6 s 6, under 20 s 8
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 39 median 68 Q3 79; all: 0,0,4,4,12,26,26,26,30,30,33,33,39,39,39,39,39,39,39,39,39,39,39,52,61,66,68,68,68,68,68,68,68,68,68,68,68,69,72,72,72,72,72,72,79,79,79,79,79,84,84,84,84,84,84,84,84,88,88,91
+  protected-hit fails: 0/60
+L31 Glass Box gear b4m4t4 (limit 65s, stars 60/80/92)
+  1-star: 36/60; time over all 60: Q1 3.4  median 5.2  Q3 never; fastest 2.6, 2.6, 2.6; under 6 s 31, under 20 s 34
+  2-star: 11/60; time over all 60: Q1 never  median never  Q3 never; fastest 2.8, 3.5, 3.8; under 6 s 6, under 20 s 8
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 39 median 68 Q3 79; all: 0,0,4,4,12,26,26,26,30,30,33,33,39,39,39,39,39,39,39,39,39,39,39,52,61,66,68,68,68,68,68,68,68,68,68,68,68,69,72,72,72,72,72,72,79,79,79,79,79,84,84,84,84,84,84,84,84,88,88,91
+  protected-hit fails: 0/60
+L38 Museum Next Door gear b4m4t3 (limit 85s, stars 55/66/74)
+  1-star: 9/60; time over all 60: Q1 never  median never  Q3 never; fastest 3.9, 4.2, 4.3; under 6 s 8, under 20 s 8
+  2-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 24 median 43 Q3 48; all: 0,0,0,0,0,0,23,23,23,23,23,23,23,23,24,41,41,41,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,48,48,54,54,54,54,54,54,60,60,60,60,60,60,60,60,61
+  protected-hit fails: 24/60
+L38 Museum Next Door gear b5m4t4 (limit 90s, stars 55/66/74)
+  1-star: 12/60; time over all 60: Q1 never  median never  Q3 never; fastest 3.4, 3.6, 4.3; under 6 s 8, under 20 s 11
+  2-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 43 median 43 Q3 54; all: 0,0,0,0,0,0,0,23,23,23,24,36,36,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,48,48,48,48,50,50,50,54,54,54,54,54,54,54,54,60,60,60,60,60,60,60,60,60,61,61,61
+  protected-hit fails: 24/60
+L38 Museum Next Door gear b4m4t4 (limit 90s, stars 55/66/74)
+  1-star: 9/60; time over all 60: Q1 never  median never  Q3 never; fastest 3.9, 4.2, 4.3; under 6 s 8, under 20 s 8
+  2-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 24 median 43 Q3 48; all: 0,0,0,0,0,0,23,23,23,23,23,23,23,23,24,41,41,41,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,48,48,54,54,54,54,54,54,60,60,60,60,60,60,60,60,61
+  protected-hit fails: 25/60
+L1 First Swing gear b0m0t0 (limit 40s, stars 50/75/95)
+  1-star: 37/60; time over all 60: Q1 1.2  median 5.5  Q3 never; fastest 1.1, 1.1, 1.1; under 6 s 31, under 20 s 37
+  2-star: 33/60; time over all 60: Q1 4.6  median 21.4  Q3 never; fastest 1.6, 1.6, 1.6; under 6 s 21, under 20 s 29
+  3-star: 19/60; time over all 60: Q1 12.4  median never  Q3 never; fastest 2.4, 2.4, 2.4; under 6 s 8, under 20 s 19
+  end %: Q1 28 median 76 Q3 100; all: 0,0,24,24,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,48,48,52,52,72,72,76,76,76,76,76,76,76,76,76,76,76,76,76,76,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100
+  protected-hit fails: 0/60
+=== old
+L40 The Big One gear b5m4t4 (limit 110s, stars 65/76/84)
+  1-star: 22/60; time over all 60: Q1 27.5  median never  Q3 never; fastest 4.6, 5.4, 5.4; under 6 s 7, under 20 s 11
+  2-star: 7/60; time over all 60: Q1 never  median never  Q3 never; fastest 22.5, 36.0, 36.4; under 6 s 0, under 20 s 0
+  3-star: 1/60; time over all 60: Q1 never  median never  Q3 never; fastest 57.9, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 41 median 61 Q3 70; all: 2,2,2,2,10,10,20,23,25,33,38,38,39,39,41,41,43,43,43,50,52,55,55,55,55,55,57,57,60,61,63,63,63,63,63,64,64,65,66,66,66,66,67,70,70,71,71,72,72,73,74,76,76,77,77,77,79,83,83,86
+  protected-hit fails: 0/60
+L40 The Big One gear b4m5t4 (limit 110s, stars 65/76/84)
+  1-star: 14/60; time over all 60: Q1 never  median never  Q3 never; fastest 3.7, 3.7, 4.1; under 6 s 5, under 20 s 8
+  2-star: 7/60; time over all 60: Q1 never  median never  Q3 never; fastest 5.5, 5.5, 19.7; under 6 s 2, under 20 s 3
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 35 median 59 Q3 65; all: 2,4,18,18,18,20,22,22,22,22,26,26,35,35,35,42,44,44,45,46,47,47,49,49,54,56,57,57,57,59,59,60,60,60,62,62,62,62,63,64,64,64,64,64,65,65,66,66,66,69,72,73,75,77,77,78,78,78,81,83
+  protected-hit fails: 0/60
+L40 The Big One gear b4m4t4 (limit 110s, stars 65/76/84)
+  1-star: 20/60; time over all 60: Q1 30.3  median never  Q3 never; fastest 4.8, 5.1, 5.5; under 6 s 5, under 20 s 12
+  2-star: 3/60; time over all 60: Q1 never  median never  Q3 never; fastest 30.6, 38.5, 42.5; under 6 s 0, under 20 s 0
+  3-star: 1/60; time over all 60: Q1 never  median never  Q3 never; fastest 76.1, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 42 median 57 Q3 68; all: 2,2,2,2,10,10,12,12,21,34,34,37,37,41,42,42,45,45,47,47,51,52,53,53,53,53,55,55,57,57,57,58,58,60,60,60,61,61,63,65,65,65,66,68,68,68,68,69,70,72,72,73,74,74,74,74,76,77,79,85
+  protected-hit fails: 0/60
+L40 The Big One gear b5m5t4 (limit 110s, stars 65/76/84)
+  1-star: 23/60; time over all 60: Q1 14.2  median never  Q3 never; fastest 4.5, 4.8, 4.8; under 6 s 7, under 20 s 16
+  2-star: 3/60; time over all 60: Q1 never  median never  Q3 never; fastest 13.8, 61.4, 63.5; under 6 s 0, under 20 s 1
+  3-star: 1/60; time over all 60: Q1 never  median never  Q3 never; fastest 73.4, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 44 median 63 Q3 68; all: 2,4,12,20,20,22,22,32,32,38,38,39,42,44,44,44,47,47,50,50,52,53,55,55,56,57,57,62,63,63,63,64,65,65,65,65,65,66,66,66,66,66,68,68,68,69,70,70,70,70,71,72,72,74,74,74,74,78,79,85
+  protected-hit fails: 0/60
+L31 Glass Box gear b4m4t3 (limit 60s, stars 55/74/86)
+  1-star: 42/60; time over all 60: Q1 3.3  median 4.4  Q3 never; fastest 2.7, 2.7, 2.7; under 6 s 35, under 20 s 41
+  2-star: 22/60; time over all 60: Q1 4.8  median never  Q3 never; fastest 2.8, 2.9, 3.0; under 6 s 18, under 20 s 22
+  3-star: 8/60; time over all 60: Q1 never  median never  Q3 never; fastest 3.4, 4.1, 4.7; under 6 s 5, under 20 s 7
+  end %: Q1 33 median 68 Q3 79; all: 0,0,4,4,4,12,12,24,26,33,33,33,33,33,33,33,33,39,57,57,59,61,61,65,68,68,68,68,68,68,68,68,68,70,72,72,72,72,75,75,75,75,75,76,79,79,79,81,81,84,84,84,88,88,88,88,88,89,89,89
+  protected-hit fails: 0/60
+L31 Glass Box gear b4m4t4 (limit 65s, stars 55/74/86)
+  1-star: 42/60; time over all 60: Q1 3.3  median 4.4  Q3 never; fastest 2.7, 2.7, 2.7; under 6 s 35, under 20 s 41
+  2-star: 23/60; time over all 60: Q1 4.8  median never  Q3 never; fastest 2.8, 2.9, 3.0; under 6 s 18, under 20 s 22
+  3-star: 8/60; time over all 60: Q1 never  median never  Q3 never; fastest 3.4, 4.1, 4.7; under 6 s 5, under 20 s 7
+  end %: Q1 33 median 68 Q3 79; all: 0,0,4,4,4,12,12,24,26,33,33,33,33,33,33,33,33,39,57,57,59,61,61,65,68,68,68,68,68,68,68,68,68,70,72,72,72,75,75,75,75,75,76,77,79,79,79,81,81,84,84,84,88,88,88,88,88,89,89,89
+  protected-hit fails: 0/60
+L38 Museum Next Door gear b4m4t3 (limit 85s, stars 55/68/78)
+  1-star: 9/60; time over all 60: Q1 never  median never  Q3 never; fastest 3.9, 4.2, 4.3; under 6 s 8, under 20 s 8
+  2-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 24 median 43 Q3 48; all: 0,0,0,0,0,0,23,23,23,23,23,23,23,23,24,41,41,41,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,48,48,54,54,54,54,54,54,60,60,60,60,60,60,60,60,61
+  protected-hit fails: 24/60
+L38 Museum Next Door gear b5m4t4 (limit 90s, stars 55/68/78)
+  1-star: 12/60; time over all 60: Q1 never  median never  Q3 never; fastest 3.4, 3.6, 4.3; under 6 s 8, under 20 s 11
+  2-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 43 median 43 Q3 54; all: 0,0,0,0,0,0,0,23,23,23,24,36,36,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,48,48,48,48,50,50,50,54,54,54,54,54,54,54,54,60,60,60,60,60,60,60,60,60,61,61,61
+  protected-hit fails: 24/60
+L38 Museum Next Door gear b4m4t4 (limit 90s, stars 55/68/78)
+  1-star: 9/60; time over all 60: Q1 never  median never  Q3 never; fastest 3.9, 4.2, 4.3; under 6 s 8, under 20 s 8
+  2-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  3-star: 0/60; time over all 60: Q1 never  median never  Q3 never; fastest never, never, never; under 6 s 0, under 20 s 0
+  end %: Q1 24 median 43 Q3 48; all: 0,0,0,0,0,0,23,23,23,23,23,23,23,23,24,41,41,41,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,48,48,54,54,54,54,54,54,60,60,60,60,60,60,60,60,61
+  protected-hit fails: 25/60
+L1 First Swing gear b0m0t0 (limit 40s, stars 50/75/95)
+  1-star: 30/60; time over all 60: Q1 5.7  median 35.0  Q3 never; fastest 2.1, 2.1, 2.1; under 6 s 16, under 20 s 27
+  2-star: 5/60; time over all 60: Q1 never  median never  Q3 never; fastest 9.4, 16.0, 16.0; under 6 s 0, under 20 s 4
+  3-star: 5/60; time over all 60: Q1 never  median never  Q3 never; fastest 9.4, 16.0, 16.0; under 6 s 0, under 20 s 4
+  end %: Q1 28 median 28 Q3 72; all: 0,0,0,0,0,0,0,0,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,52,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,100,100,100,100,100
+  protected-hit fails: 0/60
