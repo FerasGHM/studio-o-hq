@@ -164,7 +164,7 @@ export function createSim(R, level, gear) {
     const cw = b.w / nx, ch = (b.kind === 'roof' ? b.h * 0.6 : b.h) / ny;
     const ca = Math.cos(a), sa = Math.sin(a);
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-      if (S.chunks >= MAX_CHUNKS) { ev({ type: 'dust', x: p.x, y: p.y, mat: b.mat, n: 2 }); continue; }
+      if (S.chunks >= (S.maxChunks || MAX_CHUNKS)) { ev({ type: 'dust', x: p.x, y: p.y, mat: b.mat, n: 2 }); continue; }
       if (rnd() < 0.2) { ev({ type: 'dust', x: p.x, y: p.y, mat: b.mat, n: 1 }); continue; }
       const lx = (i + 0.5) * cw - b.w / 2, ly = (j + 0.5) * ch - (b.kind === 'roof' ? b.h * 0.3 : b.h / 2);
       const wx = p.x + lx * ca - ly * sa, wy = p.y + lx * sa + ly * ca;

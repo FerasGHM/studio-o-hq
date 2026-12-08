@@ -100,7 +100,7 @@ function setAimFromEvent(e) {
   const r = canvas.getBoundingClientRect();
   if (e.pointerType !== 'mouse' && drag && S) {
     // touch: relative drag, so the finger never has to cover the ball
-    const k = 1.35 / cam.scale;
+    const k = (cam.follow ? 2 : 1.35) / cam.scale;
     aim = [drag.ax + (e.clientX - drag.sx) * k, drag.ay - (e.clientY - drag.sy) * k];
     return;
   }
@@ -214,8 +214,10 @@ function frame(now) {
     } else if (scene === 'title') demoInput(now / 1000);
     accum += simDt;
     let n = 0;
-    while (accum >= STEP && n < 5) { S.step(); accum -= STEP; n++; }
-    if (n === 5) accum = 0;
+    // at most 3 physics steps per frame: a slow device slows the action slightly instead of stalling in a catch-up spiral
+    while (accum >= STEP && n < 3) { S.step(); accum -= STEP; n++; }
+    if (n === 3) accum = Math.min(accum, STEP);
+    if (lowGfx) S.maxChunks = 70;
     handleEvents();
     // swing whoosh
     const v = S.ball.body.linvel(), sp = Math.hypot(v.x, v.y);
@@ -227,7 +229,7 @@ function frame(now) {
   frameAvg = frameAvg * 0.95 + dt * 1000 * 0.05;
   FX.quality.k = frameAvg > 24 ? 0.5 : frameAvg > 19 ? 0.75 : 1;
   // sustained slow frames on a low-end device: drop to 1x pixel density once
-  if (!lowGfx && frameAvg > 26 && now > 8000 && DPR > 1) { lowGfx = true; resize(); }
+  if (!lowGfx && frameAvg > 26 && now > 8000) { lowGfx = true; resize(); }
   if (lv && cam.follow && S) followCam(S.trolley.x, dt);
   if (lv) drawFrame(g, S, lv, theme, { paint: save.paint, ballSkin: save.up.ball | 0, alpha: paused ? 1 : Math.min(1, accum / STEP), time: now / 1000, cheer: cheerUntil, aim: scene === 'game' && aim && pointerType === 'mouse' && !ended ? aim : null });
 }

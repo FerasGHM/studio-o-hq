@@ -20,7 +20,7 @@ const nb = (x, w = 2, f = 1) => house(x, w, f, { protect: true });
 
 export const LEVELS = [
   // ---------------- District 1: Maple Street ----------------
-  { w: 0, name: 'First Swing', time: 40, stars: [50, 75, 95], tip: 'Swing into the house',
+  { w: 0, name: 'First Swing', dmgK: 4.5, hpK: 0.45, startY: 1.6, time: 40, stars: [50, 75, 95], tip: 'Swing into the house',
     buildings: [house(4, 3, 1)] },
   { w: 0, name: 'Two Storeys', time: 40, stars: [50, 75, 95],
     buildings: [house(3, 3, 2)] },
@@ -86,7 +86,7 @@ export const LEVELS = [
     buildings: [tower(0, 3, 5, 's'), B(7.5, ['x']), B(9.5, ['cccc', 'cxxc', 'cccc', 'cccc', 'cccc']), nb(21)] },
 
   // ---------------- District 4: Downtown ----------------
-  { w: 3, name: 'Glass Box', hpK: 2.5, time: 45, stars: [55, 74, 86], tip: 'Glass shatters!',
+  { w: 3, name: 'Glass Box', hpK: 2.75, time: 45, stars: [60, 80, 92], tip: 'Glass shatters!',
     buildings: [B(3, ['ggg', 'ggg', 'ccc', 'ggg', 'csc', 'ggg', 'scs'])] },
   { w: 3, name: 'Office Block', time: 55, stars: [50, 70, 88],
     buildings: [B(2, ['gggg', 'gggg', 'gccg', 'gccg', 'cccc', 'cccc'])] },
@@ -100,11 +100,11 @@ export const LEVELS = [
     buildings: [tower(0, 3, 5, 'g'), B(7.5, ['xx']), B(12.5, ['ccc', 'gcg', 'gcg', 'ccc', 'ccc'])] },
   { w: 3, name: 'Hotel', hpK: 1.3, time: 70, stars: [50, 68, 85],
     buildings: [B(0, ['ccccc', 'ggggg', 'ggggg', 'ccccc', 'ggggg', 'ggggg', 'ccccc', 'ggggg'])] },
-  { w: 3, name: 'Museum Next Door', time: 70, stars: [55, 68, 78],
+  { w: 3, name: 'Museum Next Door', time: 70, stars: [55, 66, 74],
     buildings: [tower(-2, 3, 3, 'b', { protect: true, skin: 'museum' }), B(6.5, ['gg', 'gg', 'cc', 'gg', 'gg', 'cc', 'gg', 'cc']), tower(13.5, 3, 3, 'b', { protect: true, skin: 'museum' })] },
   { w: 3, name: 'Twelve Swings', time: 80, hits: 12, stars: [60, 78, 90], tip: 'Only 12 swings!',
     buildings: [B(1, ['ggg.ggg', 'ggg.ggg', 'ccc.ccc', 'ggg.ggg', 'ggg.ggg', 'ccc.ccc'])] },
-  { w: 3, name: 'The Big One', hpK: 1.12, time: 90, stars: [65, 76, 84],
+  { w: 3, name: 'The Big One', hpK: 1.25, time: 90, stars: [68, 78, 86],
     buildings: [B(0, ['..S..', '.ggg.', '.ggg.', 'ccccc', 'ggggg', 'ggggg', 'cscsc', 'ggggg', 'scccs']), B(13, ['x']), tower(15, 2, 5, 'g'), nb(22.5)] },
 ];
 
@@ -130,10 +130,10 @@ export function prepLevel(L) {
   lv.targetMinX = tMin; lv.targetMaxX = tMax;
   lv.jibY = Math.max(11, topY + 6.5);
   // start the ball just left of the site, unless a neighbour stands there
-  const near = tMin - 2.4, clear = lv.buildings.every(b => b.x + b.rows[0].length * TILE_W < near - 1.4 || b.x > near + 1.4);
+  const near = tMin - 1.9, clear = lv.buildings.every(b => b.x + b.rows[0].length * TILE_W < near - 1.4 || b.x > near + 1.4);
   lv.startX = clear ? near : lv.minX + 3;
   // hang the ball at the upper middle of the site so a plain sideways swing connects
-  lv.startLen = Math.min(lv.jibY - 2.2, Math.max(6, lv.jibY - tTop * 0.55 - 0.9));
+  lv.startLen = L.startY ? lv.jibY - L.startY : Math.min(lv.jibY - 2.2, Math.max(6, lv.jibY - tTop * 0.55 - 0.9));
   lv.keepSigns = lv.buildings.map((b, bi) => [b, bi]).filter(([b]) => b.protect).map(([b, bi]) => ({ bi, x: b.x + b.rows[0].length * TILE_W / 2, y: b.rows.length * TILE_H + (b.roof === 'gable' ? 1.9 : 0.3) }));
   lv.targets = lv.buildings.reduce((n, b) => n + b.rows.join('').replace(/[^A-Z]/g, '').length, 0);
   return lv;

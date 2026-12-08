@@ -14,11 +14,13 @@ export function fitCamera(lv, W, H, dpr) {
   let s = Math.min(W / (right - left), (H * groundFrac - topPx) / top);
   // portrait phones: fit the height (at least 13 m across) and follow the trolley sideways
   cam.follow = H > W * 1.2 && W / (right - left) < (H * groundFrac - topPx) / top * 0.8;
-  if (cam.follow) s = Math.min((H * groundFrac - topPx) / top, W / 9);
+  if (cam.follow) s = Math.min((H * groundFrac - topPx) / top, W / 10);
   cam.scale = s; cam.left = left; cam.right = right;
   cam.ox = W / 2 - ((left + right) / 2) * s; // screen x = ox + x*s
   cam.tc = (lv.targetMinX + lv.targetMaxX) / 2;
   cam.tMin = lv.targetMinX; cam.tMax = lv.targetMaxX;
+  // include the hanging ball at the start when the site and ball fit together
+  if ((lv.targetMaxX + 1 - lv.startX + 1.3) * s <= W) cam.tMin = Math.min(cam.tMin, lv.startX - 0.3);
   if (cam.follow) cam.ox = Math.min(-left * s, Math.max(W - right * s, W / 2 - cam.tc * s));
   cam.oy = H * groundFrac + Math.max(0, (H * groundFrac - top * s) * 0.0);
   setScale(s * dpr);
