@@ -50,6 +50,19 @@ export function solve(lv, { stride = 2, maxDepth = 14, maxNodes = 4000 } = {}) {
   return { best, nodes };
 }
 
+if (process.env.DEADENDS) {
+  // every planet a player can stand on must still lead to the goal
+  const ids = process.argv.slice(2).map(Number);
+  LEVELS.forEach((lv, i) => {
+    if (ids.length && !ids.includes(i + 1)) return;
+    lv.planets.forEach((p, k) => {
+      if (p.goal) return;
+      const r = solve({ ...lv, start: k, stars: [] }, { maxNodes: 600 });
+      if (!r.best) console.log(i + 1, lv.name, 'DEAD END at planet', k);
+    });
+  });
+  process.exit(0);
+}
 const want = process.argv.slice(2).map(Number);
 let fail = 0;
 LEVELS.forEach((lv, i) => {

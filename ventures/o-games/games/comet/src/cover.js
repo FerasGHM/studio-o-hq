@@ -10,7 +10,7 @@ function title(x, y, size) {
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = `700 ${size}px Fredoka`;
   g.lineJoin = 'round';
-  g.lineWidth = size * 0.16; g.strokeStyle = '#1b1530'; g.strokeText('Comet Kip', x, y + size * 0.06);
+  g.lineWidth = size * 0.2; g.strokeStyle = '#1b1530'; g.strokeText('Comet Kip', x, y + size * 0.06);
   g.strokeText('Comet Kip', x, y);
   const gr = g.createLinearGradient(0, y - size / 2, 0, y + size / 2);
   gr.addColorStop(0, '#fff7d6'); gr.addColorStop(0.55, '#ffd34d'); gr.addColorStop(1, '#ff9a3d');
@@ -27,7 +27,7 @@ async function draw() {
   const portrait = H > W;
   g.save();
   g.translate(W / 2, H * (portrait ? 0.6 : 0.56)); g.scale(S, S);
-  const sk = R.SKINS[V === 'b' ? 2 : V === 'c' ? 3 : 0];
+  const sk = R.SKINS[V === 'b' ? 3 : V === 'c' ? 1 : 0];
   // scene: start planet bottom-left, goal right, Kip mid-flight with a long tail
   const A = { x: -150, y: 60, r: 34, o: 80, s: 1 }, B = { x: 155, y: -30, r: 40, o: 92, s: 1, goal: true };
   if (portrait) { A.x = -70; A.y = 120; B.x = 70; B.y = -110; }
@@ -45,7 +45,8 @@ async function draw() {
   R.drawTail(g, trail, sk, 0.6, 2.3);
   g.save(); g.translate(ex, ey); g.scale(2.4, 2.4); R.drawComet(g, 0, 0, ex - sx, ey - sy, sk, 0.6, 0, false); g.restore();
   g.restore();
-  const ts = portrait ? W * 0.17 : Math.min(W * 0.085, H * 0.15);
+  const square = W === H;
+  const ts = portrait ? W * 0.17 : square ? W * 0.135 : Math.min(W * 0.095, H * 0.16);
   title(W / 2, portrait ? H * 0.16 : H * 0.15, ts);
   document.title = 'ready';
 }

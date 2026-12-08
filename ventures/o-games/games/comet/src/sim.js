@@ -3,7 +3,7 @@ export const DT = 1 / 120;
 export const SPEED = 250;      // comet speed, world units per second
 export const COMET_R = 7;      // comet hit radius (inside the drawn body)
 export const STAR_R = 20;      // pickup radius
-export const RANGE = 1.3;       // seconds of flight before the comet fizzles out
+export const RANGE = 1.42;       // seconds of flight before the comet fizzles out
 
 const TAU = Math.PI * 2;
 

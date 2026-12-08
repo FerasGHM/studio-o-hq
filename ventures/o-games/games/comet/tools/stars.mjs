@@ -50,10 +50,15 @@ for (const i of args.filter(a => a !== '--write').map(Number)) {
   const safe = ([x, y, t]) => (lv.mines || []).every(m => { const [mx, my] = posAt(m, t); return Math.hypot(x - mx, y - my) > m.r + 26; })
     && (lv.sweepers || []).every(sw => { const [mx, my] = sweeperPos(lv, sw, t); return Math.hypot(x - mx, y - my) > sw.r + 26; })
     && lv.planets.every(p => { const [px, py] = posAt(p, t); return Math.hypot(x - px, y - py) > p.o + 22; });
-  const mids = hops.map(tr => { const c = tr.filter(safe); return c.length ? c[Math.floor(c.length / 2)] : null; }).filter(Boolean);
-  let stars = [];
-  if (mids.length >= 3) { const pick = [0, Math.floor((mids.length - 1) / 2), mids.length - 1]; if (mids.length > 3) pick[1] = Math.round((mids.length - 1) / 2); stars = pick.map(k => mids[k]); }
-  else { const pts = hops.flat().filter(safe); const n = pts.length; stars = [pts[Math.floor(n * 0.2)], pts[Math.floor(n * 0.5)], pts[Math.floor(n * 0.8)]]; }
+  // spread stars along the route: start mid first hop, then farthest-point sampling over safe route points
+  const pts = hops.flat().filter(safe);
+  const h0 = hops[0].filter(safe);
+  let stars = [h0.length ? h0[Math.floor(h0.length / 2)] : pts[Math.floor(pts.length / 3)]];
+  while (stars.length < 3 && pts.length) {
+    let best = null, bd = -1;
+    for (const c of pts) { const d = Math.min(...stars.map(o => Math.hypot(o[0] - c[0], o[1] - c[1]))); if (d > bd) { bd = d; best = c; } }
+    stars.push(best);
+  }
   stars = stars.map(p => [Math.round(p[0]), Math.round(p[1])]);
   console.log(i, lv.name, 'hops', waits.length, 'windows', waits.map(x => x.win).join(','), 'stars', JSON.stringify(stars));
   if (write) {
