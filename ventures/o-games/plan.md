@@ -21,7 +21,7 @@ Written: 2026-12-07 by the GM. Evidence: `research/2026-12-07-first-market-scan.
 | 8 to 9 Dec | Research: top and trending games on CrazyGames and Poki in 2 or 3 candidate genres that suit clean vector or procedural art (for example physics puzzle, merge, arcade skill) | 5 benchmark games linked; quality bar written to `ventures/o-games/quality/game.md` |
 | 9 to 10 Dec | Three 1-hour playable prototypes | Auditor picks the strongest in a blind comparison with the benchmarks; simulated players do not count as evidence |
 | 10 to 17 Dec | Build one game to the bar: loads in under 10 s, build under 20 MB, playable within a minute, save system, progression, English, Chrome/Edge/Safari/Firefox, CrazyGames SDK | Builder's feature list complete, end-to-end tests pass |
-| 17 Dec | Auditor quality gate (final; Feras does not review work) | SHIP verdict |
+| 16 Dec | Auditor quality gate (final; Feras does not review work) | SHIP verdict |
 | 18 Dec | Submit to CrazyGames | Submitted |
 | QA + 7 to 21 days | Basic Launch | Metrics read from the CrazyGames dashboard |
 
