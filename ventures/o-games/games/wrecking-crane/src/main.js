@@ -203,7 +203,6 @@ function frame(now) {
       const moved = applyInput();
       if (moved && !started && (aim || keys)) started = true;
       if (started) {
-        timeLeft -= dt;
         if (timeLeft < 5.5 && Math.ceil(timeLeft) !== lastTick && timeLeft > 0) { lastTick = Math.ceil(timeLeft); sfx.tick(); }
         if (timeLeft <= 0) { timeLeft = 0; finish('time'); }
       }
@@ -217,6 +216,8 @@ function frame(now) {
     // at most 3 physics steps per frame: a slow device slows the action slightly instead of stalling in a catch-up spiral
     while (accum >= STEP && n < 3) { S.step(); accum -= STEP; n++; }
     if (n === 3) accum = Math.min(accum, STEP);
+    // the contract clock runs on simulated time, so a slow device never loses seconds to slowed physics
+    if (scene === 'game' && started && !ended && !paused) timeLeft -= n * STEP;
     if (lowGfx) S.maxChunks = 70;
     handleEvents();
     // swing whoosh

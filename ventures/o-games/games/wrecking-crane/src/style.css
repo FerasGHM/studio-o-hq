@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .ibtn:active{transform:translateY(calc(3px*var(--u)));box-shadow:none}
 .ibtn.off{opacity:.55}
 .done-btn{position:absolute;right:calc(14px*var(--u));bottom:calc(14px*var(--u));pointer-events:auto;animation:pop .3s cubic-bezier(.2,1.5,.4,1)}
-.hint{position:absolute;left:50%;top:calc(96px*var(--u));transform:translateX(-50%);font-family:"Lilita One";font-size:calc(26px*var(--u));color:#fff;-webkit-text-stroke:calc(7px*var(--u)) var(--ink);paint-order:stroke fill;width:max-content;max-width:90vw;text-align:center;animation:bob 1s ease-in-out infinite alternate;display:flex;align-items:center;gap:10px}
+.hint{position:absolute;left:50%;top:calc(128px*var(--u));transform:translateX(-50%);font-family:"Lilita One";font-size:calc(26px*var(--u));color:#fff;-webkit-text-stroke:calc(7px*var(--u)) var(--ink);paint-order:stroke fill;width:max-content;max-width:90vw;text-align:center;animation:bob 1s ease-in-out infinite alternate;display:flex;align-items:center;gap:calc(24px*var(--u))}
 .hint .hand{font-size:1.3em;-webkit-text-stroke:0;animation:swipe 1.6s ease-in-out infinite}
 @keyframes bob{to{transform:translate(-50%,-6px)}}
 @keyframes swipe{0%,100%{transform:translateX(-30px)}50%{transform:translateX(30px)}}

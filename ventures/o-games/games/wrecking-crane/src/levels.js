@@ -104,7 +104,7 @@ export const LEVELS = [
     buildings: [tower(-2, 3, 3, 'b', { protect: true, skin: 'museum' }), B(6.5, ['gg', 'gg', 'cc', 'gg', 'gg', 'cc', 'gg', 'cc']), tower(13.5, 3, 3, 'b', { protect: true, skin: 'museum' })] },
   { w: 3, name: 'Twelve Swings', time: 80, hits: 12, stars: [60, 78, 90], tip: 'Only 12 swings!',
     buildings: [B(1, ['ggg.ggg', 'ggg.ggg', 'ccc.ccc', 'ggg.ggg', 'ggg.ggg', 'ccc.ccc'])] },
-  { w: 3, name: 'The Big One', hpK: 1.25, time: 90, stars: [68, 78, 86],
+  { w: 3, name: 'The Big One', hpK: 1.25, time: 90, stars: [68, 76, 82],
     buildings: [B(0, ['..S..', '.ggg.', '.ggg.', 'ccccc', 'ggggg', 'ggggg', 'cscsc', 'ggggg', 'scccs']), B(13, ['x']), tower(15, 2, 5, 'g'), nb(22.5)] },
 ];
 

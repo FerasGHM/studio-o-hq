@@ -133,7 +133,7 @@ export function drawFrame(g, S, lv, theme, opts) {
   }
 }
 
-function truss(g, x0, y0, x1, y1, w, col, dark, horizontal) {
+function truss(g, x0, y0, x1, y1, w, col, dark, horizontal, xbrace) {
   // lattice girder between two points (axis-aligned)
   g.lineCap = 'round';
   g.strokeStyle = INK; g.lineWidth = 0.2;
@@ -145,7 +145,7 @@ function truss(g, x0, y0, x1, y1, w, col, dark, horizontal) {
     g.strokeStyle = pass ? col : INK; g.lineWidth = pass ? 0.09 : 0.2;
     g.beginPath();
     line(P(0, 0), P(L, 0)); line(P(0, w), P(L, w));
-    for (let i = 0; i < n; i++) { line(P(i * seg, 0), P((i + 1) * seg, w)); line(P(i * seg, w), P(i * seg, 0)); }
+    for (let i = 0; i < n; i++) { line(P(i * seg, 0), P((i + 1) * seg, w)); line(P(i * seg, w), P(i * seg, 0)); if (xbrace) line(P(i * seg, w), P((i + 1) * seg, 0)); }
     line(P(L, 0), P(L, w));
     g.stroke();
   }
@@ -186,25 +186,46 @@ function aviationLight(g, x, y, t, phase) {
 function drawMast(g, lv, paint, skin, t) {
   const x = lv.minX - 1.6, top = lv.jibY;
   const by = craneBase(g, x, skin);
-  truss(g, x, by, x, top - 0.2, 1.3, paint.a, paint.b, false);
+  if (skin === 'harbor') {
+    // dock portal: splayed legs carry the mast over the quay
+    const ly = Math.min(4.2, top * 0.35);
+    g.lineCap = 'round';
+    for (const pass of [0, 1]) {
+      g.strokeStyle = pass ? paint.a : INK; g.lineWidth = pass ? 0.2 : 0.36;
+      g.beginPath(); g.moveTo(x - 0.8, by); g.lineTo(x, ly); g.moveTo(x + 2.1, by); g.lineTo(x + 1.3, ly);
+      g.moveTo(x - 0.4, by + ly * 0.45); g.lineTo(x + 1.7, by + ly * 0.45); g.stroke();
+    }
+    truss(g, x, ly, x, top - 0.2, 1.3, paint.a, paint.b, false, true);
+  } else truss(g, x, by, x, top - 0.2, 1.3, paint.a, paint.b, false, skin === 'old');
   // cab
   g.fillStyle = paint.a; g.strokeStyle = INK; g.lineWidth = 0.09;
   g.beginPath(); g.roundRect ? g.roundRect(x - 0.35, top - 1.9, 2.0, 1.5, 0.15) : g.rect(x - 0.35, top - 1.9, 2.0, 1.5); g.fill(); g.stroke();
-  g.fillStyle = '#8fd2f5'; g.fillRect(x + 0.6, top - 1.65, 0.85, 0.85); g.strokeRect(x + 0.6, top - 1.65, 0.85, 0.85);
+  if (skin === 'old') {
+    g.fillStyle = '#8a5a3b'; g.fillRect(x - 0.35, top - 1.9, 2.0, 1.5); g.strokeRect(x - 0.35, top - 1.9, 2.0, 1.5);
+    g.fillStyle = '#b0412e'; g.beginPath(); g.moveTo(x - 0.55, top - 0.4); g.lineTo(x + 0.65, top + 0.35); g.lineTo(x + 1.85, top - 0.4); g.closePath(); g.fill(); g.stroke();
+  }
+  if (skin === 'down') { g.fillStyle = '#2b3350'; g.fillRect(x - 0.35, top - 1.9, 2.0, 1.5); g.strokeRect(x - 0.35, top - 1.9, 2.0, 1.5); }
+  g.fillStyle = skin === 'down' ? '#ffd97a' : '#8fd2f5'; g.fillRect(x + 0.6, top - 1.65, 0.85, 0.85); g.strokeRect(x + 0.6, top - 1.65, 0.85, 0.85);
   g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(x + 0.7, top - 1.1, 0.15, 0.25);
 }
 function drawJib(g, lv, paint, skin, t, tx) {
   const x0 = lv.minX - 3.2, x1 = lv.maxX + 0.6, y = lv.jibY;
-  truss(g, x0, y + 0.05, x1, y + 0.05, 0.9, paint.a, paint.b, true);
-  // apex and tie lines
   const ax = lv.minX - 1.6 + 0.65;
+  if (skin === 'down') {
+    // flat-top hammerhead: a deeper double-chord jib and no tower peak
+    truss(g, x0, y + 0.05, x1, y + 0.05, 0.9, paint.a, paint.b, true);
+    truss(g, x0 + 0.6, y + 0.95, x1 - 1.2, y + 0.95, 0.6, paint.a, paint.b, true, true);
+  } else truss(g, x0, y + 0.05, x1, y + 0.05, 0.9, paint.a, paint.b, true, skin === 'old');
+  // apex and tie lines
+  if (skin !== 'down') {
   g.strokeStyle = INK; g.lineWidth = 0.18; g.beginPath(); g.moveTo(ax - 0.6, y + 0.95); g.lineTo(ax, y + 2.4); g.lineTo(ax + 0.6, y + 0.95); g.stroke();
   g.strokeStyle = paint.a; g.lineWidth = 0.08; g.stroke();
   g.strokeStyle = INK; g.lineWidth = 0.05; g.beginPath(); g.moveTo(ax, y + 2.4); g.lineTo(x1 - 1, y + 0.95); g.moveTo(ax, y + 2.4); g.lineTo(x0 + 0.3, y + 0.95); g.stroke();
+  }
   // counterweight
   g.fillStyle = '#9097a3'; g.fillRect(x0 + 0.1, y - 0.9, 1.4, 1.0); g.lineWidth = 0.08; g.strokeRect(x0 + 0.1, y - 0.9, 1.4, 1.0);
   g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x0 + 0.2 + i * 0.45, y - 0.85); g.lineTo(x0 + 0.42 + i * 0.45, y - 0.85); g.lineTo(x0 + 0.62 + i * 0.45, y - 0.2); g.lineTo(x0 + 0.4 + i * 0.45, y - 0.2); g.fill(); }
-  if (skin === 'down') { aviationLight(g, ax, y + 2.5, t, 0); aviationLight(g, x1 - 0.2, y + 0.55, t, 1.7); }
+  if (skin === 'down') { aviationLight(g, ax, y + 1.75, t, 0); aviationLight(g, x1 - 0.2, y + 0.55, t, 1.7); }
   if (skin === 'harbor') { g.fillStyle = '#e2572b'; g.strokeStyle = INK; g.lineWidth = 0.06; g.beginPath(); g.moveTo(ax, y + 2.4); g.lineTo(ax, y + 3.4); g.stroke(); g.beginPath(); g.moveTo(ax, y + 3.4); g.lineTo(ax + 0.9, y + 3.15); g.lineTo(ax, y + 2.9); g.fill(); g.stroke(); }
   // trolley
   g.fillStyle = shade(paint.a, -20); g.strokeStyle = INK; g.lineWidth = 0.08;
