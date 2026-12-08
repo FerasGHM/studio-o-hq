@@ -45,7 +45,7 @@ export function createSim(R, level, gear) {
     const b = Object.assign({ body, collider, hp, maxHp: hp, down: false, broken: false, seed: (rnd() * 1e6) | 0, born: S.t }, o);
     b.mass = body.mass();
     b.px = o.x; b.py = o.y; b.pa = o.a || 0;
-    S.blocks.push(b);
+    b.id = (S.nid = (S.nid || 0) + 1); S.blocks.push(b);
     S.byCollider.set(collider.handle, b);
     return b;
   }

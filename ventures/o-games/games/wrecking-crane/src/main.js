@@ -2,7 +2,7 @@
 import R from '@dimforge/rapier2d-compat';
 import { createSim, gearFrom, STEP } from './sim.js';
 import { LEVELS, WORLDS, prepLevel, dailyLevel } from './levels.js';
-import { drawFrame, fitCamera, toWorld, cam, followCam } from './render.js';
+import { drawFrame, fitCamera, toWorld, cam, followCam, invalidateStatic } from './render.js';
 import { PAINTS, BALL_SKINS, backgroundTex } from './art.js';
 import * as FX from './fx.js';
 import { initAudio, sfx, setSfx, setMusic, startMusic, hardMute } from './audio.js';
@@ -79,6 +79,7 @@ function loadLevel(i, asDemo = false, def = null) {
   isDaily = !!def; li = def ? -1 : i; lv = prepLevel(def || LEVELS[i]); theme = WORLDS[lv.w].theme;
   const gear = gearFrom(save.up);
   S = createSim(R, lv, gear);
+  invalidateStatic();
   timeLeft = lv.time + (save.up.time | 0) * 5;
   started = false; paused = false; ended = false; endAt = 0; firstHit = false; starsShown = 0;
   combo = { n: 0, t: 0 }; hitstop = 0; slowmo = 0; aim = null; demo = asDemo; hitsDoneAt = 0; cheerUntil = 0;

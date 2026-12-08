@@ -39,36 +39,95 @@ export function followCam(x, dt) {
 export const toScreen = (x, y) => [cam.ox + x * cam.scale, cam.oy - y * cam.scale];
 export const toWorld = (sx, sy) => [(sx - cam.ox) / cam.scale, (cam.oy - sy) / cam.scale];
 
+// Static-layer cache: when the camera and shake are still and blocks are asleep, the background, crane mast,
+// ground props, rubble and sleeping blocks are painted once into an opaque layer and blitted each frame.
+let st = null, stG = null, stSig = '', stStable = 0, stValid = false;
+function blockStatic(S, b) { return !b.removed && b.body.isSleeping() && !(b.protect && b.flash && S.t - b.flash < 0.25); }
+function drawBlock(g, S, b, x, y, a, theme, now, s, dpr, marker) {
+  const tex = b.kind === 'roof' ? roofTex(b) : b.kind === 'chunk' ? chunkTex(b) : b.kind === 'prop' ? propTex(Object.assign(b, { theme })) : tileTex(Object.assign(b, { theme }));
+  g.save(); g.translate(x, y); g.rotate(a);
+  const ow = tex.width / (s * dpr), oh = tex.height / (s * dpr);
+  g.scale(1, -1);
+  if (marker !== 'only') {
+    g.drawImage(tex, -ow / 2, -oh / 2, ow, oh);
+    if (b.kind === 'tile' || b.kind === 'roof') {
+      if (b.mat !== 'g' && b.mat !== 'x') {
+        const f = b.hp / b.maxHp;
+        if (f < 0.75) g.drawImage(crackTex(b, f < 0.4 ? 2 : 1), -b.w / 2, b.kind === 'roof' ? -b.h / 2 + b.h * 0.4 : -b.h / 2, b.w, b.kind === 'roof' ? b.h * 0.6 : b.h);
+      }
+      if (b.kind === 'tile' && b.top && !b.protect && b.mat !== 'x') drawCrown(g, b, theme, now);
+      if (b.protect && b.flash && S.t - b.flash < 0.25) { g.globalAlpha = 0.45; g.fillStyle = '#ff5a4a'; g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); g.globalAlpha = 1; }
+    }
+  }
+  if (marker && b.target && !b.down && (b.kind === 'tile' || b.kind === 'roof')) {
+    const k = 0.5 + 0.5 * Math.sin(now * 6);
+    g.strokeStyle = `rgba(232,71,58,${0.75 + 0.25 * k})`; g.lineWidth = 0.16; g.setLineDash([0.35, 0.22]);
+    g.strokeRect(-b.w / 2 + 0.12, -b.h / 2 + 0.12, b.w - 0.24, b.h - 0.24); g.setLineDash([]);
+    g.fillStyle = '#e8473a'; g.strokeStyle = INK; g.lineWidth = 0.06;
+    g.beginPath(); g.arc(0, 0, 0.42 + k * 0.06, 0, 7); g.fill(); g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 0.1; g.beginPath(); g.moveTo(-0.18, -0.18); g.lineTo(0.18, 0.18); g.moveTo(0.18, -0.18); g.lineTo(-0.18, 0.18); g.stroke();
+  }
+  g.restore();
+}
+function drawDecals(g, S, s, dpr) {
+  for (const d of S.decals) {
+    const tex = chunkTex(d);
+    g.save(); g.translate(d.x, d.y); g.rotate(d.a); g.scale(1, -1);
+    const ow = tex.width / (s * dpr), oh = tex.height / (s * dpr);
+    g.drawImage(tex, -ow / 2, -oh / 2, ow, oh); g.restore();
+  }
+}
+export function invalidateStatic() { stValid = false; stSig = ''; stStable = 0; }
+
 export function drawFrame(g, S, lv, theme, opts) {
   const { dpr } = cam, s = cam.scale;
   const Wp = cam.W * dpr, Hp = cam.H * dpr;
   const key = `${theme}${Wp}x${Hp}${lv.name}`;
-  if (key !== bgKey) { bg = backgroundTex(theme, Wp, Hp, cam.oy * dpr, lv.name.length * 31 + lv.buildings.length); bgKey = key; }
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.drawImage(bg, 0, 0);
-  // world transform with shake
-  const z = 1 + shake.zoom;
-  g.setTransform(dpr * s * z, 0, 0, -dpr * s * z, dpr * (cam.ox + shake.x * s + (1 - z) * cam.W / 2), dpr * (cam.oy + shake.y * s + (1 - z) * cam.oy));
+  if (key !== bgKey) { bg = backgroundTex(theme, Wp, Hp, cam.oy * dpr, lv.name.length * 31 + lv.buildings.length); bgKey = key; stValid = false; }
   const paint = PAINTS[opts.paint || 0];
-  drawMast(g, lv, paint, lv.skin, opts.time || 0);
-  // ground props: construction fence at far left, cones
-  drawProps(g, lv, theme);
+  const al = opts.alpha == null ? 1 : opts.alpha, now = opts.time || 0;
+  const lerp = (a, b) => a + (b - a) * al;
+  const lerpA = (a, b) => { let d = b - a; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * al; };
+  const still = Math.abs(shake.x) < 1e-3 && Math.abs(shake.y) < 1e-3 && Math.abs(shake.zoom) < 1e-4;
+  // signature of what the static layer would hold
+  let sig = '';
+  if (S && still) {
+    let n = 0, h = 0;
+    for (const b of S.blocks) if (blockStatic(S, b)) { n++; h = (h * 31 + b.id * 7 + Math.round(b.hp)) % 1000000007; }
+    const d0 = S.decals[0];
+    sig = `${key}|${cam.ox.toFixed(1)}|${s}|${opts.paint || 0}|${n}|${h}|${S.decals.length}|${d0 ? d0.x.toFixed(2) : ''}`;
+  }
+  if (sig && sig === stSig) stStable++; else { stStable = 0; stSig = sig; stValid = false; }
+  const worldT = (gg, sh) => { const z = sh ? 1 + shake.zoom : 1, sx = sh ? shake.x : 0, sy = sh ? shake.y : 0;
+    gg.setTransform(dpr * s * z, 0, 0, -dpr * s * z, dpr * (cam.ox + sx * s + (1 - z) * cam.W / 2), dpr * (cam.oy + sy * s + (1 - z) * cam.oy)); };
+  // build the layer once the scene has held still for a few frames
+  if (sig && !stValid && stStable >= 6) {
+    if (!st || st.width !== Wp || st.height !== Hp) { st = document.createElement('canvas'); st.width = Wp; st.height = Hp; stG = st.getContext('2d'); }
+    stG.setTransform(1, 0, 0, 1, 0, 0); stG.drawImage(bg, 0, 0);
+    worldT(stG, false);
+    drawMast(stG, lv, paint, lv.skin, now);
+    drawProps(stG, lv, theme);
+    drawDecals(stG, S, s, dpr);
+    for (const b of S.blocks) if (blockStatic(S, b)) { const p = b.body.translation(); drawBlock(stG, S, b, p.x, p.y, b.body.rotation(), theme, now, s, dpr, false); }
+    stValid = true;
+  }
+  const cached = sig && stValid;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(cached ? st : bg, 0, 0);
+  worldT(g, true);
+  if (!cached) {
+    drawMast(g, lv, paint, lv.skin, now);
+    // ground props: construction fence at far left, cones
+    drawProps(g, lv, theme);
+  }
   // ball shadow
   if (S) {
     const bp = S.ball.body.translation(), h = Math.max(0, bp.y - S.ball.r);
     g.fillStyle = `rgba(30,20,50,${0.28 * Math.max(0, 1 - h / 14)})`;
     g.beginPath(); g.ellipse(bp.x, 0.02, S.ball.r * (1 + h * 0.05), 0.14, 0, 0, 7); g.fill();
   }
-  const al = opts.alpha == null ? 1 : opts.alpha, now = opts.time || 0;
-  const lerp = (a, b) => a + (b - a) * al;
-  const lerpA = (a, b) => { let d = b - a; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * al; };
   // settled rubble
-  if (S) for (const d of S.decals) {
-    const tex = chunkTex(d);
-    g.save(); g.translate(d.x, d.y); g.rotate(d.a); g.scale(1, -1);
-    const ow = tex.width / (s * dpr), oh = tex.height / (s * dpr);
-    g.drawImage(tex, -ow / 2, -oh / 2, ow, oh); g.restore();
-  }
+  if (S && !cached) drawDecals(g, S, s, dpr);
   // crew
   if (S && lv.crew !== false) {
     const bp = S.ball.body.translation();
@@ -78,33 +137,13 @@ export function drawFrame(g, S, lv, theme, opts) {
       drawWorker(g, wx, i, now, near ? 2 : opts.cheer > now ? 1 : 0);
     }
   }
-  // blocks
+  // blocks (only the moving ones when the static layer is in use; target markers always pulse)
   if (S) for (const b of S.blocks) {
     if (b.removed) continue;
     const p = b.body.translation(), a0 = b.body.rotation();
     const x = lerp(b.px, p.x), y = lerp(b.py, p.y), a = lerpA(b.pa, a0);
-    const tex = b.kind === 'roof' ? roofTex(b) : b.kind === 'chunk' ? chunkTex(b) : b.kind === 'prop' ? propTex(Object.assign(b, { theme })) : tileTex(Object.assign(b, { theme }));
-    g.save(); g.translate(x, y); g.rotate(a);
-    const ow = tex.width / (s * dpr), oh = tex.height / (s * dpr);
-    g.scale(1, -1);
-    g.drawImage(tex, -ow / 2, -oh / 2, ow, oh);
-    if (b.kind === 'tile' || b.kind === 'roof') {
-      if (b.mat !== 'g' && b.mat !== 'x') {
-        const f = b.hp / b.maxHp;
-        if (f < 0.75) g.drawImage(crackTex(b, f < 0.4 ? 2 : 1), -b.w / 2, b.kind === 'roof' ? -b.h / 2 + b.h * 0.4 : -b.h / 2, b.w, b.kind === 'roof' ? b.h * 0.6 : b.h);
-      }
-      if (b.target && !b.down) {
-        const k = 0.5 + 0.5 * Math.sin(now * 6);
-        g.strokeStyle = `rgba(232,71,58,${0.75 + 0.25 * k})`; g.lineWidth = 0.16; g.setLineDash([0.35, 0.22]);
-        g.strokeRect(-b.w / 2 + 0.12, -b.h / 2 + 0.12, b.w - 0.24, b.h - 0.24); g.setLineDash([]);
-        g.fillStyle = '#e8473a'; g.strokeStyle = INK; g.lineWidth = 0.06;
-        g.beginPath(); g.arc(0, 0, 0.42 + k * 0.06, 0, 7); g.fill(); g.stroke();
-        g.strokeStyle = '#ffffff'; g.lineWidth = 0.1; g.beginPath(); g.moveTo(-0.18, -0.18); g.lineTo(0.18, 0.18); g.moveTo(0.18, -0.18); g.lineTo(-0.18, 0.18); g.stroke();
-      }
-      if (b.kind === 'tile' && b.top && !b.protect && b.mat !== 'x') drawCrown(g, b, theme, now);
-      if (b.protect && b.flash && S.t - b.flash < 0.25) { g.globalAlpha = 0.45; g.fillStyle = '#ff5a4a'; g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); g.globalAlpha = 1; }
-    }
-    g.restore();
+    const inLayer = cached && blockStatic(S, b);
+    drawBlock(g, S, b, x, y, a, theme, now, s, dpr, inLayer ? 'only' : true);
   }
   // keep signs over neighbours' buildings
   if (lv.keepSigns && S) for (const k of lv.keepSigns) if (!S.blocks.some(b => b.protect && b.b === k.bi && b.down)) drawKeepSign(g, k.x, k.y, now + k.x);
@@ -252,9 +291,26 @@ function drawMast(g, lv, paint, skin, t) {
   g.fillStyle = skin === 'down' ? '#ffd97a' : '#8fd2f5'; g.fillRect(x + 0.6, top - 1.65, 0.85, 0.85); g.strokeRect(x + 0.6, top - 1.65, 0.85, 0.85);
   g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(x + 0.7, top - 1.1, 0.15, 0.25);
 }
+// the jib's lattice is static, so it is painted once per level into a sprite
+let jibSpr = null, jibKey = '';
 function drawJib(g, lv, paint, skin, t, tx) {
   const x0 = lv.minX - 3.2, x1 = lv.maxX + 0.6, y = lv.jibY;
   const ax = lv.minX - 1.6 + 0.65;
+  const k = cam.scale * cam.dpr, L = x0 - 0.6, T = y + 4, Wm = x1 - x0 + 1.2, Hm = 5.2;
+  const key = `${lv.name}${skin}${paint.a}${k}`;
+  if (key !== jibKey) {
+    jibSpr = document.createElement('canvas'); jibSpr.width = Math.ceil(Wm * k); jibSpr.height = Math.ceil(Hm * k);
+    const jg = jibSpr.getContext('2d'); jg.setTransform(k, 0, 0, -k, -L * k, T * k);
+    jibStatic(jg, lv, paint, skin, x0, x1, y, ax); jibKey = key;
+  }
+  g.save(); g.translate(L, T); g.scale(1, -1); g.drawImage(jibSpr, 0, 0, Wm, Hm); g.restore();
+  if (skin === 'down') { aviationLight(g, ax, y + 1.75, t, 0); aviationLight(g, x1 - 0.2, y + 0.55, t, 1.7); }
+  // trolley
+  g.fillStyle = shade(paint.a, -20); g.strokeStyle = INK; g.lineWidth = 0.08;
+  g.fillRect(tx - 0.55, y - 0.35, 1.1, 0.45); g.strokeRect(tx - 0.55, y - 0.35, 1.1, 0.45);
+  g.fillStyle = '#3a3f4b'; for (const dx of [-0.32, 0.32]) { g.beginPath(); g.arc(tx + dx, y + 0.12, 0.14, 0, 7); g.fill(); }
+}
+function jibStatic(g, lv, paint, skin, x0, x1, y, ax) {
   if (skin === 'down') {
     // flat-top hammerhead: a deeper double-chord jib and no tower peak
     truss(g, x0, y + 0.05, x1, y + 0.05, 0.9, paint.a, paint.b, true);
@@ -269,12 +325,7 @@ function drawJib(g, lv, paint, skin, t, tx) {
   // counterweight
   g.fillStyle = '#9097a3'; g.fillRect(x0 + 0.1, y - 0.9, 1.4, 1.0); g.lineWidth = 0.08; g.strokeRect(x0 + 0.1, y - 0.9, 1.4, 1.0);
   g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x0 + 0.2 + i * 0.45, y - 0.85); g.lineTo(x0 + 0.42 + i * 0.45, y - 0.85); g.lineTo(x0 + 0.62 + i * 0.45, y - 0.2); g.lineTo(x0 + 0.4 + i * 0.45, y - 0.2); g.fill(); }
-  if (skin === 'down') { aviationLight(g, ax, y + 1.75, t, 0); aviationLight(g, x1 - 0.2, y + 0.55, t, 1.7); }
   if (skin === 'harbor') { g.fillStyle = '#e2572b'; g.strokeStyle = INK; g.lineWidth = 0.06; g.beginPath(); g.moveTo(ax, y + 2.4); g.lineTo(ax, y + 3.4); g.stroke(); g.beginPath(); g.moveTo(ax, y + 3.4); g.lineTo(ax + 0.9, y + 3.15); g.lineTo(ax, y + 2.9); g.fill(); g.stroke(); }
-  // trolley
-  g.fillStyle = shade(paint.a, -20); g.strokeStyle = INK; g.lineWidth = 0.08;
-  g.fillRect(tx - 0.55, y - 0.35, 1.1, 0.45); g.strokeRect(tx - 0.55, y - 0.35, 1.1, 0.45);
-  g.fillStyle = '#3a3f4b'; for (const dx of [-0.32, 0.32]) { g.beginPath(); g.arc(tx + dx, y + 0.12, 0.14, 0, 7); g.fill(); }
 }
 function drawCrane(g, S, lv, paint, opts) {
   const tx = S.trolley.px + (S.trolley.x - S.trolley.px) * (opts.alpha == null ? 1 : opts.alpha), ty = lv.jibY - 0.3;
