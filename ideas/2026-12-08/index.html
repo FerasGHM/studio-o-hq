@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idea run 8 Dec</title>
+<meta name="claude:search" content="A daily idea board for a small game and app studio: 50 web game ideas and 20 app ideas, scored and filtered with a reason for every cut. The four surviving games and one app can be played right on the page. Dark arcade-style board with a big game screen, score chips and full sortable lists.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a studio pitch wall, confident and playful
+   IDEA: an arcade cabinet line-up: pick a machine, it lights up big
+   PICTURE: the live game screen itself, top of the page
+   COLOUR and TYPE: deep grape ground, warm coral accent, mint for pass; Rubik
+   LAYOUT: cabinet selector + big screen, then the app, then the full lists */
+:root{color-scheme:light dark;--bg:light-dark(#f5f1fa,#17121f);--panel:light-dark(#fff,#221b2e);--ink:light-dark(#1d1626,#f1ebfa);--mute:light-dark(#62587a,#a99dbd);--line:light-dark(#e3dcee,#352b45);--acc:#ff6a4d;--pass:light-dark(#0b8a6a,#4fe0b4);--cut:light-dark(#a0405a,#ff8fa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:26px;margin:0 0 6px;font-weight:800}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px}.stat b{font-size:20px;margin-right:6px}
+.arcade{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;margin-top:20px}
+@media(max-width:760px){.arcade{grid-template-columns:1fr}}
+.picks{display:flex;flex-direction:column;gap:10px}
+.pick{all:unset;cursor:pointer;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:block}
+.pick:focus-visible{outline:3px solid var(--acc)}
+.pick[aria-pressed=true]{border-color:var(--acc);box-shadow:0 6px 0 -2px var(--acc)}
+.pick:focus-visible{outline:3px solid var(--acc)}
+@media(max-width:760px){.picks{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.pick{flex:0 0 170px;scroll-snap-align:start}}
+.pick strong{font-size:18px;display:block}.pick span{font-size:13px;color:var(--mute);display:block}
+.score{font-weight:800;color:var(--pass)}
+.screen{background:#000;border-radius:16px;overflow:hidden;aspect-ratio:16/9;border:6px solid #2b2238;position:relative}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.why{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.why p{margin:4px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chip{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+.appframe{border-radius:14px;overflow:hidden;border:1px solid var(--line);height:620px;background:#f6f4ee}.appframe iframe{width:100%;height:100%;border:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tab{font:inherit;font-weight:600;padding:8px 16px;min-height:44px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.v{font-weight:700;white-space:nowrap}.v.pass{color:var(--pass)}.v.cut{color:var(--cut)}
+.rule{font-size:14px;color:var(--mute);margin:4px 0 10px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<div class="band">
+<h1>Four games and one app made the cut today</h1>
+<p class="sub">Idea run for 8 Dec 2026. 50 game ideas and 20 app ideas, each scored, with the reason for every cut below. Pick a game to play its preview. Each is a rough 1-hour prototype that tests whether the idea is fun, not a finished game.</p>
+<div class="stats"><div class="stat"><b>4/50</b>games passed</div><div class="stat"><b>1/20</b>apps passed</div><div class="stat"><b>5</b>playable previews</div></div>
+<div class="arcade">
+<div class="picks" id="picks"></div>
+<div><div class="screen"><iframe id="scr" title="Game preview" allow="autoplay"></iframe></div><div class="why" id="why"></div></div>
+</div>
+</div>
+<div class="band">
+<h2>The app: Clearline, a drone pilot exam coach</h2>
+<div class="app">
+<div><p>A web coach for the US FAA Part 107 drone pilot test, built around interactive sectional-chart drills, the part people struggle with most.</p>
+<p><b>Why:</b> about 74K tests a year and rising, the pass rate fell from 87% to 83% in two years, each attempt costs about $175, and people already pay $149 to $299 for web courses.</p>
+<p><b>Money:</b> 10 free drills a day, $39 one-time for everything. At 1% of ~61K candidates that is about $20K a year net (an assumption, not a forecast).</p>
+<p><b>Marketing:</b> "Can you read this chart in 10 seconds?" short videos from the real product, SEO pages that are live drills, drone communities and YouTuber affiliates.</p>
+<p><b>Plan:</b> 7 to 10 days on the Durba engine, about $15 to launch. Read at day 30: keep at 30+ sales, kill under 150 users.</p></div>
+<div class="appframe"><iframe src="previews/clearline.html" title="Clearline preview" loading="lazy"></iframe></div>
+</div></div>
+<div class="band">
+<h2>The full list</h2>
+<div class="tabs"><button class="tab" id="tg" aria-pressed="true">50 games</button><button class="tab" id="ta" aria-pressed="false">20 apps</button></div>
+<p class="rule" id="rule"></p>
+<div class="scroll" id="list"></div>
+</div>
+<script>
+{
+const GAMES={Echo:'echo',Douse:'douse','Blob Bump':'bump',Sandflow:'sand'};
+const HOW={echo:'Move to steer, click or Space to ping.',douse:'Hold to spray, aim with the pointer.',bump:'Hold Space or tap, release to dash. Key 2 for two players (A and L).',sand:'Draw lines with the pointer. Z undoes, R restarts.'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TAG={Echo:'Sonar bat in a dark cave',Douse:'Hose down a spreading fire','Blob Bump':'One-button sumo, 1 or 2 players',Sandflow:'Route falling sand into cups'};
+const K=['Hook','Original','Depth','Clip','Build','Trend'];
+let D=null,view='g';
+function pick(name){const g=D.games.find(x=>x[0]===name),f=GAMES[name];document.getElementById('scr').src='previews/'+f+'.html';
+ document.querySelectorAll('.pick').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===name));
+ document.getElementById('why').innerHTML=`<p><b>${esc(name)}</b>: ${esc(g[1])}</p><p>${esc(g[4])}</p><p class="rule">${esc(HOW[f])}</p><div class="chips">${g[2].map((v,i)=>`<span class="chip">${K[i]} ${v}</span>`).join('')}</div>`;
+ try{localStorage.setItem('idea-pick',name)}catch(e){}}
+function list(){const t=document.getElementById('list');document.getElementById('tg').setAttribute('aria-pressed',view==='g');document.getElementById('ta').setAttribute('aria-pressed',view==='a');
+ if(view==='g'){document.getElementById('rule').textContent=D.game_rule;
+  const rows=[...D.games].sort((a,b)=>(b[3]==='pass')-(a[3]==='pass')||b[2].reduce((x,y)=>x+y)-a[2].reduce((x,y)=>x+y));
+  t.innerHTML=`<table class="stack"><thead><tr><th>Idea</th><th>Pitch</th><th>Scores (H O D C B T)</th><th>Total</th><th>Verdict</th><th>Reason</th></tr></thead><tbody>${rows.map(g=>`<tr><td><b>${esc(g[0])}</b></td><td>${esc(g[1])}</td><td class="n">${g[2].join(' ')}</td><td class="n">${g[2].reduce((x,y)=>x+y)}/30</td><td class="v ${g[3]}">${g[3]==='pass'?'Pass':'Cut'}</td><td>${esc(g[4])}</td></tr>`).join('')}</tbody></table>`}
+ else{document.getElementById('rule').textContent=D.app_rule;
+  t.innerHTML=`<table class="stack"><thead><tr><th>Idea</th><th>What it is</th><th>Verdict</th><th>Reason</th></tr></thead><tbody>${D.apps.map(a=>`<tr><td><b>${esc(a[0])}</b></td><td>${esc(a[1])}</td><td class="v ${a[2]}">${a[2]==='pass'?'Pass':'Cut'}</td><td>${esc(a[3])}</td></tr>`).join('')}</tbody></table>`}}
+document.getElementById('tg').onclick=()=>{view='g';list()};document.getElementById('ta').onclick=()=>{view='a';list()};
+fetch('ideas.json').then(r=>r.json()).then(d=>{D=d;
+ document.getElementById('picks').innerHTML=Object.keys(GAMES).map(n=>{const g=d.games.find(x=>x[0]===n);return`<button class="pick" data-n="${esc(n)}" aria-pressed="false"><strong>${esc(n)}</strong><span><span class="score">${g[2].reduce((x,y)=>x+y)}/30</span> · ${esc(TAG[n])}</span></button>`}).join('');
+ document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>pick(b.dataset.n));
+ let s='Echo';try{const v=localStorage.getItem('idea-pick');if(v&&GAMES[v])s=v}catch(e){}pick(s);list()}).catch(()=>{document.getElementById('why').textContent='Could not load the idea list.'});
+}
+</script></body></html>
