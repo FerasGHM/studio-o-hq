@@ -1,3 +1,5 @@
+> **2026-12-08: Durba PARKED by Feras.** Launch ask dropped; code and study kept. O Apps focus moves to daily idea generation (separate thread).
+
 # O Apps: plan (loop 1)
 
 Written: 2026-12-07 by the GM. Evidence: `research/2026-12-07-o-apps-idea-scan.md`, `research/2026-12-07-jordan-rails-and-mobile-apps.md`.
