@@ -11,12 +11,20 @@ export function fitCamera(lv, W, H, dpr) {
   const groundFrac = H > W * 1.2 ? 0.9 : 0.86;
   const u = Math.max(0.62, Math.min(1.25, Math.min(W / 900, H / 520)));
   const topPx = 62 * u; // keep the jib clear of the HUD
-  const s = Math.min(W / (right - left), (H * groundFrac - topPx) / top);
-  cam.scale = s;
+  let s = Math.min(W / (right - left), (H * groundFrac - topPx) / top);
+  // portrait phones: fit the height (at least 13 m across) and follow the trolley sideways
+  cam.follow = H > W * 1.2 && W / (right - left) < (H * groundFrac - topPx) / top * 0.8;
+  if (cam.follow) s = Math.min((H * groundFrac - topPx) / top, W / 13);
+  cam.scale = s; cam.left = left; cam.right = right;
   cam.ox = W / 2 - ((left + right) / 2) * s; // screen x = ox + x*s
+  if (cam.follow) cam.ox = Math.min(-left * s, Math.max(W - right * s, W / 2 - lv.targetMinX * s));
   cam.oy = H * groundFrac + Math.max(0, (H * groundFrac - top * s) * 0.0);
   setScale(s * dpr);
   bgKey = '';
+}
+export function followCam(x, dt) {
+  const s = cam.scale, want = Math.min(-cam.left * s, Math.max(cam.W - cam.right * s, cam.W / 2 - x * s));
+  cam.ox += (want - cam.ox) * Math.min(1, dt * 3);
 }
 export const toScreen = (x, y) => [cam.ox + x * cam.scale, cam.oy - y * cam.scale];
 export const toWorld = (sx, sy) => [(sx - cam.ox) / cam.scale, (cam.oy - sy) / cam.scale];

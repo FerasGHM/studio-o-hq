@@ -4,7 +4,7 @@ import { MAT, TILE_W, TILE_H } from './materials.js';
 
 export const STEP = 1 / 60;
 const MAX_CHUNKS = 150;     // live rubble bodies; past this, breaks turn into particles only
-const MAX_DECALS = 420;     // settled rubble kept as static pieces
+const MAX_DECALS = 260;     // settled rubble kept as static pieces
 const ROOF_H = 1.7;
 const TAU = Math.PI * 2;
 
@@ -209,7 +209,10 @@ export function createSim(R, level, gear) {
       want = Math.max(-maxV, Math.min(maxV, dx * 4.5));
       if (Math.abs(dx) < 0.03) want = 0;
     } else want = c.kx * maxV;
-    T.v += Math.max(-acc * dt, Math.min(acc * dt, want - T.v));
+    // reversing direction is slower than speeding up: a heavy trolley can't be pumped like a yo-yo
+    const reversing = T.v * (want - T.v) < 0 && Math.abs(T.v) > 0.5;
+    const a = reversing ? acc * 0.55 : acc;
+    T.v += Math.max(-a * dt, Math.min(a * dt, want - T.v));
     T.px = T.x;
     T.x += T.v * dt;
     const lo = level.minX + 0.5, hi = level.maxX - 0.5;
@@ -281,7 +284,7 @@ export function createSim(R, level, gear) {
           const dropped = b.y0 - p.y;
           if (b.kind === 'prop') { if (dropped > 1.5 || tilted) markDown(b); }
           else if (b.row === 0) { if (tilted || Math.abs(p.x - b.x0) > 2.6) markDown(b); }
-          else if (dropped > TILE_H * 1.4 || (tilted && dropped > TILE_H * 0.5)) markDown(b);
+          else if (dropped > TILE_H * 1.4 || (tilted && dropped > TILE_H * 0.9)) markDown(b);
         }
         if (p.y < -3 || Math.abs(p.x) > 500) { markDown(b); removeBlock(b); continue; }
         if (b.kind === 'chunk' && S.t - b.born > 1.5) {

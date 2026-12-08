@@ -1,0 +1,31 @@
+Probes run 2026-12-08 on the build from `node tools/build.mjs` (dist/index.html 3745 KB, gzip 1468 KB). Headless Chromium 1243, software raster.
+
+e2e (tests/e2e.mjs): all 16 checks pass; first visit in gameplay 389 ms.
+
+perf.cjs: rAF frame intervals while pumping the ball for 12 s
+L40 cpu4x 1280x720@1 med 33.4 p95 50.1 p99 66.7 max 83.4 (284/318 frames >20 ms)
+L38 cpu4x 800x450@2  med 33.4 p95 66.7 p99 83.3 max 83.4 (267/298 frames >20 ms)
+L30 cpu1x 1280x720@2 med 16.7 p95 50.0 p99 50.1 max 66.7 (155/522 frames >20 ms)
+Round 1 on the same setup: cpu4x DPR1 median 16.7 ms, p95 50 ms; JS p95 about 14 ms.
+
+perf2.cjs: frame interval plus time inside the game's rAF callback (JS)
+L1  cpu1x 1280x720@2 frame med 16.7 p95 33.4 | js med 0.9 p95 7.8
+L30 cpu1x 1280x720@2 frame med 16.7 p95 49.9 | js med 1.2 p95 5.9 max 137.8
+L40 cpu1x 1280x720@2 frame med 16.7 p95 33.4 | js med 1.4 p95 6.7
+L40 cpu4x 1280x720@1 frame med 33.4 p95 66.7 | js med 9.0 p95 23.8 max 36.6
+L33 cpu4x 960x540@1  frame med 33.3 p95 50.0 | js med 7.4 p95 12.7
+
+touch.cjs: iPhone-size context 390x844 DPR3, isMobile, CDP touch drag at y=600-620 CSS px (upper-middle of screen) for 5 s:
+trolley -3 -> 2.1, demolition 0% (the touch point is above the jib, so the rope winches to minimum and the ball hangs at the trolley; t-portrait-mid.png).
+touch2 (same, drag at y=770 CSS px, level with the house): demolition 24% in 5 s. Control works only in the bottom third.
+
+loud.cjs: recorded SFX, peak / RMS dBFS
+boom -13.1/-30.6, coins -15.6/-34.3, drum -9.5/-28.2, metal -11.1/-28.7, ratchet -8.1/-28.7,
+register -9.9/-32.0, rumble -15.3/-29.3, slam -10.8/-28.9, thump -16.0/-32.6, whoosh -8.3/-28.2
+(RMS spread 6 dB: consistent enough). Music not auditioned (headless).
+
+cash.mjs: cash earned by the target-aware bot, playing each contract to 3 stars or time, no Scrap Dealer, no rewarded ads
+District 1 at gear 0: $3118. District 2 at gear 1: $5517.
+Ball + Trolley tiers 1-3 cost $2060 together; all Ball + Trolley tiers cost $9160.
+
+Strategy used by the best run (target-aware bot, gears 0-3, 160 level-gear runs): fastest 1.6 s pumping period in 129 of 160; ball at hf 0.05-0.3 of building height in 148 of 160.

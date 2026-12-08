@@ -362,7 +362,33 @@ const WARE = [['#5f9ea8', '#4a8790'], ['#c0703f', '#a35c31'], ['#d9cdb0', '#c4b6
 const AWN = ['#e8473a', '#2f8f6f', '#3f6fb0', '#e09a12', '#8a4fa0'];
 function skinTile(g, b, W, H, R, o, ground, door) {
   const sk = b.skin;
-  if (b.mat === 'x' || b.protect && sk !== 'museum') return false;
+  if (b.mat === 'x') return false;
+  if (b.protect && b.mat === 'w' && sk === 'harbor') {
+    // fisherman's shack: weathered blue boards, porthole, life ring
+    g.fillStyle = '#6f9fb8'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#557f96'; g.lineWidth = Math.max(1, pxm * 0.03);
+    for (let x = W / 8; x < W; x += W / 8) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    if (door) drawDoor(g, W, H, '#5ccf6a');
+    else {
+      g.fillStyle = '#e8edf2'; g.beginPath(); g.arc(W * 0.5, H * 0.42, W * 0.2, 0, 7); g.fill(); g.lineWidth = o; g.strokeStyle = INK; g.stroke();
+      g.fillStyle = '#7fc8ee'; g.beginPath(); g.arc(W * 0.5, H * 0.42, W * 0.14, 0, 7); g.fill();
+      g.lineWidth = W * 0.06; g.strokeStyle = '#ff6a4d'; g.beginPath(); g.arc(W * 0.82, H * 0.75, W * 0.1, 0, 7); g.stroke();
+      g.strokeStyle = '#ffffff'; g.setLineDash([W * 0.08, W * 0.08]); g.stroke(); g.setLineDash([]);
+    }
+    g.fillStyle = '#5ccf6a'; g.fillRect(0, H * 0.92, W, H * 0.08);
+    outline(g, W, H, o); return true;
+  }
+  if (b.protect && b.mat === 'w' && sk === 'down') {
+    // corner cafe: cream wall, green awning, warm window
+    g.fillStyle = '#f4ead8'; g.fillRect(0, 0, W, H);
+    const lit = b.theme === 'night';
+    const gr = g.createLinearGradient(0, H * 0.4, 0, H); gr.addColorStop(0, lit ? '#ffe3a0' : '#bfe6f7'); gr.addColorStop(1, lit ? '#f3b870' : '#7fc0ea');
+    if (door) drawDoor(g, W, H, '#2f8f6f');
+    else { g.fillStyle = gr; g.fillRect(W * 0.12, H * 0.42, W * 0.76, H * 0.46); g.fillStyle = 'rgba(60,40,80,0.45)'; g.beginPath(); g.arc(W * 0.35, H * 0.66, W * 0.07, 0, 7); g.fill(); g.fillRect(W * 0.3, H * 0.72, W * 0.1, H * 0.16); g.fillRect(W * 0.5, H * 0.74, W * 0.28, H * 0.04); }
+    for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#2f8f6f'; g.beginPath(); g.moveTo(W * i / 6, H * 0.12); g.lineTo(W * (i + 1) / 6, H * 0.12); g.lineTo(W * (i + 1) / 6, H * 0.3); g.arc(W * (i + 0.5) / 6, H * 0.3, W / 12, 0, Math.PI); g.closePath(); g.fill(); }
+    outline(g, W, H, o); return true;
+  }
+  if (b.protect && sk !== 'museum') return false;
   if (sk === 'museum' && b.mat === 'b') {
     rr(g, 0, 0, W, H, pxm * 0.03); g.fillStyle = '#efe3c6'; g.fill();
     g.strokeStyle = '#d8c8a2'; g.lineWidth = Math.max(1, pxm * 0.03);

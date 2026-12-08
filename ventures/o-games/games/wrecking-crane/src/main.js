@@ -2,7 +2,7 @@
 import R from '@dimforge/rapier2d-compat';
 import { createSim, gearFrom, STEP } from './sim.js';
 import { LEVELS, WORLDS, prepLevel, dailyLevel } from './levels.js';
-import { drawFrame, fitCamera, toWorld, cam } from './render.js';
+import { drawFrame, fitCamera, toWorld, cam, followCam } from './render.js';
 import { PAINTS, BALL_SKINS } from './art.js';
 import * as FX from './fx.js';
 import { initAudio, sfx, setSfx, setMusic, startMusic, hardMute } from './audio.js';
@@ -44,17 +44,17 @@ const unlocked = i => i === 0 || !!(save.levels[i - 1] && save.levels[i - 1].sta
 const nextLevel = () => { for (let i = 0; i < LEVELS.length; i++) if (!(save.levels[i] && save.levels[i].stars > 0)) return i; return LEVELS.length - 1; };
 
 export const UPGRADES = [
-  { id: 'ball', name: 'Heavier Ball', icon: UI_ICON.ball, max: 5, cost: [120, 320, 700, 1400, 2600], eff: t => `${['1', '1.2', '1.42', '1.68', '1.95', '2.25'][t]}x smashing power` },
-  { id: 'motor', name: 'Turbo Trolley', icon: UI_ICON.motor, max: 5, cost: [100, 260, 560, 1100, 2000], eff: t => `${(6 + t * 1.1).toFixed(1)} m/s trolley speed` },
-  { id: 'time', name: 'Overtime', icon: UI_ICON.time, max: 4, cost: [150, 400, 850, 1600], eff: t => `+${t * 5}s on every contract` },
-  { id: 'payout', name: 'Scrap Dealer', icon: UI_ICON.payout, max: 4, cost: [200, 520, 1100, 2200], eff: t => `+${t * 15}% cash from rubble` },
+  { id: 'ball', name: 'Heavier Ball', icon: UI_ICON.ball, max: 5, cost: [300, 850, 1900, 3800, 7000], eff: t => `${['1', '1.2', '1.42', '1.68', '1.95', '2.25'][t]}x smashing power` },
+  { id: 'motor', name: 'Turbo Trolley', icon: UI_ICON.motor, max: 5, cost: [250, 700, 1500, 3000, 5600], eff: t => `${(6 + t * 1.1).toFixed(1)} m/s trolley speed` },
+  { id: 'time', name: 'Overtime', icon: UI_ICON.time, max: 4, cost: [400, 1100, 2400, 4600], eff: t => `+${t * 5}s on every contract` },
+  { id: 'payout', name: 'Scrap Dealer', icon: UI_ICON.payout, max: 4, cost: [500, 1400, 3000, 5800], eff: t => `+${t * 15}% cash from rubble` },
 ];
 
 // ---------------- state
 const canvas = document.getElementById('game');
 const g = canvas.getContext('2d');
 const ui = document.getElementById('ui');
-let W = 0, H = 0, DPR = 1;
+let W = 0, H = 0, DPR = 1, lowGfx = false;
 let scene = 'boot', S = null, lv = null, li = 0, theme = 'day';
 let timeLeft = 0, started = false, paused = false, ended = false, endAt = 0;
 let hitstop = 0, slowmo = 0, slowK = 1, accum = 0;
@@ -62,11 +62,12 @@ let aim = null, keys = {}, pointerDown = false, pointerType = 'mouse';
 let hudEl = null, firstHit = false, combo = { n: 0, t: 0 }, lastTick = 0, starsShown = 0, lastAdAt = performance.now(), demo = false, cheerUntil = 0, hitsDoneAt = 0, isDaily = false, frameAvg = 16;
 
 function resize() {
-  DPR = Math.min(2, window.devicePixelRatio || 1);
+  DPR = Math.min(lowGfx ? 1 : 2, window.devicePixelRatio || 1);
   W = innerWidth; H = innerHeight;
   canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
   canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-  document.documentElement.style.setProperty('--u', Math.max(0.62, Math.min(1.25, Math.min(W / 900, H / 520))).toFixed(3));
+  const portrait = H > W * 1.2;
+  document.documentElement.style.setProperty('--u', (portrait ? Math.max(0.78, Math.min(1.1, W / 440)) : Math.max(0.62, Math.min(1.25, Math.min(W / 900, H / 520)))).toFixed(3));
   if (lv) fitCamera(lv, W, H, DPR);
 }
 addEventListener('resize', resize);
@@ -97,12 +98,24 @@ function startLevel(i, def = null) {
 // ---------------- input
 function setAimFromEvent(e) {
   const r = canvas.getBoundingClientRect();
+  if (e.pointerType !== 'mouse' && drag && S) {
+    // touch: relative drag, so the finger never has to cover the ball
+    const k = 1.35 / cam.scale;
+    aim = [drag.ax + (e.clientX - drag.sx) * k, drag.ay - (e.clientY - drag.sy) * k];
+    return;
+  }
   const [x, y] = toWorld(e.clientX - r.left, e.clientY - r.top);
   aim = [x, y];
 }
-canvas.addEventListener('pointerdown', e => { pointerDown = true; pointerType = e.pointerType; setAimFromEvent(e); try { canvas.setPointerCapture(e.pointerId); } catch (_) { } });
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  pointerDown = true; pointerType = e.pointerType;
+  if (e.pointerType !== 'mouse' && S) { const b = S.ball.body.translation(); drag = { sx: e.clientX, sy: e.clientY, ax: aim ? aim[0] : S.trolley.x, ay: aim ? aim[1] : b.y }; aim = [drag.ax, drag.ay]; }
+  else setAimFromEvent(e);
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+});
 canvas.addEventListener('pointermove', e => { pointerType = e.pointerType; if (e.pointerType === 'mouse' || pointerDown) setAimFromEvent(e); });
-const up = () => { pointerDown = false; };
+const up = () => { pointerDown = false; drag = null; };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
@@ -213,6 +226,9 @@ function frame(now) {
   }
   frameAvg = frameAvg * 0.95 + dt * 1000 * 0.05;
   FX.quality.k = frameAvg > 24 ? 0.5 : frameAvg > 19 ? 0.75 : 1;
+  // sustained slow frames on a low-end device: drop to 1x pixel density once
+  if (!lowGfx && frameAvg > 26 && now > 8000 && DPR > 1) { lowGfx = true; resize(); }
+  if (lv && cam.follow && S) followCam(S.trolley.x, dt);
   if (lv) drawFrame(g, S, lv, theme, { paint: save.paint, ballSkin: save.up.ball | 0, alpha: paused ? 1 : Math.min(1, accum / STEP), time: now / 1000, cheer: cheerUntil, aim: scene === 'game' && aim && pointerType === 'mouse' && !ended ? aim : null });
 }
 function demoInput(t) {
@@ -311,7 +327,7 @@ function results(why) {
   const total = stars ? base + starBonus + timeBonus : Math.round(base * 0.5);
   const prev = isDaily ? { stars: 0, best: 0 } : save.levels[li] || { stars: 0, best: 0 };
   if (!isDaily) save.levels[li] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, pct) };
-  else if (stars) save.daily = today();
+  else if (stars && save.daily !== today()) { const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); save.streak = save.daily === y ? (save.streak | 0) + 1 : 1; save.daily = today(); }
   save.cash += total; save.played++;
   persist();
   scene = 'end';
@@ -384,7 +400,7 @@ function showTitle() {
   const o = overlay(`
     <div class="logo"><div class="l1">WRECKING</div><div class="stripe"></div><div class="l2">CRANE</div></div>
     <div class="row" style="margin-top:calc(18px*var(--u))"><button class="btn primary big" data-a="play">${I.play}${save.played ? 'Continue' : 'Play'}</button></div>
-    <div class="row"><button class="btn" data-a="levels">${I.grid}Levels</button><button class="btn" data-a="garage">${I.wrench}Garage</button>${save.played ? `<button class="btn ${save.daily === today() ? '' : 'primary'} daily" data-a="daily">${I.star}${save.daily === today() ? 'Daily done' : 'Daily x3'}</button>` : ''}</div>
+    <div class="row"><button class="btn" data-a="levels">${I.grid}Levels</button><button class="btn" data-a="garage">${I.wrench}Garage</button>${save.played ? `<button class="btn ${save.daily === today() ? '' : 'primary'} daily" data-a="daily">${I.star}${save.daily === today() ? `Daily done${save.streak > 1 ? ` · ${save.streak} day streak` : ''}` : 'Daily x3'}</button>` : ''}</div>
     <div class="tbar">${soundBtns()}</div>
     ${save.cash ? `<div class="tbar l"><div class="money"><span class="coin"></span>$${save.cash}</div></div>` : ''}`, 'title');
   o.querySelector('[data-a=play]').onclick = () => { sfx.ui(); startLevel(nextLevel()); };
@@ -417,13 +433,16 @@ function showMap(world) {
   o.querySelectorAll('.tab').forEach(t => t.onclick = () => { sfx.ui(); if (!t.classList.contains('locked')) showMap(+t.dataset.w); else toast('Finish the last district first'); });
   o.querySelectorAll('.node:not(.locked)').forEach(n => n.onclick = () => { sfx.ui(); startLevel(+n.dataset.i); });
 }
+// upgrade tiers open up district by district, so gear keeps pace with the contracts
+const districtsOpen = () => WORLDS.filter((w, i) => { const k = LEVELS.findIndex(L => L.w === i); return k >= 0 && unlocked(k); }).length;
+const tierCap = u => Math.min(u.max, (u.max === 5 ? 1 : 0) + districtsOpen());
 // level thumbnails: a silhouette of the contract's buildings in its district colours
 const thumbs = {};
 const TH_COL = { w: '#e8c99a', b: '#c8553d', c: '#b9bdc6', g: '#7fc0ea', s: '#2f7f8f', x: '#e0473c' };
 function thumb(L) {
   if (thumbs[L.name]) return thumbs[L.name];
-  const lvp = prepLevel(L), c = document.createElement('canvas'); c.width = 120; c.height = 72;
-  const g2 = c.getContext('2d');
+  const lvp = prepLevel(L), c = document.createElement('canvas'); c.width = 240; c.height = 144;
+  const g2 = c.getContext('2d'); g2.scale(2, 2);
   const sky = { day: ['#6cc6f2', '#d6f3ff'], golden: ['#ff9a6a', '#ffe2a8'], harbor: ['#7fb2c2', '#e3f0ea'], night: ['#1b2050', '#5a3f7f'] }[WORLDS[L.w].theme];
   const gr = g2.createLinearGradient(0, 0, 0, 72); gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]); g2.fillStyle = gr; g2.fillRect(0, 0, 120, 72);
   const x0 = lvp.minX + 6, x1 = lvp.maxX - 6, top = lvp.allTop + 0.8;
@@ -448,9 +467,9 @@ function showGarage(back) {
       <div class="head"><button class="ibtn" data-a="back" aria-label="Back">${I.home}</button><h1>Garage</h1>
         <div class="money"><span class="coin"></span>$${save.cash}</div></div>
       <div class="ups">${UPGRADES.map(u => {
-        const t = save.up[u.id] | 0, max = t >= u.max, cost = u.cost[t];
+        const t = save.up[u.id] | 0, cap = tierCap(u), max = t >= u.max, capped = !max && t >= cap, cost = u.cost[t];
         return `<div class="up"><div class="ic">${u.icon}</div><div><div class="nm">${u.name}</div><div class="ef">${max ? u.eff(t) : `${u.eff(t)} <span class="nx">→ ${u.eff(t + 1).split(' ')[0]}</span>`}</div></div>
-          <button class="btn ${!max && save.cash >= cost ? 'primary' : ''}" data-u="${u.id}" ${max || save.cash < cost ? 'disabled' : ''}>${max ? 'MAX' : `<span class="coin"></span>${cost}`}</button>
+          <button class="btn ${!max && !capped && save.cash >= cost ? 'primary' : ''}" data-u="${u.id}" ${max || capped || save.cash < cost ? 'disabled' : ''}>${max ? 'MAX' : capped ? `${I.lock}<small style="font-size:.7em">${WORLDS[Math.min(3, districtsOpen())].name}</small>` : `<span class="coin"></span>${cost}`}</button>
           <div class="pips" style="grid-column:2">${Array.from({ length: u.max }, (_, k) => `<span class="pip ${k < t ? 'on' : ''}"></span>`).join('')}</div></div>`;
       }).join('')}</div>
       <div class="sect">Crane paint</div>
@@ -463,7 +482,7 @@ function showGarage(back) {
     const go = o.querySelector('[data-a=go]'); if (go) go.onclick = () => { sfx.ui(); back(); };
     o.querySelectorAll('[data-u]').forEach(b => b.onclick = () => {
       const u = UPGRADES.find(x => x.id === b.dataset.u), t = save.up[u.id] | 0;
-      if (t >= u.max || save.cash < u.cost[t]) return;
+      if (t >= u.max || t >= tierCap(u) || save.cash < u.cost[t]) return;
       save.cash -= u.cost[t]; save.up[u.id] = t + 1; persist(); sfx.buy(); render();
     });
     o.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
