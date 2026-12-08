@@ -1,0 +1,31 @@
+# Quality bar: O Games web game (product 1)
+
+Set 7 Dec 2026 by the studio lead from `research/2026-12-07-portal-scan.md`. The Auditor gates against this file only.
+
+## Benchmarks
+- [Space Waves](https://www.crazygames.com/game/space-waves): 248M plays, 8.7 rating
+- [Slice Master](https://www.crazygames.com/game/slice-master): 78M plays, 8.5 rating
+- Stickman Hook (Poki): 574M plays
+- Level Devil (Poki trending top 5)
+- [Mow Money Mow Problems](https://www.crazygames.com/game/mow-money-mow-problems) (current upgrade-loop release)
+
+## What "good" means here (measurable)
+| Area | Bar |
+| --- | --- |
+| Start | First input possible within 5 s of the page becoming interactive; no menu wall (one click at most). |
+| Learnability | A new player understands the goal and the control by the end of attempt 1 with no text longer than 6 words on screen. |
+| Feel | Input-to-response under 1 frame of logic; every action has sound, particle or motion feedback; restart under 0.5 s. |
+| Fairness | Every death is clearly the player's fault (hitboxes at or inside visuals); no random death. |
+| Content | At least 40 hand-tuned levels across 3+ worlds (or equivalent upgrade depth) so a good player needs 10+ min to finish world 1 to 2. |
+| Progression | Visible progress every session: level map, unlockable cosmetics, best % per level, saved locally and via SDK data. |
+| Look | One consistent vector style, crisp at DPR 1 and 2, readable at 800x450; no placeholder shapes, no default fonts. |
+| Audio | Original or CC0 music and SFX at consistent levels, mute toggle, iOS resume on gesture. |
+| Tech | Under 5 MB initial download, 60 fps on a 4 GB Chromebook-class device, frame-rate-independent physics, Chrome/Edge/Safari/Firefox, mouse/keyboard/touch, no console errors. |
+| Platform | CrazyGames SDK: gameplayStart/Stop, loading events, midgame ads only at natural breaks, rewarded ad optional and never forced, data module saves. |
+| Originality | Mechanic, name, art and levels distinguishable from every benchmark at a glance; passes "is this a clone?" |
+
+## Minimum a player would accept
+Plays like a finished game from a known studio: no bugs in 15 minutes of play, a reason to come back tomorrow (next world, unlocks), and nothing that looks like a template.
+
+## How we reach it
+HTML5 canvas, hand-written engine (no heavy runtime), vector art and particles in code, procedural or CC0 audio with licences recorded, Playwright end-to-end tests, clean-context playtests on every milestone. Cost $0.

@@ -1,0 +1,48 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Prototype C</title><style>html,body{margin:0;height:100%;background:#f4efe6;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}canvas{display:block;width:100%;height:100%}</style></head>
+<body><canvas id="c"></canvas><script>
+// Prototype C: precision platformer where the level lies to you. Arrows/A-D move, Space/W/Up jump. Touch: left/right halves + jump button.
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W,H,DPR;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;}addEventListener('resize',rs);rs();
+let AC;function snd(f,d=.08,t='square',v=.08,sl=0){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;if(sl)o.frequency.exponentialRampToValueAtTime(sl,AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
+// 32px tiles, 25x14 grid. # solid, ^ spike, D door, S start, F falls when near, P spike pops up when near, M door moves away once, H hidden spike invisible until touched
+const LV=[
+["                         ","                         ","                         ","                         ","                         ","                         ","                         ","                         ","                         ","                         "," S                   D   ","#########################","#########################","#########################"],
+["                         ","                         ","                         ","                         ","                         ","                         ","                         ","                         ","                         ","                         "," S                   D   ","##########FFFF###########","#########    ############","#########^^^^^###########"],
+["                         ","                         ","                         ","                         ","                         ","                         ","                         ","                         ","                         ","                         "," S         P    ^     M  ","#########################","#########################","#########################"],
+];
+let li=0,T,pl,keys={},dead=0,deaths=0,win=0,parts=[],shake=0,doorMoved=false,popped={},fell={};
+function load(i){li=i%LV.length;T=LV[li].map(r=>r.split(''));doorMoved=false;popped={};fell={};T.forEach((r,y)=>r.forEach((c,x)=>{if(c==='S'){pl={x:x*32+6,y:y*32+8,vx:0,vy:0,g:false,co:0,jb:0};r[x]=' ';}}));dead=0;win=0;}
+load(0);
+const solid=(x,y)=>{const c=(T[y]||[])[x];return c==='#'||(c==='F'&&!fell[x+','+y]);};
+addEventListener('keydown',e=>{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();keys[e.code]=1;if(['Space','ArrowUp','KeyW'].includes(e.code)){pl.jb=.12;e.preventDefault();}});addEventListener('keyup',e=>keys[e.code]=0);
+const touch={};cv.addEventListener('pointerdown',e=>{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(e.clientY>H*.5&&e.clientX>W*.7){pl.jb=.12;touch[e.pointerId]='j';}else touch[e.pointerId]=e.clientX<W*.35?'l':'r';});addEventListener('pointerup',e=>delete touch[e.pointerId]);
+function burst(x,y,c,n,s){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=s*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6,c});}}
+function die(){if(dead)return;dead=.01;deaths++;shake=10;snd(110,.3,'sawtooth',.1,40);burst(pl.x+10,pl.y+12,'#e04',24,240);}
+function step(dt){if(dead){dead+=dt;if(dead>.7)load(li);return;}if(win){win+=dt;if(win>.8)load(li+1);return;}
+ const tv=Object.values(touch),L=keys.ArrowLeft||keys.KeyA||tv.includes('l'),R=keys.ArrowRight||keys.KeyD||tv.includes('r');
+ pl.vx+=((R-L)*260-pl.vx)*Math.min(1,dt*14);pl.vy+=1500*dt;pl.jb-=dt;pl.co-=dt;
+ if(pl.jb>0&&pl.co>0){pl.vy=-520;pl.jb=0;pl.co=0;snd(520,.1,'square',.06,780);}
+ if(pl.vy<0&&!(keys.Space||keys.ArrowUp||keys.KeyW||tv.includes('j')))pl.vy+=1800*dt;
+ // move x
+ pl.x+=pl.vx*dt;for(const[cx,cy]of cells())if(solid(cx,cy)){if(pl.vx>0)pl.x=cx*32-20;else pl.x=cx*32+32;pl.vx=0;break;}
+ pl.y+=pl.vy*dt;pl.g=false;for(const[cx,cy]of cells())if(solid(cx,cy)){if(pl.vy>0){pl.y=cy*32-24;pl.g=true;pl.co=.1;}else pl.y=cy*32+32;pl.vy=0;break;}
+ // triggers
+ T.forEach((r,y)=>r.forEach((c,x)=>{const dx=x*32+16-(pl.x+10),dy=y*32-(pl.y+24);
+  if(c==='F'&&!fell[x+','+y]&&Math.abs(dx)<70&&Math.abs(dy)<6){fell[x+','+y]=1;shake=4;snd(180,.2,'triangle',.08,60);}
+  if(c==='P'&&!popped[x+','+y]&&Math.abs(dx)<40){popped[x+','+y]=1;snd(900,.06);}
+  if(c==='M'&&!doorMoved&&Math.abs(dx)<90){doorMoved=true;r[x]=' ';T[y][x-17]='D';snd(300,.25,'triangle',.1,900);}
+ }));
+ for(const[cx,cy]of cells()){const c=(T[cy]||[])[cx];if(c==='^'||(c==='P'&&popped[cx+','+cy]))die();if(c==='D'||c==='M'){win=.01;snd(660,.3,'triangle',.12,1320);burst(pl.x+10,pl.y,'#2a2',30,200);}}
+ if(pl.y>H+200||pl.y>14*32+50)die();
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt;}parts=parts.filter(p=>p.l>0);}
+function cells(){const o=[];for(let x=Math.floor(pl.x/32);x<=Math.floor((pl.x+19.9)/32);x++)for(let y=Math.floor(pl.y/32);y<=Math.floor((pl.y+23.9)/32);y++)o.push([x,y]);return o;}
+let acc=0,lt=performance.now();function loop(n){let f=Math.min(.1,(n-lt)/1000);lt=n;acc+=f;while(acc>1/120){step(1/120);acc-=1/120;}draw();requestAnimationFrame(loop);}
+function draw(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#f4efe6';ctx.fillRect(0,0,W,H);const z=Math.min(W/800,H/448);shake*=.88;ctx.save();ctx.translate((W-800*z)/2+(Math.random()-.5)*shake,(H-448*z)/2);ctx.scale(z,z);
+ T.forEach((r,y)=>r.forEach((c,x)=>{const X=x*32,Y=y*32;if(c==='#'||(c==='F'&&!fell[x+','+y])){ctx.fillStyle='#2b2b33';ctx.fillRect(X,Y,32,32);}
+  if(c==='^'||(c==='P'&&popped[x+','+y])){ctx.fillStyle='#e0284f';ctx.beginPath();for(let k=0;k<4;k++){ctx.moveTo(X+k*8,Y+32);ctx.lineTo(X+k*8+4,Y+(c==='P'?6:14));ctx.lineTo(X+k*8+8,Y+32);}ctx.fill();}
+  if(c==='D'||c==='M'){ctx.fillStyle='#2e9e57';ctx.fillRect(X+4,Y-16,24,48);ctx.fillStyle='#f4efe6';ctx.fillRect(X+20,Y+8,3,3);}}));
+ if(!dead){ctx.fillStyle='#2b2b33';ctx.fillRect(pl.x,pl.y,20,24);ctx.fillStyle='#fff';ctx.fillRect(pl.x+(pl.vx>=0?11:3),pl.y+6,5,5);}
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.l*1.6);ctx.fillStyle=p.c;ctx.fillRect(p.x-3,p.y-3,6,6);}ctx.globalAlpha=1;
+ ctx.fillStyle='#2b2b33';ctx.font='700 20px system-ui';ctx.fillText('Room '+(li+1)+'    Deaths '+deaths,16,32);ctx.restore();}
+requestAnimationFrame(loop);
+</script></body></html>
