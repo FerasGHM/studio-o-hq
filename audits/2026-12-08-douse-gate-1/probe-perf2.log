@@ -1,0 +1,10 @@
+calibration bare canvas cpu x1: median 16.7ms
+calibration bare canvas cpu x4: median 16.7ms
+1280x720@1 cpu x1 L1: frames 435 median 16.7ms p95 33.4ms sim 0.01ms/step (burning 45)
+1280x720@1 cpu x1 L40: frames 428 median 16.7ms p95 33.4ms sim 0.11ms/step (burning 201)
+1280x720@1 cpu x4 L1: frames 86 median 99.9ms p95 116.7ms sim 0.08ms/step (burning 30)
+1280x720@1 cpu x4 L40: frames 74 median 100.0ms p95 149.9ms sim 0.24ms/step (burning 207)
+390x844@3 cpu x1 L1: frames 561 median 16.7ms p95 16.8ms sim 0.01ms/step (burning 45)
+390x844@3 cpu x1 L40: frames 423 median 16.7ms p95 33.5ms sim 0.05ms/step (burning 201)
+390x844@3 cpu x4 L1: frames 277 median 33.3ms p95 66.7ms sim 0.12ms/step (burning 43)
+390x844@3 cpu x4 L40: frames 152 median 50.0ms p95 66.7ms sim 0.19ms/step (burning 199)

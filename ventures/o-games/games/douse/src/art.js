@@ -159,9 +159,12 @@ const cache = new Map();
 export function flameSprite(v, px) {
   const key = `f${v}${px | 0}`; if (cache.has(key)) return cache.get(key);
   const W = px, H = px * 1.6, c = mk(W, H), g = c.getContext('2d');
-  const tear = (s, col) => { g.fillStyle = col; g.beginPath(); const cx = W / 2, by = H * 0.96; g.moveTo(cx, by - H * 0.95 * s); g.bezierCurveTo(cx + W * 0.5 * s, by - H * 0.45 * s, cx + W * 0.46 * s, by, cx, by); g.bezierCurveTo(cx - W * 0.46 * s, by, cx - W * 0.5 * s, by - H * 0.45 * s, cx, by - H * 0.95 * s); g.fill(); };
+  // a tongue: teardrop with a lean (lx) and a waist pinch (pw); forked variants add a smaller side tongue
+  const tear = (s, col, ox = 0, lx = 0, pw = 0.5) => { g.fillStyle = col; g.beginPath(); const cx = W / 2 + ox * W, by = H * 0.96, tx = cx + lx * W * s; g.moveTo(tx, by - H * 0.95 * s); g.bezierCurveTo(cx + W * pw * s, by - H * 0.42 * s, cx + W * 0.46 * s, by, cx, by); g.bezierCurveTo(cx - W * 0.46 * s, by, cx - W * pw * s, by - H * 0.42 * s, tx, by - H * 0.95 * s); g.fill(); };
   const cols = [['#e8402a', '#ff8a2a', '#ffd23f', '#fff3b0'], ['#d9361f', '#ff7a1f', '#ffc12e', '#fff0a0'], ['#ef4b2e', '#ff9b3a', '#ffe066', '#ffffff']][v % 3];
-  tear(1, cols[0]); tear(0.78, cols[1]); tear(0.55, cols[2]); tear(0.3, cols[3]);
+  const lean = [0, 0.12, -0.1, 0.06, -0.14, 0.18][v % 6], pinch = [0.5, 0.42, 0.55, 0.38, 0.47, 0.4][v % 6];
+  if (v >= 3) { tear(0.62, cols[0], 0.2 * (v % 2 ? 1 : -1), lean * 1.5, 0.4); tear(0.42, cols[1], 0.2 * (v % 2 ? 1 : -1), lean * 1.5, 0.4); }
+  tear(1, cols[0], 0, lean, pinch); tear(0.78, cols[1], 0, lean * 0.8, pinch); tear(0.55, cols[2], 0, lean * 0.6, pinch); tear(0.3, cols[3], 0, lean * 0.4, pinch);
   cache.set(key, c); return c;
 }
 export function glowSprite(px, col = '255,150,60') {
@@ -179,9 +182,15 @@ export function puffSprite(px, col) {
 
 // ---------------- cat (world units, x,y = paws centre on floor)
 const COATS = [['#f0a64a', '#d47f2a'], ['#3a3446', '#25202f'], ['#f2f0ea', '#e0a35a']];
-export function drawCat(g, x, y, coat, pose, face, t) {
+export const CAT_SCALE = 1.3;
+export function drawCat(g, x, y, coat, pose, face, t, danger) {
   const [a, b] = COATS[coat % 3];
-  g.save(); g.translate(x, y); g.scale(face < 0 ? -1 : 1, 1);
+  g.save(); g.translate(x, y);
+  // a pale halo keeps the cat readable over flames and smoke; it pulses red when the cat is in danger
+  const pr = 0.62 + (danger ? Math.sin(t * 9) * 0.06 : 0);
+  g.fillStyle = danger ? 'rgba(255,225,215,.55)' : 'rgba(255,248,235,.38)'; g.beginPath(); g.ellipse(0, 0.42, pr * 1.15, pr, 0, 0, 7); g.fill();
+  if (danger) { g.strokeStyle = 'rgba(232,64,42,.9)'; g.lineWidth = 0.07; g.stroke(); }
+  g.scale((face < 0 ? -1 : 1) * CAT_SCALE, CAT_SCALE);
   g.lineWidth = 0.05; g.strokeStyle = INK;
   const bob = pose === 'walk' ? Math.abs(Math.sin(t * 12)) * 0.05 : pose === 'hide' ? Math.sin(t * 40) * 0.012 : 0;
   // tail
@@ -256,26 +265,43 @@ export function drawLadder(g, x0, y0, x1, y1, paint) {
 }
 export function drawBasket(g, x, y, aimA, t, spraying, paint) {
   const P = PAINTS[paint] || PAINTS[0];
-  g.lineWidth = 0.06; g.strokeStyle = INK;
-  // firefighter
-  const fx = x + 0.1, fy = y + 0.6;
-  g.fillStyle = '#2f3a4a'; g.fillRect(fx - 0.22, fy, 0.44, 0.55); g.strokeRect(fx - 0.22, fy, 0.44, 0.55);
-  g.fillStyle = '#ffd23f'; g.fillRect(fx - 0.22, fy + 0.18, 0.44, 0.06);
-  g.fillStyle = '#f2c49b'; g.beginPath(); g.arc(fx, fy + 0.75, 0.17, 0, 7); g.fill(); g.stroke();
-  g.fillStyle = '#ffd23f'; g.beginPath(); g.ellipse(fx, fy + 0.86, 0.24, 0.1, 0, Math.PI, 0, true); g.fill(); g.stroke();
-  g.beginPath(); g.arc(fx, fy + 0.86, 0.18, 0, Math.PI); g.fill(); g.stroke();
+  const x0 = x - 0.6, x1 = x + 0.7, top = y + 0.95;
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  // back rail of the cage (behind the firefighter)
+  g.strokeStyle = INK; g.lineWidth = 0.1; g.beginPath(); g.moveTo(x0 + 0.12, top + 0.06); g.lineTo(x1 - 0.12, top + 0.06); g.stroke();
+  g.strokeStyle = '#c9ced6'; g.lineWidth = 0.05; g.stroke();
+  // firefighter: turnout coat with reflective bands, helmet with front shield
+  const fx = x + 0.05, fy = y + 0.2, s = 1.25;
+  g.save(); g.translate(fx, fy); g.scale(s, s);
+  g.lineWidth = 0.05; g.strokeStyle = INK;
+  g.fillStyle = '#2b2f3a'; g.beginPath(); g.roundRect ? g.roundRect(-0.22, 0.05, 0.44, 0.62, 0.08) : g.rect(-0.22, 0.05, 0.44, 0.62); g.fill(); g.stroke();
+  g.fillStyle = '#e9e37a'; g.fillRect(-0.22, 0.26, 0.44, 0.06); g.fillRect(-0.22, 0.48, 0.44, 0.05);
+  g.fillStyle = '#f2c49b'; g.beginPath(); g.arc(0.02, 0.84, 0.16, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = INK; g.beginPath(); g.arc(0.08, 0.84, 0.025, 0, 7); g.fill();
+  g.fillStyle = P.a; g.beginPath(); g.moveTo(-0.27, 0.9); g.quadraticCurveTo(-0.25, 1.13, 0.02, 1.13); g.quadraticCurveTo(0.26, 1.13, 0.27, 0.9); g.lineTo(0.33, 0.86); g.lineTo(-0.33, 0.86); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(-0.04, 0.93); g.lineTo(0.08, 0.93); g.lineTo(0.06, 1.08); g.lineTo(-0.02, 1.08); g.closePath(); g.fill(); g.stroke();
+  g.restore();
   // nozzle and hose
   const nx = x + 0.55, ny = y + 1.15;
   g.save(); g.translate(nx, ny); g.rotate(aimA);
-  g.fillStyle = '#3a3f4b'; g.fillRect(-0.35, -0.09, 0.75, 0.18); g.strokeRect(-0.35, -0.09, 0.75, 0.18);
-  g.fillStyle = '#c9a227'; g.fillRect(0.35, -0.11, 0.22, 0.22); g.strokeRect(0.35, -0.11, 0.22, 0.22);
-  if (spraying) { g.fillStyle = 'rgba(200,235,255,.8)'; g.beginPath(); g.arc(0.62, 0, 0.12 + Math.random() * 0.05, 0, 7); g.fill(); }
+  g.lineWidth = 0.05; g.strokeStyle = INK;
+  g.fillStyle = '#3a3f4b'; g.fillRect(-0.4, -0.09, 0.8, 0.18); g.strokeRect(-0.4, -0.09, 0.8, 0.18);
+  g.fillStyle = '#c9a227'; g.beginPath(); g.moveTo(0.38, -0.12); g.lineTo(0.62, -0.08); g.lineTo(0.62, 0.08); g.lineTo(0.38, 0.12); g.closePath(); g.fill(); g.stroke();
+  if (spraying) { g.fillStyle = 'rgba(200,235,255,.8)'; g.beginPath(); g.arc(0.68, 0, 0.12 + Math.sin(t * 50) * 0.03, 0, 7); g.fill(); }
   g.restore();
-  // arm to nozzle
-  g.strokeStyle = '#2f3a4a'; g.lineWidth = 0.12; g.beginPath(); g.moveTo(fx + 0.15, fy + 0.4); g.lineTo(nx - 0.1, ny - 0.02); g.stroke();
-  // basket rails
-  g.fillStyle = P.a; g.fillRect(x - 0.55, y, 1.2, 0.18); g.strokeRect(x - 0.55, y, 1.2, 0.18);
-  g.strokeStyle = INK; g.lineWidth = 0.1; g.beginPath(); g.moveTo(x - 0.55, y + 0.18); g.lineTo(x - 0.55, y + 0.85); g.lineTo(x + 0.65, y + 0.85); g.lineTo(x + 0.65, y + 0.18); g.stroke();
-  g.strokeStyle = P.b; g.lineWidth = 0.05; g.stroke();
-  void t;
+  // gloved arm to the nozzle
+  g.strokeStyle = '#2b2f3a'; g.lineWidth = 0.14; g.beginPath(); g.moveTo(fx + 0.12, fy + 0.62); g.lineTo(nx - 0.15, ny - 0.02); g.stroke();
+  g.fillStyle = '#e9e37a'; g.beginPath(); g.arc(nx - 0.12, ny - 0.02, 0.08, 0, 7); g.fill();
+  // the cage: floor pan, front panel with mesh, posts and a top rail
+  g.lineWidth = 0.06; g.strokeStyle = INK;
+  g.fillStyle = P.a; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.lineTo(x1 - 0.05, y - 0.16); g.lineTo(x0 + 0.05, y - 0.16); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(40,44,56,.35)'; g.fillRect(x0, y, x1 - x0, 0.5);
+  g.strokeStyle = 'rgba(230,234,240,.55)'; g.lineWidth = 0.025; g.beginPath();
+  for (let i = 1; i < 8; i++) { const px = x0 + (x1 - x0) * i / 8; g.moveTo(px, y); g.lineTo(px, y + 0.5); }
+  g.moveTo(x0, y + 0.25); g.lineTo(x1, y + 0.25); g.stroke();
+  g.fillStyle = P.a; g.fillRect(x0, y + 0.44, x1 - x0, 0.1); g.strokeStyle = INK; g.lineWidth = 0.05; g.strokeRect(x0, y + 0.44, x1 - x0, 0.1);
+  g.lineWidth = 0.11; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0, top); g.lineTo(x1, top); g.lineTo(x1, y); g.moveTo(x0 + (x1 - x0) / 2, y + 0.54); g.lineTo(x0 + (x1 - x0) / 2, top); g.stroke();
+  g.strokeStyle = '#e6e9ee'; g.lineWidth = 0.05; g.stroke();
+  // warning light on the rail
+  g.fillStyle = Math.sin(t * 8) > 0 ? '#ffb02e' : '#8a5a1c'; g.beginPath(); g.arc(x1, top + 0.08, 0.07, 0, 7); g.fill();
 }

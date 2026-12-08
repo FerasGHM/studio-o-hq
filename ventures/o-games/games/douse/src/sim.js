@@ -4,9 +4,10 @@
 export const STEP = 1 / 60;
 export const CELL = 0.5;
 const FIRE_EVERY = 3; // 20 Hz fire model
+const BD_SMOKE = 0.7; // smoke level above which venting a hot room flashes over
 export const BASKET_OFF = 5.3; // basket x relative to the truck's centre
-export const TUNE = { EMIT: 0.55, GROW: 0.18, BURN: 0.04 };
-let EMIT = 0.55, GROW = 0.18, BURNR = 0.04;
+export const TUNE = { EMIT: 0.55, GROW: 0.18, BURN: 0.04, GAS: 0.35 };
+let EMIT = 0.55, GROW = 0.18, BURNR = 0.04, GAS = 0.35;
 
 // cell types
 export const T = { OUT: 0, AIR: 1, SLAB: 2, WALL: 3, IWALL: 4, WIN: 5, ROOF: 6, DOOR: 7 };
@@ -29,7 +30,7 @@ export function gearFrom(up) {
 }
 
 export function createSim(lv, gear, opts = {}) {
-  EMIT = TUNE.EMIT; GROW = TUNE.GROW; BURNR = TUNE.BURN;
+  const FK = lv.fireK || 1; EMIT = TUNE.EMIT * FK; GROW = TUNE.GROW * Math.sqrt(FK); BURNR = TUNE.BURN; GAS = TUNE.GAS * FK;
   const S = { t: 0, steps: 0, events: [], lv, gear };
   const ev = e => S.events.push(e);
   // ---- grid
@@ -137,9 +138,11 @@ export function createSim(lv, gear, opts = {}) {
     }
     S.nComp = n;
     S.smoke = S.smoke && S.smoke.length === n ? S.smoke : new Float32Array(n);
+    S.gas = S.gas && S.gas.length === n ? S.gas : new Float32Array(n);
+    S.csize = new Float32Array(n); for (let k = 0; k < N; k++) if (comp[k] >= 0) S.csize[comp[k]]++;
   }
   computeComps(); S.computeComps = computeComps;
-  S.smoke = new Float32Array(S.nComp);
+  S.smoke = new Float32Array(S.nComp); S.gas = new Float32Array(S.nComp);
   const winComp = w => { const k = idx(w.side === 'L' ? w.c + 1 : w.c - 1, w.r0); return comp[k]; };
   // ---- starting fires
   for (const st of lv.fires) {
@@ -155,9 +158,10 @@ export function createSim(lv, gear, opts = {}) {
   S.nozzle = () => ({ x: S.basket.x + 0.55 * S.truck.dir, y: S.basket.y + 1.15 });
   S.callTo = cat => { const w = S.windows.find(w => w.b === cat.b && w.f === cat.f && w.side === 'L'); if (w) { const sp = lv.spots.findIndex(p => p.dir === 1 && Math.abs(p.x + BASKET_OFF - w.x) < 3); if (sp >= 0 && sp !== S.truck.spot) S.ctl.drive = sp; } if (w) S.ctl.goto = Math.max(S.basket.minY, Math.min(S.basket.maxY, w.y - 0.8)); };
   S.UP = 1.6; S.DOWN = 2.4;
+  const CATK = lv.catK || 1; // per call-out cat toughness (calibrated so every cat can be saved)
   S.basketFor = (ay, by) => { const ny = by + 1.15; let t = by; if (ay > ny + S.UP) t = ay - S.UP - 1.15; else if (ay < ny - S.DOWN) t = ay + S.DOWN - 1.15; return Math.max(S.basket.minY, Math.min(S.basket.maxY, t)); };
   let calm = 0, fireTick = 0, compTick = 0;
-  S.burning = 0; S.heatSum = 0; S.done = false; S.lost = false;
+  S.burning = 0; S.heatSum = 0; S.done = false; S.lost = false; S.graceUntil = 10;
 
   function solidForWater(k) {
     const t = type[k];
@@ -175,7 +179,7 @@ export function createSim(lv, gear, opts = {}) {
     ev({ type: 'glass', x: w.x, y: w.y, side: w.side, by });
     // backdraft: a smoke-logged compartment that still holds heat flashes when it gets air
     const cp = winComp(w);
-    if (cp >= 0 && S.smoke[cp] > 0.7) {
+    if (cp >= 0 && S.smoke[cp] > BD_SMOKE) {
       let hot = 0; for (let k = 0; k < N; k++) if (comp[k] === cp && (burn[k] > 0 || heat[k] > 0.35)) hot++;
       if (hot > 0) {
         for (let k = 0; k < N; k++) if (comp[k] === cp && fuel[k] > 0.05 && wet[k] < 0.3) { heat[k] = Math.max(heat[k], 1.1); burn[k] = Math.max(burn[k], 0.6); }
@@ -186,6 +190,8 @@ export function createSim(lv, gear, opts = {}) {
     computeComps();
   }
   S.breakWindow = breakWindow;
+  // a window is 'risky' (backdraft if opened) while the room behind it is smoke-logged; the renderer shows it
+  S.winRisk = w => { if (w.open) return 0; const cp = winComp(w); return cp >= 0 ? Math.max(0, Math.min(1, (S.smoke[cp] - (BD_SMOKE - 0.15)) / 0.3)) : 0; };
   function douse(k, amt, foam) {
     const pw = gear.power * amt;
     if (oil[k] && burn[k] > 0 && !foam) {
@@ -284,7 +290,11 @@ export function createSim(lv, gear, opts = {}) {
       if (type[k] === T.OUT) continue;
       if (solidForWater(k)) {
         if (type[k] === T.WIN) {
-          glass[k] -= d.a * gear.power * 0.07;
+          // water on the glass of a smoke-logged room cools the gas behind it first: keep spraying and it breaks safely
+          const w = S.windows.find(w => w.c === c && r >= w.r0 && r <= w.r1), cp = w ? winComp(w) : -1;
+          const risky = cp >= 0 && S.smoke[cp] > BD_SMOKE - 0.1;
+          if (risky) S.smoke[cp] = Math.max(0, S.smoke[cp] - d.a * 0.012 * gear.power * (d.fog ? 2 : 1));
+          glass[k] -= d.a * gear.power * (risky ? 0.015 : 0.07);
           if (glass[k] <= 0) breakWindow(c, r, 'water');
           else if (Math.random() < 0.15) ev({ type: 'splash', x: d.x, y: d.y, small: true });
         } else {
@@ -384,6 +394,30 @@ export function createSim(lv, gear, opts = {}) {
     for (let i = 0; i < nC; i++) {
       S.smoke[i] = Math.max(0, Math.min(1, S.smoke[i] + prod[i] * dt * 0.012 - (0.04 + vents[i] * 0.22) * S.smoke[i] * dt));
       S.ventLimited[i] = vents[i] === 0 ? 1 : 0;
+      // hot gas layer: a growing fire heats the whole floor until the furniture flashes over
+      S.gas[i] = Math.max(0, Math.min(1.5, S.gas[i] + prod[i] / Math.max(20, S.csize[i]) * dt * GAS - S.gas[i] * dt * (0.03 + vents[i] * 0.05)));
+    }
+    for (let k = 0; k < N; k++) { const cp = comp[k]; if (cp < 0 || S.gas[cp] < 0.05 || wet[k] > 0.3) continue; H[k] = Math.min(1.4, H[k] + dt * S.gas[cp] * 0.32); }
+    // flames lapping out of an open window heat the window above, then reach into the floor above it
+    for (const w of S.windows) {
+      if (!w.open) continue;
+      const ci = w.side === 'L' ? w.c + 1 : w.c - 1; let b = 0;
+      for (let r = w.r0; r <= w.r1 + 1; r++) b += burn[idx(ci, r)];
+      w.lap = b / 4;
+      if (w.lap < 0.35) continue;
+      const up = S.windows.find(u => u.b === w.b && u.side === w.side && u.f === w.f + 1);
+      if (!up) continue;
+      if (!up.open) { for (let r = up.r0; r <= up.r1; r++) glass[idx(up.c, r)] -= dt * w.lap * 0.12; if (glass[idx(up.c, up.r0)] <= 0) breakWindow(up.c, up.r0, 'heat'); }
+      else { const uci = up.side === 'L' ? up.c + 1 : up.c - 1; for (let r = up.r0; r <= up.r1; r++) { const j = idx(uci, r); if (wet[j] < 0.3) H[j] = Math.min(1.5, H[j] + dt * w.lap * 0.5); } }
+    }
+    // closed windows crack and fail when the room behind them is very hot
+    for (const w of S.windows) {
+      if (w.open) continue;
+      const ci = w.side === 'L' ? w.c + 1 : w.c - 1; let h = 0;
+      for (let r = w.r0; r <= w.r1; r++) h += H[idx(ci, r)];
+      h /= (w.r1 - w.r0 + 1);
+      w.hot = h;
+      if (h > 0.85) { for (let r = w.r0; r <= w.r1; r++) glass[idx(w.c, r)] -= dt * (h - 0.6) * 0.35; if (glass[idx(w.c, w.r0)] <= 0) breakWindow(w.c, w.r0, 'heat'); }
     }
     // hazards: gas canisters cook off
     for (const it of S.items) {
@@ -413,7 +447,19 @@ export function createSim(lv, gear, opts = {}) {
       const cp = comp[k] >= 0 ? comp[k] : comp[k2];
       const smoke = cp >= 0 ? S.smoke[cp] : 0;
       const h = Math.max(heat[k], heat[k2]) + (burn[k] > 0 || burn[k2] > 0 ? 0.6 : 0);
-      cat.hp -= dt * (Math.max(0, h - 0.25) * 0.5 + Math.max(0, smoke - 0.55) * 0.06);
+      // the cat is unharmed until the crew has had a few seconds on scene
+      if (S.t > S.graceUntil) cat.hp -= dt * CATK * Math.min(0.045, Math.max(0, h - 0.3) * 0.12 + Math.max(0, smoke - 0.6) * 0.05);
+      cat.danger = h > 0.5 || smoke > 0.7;
+      // a hiding cat backs away from the flames to the coolest spot it can reach on its floor
+      if (cat.st === 'hide') {
+        const danger = c => { const j = idx(c, cat.r), j2 = idx(c, cat.r + 1); return heat[j] + heat[j2] + (burn[j] > 0 || burn[j2] > 0 ? 2 : 0); };
+        let best = cat.c, bd = danger(cat.c) - 0.15;
+        for (const s of [-1, 1]) for (let c = cat.c + s; inb(c, cat.r) && passable(idx(c, cat.r)) && burn[idx(c, cat.r)] <= 0; c += s) { const d = danger(c); if (d < bd) { bd = d; best = c; } }
+        if (best !== cat.c && h > 0.3) {
+          const s = Math.sign(best - cat.c); cat.face = s; cat.flee = true;
+          cat.x += s * dt * 1.4; const nc = cx(cat.x); if (nc !== cat.c && passable(idx(nc, cat.r))) cat.c = nc; else if (nc !== cat.c) cat.x -= s * dt * 1.4;
+        } else cat.flee = false;
+      }
       cat.heat = h;
       if (cat.hp <= 0) { cat.st = 'lost'; S.stats.lost++; ev({ type: 'catLost', x: cat.x, y: cat.y }); continue; }
       // the window on the facade side of this floor
@@ -446,7 +492,9 @@ export function createSim(lv, gear, opts = {}) {
     }
   }
   // settle: let the starting fires take hold a little so the opening reads clearly
-  for (let i = 0, n = Math.round((lv.pre ?? 1) * 20); i < n; i++) { fireStep(STEP * FIRE_EVERY); if (i % 20 === 19) computeComps(); }
+  // the fire has a head start: it burns until it reaches the call-out's size (or the time cap) before the crew arrives
+  const want = lv.preCells || 0;
+  for (let i = 0, n = Math.round((lv.pre ?? 1) * 20); want ? (i < 4 || S.burning < want) && i < 400 : i < n; i++) { fireStep(STEP * FIRE_EVERY); if (i % 20 === 19) computeComps(); }
   S.events.length = 0;
   S.free = () => { };
   return S;

@@ -82,6 +82,25 @@ await p.evaluate(() => { const S = window.__game.S; for (let k = 0; k < S.NX * S
 await p.waitForFunction(() => window.__game.scene === 'end', null, { timeout: 8000 });
 ok(await p.evaluate(() => document.querySelector('.card h2').textContent === 'Building lost' && document.querySelectorAll('.bigstars .bstar.got').length === 0), 'losing shows Building lost with 0 stars');
 
+// restart of the same call-out starts parked: spraying is possible within 0.5 s
+await p.evaluate(() => window.__game.startLevel(0));
+await p.waitForFunction(() => window.__game.S.truck.to == null, null, { timeout: 8000 });
+await p.keyboard.press('KeyR');
+const t0 = Date.now();
+await p.waitForFunction(() => window.__game.S.truck.to == null && !window.__game.S.driving && window.__game.S.t < 1, null, { timeout: 3000 });
+ok(Date.now() - t0 < 500, `restart starts parked (${Date.now() - t0} ms)`);
+
+// the HUD's lit stars agree with the result when a cat is lost
+await p.evaluate(() => window.__game.startLevel(1));
+await p.waitForFunction(() => window.__game.S.truck.to == null, null, { timeout: 8000 });
+await p.evaluate(() => { const S = window.__game.S; S.cats.forEach(c => c.hp = 0); });
+await p.waitForTimeout(400);
+const lit = await p.evaluate(() => document.querySelectorAll('.tick:not(.gone)').length);
+await p.evaluate(() => { const S = window.__game.S; for (let k = 0; k < S.NX * S.NY; k++) { S.burn[k] = 0; S.heat[k] = 0; } });
+await p.waitForFunction(() => window.__game.scene === 'end', null, { timeout: 10000 });
+const got = await p.evaluate(() => document.querySelectorAll('.bigstars .bstar.got').length);
+ok(lit === got, `HUD stars match the result with a cat lost (HUD ${lit}, result ${got})`);
+
 await p.setViewportSize({ width: 390, height: 760 });
 await p.evaluate(() => window.__game.startLevel(2));
 await p.waitForFunction(() => window.__game.S.truck.to == null, null, { timeout: 8000 });

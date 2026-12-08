@@ -127,13 +127,22 @@ export const LEVELS = [
 
 // Fills in bounds and truck position.
 export const GAP = 11.5, TRUCK_OFF = 7;
-export function prepLevel(L) {
+// per-call-out [heat, 3-star %] from tools/calibrate.mjs
+const CALIB = {};
+export function prepLevel(L, idx) {
   const lv = JSON.parse(JSON.stringify(L));
   lv.wind = lv.wind || 0;
   lv.nozzles = lv.nozzles || ['jet'];
   // the fire's head start before the truck pulls up (seconds); grows through each district
-  const li = LEVELS.indexOf(L), wi = li % 10;
-  if (lv.pre == null) lv.pre = li < 0 ? 8 : 5 + wi * 0.9 + L.w * 1.5;
+  const li = idx ?? (L.baseIdx ?? LEVELS.indexOf(L)), wi = li % 10;
+  if (lv.pre == null) lv.pre = li < 0 ? 4 : 1.5 + wi * 0.35 + L.w * 0.8;
+  // loss limit (% of the property that may burn) tightens through the campaign; stars sit between it and a clean save
+  // heat: per call-out calibration from tools/calibrate.mjs (scales the fire's head start and its spread)
+  const hk = L.heat ?? (CALIB[li] || [1])[0];
+  if (lv.catK == null) lv.catK = (CALIB[li] || [])[2] || 1;
+  if (lv.preCells == null) lv.preCells = li < 0 ? 50 : Math.round((26 + wi * 3.5 + L.w * 10) * hk);
+  if (lv.fireK == null) lv.fireK = (1 + L.w * 0.18 + wi * 0.025) * (0.6 + 0.4 * hk);
+  if (lv.lossK == null) { const lim = Math.round(44 - L.w * 1.5 - wi * 0.3); lv.limit = lim; lv.stars = [100 - lim, Math.round(100 - lim * 0.6), Math.round(100 - lim * 0.38)]; const s3 = L.s3 ?? (CALIB[li] || [])[1]; if (s3) { lv.stars[2] = Math.max(lv.stars[0] + 4, Math.min(lv.stars[2], s3)); lv.stars[1] = Math.round((lv.stars[0] + lv.stars[2]) / 2); } }
   // space buildings so the truck can park in the gap in front of each one (truck + ladder need ~11 m)
   for (let i = 1; i < lv.buildings.length; i++) { const p = lv.buildings[i - 1], b = lv.buildings[i]; const need = p.x + p.w + GAP; if (b.x < need) { const d = need - b.x; for (let j = i; j < lv.buildings.length; j++) lv.buildings[j].x += d; } }
   let maxX = -Infinity, topY = 0;
@@ -159,9 +168,10 @@ export function prepLevel(L) {
 export function dailyLevel(dateStr) {
   let s = 0; for (const ch of dateStr) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
   const R = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  const pick = a => a[Math.floor(R() * a.length)];
-  const base = pick(LEVELS.slice(4));
-  const L = JSON.parse(JSON.stringify(base));
+  // the base call-out steps through 4-39 by a stride coprime with 36: 36 different bases before any repeats
+  const [y, m, d] = dateStr.split('-').map(Number), day = Math.floor(Date.UTC(y, m - 1, d) / 864e5);
+  const bi = 4 + ((day * 17) % 36 + 36) % 36, base = LEVELS[bi];
+  const L = JSON.parse(JSON.stringify(base)); L.baseIdx = bi;
   L.name = 'Daily Call-out'; L.w = Math.floor(R() * 4); L.nozzles = ['jet', 'foam', 'fog'];
   L.tip = 'Daily: triple stars cash';
   // move the fires around

@@ -1,7 +1,7 @@
 // Douse particles, floating text, screen shake. Everything is in world units (metres, y up).
 import { INK } from './art.js';
 
-const MAX = 900;
+const MAX = 520;
 export const parts = [];
 export const texts = [];
 export const shake = { trauma: 0, x: 0, y: 0, zoom: 0 };

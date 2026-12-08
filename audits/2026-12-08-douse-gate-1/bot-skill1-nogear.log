@@ -1,0 +1,44 @@
+L1 Kitchen Fire     OUT  6.8s saved 98% cats 0/0 glass 1 stars 3
+L2 Whiskers         OUT  6.4s saved 98% cats 1/1 glass 2 stars 3
+L3 Upstairs         OUT  46.0s saved 96% cats 0/1 glass 3 stars 2
+L4 Back Bedroom     OUT  53.4s saved 89% cats 1/1 glass 4 stars 3
+L5 Garage Sale      OUT  8.3s saved 99% cats 1/1 glass 1 stars 3
+L6 Twin Cats        OUT  32.0s saved 95% cats 2/2 glass 4 stars 3
+L7 Attic            OUT  48.1s saved 95% cats 0/1 glass 4 stars 2
+L8 Curtains         OUT  43.9s saved 89% cats 1/1 glass 4 stars 3
+L9 Next Door        OUT  35.3s saved 93% cats 1/2 glass 4 stars 2
+L10 Cul-de-sac       OUT  56.6s saved 85% cats 2/2 glass 7 stars 3
+L11 Bakery           OUT  8.3s saved 98% cats 1/1 glass 3 stars 3
+L12 Sealed Flat      OUT  6.6s saved 98% cats 1/1 glass 3 stars 3
+L13 Bookshop         OUT  10.7s saved 92% cats 1/2 glass 4 stars 2
+L14 Corner Cafe      OUT  150.8s saved 89% cats 1/1 glass 4 stars 3
+L15 Three Floors     OUT  24.1s saved 92% cats 2/2 glass 6 stars 3
+L16 Tailor           OUT  26.2s saved 95% cats 2/2 glass 5 stars 3
+L17 Row Houses       OUT  21.1s saved 89% cats 2/2 glass 8 stars 3
+L18 Market Day       OUT  24.0s saved 92% cats 1/2 glass 4 stars 2
+L19 Theatre          OUT  97.1s saved 81% cats 1/2 glass 5 stars 2
+L20 Old Town Hall    OUT  26.6s saved 89% cats 2/3 glass 5 stars 2
+L21 Net Shed         OUT  8.7s saved 99% cats 1/1 glass 1 stars 3
+L22 Fish Market      OUT  35.5s saved 94% cats 2/2 glass 3 stars 3
+L23 Rope Works       OUT  107.1s saved 64% cats 1/2 glass 4 stars 1
+L24 Boat Yard        OUT  30.6s saved 97% cats 2/2 glass 3 stars 3
+L25 Cold Store       OUT  60.0s saved 82% cats 3/3 glass 4 stars 3
+L26 Twin Sheds       OUT  52.4s saved 84% cats 3/3 glass 4 stars 3
+L27 Paint Store      OUT  203.9s saved 78% cats 1/2 glass 2 stars 2
+L28 Harbour Office   OUT  65.8s saved 84% cats 1/3 glass 3 stars 1
+L29 Fuel Depot       OUT  24.6s saved 90% cats 1/2 glass 4 stars 2
+L30 Lighthouse Inn   OUT  78.2s saved 51% cats 1/4 glass 5 stars 1
+L31 Night Shift      OUT  25.5s saved 94% cats 2/3 glass 6 stars 2
+L32 Penthouse        OUT  47.7s saved 86% cats 0/2 glass 10 stars 1
+L33 Windy Corner     OUT  34.8s saved 88% cats 3/3 glass 8 stars 3
+L34 Server Room      OUT  57.8s saved 83% cats 2/3 glass 4 stars 2
+L35 Hotel            OUT  37.3s saved 88% cats 3/4 glass 5 stars 2
+L36 Gusty Tower      OUT  30.6s saved 88% cats 3/3 glass 7 stars 3
+L37 Office Block     OUT  43.0s saved 67% cats 3/4 glass 6 stars 1
+L38 Restaurant Row   OUT  28.5s saved 86% cats 6/6 glass 9 stars 3
+L39 Sky Lobby        OUT  107.5s saved 81% cats 1/4 glass 5 stars 1
+L40 The Big Blaze    LOST 115.7s saved 54% cats 5/6 glass 5 stars 0
+
+real	0m7.807s
+user	0m9.406s
+sys	0m0.293s

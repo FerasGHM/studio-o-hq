@@ -2,7 +2,7 @@
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, statSync } from 'fs';
 import { gzipSync } from 'zlib';
-const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: ['es2020'], write: false, legalComments: 'none', loader: { '.mp3': 'dataurl' } });
+const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: !process.env.DEV, format: 'iife', target: ['es2020'], write: false, legalComments: 'none', loader: { '.mp3': 'dataurl' } });
 const js = r.outputFiles[0].text;
 const f = p => 'data:font/woff2;base64,' + readFileSync(p).toString('base64');
 const css = readFileSync('src/style.css', 'utf8').replace('FONTLILITA', f('assets/lilita-one-latin-400-normal.woff2')).replace('FONT500', f('assets/fredoka-latin-500-normal.woff2')).replace('FONT700', f('assets/fredoka-latin-700-normal.woff2'));

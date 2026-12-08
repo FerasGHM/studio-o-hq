@@ -1,5 +1,5 @@
 // Douse sound: plinkfx CC0 synth effects (water, fire, glass, cats, siren) and recorded CC0 hits
-// (SFX Kit by Wyzowl via @fastmotion/sfx), two continuous beds (hose and fire) whose gain follows the game,
+// (SFX Kit by Wyzowl via @fastmotion/sfx, including the water splash and drip), two continuous beds (hose and fire) whose gain follows the game,
 // and a procedural music loop per district. One AudioContext, shared with plinkfx.
 import { play, context, muted as pmuted, volume as pvolume, unlockAudio, buffer as pbuf } from 'plinkfx';
 import boom from '../assets/sfx/boom.mp3';
@@ -9,8 +9,10 @@ import coins from '../assets/sfx/coins.mp3';
 import register from '../assets/sfx/register.mp3';
 import whoosh from '../assets/sfx/whoosh.mp3';
 import drum from '../assets/sfx/drum.mp3';
+import splash from '../assets/sfx/splash.mp3';
+import drip from '../assets/sfx/drip.mp3';
 
-const SRC = { boom, thump, slam, coins, register, whoosh, drum };
+const SRC = { boom, thump, slam, coins, register, whoosh, drum, splash, drip };
 const buf = {};
 let ctx = null, sfxBus = null, musBus = null, sfxOn = true, musOn = true, ready = false;
 const last = {};
@@ -84,8 +86,8 @@ export const sfx = {
   engine() { P('engine-rev', { volume: 0.4, rate: jit() }); },
   park() { P('door-close', { volume: 0.4 }); },
   glass() { P('glass-break', { volume: 0.75, rate: jit(), voices: 3 }); },
-  steam() { P('flamethrower', { volume: 0.12, rate: 2.2 + Math.random() * 0.4, cooldown: 0.12, voices: 2 }); },
-  splash() { P('water-drop', { volume: 0.18, rate: jit(), cooldown: 0.09 }); },
+  steam() { P('flamethrower', { volume: 0.12, rate: 2.2 + Math.random() * 0.4, cooldown: 0.12, voices: 2 }); sample('drip', 0.22, 0.8 + Math.random() * 0.5, 0.35); },
+  splash() { sample('splash', 0.32, 0.85 + Math.random() * 0.35, 0.11); },
   spatter() { P('fireball', { volume: 0.35, rate: 1.4 * jit(), cooldown: 0.25 }); },
   backdraft() { P('fireball', { volume: 0.9, rate: 0.7 }); sample('whoosh', 0.8, 0.7, 0.3); sample('boom', 0.6, 0.8, 0.3); },
   explode() { sample('slam', 0.9, jit(), 0.1); P('explosion-big', { volume: 0.75 }); },
@@ -108,7 +110,7 @@ export const sfx = {
 // chords as semitone offsets from the key root; motif = chord-tone index per eighth (-1 = rest)
 const SONGS = [
   { // Maple Lane: bright, bouncy
-    bpm: 104, root: 48, lead: 'square', bass: 'triangle', swing: 0,
+    bpm: 104, root: 48, lead: 'triangle', bass: 'triangle', swing: 0,
     A: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]], B: [[5, 9, 12], [7, 11, 14], [4, 7, 11], [9, 12, 16]],
     motifA: [0, -1, 1, 2, -1, 1, 0, -1], motifB: [2, -1, 2, 1, 0, -1, 1, -1], bassP: [0, -1, -1, 0, 1, -1, 0, -1], drums: 'pop',
   },
@@ -118,12 +120,12 @@ const SONGS = [
     motifA: [3, -1, 2, 1, -1, 2, -1, 0], motifB: [0, 1, 2, 3, -1, 2, 1, -1], bassP: [0, 1, 2, 1, 0, 1, 2, 3], drums: 'brush',
   },
   { // Dockside: minor, industrial pulse
-    bpm: 112, root: 45, lead: 'sawtooth', bass: 'sawtooth', swing: 0,
+    bpm: 112, root: 45, lead: 'triangle', bass: 'triangle', swing: 0,
     A: [[0, 3, 7], [8, 12, 15], [10, 14, 17], [0, 3, 7]], B: [[5, 8, 12], [8, 12, 15], [7, 10, 14], [7, 11, 14]],
     motifA: [0, -1, 0, 2, -1, 1, -1, -1], motifB: [2, -1, 1, -1, 0, -1, 1, 2], bassP: [0, 0, -1, 0, 0, -1, 0, 1], drums: 'metal',
   },
   { // Skyline: night drive arpeggios
-    bpm: 100, root: 47, lead: 'sawtooth', bass: 'square', swing: 0, arp: true,
+    bpm: 100, root: 47, lead: 'triangle', bass: 'triangle', swing: 0, arp: true,
     A: [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]], B: [[5, 8, 12], [3, 7, 10], [8, 12, 15], [7, 11, 14]],
     motifA: [0, 1, 2, 1, 0, 1, 2, 1], motifB: [2, 1, 0, 1, 2, 1, 0, 2], bassP: [0, -1, 0, -1, 0, -1, 0, 0], drums: 'synth',
   },
@@ -162,11 +164,11 @@ function note(m, t, d, kind) {
   if (kind === 'bass') { o.type = song.bass; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; o.connect(lp); lp.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.42, t + 0.01); g.gain.exponentialRampToValueAtTime(0.01, t + d); }
   else if (kind === 'pad') { o.type = 'triangle'; o.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.045, t + 0.3); g.gain.linearRampToValueAtTime(0.0, t + d); }
   else {
-    o.type = kind === 'arp' ? 'square' : song.lead;
+    o.type = kind === 'arp' ? 'sine' : song.lead; // soft, storybook timbres (triangle lead, sine arp)
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
     lp.frequency.setValueAtTime(kind === 'arp' ? 1800 : 2600, t); lp.frequency.exponentialRampToValueAtTime(450, t + d);
     o.connect(lp); lp.connect(g);
-    const v = kind === 'arp' ? 0.045 : song.lead === 'sawtooth' ? 0.07 : 0.11;
+    const v = kind === 'arp' ? 0.06 : 0.13;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.003, t + d);
   }
   out.connect(musBus); o.start(t); o.stop(t + d + 0.05);

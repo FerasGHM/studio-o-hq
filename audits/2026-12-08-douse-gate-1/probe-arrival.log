@@ -1,0 +1,42 @@
+L1  Kitchen Fire     pre 5.0s  arrive 2.4s  dmg@arrive 2%  burning 19  cats 0  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L2  Whiskers         pre 5.9s  arrive 2.4s  dmg@arrive 3%  burning 18  cats 1  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L3  Upstairs         pre 6.8s  arrive 2.4s  dmg@arrive 1%  burning 19  cats 1  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L4  Back Bedroom     pre 7.7s  arrive 2.4s  dmg@arrive 3%  burning 42  cats 1  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L5  Garage Sale      pre 8.6s  arrive 2.4s  dmg@arrive 1%  burning 28  cats 1  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L6  Twin Cats        pre 9.5s  arrive 2.4s  dmg@arrive 3%  burning 46  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L7  Attic            pre 10.4s  arrive 2.4s  dmg@arrive 2%  burning 50  cats 1  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L8  Curtains         pre 11.3s  arrive 2.4s  dmg@arrive 1%  burning 20  cats 1  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L9  Next Door        pre 12.2s  arrive 2.4s  dmg@arrive 2%  burning 29  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L10 Cul-de-sac       pre 13.1s  arrive 2.4s  dmg@arrive 1%  burning 54  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L11 Bakery           pre 6.5s  arrive 2.4s  dmg@arrive 2%  burning 19  cats 1  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L12 Sealed Flat      pre 7.4s  arrive 2.4s  dmg@arrive 1%  burning 17  cats 1  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L13 Bookshop         pre 8.3s  arrive 2.4s  dmg@arrive 3%  burning 34  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L14 Corner Cafe      pre 9.2s  arrive 2.4s  dmg@arrive 2%  burning 39  cats 1  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L15 Three Floors     pre 10.1s  arrive 2.4s  dmg@arrive 3%  burning 40  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L16 Tailor           pre 11.0s  arrive 2.4s  dmg@arrive 2%  burning 21  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L17 Row Houses       pre 11.9s  arrive 2.4s  dmg@arrive 5%  burning 76  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L18 Market Day       pre 12.8s  arrive 2.4s  dmg@arrive 3%  burning 38  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L19 Theatre          pre 13.7s  arrive 2.4s  dmg@arrive 2%  burning 49  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L20 Old Town Hall    pre 14.6s  arrive 2.4s  dmg@arrive 2%  burning 46  cats 3  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L21 Net Shed         pre 8.0s  arrive 2.4s  dmg@arrive 1%  burning 20  cats 1  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L22 Fish Market      pre 8.9s  arrive 2.4s  dmg@arrive 1%  burning 20  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L23 Rope Works       pre 9.8s  arrive 2.4s  dmg@arrive 1%  burning 46  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L24 Boat Yard        pre 10.7s  arrive 2.4s  dmg@arrive 1%  burning 20  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L25 Cold Store       pre 11.6s  arrive 2.4s  dmg@arrive 3%  burning 44  cats 3  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L26 Twin Sheds       pre 12.5s  arrive 2.4s  dmg@arrive 1%  burning 52  cats 3  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L27 Paint Store      pre 13.4s  arrive 2.4s  dmg@arrive 2%  burning 20  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L28 Harbour Office   pre 14.3s  arrive 2.4s  dmg@arrive 2%  burning 45  cats 3  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L29 Fuel Depot       pre 15.2s  arrive 2.4s  dmg@arrive 3%  burning 63  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L30 Lighthouse Inn   pre 16.1s  arrive 2.4s  dmg@arrive 2%  burning 76  cats 4  lost by arrival+1s: min 1 max 1  hp<0.4: 0  <- 3 stars impossible
+L31 Night Shift      pre 9.5s  arrive 2.4s  dmg@arrive 2%  burning 42  cats 3  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L32 Penthouse        pre 10.4s  arrive 2.4s  dmg@arrive 3%  burning 46  cats 2  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L33 Windy Corner     pre 11.3s  arrive 2.4s  dmg@arrive 6%  burning 84  cats 3  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L34 Server Room      pre 12.2s  arrive 2.4s  dmg@arrive 2%  burning 31  cats 3  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L35 Hotel            pre 13.1s  arrive 2.4s  dmg@arrive 2%  burning 42  cats 4  lost by arrival+1s: min 1 max 1  hp<0.4: 0  <- 3 stars impossible
+L36 Gusty Tower      pre 14.0s  arrive 2.4s  dmg@arrive 5%  burning 82  cats 3  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L37 Office Block     pre 14.9s  arrive 2.4s  dmg@arrive 5%  burning 81  cats 4  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L38 Restaurant Row   pre 15.8s  arrive 2.4s  dmg@arrive 2%  burning 54  cats 6  lost by arrival+1s: min 0 max 0  hp<0.4: 0
+L39 Sky Lobby        pre 16.7s  arrive 2.4s  dmg@arrive 3%  burning 81  cats 4  lost by arrival+1s: min 1 max 1  hp<0.4: 0  <- 3 stars impossible
+L40 The Big Blaze    pre 17.6s  arrive 2.4s  dmg@arrive 3%  burning 96  cats 6  lost by arrival+1s: min 1 max 1  hp<0.4: 0  <- 3 stars impossible
+
+levels where a cat is lost before the player can act (every run): 4/40

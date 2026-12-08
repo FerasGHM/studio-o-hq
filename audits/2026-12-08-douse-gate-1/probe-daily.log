@@ -1,0 +1,33 @@
+2026-12-08 base=Attic           w1 bot: OUT 6s 99% stars 3 cats 1/1 | lost before control 0 | idle OUT 179s
+2026-12-09 base=Attic           w2 bot: OUT 46s 90% stars 2 cats 0/1 | lost before control 1 | idle OUT 131s
+2026-12-10 base=Attic           w2 bot: OUT 12s 97% stars 2 cats 0/1 | lost before control 1 | idle OUT 180s
+2026-12-11 base=Attic           w2 bot: OUT 32s 97% stars 2 cats 0/1 | lost before control 1 | idle OUT 178s
+2026-12-12 base=Attic           w2 bot: OUT 52s 96% stars 2 cats 0/1 | lost before control 0 | idle OUT 172s
+2026-12-13 base=Attic           w3 bot: OUT 50s 96% stars 3 cats 1/1 | lost before control 0 | idle OUT 158s
+2026-12-14 base=Attic           w3 bot: OUT 12s 97% stars 2 cats 0/1 | lost before control 1 | idle OUT 158s
+2026-12-15 base=Attic           w0 bot: OUT 14s 97% stars 2 cats 0/1 | lost before control 1 | idle OUT 188s
+2026-12-16 base=Attic           w0 bot: OUT 11s 98% stars 3 cats 1/1 | lost before control 0 | idle OUT 202s
+2026-12-17 base=Attic           w0 bot: OUT 16s 97% stars 3 cats 1/1 | lost before control 0 | idle OUT 184s
+2026-12-18 base=Attic           w1 bot: OUT 22s 95% stars 2 cats 0/1 | lost before control 0 | idle OUT 183s
+2026-12-19 base=Attic           w1 bot: OUT 17s 96% stars 2 cats 0/1 | lost before control 1 | idle OUT 196s
+2026-12-20 base=Curtains        w1 bot: OUT 5s 99% stars 3 cats 1/1 | lost before control 0 | idle OUT 175s
+2026-12-21 base=Curtains        w1 bot: OUT 23s 98% stars 2 cats 0/1 | lost before control 1 | idle OUT 137s
+2026-12-22 base=Curtains        w2 bot: OUT 16s 98% stars 2 cats 0/1 | lost before control 1 | idle OUT 137s
+2026-12-23 base=Curtains        w2 bot: OUT 19s 99% stars 3 cats 1/1 | lost before control 0 | idle OUT 186s
+2026-12-24 base=Curtains        w2 bot: OUT 10s 98% stars 2 cats 0/1 | lost before control 1 | idle OUT 134s
+2026-12-25 base=Curtains        w3 bot: OUT 10s 98% stars 2 cats 0/1 | lost before control 1 | idle OUT 127s
+2026-12-26 base=Curtains        w3 bot: OUT 6s 99% stars 3 cats 1/1 | lost before control 0 | idle OUT 207s
+2026-12-27 base=Curtains        w0 bot: OUT 7s 98% stars 3 cats 1/1 | lost before control 0 | idle OUT 203s
+2026-12-28 base=Curtains        w0 bot: OUT 9s 99% stars 3 cats 1/1 | lost before control 0 | idle OUT 116s
+2026-12-29 base=Curtains        w0 bot: OUT 6s 99% stars 3 cats 1/1 | lost before control 0 | idle OUT 200s
+2026-12-30 base=Curtains        w0 bot: OUT 21s 98% stars 3 cats 1/1 | lost before control 0 | idle OUT 186s
+2026-12-31 base=Curtains        w1 bot: OUT 35s 92% stars 3 cats 1/1 | lost before control 0 | idle OUT 190s
+2027-01-01 base=Server Room     w1 bot: OUT 26s 96% stars 2 cats 2/3 | lost before control 0 | idle running 300s
+2027-01-02 base=Server Room     w1 bot: OUT 8s 100% stars 3 cats 3/3 | lost before control 0 | idle running 300s
+2027-01-03 base=Server Room     w1 bot: OUT 30s 94% stars 2 cats 2/3 | lost before control 0 | idle running 300s
+2027-01-04 base=Server Room     w2 bot: OUT 42s 96% stars 3 cats 3/3 | lost before control 0 | idle running 300s
+2027-01-05 base=Server Room     w2 bot: OUT 8s 99% stars 3 cats 3/3 | lost before control 0 | idle running 300s
+2027-01-06 base=Server Room     w3 bot: OUT 23s 94% stars 2 cats 2/3 | lost before control 0 | idle running 300s
+
+base levels used: {"Attic":12,"Curtains":12,"Server Room":6} 
+dailies with a cat lost before the player can act: 10/30; dailies won with no input: 24/30

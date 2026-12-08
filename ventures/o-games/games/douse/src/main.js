@@ -1,7 +1,7 @@
 // Douse: game flow, input, HUD and menus.
 import { createSim, gearFrom, STEP, CELL } from './sim.js';
 import { LEVELS, WORLDS, prepLevel, dailyLevel } from './levels.js';
-import { drawFrame, fitCamera, toWorld, cam, followCam, invalidateBuildings } from './render.js';
+import { drawFrame, fitCamera, toWorld, cam, followCam, invalidateBuildings, setBgCanvas } from './render.js';
 import { PAINTS, backgroundTex, THEMES } from './art.js';
 import * as FX from './fx.js';
 import { initAudio, sfx, setSfx, setMusic, startMusic, hardMute, setBeds } from './audio.js';
@@ -9,6 +9,7 @@ import * as PF from './platform.js';
 
 // ---------------- icons (inline SVG, no emoji)
 const I = {
+  drive: '<svg viewBox="0 0 48 32"><path d="M2 22V12h20l5-7h9l6 9h4v8z" fill="#d33a2c" stroke="#22202e" stroke-width="3" stroke-linejoin="round"/><circle cx="12" cy="24" r="5" fill="#22202e"/><circle cx="36" cy="24" r="5" fill="#22202e"/><path d="M30 9h6l3 5h-9z" fill="#bfe9ff"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>',
   pause: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 001.5.9l12-7.5a1 1 0 000-1.8l-12-7.5A1 1 0 007 4.5z"/></svg>',
@@ -59,6 +60,8 @@ export const UPGRADES = [
 // ---------------- state
 const canvas = document.getElementById('game');
 const g = canvas.getContext('2d');
+const bgCanvas = document.getElementById('bg');
+setBgCanvas(bgCanvas);
 const ui = document.getElementById('ui');
 let W = 0, H = 0, DPR = 1, lowGfx = false;
 let scene = 'boot', S = null, lv = null, li = 0, theme = 'dusk';
@@ -72,6 +75,7 @@ function resize() {
   W = innerWidth; H = innerHeight;
   canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
   canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  bgCanvas.style.width = W + 'px'; bgCanvas.style.height = H + 'px';
   const portrait = H > W * 1.15;
   document.documentElement.style.setProperty('--u', (portrait ? Math.max(0.78, Math.min(1.1, W / 440)) : Math.max(0.62, Math.min(1.25, Math.min(W / 900, H / 520)))).toFixed(3));
   if (lv) { fitCamera(lv, W, H, DPR, hudTop()); if (S) followCam(S, 0, true); }
@@ -80,25 +84,30 @@ const hudTop = () => 64 * parseFloat(getComputedStyle(document.documentElement).
 addEventListener('resize', resize);
 
 // ---------------- level lifecycle
-function loadLevel(i, asDemo = false, def = null) {
+function loadLevel(i, asDemo = false, def = null, parked = false) {
   FX.clearFx();
   isDaily = !!def; li = def ? -1 : i; lv = prepLevel(def || LEVELS[i]); theme = WORLDS[lv.w].theme;
   S = createSim(lv, gearFrom(save.up));
   invalidateBuildings();
   paused = false; ended = false; endAt = 0; aim = null; spraying = false; demo = asDemo; hinted = {}; starsLeft = 3;
   // the engine rolls up to the first spot with lights on
-  S.truck.x = lv.spots[0].x - (asDemo ? 0 : 11); S.truck.to = asDemo ? null : 0; S.basket.x = S.truck.x + 5.3;
+  const roll = !(asDemo || parked);
+  S.truck.x = lv.spots[0].x - (roll ? 11 : 0); S.truck.to = roll ? 0 : null; S.basket.x = S.truck.x + 5.3;
   S.ctl.ax = lv.buildings[0].x + 3; S.ctl.ay = 2.5;
   fitCamera(lv, W, H, DPR, hudTop());
   followCam(S, 0, true);
   if (!asDemo) startMusic(lv.w);
 }
+// a restart of the same call-out starts parked (spray within a moment); a new call-out drives in with the siren
+let lastKey = '';
 function startLevel(i, def = null) {
-  loadLevel(i, false, def);
+  const key = def ? 'daily:' + def.name + def.fires.map(f => f.at.toFixed(2)).join() : 'L' + i, again = key === lastKey && (scene === 'game' || scene === 'end');
+  lastKey = key;
+  loadLevel(i, false, def, again);
   scene = 'game';
   PF.gameplayStart();
   showHud();
-  sfx.siren(); sfx.engine();
+  if (!again) { sfx.siren(); sfx.engine(); }
   arrivedAt = 0;
 }
 
@@ -137,13 +146,18 @@ addEventListener('keydown', e => {
   if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') setNozzle(lv.nozzles[+e.code.slice(5) - 1]);
   if (e.code === 'KeyQ' || e.code === 'KeyE') { const n = lv.nozzles, i = n.indexOf(S.ctl.nozzle); setNozzle(n[(i + (e.code === 'KeyE' ? 1 : n.length - 1)) % n.length]); }
   if (e.code === 'KeyA' || e.code === 'ArrowLeft' || e.code === 'KeyD' || e.code === 'ArrowRight') {
-    const d = e.code === 'KeyA' || e.code === 'ArrowLeft' ? -1 : 1, cur = S.truck.to ?? S.truck.spot, nx = cur + d;
-    if (nx >= 0 && nx < lv.spots.length) { S.ctl.drive = nx; sfx.engine(); hint('drive'); }
+    driveStep(e.code === 'KeyA' || e.code === 'ArrowLeft' ? -1 : 1);
   }
   if (e.code === 'KeyC' || e.code === 'Enter') { const c = S.cats.find(c => c.st === 'wait'); if (c) { S.callTo(c); hint('cat'); } }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { keys = {}; spraying = false; if (scene === 'game' && !ended && !paused) togglePause(); });
+// drive to the next parking spot to the left (-1) or right (+1) of the current one
+function driveStep(d) {
+  if (!S || ended || paused) return;
+  const cur = S.truck.to ?? S.truck.spot, order = lv.spots.map((sp, i) => i).sort((a, b) => lv.spots[a].x - lv.spots[b].x), nx = order[order.indexOf(cur) + d];
+  if (nx != null) { S.ctl.drive = nx; sfx.engine(); hint('drive'); }
+}
 function setNozzle(n) {
   if (!n || !lv.nozzles.includes(n) || !S || S.ctl.nozzle === n) return;
   S.ctl.nozzle = n; sfx.nozzle();
@@ -249,7 +263,7 @@ function demoInput() {
 function hint(k) {
   if (save.seen[k] || hinted[k]) return;
   hinted[k] = true;
-  const msg = { glass: 'The glass broke. Now the water gets in.', backdraft: 'Smoky rooms flare up when you open them. Cool them first.', foam: 'Water just splashes burning oil. Switch to Foam.', drive: 'Driving to a new spot. The truck can\'t spray while it moves.', cat: 'The ladder is on its way to the cat.' }[k];
+  const msg = { glass: 'Broken glass lets water in', backdraft: 'Spray glowing windows to cool them', foam: 'Oil fire? Switch to Foam', drive: 'No spraying while driving', cat: 'Ladder heading to the cat', smoky: 'Glowing window: spray to cool' }[k];
   if (!msg) return;
   save.seen[k] = 1; persist();
   toast(msg, 2600);
@@ -259,13 +273,14 @@ function showGo() {
   const go = document.createElement('div'); go.className = 'go'; go.textContent = lv.tip || 'Put the fire out!';
   hudEl.appendChild(go); setTimeout(() => go.remove(), 1500);
   sfx.go();
-  if (li === 0 && !(save.levels[0] && save.levels[0].stars)) {
+  if (li === 0 && !(save.levels[0] && save.levels[0].stars)) setTimeout(() => {
+    if (!hudEl || scene !== 'game' || li !== 0) return;
     const h = document.createElement('div'); h.className = 'hint';
     h.innerHTML = `<span class="hand">${HAND}</span>${coarse ? 'Hold on the fire to spray' : 'Hold the mouse button to spray'}`;
     hudEl.appendChild(h);
     const kill = () => { h.remove(); canvas.removeEventListener('pointerdown', kill); };
     setTimeout(() => canvas.addEventListener('pointerdown', kill), 400);
-  }
+  }, 1300);
 }
 function showHud() {
   ui.innerHTML = '';
@@ -284,11 +299,15 @@ function showHud() {
       <div class="tank"><div class="tfill"></div><span class="tl">Water</span></div>
       ${noz}
     </div>
+    ${lv.spots.length > 1 ? `<button class="drv" data-d="-1" aria-label="Drive left">${I.drive}</button><button class="drv" data-d="1" aria-label="Drive right">${I.drive}</button>` : ''}
     ${coarse ? `<div class="ladder"><button class="lbtn" data-l="1" aria-label="Ladder up">${I.up}</button><button class="lbtn" data-l="-1" aria-label="Ladder down">${I.down}</button></div>` : `<div class="keys">Hold mouse: spray · W/S: ladder · A/D: drive${lv.nozzles.length > 1 ? ' · 1-3: nozzle' : ''}</div>`}`;
   ui.appendChild(hudEl);
   last = {};
   hudEl.querySelector('[data-a=pause]').onclick = () => { sfx.ui(); togglePause(); };
   hudEl.querySelectorAll('.noz').forEach(b => b.onclick = () => setNozzle(b.dataset.n));
+  // a waiting cat's icon is a rescue button: it sends the truck and ladder to that cat's window
+  hudEl.querySelectorAll('.cats .cat').forEach(el => el.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); const c = S.cats[+el.dataset.i]; if (c && c.st === 'wait' && !ended && !paused) { S.callTo(c); sfx.ui(); hint('cat'); } });
+  hudEl.querySelectorAll('.drv').forEach(b => b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); driveStep(+b.dataset.d); });
   hudEl.querySelectorAll('.lbtn').forEach(b => {
     const v = +b.dataset.l;
     b.onpointerdown = e => { e.preventDefault(); ladderHold = v; b.setPointerCapture(e.pointerId); };
@@ -299,12 +318,29 @@ let last = {};
 function updateHud() {
   if (!hudEl) return;
   const p = Math.round(S.saved() * 100);
-  if (p !== last.p) {
-    last.p = p;
+  const lostN = S.cats.filter(c => c.st === 'lost').length;
+  if (p !== last.p || lostN !== last.lostN) {
+    last.p = p; last.lostN = lostN;
     hudEl.querySelector('.fill').style.width = p + '%';
     hudEl.querySelector('.pct').textContent = p + '% saved';
     hudEl.querySelector('.meter').classList.toggle('danger', p < 100 - lv.limit + 8);
-    lv.stars.forEach((s, i) => { const t = hudEl.querySelector(`.tick[data-i="${i}"]`); const got = p >= s; if (!got && !t.classList.contains('gone')) { t.classList.add('gone'); sfx.starLost(); } });
+    // the lit ticks are exactly the stars the result screen would give right now (same rule as scoreOf)
+    const byPct = lv.stars.filter(s => p >= s).length, lit = byPct === 0 ? 0 : Math.max(1, byPct - lostN);
+    lv.stars.forEach((s, i) => { const t = hudEl.querySelector(`.tick[data-i="${i}"]`); if (i >= lit && !t.classList.contains('gone')) { t.classList.add('gone'); sfx.starLost(); } });
+  }
+  if (!hinted.smoky && S.t > 3 && S.windows.some(w => S.winRisk(w) > 0.6)) hint('smoky');
+  // drive buttons: which way are the other spots, and is there fire off-screen that way?
+  const dl = hudEl.querySelector('.drv[data-d="-1"]'), dr = hudEl.querySelector('.drv[data-d="1"]');
+  if (dl) {
+    const cur = S.truck.to ?? S.truck.spot, vx0 = cam.x, vx1 = cam.x + cam.W / cam.scale;
+    let fl = 0, fr = 0; for (let k = 0; k < S.NX * S.NY; k += 1) if (S.burn[k] > 0) { const x = S.x0 + (k % S.NX + 0.5) * CELL; if (x < vx0) fl++; else if (x > vx1) fr++; }
+    const key = `${cur}|${S.driving}|${fl > 0}|${fr > 0}`;
+    if (key !== last.drv) {
+      last.drv = key;
+      const order = lv.spots.map((sp, i) => i).sort((a, b) => lv.spots[a].x - lv.spots[b].x), pos = order.indexOf(cur);
+      dl.disabled = pos <= 0; dr.disabled = pos >= order.length - 1;
+      dl.classList.toggle('fire', fl > 0 && !dl.disabled); dr.classList.toggle('fire', fr > 0 && !dr.disabled);
+    }
   }
   const tk = Math.round(S.tank / S.gear.tank * 100);
   if (tk !== last.tk) { last.tk = tk; const t = hudEl.querySelector('.tank'); t.querySelector('.tfill').style.height = tk + '%'; t.classList.toggle('low', tk < 15); }
@@ -318,6 +354,7 @@ function togglePause() {
   if (ended) return;
   paused = !paused; spraying = false;
   if (paused) {
+    if (hudEl) hudEl.querySelectorAll('.go').forEach(e => e.remove());
     PF.gameplayStop();
     const o = overlay(`<div class="card"><h2>Paused</h2>
       <div class="row"><button class="btn primary big" data-a="resume">${I.play}Resume</button></div>
@@ -439,7 +476,7 @@ function showMap(world) {
   const nodes = LEVELS.map((L, i) => [L, i]).filter(([L]) => L.w === world).map(([L, i]) => {
     const st = (save.levels[i] && save.levels[i].stars) || 0, open = unlocked(i);
     return `<button class="node ${open ? '' : 'locked'} ${i === cur && open ? 'cur' : ''}" data-i="${i}" ${open ? '' : 'disabled'} title="${L.name}">
-      ${open ? `<img class="th" alt="" src="${thumb(L)}">` : ''}<span class="num">${open ? (i % 10) + 1 : ''}</span>${open ? '' : `<span style="font-size:1.4em">${I.lock}</span>`}
+      ${open ? `<img class="th" alt="" src="${thumb(L)}">` : ''}<span class="num">${open ? (i % 10) + 1 : ''}</span>${open && save.levels[i] && save.levels[i].best ? `<span class="best">${save.levels[i].best}%</span>` : ''}${open ? '' : `<span style="font-size:1.4em">${I.lock}</span>`}
       <span class="ns">${[0, 1, 2].map(k => `<span class="${k < st ? 'got' : ''}">${I.star}</span>`).join('')}</span></button>`;
   }).join('');
   const o = overlay(`

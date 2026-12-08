@@ -5,24 +5,35 @@ import { drawFx, shake, texts } from './fx.js';
 import { T, CELL } from './sim.js';
 
 export const cam = { scale: 40, ox: 0, oy: 0, W: 0, H: 0, dpr: 1, x: 0 };
-let bg = null, bgKey = '';
+let bgKey = '', bgEl = null;
+export function setBgCanvas(el) { bgEl = el; bgKey = ''; }
+// Portrait shows the front of the truck (cab, turntable, ladder), the basket and the whole building it faces;
+// landscape shows the whole truck. The scale is the largest that fits that span and the tallest building.
+const BACK_L = 4.8, BACK_P = -0.8, TRUCK_OFF = 7; // metres of road shown behind the truck's centre (portrait: from the cab)
 export function fitCamera(lv, W, H, dpr, hudTop = 60) {
   cam.W = W; cam.H = H; cam.dpr = dpr;
   cam.portrait = H > W * 1.15;
-  const groundFrac = cam.portrait ? 0.84 : 0.88;
   const maxW = Math.max(...lv.buildings.map(b => b.w));
-  const viewW = cam.portrait ? maxW + 4.5 : maxW + 13;
-  const s = Math.min((H * groundFrac - hudTop) / (lv.topY + 2.2), W / viewW);
-  cam.scale = s; cam.oy = H * groundFrac;
+  const viewW = (cam.portrait ? BACK_P + 0.5 : BACK_L + 1.2) + TRUCK_OFF + maxW, sceneH = lv.topY + 2.2;
+  if (cam.portrait) {
+    const ctrl = Math.max(170, H * 0.24);
+    const s = Math.min((H - hudTop - ctrl) / sceneH, W / viewW);
+    cam.scale = s;
+    // centre the scene in the space between the top HUD and the control band; the street fills the rest
+    cam.oy = H - ctrl - Math.max(0, (H - hudTop - ctrl - sceneH * s) * 0.35);
+  } else {
+    const groundFrac = 0.88, s = Math.min((H * groundFrac - hudTop) / sceneH, W / viewW);
+    cam.scale = s; cam.oy = H * groundFrac;
+  }
   cam.minX = lv.minX; cam.maxX = lv.maxX;
   bgKey = '';
 }
-// keep the basket and the building it faces in frame
+// keep the truck's front, the basket and the building it faces in frame
 export function camTarget(S) {
-  const s = cam.scale, TK = S.truck, dir = TK.to != null ? S.lv.spots[TK.to].dir : TK.dir, tx = TK.to != null ? S.lv.spots[TK.to].x : TK.x;
-  const vw = cam.W / s, m = cam.portrait ? -4 : 4.8; // portrait shows the basket at the edge, landscape the whole truck
+  const s = cam.scale, TK = S.truck, sp = TK.to != null ? S.lv.spots[TK.to] : null, dir = sp ? sp.dir : TK.dir, tx = sp ? sp.x : TK.x;
+  const vw = cam.W / s, m = cam.portrait ? BACK_P : BACK_L;
   let left = dir > 0 ? tx - m : tx + m - vw;
-  left = Math.max(cam.minX, Math.min(cam.maxX - cam.W / s, left));
+  left = Math.max(cam.minX, Math.min(cam.maxX - vw, left));
   return left;
 }
 export function followCam(S, dt, snap) {
@@ -37,7 +48,9 @@ export const toWorld = (sx, sy) => [(sx - cam.ox) / cam.scale, (cam.oy - sy) / c
 let bl = null, blKey = '', blDirty = true;
 export function invalidateBuildings() { blDirty = true; }
 function buildLayer(S, lv) {
-  const px = Math.min(56, Math.max(18, cam.scale * Math.min(cam.dpr, 1.5)));
+  const span = Math.max(...lv.buildings.map(b => b.x + b.w)) - lv.buildings[0].x + 3;
+  // 1:1 with the screen (crisp at any DPR) unless that would make the cached layer too big for a phone's GPU
+  const ht = lv.topY + 1.5, px = Math.max(12, Math.min(cam.scale * cam.dpr, 4096 / span, 4096 / ht, Math.sqrt(9e6 / (span * ht))));
   const x0 = lv.buildings[0].x - 1.5, x1 = Math.max(...lv.buildings.map(b => b.x + b.w)) + 1.5, y1 = lv.topY + 1.2;
   const w = Math.ceil((x1 - x0) * px), h = Math.ceil((y1 + 0.3) * px);
   if (!bl || bl.width !== w || bl.height !== h) { bl = document.createElement('canvas'); bl.width = w; bl.height = h; }
@@ -65,50 +78,56 @@ function buildLayer(S, lv) {
   blDirty = false;
 }
 
-// ---------------- per-cell overlays (NX x NY images drawn with smoothing for soft edges)
-let ov = null, ovG = null, ovImg = null, smk = null, smkG = null, smkImg = null, glo = null, gloG = null, gloImg = null, fir = null, firG = null, firImg = null;
+// ---------------- per-cell overlays: two NX x NY images (char+wet+smoke under, heat+fire body over),
+// drawn with smoothing for soft edges and clipped to the cells that actually hold something
+const mkOv = (NX, NY) => { const c = document.createElement('canvas'); c.width = NX; c.height = NY; const x = c.getContext('2d'); return { c, x, img: x.createImageData(NX, NY), bb: [0, 0, 0, 0], pbb: [0, 0, NX, NY] }; };
+let ovA = null, ovB = null;
 let T8 = 0;
 function overlays(S) {
   const NX = S.NX, NY = S.NY;
-  if (!ov || ov.width !== NX || ov.height !== NY) {
-    const mk = () => { const c = document.createElement('canvas'); c.width = NX; c.height = NY; return c; };
-    ov = mk(); ovG = ov.getContext('2d'); ovImg = ovG.createImageData(NX, NY);
-    smk = mk(); smkG = smk.getContext('2d'); smkImg = smkG.createImageData(NX, NY);
-    glo = mk(); gloG = glo.getContext('2d'); gloImg = gloG.createImageData(NX, NY);
-    fir = mk(); firG = fir.getContext('2d'); firImg = firG.createImageData(NX, NY);
+  if (!ovA || ovA.c.width !== NX || ovA.c.height !== NY) { ovA = mkOv(NX, NY); ovB = mkOv(NX, NY); }
+  const a = ovA.img.data, f = ovB.img.data;
+  let a0 = NX, a1 = -1, ar0 = NY, ar1 = -1, b0 = NX, b1 = -1, br0 = NY, br1 = -1;
+  for (let r = 0; r < NY; r++) {
+    const pr = NY - 1 - r;
+    for (let c = 0; c < NX; c++) {
+      const k = r * NX + c, p = (pr * NX + c) * 4, mf = S.maxFuel[k], t = S.type[k];
+      // char / wet, then smoke composited over it
+      let cr = 0, cg = 0, cb = 0, ca = 0;
+      if (mf > 0) { const q = 1 - S.fuel[k] / mf, ch = t === T.AIR || t === T.DOOR ? Math.min(0.85, q * 1.1) : q > 0.97 ? 1 : q * 0.8; if (ch > 0.02) { cr = 34; cg = 24; cb = 30; ca = ch * 0.92; } }
+      if (ca === 0) { const wet = S.wet[k]; if (wet > 0.05) { cr = 110; cg = 170; cb = 235; ca = Math.min(1, wet) * 0.27; } }
+      const cp = S.comp[k], sm = cp >= 0 ? S.smoke[cp] : 0;
+      if (sm > 0.02) {
+        const sa = Math.min(0.8, sm * 0.9), d = 60 - sm * 30, oa = sa + ca * (1 - sa);
+        cr = (d * sa + cr * ca * (1 - sa)) / oa; cg = ((d - 6) * sa + cg * ca * (1 - sa)) / oa; cb = ((d + 8) * sa + cb * ca * (1 - sa)) / oa; ca = oa;
+      }
+      if (ca > 0) { a[p] = cr; a[p + 1] = cg; a[p + 2] = cb; a[p + 3] = ca * 255; if (c < a0) a0 = c; if (c > a1) a1 = c; if (pr < ar0) ar0 = pr; if (pr > ar1) ar1 = pr; } else a[p + 3] = 0;
+      // heat tint and fire body (kept under 70% so the room and the cat still read through it)
+      const bn = S.burn[k], h = Math.max(0, S.heat[k] - 0.4);
+      if (bn > 0) {
+        const d = ((k + NX < NX * NY && S.burn[k + NX] > 0) ? 0.5 : 0) + ((k + 2 * NX < NX * NY && S.burn[k + 2 * NX] > 0) ? 0.5 : 0);
+        const fl = 0.85 + 0.15 * Math.sin(T8 + (k * 2.399));
+        f[p] = 255; f[p + 1] = 80 + d * 120 * fl; f[p + 2] = 30 + d * 40; f[p + 3] = (0.3 + Math.min(1, bn) * 0.22 + d * 0.14) * 255 * fl;
+      } else if (h > 0.03) { f[p] = 255; f[p + 1] = 110; f[p + 2] = 40; f[p + 3] = Math.min(0.45, h * 0.7) * 255; }
+      else { f[p + 3] = 0; continue; }
+      if (c < b0) b0 = c; if (c > b1) b1 = c; if (pr < br0) br0 = pr; if (pr > br1) br1 = pr;
+    }
   }
-  const a = ovImg.data, sm = smkImg.data, gl = gloImg.data, fi = firImg.data;
-  for (let r = 0; r < NY; r++) for (let c = 0; c < NX; c++) {
-    const k = r * NX + c, p = ((NY - 1 - r) * NX + c) * 4, mf = S.maxFuel[k], t = S.type[k];
-    // char and burn-through
-    let ch = 0;
-    if (mf > 0) { const f = 1 - S.fuel[k] / mf; ch = t === T.AIR || t === T.DOOR ? Math.min(0.85, f * 1.1) : f > 0.97 ? 1 : f * 0.8; }
-    const wet = Math.min(1, S.wet[k]);
-    if (ch > 0.02) { a[p] = 34; a[p + 1] = 24; a[p + 2] = 30; a[p + 3] = ch * 235; }
-    else if (wet > 0.05) { a[p] = 110; a[p + 1] = 170; a[p + 2] = 235; a[p + 3] = wet * 70; }
-    else a[p + 3] = 0;
-    // smoke per compartment
-    const cp = S.comp[k];
-    const s = cp >= 0 ? S.smoke[cp] : 0;
-    if (s > 0.02) { const d = 60 - s * 30; sm[p] = d; sm[p + 1] = d - 6; sm[p + 2] = d + 8; sm[p + 3] = Math.min(0.85, s * 0.95) * 255; } else sm[p + 3] = 0;
-    // heat glow (additive)
-    const h = Math.max(0, S.heat[k] - 0.35) + (S.burn[k] > 0 ? 0.25 : 0);
-    if (h > 0.02) { gl[p] = 255; gl[p + 1] = 120 + Math.min(1, h) * 60; gl[p + 2] = 40; gl[p + 3] = Math.min(1, h) * 150; } else gl[p + 3] = 0;
-    // fire body: hot yellow core fading to orange-red
-    const b = S.burn[k];
-    if (b > 0) {
-      const d = ((k + NX < NX * NY && S.burn[k + NX] > 0) ? 0.5 : 0) + ((k + 2 * NX < NX * NY && S.burn[k + 2 * NX] > 0) ? 0.5 : 0);
-      const fl = 0.85 + 0.15 * Math.sin(T8 + (k * 2.399));
-      fi[p] = 255; fi[p + 1] = 70 + d * 150 * fl; fi[p + 2] = 25 + d * 70; fi[p + 3] = (0.45 + Math.min(1, b) * 0.4 + d * 0.15) * 255 * fl;
-    } else fi[p + 3] = 0;
-  }
-  ovG.putImageData(ovImg, 0, 0); smkG.putImageData(smkImg, 0, 0); gloG.putImageData(gloImg, 0, 0); firG.putImageData(firImg, 0, 0);
+  flush(ovA, a0, a1, ar0, ar1, NX, NY); flush(ovB, b0, b1, br0, br1, NX, NY);
 }
-function drawGrid(g, S, img) {
-  // the image is NX x NY, flipped so row 0 is at the bottom: draw it un-flipped in a y-down frame
+function flush(o, c0, c1, r0, r1, NX, NY) {
+  // upload the union of this and last frame's box (so cleared cells are cleared on the canvas too)
+  const bb = c1 < 0 ? [0, 0, 0, 0] : [Math.max(0, c0 - 1), Math.max(0, r0 - 1), Math.min(NX, c1 + 2), Math.min(NY, r1 + 2)];
+  const p = o.pbb, u0 = Math.min(bb[0], p[0]), u1 = Math.min(bb[1], p[1]), u2 = Math.max(bb[2], p[2]), u3 = Math.max(bb[3], p[3]);
+  if (u2 > u0 && u3 > u1) o.x.putImageData(o.img, 0, 0, u0, u1, u2 - u0, u3 - u1);
+  o.bb = bb; o.pbb = bb;
+}
+function drawGrid(g, S, o) {
+  const [c0, r0, c1, r1] = o.bb; if (c1 <= c0 || r1 <= r0) return;
+  // the image is flipped (row 0 at the bottom): draw the box un-flipped in a y-down frame
   g.save(); g.scale(1, -1);
   g.imageSmoothingEnabled = true;
-  g.drawImage(img, S.x0, -S.NY * CELL, S.NX * CELL, S.NY * CELL);
+  g.drawImage(o.c, c0, r0, c1 - c0, r1 - r0, S.x0 + c0 * CELL, -(S.NY - r0) * CELL, (c1 - c0) * CELL, (r1 - r0) * CELL);
   g.restore();
 }
 
@@ -119,9 +138,13 @@ export function drawFrame(g, S, lv, theme, o) {
   const now = o.now;
   // sky (screen space, cached per size)
   const key = theme + W + 'x' + H + s.toFixed(2);
-  if (key !== bgKey) { bg = backgroundTex(theme, Math.ceil(W * dpr), Math.ceil(H * dpr), cam.oy * dpr, (lv.w + 3) * 977); bgKey = key; blDirty = true; }
+  if (key !== bgKey) {
+    const bw = Math.ceil(W * dpr), bh = Math.ceil(H * dpr), tex = backgroundTex(theme, bw, bh, cam.oy * dpr, (lv.w + 3) * 977);
+    if (bgEl) { bgEl.width = bw; bgEl.height = bh; bgEl.getContext('2d').drawImage(tex, 0, 0); }
+    bgKey = key; blDirty = true;
+  }
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.drawImage(bg, 0, 0);
+  g.clearRect(0, 0, g.canvas.width, g.canvas.height);
   if (blDirty || blKey !== s.toFixed(2)) { buildLayer(S, lv); blKey = s.toFixed(2); }
   // world transform (y up) with shake
   const sx = shake.x * s, sy = shake.y * s;
@@ -139,32 +162,41 @@ export function drawFrame(g, S, lv, theme, o) {
   // building layer
   g.save(); g.scale(1, -1); g.drawImage(bl, bl.x0, -bl.y1, bl.width / bl.px, bl.height / bl.px); g.restore();
   T8 = now * 8; overlays(S);
-  drawGrid(g, S, ov);
-  // cats (inside, under smoke)
-  for (const c of S.cats) if (c.st !== 'saved' && c.st !== 'lost') drawCat(g, c.x, c.y + 0.02, c.coat, c.st === 'walk' ? 'walk' : c.st === 'wait' ? 'wait' : 'hide', c.face, now + c.coat);
-  drawGrid(g, S, smk);
+  drawGrid(g, S, ovA);
   // flames
   const NX = S.NX, N = S.NX * S.NY, flames = [];
   for (let k = 0; k < N; k++) if (S.burn[k] > 0) { const x = S.x0 + (k % NX + 0.5) * CELL; if (x > L && x < R) flames.push(k); }
-  const step = flames.length > 260 ? 2 : 1;
-  g.save(); g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = 0.9;
-  const glw = glowSprite(64);
-  for (let i = 0; i < flames.length; i += step * 2) { const k = flames[i], b = S.burn[k], x = S.x0 + (k % NX + 0.5) * CELL, y = ((k / NX | 0) + 0.3) * CELL, r = 1.2 + b * 1.6; g.drawImage(glw, x - r, y - r * 0.8, r * 2, r * 2); }
-  g.globalAlpha = 1; drawGrid(g, S, glo); g.restore();
-  drawGrid(g, S, fir);
-  // flame tongues rise from the top edge of each burning patch
-  for (let i = 0; i < flames.length; i++) {
-    const k = flames[i], up = k + NX;
-    if (up < N && S.burn[up] > 0) continue;
-    const b = S.burn[k], hs = hash(k), ph = (hs % 100) / 16;
-    if (step > 1 && hs % 2) continue;
-    const x = S.x0 + (k % NX + 0.5) * CELL + Math.sin(now * 5 + ph) * 0.06, y = (k / NX | 0) * CELL + CELL * 0.35;
-    const fl = 0.8 + 0.2 * Math.sin(now * (9 + (hs % 7)) + ph) + 0.1 * Math.sin(now * 21 + ph * 2);
-    const w = 0.55 + b * 0.6 + (hs % 5) * 0.06, h = w * (1.5 + (hs % 3) * 0.25) * fl;
-    const spr = flameSprite(hs % 3, 48);
-    g.save(); g.translate(x, y); g.rotate(Math.sin(now * 3 + ph) * 0.08 - (S.lv.wind || 0) * 0.04); g.scale(1, -1); g.drawImage(spr, -w / 2, -h, w, h); g.restore();
+  // a few broad additive glows (budgeted: their cost is fill area, not count)
+  if (flames.length) {
+    const gstep = Math.max(2, Math.ceil(flames.length / 14)), gk = Math.sqrt(gstep / 2);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55;
+    const glw = glowSprite(64);
+    for (let i = gstep >> 1; i < flames.length; i += gstep) { const k = flames[i], b = S.burn[k], x = S.x0 + (k % NX + 0.5) * CELL, y = ((k / NX | 0) + 0.3) * CELL, r = (1.1 + b * 1.2) * gk; g.drawImage(glw, x - r, y - r * 0.8, r * 2, r * 2); }
+    g.restore();
   }
+  drawGrid(g, S, ovB);
+  // flame tongues rise from the top edge of each burning patch (budgeted)
+  const tops = [];
+  for (let i = 0; i < flames.length; i++) { const k = flames[i], up = k + NX; if (!(up < N && S.burn[up] > 0)) tops.push(k); }
+  const tstep = tops.length > 70 ? tops.length / 70 : 1;
+  for (let j = 0; j < tops.length; j += tstep) {
+    const k = tops[j | 0], b = S.burn[k], hs = hash(k), ph = (hs % 100) / 16;
+    const x = S.x0 + (k % NX + 0.5) * CELL + Math.sin(now * 5 + ph) * 0.06, y = (k / NX | 0) * CELL + CELL * 0.35;
+    const fl = 0.78 + 0.22 * Math.sin(now * (9 + (hs % 7)) + ph) + 0.1 * Math.sin(now * 21 + ph * 2);
+    const w = (0.55 + b * 0.6 + (hs % 5) * 0.06) * Math.sqrt(tstep), h = w * (1.45 + (hs % 4) * 0.22) * fl;
+    const spr = flameSprite((hs >>> 3) % 6, 48);
+    g.save(); g.translate(x, y); g.rotate(Math.sin(now * 3 + ph) * 0.1 - (S.lv.wind || 0) * 0.04); g.scale((hs & 1) ? 1 : -1, -1); g.drawImage(spr, -w / 2, -h, w, h); g.restore();
+  }
+  // smoke-logged windows: dark glass that throbs orange, so the player learns to cool them before they break
+  for (const wd of S.windows) {
+    const rk = S.winRisk(wd); if (rk <= 0) continue;
+    const wx = wd.x - CELL / 2 + 0.05, wy = wd.r0 * CELL + 0.05, ww = CELL - 0.1, wh = 3 * CELL - 0.1, pu = 0.5 + 0.5 * Math.sin(now * 7 + wd.x);
+    g.fillStyle = `rgba(40,30,36,${0.55 * rk})`; g.fillRect(wx, wy, ww, wh);
+    g.fillStyle = `rgba(255,120,40,${(0.15 + 0.35 * pu) * rk})`; g.fillRect(wx, wy, ww, wh * (0.3 + 0.2 * pu));
+    if (rk > 0.6) { g.save(); g.translate(wd.x, wy + wh + 0.45); g.scale(1, -1); g.font = '0.62px "Lilita One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 0.14; g.strokeStyle = INK; g.strokeText('!', 0, 0); g.fillStyle = '#ffb02e'; g.fillText('!', 0, 0); g.restore(); }
+  }
+  // cats sit above the fire and smoke so the player can always see who is in trouble
+  for (const c of S.cats) if (c.st !== 'saved' && c.st !== 'lost') drawCat(g, c.x, c.y + 0.02, c.coat, c.st === 'walk' ? 'walk' : c.st === 'wait' ? 'wait' : 'hide', c.face, now + c.coat, c.danger);
   // water stream
   drawWater(g, S);
   drawFx(g, 'back');

@@ -1,0 +1,5 @@
+L1 x4 all: median 83.4 ms
+L1 x4 HUD hidden: median 83.4 ms
+L1 x4 canvas hidden: median 83.3 ms
+L1 x4 no spray: median 83.4 ms
+L1 x4 HUD+no spray: median 100.1 ms
