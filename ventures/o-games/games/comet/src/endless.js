@@ -50,8 +50,9 @@ export function addPlanet(lv, gen) {
       const t = 0.45 + r() * 0.1, side = (r() < 0.5 ? -1 : 1) * (55 + r() * 35);
       const mx = prev.x + (p.x - prev.x) * t - Math.sin(h) * side, my = prev.y + (p.y - prev.y) * t + Math.cos(h) * side;
       const m = { x: mx, y: my, r: 14 + r() * 6 };
-      const clear = q => Math.hypot(mx - q.x, my - q.y) > q.o + m.r + 26;
       if (lvl > 14 && r() < 0.4) m.path = { dy: 50 + r() * 50, T: 2 + r() * 1.5, ph: r() };
+      const amp = m.path ? m.path.dy : 0;
+      const clear = q => Math.hypot(mx - q.x, my - q.y) > q.o + m.r + 30 + amp;
       if (clear(prev) && clear(p)) added.push(m);
     }
     lv.planets.push(p); lv.mines.push(...added);

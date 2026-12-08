@@ -55,7 +55,7 @@ function startLevel(i, { instant = false } = {}) {
   tutorial = li === 0 && !save.levels[0]?.done;
   hint = hintFor(li);
   if (hint && !levelRec(li).done) setTimeout(() => toast(hint, 4200), 250);
-  if (W < H * 0.9 && matchMedia('(pointer:coarse)').matches && !rotateShown) { rotateShown = true; setTimeout(() => toast('Turn your phone sideways for a bigger view', 3500), 4600); }
+  if (W < H * 0.9 && !rotateShown) { rotateShown = true; setTimeout(() => toast('Turn your phone sideways for a bigger view', 3500), 4600); }
   if (!instant) cam.init = false;
   setScene('game');
   playMusic(world);
@@ -91,6 +91,7 @@ window.addEventListener('keydown', e => {
   } else if (e.code === 'KeyR' && scene === 'game' && mode === 'play') retry();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && scene === 'game' && !st.dead && !st.done) pause(); });
+window.addEventListener('blur', () => { if (scene === 'game' && st && !st.dead && !st.done) pause(); });
 ['contextmenu', 'selectstart', 'gesturestart'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
 
 // ---------------- events from the sim ----------------
@@ -303,17 +304,23 @@ function draw() {
   updateHud();
 }
 
+function willCatchGoal(lead) {
+  const c = structuredClone(st); c.ev = [];
+  for (let i = 0; i < lead; i++) step(lv, c);
+  if (c.mode !== 'orbit' || c.dead) return false;
+  tap(lv, c); let n = 0; while (c.mode === 'fly' && !c.dead && n++ < 400) step(lv, c);
+  return !!c.done;
+}
+let tutReady = 0;
 function drawTutorial() {
-  // pulse a hand when the aim line points at the goal ring
-  const goal = lv.planets[st.goal]; const [gx, gy] = posAt(goal, st.t);
-  const vx = -Math.sin(st.a) * st.dir, vy = Math.cos(st.a) * st.dir;
-  const rx = gx - st.x, ry = gy - st.y, along = rx * vx + ry * vy, perp = Math.abs(rx * vy - ry * vx);
-  const aligned = along > 0 && perp < goal.o * 0.75;
+  // show the cue a quarter second early so a human reaction lands inside the window
+  const aligned = willCatchGoal(30) || willCatchGoal(12) || willCatchGoal(0);
+  tutReady = aligned ? 0.35 : Math.max(0, tutReady - 1 / 60);
   const s = cam.z;
   const hx = W / 2 + (st.x - cam.x) * s, hy = H / 2 + (st.y - cam.y) * s;
   g.save(); g.textAlign = 'center';
   g.font = `600 ${Math.round(18 * Math.max(0.8, s))}px Fredoka, system-ui, sans-serif`;
-  if (aligned) {
+  if (aligned || tutReady > 0) {
     const pulse = 1 + Math.sin(realTime * 12) * 0.08;
     g.translate(hx + 26, hy + 34); g.scale(pulse, pulse);
     drawHand(g);
@@ -321,7 +328,7 @@ function drawTutorial() {
     g.font = `700 ${Math.round(24 * Math.max(0.8, s))}px Fredoka, system-ui, sans-serif`;
     g.fillStyle = '#ffffff'; g.fillText('TAP!', W / 2, H - 46);
   } else {
-    g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillText('Tap when the dots point at the flag', W / 2, H - 46);
+    g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillText('Tap when the dots reach the flag', W / 2, H - 46);
   }
   g.restore();
 }
@@ -512,7 +519,8 @@ async function boot() {
   PF.onSettings(s => setSdkMuted(!!s.muteAudio));
   try { await document.fonts.load('700 20px Fredoka'); } catch (e) {}
   const q = new URLSearchParams(location.search);
-  const start = q.has('level') ? (+q.get('level') - 1) : (save.levels[save.lastLevel]?.done && save.lastLevel + 1 < LEVELS.length ? save.lastLevel + 1 : save.lastLevel);
+  const qLevel = q.has('level') ? +q.get('level') - 1 : -1;
+  const start = qLevel >= 0 && (q.has('dev') || unlocked(qLevel)) ? qLevel : (save.levels[save.lastLevel]?.done && save.lastLevel + 1 < LEVELS.length ? save.lastLevel + 1 : save.lastLevel);
   startLevel(start);
   document.getElementById('boot')?.remove();
   PF.loadingStop();
