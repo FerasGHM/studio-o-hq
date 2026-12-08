@@ -1,0 +1,5 @@
+node touch4.cjs 450 1   -> L1 y=450 target x 4.0..10.0 trolley samples 11.3,7.1,6.5,6.8,6.4 => demolished 0% in 7 s   (sideways-only drag)
+node touch4.cjs 650 1   -> L1 y=650 target x 4.0..10.0 trolley samples 11.2,6.9,6.7,6.8,6 => demolished 0% in 7 s     (sideways-only drag)
+node touch5.cjs 450 1 4 -> L1 y=450 target x 4.0..10.0 trolley samples 10.1,7.2,5.5,8.4,6.9 => demolished 72% in 7 s  (drag with downward component)
+node touch5.cjs 450 5 4 -> L5 y=450 target x 4.0..8.0 trolley samples 9.8,7.5,5.9,8,6.1 => demolished 72% in 7 s
+portrait4.cjs: gameplay after 774 ms; banner "Swing into the house" bounding box -10..400 px at scale 1 (t=450 ms) on a 390 px viewport; hint "Drag sideways and down to swing" 2.7..387.3 px; no console errors
