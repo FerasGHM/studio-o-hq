@@ -371,7 +371,7 @@ const hudStars = h('div', { class: 'hud-stars' }, [0, 1, 2].map(() => h('span', 
 const hudScore = h('div', { class: 'hud-score' });
 hudLeft.append(hudTitle, hudStars, hudScore);
 const hudRight = h('div', { class: 'hud-right' }, iconBtn('pause', 'Pause', () => pause()));
-const progress = h('div', { class: 'progress' }, h('div', { class: 'bar' }));
+const progress = h('div', { class: 'progress', role: 'progressbar', 'aria-label': 'Distance to goal', 'aria-valuemin': '0', 'aria-valuemax': '100' }, h('div', { class: 'bar' }));
 hud.append(hudLeft, progress, hudRight);
 document.body.append(hud);
 let hudCache = '';
@@ -393,6 +393,7 @@ function updateHud() {
   }
   hudRight.style.visibility = scene === 'game' ? 'visible' : 'hidden';
   progress.firstChild.style.width = (st.far * 100).toFixed(1) + '%';
+  progress.setAttribute('aria-valuenow', Math.round(st.far * 100));
 }
 
 function revive() {
@@ -420,9 +421,10 @@ function setScene(s, data = {}) {
 }
 
 function toggles() {
-  const sfxB = iconBtn('sfx', 'Sound effects', () => { save.sfx = !save.sfx; setPrefs(save.sfx, save.music); persist(); sfxB.classList.toggle('off', !save.sfx); });
-  const musB = iconBtn('music', 'Music', () => { save.music = !save.music; setPrefs(save.sfx, save.music); persist(); musB.classList.toggle('off', !save.music); });
+  const sfxB = iconBtn('sfx', 'Sound effects', () => { save.sfx = !save.sfx; setPrefs(save.sfx, save.music); persist(); sfxB.classList.toggle('off', !save.sfx); sfxB.setAttribute('aria-pressed', save.sfx); });
+  const musB = iconBtn('music', 'Music', () => { save.music = !save.music; setPrefs(save.sfx, save.music); persist(); musB.classList.toggle('off', !save.music); musB.setAttribute('aria-pressed', save.music); });
   sfxB.classList.toggle('off', !save.sfx); musB.classList.toggle('off', !save.music);
+  sfxB.setAttribute('aria-pressed', save.sfx); musB.setAttribute('aria-pressed', save.music);
   return h('div', { class: 'row small' }, sfxB, musB);
 }
 
