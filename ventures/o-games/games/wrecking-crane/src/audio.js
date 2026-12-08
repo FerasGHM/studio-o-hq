@@ -64,6 +64,8 @@ export const sfx = {
     else P('rock-crumble', { volume: 0.75, rate: jit(), voices: 3 });
   },
   land(mat, v) { if (v > 7) P(mat === 's' ? 'metal-clang' : mat === 'g' ? 'glass-break' : 'thud', { volume: Math.min(0.6, v / 25), rate: jit() * 0.8, cooldown: 0.06 }); },
+  target() { P('ding-correct', { volume: 0.5 }); },
+  swing() { P('tick', { volume: 0.3, rate: 0.8 }); },
   explode() { sample('slam', 0.9, jit(), 0.1); P('explosion-big', { volume: 0.7 }); },
   collapse(big) { sample('rumble', big ? 0.9 : 0.55, jit(), 0.6); },
   cash() { P('coin', { volume: 0.25, rate: jit(), cooldown: 0.07 }); },
@@ -79,53 +81,97 @@ export const sfx = {
   go() { sample('drum', 0.55, 1, 0.3); },
 };
 
-// --- procedural music: a relaxed construction-site groove (bass, plucks, soft drums), 100 bpm
-let musTimer = null, nextT = 0, step = 0, key = 0;
-const PROG = [[0, 4, 7], [-3, 0, 4], [5, 9, 12], [7, 11, 14]]; // I vi IV V
+// --- procedural music: one 16-bar song per district (A and B sections), scheduled ahead on the audio clock
+// chords as semitone offsets from the key root; motif = chord-tone index per eighth (-1 = rest)
+const SONGS = [
+  { // Maple Street: bright, bouncy
+    bpm: 104, root: 48, lead: 'square', bass: 'triangle', swing: 0,
+    A: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]], B: [[5, 9, 12], [7, 11, 14], [4, 7, 11], [9, 12, 16]],
+    motifA: [0, -1, 1, 2, -1, 1, 0, -1], motifB: [2, -1, 2, 1, 0, -1, 1, -1], bassP: [0, -1, -1, 0, 1, -1, 0, -1], drums: 'pop',
+  },
+  { // Old Town: warm, swung, jazzy
+    bpm: 94, root: 50, lead: 'triangle', bass: 'triangle', swing: 0.18,
+    A: [[2, 5, 9, 12], [7, 11, 14, 17], [0, 4, 7, 11], [9, 12, 16, 19]], B: [[5, 9, 12, 16], [4, 8, 11, 14], [2, 5, 9, 12], [7, 11, 14, 17]],
+    motifA: [3, -1, 2, 1, -1, 2, -1, 0], motifB: [0, 1, 2, 3, -1, 2, 1, -1], bassP: [0, 1, 2, 1, 0, 1, 2, 3], drums: 'brush',
+  },
+  { // Harbor Yard: minor, industrial pulse
+    bpm: 112, root: 45, lead: 'sawtooth', bass: 'sawtooth', swing: 0,
+    A: [[0, 3, 7], [8, 12, 15], [10, 14, 17], [0, 3, 7]], B: [[5, 8, 12], [8, 12, 15], [7, 10, 14], [7, 11, 14]],
+    motifA: [0, -1, 0, 2, -1, 1, -1, -1], motifB: [2, -1, 1, -1, 0, -1, 1, 2], bassP: [0, 0, -1, 0, 0, -1, 0, 1], drums: 'metal',
+  },
+  { // Downtown: night drive arpeggios
+    bpm: 100, root: 47, lead: 'sawtooth', bass: 'square', swing: 0, arp: true,
+    A: [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]], B: [[5, 8, 12], [3, 7, 10], [8, 12, 15], [7, 11, 14]],
+    motifA: [0, 1, 2, 1, 0, 1, 2, 1], motifB: [2, 1, 0, 1, 2, 1, 0, 2], bassP: [0, -1, 0, -1, 0, -1, 0, 0], drums: 'synth',
+  },
+];
+let musTimer = null, nextT = 0, step = 0, song = SONGS[0];
 export function startMusic(world) {
-  ensure(); key = [0, -3, 2, -5][world | 0] || 0;
-  if (musTimer) return;
-  nextT = ctx.currentTime + 0.1; step = 0;
-  musTimer = setInterval(schedule, 50);
+  ensure();
+  const next = SONGS[world | 0] || SONGS[0];
+  if (musTimer && next === song) return;
+  song = next; step = 0;
+  if (!musTimer) { nextT = ctx.currentTime + 0.1; musTimer = setInterval(schedule, 50); }
 }
 export function stopMusic() { clearInterval(musTimer); musTimer = null; }
 function schedule() {
   if (!ctx || ctx.state !== 'running') { if (ctx) nextT = ctx.currentTime + 0.1; return; }
-  const spb = 60 / 100 / 2; // eighth notes
+  const spb = 60 / song.bpm / 2; // eighth notes
   while (nextT < ctx.currentTime + 0.25) {
-    const bar = (step >> 3) % 4, e = step % 8, ch = PROG[bar];
-    const root = 45 + key; // A2
-    if (e === 0 || e === 3 || e === 6) note(root + ch[0] - 12 + 12, nextT, spb * (e === 6 ? 1.6 : 1.2), 'bass');
-    if (e % 2 === 1) note(root + 24 + ch[(step >> 1) % 3], nextT, spb * 0.8, 'pluck');
-    if (e === 4 && (step >> 3) % 2) note(root + 24 + ch[2] + 2, nextT + spb * 0.5, spb * 0.6, 'pluck');
-    if (e === 0 || e === 4) drumK(nextT);
-    if (e === 2 || e === 6) hat(nextT, 0.5); else hat(nextT, 0.18);
+    const bar = (step >> 3) % 16, e = step % 8;
+    const secB = bar >= 8, prog = secB ? song.B : song.A, ch = prog[bar % 4];
+    const t = nextT + (e % 2 ? song.swing * spb : 0);
+    const R = song.root;
+    const bi = song.bassP[e]; if (bi >= 0) note(R - 12 + ch[bi % ch.length] % 12, t, spb * 0.9, 'bass');
+    if (song.arp) note(R + 12 + ch[e % ch.length], t, spb * 0.7, 'arp');
+    const m = (secB ? song.motifB : song.motifA)[e];
+    if (m >= 0 && !(bar % 4 === 3 && e > 4)) note(R + 12 + ch[m % ch.length] + (m >= ch.length ? 12 : 0), t, spb * (e === 7 ? 1.6 : 0.9), 'lead');
+    if (e === 0 && bar % 2 === 0) for (const k of ch) note(R + k, t, spb * 7, 'pad');
+    drumHit(song.drums, e, t, bar);
     nextT += spb; step++;
   }
 }
 const f = m => 440 * Math.pow(2, (m - 69) / 12);
 function note(m, t, d, kind) {
   const o = ctx.createOscillator(), g = ctx.createGain();
-  if (kind === 'bass') { o.type = 'triangle'; o.frequency.value = f(m); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55, t + 0.01); g.gain.exponentialRampToValueAtTime(0.01, t + d); }
+  o.frequency.value = f(m);
+  let out = g;
+  if (kind === 'bass') { o.type = song.bass; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; o.connect(lp); lp.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.42, t + 0.01); g.gain.exponentialRampToValueAtTime(0.01, t + d); }
+  else if (kind === 'pad') { o.type = 'triangle'; o.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.045, t + 0.3); g.gain.linearRampToValueAtTime(0.0, t + d); }
   else {
-    o.type = 'square'; o.frequency.value = f(m);
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2400, t); lp.frequency.exponentialRampToValueAtTime(500, t + d);
-    o.connect(lp); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.13, t + 0.005); g.gain.exponentialRampToValueAtTime(0.005, t + d);
-    lp.connect(g).connect(musBus); o.start(t); o.stop(t + d + 0.05); return;
+    o.type = kind === 'arp' ? 'square' : song.lead;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(kind === 'arp' ? 1800 : 2600, t); lp.frequency.exponentialRampToValueAtTime(450, t + d);
+    o.connect(lp); lp.connect(g);
+    const v = kind === 'arp' ? 0.045 : song.lead === 'sawtooth' ? 0.07 : 0.11;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.003, t + d);
   }
-  o.connect(g).connect(musBus); o.start(t); o.stop(t + d + 0.05);
+  out.connect(musBus); o.start(t); o.stop(t + d + 0.05);
 }
-function drumK(t) {
+function drumHit(kit, e, t, bar) {
+  if (e === 0 || e === 4 || (kit === 'synth' && e === 6) || (kit === 'metal' && e === 3)) kick(t);
+  if ((e === 2 || e === 6) && kit !== 'brush') snare(t, kit === 'metal' ? 0.5 : 0.35);
+  if (kit === 'brush') { hat(t, e % 2 ? 0.25 : 0.5, 4000); if (e === 6) snare(t, 0.18); }
+  else hat(t, e % 2 ? 0.45 : 0.15, kit === 'metal' ? 9000 : 7000);
+  if (bar % 8 === 7 && e >= 5) snare(t, 0.3);
+}
+function kick(t) {
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.15);
   g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
   o.connect(g).connect(musBus); o.start(t); o.stop(t + 0.25);
 }
 let noiseBuf = null;
-function hat(t, v) {
-  if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  const s = ctx.createBufferSource(); s.buffer = noiseBuf;
-  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
-  const g = ctx.createGain(); g.gain.setValueAtTime(0.18 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+function noise() { if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return noiseBuf; }
+function hat(t, v, hpf) {
+  const s = ctx.createBufferSource(); s.buffer = noise();
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = hpf;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.16 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
   s.connect(hp).connect(g).connect(musBus); s.start(t); s.stop(t + 0.06);
+}
+function snare(t, v) {
+  const s = ctx.createBufferSource(); s.buffer = noise();
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.7;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.5 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+  s.connect(bp).connect(g).connect(musBus); s.start(t); s.stop(t + 0.18);
 }

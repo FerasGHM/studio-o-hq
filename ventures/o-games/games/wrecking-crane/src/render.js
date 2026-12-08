@@ -1,5 +1,5 @@
 // Draws one frame: cached background, crane, blocks, ball, particles, floating text.
-import { INK, tileTex, roofTex, chunkTex, crackTex, ballTex, backgroundTex, setScale, PAINTS, THEMES, shade } from './art.js';
+import { INK, tileTex, roofTex, chunkTex, crackTex, ballTex, backgroundTex, setScale, PAINTS, THEMES, shade, propTex, drawWorker, drawKeepSign } from './art.js';
 import { drawFx, shake, texts } from './fx.js';
 
 export const cam = { scale: 40, ox: 0, oy: 0, W: 0, H: 0, dpr: 1 };
@@ -8,7 +8,7 @@ let bg = null, bgKey = '';
 export function fitCamera(lv, W, H, dpr) {
   cam.W = W; cam.H = H; cam.dpr = dpr;
   const left = lv.minX - 2.6, right = lv.maxX + 0.8, top = lv.jibY + 2.6;
-  const groundFrac = H > W ? 0.8 : 0.86;
+  const groundFrac = H > W * 1.2 ? 0.9 : 0.86;
   const u = Math.max(0.62, Math.min(1.25, Math.min(W / 900, H / 520)));
   const topPx = 62 * u; // keep the jib clear of the HUD
   const s = Math.min(W / (right - left), (H * groundFrac - topPx) / top);
@@ -41,30 +41,59 @@ export function drawFrame(g, S, lv, theme, opts) {
     g.fillStyle = `rgba(30,20,50,${0.28 * Math.max(0, 1 - h / 14)})`;
     g.beginPath(); g.ellipse(bp.x, 0.02, S.ball.r * (1 + h * 0.05), 0.14, 0, 0, 7); g.fill();
   }
+  const al = opts.alpha == null ? 1 : opts.alpha, now = opts.time || 0;
+  const lerp = (a, b) => a + (b - a) * al;
+  const lerpA = (a, b) => { let d = b - a; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * al; };
+  // settled rubble
+  if (S) for (const d of S.decals) {
+    const tex = chunkTex(d);
+    g.save(); g.translate(d.x, d.y); g.rotate(d.a); g.scale(1, -1);
+    const ow = tex.width / (s * dpr), oh = tex.height / (s * dpr);
+    g.drawImage(tex, -ow / 2, -oh / 2, ow, oh); g.restore();
+  }
+  // crew
+  if (S && lv.crew !== false) {
+    const bp = S.ball.body.translation();
+    for (let i = 0; i < 3; i++) {
+      const wx = lv.minX + 0.9 + i * 0.95;
+      const near = Math.abs(bp.x - wx) < 2.6 && bp.y < 4.5;
+      drawWorker(g, wx, i, now, near ? 2 : opts.cheer > now ? 1 : 0);
+    }
+  }
   // blocks
   if (S) for (const b of S.blocks) {
     if (b.removed) continue;
-    const p = b.body.translation(), a = b.body.rotation();
-    const tex = b.kind === 'roof' ? roofTex(b) : b.kind === 'chunk' ? chunkTex(b) : tileTex(Object.assign(b, { theme }));
-    g.save(); g.translate(p.x, p.y); g.rotate(a);
-    if (b.fading) g.globalAlpha = Math.max(0, 1 - (S.t - b.fading) / 1.2);
+    const p = b.body.translation(), a0 = b.body.rotation();
+    const x = lerp(b.px, p.x), y = lerp(b.py, p.y), a = lerpA(b.pa, a0);
+    const tex = b.kind === 'roof' ? roofTex(b) : b.kind === 'chunk' ? chunkTex(b) : b.kind === 'prop' ? propTex(Object.assign(b, { theme })) : tileTex(Object.assign(b, { theme }));
+    g.save(); g.translate(x, y); g.rotate(a);
     const ow = tex.width / (s * dpr), oh = tex.height / (s * dpr);
-    // body origin: centre for tiles/chunks; for roofs the collider is built around the origin too
     g.scale(1, -1);
-    if (b.kind === 'roof') g.drawImage(tex, -ow / 2, -oh / 2 - 0, ow, oh);
-    else g.drawImage(tex, -ow / 2, -oh / 2, ow, oh);
-    if (b.kind !== 'chunk' && b.mat !== 'g' && b.mat !== 'x') {
-      const f = b.hp / b.maxHp;
-      if (f < 0.75) g.drawImage(crackTex(b, f < 0.4 ? 2 : 1), -b.w / 2, b.kind === 'roof' ? -b.h / 2 + b.h * 0.4 : -b.h / 2, b.w, b.kind === 'roof' ? b.h * 0.6 : b.h);
+    g.drawImage(tex, -ow / 2, -oh / 2, ow, oh);
+    if (b.kind === 'tile' || b.kind === 'roof') {
+      if (b.mat !== 'g' && b.mat !== 'x') {
+        const f = b.hp / b.maxHp;
+        if (f < 0.75) g.drawImage(crackTex(b, f < 0.4 ? 2 : 1), -b.w / 2, b.kind === 'roof' ? -b.h / 2 + b.h * 0.4 : -b.h / 2, b.w, b.kind === 'roof' ? b.h * 0.6 : b.h);
+      }
+      if (b.target && !b.down) {
+        const k = 0.5 + 0.5 * Math.sin(now * 6);
+        g.strokeStyle = `rgba(232,71,58,${0.75 + 0.25 * k})`; g.lineWidth = 0.16; g.setLineDash([0.35, 0.22]);
+        g.strokeRect(-b.w / 2 + 0.12, -b.h / 2 + 0.12, b.w - 0.24, b.h - 0.24); g.setLineDash([]);
+        g.fillStyle = '#e8473a'; g.strokeStyle = INK; g.lineWidth = 0.06;
+        g.beginPath(); g.arc(0, 0, 0.42 + k * 0.06, 0, 7); g.fill(); g.stroke();
+        g.strokeStyle = '#ffffff'; g.lineWidth = 0.1; g.beginPath(); g.moveTo(-0.18, -0.18); g.lineTo(0.18, 0.18); g.moveTo(0.18, -0.18); g.lineTo(-0.18, 0.18); g.stroke();
+      }
+      if (b.protect && b.flash && S.t - b.flash < 0.25) { g.globalAlpha = 0.45; g.fillStyle = '#ff5a4a'; g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); g.globalAlpha = 1; }
     }
-    if (b.flash && S.t - b.flash < 0.08) { g.globalAlpha = 0.6; g.fillStyle = '#ffffff'; g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); }
     g.restore();
   }
+  // keep signs over neighbours' buildings
+  if (lv.keepSigns && S) for (const k of lv.keepSigns) if (!S.blocks.some(b => b.protect && b.b === k.bi && b.down)) drawKeepSign(g, k.x, k.y, now + k.x);
   drawFx(g, 'back');
   // cable, hook and ball
   if (S) drawCrane(g, S, lv, paint, opts);
   drawFx(g, 'front');
-  drawJib(g, lv, paint, S ? S.trolley.x : lv.startX);
+  drawJib(g, lv, paint, S ? S.trolley.px + (S.trolley.x - S.trolley.px) * (opts.alpha == null ? 1 : opts.alpha) : lv.startX);
   // aim reticle
   if (opts.aim && S) {
     const [ax, ay] = opts.aim;
@@ -131,8 +160,9 @@ function drawJib(g, lv, paint, tx) {
   g.fillStyle = '#3a3f4b'; for (const dx of [-0.32, 0.32]) { g.beginPath(); g.arc(tx + dx, y + 0.12, 0.14, 0, 7); g.fill(); }
 }
 function drawCrane(g, S, lv, paint, opts) {
-  const tx = S.trolley.x, ty = lv.jibY - 0.3;
-  const bp = S.ball.body.translation(), r = S.ball.r;
+  const tx = S.trolley.px + (S.trolley.x - S.trolley.px) * (opts.alpha == null ? 1 : opts.alpha), ty = lv.jibY - 0.3;
+  const bq = S.ball.body.translation(), al = opts.alpha == null ? 1 : opts.alpha;
+  const bp = { x: S.ball.px + (bq.x - S.ball.px) * al, y: S.ball.py + (bq.y - S.ball.py) * al }, r = S.ball.r;
   const dx = bp.x - tx, dy = bp.y - ty, d = Math.hypot(dx, dy) || 1;
   const ux = dx / d, uy = dy / d;
   // hook block sits 0.9 above the ball along the cable
@@ -168,9 +198,9 @@ function drawCrane(g, S, lv, paint, opts) {
 }
 function drawProps(g, lv, theme) {
   // hazard barrier left of the site and a couple of cones
-  const x = lv.minX + 0.4;
+  const x = lv.minX + 1.8;
   g.strokeStyle = INK; g.lineWidth = 0.07;
-  for (const cx of [x + 1.2, lv.maxX - 1.5]) {
+  for (const cx of [x + 1.3, lv.maxX - 1.5]) {
     g.fillStyle = '#ff7a2f'; g.beginPath(); g.moveTo(cx - 0.3, 0); g.lineTo(cx, 0.75); g.lineTo(cx + 0.3, 0); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#ffffff'; g.fillRect(cx - 0.17, 0.28, 0.34, 0.12);
   }

@@ -1,0 +1,44 @@
+(node:3002) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/studio-o-hq/ventures/o-games/games/wrecking-crane/src/sim.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/studio-o-hq/ventures/o-games/games/wrecking-crane/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+L1 First Swing        gear3 pct=100/100 stars=3 [50,75,95] prot=0/0 bodies=10 cpu=0.023ms/step
+L2 Two Storeys        gear3 pct=100/100 stars=3 [50,75,95] prot=0/0 bodies=14 cpu=0.03ms/step
+L3 The Garage         gear3 pct=100/100 stars=3 [50,75,95] prot=0/0 bodies=17 cpu=0.039ms/step
+L4 Mind the Neighbours gear3 pct=100/100 stars=3 [50,75,95] prot=1/3 bodies=18 cpu=0.025ms/step
+L5 Tall Timber        gear3 pct=77/77 stars=2 [50,75,95] prot=0/0 bodies=21 cpu=0.034ms/step
+L6 Barbecue Season    gear3 pct=100/100 stars=3 [50,75,92] prot=0/0 bodies=18 cpu=0.03ms/step
+L7 Row Houses         gear3 pct=100/100 stars=3 [50,75,92] prot=0/0 bodies=28 cpu=0.03ms/step
+L8 Brick Chimney      gear3 pct=78/67 stars=2 [50,72,90] prot=0/1 bodies=18 cpu=0.029ms/step
+L9 Between Fences     gear3 pct=90/100 stars=3 [50,72,90] prot=6/1 bodies=28 cpu=0.031ms/step
+L10 Cul-de-sac         gear3 pct=100/84 stars=3 [50,72,90] prot=0/0 bodies=34 cpu=0.031ms/step
+L11 Red Brick          gear3 pct=100/100 stars=3 [50,75,92] prot=0/0 bodies=22 cpu=0.026ms/step
+L12 Corner Shop        gear3 pct=92/92 stars=3 [50,75,92] prot=3/3 bodies=24 cpu=0.031ms/step
+L13 Chimney Stack      gear3 pct=80/80 stars=2 [50,72,90] prot=0/0 bodies=22 cpu=0.029ms/step
+L14 Terrace            gear3 pct=77/82 stars=2 [50,72,90] prot=0/0 bodies=36 cpu=0.05ms/step
+L15 Bakery Gas         gear3 pct=100/92 stars=3 [50,75,92] prot=0/2 bodies=23 cpu=0.021ms/step
+L16 Old Mill           gear3 pct=81/72 stars=2 [50,72,88] prot=5/2 bodies=25 cpu=0.039ms/step
+L17 Narrow Lane        gear3 pct=81/81 stars=2 [50,72,88] prot=6/6 bodies=31 cpu=0.042ms/step
+L18 Clock House        gear3 pct=67/73 stars=1 [50,72,88] prot=0/0 bodies=23 cpu=0.034ms/step
+L19 Twin Chimneys      gear3 pct=100/78 stars=3 [50,72,88] prot=3/3 bodies=29 cpu=0.033ms/step
+L20 Market Square      gear3 pct=100/81 stars=3 [50,70,86] prot=0/0 bodies=46 cpu=0.029ms/step
+L21 Warehouse          gear3 pct=100/100 stars=3 [50,72,90] prot=0/0 bodies=15 cpu=0.013ms/step
+L22 Steel Frame        gear3 pct=79/93 stars=2 [50,72,88] prot=0/0 bodies=21 cpu=0.027ms/step
+L23 Fuel Depot         gear3 pct=100/100 stars=3 [50,75,92] prot=0/0 bodies=18 cpu=0.012ms/step
+L24 Grain Silo         gear3 pct=75/75 stars=2 [50,72,88] prot=0/0 bodies=26 cpu=0.033ms/step
+L25 Dock Office        gear3 pct=100/92 stars=3 [50,72,88] prot=2/1 bodies=25 cpu=0.032ms/step
+L26 Container Stack    gear3 pct=93/100 stars=3 [50,72,88] prot=0/0 bodies=21 cpu=0.028ms/step
+L27 Pump House         gear3 pct=65/95 stars=2 [50,72,88] prot=0/0 bodies=31 cpu=0.028ms/step
+L28 Lighthouse Row     gear3 pct=75/75 stars=2 [50,70,86] prot=4/2 bodies=26 cpu=0.027ms/step
+L29 Refinery           gear3 pct=100/96 stars=3 [50,70,86] prot=0/0 bodies=36 cpu=0.048ms/step
+L30 Shipyard           gear3 pct=85/91 stars=3 [50,70,85] prot=2/3 bodies=46 cpu=0.057ms/step
+L31 Glass Box          gear3 pct=83/75 stars=2 [50,75,92] prot=0/0 bodies=15 cpu=0.016ms/step
+L32 Office Block       gear3 pct=77/77 stars=2 [50,72,90] prot=0/0 bodies=18 cpu=0.02ms/step
+L33 Twin Towers        gear3 pct=92/83 stars=2 [50,72,88] prot=0/0 bodies=27 cpu=0.019ms/step
+L34 Penthouse          gear3 pct=89/89 stars=3 [50,72,88] prot=2/3 bodies=29 cpu=0.026ms/step
+L35 Steel Spine        gear3 pct=87/81 stars=2 [50,70,86] prot=0/0 bodies=24 cpu=0.023ms/step
+L36 Gas Station        gear3 pct=97/88 stars=3 [50,72,88] prot=0/0 bodies=29 cpu=0.021ms/step
+L37 Hotel              gear3 pct=84/84 stars=2 [50,70,86] prot=0/0 bodies=40 cpu=0.034ms/step
+L38 Museum Next Door   gear3 pct=70/70 stars=2 [50,70,86] prot=5/6 bodies=32 cpu=0.032ms/step
+L39 Twin Plaza         gear3 pct=81/87 stars=2 [50,70,85] prot=0/0 bodies=39 cpu=0.035ms/step
+L40 The Big One        gear3 pct=70/79 stars=2 [50,68,84] prot=0/0 bodies=50 cpu=0.037ms/step

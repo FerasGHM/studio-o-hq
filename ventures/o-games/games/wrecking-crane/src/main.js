@@ -1,7 +1,7 @@
 // Wrecking Crane: game flow, input, HUD and menus.
 import R from '@dimforge/rapier2d-compat';
 import { createSim, gearFrom, STEP } from './sim.js';
-import { LEVELS, WORLDS, prepLevel } from './levels.js';
+import { LEVELS, WORLDS, prepLevel, dailyLevel } from './levels.js';
 import { drawFrame, fitCamera, toWorld, cam } from './render.js';
 import { PAINTS, BALL_SKINS } from './art.js';
 import * as FX from './fx.js';
@@ -36,7 +36,7 @@ const UI_ICON = {
 };
 
 // ---------------- save
-const DEF = { v: 1, levels: [], cash: 0, up: { ball: 0, motor: 0, time: 0, payout: 0 }, paint: 0, sfx: true, music: true, played: 0 };
+const DEF = { v: 1, levels: [], cash: 0, up: { ball: 0, motor: 0, time: 0, payout: 0 }, paint: 0, sfx: true, music: true, played: 0, daily: '' };
 let save = Object.assign({}, DEF, { up: Object.assign({}, DEF.up) });
 function persist() { PF.saveData(save); }
 const starsTotal = () => save.levels.reduce((s, l) => s + ((l && l.stars) || 0), 0);
@@ -44,8 +44,8 @@ const unlocked = i => i === 0 || !!(save.levels[i - 1] && save.levels[i - 1].sta
 const nextLevel = () => { for (let i = 0; i < LEVELS.length; i++) if (!(save.levels[i] && save.levels[i].stars > 0)) return i; return LEVELS.length - 1; };
 
 export const UPGRADES = [
-  { id: 'ball', name: 'Heavier Ball', icon: UI_ICON.ball, max: 5, cost: [120, 320, 700, 1400, 2600], eff: t => `${['1', '1.4', '1.8', '2.4', '3', '3.8'][t]}x smashing power` },
-  { id: 'motor', name: 'Turbo Trolley', icon: UI_ICON.motor, max: 5, cost: [100, 260, 560, 1100, 2000], eff: t => `${(6 + t * 1.3).toFixed(1)} m/s trolley speed` },
+  { id: 'ball', name: 'Heavier Ball', icon: UI_ICON.ball, max: 5, cost: [120, 320, 700, 1400, 2600], eff: t => `${['1', '1.2', '1.42', '1.68', '1.95', '2.25'][t]}x smashing power` },
+  { id: 'motor', name: 'Turbo Trolley', icon: UI_ICON.motor, max: 5, cost: [100, 260, 560, 1100, 2000], eff: t => `${(6 + t * 1.1).toFixed(1)} m/s trolley speed` },
   { id: 'time', name: 'Overtime', icon: UI_ICON.time, max: 4, cost: [150, 400, 850, 1600], eff: t => `+${t * 5}s on every contract` },
   { id: 'payout', name: 'Scrap Dealer', icon: UI_ICON.payout, max: 4, cost: [200, 520, 1100, 2200], eff: t => `+${t * 15}% cash from rubble` },
 ];
@@ -59,7 +59,7 @@ let scene = 'boot', S = null, lv = null, li = 0, theme = 'day';
 let timeLeft = 0, started = false, paused = false, ended = false, endAt = 0;
 let hitstop = 0, slowmo = 0, slowK = 1, accum = 0;
 let aim = null, keys = {}, pointerDown = false, pointerType = 'mouse';
-let hudEl = null, firstHit = false, combo = { n: 0, t: 0 }, lastTick = 0, starsShown = 0, sinceAd = 0, demo = false;
+let hudEl = null, firstHit = false, combo = { n: 0, t: 0 }, lastTick = 0, starsShown = 0, lastAdAt = performance.now(), demo = false, cheerUntil = 0, hitsDoneAt = 0, isDaily = false, frameAvg = 16;
 
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -72,20 +72,20 @@ function resize() {
 addEventListener('resize', resize);
 
 // ---------------- level lifecycle
-function loadLevel(i, asDemo = false) {
+function loadLevel(i, asDemo = false, def = null) {
   if (S) S.free();
   FX.clearFx();
-  li = i; lv = prepLevel(LEVELS[i]); theme = WORLDS[lv.w].theme;
+  isDaily = !!def; li = def ? -1 : i; lv = prepLevel(def || LEVELS[i]); theme = WORLDS[lv.w].theme;
   const gear = gearFrom(save.up);
   S = createSim(R, lv, gear);
   timeLeft = lv.time + (save.up.time | 0) * 5;
   started = false; paused = false; ended = false; endAt = 0; firstHit = false; starsShown = 0;
-  combo = { n: 0, t: 0 }; hitstop = 0; slowmo = 0; aim = null; demo = asDemo;
+  combo = { n: 0, t: 0 }; hitstop = 0; slowmo = 0; aim = null; demo = asDemo; hitsDoneAt = 0; cheerUntil = 0;
   fitCamera(lv, W, H, DPR);
   if (!asDemo) startMusic(lv.w);
 }
-function startLevel(i) {
-  loadLevel(i);
+function startLevel(i, def = null) {
+  loadLevel(i, false, def);
   scene = 'game';
   PF.gameplayStart();
   showHud();
@@ -109,7 +109,7 @@ addEventListener('keydown', e => {
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
   keys[e.code] = true;
   if (scene === 'game' && (e.code === 'KeyP') && !ended) togglePause();
-  if (scene === 'game' && e.code === 'KeyR' && !ended && !paused) startLevel(li);
+  if (scene === 'game' && e.code === 'KeyR' && !ended && !paused) isDaily ? startDaily() : startLevel(li);
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { keys = {}; if (scene === 'game' && !ended && !paused && started) togglePause(); });
@@ -161,11 +161,15 @@ function handleEvents() {
         if (combo.n === 5 || combo.n === 10 || combo.n === 20) {
           const word = combo.n >= 20 ? 'MEGA COLLAPSE!' : combo.n >= 10 ? 'COLLAPSE!' : 'Nice chain!';
           FX.label(e.x, e.y + 2, word, combo.n >= 10 ? '#ffc531' : '#ffffff', combo.n >= 10 ? 1.3 : 1);
-          sfx.collapse(combo.n >= 10);
+          sfx.collapse(combo.n >= 10); cheerUntil = performance.now() / 1000 + 1.6;
           const bonus = combo.n * 3; S.stats.cash += bonus;
         }
         break;
       }
+      case 'target': FX.label(e.x, e.y + 1.2, e.left ? 'Target down!' : 'All targets down!', '#ffc531', e.left ? 0.8 : 1.1); sfx.target(); FX.addTrauma(0.15); break;
+      case 'swing':
+        if (lv.hits) { updateHits(); if (S.hits >= lv.hits && !hitsDoneAt) { hitsDoneAt = performance.now(); FX.label(S.ball.body.translation().x, lv.topY + 2, 'Last swing!', '#ffffff', 1); } }
+        break;
       case 'protectHit': FX.label(e.x, e.y + 1.5, 'Careful!', '#ff7d6e', 0.8); sfx.protect(); break;
       case 'protectDown': FX.label(e.x, e.y + 1.5, 'Neighbour hit!', '#ff7d6e', 0.9); sfx.protect(); FX.addTrauma(0.2); break;
     }
@@ -190,7 +194,8 @@ function frame(now) {
         if (timeLeft < 5.5 && Math.ceil(timeLeft) !== lastTick && timeLeft > 0) { lastTick = Math.ceil(timeLeft); sfx.tick(); }
         if (timeLeft <= 0) { timeLeft = 0; finish('time'); }
       }
-      if (S.pct() >= 1 && !endAt) { endAt = S.t + 1.3; FX.label((lv.targetMinX + lv.targetMaxX) / 2, lv.topY + 2, 'FLATTENED!', '#ffc531', 1.4); }
+      if (hitsDoneAt && performance.now() - hitsDoneAt > 2600) finish('hits');
+      if (S.pct() >= 1 && targetsOk() && !endAt) { endAt = S.t + 1.3; cheerUntil = performance.now() / 1000 + 2.5; FX.label((lv.targetMinX + lv.targetMaxX) / 2, lv.topY + 2, 'FLATTENED!', '#ffc531', 1.4); }
       if (endAt && S.t >= endAt) finish('clear');
       if (S.stats.protHits >= 3) finish('prot');
     } else if (scene === 'title') demoInput(now / 1000);
@@ -206,7 +211,9 @@ function frame(now) {
     FX.updateFx(dt * (slowmo > 0 ? slowK : 1));
     if (scene === 'game') updateHud();
   }
-  if (lv) drawFrame(g, S, lv, theme, { paint: save.paint, ballSkin: save.up.ball | 0, aim: scene === 'game' && aim && pointerType === 'mouse' && !ended ? aim : null });
+  frameAvg = frameAvg * 0.95 + dt * 1000 * 0.05;
+  FX.quality.k = frameAvg > 24 ? 0.5 : frameAvg > 19 ? 0.75 : 1;
+  if (lv) drawFrame(g, S, lv, theme, { paint: save.paint, ballSkin: save.up.ball | 0, alpha: paused ? 1 : Math.min(1, accum / STEP), time: now / 1000, cheer: cheerUntil, aim: scene === 'game' && aim && pointerType === 'mouse' && !ended ? aim : null });
 }
 function demoInput(t) {
   // title screen: the crane swings lazily over the site
@@ -215,6 +222,13 @@ function demoInput(t) {
   S.ctl.tl = Math.min(S.maxLen, lv.jibY - lv.topY - 1.2);
 }
 
+const targetsOk = () => !lv.targets || S.stats.targetsDone >= S.stats.targets;
+function updateHits() {
+  const el = hudEl && hudEl.querySelector('.hits'); if (!el) return;
+  const left = Math.max(0, lv.hits - S.hits);
+  el.querySelector('b').textContent = left;
+  el.classList.toggle('low', left <= 2);
+}
 // ---------------- HUD
 function showHud() {
   ui.innerHTML = '';
@@ -224,15 +238,17 @@ function showHud() {
   const prot = lv.buildings.some(b => b.protect) ? `<div class="prot">${[0, 1, 2].map(i => `<span class="h" data-i="${i}">${I.heart}</span>`).join('')}<small>Neighbours</small></div>` : '';
   hudEl.innerHTML = `
     <div class="hud-l">
-      <div class="lvl"><span class="badge">${lv.w + 1}-${(li % 10) + 1}</span><span class="lname">${lv.name}</span></div>
+      <div class="lvl"><span class="badge">${isDaily ? 'Daily' : `${lv.w + 1}-${(li % 10) + 1}`}</span><span class="lname">${lv.name}</span></div>
       <div class="meter"><div class="fill"></div><div class="pct">0%</div>${ticks}</div>
       ${prot}
+      ${lv.hits ? `<div class="chip hits"><span class="bi"></span><b>${lv.hits}</b><small>swings left</small></div>` : ''}
+      ${lv.targets ? `<div class="chip tg"><span class="ti"></span><b>0/${lv.targets}</b><small>targets</small></div>` : ''}
     </div>
     <div class="hud-r">
       <div class="timer">${I.clock}<span>0</span></div>
       <button class="ibtn" aria-label="Pause">${I.pause}</button>
     </div>
-    ${li === 0 && !(save.levels[0] && save.levels[0].stars) ? `<div class="hint"><span class="hand">${UI_ICON.hand}</span>Drag to swing</div>` : ''}`;
+    ${li === 0 && !(save.levels[0] && save.levels[0].stars) ? `<div class="hint"><span class="hand">${UI_ICON.hand}</span>${matchMedia('(pointer:coarse)').matches ? 'Drag to swing the ball' : 'Move the mouse to swing'}</div>` : ''}`;
   ui.appendChild(hudEl);
   lastPct = lastSec = lastProt = -1;
   hudEl.querySelector('[aria-label=Pause]').onclick = () => { sfx.ui(); togglePause(); };
@@ -248,7 +264,9 @@ function updateHud() {
     hudEl.querySelector('.pct').textContent = p + '%';
     lv.stars.forEach((s, i) => { const t = hudEl.querySelector(`.tick[data-i="${i}"]`); if (p >= s && !t.classList.contains('got')) { t.classList.add('got'); sfx.star(i); } });
     const got = lv.stars.filter(s => p >= s).length;
-    if (got >= 1 && !hudEl.querySelector('.done-btn') && !ended) {
+    const tg = hudEl.querySelector('.tg b'); if (tg) tg.textContent = `${S.stats.targetsDone}/${S.stats.targets}`;
+    if (tg) tg.parentNode.classList.toggle('ok', targetsOk());
+    if (got >= 1 && targetsOk() && !hudEl.querySelector('.done-btn') && !ended) {
       const b = document.createElement('button'); b.className = 'btn green done-btn'; b.innerHTML = `${I.check}Done`;
       b.onclick = () => { sfx.ui(); finish('done'); };
       hudEl.appendChild(b);
@@ -270,7 +288,7 @@ function togglePause() {
       <div class="row"><button class="btn" data-a="restart">${I.retry}Restart</button><button class="btn" data-a="levels">${I.grid}Levels</button></div>
       <div class="row">${soundBtns()}</div></div>`);
     o.querySelector('[data-a=resume]').onclick = () => { sfx.ui(); o.remove(); togglePause(); };
-    o.querySelector('[data-a=restart]').onclick = () => { sfx.ui(); o.remove(); paused = false; startLevel(li); };
+    o.querySelector('[data-a=restart]').onclick = () => { sfx.ui(); o.remove(); paused = false; isDaily ? startDaily() : startLevel(li); };
     o.querySelector('[data-a=levels]').onclick = () => { sfx.ui(); paused = false; showMap(lv.w); };
     wireSound(o);
   } else { PF.gameplayStart(); const o = ui.querySelector('.overlay'); if (o) o.remove(); lastT = performance.now(); }
@@ -285,21 +303,22 @@ function finish(why) {
 }
 function results(why) {
   const pct = Math.floor(S.pct() * 100);
-  const failProt = why === 'prot';
-  const stars = failProt ? 0 : lv.stars.filter(s => pct >= s).length;
+  const failProt = why === 'prot', failTargets = !targetsOk();
+  const stars = failProt || failTargets ? 0 : lv.stars.filter(s => pct >= s).length;
   const base = S.stats.cash;
-  const starBonus = stars * (20 + lv.w * 20);
+  const starBonus = stars * (20 + lv.w * 20) * (isDaily ? 3 : 1);
   const timeBonus = why === 'clear' ? Math.round(timeLeft * 2) : 0;
   const total = stars ? base + starBonus + timeBonus : Math.round(base * 0.5);
-  const prev = save.levels[li] || { stars: 0, best: 0 };
-  save.levels[li] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, pct) };
+  const prev = isDaily ? { stars: 0, best: 0 } : save.levels[li] || { stars: 0, best: 0 };
+  if (!isDaily) save.levels[li] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, pct) };
+  else if (stars) save.daily = today();
   save.cash += total; save.played++;
   persist();
   scene = 'end';
   const firstClear = stars > 0 && !prev.stars;
-  const title = failProt ? 'Contract voided' : stars === 3 ? 'Perfect wreck!' : stars ? 'Demolished!' : "Time's up!";
-  const sub = failProt ? 'You wrecked the neighbours' : stars ? '' : `Reach ${lv.stars[0]}% to pass`;
-  const canNext = li < LEVELS.length - 1 && unlocked(li + 1);
+  const title = failProt ? 'Contract voided' : failTargets ? 'Targets missed' : stars === 3 ? 'Perfect wreck!' : stars ? 'Demolished!' : "Time's up!";
+  const sub = failProt ? 'You wrecked the neighbours' : failTargets ? 'Knock down every marked block' : stars ? (isDaily ? 'Daily bonus paid. New one tomorrow!' : '') : `Reach ${lv.stars[0]}% to pass`;
+  const canNext = !isDaily && li < LEVELS.length - 1 && unlocked(li + 1);
   const affordable = UPGRADES.some(u => (save.up[u.id] | 0) < u.max && save.cash >= u.cost[save.up[u.id] | 0]);
   const o = overlay(`<div class="card">
     <h2 class="${stars ? '' : 'bad'}">${title}</h2>
@@ -325,9 +344,9 @@ function results(why) {
   for (let i = 0; i < stars; i++) setTimeout(() => sfx.star(i), 250 + i * 280);
   if (stars) { sfx.win(); PF.happytime(); } else sfx.lose();
   if (firstClear && li === LEVELS.length - 1) toast('Every contract complete!');
-  o.querySelector('[data-a=retry]').onclick = () => { sfx.ui(); o.remove(); afterBreak(() => startLevel(li)); };
-  o.querySelector('[data-a=garage]').onclick = () => { sfx.ui(); showGarage(() => startLevel(stars && canNext ? li + 1 : li)); };
-  o.querySelector('[data-a=levels]').onclick = () => { sfx.ui(); showMap(lv.w); };
+  o.querySelector('[data-a=retry]').onclick = () => { sfx.ui(); o.remove(); afterBreak(() => isDaily ? startDaily() : startLevel(li)); };
+  o.querySelector('[data-a=garage]').onclick = () => { sfx.ui(); showGarage(() => isDaily ? showTitle() : startLevel(stars && canNext ? li + 1 : li)); };
+  o.querySelector('[data-a=levels]').onclick = () => { sfx.ui(); showMap(isDaily ? null : lv.w); };
   const nx = o.querySelector('[data-a=next]'); if (nx) nx.onclick = () => { sfx.ui(); o.remove(); afterBreak(() => startLevel(li + 1)); };
   const db = o.querySelector('[data-a=double]');
   if (db) db.onclick = async () => {
@@ -338,10 +357,12 @@ function results(why) {
 }
 // midgame ad at a natural break: at most every third contract
 async function afterBreak(fn) {
-  sinceAd++;
-  if (sinceAd >= 3 && PF.adsAvailable()) { sinceAd = 0; await PF.midgameAd(() => hardMute(true), () => hardMute(false)); }
+  // midgame ads at most every 3 minutes, only between contracts
+  if (PF.adsAvailable() && performance.now() - lastAdAt > 180000) { lastAdAt = performance.now(); await PF.midgameAd(() => hardMute(true), () => hardMute(false)); }
   fn();
 }
+const today = () => new Date().toISOString().slice(0, 10);
+function startDaily() { startLevel(-1, dailyLevel(today())); }
 
 // ---------------- menus
 function overlay(html, cls = '') {
@@ -363,12 +384,13 @@ function showTitle() {
   const o = overlay(`
     <div class="logo"><div class="l1">WRECKING</div><div class="stripe"></div><div class="l2">CRANE</div></div>
     <div class="row" style="margin-top:calc(18px*var(--u))"><button class="btn primary big" data-a="play">${I.play}${save.played ? 'Continue' : 'Play'}</button></div>
-    <div class="row"><button class="btn" data-a="levels">${I.grid}Levels</button><button class="btn" data-a="garage">${I.wrench}Garage</button></div>
+    <div class="row"><button class="btn" data-a="levels">${I.grid}Levels</button><button class="btn" data-a="garage">${I.wrench}Garage</button>${save.played ? `<button class="btn ${save.daily === today() ? '' : 'primary'} daily" data-a="daily">${I.star}${save.daily === today() ? 'Daily done' : 'Daily x3'}</button>` : ''}</div>
     <div class="tbar">${soundBtns()}</div>
     ${save.cash ? `<div class="tbar l"><div class="money"><span class="coin"></span>$${save.cash}</div></div>` : ''}`, 'title');
   o.querySelector('[data-a=play]').onclick = () => { sfx.ui(); startLevel(nextLevel()); };
   o.querySelector('[data-a=levels]').onclick = () => { sfx.ui(); showMap(); };
   o.querySelector('[data-a=garage]').onclick = () => { sfx.ui(); showGarage(); };
+  const dl = o.querySelector('[data-a=daily]'); if (dl) dl.onclick = () => { sfx.ui(); if (save.daily === today()) toast('Come back tomorrow for a new one'); else startDaily(); };
   wireSound(o);
 }
 function showMap(world) {
@@ -380,7 +402,7 @@ function showMap(world) {
   const nodes = LEVELS.map((L, i) => [L, i]).filter(([L]) => L.w === world).map(([L, i]) => {
     const st = (save.levels[i] && save.levels[i].stars) || 0, open = unlocked(i);
     return `<button class="node ${open ? '' : 'locked'} ${i === cur && open ? 'cur' : ''}" data-i="${i}" ${open ? '' : 'disabled'} title="${L.name}">
-      <span class="num">${open ? (i % 10) + 1 : ''}</span>${open ? '' : `<span style="font-size:1.4em">${I.lock}</span>`}
+      ${open ? `<img class="th" alt="" src="${thumb(L)}">` : ''}<span class="num">${open ? (i % 10) + 1 : ''}</span>${open ? '' : `<span style="font-size:1.4em">${I.lock}</span>`}
       <span class="ns">${[0, 1, 2].map(k => `<span class="${k < st ? 'got' : ''}">${I.star}</span>`).join('')}</span></button>`;
   }).join('');
   const o = overlay(`
@@ -395,6 +417,29 @@ function showMap(world) {
   o.querySelectorAll('.tab').forEach(t => t.onclick = () => { sfx.ui(); if (!t.classList.contains('locked')) showMap(+t.dataset.w); else toast('Finish the last district first'); });
   o.querySelectorAll('.node:not(.locked)').forEach(n => n.onclick = () => { sfx.ui(); startLevel(+n.dataset.i); });
 }
+// level thumbnails: a silhouette of the contract's buildings in its district colours
+const thumbs = {};
+const TH_COL = { w: '#e8c99a', b: '#c8553d', c: '#b9bdc6', g: '#7fc0ea', s: '#2f7f8f', x: '#e0473c' };
+function thumb(L) {
+  if (thumbs[L.name]) return thumbs[L.name];
+  const lvp = prepLevel(L), c = document.createElement('canvas'); c.width = 120; c.height = 72;
+  const g2 = c.getContext('2d');
+  const sky = { day: ['#6cc6f2', '#d6f3ff'], golden: ['#ff9a6a', '#ffe2a8'], harbor: ['#7fb2c2', '#e3f0ea'], night: ['#1b2050', '#5a3f7f'] }[WORLDS[L.w].theme];
+  const gr = g2.createLinearGradient(0, 0, 0, 72); gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]); g2.fillStyle = gr; g2.fillRect(0, 0, 120, 72);
+  const x0 = lvp.minX + 6, x1 = lvp.maxX - 6, top = lvp.allTop + 0.8;
+  const k = Math.min(112 / (x1 - x0), 60 / top), ox = 60 - (x0 + x1) / 2 * k, gy = 66;
+  g2.fillStyle = '#4f9a36'; if (L.w > 1) g2.fillStyle = L.w === 2 ? '#7c8588' : '#2b2d3f'; g2.fillRect(0, gy, 120, 6);
+  for (const b of lvp.buildings) {
+    const n = b.rows.length;
+    b.rows.forEach((row, ri) => [...row].forEach((ch, ci) => {
+      const m = ch.toLowerCase(); if (!TH_COL[m]) return;
+      g2.fillStyle = b.protect ? '#7cc76a' : ch !== m ? '#e8473a' : TH_COL[m];
+      g2.fillRect(ox + (b.x + ci * 2) * k + 0.5, gy - (n - ri) * 2.4 * k + 0.5, 2 * k - 1, 2.4 * k - 1);
+    }));
+    if (b.roof === 'gable') { const w = b.rows[0].length * 2; g2.fillStyle = b.protect ? '#4c9f5a' : '#d4533b'; g2.beginPath(); g2.moveTo(ox + b.x * k, gy - n * 2.4 * k); g2.lineTo(ox + (b.x + w / 2) * k, gy - (n * 2.4 + 1.7) * k); g2.lineTo(ox + (b.x + w) * k, gy - n * 2.4 * k); g2.fill(); }
+  }
+  return (thumbs[L.name] = c.toDataURL());
+}
 function showGarage(back) {
   scene = 'garage'; PF.gameplayStop();
   const st = starsTotal();
@@ -404,13 +449,13 @@ function showGarage(back) {
         <div class="money"><span class="coin"></span>$${save.cash}</div></div>
       <div class="ups">${UPGRADES.map(u => {
         const t = save.up[u.id] | 0, max = t >= u.max, cost = u.cost[t];
-        return `<div class="up"><div class="ic">${u.icon}</div><div><div class="nm">${u.name}</div><div class="ef">${u.eff(t)}</div></div>
+        return `<div class="up"><div class="ic">${u.icon}</div><div><div class="nm">${u.name}</div><div class="ef">${max ? u.eff(t) : `${u.eff(t)} <span class="nx">→ ${u.eff(t + 1).split(' ')[0]}</span>`}</div></div>
           <button class="btn ${!max && save.cash >= cost ? 'primary' : ''}" data-u="${u.id}" ${max || save.cash < cost ? 'disabled' : ''}>${max ? 'MAX' : `<span class="coin"></span>${cost}`}</button>
           <div class="pips" style="grid-column:2">${Array.from({ length: u.max }, (_, k) => `<span class="pip ${k < t ? 'on' : ''}"></span>`).join('')}</div></div>`;
       }).join('')}</div>
       <div class="sect">Crane paint</div>
       <div class="paints">${PAINTS.map((p, i) => `<button class="paint ${save.paint === i ? 'on' : ''} ${st >= p.stars ? '' : 'locked'}" data-p="${i}">
-        <span class="sw" style="background:linear-gradient(135deg,${p.a} 50%,${p.b} 50%)">${st >= p.stars ? (save.paint === i ? I.check : '') : I.lock}</span>
+        <span class="sw" style="background:linear-gradient(135deg,${p.a} 50%,${p.b} 50%)">${st >= p.stars ? (save.paint === i ? I.check : '') : `<span class="lk">${I.lock}</span>`}</span>
         <span>${st >= p.stars ? p.name : `${p.stars}★`}</span></button>`).join('')}</div>
       <div class="sub" style="margin-top:4px">Ball: ${BALL_SKINS[save.up.ball | 0].name} · Stars: ${st}</div>
       ${back ? `<div class="row"><button class="btn green big" data-a="go">${I.play}Play</button></div>` : ''}`, 'page');
@@ -454,10 +499,10 @@ async function boot() {
 }
 boot();
 
-// test hooks
-window.__cam = cam;
-window.__game = {
+// test hooks: only for local builds and automated tests, never on a portal
+if (location.protocol === 'file:' || /[?&]e2e/.test(location.search)) window.__cam = cam;
+if (location.protocol === 'file:' || /[?&]e2e/.test(location.search)) window.__game = {
   get scene() { return scene; }, get S() { return S; }, get lv() { return lv; }, get li() { return li; },
-  save: () => save, startLevel, finish, showMap, showGarage, showTitle, get timeLeft() { return timeLeft; }, set timeLeft(v) { timeLeft = v; },
+  save: () => save, startLevel, startDaily, finish, showMap, showGarage, showTitle, get timeLeft() { return timeLeft; }, set timeLeft(v) { timeLeft = v; },
   setAim: (x, y) => { aim = [x, y]; pointerType = 'touch'; },
 };

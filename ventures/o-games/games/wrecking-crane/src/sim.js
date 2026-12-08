@@ -1,10 +1,12 @@
-// Physics simulation (Rapier 2D). No DOM here, so tools/bot.mjs can run it headless in Node.
+// Physics simulation (Rapier 2D). No DOM here, so the bots in tools/ can run it headless in Node.
 // World units are metres, y up, ground at y = 0. Fixed step of 1/60 s.
 import { MAT, TILE_W, TILE_H } from './materials.js';
 
 export const STEP = 1 / 60;
-const MAX_CHUNKS = 160;     // live rubble bodies; past this, breaks turn into particles only
+const MAX_CHUNKS = 150;     // live rubble bodies; past this, breaks turn into particles only
+const MAX_DECALS = 420;     // settled rubble kept as static pieces
 const ROOF_H = 1.7;
+const TAU = Math.PI * 2;
 
 export function createSim(R, level, gear) {
   const world = new R.World({ x: 0, y: -14 }); // slightly heavy gravity reads better at game scale
@@ -12,20 +14,21 @@ export function createSim(R, level, gear) {
   try { world.integrationParameters.contact_natural_frequency = 45; } catch (e) { }
   const evq = new R.EventQueue(true);
   const S = {
-    R, world, level, gear, t: 0, blocks: [], byCollider: new Map(), chunks: 0,
-    events: [], // drained by the game each frame: {type, ...}
-    stats: { total: 0, done: 0, protTotal: 0, protHits: 0, cash: 0, broken: 0 },
+    R, world, level, gear, t: 0, blocks: [], decals: [], byCollider: new Map(), chunks: 0,
+    events: [], hits: 0, lastHitT: -9, settling: false,
+    stats: { total: 0, done: 0, protHits: 0, cash: 0, broken: 0, targets: 0, targetsDone: 0 },
     ctl: { tx: null, tl: null, kx: 0, kl: 0 },
   };
-  const ev = e => S.events.push(e);
+  const ev = e => { if (!S.settling) S.events.push(e); };
+  let seedN = ((level.seed || level.name.length * 131 + level.buildings.length) * 7919) >>> 0;
+  const rnd = () => ((seedN = (seedN * 1103515245 + 12345) >>> 0) / 4294967296);
 
   // ---- ground
   const gBody = world.createRigidBody(R.RigidBodyDesc.fixed());
   world.createCollider(R.ColliderDesc.cuboid(400, 5).setTranslation(0, -5).setFriction(1), gBody);
-  // invisible walls well outside the play area so rubble does not roll forever
   for (const x of [level.minX - 14, level.maxX + 14]) world.createCollider(R.ColliderDesc.cuboid(1, 60).setTranslation(x, 60), gBody);
 
-  // ---- buildings
+  // ---- blocks
   function addBlock(o) {
     const m = MAT[o.mat];
     const bd = R.RigidBodyDesc.dynamic().setTranslation(o.x, o.y).setRotation(o.a || 0).setCanSleep(true);
@@ -33,15 +36,15 @@ export function createSim(R, level, gear) {
     if (o.av) bd.setAngvel(o.av);
     const body = world.createRigidBody(bd);
     let cd;
-    if (o.kind === 'roof') {
-      const hw = o.w / 2, hh = o.h / 2;
-      cd = R.ColliderDesc.convexHull(new Float32Array([-hw, -hh, hw, -hh, 0, hh]));
-    } else cd = R.ColliderDesc.cuboid(o.w / 2 - 0.01, o.h / 2 - 0.01);
-    cd.setDensity(m.dens).setFriction(m.fric).setRestitution(0.02)
+    if (o.kind === 'roof') { const hw = o.w / 2, hh = o.h / 2; cd = R.ColliderDesc.convexHull(new Float32Array([-hw, -hh, hw, -hh, 0, hh])); }
+    else cd = R.ColliderDesc.cuboid(o.w / 2 - 0.01, o.h / 2 - 0.01);
+    cd.setDensity(o.dens || m.dens).setFriction(m.fric).setRestitution(0.02)
       .setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(0.5);
     const collider = world.createCollider(cd, body);
-    const b = Object.assign({ body, collider, hp: m.hp * (o.hpMul || 1), maxHp: m.hp * (o.hpMul || 1), down: false, broken: false, seed: (Math.random() * 1e6) | 0, born: S.t }, o);
+    const hp = (o.hp || m.hp) * (o.hpMul || 1);
+    const b = Object.assign({ body, collider, hp, maxHp: hp, down: false, broken: false, seed: (rnd() * 1e6) | 0, born: S.t }, o);
     b.mass = body.mass();
+    b.px = o.x; b.py = o.y; b.pa = o.a || 0;
     S.blocks.push(b);
     S.byCollider.set(collider.handle, b);
     return b;
@@ -52,23 +55,32 @@ export function createSim(R, level, gear) {
     rows.forEach((row, ri) => {
       const floor = n - 1 - ri;
       [...row].forEach((ch, ci) => {
-        if (!MAT[ch]) return;
-        const w = TILE_W, h = TILE_H;
-        const b = addBlock({ kind: 'tile', mat: ch, w, h, x: bl.x + ci * w + w / 2, y: floor * h + h / 2, b: bi, col: ci, row: floor, protect: !!bl.protect, style: bl.style || 0, hpMul, top: ri === 0 || !MAT[(rows[ri - 1] || '')[ci]] });
-        b.x0 = b.x; b.y0 = b.y;
+        const lc = ch.toLowerCase();
+        if (!MAT[lc]) return;
+        const above = (rows[ri - 1] || '')[ci];
+        const b = addBlock({ kind: 'tile', mat: lc, w: TILE_W, h: TILE_H, x: bl.x + ci * TILE_W + TILE_W / 2, y: floor * TILE_H + TILE_H / 2, b: bi, col: ci, row: floor,
+          cols: row.length, protect: !!bl.protect, style: bl.style || 0, skin: bl.skin, hpMul, top: ri === 0 || !MAT[(above || '').toLowerCase()], target: ch !== lc });
+        if (b.target) S.stats.targets++;
       });
     });
     if (bl.roof === 'gable') {
       const w = rows[0].length * TILE_W;
-      const b = addBlock({ kind: 'roof', mat: bl.roofMat || 'w', w: w + 0.6, h: ROOF_H, x: bl.x + w / 2, y: n * TILE_H + ROOF_H / 2, b: bi, protect: !!bl.protect, style: bl.style || 0, hpMul });
-      // centroid of the triangle sits 1/3 up; collider is built around the body origin so shift is fine for looks
-      b.x0 = b.x; b.y0 = b.y;
+      addBlock({ kind: 'roof', mat: bl.roofMat || 'w', w: w + 0.6, h: ROOF_H, x: bl.x + w / 2, y: n * TILE_H + ROOF_H / 2, b: bi, row: n, protect: !!bl.protect, style: bl.style || 0, hpMul });
+    } else if (!bl.noProps && !bl.protect) {
+      // rooftop props, picked per district, for life and extra debris
+      const kinds = level.props || ['ac'];
+      const top = n * TILE_H;
+      for (let ci = 0; ci < rows[0].length; ci++) {
+        if (!MAT[(rows[0][ci] || '').toLowerCase()] || rnd() < 0.5) continue;
+        const k = kinds[(rnd() * kinds.length) | 0], P = PROPS[k];
+        const x = bl.x + ci * TILE_W + TILE_W / 2 + (rnd() - 0.5) * (TILE_W - P.w) * 0.8;
+        addBlock({ kind: 'prop', ptype: k, mat: 'p', w: P.w, h: P.h, x, y: top + P.h / 2, dens: P.dens, hp: P.hp, b: bi, protect: !!bl.protect, style: bl.style || 0 });
+      }
     }
   });
   for (const b of S.blocks) {
-    b.value = Math.round(MAT[b.mat].value * b.w * b.h * (b.kind === 'roof' ? 0.5 : 1));
-    if (b.protect) S.stats.protTotal++; else S.stats.total += b.value;
-    b.body.sleep();
+    b.value = b.kind === 'prop' ? 0 : Math.round(MAT[b.mat].value * b.w * b.h * (b.kind === 'roof' ? 0.5 : 1));
+    if (!b.protect) S.stats.total += b.value;
   }
 
   // ---- crane: kinematic trolley on the jib, ball on a rope joint
@@ -76,12 +88,12 @@ export function createSim(R, level, gear) {
   S.jibY = jibY;
   S.minLen = 2.2; S.maxLen = jibY - 0.8;
   const trolley = world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(level.startX, jibY));
-  S.trolley = { body: trolley, x: level.startX, v: 0, len: Math.min(S.maxLen, level.startLen || 7), lv: 0 };
+  S.trolley = { body: trolley, x: level.startX, px: level.startX, v: 0, len: Math.min(S.maxLen, level.startLen || 7), lv: 0 };
   const br = gear.ballR;
   const ballBody = world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(level.startX, jibY - S.trolley.len).setCcdEnabled(true).setLinearDamping(0.05).setAngularDamping(0.4));
   const ballCol = world.createCollider(R.ColliderDesc.ball(br).setDensity(gear.ballDens).setFriction(0.4).setRestitution(0.15)
     .setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(0.5), ballBody);
-  S.ball = { body: ballBody, collider: ballCol, r: br, mass: ballBody.mass() };
+  S.ball = { body: ballBody, collider: ballCol, r: br, mass: ballBody.mass(), px: level.startX, py: jibY - S.trolley.len, pa: 0 };
   let joint = null, jointLen = -1;
   function setRope(len) {
     if (Math.abs(len - jointLen) < 0.04 && joint) return;
@@ -91,14 +103,15 @@ export function createSim(R, level, gear) {
   }
   setRope(S.trolley.len);
 
-  // ---- helpers
   const prevVel = new Map();
-  function velOf(body) { const v = prevVel.get(body.handle); return v || { x: 0, y: 0 }; }
+  const velOf = body => prevVel.get(body.handle) || { x: 0, y: 0 };
+  const protCool = {};
 
   function damage(b, dmg, px, py, source) {
     if (b.broken || dmg <= 0 || S.settling) return;
     const before = b.hp;
     b.hp -= dmg;
+    b.flash = S.t;
     if (dmg > 3) ev({ type: 'hit', mat: b.mat, x: px, y: py, power: Math.min(1, dmg / 80), protect: b.protect, source });
     if (b.protect && before === b.maxHp && dmg > 6) ev({ type: 'protectHit', x: px, y: py });
     if (b.hp <= 0) breakBlock(b, source);
@@ -108,11 +121,18 @@ export function createSim(R, level, gear) {
     if (b.down || S.settling) return;
     b.down = true;
     if (b.kind === 'chunk') return;
-    if (b.protect) { S.stats.protHits++; ev({ type: 'protectDown', x: b.body.translation().x, y: b.body.translation().y, n: S.stats.protHits }); return; }
+    const p = b.body.translation();
+    if (b.protect) {
+      // one strike per neighbour building per 1.5 s, so a single collapse costs one strike
+      if (b.kind === 'prop' || (protCool[b.b] && S.t - protCool[b.b] < 1.5)) return;
+      protCool[b.b] = S.t;
+      S.stats.protHits++; ev({ type: 'protectDown', x: p.x, y: p.y, n: S.stats.protHits }); return;
+    }
+    if (b.target) { S.stats.targetsDone++; ev({ type: 'target', x: p.x, y: p.y, left: S.stats.targets - S.stats.targetsDone }); }
+    if (b.kind === 'prop') { const cash = Math.round(4 * gear.payout); S.stats.cash += cash; ev({ type: 'cash', x: p.x, y: p.y, cash }); return; }
     S.stats.done += b.value;
     const cash = Math.round(b.value * gear.payout);
     S.stats.cash += cash;
-    const p = b.body.translation();
     ev({ type: 'cash', x: p.x, y: p.y, cash });
   }
 
@@ -122,6 +142,12 @@ export function createSim(R, level, gear) {
     b.removed = true;
     if (b.kind === 'chunk') S.chunks--;
   }
+  function toDecal(b) {
+    const p = b.body.translation();
+    S.decals.push({ x: p.x, y: p.y, a: b.body.rotation(), w: b.w, h: b.h, seed: b.seed, mat: b.mat, srcMat: b.srcMat, style: b.style, skin: b.skin, protect: b.protect, kind: 'chunk' });
+    if (S.decals.length > MAX_DECALS) S.decals.shift();
+    removeBlock(b);
+  }
 
   function breakBlock(b, source) {
     if (b.broken) return;
@@ -130,26 +156,24 @@ export function createSim(R, level, gear) {
     const p = b.body.translation(), a = b.body.rotation(), v = b.body.linvel(), av = b.body.angvel();
     const m = MAT[b.mat];
     S.stats.broken++;
-    ev({ type: 'break', mat: b.mat, kind: b.kind, x: p.x, y: p.y, w: b.w, h: b.h, a, vx: v.x, vy: v.y, protect: b.protect, style: b.style, seed: b.seed, source });
+    ev({ type: 'break', mat: b.mat, kind: b.kind, ptype: b.ptype, x: p.x, y: p.y, w: b.w, h: b.h, a, vx: v.x, vy: v.y, protect: b.protect, style: b.style, seed: b.seed, source });
     removeBlock(b);
-    if (m.explode) return explode(p.x, p.y, 5.5, 95);
+    if (m.explode) return explode(p.x, p.y, 5.5, 140);
     if (!m.chunks || b.kind === 'chunk') return;
-    // split into 2x2 (or 3x2 for big roofs) rubble pieces that keep the block's motion
     const nx = b.kind === 'roof' ? 3 : 2, ny = 2;
     const cw = b.w / nx, ch = (b.kind === 'roof' ? b.h * 0.6 : b.h) / ny;
     const ca = Math.cos(a), sa = Math.sin(a);
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
       if (S.chunks >= MAX_CHUNKS) { ev({ type: 'dust', x: p.x, y: p.y, mat: b.mat, n: 2 }); continue; }
-      if (Math.random() < 0.22) { ev({ type: 'dust', x: p.x, y: p.y, mat: b.mat, n: 1 }); continue; } // some crumble to dust
+      if (rnd() < 0.2) { ev({ type: 'dust', x: p.x, y: p.y, mat: b.mat, n: 1 }); continue; }
       const lx = (i + 0.5) * cw - b.w / 2, ly = (j + 0.5) * ch - (b.kind === 'roof' ? b.h * 0.3 : b.h / 2);
       const wx = p.x + lx * ca - ly * sa, wy = p.y + lx * sa + ly * ca;
-      const s = 0.72 + Math.random() * 0.22;
-      const kick = 1.2 + Math.random() * 1.6;
+      const s = 0.72 + rnd() * 0.22, kick = 1.2 + rnd() * 1.6;
       const c = addBlock({
-        kind: 'chunk', mat: b.mat === 'w' || b.mat === 'b' || b.mat === 'c' || b.mat === 's' ? b.mat : 'r', srcMat: b.mat,
-        w: cw * s, h: ch * s, x: wx, y: wy, a: a + (Math.random() - 0.5) * 0.5,
-        vx: v.x * 0.8 + lx * kick, vy: v.y * 0.8 + ly * kick + 1, av: av + (Math.random() - 0.5) * 4,
-        hpMul: b.mat === 's' ? 0.3 : 0.25, protect: false, style: b.style,
+        kind: 'chunk', mat: 'wbcs'.includes(b.mat) ? b.mat : 'r', srcMat: b.mat,
+        w: cw * s, h: ch * s, x: wx, y: wy, a: a + (rnd() - 0.5) * 0.5,
+        vx: v.x * 0.8 + lx * kick, vy: v.y * 0.8 + ly * kick + 1, av: av + (rnd() - 0.5) * 4,
+        hpMul: b.mat === 's' ? 0.2 : 0.18, protect: b.protect, style: b.style, skin: b.skin,
       });
       c.down = true; c.value = 0;
       S.chunks++;
@@ -158,7 +182,6 @@ export function createSim(R, level, gear) {
 
   function explode(x, y, rad, power) {
     ev({ type: 'explode', x, y, r: rad });
-    const hits = [];
     for (const b of S.blocks) {
       if (b.removed || b.broken) continue;
       const p = b.body.translation();
@@ -168,30 +191,26 @@ export function createSim(R, level, gear) {
       b.body.wakeUp();
       const nx = dx / (d || 1), ny = dy / (d || 1);
       b.body.applyImpulse({ x: nx * f * 14 * b.mass, y: (ny * 0.6 + 0.5) * f * 14 * b.mass }, true);
-      b.body.applyTorqueImpulse((Math.random() - 0.5) * f * 6 * b.mass, true);
-      hits.push([b, power * f * f + 4]);
+      b.body.applyTorqueImpulse((rnd() - 0.5) * f * 6 * b.mass, true);
+      S.pending.push({ at: S.t + 0.06 + rnd() * 0.08, b, d: power * f * f + 4 });
     }
     const bp = S.ball.body.translation(), bd = Math.hypot(bp.x - x, bp.y - y);
     if (bd < rad) S.ball.body.applyImpulse({ x: (bp.x - x) / bd * 6 * S.ball.mass * (1 - bd / rad), y: 3 * S.ball.mass * (1 - bd / rad) }, true);
-    // delay damage a few frames so chain reactions ripple instead of popping at once
-    for (const [b, d] of hits) S.pending.push({ at: S.t + 0.06 + Math.random() * 0.08, b, d, x, y });
   }
   S.pending = [];
   S.explode = explode;
 
-  // ---- per-step update
   function control(dt) {
     const T = S.trolley, c = S.ctl;
     const maxV = gear.speed, acc = gear.accel;
     let want = 0;
     if (c.tx != null) {
       const dx = c.tx - T.x;
-      // critically-damped approach: slow down before the target
       want = Math.max(-maxV, Math.min(maxV, dx * 4.5));
       if (Math.abs(dx) < 0.03) want = 0;
     } else want = c.kx * maxV;
-    const dv = want - T.v;
-    T.v += Math.max(-acc * dt, Math.min(acc * dt, dv));
+    T.v += Math.max(-acc * dt, Math.min(acc * dt, want - T.v));
+    T.px = T.x;
     T.x += T.v * dt;
     const lo = level.minX + 0.5, hi = level.maxX - 0.5;
     if (T.x < lo) { T.x = lo; T.v = Math.max(0, T.v); }
@@ -201,16 +220,17 @@ export function createSim(R, level, gear) {
     else lwant = c.kl * gear.winch;
     T.lv += Math.max(-gear.winch * 6 * dt, Math.min(gear.winch * 6 * dt, lwant - T.lv));
     T.len = Math.max(S.minLen, Math.min(S.maxLen, T.len + T.lv * dt));
-    // never winch the ball down into the ground: the rope can only go slack, so it is fine
     trolley.setNextKinematicTranslation({ x: T.x, y: jibY });
     setRope(T.len);
   }
 
   S.step = function () {
     control(STEP);
-    // remember velocities to judge impact speeds after the solver has resolved them
     prevVel.clear();
+    // previous poses for render interpolation, previous velocities for impact speed
     world.forEachActiveRigidBody(b => { const v = b.linvel(); prevVel.set(b.handle, { x: v.x, y: v.y }); });
+    for (const b of S.blocks) { if (b.removed) continue; const p = b.body.translation(); b.px = p.x; b.py = p.y; b.pa = b.body.rotation(); }
+    { const p = S.ball.body.translation(); S.ball.px = p.x; S.ball.py = p.y; S.ball.pa = S.ball.body.rotation(); }
     world.step(evq);
     S.t += STEP;
     const ballH = S.ball.collider.handle;
@@ -232,10 +252,11 @@ export function createSim(R, level, gear) {
       if (isBallA || isBallB) {
         const blk = isBallA ? B : A;
         if (blk) {
-          const dmg = (vn * vn - 1.5) * 4.2 * gear.power;
+          const dmg = (vn * vn - 2) * 3.6 * gear.power;
+          if (vn > 3.2 && S.t - S.lastHitT > 0.4 && blk.kind !== 'chunk') { S.hits++; ev({ type: 'swing', n: S.hits }); }
+          if (vn > 3.2) S.lastHitT = S.t;
           damage(blk, dmg, px, py, 'ball');
-          S.lastBallHit = { t: S.t, v: vn };
-          ev({ type: 'ballHit', x: px, y: py, v: vn, mat: blk.mat });
+          ev({ type: 'ballHit', x: px, y: py, v: vn, mat: blk.mat, kind: blk.kind });
         } else if (vn > 4) ev({ type: 'ballGround', x: S.ball.body.translation().x, y: 0, v: vn });
         return;
       }
@@ -244,27 +265,31 @@ export function createSim(R, level, gear) {
       if (B) damage(B, e2 * Math.min(1.5, m1 / (m1 + m2) * 2), px, py, 'fall');
       if (!A || !B) { const blk = A || B; if (vn > 5 && !blk.removed) ev({ type: 'land', x: px, y: py, mat: blk.mat, v: vn, kind: blk.kind }); }
     });
-    // delayed explosion damage
     if (S.pending.length) {
       const now = S.t, keep = [];
-      for (const p of S.pending) { if (p.at <= now) { if (!p.b.removed) damage(p.b, p.d, p.b.body.translation().x, p.b.body.translation().y, 'boom'); } else keep.push(p); }
+      for (const p of S.pending) { if (p.at <= now) { if (!p.b.removed) { const q = p.b.body.translation(); damage(p.b, p.d, q.x, q.y, 'boom'); } } else keep.push(p); }
       S.pending = keep;
     }
-    // displacement check (every 6 steps) and rubble clean-up
-    if (((S.t / STEP) | 0) % 6 === 0) {
+    // what counts as demolished: broken, or knocked well below its floor, or toppled over
+    if (Math.round(S.t / STEP) % 6 === 0) {
       for (const b of S.blocks) {
         if (b.removed) continue;
         const p = b.body.translation();
         if (!b.down && b.kind !== 'chunk') {
-          const moved = Math.hypot(p.x - b.x0, p.y - b.y0);
           const rot = Math.abs(normAng(b.body.rotation()));
-          if (moved > TILE_H * 0.6 || (rot > 0.6 && rot < Math.PI * 2 - 0.6)) markDown(b);
+          const tilted = rot > 1.0 && rot < TAU - 1.0;
+          const dropped = b.y0 - p.y;
+          if (b.kind === 'prop') { if (dropped > 1.5 || tilted) markDown(b); }
+          else if (b.row === 0) { if (tilted || Math.abs(p.x - b.x0) > 2.6) markDown(b); }
+          else if (dropped > TILE_H * 1.4 || (tilted && dropped > TILE_H * 0.5)) markDown(b);
         }
         if (p.y < -3 || Math.abs(p.x) > 500) { markDown(b); removeBlock(b); continue; }
-        if (b.kind === 'chunk' && S.t - b.born > 3.5 && b.body.isSleeping() && !b.fading) b.fading = S.t;
-        if (b.fading && S.t - b.fading > 1.2) removeBlock(b);
+        if (b.kind === 'chunk' && S.t - b.born > 1.5) {
+          const v = b.body.linvel();
+          if (b.body.isSleeping() || (S.t - b.born > 6 && Math.hypot(v.x, v.y) < 0.3)) toDecal(b);
+        }
       }
-      if (S.blocks.length > 600) S.blocks = S.blocks.filter(b => !b.removed);
+      if (S.blocks.length > 500) S.blocks = S.blocks.filter(b => !b.removed);
     }
   };
 
@@ -272,27 +297,37 @@ export function createSim(R, level, gear) {
   S.settling = true;
   const T = S.trolley;
   for (let i = 0; i < 90; i++) { S.ctl.tx = T.x; S.ctl.tl = T.len; S.step(); }
-  S.settling = false; S.t = 0; S.events.length = 0; S.pending.length = 0;
+  S.settling = false; S.t = 0; S.events.length = 0; S.pending.length = 0; S.hits = 0; S.lastHitT = -9;
   for (const b of S.blocks) { if (b.removed) continue; const p = b.body.translation(); b.x0 = p.x; b.y0 = p.y; b.down = false; b.body.setLinvel({ x: 0, y: 0 }, false); b.body.setAngvel(0, false); b.body.sleep(); }
-  S.stats.done = 0; S.stats.cash = 0; S.stats.protHits = 0; S.stats.broken = 0;
+  S.stats.done = 0; S.stats.cash = 0; S.stats.protHits = 0; S.stats.broken = 0; S.stats.targetsDone = 0;
   S.ball.body.setLinvel({ x: 0, y: 0 }, true);
+  S.ctl = { tx: null, tl: null, kx: 0, kl: 0 };
 
   S.pct = () => S.stats.total ? Math.min(1, S.stats.done / S.stats.total) : 0;
   S.free = () => { try { world.free(); evq.free(); } catch (e) { } };
   return S;
 }
-function normAng(a) { a %= Math.PI * 2; return a < 0 ? a + Math.PI * 2 : a; }
+function normAng(a) { a %= TAU; return a < 0 ? a + TAU : a; }
 
-// Gear stats from upgrade tiers.
+export const PROPS = {
+  ac: { w: 1.0, h: 0.7, dens: 0.9, hp: 14 },
+  tank: { w: 1.3, h: 1.6, dens: 0.6, hp: 16 },
+  antenna: { w: 0.25, h: 1.8, dens: 0.8, hp: 10 },
+  crate: { w: 0.9, h: 0.9, dens: 0.6, hp: 12 },
+  sign: { w: 1.8, h: 1.1, dens: 0.5, hp: 10 },
+  pot: { w: 0.8, h: 0.9, dens: 0.6, hp: 8 },
+};
+
+// Gear stats from upgrade tiers. Power grows gently so upgrades help without trivialising contracts.
 export function gearFrom(up) {
   const w = up.ball | 0, m = up.motor | 0, p = up.payout | 0;
   return {
-    ballR: 0.85 + w * 0.07,
-    ballDens: 7 + w * 2.6,
-    power: [1, 1.35, 1.8, 2.35, 3, 3.8][w] || 3.8,
-    speed: 6 + m * 1.3,
-    accel: 11 + m * 2.6,
-    winch: 6 + m * 1.2,
+    ballR: 0.85 + w * 0.05,
+    ballDens: 7 + w * 1.6,
+    power: [1, 1.2, 1.42, 1.68, 1.95, 2.25][w] || 2.25,
+    speed: 6 + m * 1.1,
+    accel: 11 + m * 2.2,
+    winch: 6 + m * 1.0,
     payout: 1 + p * 0.15,
   };
 }

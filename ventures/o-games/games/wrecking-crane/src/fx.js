@@ -16,6 +16,7 @@ function add(p) { if (parts.length >= MAX) parts.shift(); parts.push(p); return 
 const rand = (a, b) => a + Math.random() * (b - a);
 
 export function debris(x, y, mat, n, speed = 6, vx0 = 0, vy0 = 0) {
+  n = Math.ceil(n * quality.k);
   const cs = COL[mat] || COL.r;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, s = rand(0.3, 1) * speed;
@@ -24,6 +25,7 @@ export function debris(x, y, mat, n, speed = 6, vx0 = 0, vy0 = 0) {
   }
 }
 export function dust(x, y, mat, n, size = 1) {
+  n = Math.ceil(n * quality.k);
   for (let i = 0; i < n; i++)
     add({ k: 'dust', x: x + rand(-0.8, 0.8) * size, y: y + rand(-0.5, 0.5) * size, vx: rand(-1.4, 1.4), vy: rand(0.2, 1.6), r: rand(0.5, 1.1) * size, gr: rand(0.6, 1.4), life: rand(1.2, 2.4), t: 0, col: DUST[mat] || DUST.r });
 }
@@ -43,10 +45,21 @@ export function explosion(x, y, r) {
   for (let i = 0; i < 12; i++) add({ k: 'smoke', x: x + rand(-1, 1), y: y + rand(-0.5, 1), vx: rand(-1.5, 1.5), vy: rand(1, 3), r: rand(0.8, 1.6), gr: 1.2, life: rand(1.6, 2.8), t: 0 });
   sparks(x, y, 14);
 }
+// cash popups merge when they land close together, so a collapse reads as one growing number
 export function cash(x, y, v) {
-  texts.push({ x, y, t: 0, life: 1.1, s: '+$' + v, big: v >= 60 });
+  for (const t of texts) if (!t.lbl && t.t < 0.35 && Math.abs(t.x - x) < 3.5 && Math.abs(t.y - y) < 3.5) { t.v += v; t.s = '+$' + t.v; t.t = Math.min(t.t, 0.12); t.big = t.v >= 60; return; }
+  if (texts.filter(t => !t.lbl).length > 6) texts.splice(texts.findIndex(t => !t.lbl), 1);
+  texts.push({ x, y, t: 0, life: 1.1, s: '+$' + v, v, big: v >= 60 });
 }
-export function label(x, y, s, col = '#ffffff', size = 1) { texts.push({ x, y, t: 0, life: 1.4, s, col, size, lbl: true }); }
+// labels stack upward instead of piling on top of each other
+export function label(x, y, s, col = '#ffffff', size = 1) {
+  const live = texts.filter(t => t.lbl && t.t < 1.0);
+  if (live.some(t => t.s === s)) return;
+  if (live.length >= 3) texts.splice(texts.indexOf(live[0]), 1);
+  const yy = Math.max(y, ...live.map(t => t.y + 1.6 * (t.size || 1)));
+  texts.push({ x, y: yy, t: 0, life: 1.4, s, col, size, lbl: true });
+}
+export const quality = { k: 1 };
 export function addTrauma(v) { shake.trauma = Math.min(1, shake.trauma + v); }
 export function clearFx() { parts.length = 0; texts.length = 0; shake.trauma = 0; }
 

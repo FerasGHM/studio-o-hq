@@ -77,6 +77,12 @@ const settle = await p.evaluate(() => {
 });
 settle.length ? fail('levels collapse on their own: ' + settle) : ok('all 40 levels stand still until hit');
 
+// daily contract builds and plays
+const daily = await p.evaluate(() => { const g = window.__game; g.startDaily(); for (let k = 0; k < 60; k++) g.S.step(); return { name: g.lv.name, blocks: g.S.blocks.length, pct: g.S.pct() }; });
+daily.name === 'Daily Demolition' && daily.blocks > 4 && daily.pct === 0 ? ok(`daily contract (${daily.blocks} blocks)`) : fail('daily contract broken ' + JSON.stringify(daily));
+// a target contract cannot pass without its targets
+const tgt = await p.evaluate(() => { const g = window.__game; g.startLevel(2); return g.lv.targets; });
+tgt === 2 ? ok('target contract has 2 targets') : fail('targets: ' + tgt);
 await p.setViewportSize({ width: 800, height: 450 });
 await p.evaluate(() => window.__game.startLevel(0));
 await p.waitForTimeout(300);
