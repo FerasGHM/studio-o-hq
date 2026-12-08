@@ -1,0 +1,4 @@
+L1 First Swing gear b0m0t0: 1-star reached by 30/60 strategies; fastest 2.1, 2.1, 2.1, 2.1, 2.2; median 5.7
+L1 First Swing gear b0m0t0: 3-star reached by 5/60 strategies; fastest 9.4, 16.0, 16.0, 19.1, 39.3; median 16.0
+fastest 1-star strategies: sq,0.05,3.2,4 2.1 | sq,0.05,3.2,8 2.1 | sq,0.15,3.2,4 2.1 | sq,0.15,3.2,8 2.1 | sq,0.3,3.2,4 2.2 | sq,0.3,3.2,8 2.2
+fastest 3-star strategies: sin,0.3,3.2,4 9.4 | sq,0.3,3.2,4 16.0 | sq,0.3,3.2,8 16.0 | sin,0.3,3.2,8 19.1 | sq,0.55,1.6,8 39.3

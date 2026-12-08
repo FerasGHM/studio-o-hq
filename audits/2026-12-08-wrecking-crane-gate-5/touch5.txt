@@ -1,0 +1,12 @@
+L1 y=450 target x 4.0..10.0 trolley samples 12.2,7.5,8.2,9.3,7.6 => demolished 0% in 7 s
+L1 y=650 target x 4.0..10.0 trolley samples 12.2,7.5,9.2,9.2,7.3 => demolished 0% in 7 s
+L1 y=450 target x 4.0..10.0 trolley samples 12.2,7.4,8.9,8.8,7.4 => demolished 72% in 7 s
+L1 y=450 target x 4.0..10.0 samples
+  t12.0 L7.8 b(7.2,4.9) v2.3 hits0
+  t10.0 L7.8 b(9.7,3.9) v4.6 hits0
+  t7.7 L7.8 b(11.9,4.4) v1.2 hits0
+  t9.3 L7.8 b(10.4,3.2) v2.1 hits0
+  t7.3 L7.8 b(9.3,3.5) v0.7 hits0
+  t9.9 L7.8 b(10.9,3.2) v1.6 hits0
+  t7.2 L7.8 b(10.5,3.9) v2.7 hits0
+ => demolished 0% in 7 s

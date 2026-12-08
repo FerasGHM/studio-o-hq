@@ -1,0 +1,28 @@
+(node:16176) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/studio-o-hq/ventures/o-games/games/wrecking-crane/src/sim.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/studio-o-hq/ventures/o-games/games/wrecking-crane/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+L40 The Big One gear b4m5t4: 1-star reached by 14/60 strategies; fastest 3.7, 3.7, 4.1, 4.8, 5.5; median 18.8
+L40 The Big One gear b4m5t4: 3-star reached by 0/60 strategies; fastest ; median -
+fastest 3-star strategies: 
+(node:16190) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/studio-o-hq/ventures/o-games/games/wrecking-crane/src/sim.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/studio-o-hq/ventures/o-games/games/wrecking-crane/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+L40 The Big One gear b5m5t4: 1-star reached by 23/60 strategies; fastest 4.5, 4.8, 4.8, 4.8, 4.9; median 8.2
+L40 The Big One gear b5m5t4: 3-star reached by 1/60 strategies; fastest 73.4; median 73.4
+fastest 3-star strategies: sq,0.15,1.6,8 73.4
+(node:16197) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/studio-o-hq/ventures/o-games/games/wrecking-crane/src/sim.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/studio-o-hq/ventures/o-games/games/wrecking-crane/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+L31 Glass Box gear b4m4t3: 1-star reached by 42/60 strategies; fastest 2.7, 2.7, 2.7, 2.7, 2.7; median 3.8
+L31 Glass Box gear b4m4t3: 3-star reached by 8/60 strategies; fastest 3.4, 4.1, 4.7, 4.8, 5.9; median 5.9
+fastest 3-star strategies: sq,0.15,3.2,8 3.4 | sq,0.15,3.2,4 4.1 | sq,0.05,3.2,8 4.7 | sin,0.15,2.4,4 4.8 | sin,0.15,3.2,8 5.9
+(node:16204) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/studio-o-hq/ventures/o-games/games/wrecking-crane/src/sim.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/studio-o-hq/ventures/o-games/games/wrecking-crane/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+L31 Glass Box gear b3m3t3: 1-star reached by 35/60 strategies; fastest 2.8, 3.0, 3.1, 3.1, 3.1; median 4.4
+L31 Glass Box gear b3m3t3: 3-star reached by 2/60 strategies; fastest 3.9, 51.1; median 51.1
+fastest 3-star strategies: sq,0.15,3.2,8 3.9 | sq,0.3,1.6,8 51.1

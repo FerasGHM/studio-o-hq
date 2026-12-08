@@ -1,0 +1,8 @@
+L38 Museum Next Door gear b4m4t4: 1-star reached by 9/60 strategies; fastest 3.9, 4.2, 4.3, 4.5, 4.5; median 4.5
+L38 Museum Next Door gear b4m4t4: 3-star reached by 0/60 strategies; fastest ; median -
+fastest 1-star strategies: sin,0.55,1.6,4 3.9 | sin,0.55,3.2,4 4.2 | sq,0.55,1.6,4 4.3 | sq,0.55,2.4,4 4.5 | sq,0.55,3.2,4 4.5 | sin,0.55,3.2,8 4.6
+fastest 3-star strategies: 
+L38 Museum Next Door gear b5m4t4: 1-star reached by 12/60 strategies; fastest 3.4, 3.6, 4.3, 4.4, 4.4; median 4.5
+L38 Museum Next Door gear b5m4t4: 3-star reached by 0/60 strategies; fastest ; median -
+fastest 1-star strategies: sin,0.55,1.6,4 3.4 | sin,0.55,1.6,8 3.6 | sq,0.55,1.6,4 4.3 | sin,0.55,3.2,4 4.4 | sin,0.55,3.2,8 4.4 | sq,0.55,3.2,4 4.5
+fastest 3-star strategies: 

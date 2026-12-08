@@ -1,0 +1,10 @@
+L40 The Big One gear b5m4t4: 1-star reached by 22/60 strategies; fastest 4.6, 5.4, 5.4, 5.5, 5.5; median 22.3
+L40 The Big One gear b5m4t4: 3-star reached by 1/60 strategies; fastest 57.9; median 57.9
+fastest 1-star strategies: sin,0.55,3.2,8 4.6 | sq,0.55,3.2,4 5.4 | sq,0.55,3.2,8 5.4 | sq,0.55,1.6,4 5.5 | sq,0.55,1.6,8 5.5 | sin,0.3,1.6,4 5.5
+fastest 3-star strategies: sin,0.15,2.4,4 57.9
+pct distribution at timeout: 2,2,2,2,10,10,20,23,25,33,38,38,39,39,41,41,43,43,43,50,52,55,55,55,55,55,57,57,60,61,63,63,63,63,63,64,64,65,66,66,66,66,67,70,70,71,71,72,72,73,74,76,76,77,77,77,79,83,83,86
+L40 The Big One gear b4m4t4: 1-star reached by 20/60 strategies; fastest 4.8, 5.1, 5.5, 5.8, 5.8; median 16.2
+L40 The Big One gear b4m4t4: 3-star reached by 1/60 strategies; fastest 76.1; median 76.1
+fastest 1-star strategies: sin,0.3,3.2,4 4.8 | sin,0.55,3.2,8 5.1 | sin,0.55,2.4,4 5.5 | sq,0.55,1.6,4 5.8 | sq,0.55,1.6,8 5.8 | sin,0.15,3.2,4 8.7
+fastest 3-star strategies: sq,0.15,1.6,8 76.1
+pct distribution at timeout: 2,2,2,2,10,10,12,12,21,34,34,37,37,41,42,42,45,45,47,47,51,52,53,53,53,53,55,55,57,57,57,58,58,60,60,60,61,61,63,65,65,65,66,68,68,68,68,69,70,72,72,73,74,74,74,74,76,77,79,85
