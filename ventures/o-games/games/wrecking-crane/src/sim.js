@@ -59,7 +59,7 @@ export function createSim(R, level, gear) {
         if (!MAT[lc]) return;
         const above = (rows[ri - 1] || '')[ci];
         const b = addBlock({ kind: 'tile', mat: lc, w: TILE_W, h: TILE_H, x: bl.x + ci * TILE_W + TILE_W / 2, y: floor * TILE_H + TILE_H / 2, b: bi, col: ci, row: floor,
-          cols: row.length, protect: !!bl.protect, style: bl.style || 0, skin: bl.skin, hpMul, top: ri === 0 || !MAT[(above || '').toLowerCase()], target: ch !== lc });
+          cols: row.length, floors: n, protect: !!bl.protect, style: bl.style || 0, skin: bl.skin, hpMul, top: ri === 0 || !MAT[(above || '').toLowerCase()], target: ch !== lc });
         if (b.target) S.stats.targets++;
       });
     });

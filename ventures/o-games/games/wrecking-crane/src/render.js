@@ -101,6 +101,7 @@ export function drawFrame(g, S, lv, theme, opts) {
         g.beginPath(); g.arc(0, 0, 0.42 + k * 0.06, 0, 7); g.fill(); g.stroke();
         g.strokeStyle = '#ffffff'; g.lineWidth = 0.1; g.beginPath(); g.moveTo(-0.18, -0.18); g.lineTo(0.18, 0.18); g.moveTo(0.18, -0.18); g.lineTo(-0.18, 0.18); g.stroke();
       }
+      if (b.kind === 'tile' && b.top && !b.protect && b.mat !== 'x') drawCrown(g, b, theme, now);
       if (b.protect && b.flash && S.t - b.flash < 0.25) { g.globalAlpha = 0.45; g.fillStyle = '#ff5a4a'; g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); g.globalAlpha = 1; }
     }
     g.restore();
@@ -182,6 +183,49 @@ function aviationLight(g, x, y, t, phase) {
   g.fillStyle = on ? '#ff4d4d' : '#7a2a2a'; g.strokeStyle = INK; g.lineWidth = 0.05;
   g.beginPath(); g.arc(x, y, 0.16, 0, 7); g.fill(); g.stroke();
   if (on) { g.fillStyle = 'rgba(255,80,80,0.25)'; g.beginPath(); g.arc(x, y, 0.5, 0, 7); g.fill(); }
+}
+// rooftop silhouettes per district, drawn on each building's top tiles so they fall with them
+const CROWN = { old: ['#e9d9bd', '#b0412e'], harbor: ['#9aa6ad', '#e2572b'], down: ['#c9ced8', '#ffd97a'] };
+function drawCrown(g, b, theme, now) {
+  const C = CROWN[b.skin]; if (!C) return;
+  const hw = b.w / 2, top = -b.h / 2, mid = Math.floor(b.cols / 2) === b.col, end = b.col === b.cols - 1, first = b.col === 0;
+  g.strokeStyle = INK; g.lineWidth = 0.07;
+  const box = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); g.strokeRect(x, y, w, h); };
+  if (b.skin === 'old') {
+    // shop-front cornice with dentils, and a tall arched false front over the middle bay
+    box(-hw - 0.12, top - 0.32, b.w + 0.24, 0.32, C[0]);
+    g.fillStyle = INK; for (let i = 0; i < 5; i++) g.fillRect(-hw + 0.12 + i * 0.4, top - 0.1, 0.18, 0.1);
+    if (mid && b.mat !== 'g') {
+      g.fillStyle = C[0]; g.beginPath(); g.moveTo(-hw + 0.1, top - 0.32); g.lineTo(-hw + 0.1, top - 0.9); g.lineTo(-0.55, top - 0.9);
+      g.arc(0, top - 0.9, 0.55, Math.PI, 0); g.lineTo(hw - 0.1, top - 0.9); g.lineTo(hw - 0.1, top - 0.32); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = C[1]; g.beginPath(); g.arc(0, top - 0.95, 0.24, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = '#fff7e6'; g.beginPath(); g.arc(0, top - 0.95, 0.1, 0, 7); g.fill();
+    } else if (first || end) { box((first ? -hw + 0.25 : hw - 0.75), top - 0.85, 0.5, 0.53, '#9b5b46'); box((first ? -hw + 0.2 : hw - 0.8), top - 0.95, 0.6, 0.12, '#6e3e30'); }
+  } else if (b.skin === 'harbor') {
+    if (b.mat === 'g') {
+      // rooftop plant room and radio mast on the dock offices
+      box(-hw, top - 0.22, b.w, 0.22, C[0]);
+      if (first) { box(-hw + 0.2, top - 1.1, 1.2, 0.88, '#7d8790'); g.fillStyle = INK; for (let i = 0; i < 3; i++) g.fillRect(-hw + 0.32, top - 0.98 + i * 0.25, 0.95, 0.07); }
+      if (end) { g.strokeStyle = INK; g.lineWidth = 0.12; g.beginPath(); g.moveTo(hw - 0.4, top - 0.22); g.lineTo(hw - 0.4, top - 2.0); g.stroke(); g.fillStyle = C[1]; g.beginPath(); g.arc(hw - 0.4, top - 2.05, 0.14, 0, 7); g.fill(); g.stroke(); }
+    } else if (b.mat === 'w' || b.mat === 'c') {
+      // warehouse sawtooth roof with north lights
+      g.fillStyle = C[0]; g.beginPath(); g.moveTo(-hw, top); g.lineTo(-hw, top - 1.1); g.lineTo(hw, top); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#8fd2f5'; g.fillRect(-hw + 0.06, top - 0.98, 0.26, 0.85); g.strokeRect(-hw + 0.06, top - 0.98, 0.26, 0.85);
+    }
+  } else if (b.skin === 'down') {
+    const tall = (b.floors || 0) >= 5;
+    if (b.mat === 'g' && end) {
+      // slanted glass crown
+      g.fillStyle = '#6fa8d8'; g.beginPath(); g.moveTo(-hw, top); g.lineTo(hw, top); g.lineTo(hw, top - 1.4); g.closePath(); g.fill(); g.stroke();
+    } else box(-hw, top - 0.34, b.w, 0.34, C[0]);
+    if (mid && tall) {
+      // art-deco setback with lit bands and a spire
+      box(-0.85, top - 1.4, 1.7, 1.06, C[0]); box(-0.5, top - 2.3, 1.0, 0.9, C[0]);
+      g.fillStyle = theme === 'night' ? C[1] : '#e4e6ea'; g.fillRect(-0.75, top - 1.05, 1.5, 0.18); g.fillRect(-0.4, top - 2.0, 0.8, 0.16);
+      g.strokeStyle = INK; g.lineWidth = 0.12; g.beginPath(); g.moveTo(0, top - 2.3); g.lineTo(0, top - 3.6); g.stroke();
+      g.fillStyle = Math.sin(now * 3 + b.b) > 0.2 ? '#ff4d4d' : '#7a2a2a'; g.beginPath(); g.arc(0, top - 3.65, 0.14, 0, 7); g.fill();
+    }
+  }
 }
 function drawMast(g, lv, paint, skin, t) {
   const x = lv.minX - 1.6, top = lv.jibY;
