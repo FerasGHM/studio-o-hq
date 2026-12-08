@@ -14,16 +14,24 @@ export function fitCamera(lv, W, H, dpr) {
   let s = Math.min(W / (right - left), (H * groundFrac - topPx) / top);
   // portrait phones: fit the height (at least 13 m across) and follow the trolley sideways
   cam.follow = H > W * 1.2 && W / (right - left) < (H * groundFrac - topPx) / top * 0.8;
-  if (cam.follow) s = Math.min((H * groundFrac - topPx) / top, W / 13);
+  if (cam.follow) s = Math.min((H * groundFrac - topPx) / top, W / 9);
   cam.scale = s; cam.left = left; cam.right = right;
   cam.ox = W / 2 - ((left + right) / 2) * s; // screen x = ox + x*s
-  if (cam.follow) cam.ox = Math.min(-left * s, Math.max(W - right * s, W / 2 - lv.targetMinX * s));
+  cam.tc = (lv.targetMinX + lv.targetMaxX) / 2;
+  cam.tMin = lv.targetMinX; cam.tMax = lv.targetMaxX;
+  if (cam.follow) cam.ox = Math.min(-left * s, Math.max(W - right * s, W / 2 - cam.tc * s));
   cam.oy = H * groundFrac + Math.max(0, (H * groundFrac - top * s) * 0.0);
   setScale(s * dpr);
   bgKey = '';
 }
 export function followCam(x, dt) {
-  const s = cam.scale, want = Math.min(-cam.left * s, Math.max(cam.W - cam.right * s, cam.W / 2 - x * s));
+  // lean towards the site so the building stays in view while the trolley swings past it
+  const fx = x * 0.35 + cam.tc * 0.65;
+  const s = cam.scale;
+  let want = Math.min(-cam.left * s, Math.max(cam.W - cam.right * s, cam.W / 2 - fx * s));
+  // keep the whole target site on screen whenever it fits
+  const lo = -(cam.tMin - 1) * s, hi = cam.W - (cam.tMax + 1) * s;
+  if (lo <= hi) want = Math.max(lo, Math.min(hi, want));
   cam.ox += (want - cam.ox) * Math.min(1, dt * 3);
 }
 export const toScreen = (x, y) => [cam.ox + x * cam.scale, cam.oy - y * cam.scale];
@@ -40,7 +48,7 @@ export function drawFrame(g, S, lv, theme, opts) {
   const z = 1 + shake.zoom;
   g.setTransform(dpr * s * z, 0, 0, -dpr * s * z, dpr * (cam.ox + shake.x * s + (1 - z) * cam.W / 2), dpr * (cam.oy + shake.y * s + (1 - z) * cam.oy));
   const paint = PAINTS[opts.paint || 0];
-  drawMast(g, lv, paint);
+  drawMast(g, lv, paint, lv.skin, opts.time || 0);
   // ground props: construction fence at far left, cones
   drawProps(g, lv, theme);
   // ball shadow
@@ -101,7 +109,7 @@ export function drawFrame(g, S, lv, theme, opts) {
   // cable, hook and ball
   if (S) drawCrane(g, S, lv, paint, opts);
   drawFx(g, 'front');
-  drawJib(g, lv, paint, S ? S.trolley.px + (S.trolley.x - S.trolley.px) * (opts.alpha == null ? 1 : opts.alpha) : lv.startX);
+  drawJib(g, lv, paint, lv.skin, opts.time || 0, S ? S.trolley.px + (S.trolley.x - S.trolley.px) * (opts.alpha == null ? 1 : opts.alpha) : lv.startX);
   // aim reticle
   if (opts.aim && S) {
     const [ax, ay] = opts.aim;
@@ -140,18 +148,50 @@ function truss(g, x0, y0, x1, y1, w, col, dark, horizontal) {
     g.stroke();
   }
 }
-function drawMast(g, lv, paint) {
+// each district has its own crane rig: crawler tracks, stone ballast, dock rails, a city pad with aviation lights
+function craneBase(g, x, skin) {
+  g.strokeStyle = INK; g.lineWidth = 0.08;
+  if (skin === 'maple') {
+    g.fillStyle = '#3a3f4b'; g.beginPath(); g.roundRect ? g.roundRect(x - 1.3, 0, 3.9, 0.75, 0.37) : g.rect(x - 1.3, 0, 3.9, 0.75); g.fill(); g.stroke();
+    g.fillStyle = '#9097a3'; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x - 0.95 + i * 0.8, 0.37, 0.22, 0, 7); g.fill(); g.stroke(); }
+    g.fillStyle = '#ffd23f'; g.fillRect(x - 0.6, 0.75, 2.5, 0.35); g.strokeRect(x - 0.6, 0.75, 2.5, 0.35);
+    return 1.1;
+  }
+  if (skin === 'old') {
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 3 - r; i++) {
+      const bx = x - 1.0 + i * 1.15 + r * 0.57, by = r * 0.55;
+      g.fillStyle = r ? '#b9a48a' : '#a48d72'; g.fillRect(bx, by, 1.1, 0.55); g.strokeRect(bx, by, 1.1, 0.55);
+    }
+    return 1.1;
+  }
+  if (skin === 'harbor') {
+    g.fillStyle = '#5b6270'; g.fillRect(x - 2.2, 0, 5.4, 0.18);
+    g.fillStyle = '#e2572b'; g.fillRect(x - 0.9, 0.18, 3.1, 0.55); g.strokeRect(x - 0.9, 0.18, 3.1, 0.55);
+    g.fillStyle = '#3a3f4b'; for (const wx of [-0.5, 0.25, 1.05, 1.8]) { g.beginPath(); g.arc(x + wx, 0.24, 0.2, 0, 7); g.fill(); }
+    g.fillStyle = '#ffd23f'; for (let i = 0; i < 4; i++) g.fillRect(x - 0.8 + i * 0.8, 0.55, 0.4, 0.12);
+    return 0.75;
+  }
+  g.fillStyle = '#b8bcc6'; g.fillRect(x - 1.1, 0, 3.5, 0.7); g.strokeRect(x - 1.1, 0, 3.5, 0.7);
+  g.fillStyle = '#ffd23f'; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(x - 1.0 + i * 0.85, 0.05); g.lineTo(x - 0.65 + i * 0.85, 0.05); g.lineTo(x - 0.35 + i * 0.85, 0.65); g.lineTo(x - 0.7 + i * 0.85, 0.65); g.fill(); }
+  return 0.7;
+}
+function aviationLight(g, x, y, t, phase) {
+  const on = Math.sin(t * 3 + phase) > 0.2;
+  g.fillStyle = on ? '#ff4d4d' : '#7a2a2a'; g.strokeStyle = INK; g.lineWidth = 0.05;
+  g.beginPath(); g.arc(x, y, 0.16, 0, 7); g.fill(); g.stroke();
+  if (on) { g.fillStyle = 'rgba(255,80,80,0.25)'; g.beginPath(); g.arc(x, y, 0.5, 0, 7); g.fill(); }
+}
+function drawMast(g, lv, paint, skin, t) {
   const x = lv.minX - 1.6, top = lv.jibY;
-  // base
-  g.fillStyle = '#7d8290'; g.fillRect(x - 0.5, 0, 2.3, 0.5); g.strokeStyle = INK; g.lineWidth = 0.08; g.strokeRect(x - 0.5, 0, 2.3, 0.5);
-  truss(g, x, 0.5, x, top - 0.2, 1.3, paint.a, paint.b, false);
+  const by = craneBase(g, x, skin);
+  truss(g, x, by, x, top - 0.2, 1.3, paint.a, paint.b, false);
   // cab
   g.fillStyle = paint.a; g.strokeStyle = INK; g.lineWidth = 0.09;
   g.beginPath(); g.roundRect ? g.roundRect(x - 0.35, top - 1.9, 2.0, 1.5, 0.15) : g.rect(x - 0.35, top - 1.9, 2.0, 1.5); g.fill(); g.stroke();
   g.fillStyle = '#8fd2f5'; g.fillRect(x + 0.6, top - 1.65, 0.85, 0.85); g.strokeRect(x + 0.6, top - 1.65, 0.85, 0.85);
   g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(x + 0.7, top - 1.1, 0.15, 0.25);
 }
-function drawJib(g, lv, paint, tx) {
+function drawJib(g, lv, paint, skin, t, tx) {
   const x0 = lv.minX - 3.2, x1 = lv.maxX + 0.6, y = lv.jibY;
   truss(g, x0, y + 0.05, x1, y + 0.05, 0.9, paint.a, paint.b, true);
   // apex and tie lines
@@ -162,6 +202,8 @@ function drawJib(g, lv, paint, tx) {
   // counterweight
   g.fillStyle = '#9097a3'; g.fillRect(x0 + 0.1, y - 0.9, 1.4, 1.0); g.lineWidth = 0.08; g.strokeRect(x0 + 0.1, y - 0.9, 1.4, 1.0);
   g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x0 + 0.2 + i * 0.45, y - 0.85); g.lineTo(x0 + 0.42 + i * 0.45, y - 0.85); g.lineTo(x0 + 0.62 + i * 0.45, y - 0.2); g.lineTo(x0 + 0.4 + i * 0.45, y - 0.2); g.fill(); }
+  if (skin === 'down') { aviationLight(g, ax, y + 2.5, t, 0); aviationLight(g, x1 - 0.2, y + 0.55, t, 1.7); }
+  if (skin === 'harbor') { g.fillStyle = '#e2572b'; g.strokeStyle = INK; g.lineWidth = 0.06; g.beginPath(); g.moveTo(ax, y + 2.4); g.lineTo(ax, y + 3.4); g.stroke(); g.beginPath(); g.moveTo(ax, y + 3.4); g.lineTo(ax + 0.9, y + 3.15); g.lineTo(ax, y + 2.9); g.fill(); g.stroke(); }
   // trolley
   g.fillStyle = shade(paint.a, -20); g.strokeStyle = INK; g.lineWidth = 0.08;
   g.fillRect(tx - 0.55, y - 0.35, 1.1, 0.45); g.strokeRect(tx - 0.55, y - 0.35, 1.1, 0.45);

@@ -86,8 +86,8 @@ export const LEVELS = [
     buildings: [tower(0, 3, 5, 's'), B(7.5, ['x']), B(9.5, ['cccc', 'cxxc', 'cccc', 'cccc', 'cccc']), nb(21)] },
 
   // ---------------- District 4: Downtown ----------------
-  { w: 3, name: 'Glass Box', hpK: 2.5, time: 45, stars: [55, 78, 92], tip: 'Glass shatters!',
-    buildings: [B(3, ['ggg', 'ggg', 'ccc', 'ggg', 'ccc'])] },
+  { w: 3, name: 'Glass Box', hpK: 2.5, time: 45, stars: [55, 74, 86], tip: 'Glass shatters!',
+    buildings: [B(3, ['ggg', 'ggg', 'ccc', 'ggg', 'csc', 'ggg', 'scs'])] },
   { w: 3, name: 'Office Block', time: 55, stars: [50, 70, 88],
     buildings: [B(2, ['gggg', 'gggg', 'gccg', 'gccg', 'cccc', 'cccc'])] },
   { w: 3, name: 'Glass Duo', hpK: 0.8, time: 60, stars: [60, 80, 92],
@@ -104,8 +104,8 @@ export const LEVELS = [
     buildings: [tower(-2, 3, 3, 'b', { protect: true, skin: 'museum' }), B(6.5, ['gg', 'gg', 'cc', 'gg', 'gg', 'cc', 'gg', 'cc']), tower(13.5, 3, 3, 'b', { protect: true, skin: 'museum' })] },
   { w: 3, name: 'Twelve Swings', time: 80, hits: 12, stars: [60, 78, 90], tip: 'Only 12 swings!',
     buildings: [B(1, ['ggg.ggg', 'ggg.ggg', 'ccc.ccc', 'ggg.ggg', 'ggg.ggg', 'ccc.ccc'])] },
-  { w: 3, name: 'The Big One', hpK: 1.12, time: 90, stars: [60, 78, 88],
-    buildings: [B(0, ['..S..', '.ggg.', '.ggg.', 'ccccc', 'ggggg', 'ggggg', 'ccccc', 'gxgxg', 'ccccc']), B(13, ['x']), tower(15, 2, 5, 'g'), nb(22.5)] },
+  { w: 3, name: 'The Big One', hpK: 1.12, time: 90, stars: [65, 76, 84],
+    buildings: [B(0, ['..S..', '.ggg.', '.ggg.', 'ccccc', 'ggggg', 'ggggg', 'cscsc', 'ggggg', 'scccs']), B(13, ['x']), tower(15, 2, 5, 'g'), nb(22.5)] },
 ];
 
 // Fills in bounds, crane height, props and targets from the building list.
@@ -117,7 +117,7 @@ export function prepLevel(L) {
   // later districts are built sturdier, so upgrades matter without trivialising contracts
   const wi = LEVELS.filter(x => x.w === lv.w).indexOf(L);
   const hpMul = ([1, 1.15, 1.5, 2.6][lv.w] || 1) * (1 + [0, 0, 0.02, 0.09][lv.w] * Math.max(0, wi)) * (L.hpK || 1);
-  lv.buildings.forEach(b => { if (b.hpMul == null) b.hpMul = hpMul; });
+  lv.buildings.forEach(b => { if (b.hpMul == null) b.hpMul = hpMul; if (b.protect && lv.w >= 2 && b.roof === 'gable') b.roof = null; });
   let minX = Infinity, maxX = -Infinity, topY = 0, tMin = Infinity, tMax = -Infinity, tTop = 0;
   for (const b of lv.buildings) {
     if (!b.skin) b.skin = lv.skin;
@@ -129,8 +129,11 @@ export function prepLevel(L) {
   lv.topY = tTop; lv.allTop = topY;
   lv.targetMinX = tMin; lv.targetMaxX = tMax;
   lv.jibY = Math.max(11, topY + 6.5);
-  lv.startX = lv.minX + 3;
-  lv.startLen = Math.min(lv.jibY - 3, 6);
+  // start the ball just left of the site, unless a neighbour stands there
+  const near = tMin - 2.4, clear = lv.buildings.every(b => b.x + b.rows[0].length * TILE_W < near - 1.4 || b.x > near + 1.4);
+  lv.startX = clear ? near : lv.minX + 3;
+  // hang the ball at the upper middle of the site so a plain sideways swing connects
+  lv.startLen = Math.min(lv.jibY - 2.2, Math.max(6, lv.jibY - tTop * 0.55 - 0.9));
   lv.keepSigns = lv.buildings.map((b, bi) => [b, bi]).filter(([b]) => b.protect).map(([b, bi]) => ({ bi, x: b.x + b.rows[0].length * TILE_W / 2, y: b.rows.length * TILE_H + (b.roof === 'gable' ? 1.9 : 0.3) }));
   lv.targets = lv.buildings.reduce((n, b) => n + b.rows.join('').replace(/[^A-Z]/g, '').length, 0);
   return lv;

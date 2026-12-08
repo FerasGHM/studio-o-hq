@@ -3,7 +3,7 @@ import R from '@dimforge/rapier2d-compat';
 import { createSim, gearFrom, STEP } from './sim.js';
 import { LEVELS, WORLDS, prepLevel, dailyLevel } from './levels.js';
 import { drawFrame, fitCamera, toWorld, cam, followCam } from './render.js';
-import { PAINTS, BALL_SKINS } from './art.js';
+import { PAINTS, BALL_SKINS, backgroundTex } from './art.js';
 import * as FX from './fx.js';
 import { initAudio, sfx, setSfx, setMusic, startMusic, hardMute } from './audio.js';
 import * as PF from './platform.js';
@@ -264,7 +264,7 @@ function showHud() {
       <div class="timer">${I.clock}<span>0</span></div>
       <button class="ibtn" aria-label="Pause">${I.pause}</button>
     </div>
-    ${li === 0 && !(save.levels[0] && save.levels[0].stars) ? `<div class="hint"><span class="hand">${UI_ICON.hand}</span>${matchMedia('(pointer:coarse)').matches ? 'Drag sideways and down to swing' : 'Move the mouse to swing'}</div>` : ''}`;
+    ${li === 0 && !(save.levels[0] && save.levels[0].stars) ? `<div class="hint"><span class="hand">${UI_ICON.hand}</span>${matchMedia('(pointer:coarse)').matches ? 'Drag left and right to swing' : 'Move the mouse to swing'}</div>` : ''}`;
   ui.appendChild(hudEl);
   lastPct = lastSec = lastProt = -1;
   hudEl.querySelector('[aria-label=Pause]').onclick = () => { sfx.ui(); togglePause(); };
@@ -428,10 +428,22 @@ function showMap(world) {
       <div class="tname">${w.name}</div><div class="tsub">${worldOpen(i) ? `${I.star}${worldStars(i)}/${LEVELS.filter(L => L.w === i).length * 3}` : `${I.lock} Locked`}</div></button>`).join('')}</div>
     <div class="grid">${nodes}</div>
     <div class="row"><button class="btn primary" data-a="garage">${I.wrench}Garage</button></div>`, 'page');
+  o.style.background = `url(${panorama(world)}) center bottom / cover no-repeat, #5cc2f2`;
   o.querySelector('[data-a=home]').onclick = () => { sfx.ui(); showTitle(); };
   o.querySelector('[data-a=garage]').onclick = () => { sfx.ui(); showGarage(() => showMap(world)); };
   o.querySelectorAll('.tab').forEach(t => t.onclick = () => { sfx.ui(); if (!t.classList.contains('locked')) showMap(+t.dataset.w); else toast('Finish the last district first'); });
   o.querySelectorAll('.node:not(.locked)').forEach(n => n.onclick = () => { sfx.ui(); startLevel(+n.dataset.i); });
+}
+// the map sits on a painted skyline of the district being browsed
+const panos = {};
+function panorama(w) {
+  if (panos[w]) return panos[w];
+  const c = backgroundTex(WORLDS[w].theme, 1280, 720, 640, 11 + w * 7);
+  const g = c.getContext('2d');
+  g.fillStyle = ({ day: '#6cbf4a', golden: '#a87c55', harbor: '#8b939c', night: '#3b3f55' })[WORLDS[w].theme] || '#6cbf4a';
+  g.fillRect(0, 640, 1280, 80);
+  g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, 640, 1280, 6);
+  return (panos[w] = c.toDataURL('image/jpeg', 0.82));
 }
 // upgrade tiers open up district by district, so gear keeps pace with the contracts
 const districtsOpen = () => WORLDS.filter((w, i) => { const k = LEVELS.findIndex(L => L.w === i); return k >= 0 && unlocked(k); }).length;
