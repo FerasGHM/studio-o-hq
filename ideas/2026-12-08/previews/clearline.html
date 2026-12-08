@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clearline: preview</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1d2433;--mute:#5b6475;--card:#fff;--line:#dcd8cc;--acc:#1f5fbf;--good:#13795b;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}}
+header{max-width:1120px;margin:0 auto;padding:14px 16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.01em}.logo b{color:var(--acc)}
+.pill{font-size:13px;background:#e8eefb;color:var(--acc);padding:4px 10px;border-radius:99px}
+.chart{background:#f3efe2;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.chart svg text{paint-order:stroke;stroke:#eef0dc;stroke-width:3px;stroke-linejoin:round}
+.note{font-size:13px;color:var(--mute);padding:8px 12px;border-top:1px solid var(--line);background:#fbfaf6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.q{font-size:18px;font-weight:650;margin:6px 0 14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;padding:12px 14px;margin:8px 0;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--acc)}.opt:focus-visible{outline:3px solid #9cbcf0}
+.opt.ok{border-color:var(--good);background:#e9f6f0}.opt.no{border-color:var(--bad);background:#fbeceb}
+.why{margin-top:12px;padding:12px 14px;border-radius:10px;background:#f2f5fb;font-size:15px}
+.why h4{margin:0 0 4px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.prog{height:6px;background:#ebe7dc;border-radius:3px;overflow:hidden;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--acc)}
+.btn{font:inherit;font-weight:650;padding:10px 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
+.small{font-size:13px;color:var(--mute)}
+.hl{animation:pulse 1.4s ease-in-out 2}@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.hl{animation:none}}
+</style></head><body>
+<header><div class="logo">Clear<b>line</b></div><span class="pill">FAA Part 107 · sectional chart drill</span><span class="small">Preview: 6 of the planned 400+ items</span></header>
+<div class="wrap">
+<div class="chart"><svg id="map" viewBox="0 0 640 480" role="img" aria-label="Illustrative sectional chart excerpt">
+<defs>
+<radialGradient id="vig" r="50%"><stop offset="70%" stop-color="#c2185b" stop-opacity="0"/><stop offset="100%" stop-color="#c2185b" stop-opacity=".35"/></radialGradient>
+<pattern id="town" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#f2d16b"/><rect width="3" height="3" fill="#ebc24a"/></pattern>
+</defs>
+<rect width="640" height="480" fill="#eef0dc"/>
+<path d="M0 360 C120 330 200 390 330 350 S520 300 640 330 L640 480 L0 480Z" fill="#e4e8c8"/>
+<path d="M40 0 C90 120 60 240 140 330 S180 430 170 480" stroke="#7fb2d9" stroke-width="5" fill="none"/>
+<text x="62" y="160" font-size="11" fill="#2f6f9f" transform="rotate(70 62 160)">Pine River</text>
+<!-- class E 700 AGL vignette around Dalton -->
+<circle cx="520" cy="110" r="95" fill="url(#vig)" id="g-vig"/>
+<rect x="490" y="95" width="46" height="26" fill="url(#town)" rx="3"/>
+<text x="500" y="140" font-size="12" font-weight="700" fill="#333">Dalton</text>
+<!-- Class C -->
+<g id="g-c" fill="none" stroke="#b0186a" stroke-width="2.5"><circle cx="250" cy="250" r="60"/><circle cx="250" cy="250" r="120"/></g>
+<g font-size="13" font-weight="700" fill="#b0186a"><text x="225" y="208">50</text><line x1="224" y1="212" x2="246" y2="212" stroke="#b0186a"/><text x="221" y="226">SFC</text>
+<g id="g-shelf"><text x="296" y="186">50</text><line x1="295" y1="190" x2="313" y2="190" stroke="#b0186a"/><text x="297" y="204">20</text></g></g>
+<!-- main airport -->
+<g transform="translate(250 250)"><circle r="12" fill="#2f5aa8"/><rect x="-14" y="-2" width="28" height="4" fill="#fff" transform="rotate(30)"/><rect x="-14" y="-2" width="28" height="4" fill="#fff" transform="rotate(-50)"/></g>
+<g id="g-hub" font-size="11" fill="#2f5aa8" font-weight="700"><text x="266" y="282">HALSTEAD (HLS)</text><text x="266" y="296">CT – 119.5  ATIS 127.05</text><text x="266" y="310">812  L  90  122.95</text></g>
+<!-- Class D -->
+<circle id="g-d" cx="470" cy="330" r="48" fill="none" stroke="#2f5aa8" stroke-width="2.2" stroke-dasharray="8 5"/>
+<g transform="translate(470 330)"><circle r="9" fill="#2f5aa8"/><rect x="-11" y="-1.6" width="22" height="3.2" fill="#fff"/></g>
+<g id="g-rvt" font-size="11" fill="#2f5aa8" font-weight="700"><text x="486" y="360">RIVERTON (RVT)</text><text x="486" y="374">CT – 125.3 ★</text><text x="486" y="388">1047  L  65  122.7</text></g>
+<g id="g-box"><rect x="504" y="274" width="30" height="20" fill="#fff" stroke="#2f5aa8" stroke-dasharray="4 3"/><text x="510" y="289" font-size="13" font-weight="700" fill="#2f5aa8">32</text><text x="504" y="289" font-size="15" fill="#2f5aa8">[</text><text x="530" y="289" font-size="15" fill="#2f5aa8">]</text></g>
+<!-- tower obstacle -->
+<g id="g-tower" transform="translate(120 410)"><path d="M0 0 L-7 18 L7 18Z" fill="#1d2433"/><circle cy="-4" r="3" fill="#1d2433"/><text x="12" y="6" font-size="12" font-weight="700" fill="#1d2433">1452</text><text x="12" y="20" font-size="12" fill="#1d2433">(405)</text></g>
+<text x="12" y="470" font-size="10" fill="#666">Illustrative chart drawn for this preview. Not for navigation.</text>
+</svg><div class="note">The product uses the FAA's own test-supplement figures (public domain), the same figures you get at the test.</div></div>
+<div class="card" id="card"></div>
+</div>
+<script>
+{
+const Q=[
+{hl:'g-rvt',q:'What is the field elevation at Riverton (RVT)?',o:[['1,047 ft MSL',1,'Right. The first number on the bottom line of the data block is field elevation, in feet above mean sea level.'],['6,500 ft',0,'"65" is the longest runway, in hundreds of feet. It is easy to grab because it sits next to the L.'],['125.3 ft',0,'125.3 is the tower frequency (CT). Frequencies always carry a decimal.']]},
+{hl:'g-box',q:'The dashed blue circle around Riverton shows Class D airspace. What is its ceiling?',o:[['3,200 ft MSL',1,'Right. The boxed [32] is the Class D ceiling in hundreds of feet MSL.'],['3,200 ft AGL',0,'Trap: airspace altitudes printed on the chart are MSL. AGL shows up only in parentheses ( ) on obstacles, or in the legend for things like the 700 ft vignette.'],['320 ft MSL',0,'The number is in hundreds of feet, so 32 means 3,200.']]},
+{hl:'g-d',q:'You want to fly at 200 ft AGL inside Riverton’s Class D while the tower is open. What do you need?',o:[['ATC authorization, e.g. through LAANC',1,'Right. Part 107 needs ATC authorization for Class B, C, D and surface-area Class E airspace (107.41). LAANC is the fast way.'],['Nothing, because you are under 400 ft',0,'Trap: the 400 ft limit is about altitude, not airspace. Class D starts at the surface here.'],['Just a call to the tower on 125.3',0,'Remote pilots don’t get permission by radio. Authorization comes through LAANC or FAADroneZone.']]},
+{hl:'g-tower',q:'You are inspecting the tower marked 1452 (405), staying within 400 ft of it. What is the highest you may fly?',o:[['805 ft AGL',1,'Right. Within a 400 ft radius of a structure you may fly up to 400 ft above its top (107.51). 405 + 400 = 805 ft AGL.'],['400 ft AGL',0,'That is the normal limit, but structures get the exception in 107.51(b).'],['1,852 ft AGL',0,'This adds 400 to the MSL height (1452). The exception is counted from the structure’s top above ground: 405 ft AGL.']]},
+{hl:'g-shelf',q:'What is the floor of Halstead’s outer Class C ring?',o:[['2,000 ft MSL',1,'Right. 50 over 20 means the shelf runs from 2,000 ft MSL up to 5,000 ft MSL.'],['Surface',0,'SFC applies to the inner ring only. The outer ring is a shelf with a floor.'],['5,000 ft MSL',0,'50 is the ceiling. The bottom number is the floor.']]},
+{hl:'g-vig',q:'Over Dalton, inside the faded magenta band, at 300 ft AGL. Which airspace are you in?',o:[['Class G, no authorization needed',1,'Right. The magenta vignette means Class E starts at 700 ft AGL. Below that it is Class G.'],['Class E, authorization needed',0,'Trap: the faded band marks where Class E begins at 700 ft AGL. At 300 ft you are below it.'],['Class D',0,'Class D is drawn as a dashed blue line. Nothing blue surrounds Dalton.']]}];
+let i=0,score=0,answered=false;const card=document.getElementById('card');
+function hl(id){document.querySelectorAll('#map .hl').forEach(e=>e.classList.remove('hl'));const e=document.getElementById(id);if(e){void e.getBBox;e.classList.add('hl')}}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){if(i>=Q.length){card.innerHTML=`<div class="small">Drill complete</div><div class="q">${score} of ${Q.length} right</div><p>The full product tracks which traps catch you (MSL vs AGL, ceiling vs floor, airspace vs altitude) and drills them until they stop catching you.</p><button class="btn" id="again">Try again</button>`;document.getElementById('again').onclick=()=>{i=0;score=0;render()};hl('');return}
+ const q=Q[i];answered=false;hl(q.hl);
+ card.innerHTML=`<div class="row"><span class="small">Question ${i+1} of ${Q.length}</span><span class="small">${score} right</span></div><div class="prog"><i style="width:${i/Q.length*100}%"></i></div><div class="q">${esc(q.q)}</div>`+q.o.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o[0])}</button>`).join('')+`<div id="why"></div>`;
+ card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k))}
+function pick(k){if(answered)return;answered=true;const q=Q[i],o=q.o[k];if(o[1])score++;
+ card.querySelectorAll('.opt').forEach((b,j)=>{if(q.o[j][1])b.classList.add('ok');else if(j===k)b.classList.add('no')});
+ const right=q.o.find(x=>x[1]);document.getElementById('why').innerHTML=`<div class="why"><h4>${o[1]?'Correct':'Not quite'}</h4>${esc(o[2])}${o[1]?'':'<br><br><b>The answer: '+esc(right[0])+'.</b> '+esc(right[2].replace(/^Right\. /,''))}</div><div class="row" style="margin-top:12px"><span></span><button class="btn" id="next">${i===Q.length-1?'Finish':'Next'}</button></div>`;
+ document.getElementById('next').onclick=()=>{i++;render()}}
+render();
+}
+</script></body></html>

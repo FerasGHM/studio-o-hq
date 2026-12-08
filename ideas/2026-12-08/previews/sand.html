@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sandflow: preview</title>
+<style>
+html,body{margin:0;height:100%;background:#f4e9d8;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;position:absolute;inset:0;margin:auto}
+</style></head><body><canvas id="c"></canvas>
+<script>
+{
+const W=960,H=540,cv=document.getElementById('c'),g=cv.getContext('2d');
+let sc=1;function fit(){const d=devicePixelRatio||1;sc=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*sc+'px';cv.style.height=H*sc+'px';cv.width=W*sc*d;cv.height=H*sc*d;g.setTransform(sc*d,0,0,sc*d,0,0)}
+addEventListener('resize',fit);fit();
+let ac=null;function au(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function tone(f,t,type='sine',v=.1,f2){if(!ac)return;const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+t);gn.gain.setValueAtTime(v,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
+const CELL=5,GW=W/CELL|0,GH=(H-40)/CELL|0,OY=40; // 192 x 100
+const EMPTY=0,WALL=1,INK=2; // sand = 10+colour
+const COL=[[236,170,60],[86,170,226],[232,96,120]];
+const COLD=['#e9a83a','#4fa3dc','#e3607a'];
+// level: sources {x,c,rate,amt}, cups {x,w,c,need}, walls [x0,y0,x1,y1] in grid units
+const LV=[
+{name:'Pour',ink:260,src:[{x:40,c:0,amt:1300}],cups:[{x:140,w:26,c:0,need:450}],walls:[]},
+{name:'Split',ink:420,src:[{x:40,c:0,amt:1100},{x:80,c:1,amt:1100}],cups:[{x:14,w:24,c:0,need:400},{x:150,w:24,c:1,need:400}],walls:[[96,50,96,100]]},
+{name:'Shelves',ink:520,src:[{x:30,c:2,amt:950},{x:96,c:0,amt:950},{x:162,c:1,amt:950}],cups:[{x:58,w:22,c:2,need:350},{x:115,w:22,c:0,need:350},{x:164,w:22,c:1,need:350}],walls:[[20,40,44,40],[84,60,108,60],[150,40,176,40]]}];
+let grid,lv=0,L,src,cups,inkLeft,state='title',t=0,img,data,drawing=false,lastP=null,history=[],grains=[],won=false,overflow=0;
+function load(i){lv=i;L=LV[i];grid=new Uint8Array(GW*GH);src=L.src.map(s=>({...s,left:s.amt}));cups=L.cups.map(c=>({...c,got:0,bad:0}));inkLeft=L.ink;history=[];t=0;won=false;
+ for(const[x0,y0,x1,y1]of L.walls)line(x0,y0,x1,y1,WALL,2);
+ for(const c of cups){for(let y=GH-22;y<GH;y++){set(c.x-1,y,WALL);set(c.x+c.w,y,WALL)}for(let x=c.x-1;x<=c.x+c.w;x++)set(x,GH-1,WALL)}
+ state='play'}
+function set(x,y,v){if(x>=0&&x<GW&&y>=0&&y<GH)grid[y*GW+x]=v}
+function line(x0,y0,x1,y1,v,th=1){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);let used=0;for(let i=0;i<=n;i++){const x=Math.round(x0+(x1-x0)*i/n),y=Math.round(y0+(y1-y0)*i/n);for(let a=0;a<th;a++)for(let b=0;b<th;b++){const k=(y+b)*GW+x+a;if(x+a<GW&&y+b<GH&&grid[k]===EMPTY){if(v===INK){if(inkLeft<=0)return used;inkLeft--;used++}grid[k]=v}}}return used}
+function loc(e){const r=cv.getBoundingClientRect();return{x:((e.clientX-r.left)/sc)/CELL|0,y:(((e.clientY-r.top)/sc)-OY)/CELL|0,px:(e.clientX-r.left)/sc,py:(e.clientY-r.top)/sc}}
+cv.addEventListener('pointerdown',e=>{au();const p=loc(e);
+ if(state==='title'){load(0);return}if(state==='won'){load((lv+1)%LV.length);return}
+ if(p.py<36){if(p.px>W-120){load(lv);tone(300,.1)}else if(p.px>W-240){undo()}return}
+ drawing=true;history.push(grid.slice());history.inkLeft=history.inkLeft||[];history.inkLeft.push(inkLeft);lastP=p});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=loc(e);const u=line(lastP.x,lastP.y,p.x,p.y,INK,2);if(u&&Math.random()<.3)tone(900+Math.random()*200,.03,'triangle',.02);lastP=p});
+addEventListener('pointerup',()=>{drawing=false});
+addEventListener('keydown',e=>{if(e.code==='KeyZ')undo();if(e.code==='KeyR')load(lv);if(e.code==='Space'&&state!=='play'){au();state==='title'?load(0):load((lv+1)%LV.length)}});
+function undo(){if(!history.length)return;const g0=history.pop();const il=history.inkLeft.pop();// keep sand that fell since: only restore ink cells
+ for(let k=0;k<grid.length;k++){if(grid[k]===INK&&g0[k]!==INK)grid[k]=EMPTY}inkLeft=il;tone(500,.08,'sine',.05,300)}
+function step(){
+ for(const s of src){if(s.left>0&&t>90){for(let i=0;i<2;i++){const x=s.x+((Math.random()*5)|0)-2;if(grid[x]===EMPTY&&s.left>0){grid[x]=10+s.c;s.left--}}}}
+ const flip=t%2;
+ for(let y=GH-2;y>=0;y--){for(let i=0;i<GW;i++){const x=flip?i:GW-1-i;const k=y*GW+x,v=grid[k];if(v<10)continue;
+  const b=k+GW;if(grid[b]===EMPTY){grid[b]=v;grid[k]=0;continue}
+  const dl=x>0&&grid[b-1]===EMPTY,dr=x<GW-1&&grid[b+1]===EMPTY;if(dl&&dr){const d=Math.random()<.5?-1:1;grid[b+d]=v;grid[k]=0}else if(dl){grid[b-1]=v;grid[k]=0}else if(dr){grid[b+1]=v;grid[k]=0}else{const s0=Math.random()<.5?-1:1;outer:for(const s of[s0,-s0]){for(let j=2;j<=4;j++){const xx=x+s*j;if(xx<0||xx>=GW)break;let clear=true;for(let i=1;i<=j;i++)if(grid[k+s*i]!==EMPTY){clear=false;break}if(!clear)break;if(grid[b+s*j]===EMPTY){grid[k+s]=v;grid[k]=0;break outer}}}}}}
+ // cups absorb: grains resting in cup bottom rows
+ for(const c of cups){for(let x=c.x;x<c.x+c.w;x++){const k=(GH-2)*GW+x,v=grid[k];if(v>=10){grid[k]=0;if(v-10===c.c){c.got++;if(c.got%25===0)tone(600+c.got/c.need*600,.05,'triangle',.04)}else{c.bad++;if(c.bad%10===1)tone(180,.08,'square',.04)}}}}
+ // bottom edge outside cups: grains vanish (spill)
+ for(let x=0;x<GW;x++){const k=(GH-1)*GW+x;if(grid[k]>=10){grid[k]=0;overflow++}}}
+function update(){if(state!=='play')return;t++;step();step();
+ const done=cups.every(c=>c.got>=c.need);if(done&&!won){won=true;state='won';tone(523,.2,'triangle');setTimeout(()=>tone(659,.2,'triangle'),120);setTimeout(()=>tone(784,.4,'triangle'),240)}
+ const stuck=src.every(s=>s.left<=0)&&!done;if(stuck){let moving=0;for(let k=0;k<grid.length;k++)if(grid[k]>=10)moving++;if(moving<5&&state==='play'){state='fail'}}}
+function draw(){g.fillStyle='#f4e9d8';g.fillRect(0,0,W,H);
+ if(state==='title'){title();return}
+ if(!img||img.width!==GW){img=g.createImageData(GW,GH);data=img.data}
+ for(let k=0;k<grid.length;k++){const v=grid[k],o=k*4;if(v===EMPTY){data[o]=244;data[o+1]=233;data[o+2]=216;data[o+3]=255}else if(v===WALL){data[o]=120;data[o+1]=96;data[o+2]=84;data[o+3]=255}else if(v===INK){data[o]=60;data[o+1]=52;data[o+2]=70;data[o+3]=255}else{const c=COL[v-10],n=((k*2654435761)>>>27)-8;data[o]=c[0]+n;data[o+1]=c[1]+n;data[o+2]=c[2]+n;data[o+3]=255}}
+ const off=draw.off||(draw.off=document.createElement('canvas'));off.width=GW;off.height=GH;off.getContext('2d').putImageData(img,0,0);g.imageSmoothingEnabled=false;g.drawImage(off,0,OY,GW*CELL,GH*CELL);
+ // sources
+ for(const s of src){g.fillStyle=COLD[s.c];g.beginPath();g.moveTo(s.x*CELL-16,OY);g.lineTo(s.x*CELL+16,OY);g.lineTo(s.x*CELL+4,OY+14);g.lineTo(s.x*CELL-4,OY+14);g.fill()}
+ // cups fill bars
+ for(const c of cups){const x=c.x*CELL,w=c.w*CELL,y=OY+(GH-22)*CELL,h=21*CELL;const f=Math.min(1,c.got/c.need);g.fillStyle=COLD[c.c]+'55';g.fillRect(x,y+h*(1-f),w,h*f);g.strokeStyle=COLD[c.c];g.lineWidth=3;g.strokeRect(x,y,w,h);
+  g.fillStyle='#3c3446';g.font='700 14px system-ui,sans-serif';g.textAlign='center';g.fillText(Math.round(f*100)+'%',x+w/2,y-8);if(c.bad>0){g.fillStyle='#c0392b';g.fillText('mixed',x+w/2,y+h/2)}}
+ // top bar
+ g.fillStyle='#3c3446';g.fillRect(0,0,W,36);g.fillStyle='#f4e9d8';g.font='700 16px system-ui,sans-serif';g.textAlign='left';g.fillText((lv+1)+'. '+L.name,14,24);
+ g.fillStyle='rgba(244,233,216,.25)';g.fillRect(260,14,240,8);g.fillStyle='#f4e9d8';g.fillRect(260,14,240*inkLeft/L.ink,8);g.font='500 13px system-ui,sans-serif';g.fillText('ink',510,23);
+ g.textAlign='center';g.font='700 15px system-ui,sans-serif';g.fillText('Undo',W-180,24);g.fillText('Restart',W-60,24);
+ if(t<240&&state==='play'){g.fillStyle=`rgba(60,52,70,${Math.min(1,(240-t)/60)})`;g.font='600 20px system-ui,sans-serif';g.fillText('Draw lines to guide each colour into its cup. Pouring soon.',W/2,OY+60)}
+ if(state==='won'||state==='fail'){g.fillStyle='rgba(60,52,70,.55)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font='800 60px system-ui,sans-serif';g.fillText(state==='won'?'Filled!':'Out of sand',W/2,H/2);g.font='500 20px system-ui,sans-serif';
+  const st=state==='won'?(cups.every(c=>c.bad===0)?(inkLeft>L.ink*.4?3:2):1):0;g.fillText(state==='won'?('★'.repeat(st)+'☆'.repeat(3-st)+'   tap for the next one'):'Press R or Restart',W/2,H/2+42)}}
+function title(){const T=performance.now()/1000;for(let i=0;i<3;i++){g.fillStyle=COLD[i];for(let j=0;j<40;j++){const x=W/2-160+i*160+Math.sin(j*1.7+T)*6,y=(j*13+T*120)%260+60;g.fillRect(x,y,5,5)}}
+ g.fillStyle='#3c3446';g.textAlign='center';g.font='800 72px system-ui,sans-serif';g.fillText('SANDFLOW',W/2,H/2+90);g.font='500 18px system-ui,sans-serif';g.fillText('Every grain finds its cup. With a little help.',W/2,H/2+124);g.fillText('Tap to start',W/2,H/2+164)}
+function loop(){update();draw();requestAnimationFrame(loop)}loop();
+}
+</script></body></html>

@@ -1,0 +1,26 @@
+# Skill: daily idea run (O Games + O Apps)
+
+Asked for by Feras on 8 Dec 2026: every day, 50 new game ideas and 20 new app ideas. Filter them with a reason for every cut, build something previewable for the survivors, and share the full list. The goal is to submit a new web game every few days, but only when a concept is genuinely catchy.
+
+## Inputs to read first
+- `ideas/*/ideas.json` from all earlier runs. Never repeat an idea already listed. A "re-score tomorrow" or backlog idea may come back only with a new angle, and the run must say so.
+- `ventures/o-games/quality/game.md`, `ventures/o-games/research/` (latest portal scan), `audits/2026-12-07-o-games-concept-pick.md`.
+- `ventures/o-apps/plan.md`, `playbooks/apps/README.md`, `playbooks/games/README.md`, `playbooks/business-plan-template.md`.
+- The day's `research/<date>-scan.md` if it exists.
+
+## Steps
+1. **Trend check (15 min):** web searches for what's rising on CrazyGames/Poki and in app grossing charts. crazygames.com and poki.com are blocked from cloud Bash, so use WebFetch or WebSearch.
+2. **Generate:** 50 original game concepts and 20 app concepts, each one sentence. No clones: name, mechanic and look must pass "is this a clone?" against the benchmarks.
+3. **Score games** 1-5 on Hook, Originality, Depth, Clip, Build feasibility and Trend. Pass = total >= 22, Originality >= 3 and Build >= 3. Every cut gets a one-line reason.
+4. **Filter apps** on four tests, all of which must hold:
+   - paying demand proven with a source;
+   - we can build it to the bar;
+   - the money reaches us (Gumroad/Paddle on the web; the store path isn't open yet);
+   - a marketing route we can run.
+5. **Previews:** a playable 1-hour prototype for each game survivor (canvas, mouse/touch/keys, sound, 2-3 levels). For each app survivor, a clickable core-screen preview. Test each headless with Playwright (no page errors, a screenshot, a bot input pass).
+6. **App business case** for each app survivor, per the template. A clean-context Auditor subagent checks the sources and facts before it goes to Feras. Apply the fixes.
+7. **Publish** `ideas/<date>/` (ideas.json, index.html, previews/) as one artifact ("Idea run <d Mon>"). Commit to the repo on a branch and open a PR.
+8. **Brief Feras in chat**, short: the survivors with one line each on why, the board link, and the GM's pick of which (if any) is catchy enough to build. Lead with the outcome. No docs.
+
+## Bar for "build it"
+A survivor is promoted to a real build only when the GM judges it truly catchy: the preview is fun in the first 10 seconds, and the thumbnail and clip would stop a scroll. It also must not overlap a game in build or in test. Promotion follows the O Games plan (quality bar, Auditor gate). Nothing gets promoted just to fill the cadence.
