@@ -1,7 +1,7 @@
 # Feras action list (money and identity only)
 
 Bring ONE item per daily report, in this order (queued 2026-12-07):
-1. 2026-12-08: Durba launch approval (about $165 total): domain, hosting, Gumroad membership, studio-o-products Supabase project. Case prepared by O Apps in the repo; quote its breakdown.
+0. REMOVED 2026-12-08 (Durba parked by Feras): Durba launch approval (about $165 total): domain, hosting, Gumroad membership, studio-o-products Supabase project. Case prepared by O Apps in the repo; quote its breakdown.
 2. Next: Ramadan pack launch: Gumroad account + KDP account with tax form, both in Feras's name. Deadline: KDP by ~20 Dec so the paperback is live by 5 Jan (Ramadan ~8 Feb). Full cost from ventures/o-digital/business-study-2026-12-08.md.
 3. Next: Comet Kip: CrazyGames developer account in Feras's name by 17 Dec (submit 18 Dec). $0.
 Remove an item once Feras answers it.
