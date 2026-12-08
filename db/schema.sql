@@ -38,7 +38,7 @@ create table if not exists tasks (
   title text not null,
   detail text,
   owner text not null,                         -- gm | auditor | builder:<product> | worker:<skill> | feras
-  status text not null default 'open' check (status in ('open','in_progress','blocked','done','cancelled')),
+  status text not null default 'open' check (status in ('open','in_progress','ready_to_ship','blocked','done','cancelled')),
   risk text not null default 'low' check (risk in ('low','medium','high')),
   due_at timestamptz,
   depends_on bigint references tasks(id),
