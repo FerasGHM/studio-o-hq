@@ -1,0 +1,12 @@
+{
+  "name": "echo",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@fastmotion/sfx": "^0.6.0",
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "plinkfx": "^0.3.0"
+  }
+}
