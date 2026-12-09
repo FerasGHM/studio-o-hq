@@ -1,16 +1,19 @@
 // Shared bot brain: flies on what it has seen (lit within its memory), never on hidden geometry.
 // skill 0..1 sets memory length, position noise, reaction and how cleverly it pings.
-import { newRun, start, step, ping, collide, DT, VMAX, progress } from '../src/sim.js';
+import { newRun, start, step, ping, collide, DT, VMAX, progress, ROCK_G, ROCK_VMAX } from '../src/sim.js';
 import { STEP, idxOf, distPoly } from '../src/cave.js';
 
 export function makeBrain(S, skill = 0.7, seed = 1, omni = false, human = false) {
   let s = seed >>> 0 || 1; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   const mem = S.fade * (0.75 + 0.5 * skill), noise = (1 - skill) * 16, margin = 17 + (1 - skill) * 6;
-  const thinkEvery = Math.round((0.05 + (1 - skill) * 0.08) / DT);
+  // per-seed temperament so runs with different seeds really differ
+  for (let i = (seed % 17) + 3; i > 0; i--) rnd();
+  const tj = 0.75 + rnd() * 0.5, pj = (rnd() - 0.5) * 0.1, rj = (rnd() - 0.5) * 0.08;
+  const thinkEvery = Math.max(1, Math.round((0.05 + (1 - skill) * 0.08) * tj / DT));
   let target = S.bat.v, tick = 0, lastPing = -9;
   const off = new Map();
   const nz = (key) => { if (!off.has(key)) off.set(key, (rnd() - 0.5) * 2 * noise); return off.get(key); };
-  const react = human ? 0.12 + (1 - skill) * 0.2 : 0;
+  const react = human ? 0.12 + (1 - skill) * 0.2 + rj : 0;
   const known = (lit) => omni || (S.t - lit < mem && lit > -50);
   // what the player has actually registered: a ring touch counts only after the reaction delay
   const SEEN = new Map(); const sv = (key, lit) => { if (S.t - lit >= react) { SEEN.set(key, lit); return lit; } return SEEN.has(key) ? SEEN.get(key) : -99; };
@@ -32,7 +35,7 @@ export function makeBrain(S, skill = 0.7, seed = 1, omni = false, human = false)
       // shaking or falling: predict where it will be when the bat gets there
       let ta = (u - S.bat.u) / S.L.speed, y = r.y, vy = r.vy;
       if (r.state === 'shake') { const w = Math.max(0, r.tFall - S.t); if (ta < w) { if (v < tp + r.h + margin) d += 100; continue; } ta -= w; }
-      for (let q = 0; q < ta; q += 0.02) { vy = Math.min(480, vy + 900 * 0.02); y += vy * 0.02; }
+      for (let q = 0; q < ta; q += 0.02) { vy = Math.min(ROCK_VMAX, vy + ROCK_G * 0.02); y += vy * 0.02; }
       if (v > tp + y - margin && v < tp + y + r.h + margin) d += 100;
     }
     for (const sp of c.spiders) {
@@ -70,7 +73,7 @@ export function makeBrain(S, skill = 0.7, seed = 1, omni = false, human = false)
     const bright = (lit) => omni || S.t - lit < S.fade * (0.45 + 0.25 * skill);
     for (let u = b.u + 30; u < b.u + look; u += STEP * 2) { const k = idxOf(u, S.cave.n); tot++; if (!bright(S.litTop[k]) || !bright(S.litBot[k])) unk++; }
     if (skill >= 0.4) for (const so of S.cave.solids) if (so.kind === 'island' && known(sv(so, so.lit)) && so.x0 > b.u - 50 && so.x0 - b.u < 420) { const k = idxOf(so.x0 + Math.min(440, (so.x1 - so.x0) * 0.4), S.cave.n); if (!known(sv('t' + k, S.litTop[k])) || !known(sv('b' + k, S.litBot[k]))) unk = tot; }
-    const need = unk / Math.max(1, tot) > (0.25 + 0.3 * (1 - skill));
+    const need = unk / Math.max(1, tot) > (0.25 + 0.3 * (1 - skill) + pj);
     let rockRisk = false;
     const ringOut = S.rings.some(R => R.src === 'bat' && R.r < 480);
     if (need && S.charges >= 1 && S.t - lastPing > 0.25 && !rockRisk && !ringOut) { lastPing = S.t; return true; }

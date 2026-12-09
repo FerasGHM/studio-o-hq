@@ -49,7 +49,7 @@ function chunk(ci) {
     const arr = side ? cave.bot : cave.top, out = side ? ACROSS + 10 : -10, dir = side ? 1 : -1;
     x.save();
     edge(arr); x.lineTo(k1 * STEP, out); x.lineTo(k0 * STEP, out); x.closePath();
-    x.fillStyle = R[2]; x.fill(); x.clip();
+    x.fillStyle = world.bg; x.fill(); x.clip();
     paintEdge(x, () => edge(arr), R, rim);
     // strata: wavy bands parallel to the edge
     for (const [d, a, w] of [[18, 0.45, 2], [33, 0.32, 3], [50, 0.2, 4]]) {
@@ -59,19 +59,26 @@ function chunk(ci) {
     speckle(x, k0, k1, arr, dir, rim, ci * 7 + side);
     x.restore();
   }
-  for (const s of cave.solids) {
-    if (s.kind === 'crystal' || s.kind === 'rubble' || s.x1 < c0 - 20 || s.x0 > c0 + CH + 20) continue;
-    const path = () => { x.beginPath(); s.pts.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.closePath(); };
-    x.save(); path(); x.fillStyle = R[2]; x.fill(); x.clip();
-    paintEdge(x, path, R, rim);
-    for (const f of [0.72, 0.5]) { x.beginPath(); s.pts.forEach(([px, py], i) => { const qx = s.cx + (px - s.cx) * f, qy = s.cy + (py - s.cy) * f; i ? x.lineTo(qx, qy) : x.moveTo(qx, qy); }); x.closePath(); x.strokeStyle = withA(mix(R[0], rim, 0.15), 0.25); x.lineWidth = 3; x.stroke(); }
-    x.restore();
-  }
   chunks.set(ci, c);
   return c;
 }
+// Each solid gets its own small canvas, clipped to the passage, so overlapping solids and wall runs never double-draw.
+function solidCanvas(s) {
+  const res = V.res; if (s.cv && s.cvRes === res) return s.cv;
+  const cave = run.cave, R = world.rock, rim = world.rim, pad = 8, x0 = s.x0 - pad, y0 = Math.max(0, s.y0 - pad), w = s.x1 - s.x0 + 2 * pad, h = Math.min(ACROSS, s.y1 + pad) - y0;
+  const c = document.createElement('canvas'); c.width = Math.ceil(w * res); c.height = Math.ceil(h * res);
+  const x = c.getContext('2d'); x.scale(res, res); x.translate(-x0, -y0);
+  const k0 = Math.max(0, Math.floor(x0 / STEP) - 1), k1 = Math.min(cave.n - 1, Math.ceil((x0 + w) / STEP) + 1);
+  x.beginPath(); for (let k = k0; k <= k1; k++) x.lineTo(k * STEP, cave.top[k]); for (let k = k1; k >= k0; k--) x.lineTo(k * STEP, cave.bot[k]); x.closePath(); x.clip();
+  const path = () => { x.beginPath(); s.pts.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.closePath(); };
+  path(); x.fillStyle = R[2]; x.fill(); x.clip();
+  paintEdge(x, path, R, rim);
+  if (s.kind === 'island') for (const f of [0.72, 0.5]) { x.beginPath(); s.pts.forEach(([px, py], i) => { const qx = s.cx + (px - s.cx) * f, qy = s.cy + (py - s.cy) * f; i ? x.lineTo(qx, qy) : x.moveTo(qx, qy); }); x.closePath(); x.strokeStyle = withA(mix(R[0], rim, 0.15), 0.25); x.lineWidth = 3; x.stroke(); }
+  s.cv = c; s.cvRes = res; s.cvX = x0; s.cvY = y0; s.cvW = w; s.cvH = h;
+  return c;
+}
 function paintEdge(x, path, R, rim) {
-  for (const [w, col] of [[120, mix(R[1], R[2], 0.6)], [84, R[1]], [36, R[0]], [14, mix(R[0], rim, 0.3)], [5, mix(R[0], rim, 0.75)]]) { path(); x.strokeStyle = col; x.lineWidth = w; x.stroke(); }
+  for (const [w, col] of [[150, mix(world.bg, R[2], 0.5)], [130, R[2]], [108, mix(R[1], R[2], 0.6)], [84, R[1]], [36, R[0]], [14, mix(R[0], rim, 0.3)], [5, mix(R[0], rim, 0.75)]]) { path(); x.strokeStyle = col; x.lineWidth = w; x.stroke(); }
 }
 function speckle(x, k0, k1, arr, dir, rim, seed) {
   let s = seed * 9301 + 49297; const r = () => ((s = (s * 233280 + 49297) % 233280) / 233280);
@@ -106,22 +113,17 @@ export function draw(S, fx, t) {
   worldTransform(cam);
   { const ahead = Math.floor((cam + V.along + CH * 0.8) / CH); if (!chunks.has(ahead) && ahead * CH < cave.len + 1200) chunk(ahead); for (const k of chunks.keys()) if ((k + 1) * CH < cam - 200) chunks.delete(k); }
   const u0 = cam - 30, u1 = cam + V.along + 30;
+  // run boundaries land on whole device pixels, so neighbouring runs neither overlap nor leave a hairline
+  const sp = V.s * V.dpr, snap = u => cam + Math.round((u - cam) * sp) / sp;
   const k0 = idxOf(u0, cave.n), k1 = idxOf(u1, cave.n);
   const fade = S.fade, now = S.t, exitU = cave.len;
   const exitLight = u => Math.max(0, Math.min(0.85, (u - (exitU - 650)) / 650 * 0.85), Math.min(0.7, (620 - u) / 420 * 0.7));
-  const alphaOf = (lit, u, str = 1) => { const a = now - lit; let v = a < 0 ? 0 : Math.max(0, 1 - a / fade); v = v * v * (3 - 2 * v) * str; return Math.max(v, exitLight(u), fx.deathReveal); };
+  const alphaOf = (lit, u, str = 1) => { const a = now - lit; let v = a < 0 ? 0 : Math.max(0, 1 - a / fade); v = v * v * (3 - 2 * v) * str * Math.min(1, a / 0.06); return Math.max(v, exitLight(u), fx.deathReveal); };
 
   // entrance glow and exit moonlight
   if (cam < 700) { g.globalAlpha = 0.5; g.drawImage(glow.exit, -620, ACROSS / 2 - 380, 900, 760); g.globalAlpha = 1; }
   if (exitU - cam < V.along + 400) { g.globalAlpha = 0.9; g.drawImage(glow.exit, exitU - 260, ACROSS / 2 - 420, 900, 840); g.globalAlpha = 1; }
 
-  // falling stalactites
-  for (const r of cave.rocks) {
-    if (r.state === 'gone' || r.u < u0 - 60 || r.u > u1 + 60) continue;
-    const a = r.state === 'fall' ? 1 : alphaOf(r.lit, r.u); if (a <= 0.01) continue;
-    const tp = cave.T(r.u), j = r.state === 'shake' ? Math.sin(now * 90) * 2.2 : 0;
-    drawRock(r.u + j, tp + r.y, r.w, r.h, a, r.state === 'fall');
-  }
   const OFF = window.__off || [];
   // walls: merged column runs that share an alpha level
   if (!OFF.includes('walls')) for (const side of [0, 1]) {
@@ -129,34 +131,37 @@ export function draw(S, fx, t) {
     let runK = -1, runA = 0, runCi = -1, lo = 1e9, hi = -1e9;
     const flush = (kEnd) => {
       if (runK < 0 || runA <= 0.01) return;
-      const c = chunk(runCi), c0 = runCi * CH, ux = runK * STEP, uw = (kEnd - runK) * STEP;
-      const y0 = side ? Math.max(0, lo - 4) : Math.max(0, lo - 80), y1 = side ? Math.min(ACROSS, hi + 80) : Math.min(ACROSS, hi + 4);
+      const c = chunk(runCi), c0 = runCi * CH, ux = snap(runK * STEP), uw = snap(kEnd * STEP) - ux;
+      const deep = runK * STEP < 760 || kEnd * STEP > exitU - 700 ? 400 : 90;
+      const y0 = side ? Math.max(0, lo - 4) : Math.max(0, lo - deep), y1 = side ? Math.min(ACROSS, hi + deep) : Math.min(ACROSS, hi + 4);
+      if (uw <= 0) return;
       g.globalAlpha = runA;
-      g.drawImage(c, (ux - c0) * V.res, y0 * V.res, uw * V.res, (y1 - y0) * V.res, ux, y0, uw + 0.6, y1 - y0);
+      g.drawImage(c, (ux - c0) * V.res, y0 * V.res, uw * V.res, (y1 - y0) * V.res, ux, y0, uw, y1 - y0);
     };
     for (let k = k0; k <= k1; k++) {
-      const u = k * STEP, a = Math.round(alphaOf(lit[k], u, str[k]) * 16) / 16, ci = Math.floor(u / CH);
+      const u = k * STEP, a = Math.round(alphaOf(lit[k], u, str[k]) * 28) / 28, ci = Math.floor(u / CH);
       if (a !== runA || ci !== runCi) { flush(k); runK = k; runA = a; runCi = ci; lo = 1e9; hi = -1e9; }
       lo = Math.min(lo, arr[k], arr[Math.min(cave.n - 1, k + 1)]); hi = Math.max(hi, arr[k], arr[Math.min(cave.n - 1, k + 1)]);
     }
     flush(k1 + 1);
   }
-  // static solids from the chunks
+  // static solids
   for (const s of cave.solids) {
     if (s.x1 < u0 || s.x0 > u1) continue;
     const a = alphaOf(s.lit, s.cx);
     if (s.kind === 'crystal') { drawCrystal(s, a, now); continue; }
     if (s.kind === 'rubble') { if (a > 0.01) drawPoly(s.pts, a); continue; }
     if (a <= 0.01) continue;
-    g.globalAlpha = a;
-    for (let ci = Math.floor(s.x0 / CH); ci <= Math.floor(s.x1 / CH); ci++) {
-      const c = chunk(ci), c0 = ci * CH, ax = Math.max(s.x0 - 6, c0), bx = Math.min(s.x1 + 6, c0 + CH);
-      if (bx <= ax) continue;
-      const y0 = Math.max(0, s.y0 - 6), y1 = Math.min(ACROSS, s.y1 + 6);
-      g.drawImage(c, (ax - c0) * V.res, y0 * V.res, (bx - ax) * V.res, (y1 - y0) * V.res, ax, y0, bx - ax, y1 - y0);
-    }
+    const c = solidCanvas(s); g.globalAlpha = a; g.drawImage(c, s.cvX, s.cvY, s.cvW, s.cvH);
   }
   g.globalAlpha = 1;
+  // stalactites, drawn over the wall rim so they read as attached
+  for (const r of cave.rocks) {
+    if (r.state === 'gone' || r.u < u0 - 60 || r.u > u1 + 60) continue;
+    const a = r.state === 'fall' ? 1 : alphaOf(r.lit, r.u); if (a <= 0.01) continue;
+    const tp = cave.T(r.u), j = r.state === 'shake' ? Math.sin(now * 90) * 2.2 : 0;
+    drawRock(r.u + j, tp + r.y, r.w, r.h, a, r.state === 'fall');
+  }
   // spiders
   for (const sp of cave.spiders) {
     if (sp.u < u0 - 40 || sp.u > u1 + 40) continue;
@@ -257,18 +262,24 @@ function drawPip(S, cam, fx, now) {
   }
 }
 
+// Rubble from a shattered stalactite: a heap of angular shards in the rock palette, lit from the passage side.
 function drawPoly(pts, a) {
-  const R = world.rock, x0 = pts[0][0], x1 = pts[pts.length - 1][0], base = pts[0][1] - 25, w = x1 - x0;
-  g.globalAlpha = a; g.strokeStyle = world.rim; g.lineWidth = 1.5;
-  for (const [f, r, dy] of [[0.25, 0.2, 2], [0.55, 0.26, 0], [0.8, 0.17, 3], [0.42, 0.15, -9]]) {
-    g.beginPath(); g.ellipse(x0 + w * f, base + dy, w * r, w * r * 0.75, 0, 0, 6.29);
-    g.fillStyle = dy < 0 ? R[0] : R[1]; g.fill(); g.stroke();
+  const R = world.rock, x0 = pts[0][0], x1 = pts[pts.length - 1][0], w = x1 - x0, base = pts[0][1] - 18;
+  let sd = Math.floor(x0 * 13) % 9973 + 7; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  g.globalAlpha = a; g.lineJoin = 'round';
+  for (const [f, sz, dy] of [[0.2, 0.2, 3], [0.78, 0.18, 4], [0.5, 0.27, 1], [0.34, 0.15, -10], [0.64, 0.13, -9]]) {
+    const cx = x0 + w * f, cy = base + dy, rad = w * sz, n = 5 + Math.floor(r() * 3), rot = r() * 6.28;
+    g.beginPath();
+    for (let i = 0; i < n; i++) { const t = rot + i / n * 6.28 + (r() - 0.5) * 0.5, rr = rad * (0.7 + r() * 0.45); const px = cx + Math.cos(t) * rr, py = cy + Math.sin(t) * rr * 0.72; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.closePath();
+    const gr = g.createLinearGradient(cx, cy - rad, cx, cy + rad); gr.addColorStop(0, mix(R[0], world.rim, 0.3)); gr.addColorStop(0.45, R[0]); gr.addColorStop(1, R[1]);
+    g.fillStyle = gr; g.fill(); g.strokeStyle = withA(world.rim, 0.55); g.lineWidth = 1.2; g.stroke();
   }
-  g.globalAlpha = 1;
+  g.globalAlpha = 1; g.lineJoin = 'miter';
 }
 function drawRock(u, y, w, h, a, loose) {
   const R = world.rock; g.globalAlpha = a;
-  const topY = loose ? y - 4 : y - 30;
+  const topY = loose ? y - 4 : y - 9;
   g.beginPath(); g.moveTo(u - w / 2, topY);
   if (loose) { g.lineTo(u - w * 0.25, topY - 7); g.lineTo(u - w * 0.05, topY + 2); g.lineTo(u + w * 0.2, topY - 6); g.lineTo(u + w / 2, topY); }
   else g.lineTo(u + w / 2, topY);
@@ -317,8 +328,11 @@ function drawSpider(sp, tp, a, now) {
     g.beginPath(); g.ellipse(u, v + 2, 8.5, 9.5, 0, 0, 6.29); g.fill(); g.stroke();
     g.fillStyle = '#3d5039'; g.beginPath(); g.ellipse(u, v - 6, 5, 4.5, 0, 0, 6.29); g.fill();
   }
-  g.globalAlpha = Math.max(0.28, a); g.fillStyle = '#ff5a5a';
-  g.beginPath(); g.arc(u - 2, v - 6.5, 1.3, 0, 6.29); g.arc(u + 2, v - 6.5, 1.3, 0, 6.29); g.fill();
+  // a red halo keeps an unlit spider readable as a pair of eyes (about 14 px wide at 1x)
+  const pulse = 0.75 + 0.25 * Math.sin(now * 2.3 + u * 0.01);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0.5, a) * pulse * (1 - a * 0.6); g.drawImage(glow.red, u - 13, v - 19, 26, 26); g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = Math.max(0.75, a); g.fillStyle = '#ff6a6a';
+  g.beginPath(); g.arc(u - 2.6, v - 6.5, 1.9, 0, 6.29); g.arc(u + 2.6, v - 6.5, 1.9, 0, 6.29); g.fill();
   g.globalAlpha = 1;
 }
 

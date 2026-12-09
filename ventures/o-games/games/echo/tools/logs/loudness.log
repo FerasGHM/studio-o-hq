@@ -1,0 +1,18 @@
+ping        -18.0 LUFS-M  +  1.0 LU  peak -7.1 dBFS ok
+crystal     -19.5 LUFS-M   -0.6 LU  peak -14.5 dBFS ok
+drip        -18.5 LUFS-M  +  0.5 LU  peak -6.9 dBFS ok
+moth        -19.3 LUFS-M   -0.3 LU  peak -9.5 dBFS ok
+luna        -19.0 LUFS-M  +  0.0 LU  peak -10.5 dBFS ok
+empty       -21.3 LUFS-M   -2.3 LU  peak -5.0 dBFS ok
+die         -18.9 LUFS-M  +  0.1 LU  peak -6.9 dBFS ok
+crack       -18.9 LUFS-M  +  0.0 LU  peak -4.6 dBFS ok
+fall        -19.0 LUFS-M  +  0.0 LU  peak -5.0 dBFS ok
+shatter     -19.2 LUFS-M   -0.2 LU  peak -5.0 dBFS ok
+win         -18.9 LUFS-M  +  0.1 LU  peak -9.0 dBFS ok
+star        -19.7 LUFS-M   -0.7 LU  peak -11.7 dBFS ok
+ui          -21.1 LUFS-M   -2.1 LU  peak -3.6 dBFS ok
+spider      -21.2 LUFS-M   -2.2 LU  peak -5.1 dBFS ok
+echo@100    -25.6 LUFS-M   -6.6 LU  peak -13.4 dBFS (layer)
+echo@600    -31.9 LUFS-M  -12.9 LU  peak -20.6 dBFS (layer)
+flap        -36.9 LUFS-M  -18.0 LU  peak -21.7 dBFS (layer)
+median event -19.0 LUFS-M; all events within ±3 LU

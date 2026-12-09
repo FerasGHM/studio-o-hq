@@ -83,12 +83,23 @@ export function buildCave(L) {
       for (let i = N; i >= 0; i--) { const x = a0 + (a1 - a0) * i / N, taper = Math.sin(Math.PI * i / N); pts.push([x, cm + halfAt(x) * Math.pow(taper, 0.6) + (r() - 0.5) * 6 * taper]); }
       cave.solids.push(poly(pts, 'island'));
       if (L.blocked !== false) {
-        const xp = a0 + Math.min(420, (a1 - a0) * (0.28 + r() * 0.1)), w = 46;
+        const xp = a0 + 150 + r() * 50, w = 46;
         const up = s.side < 0; // block the top branch or the bottom one
         const p = [];
-        for (let i = 0; i <= 4; i++) { const x = xp - w / 2 + w * i / 4; p.push([x, up ? T(x) - 24 : cm + halfAt(x) * 0.6]); }
-        for (let i = 4; i >= 0; i--) { const x = xp - w / 2 + w * i / 4; p.push([x + (r() - 0.5) * 8, up ? cm - halfAt(x) * 0.6 : B(x) + 24]); }
-        const pl = poly(p, 'plug'); cave.solids.push(pl); s.open = up ? 1 : -1;
+        // a rock column with bulging, uneven sides (no straight edges)
+        // a flowstone column with uneven sides that meets the island along its curved edge (no straight edges)
+        const isl = x => halfAt(x) * Math.pow(Math.sin(Math.PI * Math.max(0, Math.min(1, (x - a0) / (a1 - a0)))), 0.6) - 4;
+        const iy = x => up ? cm - isl(x) : cm + isl(x), wy = x => up ? T(x) - 24 : B(x) + 24, M = 9, ph = r() * 6;
+        const sx = (sgn, f) => { const end = Math.pow(1 - Math.sin(f * Math.PI), 2), wob = Math.sin(f * 7.5 + ph + sgn * 2) * 5 + (r() - 0.5) * 4; return xp + sgn * (w / 2 - 6 + end * (sgn > 0 ? 34 : 9) + wob); };
+        const R = [], Lf = [];
+        for (let i = 0; i <= M; i++) { const f = i / M; R.push(sx(1, f)); Lf.push(sx(-1, f)); }
+        // f runs from the island (0) to the wall (1)
+        const yAt = (x, f) => iy(x) + (wy(x) - iy(x)) * f;
+        for (let i = 0; i <= M; i++) p.push([R[i], yAt(R[i], i / M)]);
+        for (let i = M; i >= 0; i--) p.push([Lf[i], yAt(Lf[i], i / M)]);
+        for (let q = 1; q < 6; q++) { const x = Lf[0] + (R[0] - Lf[0]) * q / 6; p.push([x, iy(x)]); }
+        const pl = poly(p, 'plug'); cave.solids.splice(cave.solids.length - 1, 0, pl); // drawn under the island so the join is hidden
+        s.open = up ? 1 : -1;
       } else s.open = 0;
     }
     if (s.name === 'drop') {

@@ -1,0 +1,33 @@
+== tools/logs/fair-h0.45.jsonl
+win % per cave: 1-1:100 1-2:100 1-3:100 1-4:100 1-5:95 1-6:100 1-7:95 1-8:100 1-9:100 1-10:95 2-1:100 2-2:100 2-3:100 2-4:100 2-5:100 2-6:90 2-7:100 2-8:90 2-9:90 2-10:100 3-1:100 3-2:100 3-3:100 3-4:95 3-5:100 3-6:100 3-7:70 3-8:100 3-9:100 3-10:80 4-1:100 4-2:100 4-3:100 4-4:95 4-5:100 4-6:50 4-7:55 4-8:85 4-9:80 4-10:45 
+world means: 99% / 97% / 95% / 81%  min/max cave: 95-100 / 90-100 / 70-100 / 45-100
+estimated minutes to clear each world (1/p attempts, +2.5 s per retry, +4 s per win): 4.7 / 4.7 / 4.9 / 5.8
+deaths 58 by cause {"tooth":6,"island":13,"wall":34,"crystal":2,"plug":1,"thread":1,"spider":1}
+killer lit at death (age <= fade): 54; seen earlier but faded: 4; never lit in that run: 0
+never-lit deaths by cause {}
+non-rock deaths where the killer was first lit < 0.35 s before contact (lit age < 0.35): 34 [["1-7","island",0.02],["2-6","wall",0.32],["2-8","wall",0.3],["2-8","wall",0.24],["2-9","wall",0.13],["2-9","wall",0.28]]
+rock deaths 0 trigger source {} trigger distance ahead of bat p10/p50/p90 - state {}
+spider/thread deaths 2 killer spider never lit by any ring: 0
+deaths with < 1 ping charge at some point in the last 2 s: 53 of 58
+== tools/logs/fair-h0.6.jsonl
+win % per cave: 1-1:100 1-2:100 1-3:100 1-4:100 1-5:100 1-6:100 1-7:100 1-8:100 1-9:100 1-10:100 2-1:100 2-2:100 2-3:100 2-4:100 2-5:100 2-6:100 2-7:100 2-8:100 2-9:100 2-10:100 3-1:100 3-2:100 3-3:100 3-4:100 3-5:100 3-6:100 3-7:65 3-8:100 3-9:100 3-10:100 4-1:100 4-2:100 4-3:100 4-4:100 4-5:100 4-6:90 4-7:100 4-8:100 4-9:95 4-10:100 
+world means: 100% / 100% / 97% / 99%  min/max cave: 100-100 / 100-100 / 65-100 / 90-100
+estimated minutes to clear each world (1/p attempts, +2.5 s per retry, +4 s per win): 4.6 / 4.6 / 4.9 / 4.7
+deaths 10 by cause {"wall":7,"tooth":2,"spider":1}
+killer lit at death (age <= fade): 10; seen earlier but faded: 0; never lit in that run: 0
+never-lit deaths by cause {}
+non-rock deaths where the killer was first lit < 0.35 s before contact (lit age < 0.35): 10 [["3-7","wall",0.17],["3-7","wall",0.25],["3-7","wall",0.22],["3-7","wall",0.17],["3-7","wall",0.16],["3-7","wall",0.21]]
+rock deaths 0 trigger source {} trigger distance ahead of bat p10/p50/p90 - state {}
+spider/thread deaths 1 killer spider never lit by any ring: 0
+deaths with < 1 ping charge at some point in the last 2 s: 10 of 10
+== tools/logs/fair-s0.85.jsonl
+win % per cave: 1-1:100 1-2:100 1-3:100 1-4:100 1-5:100 1-6:100 1-7:100 1-8:100 1-9:100 1-10:100 2-1:100 2-2:100 2-3:100 2-4:100 2-5:100 2-6:100 2-7:100 2-8:100 2-9:100 2-10:100 3-1:100 3-2:100 3-3:100 3-4:100 3-5:100 3-6:100 3-7:100 3-8:100 3-9:100 3-10:100 4-1:100 4-2:100 4-3:100 4-4:100 4-5:100 4-6:100 4-7:100 4-8:100 4-9:100 4-10:100 
+world means: 100% / 100% / 100% / 100%  min/max cave: 100-100 / 100-100 / 100-100 / 100-100
+estimated minutes to clear each world (1/p attempts, +2.5 s per retry, +4 s per win): 4.6 / 4.6 / 4.7 / 4.6
+deaths 0 by cause {}
+killer lit at death (age <= fade): 0; seen earlier but faded: 0; never lit in that run: 0
+never-lit deaths by cause {}
+non-rock deaths where the killer was first lit < 0.35 s before contact (lit age < 0.35): 0 []
+rock deaths 0 trigger source {} trigger distance ahead of bat p10/p50/p90 - state {}
+spider/thread deaths 0 killer spider never lit by any ring: 0
+deaths with < 1 ping charge at some point in the last 2 s: 0 of 0

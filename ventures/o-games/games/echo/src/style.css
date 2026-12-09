@@ -95,3 +95,5 @@ h3{font-size:calc(14px*var(--u));letter-spacing:3px;color:var(--son);text-transf
 .skin.lock{opacity:.45}
 .skin .nm{font-family:Baloo;font-size:calc(18px*var(--u))}.skin .req{font-size:calc(13px*var(--u));color:var(--dim);display:flex;gap:4px;align-items:center}
 .toggles{display:flex;gap:calc(10px*var(--u))}
+
+@media (orientation:portrait){.hint{bottom:calc(4% + env(safe-area-inset-bottom))}.banner{top:30%}}

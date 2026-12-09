@@ -64,8 +64,8 @@ const RAMP = [
   { speed: [255, 292], fade: [1.85, 1.5], regen: [2.3, 2.7], gap: [[280, 150], [255, 118]], drips: true },
 ];
 
-// Calibration, written by tools/calibrate.mjs: id -> { ease, par }. ease > 0 widens, slows and lengthens memory.
-export const CALIB = {"1-1":{par:8},"1-2":{par:7},"1-3":{par:8},"1-4":{par:13},"1-5":{par:10},"1-6":{par:10},"1-7":{par:15},"1-8":{par:13},"1-9":{par:14},"1-10":{par:24},"2-1":{par:8},"2-2":{par:8},"2-4":{par:13},"2-5":{par:11},"2-6":{par:15},"2-7":{par:12},"2-8":{par:11},"2-9":{par:18},"2-10":{par:23},"3-1":{par:9},"3-2":{par:8},"3-3":{par:10},"3-4":{par:11},"3-5":{par:10},"3-6":{par:11},"3-7":{par:14},"3-8":{par:14},"3-9":{par:19},"3-10":{par:21},"4-1":{par:9},"4-2":{par:10},"4-3":{par:10},"4-4":{par:13},"4-5":{par:12},"4-6":{par:14},"4-8":{par:16},"4-9":{par:19},"4-10":{par:23}};
+// Calibration: id -> { ease, par }. par from tools/par.mjs; ease set where the human-model bot (tools/audit/probe-fair.mjs, skill 0.45) fell under 30%. ease > 0 widens, slows and lengthens memory.
+export const CALIB = {"1-1":{par:7},"1-2":{par:7},"1-3":{par:7},"1-4":{par:13},"1-5":{par:10},"1-6":{par:10},"1-7":{par:16},"1-8":{par:13},"1-9":{par:15},"1-10":{par:24},"2-1":{par:8},"2-2":{par:8},"2-3":{par:9},"2-4":{par:13},"2-5":{par:12},"2-6":{par:16},"2-7":{par:12},"2-8":{par:12},"2-9":{par:17},"2-10":{par:21},"3-1":{par:9},"3-2":{par:8},"3-3":{par:10},"3-4":{par:12},"3-5":{par:10},"3-6":{par:12},"3-7":{par:14},"3-8":{par:14},"3-9":{ease:0.7,par:20},"3-10":{par:22},"4-1":{par:9},"4-2":{par:10},"4-3":{par:10},"4-4":{par:14},"4-5":{par:12},"4-6":{par:14},"4-7":{par:16},"4-8":{par:16},"4-9":{ease:0.7,par:18},"4-10":{ease:1.5,par:24}};
 export function withEase(L, C = {}) {
   const e = C.ease || 0, o = Object.assign({}, L, { ease: e, par: C.par || L.par || 0, geoSpeed: L.speed });
   o.speed = Math.round(L.speed * (1 - 0.07 * e)); o.fade = +(L.fade * (1 + 0.15 * e)).toFixed(2); o.regen = +(L.regen * (1 - 0.08 * e)).toFixed(2);

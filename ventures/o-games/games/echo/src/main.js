@@ -157,6 +157,7 @@ function dropHint(delay = 2600) { const h = hintEl; if (!h) return; setTimeout((
 function begin() {
   if (state !== 'ready') return;
   state = 'play'; start(S); attempts++; save.plays++;
+  const bn = ui.querySelector('.banner'); if (bn) { bn.style.animation = 'none'; bn.style.transition = 'opacity .25s'; bn.style.opacity = '0'; }
   if (!save.hints.ctl) save.hints.ctl = 1;
   if (L.id !== 'daily') save.hints[L.id] = 1;
   dropHint(L.id === '1-1' ? 4200 : 2600);
@@ -195,7 +196,7 @@ function onDeath() {
     });
   }, 420);
 }
-function retry() { if (state === 'dead' && performance.now() - deadAt < 380) return; playLevel(L); }
+function retry() { if (state === 'dead' && performance.now() - deadAt < 380) return; const wasDead = state === 'dead'; playLevel(L); if (wasDead) begin(); } // a retry flies at once
 
 function onWin() {
   state = 'won'; wonAt = performance.now(); P.gameplayStop(); P.happytime();
@@ -305,6 +306,7 @@ function events() {
       case 'empty': A.empty(); emptyShake = 0.3; if (!emptyShown && !save.hints.empty) { emptyShown = true; save.hints.empty = 1; hint('Catch moths to refill pings'); dropHint(2400); } break;
       case 'crack': A.crack(pan(e.u)); fx.burst(e.u, e.v + 4, 8, '#cbb89a', 60, 0.8, { grav: 400, add: false, sz: 2.5 }); break;
       case 'fall': A.fall(pan(e.u)); break;
+      case 'spider': A.spider(pan(e.u)); break;
       case 'shatter': A.shatter(pan(e.u)); fx.burst(e.u, e.v - 6, 26, '#d8c8b0', 200, 0.9, { grav: 500, vv: -120, add: false, sz: 3 }); fx.shake = Math.max(fx.shake, 5); break;
       case 'die':
         A.die(); fx.shake = 16; fx.flash = 0.45; fx.flashCol = '#ff3a5a'; fx.hitstop = 0.09; fx.deathReveal = 1; fx.deadT = 0.001;
@@ -366,7 +368,7 @@ function hud() {
     }
   }
   const par = parOf(L, S);
-  g.font = `700 ${12 * u}px Nunito, sans-serif`; g.textAlign = 'left'; g.fillStyle = S.pingsUsed > par ? 'rgba(255,255,255,.4)' : withA(son, 0.9);
+  g.font = `700 ${Math.max(13, 13 * u)}px Nunito, sans-serif`; g.textAlign = 'left'; g.fillStyle = S.pingsUsed > par ? 'rgba(255,255,255,.4)' : withA(son, 0.9);
   g.fillText(`Pings ${S.pingsUsed} / ${par}`, cx0, top + 44 * u);
   // progress bar
   const bw = Math.min(380 * u, V.w * (V.portrait ? 0.5 : 0.4)), bx = (V.w - bw) / 2, by = top + 10 * u, pr = progress(S);
@@ -379,15 +381,15 @@ function hud() {
     g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = m.got ? '#b8ffd8' : 'rgba(10,10,20,.9)'; g.strokeStyle = m.got ? '#fff' : 'rgba(184,255,216,.6)'; g.lineWidth = 1.5 * u;
     g.fillRect(-5 * u, -5 * u, 10 * u, 10 * u); g.strokeRect(-5 * u, -5 * u, 10 * u, 10 * u); g.restore();
   }
-  g.textAlign = 'center'; g.fillStyle = 'rgba(233,228,255,.7)'; g.font = `800 ${13 * u}px Baloo, sans-serif`;
+  g.textAlign = 'center'; g.fillStyle = 'rgba(233,228,255,.7)'; g.font = `800 ${Math.max(13, 13 * u)}px Baloo, sans-serif`;
   g.fillText(`${Math.floor(pr * 100)}%`, V.w / 2, by + 24 * u);
 }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
 // ---------- boot ----------
 (async function boot() {
-  P.loadingStart();
   await P.initPlatform();
+  P.loadingStart();
   if (P.sdkMuted()) A.setExternalMute(true);
   P.onSettings(s => A.setExternalMute(!!s.muteAudio));
   try { await document.fonts.ready; } catch (e) {}
@@ -398,5 +400,5 @@ function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w
   const b = $('#boot'); b.style.opacity = '0'; setTimeout(() => b.remove(), 450);
   showTitle();
   requestAnimationFrame(t => { last = t; frame(t); });
-  window.__echo = { get state() { return state; }, get S() { return S; }, playLevel, LEVELS, save: () => save, doPing, setTarget: v => { target = v; inputMode = 'mouse'; } };
+  window.__echo = { get state() { return state; }, get S() { return S; }, playLevel, LEVELS, save: () => save, doPing, audio: { unlock: A.unlock, render: A.renderOffline }, setTarget: v => { target = v; inputMode = 'mouse'; } };
 })();

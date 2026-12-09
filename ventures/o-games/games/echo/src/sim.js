@@ -1,8 +1,11 @@
 // Deterministic flight sim. Fixed step; no rendering, no DOM. Used by the game, the bots and the tests.
 import { buildCave, STEP, ACROSS, BAT_R, lerp, distPoly, poly, idxOf } from './cave.js';
 
-export const ROCK_G = 900, ROCK_VMAX = 480, ROCK_DELAY = 0.35;
+export const ROCK_G = 2400, ROCK_VMAX = 900, ROCK_DELAY = 0.22, ROCK_SAFE = 230;
 export const DT = 1 / 120, VMAX = 440, RING_SPEED = 950;
+
+// Brightness a wall column shows now (same curve as the renderer).
+function shown(S, lit, str) { const a = S.t - lit; let v = a < 0 ? 0 : Math.max(0, 1 - a / S.fade); return v * v * (3 - 2 * v) * str; }
 
 export function newRun(L, opts = {}) {
   const cave = buildCave(L);
@@ -11,7 +14,7 @@ export function newRun(L, opts = {}) {
   return {
     L, cave, t: 0, started: false, done: null,
     bat: { u: 260, v: v0, vv: 0, flap: 0, alive: true, inv: 0, pingPose: 0 },
-    litTop: new Float32Array(n).fill(-99), litBot: new Float32Array(n).fill(-99), strTop: new Float32Array(n), strBot: new Float32Array(n), byTop: new Float64Array(n).fill(-99), byBot: new Float64Array(n).fill(-99),
+    litTop: new Float64Array(n).fill(-99), litBot: new Float64Array(n).fill(-99), strTop: new Float32Array(n), strBot: new Float32Array(n), byTop: new Float64Array(n).fill(-99), byBot: new Float64Array(n).fill(-99),
     rings: [], charges: L.charges || 3, maxCharges: L.charges || 3, pingsUsed: 0,
     mothsGot: 0, lunasGot: 0, events: [], deathU: 0, revived: false,
     fade: L.fade, regen: L.regen,
@@ -57,8 +60,8 @@ export function step(S, input) {
     const k0 = idxOf(R.u - rr, c.n), k1 = idxOf(R.u + rr, c.n);
     for (let k = k0; k <= k1; k++) {
       const x = k * STEP, dx = x - R.u, dx2 = dx * dx, r2 = rr * rr, I = Math.min(1, 2.2 * (1 - rr / R.max)) * Math.min(1, R.strength + 0.3);
-      if (S.byTop[k] < R.t0) { const dy = c.top[k] - R.v; if (dx2 + dy * dy <= r2) { S.litTop[k] = S.t; S.byTop[k] = R.t0; S.strTop[k] = I; nNew++; su += x; sv += c.top[k]; } }
-      if (S.byBot[k] < R.t0) { const dy = c.bot[k] - R.v; if (dx2 + dy * dy <= r2) { S.litBot[k] = S.t; S.byBot[k] = R.t0; S.strBot[k] = I; nNew++; su += x; sv += c.bot[k]; } }
+      if (S.byTop[k] < R.t0) { const dy = c.top[k] - R.v; if (dx2 + dy * dy <= r2) { S.byTop[k] = R.t0; if (I >= shown(S, S.litTop[k], S.strTop[k])) { S.litTop[k] = S.t; S.strTop[k] = I; } nNew++; su += x; sv += c.top[k]; } }
+      if (S.byBot[k] < R.t0) { const dy = c.bot[k] - R.v; if (dx2 + dy * dy <= r2) { S.byBot[k] = R.t0; if (I >= shown(S, S.litBot[k], S.strBot[k])) { S.litBot[k] = S.t; S.strBot[k] = I; } nNew++; su += x; sv += c.bot[k]; } }
     }
     for (const s of c.solids) {
       if ((s.by || -99) >= R.t0 || s.x1 < R.u - rr || s.x0 > R.u + rr) continue;
@@ -72,13 +75,13 @@ export function step(S, input) {
       const tp = c.T(k.u), tipV = tp + k.y + k.h;
       if (Math.hypot(k.u - R.u, Math.max(tp + k.y, Math.min(tipV, R.v)) - R.v) <= rr) {
         k.lit = S.t; k.by = R.t0; nNew += 2; su += k.u * 2; sv += tipV * 2;
-        if (k.state === 'hang' && R.src !== 'drip' && R.src !== 'shatter') { k.state = 'shake'; k.tFall = S.t + ROCK_DELAY; S.events.push({ type: 'crack', u: k.u, v: tp }); }
+        if (k.state === 'hang' && R.src !== 'drip' && R.src !== 'shatter' && k.u - S.bat.u >= ROCK_SAFE) { k.state = 'shake'; k.tFall = S.t + ROCK_DELAY; S.events.push({ type: 'crack', u: k.u, v: tp }); }
       }
     }
     for (const sp of c.spiders) {
       if ((sp.by || -99) >= R.t0) continue;
       const tp = c.T(sp.u), cy = Math.max(tp, Math.min(sp.v, R.v));
-      if (Math.hypot(sp.u - R.u, cy - R.v) <= rr) { sp.lit = S.t; sp.by = R.t0; nNew += 2; su += sp.u * 2; sv += sp.v * 2; }
+      if (Math.hypot(sp.u - R.u, cy - R.v) <= rr) { if (!sp.heard && R.src === 'bat') { sp.heard = 1; S.events.push({ type: 'spider', u: sp.u, v: sp.v }); } sp.lit = S.t; sp.by = R.t0; nNew += 2; su += sp.u * 2; sv += sp.v * 2; }
     }
     if (nNew) { R.acc += nNew; R.accU += su; R.accV += sv; }
     R.age = (R.age || 0) + dt;
