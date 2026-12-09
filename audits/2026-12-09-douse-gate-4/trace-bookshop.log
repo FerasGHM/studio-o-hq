@@ -1,0 +1,32 @@
+t0.00 ctl drive=undefined goto=- spray=false truck.to=null spot=0
+t0.02 catMove x16.3 y3.5
+t0.02 ctl drive=null goto=- spray=false truck.to=null spot=0
+t1.52 ctl drive=null goto=- spray=true truck.to=null spot=0
+t1.87 glass by water x12.3 y1.8
+t2.03 catWindow x12.8 y3.5
+t2.03 ctl drive=null goto=4.0 spray=false truck.to=null spot=0
+t2.45 glass by open x12.3 y4.8
+t2.45 catSaved x12.8 y3.5
+t2.45 ctl drive=null goto=4.0 spray=true truck.to=null spot=0
+t3.13 ctl drive=null goto=3.5 spray=true truck.to=null spot=0
+t3.45 ctl drive=null goto=3.0 spray=true truck.to=null spot=0
+t3.95 ctl drive=null goto=1.5 spray=true truck.to=null spot=0
+t4.82 ctl drive=null goto=3.5 spray=true truck.to=null spot=0
+t5.80 ctl drive=null goto=- spray=true truck.to=null spot=0
+t8.32 ctl drive=null goto=1.5 spray=true truck.to=null spot=0
+t9.27 ctl drive=null goto=- spray=true truck.to=null spot=0
+t10.15 ctl drive=null goto=1.0 spray=true truck.to=null spot=0
+t10.63 ctl drive=null goto=- spray=true truck.to=null spot=0
+t12.08 ctl drive=null goto=- spray=false truck.to=null spot=0
+t14.43 ctl drive=null goto=- spray=true truck.to=null spot=0
+t15.77 catMove x20.5 y0.5
+t19.10 glass by water x21.8 y1.8
+t19.70 drive
+t23.53 parked
+t24.43 catMove x19.4 y0.5
+t24.47 drive
+t28.30 parked
+t28.42 catWindow x12.8 y0.5
+t29.38 catSaved x12.8 y0.5
+t32.48 glass by water x21.8 y4.8
+end running 40.0 76%
