@@ -62,19 +62,19 @@ export const LEVELS = [
   { w: 1, name: 'Bakery', limit: 60, stars: [36, 60, 80], tip: 'Cool the gas bottle!',
     buildings: [B(12, { w: 10, mat: 'brick', roof: 'flat', floors: [fl([6, 4], [it('counter', 1), it('table', 3.5), it('gas', 7), it('shelf', 8.6)], [], { win: ['L'] }), fl([5, 5], [it('bed', 1), it('shelf', 4), it('sofa', 6)], [8])] })], fires: [fire(0, 0, 8)] },
   { w: 1, name: 'Sealed Flat', limit: 60, stars: [36, 58, 78], tip: 'Smoky rooms flash when opened',
-    buildings: [B(12, { w: 10, mat: 'brick', roof: 'flat', floors: [fl([5, 5], [it('sofa', 1), it('table', 6), it('shelf', 8.5)], [3]), fl([10], [it('bed', 2), it('desk', 5), it('shelf', 8)], [], { win: ['L'] })] })], fires: [fire(0, 1, 5)] },
+    buildings: [B(12, { w: 10, mat: 'brick', roof: 'flat', floors: [fl([5, 5], [it('sofa', 1), it('table', 6), it('shelf', 8.5)], [3]), fl([10], [it('bed', 2), it('desk', 5), it('shelf', 8)], [], { win: ['L'] })] })], fires: [fire(0, 0, 8), fire(0, 1, 5)] },
   { w: 1, name: 'Bookshop', limit: 58, stars: [35, 58, 78],
-    buildings: [B(12, { w: 10, mat: 'brick', roof: 'flat', floors: [fl([10], [it('shelf', 1), it('shelf', 2.2), it('shelf', 3.4), it('table', 5), it('shelf', 7), it('shelf', 8.4)], [9]), fl([5, 5], [it('bed', 1), it('sofa', 6)], [4])] })], fires: [fire(0, 0, 3)] },
+    buildings: [B(12, { w: 10, mat: 'brick', roof: 'flat', floors: [fl([10], [it('shelf', 1), it('shelf', 2.2), it('shelf', 3.4), it('table', 5), it('shelf', 7), it('shelf', 8.4)], [9]), fl([5, 5], [it('bed', 1), it('sofa', 6)], [4])] })], fires: [fire(0, 1, 7), fire(0, 0, 3)] },
   { w: 1, name: 'Corner Cafe', limit: 58, stars: [35, 58, 78],
     buildings: [B(12, { w: 11, mat: 'brick', roof: 'flat', floors: [fl([7, 4], [it('table', 1), it('table', 3), it('counter', 5), it('gas', 8), it('fridge', 9.5)]), fl([5.5, 5.5], [it('sofa', 1), it('tv', 4), it('bed', 6.5)], [9]), fl([11], [it('boxes', 2), it('crate', 5), it('boxes', 8)], [], { win: ['L'] })] })], fires: [fire(0, 0, 6), fire(0, 2, 7)] },
   { w: 1, name: 'Three Floors', limit: 56, stars: [34, 56, 76],
     buildings: [B(12, { w: 9, mat: 'brick', roof: 'gable', floors: [fl([4.5, 4.5], [it('counter', 1), it('gas', 6), it('table', 7)]), fl([4.5, 4.5], [it('sofa', 1), it('shelf', 5)], [7.5]), fl([9], [it('bed', 2), it('curtain', 0.5), it('desk', 6)], [3])] })], fires: [fire(0, 0, 7.5), fire(0, 2, 7)] },
   { w: 1, name: 'Tailor', limit: 56, stars: [34, 56, 76],
-    buildings: [B(12, { w: 10, mat: 'brick', roof: 'flat', floors: [fl([10], [it('rack', 1), it('rack', 2.2), it('rack', 3.4), it('counter', 6), it('curtain', 9)], [8]), fl([10], [it('boxes', 1), it('boxes', 2.2), it('desk', 5)], [], { win: ['L'] }), fl([5, 5], [it('bed', 1), it('sofa', 6)], [3])] })], fires: [fire(0, 1, 6)] },
+    buildings: [B(12, { w: 10, mat: 'brick', roof: 'flat', floors: [fl([10], [it('rack', 1), it('rack', 2.2), it('rack', 3.4), it('counter', 6), it('curtain', 9)], [8]), fl([10], [it('boxes', 1), it('boxes', 2.2), it('desk', 5)], [], { win: ['L'] }), fl([5, 5], [it('bed', 1), it('sofa', 6)], [3])] })], fires: [fire(0, 0, 2), fire(0, 1, 6)] },
   { w: 1, name: 'Row Houses', limit: 55, stars: [34, 55, 75],
     buildings: [B(11, { w: 8, mat: 'brick', floors: [fl([4, 4], [it('sofa', 1), it('gas', 5.5)]), fl([8], [it('bed', 2), it('shelf', 6)], [5])] }), B(19, { w: 8, mat: 'brick', floors: [fl([4, 4], [it('table', 1), it('counter', 5)], [2]), fl([8], [it('bed', 3), it('desk', 6)])] })], fires: [fire(0, 0, 6), fire(1, 1, 5)] },
   { w: 1, name: 'Market Day', limit: 55, stars: [33, 55, 75],
-    buildings: [B(12, { w: 12, mat: 'brick', roof: 'flat', floors: [fl([4, 4, 4], [it('crate', 0.8), it('crate', 2), it('gas', 3.3), it('counter', 5), it('gas', 9), it('crate', 10.5)], [6.5]), fl([6, 6], [it('sofa', 1), it('table', 4), it('bed', 7.5)], [10])] })], fires: [fire(0, 0, 1.5), fire(0, 1, 11)] },
+    buildings: [B(12, { w: 12, mat: 'brick', roof: 'flat', floors: [fl([4, 4, 4], [it('crate', 0.8), it('crate', 2), it('gas', 3.3), it('counter', 5), it('gas', 9), it('crate', 10.5)], [6.5]), fl([6, 6], [it('sofa', 1), it('table', 4), it('bed', 7.5)], [10])] })], fires: [fire(0, 1, 2), fire(0, 0, 1.5), fire(0, 1, 11)] },
   { w: 1, name: 'Theatre', limit: 54, stars: [33, 54, 74],
     buildings: [B(12, { w: 12, mat: 'brick', roof: 'gable', floors: [fl([12], [it('curtain', 0.6), it('piano', 2), it('table', 5), it('sofa', 7), it('curtain', 11)], [9]), fl([6, 6], [it('rack', 1), it('rack', 2.2), it('desk', 7)], [3], { win: ['L', 'R'] }), fl([12], [it('boxes', 2), it('boxes', 6), it('boxes', 9)], [], { win: ['L'] })] })], fires: [fire(0, 0, 6), fire(0, 2, 5)] },
   { w: 1, name: 'Old Town Hall', limit: 52, stars: [32, 52, 72],
@@ -94,7 +94,7 @@ export const LEVELS = [
   { w: 2, name: 'Twin Sheds', limit: 54, stars: [32, 54, 74], nozzles: ['jet', 'foam'],
     buildings: [B(11, { w: 9, floors: [fl([9], [it('crate', 1), it('oil', 3), it('pallets', 6)], [7.5])] }), B(21.5, { w: 9, floors: [fl([9], [it('pallets', 1), it('oil', 4), it('crate', 7)], [2]), fl([9], [it('boxes', 2), it('rack', 6)], [4])] })], fires: [fire(0, 0, 3.5), fire(1, 0, 4.5)] },
   { w: 2, name: 'Paint Store', limit: 52, stars: [32, 52, 72], nozzles: ['jet', 'foam'],
-    buildings: [B(12, { w: 14, mat: 'brick', roof: 'flat', floors: [fl([14], [it('oil', 1), it('oil', 2.5), it('rack', 4.5), it('gas', 6), it('rack', 8), it('oil', 11)], [13]), fl([7, 7], [it('desk', 1), it('shelf', 4), it('gas', 9), it('sofa', 11)], [6]), fl([14], [it('boxes', 3), it('boxes', 9)], [], { win: ['L'] })] })], fires: [fire(0, 0, 4.5)] },
+    buildings: [B(12, { w: 14, mat: 'brick', roof: 'flat', floors: [fl([14], [it('oil', 1), it('oil', 2.5), it('rack', 4.5), it('gas', 6), it('rack', 8), it('oil', 11)], [13]), fl([7, 7], [it('desk', 1), it('shelf', 4), it('gas', 9), it('sofa', 11)], [6]), fl([14], [it('boxes', 3), it('boxes', 9)], [], { win: ['L'] })] })], fires: [fire(0, 1, 9), fire(0, 0, 4.5)] },
   { w: 2, name: 'Harbour Office', limit: 52, stars: [32, 52, 72], nozzles: ['jet', 'foam'],
     buildings: [B(12, { w: 12, mat: 'concrete', roof: 'flat', floors: [fl([6, 6], [it('crate', 1), it('oil', 3.5), it('pallets', 8)], [10.5]), fl([4, 4, 4], [it('desk', 0.8), it('shelf', 2.6), it('desk', 4.8), it('desk', 9)], [6]), fl([6, 6], [it('sofa', 1), it('table', 4), it('bed', 8)], [10], { win: ['L'] }), fl([12], [it('boxes', 2), it('boxes', 7)], [], { win: ['L'] })] })], fires: [fire(0, 0, 4), fire(0, 2, 8)] },
   { w: 2, name: 'Fuel Depot', limit: 50, stars: [30, 50, 70], nozzles: ['jet', 'foam'],
@@ -110,9 +110,9 @@ export const LEVELS = [
   { w: 3, name: 'Windy Corner', limit: 54, stars: [33, 54, 74], wind: 2.2, tip: 'Wind bends the stream', nozzles: ['jet', 'foam', 'fog'],
     buildings: [B(12, { w: 10, mat: 'concrete', roof: 'flat', floors: [fl([5, 5], [it('counter', 1), it('gas', 7)]), fl([5, 5], [it('desk', 1), it('desk', 6)], [8]), fl([5, 5], [it('desk', 1), it('shelf', 7)], [2]), fl([10], [it('sofa', 2), it('curtain', 9.3), it('bed', 6)], [8])] })], fires: [fire(0, 0, 7.5), fire(0, 3, 3)] },
   { w: 3, name: 'Server Room', limit: 54, stars: [32, 54, 74], nozzles: ['jet', 'foam', 'fog'],
-    buildings: [B(12, { w: 12, mat: 'concrete', roof: 'flat', floors: [fl([6, 6], [it('desk', 1), it('desk', 7)]), fl([12], [it('rack', 1), it('rack', 2.2), it('rack', 3.4), it('rack', 4.6), it('rack', 6), it('rack', 7.2), it('rack', 8.4)], [10.5], { win: ['L'] }), fl([6, 6], [it('desk', 1), it('sofa', 7)], [3]), fl([4, 4, 4], [it('desk', 1), it('desk', 5), it('desk', 9)], [10])] })], fires: [fire(0, 1, 4)] },
+    buildings: [B(12, { w: 12, mat: 'concrete', roof: 'flat', floors: [fl([6, 6], [it('desk', 1), it('desk', 7)]), fl([12], [it('rack', 1), it('rack', 2.2), it('rack', 3.4), it('rack', 4.6), it('rack', 6), it('rack', 7.2), it('rack', 8.4)], [10.5], { win: ['L'] }), fl([6, 6], [it('desk', 1), it('sofa', 7)], [3]), fl([4, 4, 4], [it('desk', 1), it('desk', 5), it('desk', 9)], [10])] })], fires: [fire(0, 3, 6), fire(0, 1, 4)] },
   { w: 3, name: 'Hotel', limit: 52, stars: [32, 52, 72], nozzles: ['jet', 'foam', 'fog'],
-    buildings: [B(12, { w: 12, mat: 'concrete', roof: 'flat', floors: [fl([12], [it('counter', 2), it('sofa', 6), it('plant', 10)]), fl([6, 6], [it('bed', 1), it('bed', 7)], [4]), fl([6, 6], [it('bed', 1), it('curtain', 0.5), it('bed', 7)], [10]), fl([6, 6], [it('bed', 1), it('bed', 7)], [3]), fl([6, 6], [it('bed', 1), it('bed', 7)], [9])] })], fires: [fire(0, 1, 9), fire(0, 3, 2)] },
+    buildings: [B(12, { w: 12, mat: 'concrete', roof: 'flat', floors: [fl([12], [it('counter', 2), it('sofa', 6), it('plant', 10)]), fl([6, 6], [it('bed', 1), it('bed', 7)], [4]), fl([6, 6], [it('bed', 1), it('curtain', 0.5), it('bed', 7)], [10]), fl([6, 6], [it('bed', 1), it('bed', 7)], [3]), fl([6, 6], [it('bed', 1), it('bed', 7)], [9])] })], fires: [fire(0, 2, 7), fire(0, 1, 9), fire(0, 3, 2)] },
   { w: 3, name: 'Gusty Tower', limit: 52, stars: [31, 52, 72], wind: -2.4, nozzles: ['jet', 'foam', 'fog'],
     buildings: [B(12, { w: 10, mat: 'concrete', roof: 'flat', floors: [fl([5, 5], [it('counter', 1), it('gas', 8)]), fl([5, 5], [it('desk', 1), it('desk', 6)], [8]), fl([5, 5], [it('desk', 1), it('desk', 6)]), fl([5, 5], [it('sofa', 1), it('bed', 6)], [3]), fl([10], [it('boxes', 2), it('boxes', 6)], [8], { win: ['L'] })] })], fires: [fire(0, 0, 8), fire(0, 3, 7)] },
   { w: 3, name: 'Office Block', limit: 50, stars: [30, 50, 70], nozzles: ['jet', 'foam', 'fog'],
@@ -128,7 +128,7 @@ export const LEVELS = [
 // Fills in bounds and truck position.
 export const GAP = 11.5, TRUCK_OFF = 7;
 // per-call-out [heat, 3-star %] from tools/calibrate.mjs
-const CALIB = {};
+const CALIB = { 0: [1.75, 89, 1], 1: [3.6, 69, 1], 2: [3.6, 80, 1], 3: [1.45, 78, 1], 4: [0.85, 74, 1], 5: [1.75, 70, 1], 6: [1.75, 66, 1], 7: [1, 79, 1], 8: [0.55, 66, 1], 9: [1, 74, 1], 10: [7.5, 71, 1], 11: [1.75, 67, 1], 12: [2.5, 59, 1], 13: [3, 58, 1], 14: [3, 59, 1], 15: [2.1, 70, 1], 16: [2.5, 61, 1], 17: [0.55, 0, 0.22], 18: [0.85, 63, 1], 19: [1.45, 70, 1], 20: [0.85, 94, 1], 21: [3, 62, 1], 22: [1.75, 64, 1], 23: [3, 69, 1], 24: [0.85, 79, 1], 25: [0.7, 74, 1], 26: [0.42, 65, 1], 27: [7.5, 68, 1], 28: [1.75, 79, 1], 29: [0.3, 76, 1], 30: [3, 62, 1], 31: [4.3, 67, 1], 32: [2.1, 64, 1], 33: [2.5, 65, 0.75], 34: [1.45, 70, 1], 35: [2.5, 65, 1], 36: [1, 62, 1], 37: [1.2, 74, 1], 38: [1.2, 70, 1], 39: [0.3, 79, 1] };
 export function prepLevel(L, idx) {
   const lv = JSON.parse(JSON.stringify(L));
   lv.wind = lv.wind || 0;

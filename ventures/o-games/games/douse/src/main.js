@@ -68,12 +68,14 @@ let scene = 'boot', S = null, lv = null, li = 0, theme = 'dusk';
 let paused = false, ended = false, endAt = 0, accum = 0, slowmo = 0, hitstop = 0;
 let aim = null, keys = {}, spraying = false, pointerType = 'mouse', hoverSpot = -1;
 let hudEl = null, lastAdAt = performance.now(), demo = false, isDaily = false, frameAvg = 16, arrivedAt = 0;
-let starsLeft = 3, hinted = {};
+let starsLeft = 3, hinted = {}, lowRes = false, slowSince = 0;
 
 function resize() {
   DPR = Math.min(lowGfx ? 1 : 2, window.devicePixelRatio || 1);
   W = innerWidth; H = innerHeight;
-  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  // the dynamic canvas can drop to 70% resolution on slow devices; the static back canvas stays sharp
+  cam.rs = lowRes ? 0.7 : 1;
+  canvas.width = Math.round(W * DPR * cam.rs); canvas.height = Math.round(H * DPR * cam.rs);
   canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   bgCanvas.style.width = W + 'px'; bgCanvas.style.height = H + 'px';
   const portrait = H > W * 1.15;
@@ -216,8 +218,15 @@ function ambientFx(dt) {
 
 // ---------------- loop
 let lastT = performance.now();
+// frame work time (ms) for perf probes: window.__work keeps the last 600 frames
+const WORK = (window.__work = []);
 function frame(now) {
   requestAnimationFrame(frame);
+  const w0 = performance.now();
+  frameBody(now);
+  WORK.push(performance.now() - w0); if (WORK.length > 600) WORK.shift();
+}
+function frameBody(now) {
   let dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   if (S && (scene === 'game' || scene === 'title' || scene === 'end') && !paused) {
     let simDt = dt;
@@ -242,7 +251,8 @@ function frame(now) {
   } else setBeds(false, 0);
   frameAvg = frameAvg * 0.95 + dt * 1000 * 0.05;
   FX.quality.k = frameAvg > 24 ? 0.5 : frameAvg > 19 ? 0.75 : 1;
-  if (!lowGfx && frameAvg > 26 && now > 8000) { lowGfx = true; resize(); }
+  if (!lowGfx && frameAvg > 26 && now > 8000) { lowGfx = true; slowSince = now; resize(); }
+  else if (lowGfx && !lowRes && frameAvg > 24 && now - slowSince > 1500) { lowRes = true; resize(); }
   if (lv && S) drawFrame(g, S, lv, theme, { paint: save.paint, now: now / 1000, hoverSpot, aim: scene === 'game' && !ended && (pointerType === 'mouse' || spraying) && S.truck.to == null, previewLen: lv.w >= 2 ? 0.4 : 0.6 });
 }
 // title: the truck fights the fire on its own

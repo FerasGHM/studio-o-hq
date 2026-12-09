@@ -22,15 +22,16 @@ const CATKS = [1, 0.75, 0.55, 0.4, 0.3, 0.22];
 for (let li = a; li <= b; li++) {
   const target = 1 - 0.3 * li / 39, base = LEVELS[li];
   // 1) the hottest fire the decent player still beats at the target rate
-  let heat = HEATS[0], info = '';
-  for (const h of HEATS) {
+  let heat = HEATS[0], info = '', fail = null;
+  const tryH = h => {
     const L = Object.assign({}, base, { heat: h, catK: 0.2, s3: 1 });
     let wins = 0; const tt = [];
     for (let i = 0; i < N; i++) { const r = run(L, 0.6, 11 + i * 7919, li); if (r.win) wins++; tt.push(r.t); }
-    const wr = wins / N;
-    if (wr < target - 0.01) break;
-    heat = h; info = `win ${(wr * 100).toFixed(0)}% medT ${tt.sort((p, q) => p - q)[N >> 1].toFixed(0)}`;
-  }
+    const wr = wins / N; return { ok: wr >= target - 0.01, info: `win ${(wr * 100).toFixed(0)}% medT ${tt.sort((p, q) => p - q)[N >> 1].toFixed(0)}` };
+  };
+  for (const h of HEATS) { const r = tryH(h); if (!r.ok) { fail = h; break; } heat = h; info = r.info; }
+  // the win rate falls off a cliff between two heats: bisect to sit just under the edge
+  for (let it = 0; fail != null && it < 3; it++) { const m = +((heat + fail) / 2).toFixed(3), r = tryH(m); if (r.ok) { heat = m; info = r.info; } else fail = m; }
   // 2) the least-tough cats an expert can still save every time at least once in 4
   let catK = CATKS[CATKS.length - 1], s3 = 0, ok = 0;
   for (const k of CATKS) {

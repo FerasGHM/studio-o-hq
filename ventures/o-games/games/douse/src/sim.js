@@ -331,6 +331,7 @@ export function createSim(lv, gear, opts = {}) {
   };
 
   function fireStep(dt) {
+    S.fireN = (S.fireN || 0) + 1;
     const H = heat, wind = lv.wind || 0;
     let burning = 0, hsum = 0, maxHeat = 0;
     // heat exchange from burning cells
