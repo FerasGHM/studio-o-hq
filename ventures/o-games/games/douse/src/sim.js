@@ -418,7 +418,8 @@ export function createSim(lv, gear, opts = {}) {
       for (let r = w.r0; r <= w.r1; r++) h += H[idx(ci, r)];
       h /= (w.r1 - w.r0 + 1);
       w.hot = h;
-      if (h > 0.85) { for (let r = w.r0; r <= w.r1; r++) glass[idx(w.c, r)] -= dt * (h - 0.6) * 0.35; if (glass[idx(w.c, w.r0)] <= 0) breakWindow(w.c, w.r0, 'heat'); }
+      // a smoke-logged room is oxygen-starved, so its glass holds longer; a jet on the glass cools it further
+      if (h > 0.85) { const slow = (S.winRisk(w) > 0 ? 0.5 : 1) * (wet[idx(w.c, w.r0)] > 0.2 ? 0.25 : 1); for (let r = w.r0; r <= w.r1; r++) glass[idx(w.c, r)] -= dt * (h - 0.6) * 0.35 * slow; if (glass[idx(w.c, w.r0)] <= 0) breakWindow(w.c, w.r0, 'heat'); }
     }
     // hazards: gas canisters cook off
     for (const it of S.items) {
@@ -496,6 +497,8 @@ export function createSim(lv, gear, opts = {}) {
   // the fire has a head start: it burns until it reaches the call-out's size (or the time cap) before the crew arrives
   const want = lv.preCells || 0;
   for (let i = 0, n = Math.round((lv.pre ?? 1) * 20); want ? (i < 4 || S.burning < want) && i < 400 : i < n; i++) { fireStep(STEP * FIRE_EVERY); if (i % 20 === 19) computeComps(); }
+  // the crew arrives to intact glass: heat damage from the head start doesn't carry over
+  for (const w of S.windows) if (!w.open) for (let r = w.r0; r <= w.r1; r++) glass[idx(w.c, r)] = 1;
   S.events.length = 0;
   S.free = () => { };
   return S;

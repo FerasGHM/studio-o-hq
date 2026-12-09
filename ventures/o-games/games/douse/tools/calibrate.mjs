@@ -17,7 +17,7 @@ function run(L, skill, seed, li) {
   while (!S.done && t < 240) { if (t >= 2.4) think(S, lv, mem, skill, rnd); S.step(); t += STEP; S.events.length = 0; }
   return { saved: Math.round(S.saved() * 100), all: S.cats.every(c => c.st === 'saved'), win: S.done && !S.lost, t };
 }
-const HEATS = [0.3, 0.42, 0.55, 0.7, 0.85, 1, 1.2, 1.45, 1.75, 2.1, 2.5, 3, 3.6, 4.3, 5.2, 6.3, 7.5];
+const HEATS = [0.12, 0.2, 0.3, 0.42, 0.55, 0.7, 0.85, 1, 1.2, 1.45, 1.75, 2.1, 2.5, 3, 3.6, 4.3, 5.2, 6.3, 7.5];
 const CATKS = [1, 0.75, 0.55, 0.4, 0.3, 0.22];
 for (let li = a; li <= b; li++) {
   const target = 1 - 0.3 * li / 39, base = LEVELS[li];
@@ -38,6 +38,13 @@ for (let li = a; li <= b; li++) {
     const L = Object.assign({}, base, { heat, catK: k, s3: 1 });
     const good = []; for (let i = 0; i < 4; i++) { const r = run(L, 1, 5 + i * 104729, li); if (r.win && r.all) good.push(r.saved); }
     if (good.length) { good.sort((p, q) => p - q); catK = k; s3 = good[(good.length - 1) >> 1] - 2; ok = good.length; break; }
+  }
+  // if no cat toughness lets the expert save everyone, cool the fire until it can
+  for (let it = 0; !ok && it < 5; it++) {
+    heat = +(heat * 0.75).toFixed(3); info += ` (cooled to ${heat} for the cats)`;
+    const L = Object.assign({}, base, { heat, catK: CATKS[CATKS.length - 1], s3: 1 });
+    const good = []; for (let i = 0; i < 4; i++) { const r = run(L, 1, 5 + i * 104729, li); if (r.win && r.all) good.push(r.saved); }
+    if (good.length) { good.sort((p, q) => p - q); catK = CATKS[CATKS.length - 1]; s3 = good[(good.length - 1) >> 1] - 2; ok = good.length; }
   }
   console.log(`${li} ${heat} ${s3} ${catK} // ${base.name} target ${(target * 100).toFixed(0)}% ${info} expert-all ${ok}/4`);
 }

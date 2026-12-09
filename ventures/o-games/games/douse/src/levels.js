@@ -43,7 +43,7 @@ export const LEVELS = [
   { w: 0, name: 'Back Bedroom', limit: 65, stars: [40, 64, 84], tip: 'Aim through the doorway',
     buildings: [twoUp(12, { cats0: [7.5] })], fires: [fire(0, 1, 6.5), fire(0, 0, 6)] },
   { w: 0, name: 'Garage Sale', limit: 62, stars: [38, 62, 82],
-    buildings: [B(12, { w: 10, floors: [fl([5, 5], [it('boxes', 1), it('boxes', 2.2), it('table', 3.4), it('sofa', 5.8), it('shelf', 8.5)], [8], { win: ['L'] })] })], fires: [fire(0, 0, 2)] },
+    buildings: [B(12, { w: 10, floors: [fl([5, 5], [it('boxes', 1), it('boxes', 2.2), it('table', 3.4), it('sofa', 5.8), it('shelf', 8.5)], [8], { win: ['L'] })] })], fires: [fire(0, 0, 2), fire(0, 0, 8.5)] },
   { w: 0, name: 'Twin Cats', limit: 62, stars: [38, 62, 82],
     buildings: [twoUp(12, { cats0: [8], cats1: [4] })], fires: [fire(0, 0, 3), fire(0, 1, 7)] },
   { w: 0, name: 'Attic', limit: 60, stars: [36, 60, 80],
@@ -60,7 +60,7 @@ export const LEVELS = [
 
   // ---------------- Old Town: brick, sealed rooms, gas
   { w: 1, name: 'Bakery', limit: 60, stars: [36, 60, 80], tip: 'Cool the gas bottle!',
-    buildings: [B(12, { w: 10, mat: 'brick', roof: 'flat', floors: [fl([6, 4], [it('counter', 1), it('table', 3.5), it('gas', 7), it('shelf', 8.6)], [], { win: ['L'] }), fl([5, 5], [it('bed', 1), it('shelf', 4), it('sofa', 6)], [8])] })], fires: [fire(0, 0, 8)] },
+    buildings: [B(12, { w: 10, mat: 'brick', roof: 'flat', floors: [fl([6, 4], [it('counter', 1), it('table', 3.5), it('gas', 7), it('shelf', 8.6)], [], { win: ['L'] }), fl([5, 5], [it('bed', 1), it('shelf', 4), it('sofa', 6)], [8])] })], fires: [fire(0, 0, 8), fire(0, 1, 2)] },
   { w: 1, name: 'Sealed Flat', limit: 60, stars: [36, 58, 78], tip: 'Smoky rooms flash when opened',
     buildings: [B(12, { w: 10, mat: 'brick', roof: 'flat', floors: [fl([5, 5], [it('sofa', 1), it('table', 6), it('shelf', 8.5)], [3]), fl([10], [it('bed', 2), it('desk', 5), it('shelf', 8)], [], { win: ['L'] })] })], fires: [fire(0, 0, 8), fire(0, 1, 5)] },
   { w: 1, name: 'Bookshop', limit: 58, stars: [35, 58, 78],
@@ -100,7 +100,7 @@ export const LEVELS = [
   { w: 2, name: 'Fuel Depot', limit: 50, stars: [30, 50, 70], nozzles: ['jet', 'foam'],
     buildings: [B(12, { w: 16, mat: 'concrete', roof: 'flat', floors: [fl([8, 8], [it('oil', 1), it('oil', 2.4), it('gas', 4), it('oil', 5.5), it('crate', 9), it('oil', 11), it('gas', 13), it('oil', 14.5)], [7]), fl([16], [it('desk', 2), it('rack', 6), it('boxes', 10), it('desk', 13)], [14])] })], fires: [fire(0, 0, 2), fire(0, 0, 12)] },
   { w: 2, name: 'Lighthouse Inn', limit: 50, stars: [30, 50, 70], nozzles: ['jet', 'foam'],
-    buildings: [B(11, { w: 10, floors: [fl([5, 5], [it('counter', 1), it('oil', 3.5), it('table', 6), it('table', 8)], [9]), fl([5, 5], [it('bed', 1), it('curtain', 0.5), it('bed', 6)], [3]), fl([10], [it('boxes', 2), it('bed', 6)], [8], { win: ['L'] })] }), B(22.5, { w: 8, floors: [fl([8], [it('crate', 1), it('oil', 3), it('pallets', 5)], [6.5])] })], fires: [fire(0, 0, 3.5), fire(1, 0, 3.5)] },
+    buildings: [B(11, { w: 10, floors: [fl([5, 5], [it('counter', 1), it('oil', 3.5), it('table', 6), it('table', 8)], [9]), fl([5, 5], [it('bed', 1), it('curtain', 0.5), it('bed', 6)], [3]), fl([10], [it('boxes', 2), it('bed', 6)], [8], { win: ['L'] })] }), B(22.5, { w: 8, floors: [fl([8], [it('crate', 1), it('oil', 3), it('pallets', 5)], [6.5])] })], fires: [fire(0, 0, 3.5)] },
 
   // ---------------- Skyline: tall, wind, fog
   { w: 3, name: 'Night Shift', limit: 56, stars: [34, 56, 76], tip: 'Fog cools a whole room', nozzles: ['jet', 'foam', 'fog'],
@@ -128,7 +128,7 @@ export const LEVELS = [
 // Fills in bounds and truck position.
 export const GAP = 11.5, TRUCK_OFF = 7;
 // per-call-out [heat, 3-star %] from tools/calibrate.mjs
-const CALIB = { 0: [1.75, 89, 1], 1: [3.6, 69, 1], 2: [3.6, 80, 1], 3: [1.45, 78, 1], 4: [0.85, 74, 1], 5: [1.75, 70, 1], 6: [1.75, 66, 1], 7: [1, 79, 1], 8: [0.55, 66, 1], 9: [1, 74, 1], 10: [7.5, 71, 1], 11: [1.75, 67, 1], 12: [2.5, 59, 1], 13: [3, 58, 1], 14: [3, 59, 1], 15: [2.1, 70, 1], 16: [2.5, 61, 1], 17: [0.55, 0, 0.22], 18: [0.85, 63, 1], 19: [1.45, 70, 1], 20: [0.85, 94, 1], 21: [3, 62, 1], 22: [1.75, 64, 1], 23: [3, 69, 1], 24: [0.85, 79, 1], 25: [0.7, 74, 1], 26: [0.42, 65, 1], 27: [7.5, 68, 1], 28: [1.75, 79, 1], 29: [0.3, 76, 1], 30: [3, 62, 1], 31: [4.3, 67, 1], 32: [2.1, 64, 1], 33: [2.5, 65, 0.75], 34: [1.45, 70, 1], 35: [2.5, 65, 1], 36: [1, 62, 1], 37: [1.2, 74, 1], 38: [1.2, 70, 1], 39: [0.3, 79, 1] };
+const CALIB = { 0: [1.969, 85, 1], 1: [3.3, 61, 1], 2: [3.862, 77, 1], 3: [2.45, 71, 1], 4: [0.545, 60, 1], 5: [1.134, 78, 1], 6: [2.056, 65, 1], 7: [0.405, 82, 1], 8: [1.881, 64, 1], 9: [1.134, 73, 1], 10: [1.525, 75, 1], 11: [1.563, 67, 1], 12: [2.15, 62, 1], 13: [2.625, 57, 1], 14: [2.45, 59, 1], 15: [2.056, 66, 1], 16: [2.75, 60, 1], 17: [0.518, 78, 1], 18: [0.518, 74, 1], 19: [2.056, 70, 0.75], 20: [0.963, 91, 1], 21: [2.933, 65, 1], 22: [1.963, 62, 1], 23: [2.074, 70, 1], 24: [1.122, 62, 1], 25: [0.714, 75, 1], 26: [0.925, 63, 1], 27: [7.65, 69, 1], 28: [2.054, 78, 1], 29: [0.545, 82, 1], 30: [4.117, 64, 1], 31: [7.65, 65, 1], 32: [3.06, 64, 0.75], 33: [2.677, 68, 1], 34: [1.555, 74, 1], 35: [2.276, 69, 1], 36: [1.224, 66, 0.75], 37: [1.256, 74, 1], 38: [1.002, 63, 0.75], 39: [0.733, 66, 1] };
 export function prepLevel(L, idx) {
   const lv = JSON.parse(JSON.stringify(L));
   lv.wind = lv.wind || 0;
