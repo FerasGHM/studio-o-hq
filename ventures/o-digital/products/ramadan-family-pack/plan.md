@@ -65,7 +65,7 @@ Free 8-page sample for email capture.
 | Date | Milestone |
 | --- | --- |
 | 7-13 Dec | Build v1 in code (builder) |
-| 14-15 Dec | Auditor gate; Feras reviews the first one |
+| 14-15 Dec | Auditor gate (final; Feras does not review work) |
 | by 18 Dec | Gumroad store live (Feras opens the account); free sample live |
 | 18 Dec-8 Feb | Content: 3 pins/day, 1 short video/day of the real pages |
 | by 22 Dec | Paid pack live |

@@ -16,7 +16,8 @@ Asked for by Feras on 8 Dec 2026: every day, 50 new game ideas and 20 new app id
    - paying demand proven with a source;
    - we can build it to the bar;
    - the money reaches us (Gumroad/Paddle on the web; the store path isn't open yet);
-   - a marketing route we can run.
+   - a marketing route we can run;
+   - **not app-store spam** (Apple 4.3(b), Jun 2026): not in a saturated category Apple names (dating, flashlight, sound effects, wallpaper, simple timers, fortune telling, drinking games, fart/burp) and not indistinguishable from a widely available app, unless the case states a meaningfully different experience. Never plan near-duplicate apps for bulk submission to one developer account: Apple says repeated submissions can get the account removed. Source: research/2026-12-09-scan.md.
 5. **Previews:** a playable 1-hour prototype for each game survivor (canvas, mouse/touch/keys, sound, 2-3 levels). For each app survivor, a clickable core-screen preview. Test each headless with Playwright (no page errors, a screenshot, a bot input pass).
 6. **App business case** for each app survivor, per the template. A clean-context Auditor subagent checks the sources and facts before it goes to Feras. Apply the fixes.
 7. **Publish** `ideas/<date>/` (ideas.json, index.html, previews/) as one artifact ("Idea run <d Mon>"). Commit to the repo on a branch and open a PR.
