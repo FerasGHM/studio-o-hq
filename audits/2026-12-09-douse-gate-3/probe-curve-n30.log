@@ -1,0 +1,172 @@
+
+== skill1 nogear (N=30)
+lvl name             medT  minT  maxT  win%  stars(0/1/2/3)  medSaved  catsAll%
+L1  Kitchen Fire        90    41    95   100   0/0/0/30           92     100
+L2  Whiskers            26    22    63   100   0/0/1/29           75     100
+L3  Upstairs            34    22    52   100   0/0/0/30           88     100
+L4  Back Bedroom        36    31    54   100   0/0/2/28           76     100
+L5  Garage Sale         44    36    73    40   18/2/0/10          57      33
+L6  Twin Cats           49    42   107   100   0/0/0/30           91     100
+L7  Attic               37    29    46   100   0/0/1/29           76      97
+L8  Curtains            43    28   124   100   0/0/17/13          81     100
+L9  Next Door           36    34   105   100   0/0/0/30           73     100
+L10 Cul-de-sac          52    44   115   100   0/0/12/18          73     100
+L11 Bakery              68    28    72   100   0/1/21/8           72     100
+L12 Sealed Flat         29    22    85   100   0/0/1/29           73     100
+L13 Bookshop            20    20    49    13   26/3/0/1           58      13
+L14 Corner Cafe         48    21    55   100   0/0/0/30           82     100
+L15 Three Floors        22    21    45   100   0/0/0/30           75     100
+L16 Tailor              45    31    69   100   0/4/11/15          67      87
+L17 Row Houses          30    24    46   100   0/0/9/21           67     100
+L18 Market Day          43    34    60   100   0/0/16/14          77     100
+L19 Theatre             52    45    89   100   0/2/17/11          71     100
+L20 Old Town Hall       38    25    59   100   0/0/0/30           78     100
+L21 Net Shed            44    11    88   100   0/0/0/30           97     100
+L22 Fish Market         28    25    62   100   0/0/0/30           72     100
+L23 Rope Works          56    39   218   100   0/0/3/27           84     100
+L24 Boat Yard           61    31    67   100   0/0/0/30           78     100
+L25 Cold Store          37    28    54    97   1/1/2/26           70     100
+L26 Twin Sheds          57    42    89    87   4/18/8/0           66      97
+L27 Paint Store         41    33    63   100   0/4/26/0           66     100
+L28 Harbour Office      74    46    89   100   0/15/0/15          69      50
+L29 Fuel Depot          42    36    54   100   0/0/0/30           81     100
+L30 Lighthouse Inn      53    36    86   100   0/1/8/21           87     100
+L31 Night Shift         61    26    72   100   0/2/9/19           68     100
+L32 Penthouse           51    46    57   100   0/0/0/30           74     100
+L33 Windy Corner        42    32    68   100   0/0/7/23           74     100
+L34 Server Room         32    29    40     0   30/0/0/0           61       0
+L35 Hotel               63    44    83   100   0/5/11/14          73      83
+L36 Gusty Tower         40    33    57   100   0/0/3/27           78     100
+L37 Office Block        46    38    93    20   24/1/5/0           62      20
+L38 Restaurant Row      57    50    65   100   0/3/27/0           70     100
+L39 Sky Lobby           79    71    91   100   0/6/7/17           71      87
+L40 The Big Blaze       56    36    74    43   17/5/8/0           63      77
+
+== skill0.6 nogear (N=30)
+lvl name             medT  minT  maxT  win%  stars(0/1/2/3)  medSaved  catsAll%
+L1  Kitchen Fire        41    26    96   100   0/0/0/30           91     100
+L2  Whiskers            32    22    63    77   7/4/1/18           67      77
+L3  Upstairs            34    21    66   100   0/0/2/28           87     100
+L4  Back Bedroom        40    32    58   100   0/5/11/14          70     100
+L5  Garage Sale         69    36   107    90   3/5/2/20           80      87
+L6  Twin Cats           48    14    62   100   0/0/5/25           84     100
+L7  Attic               39    20   113    93   2/2/6/20           71      97
+L8  Curtains            43    30    76   100   0/1/17/12          81     100
+L9  Next Door           51    37   110   100   0/0/5/25           67     100
+L10 Cul-de-sac          57    43   107   100   0/4/21/5           68     100
+L11 Bakery              67    29    72    97   1/8/21/0           68      97
+L12 Sealed Flat         32    23    86    83   5/2/5/18           71     100
+L13 Bookshop            41    23    54    83   5/4/6/15           66      83
+L14 Corner Cafe         40    25    63    90   3/1/3/23           74     100
+L15 Three Floors        29    22    58   100   0/1/3/26           73     100
+L16 Tailor              47    30    68    67   10/4/6/10          64      67
+L17 Row Houses          33    27    50    93   2/2/19/7           65     100
+L18 Market Day          44    22    66    90   3/4/8/15           79      90
+L19 Theatre             57    38    75    83   5/2/10/13          72      83
+L20 Old Town Hall       51    36    72    93   2/1/5/22           75      93
+L21 Net Shed            46    42   103    97   1/3/1/25           96      87
+L22 Fish Market         34    26    76    93   2/1/3/24           71      93
+L23 Rope Works          56    31   299    90   3/1/0/26           79      90
+L24 Boat Yard           56    26   235    87   4/6/2/18           76      83
+L25 Cold Store          44    29    64    77   7/7/11/5           64     100
+L26 Twin Sheds          61    41    93    53   14/12/3/1          61      67
+L27 Paint Store         34    25    58    40   18/3/3/6           61      40
+L28 Harbour Office      82    40    98   100   0/2/6/22           71      87
+L29 Fuel Depot          48    28    70    80   6/3/3/18           74      90
+L30 Lighthouse Inn      67    43   175    97   1/8/4/17           83      97
+L31 Night Shift         60    23    69    97   1/3/7/19           68      97
+L32 Penthouse           53    42    63   100   0/0/3/27           73     100
+L33 Windy Corner        45    28    73    90   3/4/7/16           69      93
+L34 Server Room         31    30    56     0   30/0/0/0           61       0
+L35 Hotel               69    34    78    77   7/5/18/0           69      67
+L36 Gusty Tower         43    26    69    73   8/2/3/17           71      97
+L37 Office Block        47    38    92    17   25/3/2/0           62      20
+L38 Restaurant Row      56    40    72    83   5/21/4/0           66     100
+L39 Sky Lobby           76    42    91    80   6/10/8/6           69      43
+L40 The Big Blaze       54    38    73    53   14/6/7/3           63      97
+
+== skill0.4 nogear (N=30)
+lvl name             medT  minT  maxT  win%  stars(0/1/2/3)  medSaved  catsAll%
+L1  Kitchen Fire        37    26    90    97   1/0/1/28           88     100
+L2  Whiskers            32    22    64    73   8/1/1/20           75      73
+L3  Upstairs            35    23    82    90   3/1/3/23           84     100
+L4  Back Bedroom        42    28    59    80   6/11/8/5           61      80
+L5  Garage Sale         55    27    98    73   8/6/2/14           63      57
+L6  Twin Cats           54    35   112   100   0/2/11/17          81      97
+L7  Attic               39    21    62    90   3/2/4/21           68      90
+L8  Curtains            45    32    96    97   1/4/20/5           78     100
+L9  Next Door           48    35   105    97   1/2/9/18           66      97
+L10 Cul-de-sac          59    49   111    97   1/8/16/5           68     100
+L11 Bakery              61    25    75    97   1/13/14/2          67      97
+L12 Sealed Flat         32    22    77    60   12/2/6/10          65     100
+L13 Bookshop            42    23    64    70   9/2/7/12           64      70
+L14 Corner Cafe         48    23    63    77   7/2/2/19           70     100
+L15 Three Floors        34    25    59    93   2/6/4/18           68      93
+L16 Tailor              34    28    71    40   18/5/3/4           59      40
+L17 Row Houses          36    24    46    80   6/6/16/2           63     100
+L18 Market Day          45    25    75    90   3/6/7/14           77      90
+L19 Theatre             61    41    97    67   10/6/2/12          67      67
+L20 Old Town Hall       55    25    80   100   0/2/6/22           74     100
+L21 Net Shed            52    27   106    90   3/3/5/19           95      83
+L22 Fish Market         41    29    69    97   1/4/2/23           70      97
+L23 Rope Works          57    28   236    63   11/4/0/15          73      60
+L24 Boat Yard           51    34   210    80   6/3/1/20           77      80
+L25 Cold Store          42    26    68    50   15/9/4/2           60     100
+L26 Twin Sheds          63    43    90    57   13/13/4/0          61      63
+L27 Paint Store         29    23    72    37   19/4/4/3           61      37
+L28 Harbour Office      83    44   102   100   0/7/9/14           69      77
+L29 Fuel Depot          47    31    73    67   10/3/4/13          70      77
+L30 Lighthouse Inn      75    44   182    97   1/10/3/16          82      97
+L31 Night Shift         58    29    78    83   5/9/6/10           64      83
+L32 Penthouse           54    42    72   100   0/0/3/27           73     100
+L33 Windy Corner        46    25    71    87   4/4/9/13           68      80
+L34 Server Room         31    30    81     3   29/1/0/0           61       0
+L35 Hotel               62    32    75    60   12/9/9/0           64      47
+L36 Gusty Tower         49    23    61    70   9/7/8/6            65     100
+L37 Office Block        44    35   101    13   26/4/0/0           62      13
+L38 Restaurant Row      56    36    70    67   10/16/4/0          65     100
+L39 Sky Lobby           78    33    92    73   8/17/3/2           67      20
+L40 The Big Blaze       47    36   105    20   24/5/1/0           63      73
+
+== skill0.6 dist-gear (N=30)
+lvl name             medT  minT  maxT  win%  stars(0/1/2/3)  medSaved  catsAll%
+L1  Kitchen Fire        40    27    94   100   0/0/0/30           90     100
+L2  Whiskers            33    22    67    87   4/4/1/21           69      87
+L3  Upstairs            36    23    56   100   0/0/1/29           86     100
+L4  Back Bedroom        43    32    59    90   3/5/12/10          68      90
+L5  Garage Sale         68    38   109    87   4/2/1/23           78      80
+L6  Twin Cats           50    42   107   100   0/0/2/28           86     100
+L7  Attic               38    27    62    90   3/2/3/22           71      93
+L8  Curtains            43    30    79   100   0/1/19/10          81     100
+L9  Next Door           56    36   109   100   0/2/8/20           67     100
+L10 Cul-de-sac          60    46   106    97   1/6/19/4           69     100
+L11 Bakery              38    27    69   100   0/4/17/9           72      97
+L12 Sealed Flat         30    22    57   100   0/1/1/28           75     100
+L13 Bookshop            28    21    59    53   14/2/2/12          58      53
+L14 Corner Cafe         38    20    61    97   1/1/2/26           76     100
+L15 Three Floors        31    23    62    93   2/2/2/24           71      97
+L16 Tailor              47    33    72   100   0/1/6/23           69      93
+L17 Row Houses          33    25    43    90   3/9/18/0           63     100
+L18 Market Day          43    13    71    90   3/9/8/10           71      87
+L19 Theatre             44    14    73    90   3/2/2/23           92      93
+L20 Old Town Hall       58    39    72   100   0/1/8/21           79     100
+L21 Net Shed            44    37    67   100   0/4/1/25           96      90
+L22 Fish Market         39    26    68    90   3/9/2/16           68      90
+L23 Rope Works          47    40    76   100   0/1/0/29           85      97
+L24 Boat Yard           44    33    75   100   0/0/1/29           83     100
+L25 Cold Store          53    28    63   100   0/2/2/26           75     100
+L26 Twin Sheds          58    34    78    70   9/17/4/0           63      77
+L27 Paint Store         39    24    64    73   8/4/10/8           66      73
+L28 Harbour Office      67    29    86   100   0/0/5/25           74      90
+L29 Fuel Depot          44    30    61    93   2/1/2/25           80      97
+L30 Lighthouse Inn      76    36   130    93   2/6/8/14           81      93
+L31 Night Shift         52    22    67    83   5/0/8/17           68      83
+L32 Penthouse           52    44    60   100   0/0/0/30           74     100
+L33 Windy Corner        44    33    68   100   0/0/5/25           72     100
+L34 Server Room         39    26    68    90   3/4/2/21           76      70
+L35 Hotel               54    34    72    87   4/4/15/7           70      70
+L36 Gusty Tower         46    36    55   100   0/1/12/17          71     100
+L37 Office Block        62    43    97    67   10/6/2/12          66      70
+L38 Restaurant Row      55    42    72    93   2/2/18/8           71     100
+L39 Sky Lobby           75    51    91    97   1/4/7/18           75      70
+L40 The Big Blaze       58    46    75    77   7/8/9/6            67      97

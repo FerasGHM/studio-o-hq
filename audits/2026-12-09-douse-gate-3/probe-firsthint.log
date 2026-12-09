@@ -1,0 +1,12 @@
+1280x720 touch=0 ?e2e
+0.1s scene=game simT=0.2 truckTo=0 hints=0 hands=0 text="" toast=""
+2.4s scene=game simT=2.5 truckTo=null hints=0 hands=0 text="" toast="Glowing window: spray to cool"
+3.7s scene=game simT=3.8 truckTo=null hints=1 hands=1 text="Hold the mouse button to spray" toast="Glowing window: spray to cool"
+4.9s scene=game simT=5.0 truckTo=null hints=1 hands=1 text="Hold the mouse button to spray" toast=""
+errors []
+390x844 touch=1 
+0.1s scene=game simT=0.2 truckTo=0 hints=0 hands=0 text="" toast=""
+2.4s scene=game simT=2.5 truckTo=null hints=0 hands=0 text="" toast="Glowing window: spray to cool"
+3.7s scene=game simT=3.8 truckTo=null hints=1 hands=1 text="Hold on the fire to spray" toast="Glowing window: spray to cool"
+5.0s scene=game simT=5.1 truckTo=null hints=1 hands=1 text="Hold on the fire to spray" toast=""
+errors []

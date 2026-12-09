@@ -1,0 +1,23 @@
+t0.00 ctl drive=undefined goto=- spray=false truck.to=null spot=0
+t0.02 catMove x16.3 y3.5
+t0.02 ctl drive=null goto=- spray=false truck.to=null spot=0
+t1.52 ctl drive=null goto=- spray=true truck.to=null spot=0
+t1.83 glass by water x12.3 y1.8
+t1.88 ctl drive=null goto=3.0 spray=true truck.to=null spot=0
+t2.03 catWindow x12.8 y3.5
+t2.03 ctl drive=null goto=3.0 spray=false truck.to=null spot=0
+t2.47 glass by open x12.3 y4.8
+t2.47 catSaved x12.8 y3.5
+t2.47 ctl drive=null goto=3.0 spray=true truck.to=null spot=0
+t2.75 ctl drive=null goto=- spray=true truck.to=null spot=0
+t6.50 ctl drive=null goto=1.5 spray=true truck.to=null spot=0
+t7.32 ctl drive=null goto=- spray=true truck.to=null spot=0
+t12.12 ctl drive=null goto=- spray=false truck.to=null spot=0
+t14.47 ctl drive=null goto=- spray=true truck.to=null spot=0
+t17.50 glass by heat x21.8 y1.8
+t17.50 backdraft x21.8 y1.8
+t17.50 glass by heat x21.8 y4.8
+t17.50 backdraft x21.8 y4.8
+t17.52 drive
+t20.75 lost
+end LOST 20.8 58%
