@@ -1,0 +1,18 @@
+3-10 1280x720 dpr1 cpu x4: frames 133 median 50.0 ms p90 66.7 ms p99 100.0 ms
+4-10 1280x720 dpr1 cpu x4: frames 243 median 33.3 ms p90 50.0 ms p99 83.3 ms
+1-1 1280x720 dpr1 cpu x4: frames 191 median 33.3 ms p90 50.0 ms p99 66.8 ms
+3-10 1280x720 dpr2 cpu x4: frames 40 median 133.4 ms p90 183.4 ms p99 216.7 ms
+3-10 390x844 dpr3 cpu x4: frames 99 median 66.7 ms p90 100.0 ms p99 116.8 ms
+3-10 1280x720 dpr1 cpu x1: frames 461 median 16.7 ms p90 16.7 ms p99 16.8 ms
+lite: 3-10 1280x720 dpr2 cpu x4: frames 206 median 33.3 ms p90 50.1 ms p99 83.3 ms
+lite: 3-10 390x844 dpr3 cpu x4: frames 336 median 16.7 ms p90 33.4 ms p99 50.1 ms
+--- repeat runs
+3-10 1280x720 dpr1 cpu x4: frames 131 median 50.0 ms p90 66.7 ms p99 83.4 ms
+4-10 1280x720 dpr1 cpu x4: frames 187 median 33.4 ms p90 50.0 ms p99 66.6 ms
+3-10 1280x720 dpr1 cpu x4: frames 111 median 50.0 ms p90 83.3 ms p99 183.3 ms
+4-10 1280x720 dpr1 cpu x4: frames 236 median 33.3 ms p90 33.4 ms p99 50.1 ms
+--- baseline: round-1 build 12f8771, same session
+12f8771: 3-10 1280x720 dpr1 cpu x4: frames 163 median 49.9 ms p90 50.1 ms p99 66.7 ms
+12f8771: 4-10 1280x720 dpr1 cpu x4: frames 212 median 33.3 ms p90 50.1 ms p99 83.3 ms
+12f8771: 3-10 1280x720 dpr1 cpu x4: frames 160 median 33.4 ms p90 66.7 ms p99 100.0 ms
+12f8771: 4-10 1280x720 dpr1 cpu x4: frames 199 median 33.3 ms p90 66.6 ms p99 83.4 ms
