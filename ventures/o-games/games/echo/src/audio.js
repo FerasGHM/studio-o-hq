@@ -18,7 +18,8 @@ export function unlock() {
     sfx = ac.createGain(); sfx.connect(master); mus = ac.createGain(); mus.gain.value = 0.55; mus.connect(master);
     verb = ac.createConvolver(); verb.buffer = impulse(3.2, 2.6); verbIn = ac.createGain(); verbIn.gain.value = 0.9; verbIn.connect(verb); verb.connect(master);
     sfxWet = ac.createGain(); sfxWet.connect(verbIn); musWet = ac.createGain(); musWet.connect(verbIn);
-    const load = (k, u) => fetch(u).then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a)).then(b => { buf[k] = b; }).catch(() => {});
+    const load = (k, u) => { try { const bin = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      ac.decodeAudioData(a.buffer, b => { buf[k] = b; }, () => {}); } catch (e) {} };
     load('drip', dripU); load('crash', crashU); load('thud', thudU); load('pebble', pebbleU); load('sparkle', sparkleU); load('exit', exitU); load('fall', fallU);
     applyMute();
   }
