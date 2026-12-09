@@ -23,8 +23,8 @@ const ROOMFUEL = 0.3, ROOMIGN = 0.72;
 export function gearFrom(up) {
   const p = up.pressure | 0, t = up.tank | 0, m = up.pump | 0, l = up.ladder | 0;
   return {
-    speed: 15 + p * 1.6, power: 1 + p * 0.22,
-    tank: 100 + t * 35, pump: 6 + m * 2.2, flow: 10,
+    speed: 15 + p * 1.6, power: 1 + p * 0.15,
+    tank: 100 + t * 28, pump: 6 + m * 1.6, flow: 10,
     ladderV: 4.2 + l * 0.9, reach: 0, // reach added from level height
   };
 }
@@ -161,7 +161,7 @@ export function createSim(lv, gear, opts = {}) {
   const CATK = lv.catK || 1; // per call-out cat toughness (calibrated so every cat can be saved)
   S.basketFor = (ay, by) => { const ny = by + 1.15; let t = by; if (ay > ny + S.UP) t = ay - S.UP - 1.15; else if (ay < ny - S.DOWN) t = ay + S.DOWN - 1.15; return Math.max(S.basket.minY, Math.min(S.basket.maxY, t)); };
   let calm = 0, fireTick = 0, compTick = 0;
-  S.burning = 0; S.heatSum = 0; S.done = false; S.lost = false; S.graceUntil = 10;
+  S.burning = 0; S.heatSum = 0; S.done = false; S.lost = false; S.graceUntil = 10; S.watch = []; S.riskyBreakAt = -9;
 
   function solidForWater(k) {
     const t = type[k];
@@ -182,7 +182,9 @@ export function createSim(lv, gear, opts = {}) {
     if (cp >= 0 && S.smoke[cp] > BD_SMOKE) {
       let hot = 0; for (let k = 0; k < N; k++) if (comp[k] === cp && (burn[k] > 0 || heat[k] > 0.35)) hot++;
       if (hot > 0) {
-        for (let k = 0; k < N; k++) if (comp[k] === cp && fuel[k] > 0.05 && wet[k] < 0.3) { heat[k] = Math.max(heat[k], 1.1); burn[k] = Math.max(burn[k], 0.6); }
+        // a flash from glass the player broke fills the room; glass that gave from heat flashes near the window only
+        const R2 = by === 'heat' ? 3 * 3 : 1e9;
+        for (let k = 0; k < N; k++) if (comp[k] === cp && fuel[k] > 0.05 && wet[k] < 0.3) { const dx = x0 + ((k % NX) + 0.5) * CELL - w.x, dy = ((k / NX | 0) + 0.5) * CELL - w.y; if (dx * dx + dy * dy > R2) continue; heat[k] = Math.max(heat[k], by === 'heat' ? 0.95 : 1.1); burn[k] = Math.max(burn[k], by === 'heat' ? 0.45 : 0.6); }
         S.smoke[cp] *= 0.3;
         ev({ type: 'backdraft', x: w.x, y: w.y, dir: w.side === 'L' ? -1 : 1 });
       }
@@ -408,9 +410,11 @@ export function createSim(lv, gear, opts = {}) {
       if (w.lap < 0.35) continue;
       const up = S.windows.find(u => u.b === w.b && u.side === w.side && u.f === w.f + 1);
       if (!up) continue;
-      if (!up.open) { for (let r = up.r0; r <= up.r1; r++) glass[idx(up.c, r)] -= dt * w.lap * 0.12; if (glass[idx(up.c, up.r0)] <= 0) breakWindow(up.c, up.r0, 'heat'); }
+      if (!up.open) { const rk = S.winRisk(up); if (rk > 0 && (S.watch[up.b] == null || S.t < Math.max(S.watch[up.b] + 8, S.graceUntil + 0.4) || S.t - S.riskyBreakAt < 2)) continue; for (let r = up.r0; r <= up.r1; r++) glass[idx(up.c, r)] -= dt * w.lap * 0.12; if (glass[idx(up.c, up.r0)] <= 0) { if (rk > 0) S.riskyBreakAt = S.t; breakWindow(up.c, up.r0, 'heat'); } }
       else { const uci = up.side === 'L' ? up.c + 1 : up.c - 1; for (let r = up.r0; r <= up.r1; r++) { const j = idx(uci, r); if (wet[j] < 0.3) H[j] = Math.min(1.5, H[j] + dt * w.lap * 0.5); } }
     }
+    // which building the crew is looking at (parked in front of it)
+    if (S.truck.to == null) { const b = Math.min(S.truck.spot, lv.buildings.length - 1); if (S.watch[b] == null) S.watch[b] = S.t; }
     // closed windows crack and fail when the room behind them is very hot
     for (const w of S.windows) {
       if (w.open) continue;
@@ -419,8 +423,11 @@ export function createSim(lv, gear, opts = {}) {
       h /= (w.r1 - w.r0 + 1);
       w.hot = h;
       // a smoke-logged room is oxygen-starved, so its glass holds longer; a jet on the glass cools it further
-      if (h > 0.85) { if (S.winRisk(w) > 0 && S.t < S.graceUntil + 0.4) continue;
-        const slow = (S.winRisk(w) > 0 ? 0.5 : 1) * (wet[idx(w.c, w.r0)] > 0.2 ? 0.25 : 1); for (let r = w.r0; r <= w.r1; r++) glass[idx(w.c, r)] -= dt * (h - 0.6) * 0.35 * slow; if (glass[idx(w.c, w.r0)] <= 0) breakWindow(w.c, w.r0, 'heat'); }
+      // glowing glass holds until its building has been in front of the crew for 8 s, and only one glowing window
+      // per 2 s may give from heat, so a flash is never a surprise pile-up
+      if (h > 0.85) { const rk = S.winRisk(w); if (rk > 0 && (S.watch[w.b] == null || S.t < Math.max(S.watch[w.b] + 8, S.graceUntil + 0.4) || S.t - S.riskyBreakAt < 2)) continue;
+        w.failing = rk > 0 && glass[idx(w.c, w.r0)] < 0.4;
+        const slow = (S.winRisk(w) > 0 ? 0.5 : 1) * (wet[idx(w.c, w.r0)] > 0.2 ? 0.25 : 1); for (let r = w.r0; r <= w.r1; r++) glass[idx(w.c, r)] -= dt * (h - 0.6) * 0.35 * slow; if (glass[idx(w.c, w.r0)] <= 0) { if (rk > 0) S.riskyBreakAt = S.t; breakWindow(w.c, w.r0, 'heat'); } }
     }
     // hazards: gas canisters cook off
     for (const it of S.items) {
@@ -498,6 +505,7 @@ export function createSim(lv, gear, opts = {}) {
   // the fire has a head start: it burns until it reaches the call-out's size (or the time cap) before the crew arrives
   const want = lv.preCells || 0;
   for (let i = 0, n = Math.round((lv.pre ?? 1) * 20); want ? (i < 4 || S.burning < want) && i < 400 : i < n; i++) { fireStep(STEP * FIRE_EVERY); if (i % 20 === 19) computeComps(); }
+  S.watch = []; S.riskyBreakAt = -9;
   // the crew arrives to intact glass: heat damage from the head start doesn't carry over
   for (const w of S.windows) if (!w.open) for (let r = w.r0; r <= w.r1; r++) glass[idx(w.c, r)] = 1;
   S.events.length = 0;

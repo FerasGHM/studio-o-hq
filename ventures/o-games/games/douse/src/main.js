@@ -51,9 +51,9 @@ const unlocked = i => i === 0 || !!(save.levels[i - 1] && save.levels[i - 1].sta
 const nextLevel = () => { for (let i = 0; i < LEVELS.length; i++) if (!(save.levels[i] && save.levels[i].stars > 0)) return i; return LEVELS.length - 1; };
 
 export const UPGRADES = [
-  { id: 'pressure', name: 'Pressure', icon: UP_ICON.pressure, max: 5, cost: [250, 700, 1500, 3000, 5600], eff: t => `${Math.round(15 + t * 1.6)} m/s stream, ${Math.round((1 + t * 0.22) * 100)}% knockdown` },
-  { id: 'tank', name: 'Bigger Tank', icon: UP_ICON.tank, max: 4, cost: [300, 850, 1900, 3800], eff: t => `${100 + t * 35} L of water` },
-  { id: 'pump', name: 'Faster Pump', icon: UP_ICON.pump, max: 4, cost: [300, 850, 1900, 3800], eff: t => `${(6 + t * 2.2).toFixed(1)} L/s refill` },
+  { id: 'pressure', name: 'Pressure', icon: UP_ICON.pressure, max: 5, cost: [250, 700, 1500, 3000, 5600], eff: t => `${Math.round(15 + t * 1.6)} m/s stream, ${Math.round((1 + t * 0.15) * 100)}% knockdown` },
+  { id: 'tank', name: 'Bigger Tank', icon: UP_ICON.tank, max: 4, cost: [300, 850, 1900, 3800], eff: t => `${100 + t * 28} L of water` },
+  { id: 'pump', name: 'Faster Pump', icon: UP_ICON.pump, max: 4, cost: [300, 850, 1900, 3800], eff: t => `${(6 + t * 1.6).toFixed(1)} L/s refill` },
   { id: 'ladder', name: 'Quick Ladder', icon: UP_ICON.ladder, max: 3, cost: [400, 1200, 2800], eff: t => `${(4.2 + t * 0.9).toFixed(1)} m/s ladder` },
 ];
 
@@ -296,7 +296,8 @@ function showGo() {
 function showHud() {
   ui.innerHTML = '';
   hudEl = document.createElement('div'); hudEl.className = 'hud';
-  const ticks = lv.stars.map((s, i) => `<span class="tick" data-i="${i}" style="left:${s}%">${I.star}</span>`).join('');
+  const tp = lv.stars.slice(); for (let i = 1; i < tp.length; i++) tp[i] = Math.max(tp[i], tp[i - 1] + 9); const over = tp[tp.length - 1] - 97; if (over > 0) for (let i = tp.length - 1; i >= 0; i--) tp[i] = Math.min(tp[i], 97 - (tp.length - 1 - i) * 9);
+  const ticks = lv.stars.map((s, i) => `<span class="tick" data-i="${i}" style="left:${tp[i]}%">${I.star}</span>`).join('');
   const cats = S.cats.map((c, i) => `<span class="cat" data-i="${i}">${I.cat}</span>`).join('');
   const noz = lv.nozzles.length > 1 ? `<div class="nozzles">${lv.nozzles.map((n, i) => `<button class="noz ${n === S.ctl.nozzle ? 'on' : ''}" data-n="${n}" aria-label="${NOZ_NAME[n]}">${NOZ_ICON[n]}<small>${coarse ? NOZ_NAME[n] : `${i + 1} ${NOZ_NAME[n]}`}</small></button>`).join('')}</div>` : '';
   hudEl.innerHTML = `
@@ -339,7 +340,7 @@ function updateHud() {
     const byPct = lv.stars.filter(s => p >= s).length, lit = byPct === 0 ? 0 : Math.max(1, byPct - lostN);
     lv.stars.forEach((s, i) => { const t = hudEl.querySelector(`.tick[data-i="${i}"]`); if (i >= lit && !t.classList.contains('gone')) { t.classList.add('gone'); sfx.starLost(); } });
   }
-  if (!hinted.smoky && S.truck.to == null && S.windows.some(w => S.winRisk(w) > 0.6)) hint('smoky');
+  if (!hinted.smoky && S.truck.to == null && (li !== 0 || S.t > 7) && S.windows.some(w => S.winRisk(w) > 0.6)) hint('smoky');
   // drive buttons: which way are the other spots, and is there fire off-screen that way?
   const dl = hudEl.querySelector('.drv[data-d="-1"]'), dr = hudEl.querySelector('.drv[data-d="1"]');
   if (dl) {

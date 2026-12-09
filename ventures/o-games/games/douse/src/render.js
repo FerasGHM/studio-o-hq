@@ -207,7 +207,8 @@ export function drawFrame(g, S, lv, theme, o) {
     const wx = wd.x - CELL / 2 + 0.05, wy = wd.r0 * CELL + 0.05, ww = CELL - 0.1, wh = 3 * CELL - 0.1, pu = 0.5 + 0.5 * Math.sin(now * 7 + wd.x);
     g.fillStyle = `rgba(40,30,36,${0.55 * rk})`; g.fillRect(wx, wy, ww, wh);
     g.fillStyle = `rgba(255,120,40,${(0.15 + 0.35 * pu) * rk})`; g.fillRect(wx, wy, ww, wh * (0.3 + 0.2 * pu));
-    if (rk > 0.6) { g.save(); g.translate(wd.x, wy + wh + 0.45); g.scale(1, -1); g.font = '0.62px "Lilita One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 0.14; g.strokeStyle = INK; g.strokeText('!', 0, 0); g.fillStyle = '#ffb02e'; g.fillText('!', 0, 0); g.restore(); }
+    if (wd.failing) { const fp = Math.sin(now * 22) > 0; g.strokeStyle = fp ? '#ff3b2e' : '#fff3b0'; g.lineWidth = 0.12; g.strokeRect(wx, wy, ww, wh); }
+    if (rk > 0.6) { g.save(); g.translate(wd.x, wy + wh + 0.45); if (wd.failing) { const sc = 1.25 + 0.25 * Math.sin(now * 22); g.scale(sc, sc); } g.scale(1, -1); g.font = '0.62px "Lilita One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 0.14; g.strokeStyle = INK; g.strokeText('!', 0, 0); g.fillStyle = '#ffb02e'; g.fillText('!', 0, 0); g.restore(); }
   }
   // cats never shrink below ~26 px on screen (zoomed-out towers on phones)
   const catBig = Math.min(1.7, Math.max(1, 26 / (0.78 * 1.3 * s)));
