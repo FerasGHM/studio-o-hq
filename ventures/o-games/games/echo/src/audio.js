@@ -9,7 +9,7 @@ import fallU from '../assets/sfx/fall.mp3';
 
 let ac = null, master, sfx, mus, verb, verbIn, comp, sfxWet, musWet, air = null, buf = {}, sfxOn = true, musOn = true, extMute = false;
 // Per-event trims, measured with tools/loudness.cjs (events within ±3 LU of each other).
-const TR = { ping: 4.519, crystal: 2.291, drip: 0.437, moth: 6.998, luna: 1.059, empty: 46.774, die: 0.881, crack: 7.413, fall: 0.923, shatter: 1.972, win: 0.417, star: 8.222, ui: 47.3, spider: 40.272, echo: 16.032, flap: 21.135 };
+const TR = { ping: 4.519, crystal: 2.291, drip: 0.437, moth: 6.998, luna: 1.059, empty: 46.774, die: 0.881, crack: 7.413, fall: 0.923, shatter: 3.1, win: 0.417, star: 8.222, ui: 47.3, spider: 40.272, echo: 16.032, flap: 21.135 };
 let trim = 1;
 let musicTimer = null, musicWorld = -1, nextBar = 0, bar = 0, lastEcho = 0, echoBudget = 0;
 
@@ -25,7 +25,8 @@ function graph() {
 function norm(b) {
   const w = Math.floor(b.sampleRate * 0.05); let best = 1e-9;
   for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); let acc = 0; for (let i = 0; i < d.length; i++) { acc += d[i] * d[i]; if (i >= w) acc -= d[i - w] * d[i - w]; if (i >= w - 1) best = Math.max(best, acc / w); } }
-  const k = Math.pow(10, -12 / 20) / Math.sqrt(best);
+  let pk = 1e-9; for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); }
+  const k = Math.min(Math.pow(10, -12 / 20) / Math.sqrt(best), 0.94 / pk); // never clip
   for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = Math.max(-1, Math.min(1, d[i] * k)); }
   return b;
 }

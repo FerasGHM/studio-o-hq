@@ -118,7 +118,7 @@ export function draw(S, fx, t) {
   const k0 = idxOf(u0, cave.n), k1 = idxOf(u1, cave.n);
   const fade = S.fade, now = S.t, exitU = cave.len;
   const exitLight = u => Math.max(0, Math.min(0.85, (u - (exitU - 650)) / 650 * 0.85), Math.min(0.7, (620 - u) / 420 * 0.7));
-  const alphaOf = (lit, u, str = 1) => { const a = now - lit; let v = a < 0 ? 0 : Math.max(0, 1 - a / fade); v = v * v * (3 - 2 * v) * str * Math.min(1, a / 0.06); return Math.max(v, exitLight(u), fx.deathReveal); };
+  const alphaOf = (lit, u, str = 1) => { const a = now - lit; let v = a < 0 ? 0 : Math.max(0, 1 - a / fade); v = v * v * (3 - 2 * v) * str; return Math.max(v, exitLight(u), fx.deathReveal); };
 
   // entrance glow and exit moonlight
   if (cam < 700) { g.globalAlpha = 0.5; g.drawImage(glow.exit, -620, ACROSS / 2 - 380, 900, 760); g.globalAlpha = 1; }
