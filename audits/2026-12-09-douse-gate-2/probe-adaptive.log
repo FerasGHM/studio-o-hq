@@ -1,0 +1,4 @@
+dpr 1 cpu x1: 0-8 s median 16.7 p95 16.7 | 8-16 s median 16.7 p95 16.8 | backing px/css 1 (device 1), cam.rs 1
+dpr 1 cpu x4: 0-8 s median 16.7 p95 33.4 | 8-16 s median 16.7 p95 33.4 | backing px/css 1 (device 1), cam.rs 0.7
+dpr 2 cpu x1: 0-8 s median 16.7 p95 16.7 | 8-16 s median 16.7 p95 33.3 | backing px/css 2 (device 2), cam.rs 1
+dpr 2 cpu x4: 0-8 s median 16.7 p95 66.7 | 8-16 s median 16.7 p95 33.4 | backing px/css 1 (device 2), cam.rs 0.7

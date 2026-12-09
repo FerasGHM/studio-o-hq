@@ -1,0 +1,33 @@
+2026-12-08 base=Gusty Tower     w0 bot: OUT 24s 75% stars 3 cats 3/3 | lost before control 0 | idle LOST 42s
+2026-12-09 base=Row Houses      w0 bot: OUT 37s 71% stars 3 cats 2/2 | lost before control 0 | idle LOST 35s
+2026-12-10 base=Server Room     w0 bot: OUT 33s 91% stars 3 cats 3/3 | lost before control 0 | idle running 300s
+2026-12-11 base=Three Floors    w0 bot: OUT 35s 78% stars 3 cats 2/2 | lost before control 0 | idle LOST 25s
+2026-12-12 base=Penthouse       w0 bot: OUT 13s 87% stars 3 cats 2/2 | lost before control 0 | idle running 300s
+2026-12-13 base=Bookshop        w0 bot: OUT 33s 95% stars 3 cats 2/2 | lost before control 0 | idle OUT 61s
+2026-12-14 base=Lighthouse Inn  w0 bot: OUT 80s 91% stars 3 cats 4/4 | lost before control 0 | idle running 300s
+2026-12-15 base=Bakery          w0 bot: OUT 23s 95% stars 3 cats 1/1 | lost before control 0 | idle LOST 27s
+2026-12-16 base=Harbour Office  w0 bot: OUT 59s 74% stars 3 cats 3/3 | lost before control 0 | idle running 300s
+2026-12-17 base=Next Door       w0 bot: OUT 39s 63% stars 2 cats 2/2 | lost before control 0 | idle LOST 31s
+2026-12-18 base=Twin Sheds      w0 bot: OUT 46s 86% stars 3 cats 3/3 | lost before control 0 | idle running 300s
+2026-12-19 base=Attic           w0 bot: OUT 35s 83% stars 3 cats 1/1 | lost before control 0 | idle LOST 21s
+2026-12-20 base=Boat Yard       w0 bot: OUT 60s 83% stars 3 cats 2/2 | lost before control 0 | idle LOST 45s
+2026-12-21 base=Garage Sale     w0 bot: OUT 88s 86% stars 3 cats 1/1 | lost before control 0 | idle LOST 37s
+2026-12-22 base=Fish Market     w0 bot: OUT 12s 90% stars 3 cats 2/2 | lost before control 0 | idle OUT 64s
+2026-12-23 base=Sky Lobby       w0 bot: OUT 69s 82% stars 3 cats 4/4 | lost before control 0 | idle LOST 46s
+2026-12-24 base=Old Town Hall   w0 bot: OUT 55s 80% stars 3 cats 3/3 | lost before control 0 | idle running 300s
+2026-12-25 base=Office Block    w0 bot: OUT 22s 94% stars 3 cats 4/4 | lost before control 0 | idle running 300s
+2026-12-26 base=Market Day      w0 bot: OUT 15s 97% stars 3 cats 2/2 | lost before control 0 | idle LOST 30s
+2026-12-27 base=Hotel           w0 bot: OUT 82s 64% stars 1 cats 4/4 | lost before control 0 | idle LOST 54s
+2026-12-28 base=Tailor          w0 bot: OUT 26s 84% stars 3 cats 2/2 | lost before control 0 | idle LOST 51s
+2026-12-29 base=Windy Corner    w0 bot: OUT 28s 86% stars 3 cats 3/3 | lost before control 0 | idle running 300s
+2026-12-30 base=Corner Cafe     w0 bot: OUT 40s 80% stars 3 cats 1/1 | lost before control 0 | idle LOST 23s
+2026-12-31 base=Night Shift     w0 bot: OUT 63s 71% stars 3 cats 3/3 | lost before control 0 | idle LOST 40s
+2027-01-01 base=Sealed Flat     w3 bot: OUT 9s 72% stars 3 cats 1/1 | lost before control 0 | idle LOST 17s
+2027-01-02 base=Fuel Depot      w3 bot: OUT 30s 67% stars 1 cats 2/2 | lost before control 0 | idle LOST 14s
+2027-01-03 base=Cul-de-sac      w3 bot: LOST 24s 63% stars 0 cats 1/2 | lost before control 0 | idle LOST 21s
+2027-01-04 base=Paint Store     w3 bot: OUT 41s 80% stars 3 cats 2/2 | lost before control 0 | idle LOST 20s
+2027-01-05 base=Curtains        w3 bot: OUT 45s 91% stars 3 cats 1/1 | lost before control 0 | idle LOST 61s
+2027-01-06 base=Cold Store      w3 bot: OUT 71s 69% stars 3 cats 3/3 | lost before control 0 | idle LOST 28s
+
+base levels used: {"Gusty Tower":1,"Row Houses":1,"Server Room":1,"Three Floors":1,"Penthouse":1,"Bookshop":1,"Lighthouse Inn":1,"Bakery":1,"Harbour Office":1,"Next Door":1,"Twin Sheds":1,"Attic":1,"Boat Yard":1,"Garage Sale":1,"Fish Market":1,"Sky Lobby":1,"Old Town Hall":1,"Office Block":1,"Market Day":1,"Hotel":1,"Tailor":1,"Windy Corner":1,"Corner Cafe":1,"Night Shift":1,"Sealed Flat":1,"Fuel Depot":1,"Cul-de-sac":1,"Paint Store":1,"Curtains":1,"Cold Store":1} 
+dailies with a cat lost before the player can act: 0/30; dailies won with no input: 2/30

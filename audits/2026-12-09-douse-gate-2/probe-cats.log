@@ -1,0 +1,78 @@
+L2 Whiskers        cats[b0f0@6.8m fire-same-floor@2]
+    runs: S@16 | S@16 | S@14 | S@17 | S@14 | S@29 | S@16 | S@17
+L3 Upstairs        cats[b0f1@7.3m fire-same-floor@2]
+    runs: S@33 | S@31 | S@14 | S@19 | S@16 | S@18 | S@31 | S@16
+L4 Back Bedroom    cats[b0f0@7.8m fire-same-floor@6]
+    runs: S@26 | S@21 | S@42 | S@22 | S@28 | S@27 | S@14 | S@29
+L5 Garage Sale     cats[b0f0@8.3m fire-same-floor@2/8.5]
+    runs: S@36 | L@33 | L@33 | L@33 | L@33 | S@35 | S@39 | L@33
+L6 Twin Cats       cats[b0f0@8.3m fire-same-floor@3; b0f1@4.3m fire-same-floor@7]
+    runs: S@13,S@3 | S@15,S@3 | S@14,S@3 | S@20,S@3 | S@15,S@3 | S@14,S@3 | S@19,S@3 | S@15,S@3
+L7 Attic           cats[b0f1@6.3m fire-same-floor@2]
+    runs: S@29 | S@34 | S@30 | S@29 | S@18 | S@31 | S@29 | S@37
+L8 Curtains        cats[b0f1@8.3m]
+    runs: S@9 | S@9 | S@9 | S@9 | S@9 | S@9 | S@9 | S@9
+L9 Next Door       cats[b0f0@6.3m; b1f1@5.3m]
+    runs: S@6,S@29 | S@6,S@21 | S@5,S@20 | S@6,S@27 | S@6,S@26 | S@6,S@26 | S@6,S@27 | S@6,S@27
+L10 Cul-de-sac      cats[b0f0@7.3m; b1f1@3.3m]
+    runs: S@8,S@5 | S@8,S@5 | S@8,S@5 | S@8,S@5 | S@8,S@5 | S@8,S@5 | S@8,S@5 | S@8,S@5
+L11 Bakery          cats[b0f1@8.3m fire-same-floor@2]
+    runs: S@13 | S@13 | S@17 | S@18 | S@17 | S@12 | S@14 | S@14
+L12 Sealed Flat     cats[b0f0@3.3m fire-same-floor@8]
+    runs: S@1 | S@1 | S@1 | S@1 | S@1 | S@1 | S@1 | S@1
+L13 Bookshop        cats[b0f0@9.3m fire-same-floor@3; b0f1@4.3m fire-same-floor@7]
+    runs: S@37,S@2 | ?,S@2 | S@31,S@2 | ?,S@2 | ?,S@2 | S@32,S@2 | S@32,S@2 | S@36,S@2
+L14 Corner Cafe     cats[b0f1@9.3m]
+    runs: S@6 | S@6 | S@6 | S@6 | S@6 | S@6 | S@6 | S@6
+L15 Three Floors    cats[b0f1@7.8m; b0f2@3.3m fire-same-floor@7]
+    runs: S@5,S@13 | S@5,? | S@5,S@16 | S@5,S@25 | S@5,S@16 | S@5,S@11 | S@5,S@22 | S@5,S@29
+L16 Tailor          cats[b0f0@8.3m fire-same-floor@2; b0f2@3.3m]
+    runs: S@23,S@3 | S@55,S@3 | S@56,S@3 | S@23,S@3 | S@25,S@3 | S@23,S@3 | S@24,S@3 | S@25,S@3
+L17 Row Houses      cats[b0f1@5.3m; b1f0@2.3m]
+    runs: S@8,S@5 | S@8,S@5 | S@8,S@5 | S@8,S@5 | S@8,S@5 | S@8,S@5 | S@8,S@5 | S@8,S@5
+L18 Market Day      cats[b0f0@6.8m fire-same-floor@1.5; b0f1@10.3m fire-same-floor@2/11]
+    runs: S@49,S@15 | S@17,S@17 | S@17,S@18 | S@36,S@13 | S@16,S@17 | S@17,S@18 | S@16,S@17 | S@24,S@15
+L19 Theatre         cats[b0f0@9.3m fire-same-floor@6; b0f1@3.3m]
+    runs: L@36,S@2 | S@41,S@2 | S@44,S@2 | S@38,S@2 | S@38,S@2 | S@43,S@2 | S@40,S@2 | S@42,S@2
+L20 Old Town Hall   cats[b0f0@11.3m fire-same-floor@2; b0f1@4.3m fire-same-floor@9; b0f2@10.3m]
+    runs: S@44,S@14,S@7 | S@38,S@13,S@7 | S@25,S@10,S@7 | S@57,S@12,S@7 | S@30,S@18,S@7 | S@50,S@10,S@7 | S@60,S@22,S@7 | S@23,S@11,S@7
+L21 Net Shed        cats[b0f0@10.8m fire-same-floor@3.5]
+    runs: S@12 | S@11 | S@11 | S@11 | S@11 | S@12 | S@11 | S@11
+L22 Fish Market     cats[b0f0@12.8m fire-same-floor@5.5; b0f1@4.3m]
+    runs: S@56,S@10 | S@59,S@10 | S@31,S@10 | ?,S@10 | S@32,S@10 | S@59,S@10 | S@59,S@10 | S@50,S@10
+L23 Rope Works      cats[b0f0@12.8m fire-same-floor@2; b0f1@3.3m fire-same-floor@11]
+    runs: ?,S@23 | ?,S@17 | ?,? | ?,S@30 | S@49,S@26 | ?,? | ?,? | ?,S@23
+L24 Boat Yard       cats[b0f0@14.3m fire-same-floor@8.5; b0f1@6.3m]
+    runs: S@65,S@11 | S@61,S@11 | S@67,S@11 | S@60,S@12 | S@60,S@11 | S@62,S@11 | S@65,S@11 | S@63,S@11
+L25 Cold Store      cats[b0f0@6.3m fire-same-floor@8.5; b0f1@12.3m; b0f2@3.3m fire-same-floor@8]
+    runs: S@5,S@8,S@2 | S@5,S@7,S@2 | S@5,S@7,S@2 | S@5,S@7,S@2 | S@5,S@8,S@2 | S@5,S@7,S@2 | S@5,S@7,S@2 | S@5,S@7,S@2
+L26 Twin Sheds      cats[b0f0@7.8m fire-same-floor@3.5; b1f0@2.3m fire-same-floor@4.5; b1f1@4.3m]
+    runs: S@54,S@5,S@5 | S@42,S@5,S@5 | S@45,S@5,S@5 | S@47,S@5,S@5 | S@49,S@5,S@5 | S@48,S@5,S@5 | S@42,S@5,S@5 | S@40,S@5,S@5
+L27 Paint Store     cats[b0f0@13.3m fire-same-floor@4.5; b0f1@6.3m fire-same-floor@9]
+    runs: S@32,S@11 | S@34,S@11 | S@33,S@11 | S@35,S@11 | S@35,S@11 | S@35,S@11 | S@39,S@11 | S@33,S@11
+L28 Harbour Office  cats[b0f0@10.8m fire-same-floor@4; b0f1@6.3m; b0f2@10.3m fire-same-floor@8]
+    runs: S@53,S@3,S@71 | S@56,S@3,S@69 | S@49,S@3,S@62 | S@57,S@3,S@67 | S@57,S@3,S@34 | S@59,S@3,S@77 | S@54,S@3,S@45 | S@56,S@3,S@34
+L29 Fuel Depot      cats[b0f0@7.3m fire-same-floor@2/12; b0f1@14.3m]
+    runs: S@11,S@69 | S@11,S@29 | S@13,S@39 | S@20,S@34 | S@13,S@28 | S@12,S@31 | S@17,S@30 | S@11,S@29
+L30 Lighthouse Inn  cats[b0f0@9.3m fire-same-floor@3.5; b0f1@3.3m; b0f2@8.3m; b1f0@6.8m]
+    runs: S@34,S@2,S@11,S@15 | S@75,S@2,S@11,S@15 | S@33,S@2,S@11,S@15 | S@41,S@2,S@11,S@7 | S@73,S@2,S@11,S@15 | S@75,S@2,S@11,S@15 | S@54,S@2,S@11,S@15 | S@35,S@2,S@11,S@7
+L31 Night Shift     cats[b0f1@8.8m fire-same-floor@2; b0f2@3.3m fire-same-floor@5; b0f3@8.3m]
+    runs: S@44,S@9,S@6 | S@43,S@44,S@5 | S@17,S@44,S@6 | S@16,S@44,S@6 | S@43,S@10,S@6 | S@16,S@43,S@6 | S@43,S@10,S@5 | S@12,S@47,S@6
+L32 Penthouse       cats[b0f2@8.3m fire-same-floor@2; b0f4@8.8m fire-same-floor@5]
+    runs: S@43,S@19 | S@55,S@29 | S@43,S@19 | S@44,S@20 | S@45,S@22 | S@44,S@22 | S@55,S@32 | S@43,S@18
+L33 Windy Corner    cats[b0f1@8.3m; b0f2@2.3m; b0f3@8.3m fire-same-floor@3]
+    runs: S@5,S@2,? | S@5,S@2,? | S@5,S@2,S@23 | S@5,S@2,S@19 | S@5,S@2,? | S@5,S@2,S@19 | S@5,S@2,? | S@5,S@2,?
+L34 Server Room     cats[b0f1@10.8m fire-same-floor@4; b0f2@3.3m; b0f3@10.3m fire-same-floor@6]
+    runs: S@23,S@2,S@16 | S@19,S@2,S@67 | L@32,S@2,S@27 | S@19,S@2,S@16 | S@25,S@2,S@15 | S@25,S@2,S@14 | L@32,S@2,S@36 | S@37,S@2,S@27
+L35 Hotel           cats[b0f1@4.3m fire-same-floor@9; b0f2@10.3m fire-same-floor@7; b0f3@3.3m fire-same-floor@2; b0f4@9.3m]
+    runs: S@3,S@69,S@22,S@7 | S@3,S@69,S@22,S@7 | S@3,S@60,S@30,S@7 | S@3,S@64,S@30,S@7 | S@3,S@68,S@23,S@7 | S@3,S@27,S@27,S@7 | S@3,S@70,S@22,S@7 | S@3,S@70,S@22,S@7
+L36 Gusty Tower     cats[b0f1@8.3m; b0f3@3.3m fire-same-floor@7; b0f4@8.3m]
+    runs: S@5,S@10,S@7 | S@8,?,S@6 | S@8,?,S@6 | S@8,?,S@6 | S@5,S@11,S@7 | S@5,S@12,S@7 | S@5,S@11,S@7 | S@5,S@11,S@7
+L37 Office Block    cats[b0f1@12.3m; b0f2@5.3m; b0f3@12.3m fire-same-floor@2; b0f4@4.3m fire-same-floor@10]
+    runs: S@8,S@3,S@21,S@4 | S@14,S@3,?,S@4 | S@8,S@3,S@83,S@4 | S@8,S@3,S@23,S@4 | S@8,S@3,S@21,S@4 | S@8,S@3,S@34,S@4 | S@8,S@3,S@21,S@4 | S@8,S@3,S@21,S@4
+L38 Restaurant Row  cats[b0f0@3.3m fire-same-floor@8; b0f1@8.3m; b0f2@5.3m; b1f0@8.3m; b1f1@3.3m; b1f3@7.3m]
+    runs: S@1,S@9,S@9,S@13,S@5,S@15 | S@1,S@9,S@9,S@13,S@5,S@15 | S@1,S@9,S@9,S@13,S@5,S@15 | S@1,S@9,S@9,S@13,S@5,S@15 | S@1,S@9,S@9,S@13,S@5,S@15 | S@1,S@9,S@9,S@13,S@5,S@15 | S@1,S@9,S@9,S@13,S@5,S@15 | S@1,S@9,S@9,S@13,S@5,S@15
+L39 Sky Lobby       cats[b0f1@10.3m fire-same-floor@9; b0f3@9.3m fire-same-floor@5; b0f4@3.3m; b0f5@10.3m fire-same-floor@2]
+    runs: S@74,S@12,S@3,S@64 | S@73,S@12,S@3,S@77 | S@69,S@12,S@3,S@44 | S@73,S@13,S@3,S@69 | S@70,S@13,S@3,S@63 | S@47,S@12,S@3,S@67 | S@72,S@12,S@3,S@63 | ?,S@12,S@3,L@40
+L40 The Big Blaze   cats[b0f0@3.3m fire-same-floor@9.5; b0f1@12.3m; b0f2@5.3m fire-same-floor@4; b0f3@11.3m; b0f4@3.3m; b0f5@9.3m fire-same-floor@11]
+    runs: S@1,S@9,S@25,S@8,S@3,S@7 | S@1,S@7,S@23,S@8,S@3,S@9 | S@1,S@7,S@26,S@8,S@3,S@9 | S@1,S@7,S@24,S@8,S@3,S@9 | S@1,S@7,S@26,S@8,S@3,S@9 | S@1,S@9,S@27,S@8,S@3,S@7 | S@1,S@9,S@27,S@8,S@3,S@7 | S@1,S@9,S@25,S@8,S@3,S@6
