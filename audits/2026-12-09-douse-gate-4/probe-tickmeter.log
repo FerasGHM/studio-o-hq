@@ -1,0 +1,6 @@
+tick state 000 at fill 99.0% (ticks drawn at 63/72/81, thresholds 63/68/73)
+fill 80.0% but tick(s) drawn at 81% still lit (thresholds 63/68/73)
+tick state 001 at fill 72.0% (ticks drawn at 63/72/81, thresholds 63/68/73)
+tick state 011 at fill 67.0% (ticks drawn at 63/72/81, thresholds 63/68/73)
+tick state 111 at fill 62.0% (ticks drawn at 63/72/81, thresholds 63/68/73)
+errors []

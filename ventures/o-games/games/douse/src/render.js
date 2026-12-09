@@ -9,7 +9,7 @@ let bgKey = '', bgEl = null, skyTex = null, bgCamX = NaN, blStamp = 0, bgStamp =
 export function setBgCanvas(el) { bgEl = el; bgKey = ''; }
 // Portrait shows the front of the truck (cab, turntable, ladder), the basket and the whole building it faces;
 // landscape shows the whole truck. The scale is the largest that fits that span and the tallest building.
-const BACK_L = 4.8, BACK_P = -0.8, TRUCK_OFF = 7; // metres of road shown behind the truck's centre (portrait: from the cab)
+const BACK_L = 2.2, BACK_P = -0.8, TRUCK_OFF = 7; // metres of road shown behind the truck's centre (portrait: from the cab)
 export function fitCamera(lv, W, H, dpr, hudTop = 60) {
   cam.W = W; cam.H = H; cam.dpr = dpr;
   cam.portrait = H > W * 1.15;
@@ -102,7 +102,7 @@ function overlays(S) {
       if (ca === 0) { const wet = S.wet[k]; if (wet > 0.05) { cr = 110; cg = 170; cb = 235; ca = Math.min(1, wet) * 0.27; } }
       const cp = S.comp[k], sm = cp >= 0 ? S.smoke[cp] : 0;
       if (sm > 0.02) {
-        const sa = Math.min(0.8, sm * 0.9), d = 60 - sm * 30, oa = sa + ca * (1 - sa);
+        const sa = Math.min(0.5, sm * 0.6), d = 70 - sm * 25, oa = sa + ca * (1 - sa);
         cr = (d * sa + cr * ca * (1 - sa)) / oa; cg = ((d - 6) * sa + cg * ca * (1 - sa)) / oa; cb = ((d + 8) * sa + cb * ca * (1 - sa)) / oa; ca = oa;
       }
       // heat tint and fire body composited over it in JS (one overlay image, one upscaled draw per frame);

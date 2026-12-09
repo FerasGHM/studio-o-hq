@@ -1,0 +1,35 @@
+1-4 seed0 t17.50 gap 0.00 prev b0f0L this b0f0R same floor true preRisk 1.00 flash false
+1-4 seed2 t19.55 gap 0.00 prev b0f1L this b0f1R same floor true preRisk 1.00 flash false
+1-7 seed2 t17.50 gap 0.00 prev b0f1L this b0f1R same floor true preRisk 1.00 flash false
+1-7 seed4 t17.50 gap 0.00 prev b0f1L this b0f1R same floor true preRisk 1.00 flash false
+1-10 seed0 t42.25 gap 0.00 prev b1f0L this b1f0R same floor true preRisk 1.00 flash false
+1-10 seed1 t17.50 gap 0.00 prev b0f1L this b0f1R same floor true preRisk 1.00 flash false
+1-10 seed1 t28.00 gap 0.00 prev b1f0L this b1f0R same floor true preRisk 1.00 flash false
+2-6 seed1 t17.50 gap 0.00 prev b0f0L this b0f0R same floor true preRisk 1.00 flash false
+2-6 seed2 t17.50 gap 0.00 prev b0f0L this b0f0R same floor true preRisk 1.00 flash false
+2-6 seed4 t17.50 gap 0.00 prev b0f0L this b0f0R same floor true preRisk 1.00 flash false
+3-2 seed3 t17.50 gap 0.00 prev b0f0L this b0f0R same floor true preRisk 1.00 flash false
+3-3 seed1 t17.50 gap 0.00 prev b0f0L this b0f0R same floor true preRisk 1.00 flash false
+3-3 seed3 t17.50 gap 0.00 prev b0f0L this b0f0R same floor true preRisk 1.00 flash false
+3-3 seed4 t17.50 gap 0.00 prev b0f0L this b0f0R same floor true preRisk 1.00 flash false
+4-1 seed3 t17.50 gap 0.00 prev b0f1L this b0f1R same floor true preRisk 1.00 flash false
+4-1 seed4 t17.50 gap 0.00 prev b0f1L this b0f1R same floor true preRisk 1.00 flash false
+4-3 seed0 t17.50 gap 0.00 prev b0f3L this b0f3R same floor true preRisk 1.00 flash false
+4-3 seed1 t17.50 gap 0.00 prev b0f3L this b0f3R same floor true preRisk 1.00 flash false
+4-4 seed1 t19.55 gap 0.00 prev b0f3L this b0f3R same floor true preRisk 1.00 flash false
+4-4 seed2 t19.55 gap 0.00 prev b0f3L this b0f3R same floor true preRisk 1.00 flash false
+4-4 seed3 t19.55 gap 0.00 prev b0f3L this b0f3R same floor true preRisk 1.00 flash false
+4-4 seed4 t19.55 gap 0.00 prev b0f3L this b0f3R same floor true preRisk 1.00 flash false
+4-5 seed1 t17.45 gap 0.00 prev b0f2L this b0f2R same floor true preRisk 1.00 flash false
+4-8 seed0 t29.50 gap 0.00 prev b1f2L this b1f2R same floor true preRisk 1.00 flash false
+4-8 seed1 t29.50 gap 0.00 prev b1f2L this b1f2R same floor true preRisk 1.00 flash false
+4-8 seed2 t29.50 gap 0.00 prev b1f2L this b1f2R same floor true preRisk 1.00 flash false
+4-8 seed3 t29.50 gap 0.00 prev b1f2L this b1f2R same floor true preRisk 1.00 flash false
+4-8 seed4 t29.50 gap 0.00 prev b1f2L this b1f2R same floor true preRisk 1.00 flash false
+4-9 seed0 t21.45 gap 0.00 prev b0f1L this b0f1R same floor true preRisk 1.00 flash false
+4-9 seed1 t21.45 gap 0.00 prev b0f1L this b0f1R same floor true preRisk 1.00 flash false
+4-9 seed2 t21.45 gap 0.00 prev b0f1L this b0f1R same floor true preRisk 1.00 flash false
+4-9 seed3 t21.45 gap 0.00 prev b0f1L this b0f1R same floor true preRisk 1.00 flash false
+4-9 seed4 t21.45 gap 0.00 prev b0f1L this b0f1R same floor true preRisk 1.00 flash false
+
+<2 s pairs 33: same frame 33, same building+floor 33, second pane flashed 0; gaps 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00

@@ -179,6 +179,8 @@ export function createSim(lv, gear, opts = {}) {
     ev({ type: 'glass', x: w.x, y: w.y, side: w.side, by });
     // backdraft: a smoke-logged compartment that still holds heat flashes when it gets air
     const cp = winComp(w);
+    // a gas blast is its own flash: it vents the room instead of setting off a second one
+    if (by === 'blast' && cp >= 0) S.smoke[cp] = Math.min(S.smoke[cp], BD_SMOKE - 0.05);
     if (cp >= 0 && S.smoke[cp] > BD_SMOKE) {
       let hot = 0; for (let k = 0; k < N; k++) if (comp[k] === cp && (burn[k] > 0 || heat[k] > 0.35)) hot++;
       if (hot > 0) {
@@ -417,6 +419,7 @@ export function createSim(lv, gear, opts = {}) {
     if (S.truck.to == null) { const b = Math.min(S.truck.spot, lv.buildings.length - 1); if (S.watch[b] == null) S.watch[b] = S.t; }
     // closed windows crack and fail when the room behind them is very hot
     for (const w of S.windows) {
+      w.failing = false;
       if (w.open) continue;
       const ci = w.side === 'L' ? w.c + 1 : w.c - 1; let h = 0;
       for (let r = w.r0; r <= w.r1; r++) h += H[idx(ci, r)];

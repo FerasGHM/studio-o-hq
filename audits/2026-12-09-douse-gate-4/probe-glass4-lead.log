@@ -1,0 +1,1 @@
+warning lead under 1 s: 1/201, under 2 s: 4/201 (rerun of probe-glass4.mjs skill 0.6 N=5 with the lead histogram line; sim events use Math.random so counts move by ~1)

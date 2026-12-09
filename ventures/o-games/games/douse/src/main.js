@@ -296,8 +296,8 @@ function showGo() {
 function showHud() {
   ui.innerHTML = '';
   hudEl = document.createElement('div'); hudEl.className = 'hud';
-  const tp = lv.stars.slice(); for (let i = 1; i < tp.length; i++) tp[i] = Math.max(tp[i], tp[i - 1] + 9); const over = tp[tp.length - 1] - 97; if (over > 0) for (let i = tp.length - 1; i >= 0; i--) tp[i] = Math.min(tp[i], 97 - (tp.length - 1 - i) * 9);
-  const ticks = lv.stars.map((s, i) => `<span class="tick" data-i="${i}" style="left:${tp[i]}%">${I.star}</span>`).join('');
+  // each star marker sits exactly on its line; the middle one hangs below the bar so neighbours never overlap
+  const ticks = lv.stars.map((s, i) => `<span class="tick${i === 1 ? ' low' : ''}" data-i="${i}" style="left:${s}%">${I.star}</span>`).join('');
   const cats = S.cats.map((c, i) => `<span class="cat" data-i="${i}">${I.cat}</span>`).join('');
   const noz = lv.nozzles.length > 1 ? `<div class="nozzles">${lv.nozzles.map((n, i) => `<button class="noz ${n === S.ctl.nozzle ? 'on' : ''}" data-n="${n}" aria-label="${NOZ_NAME[n]}">${NOZ_ICON[n]}<small>${coarse ? NOZ_NAME[n] : `${i + 1} ${NOZ_NAME[n]}`}</small></button>`).join('')}</div>` : '';
   hudEl.innerHTML = `
