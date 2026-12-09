@@ -209,8 +209,10 @@ export function drawFrame(g, S, lv, theme, o) {
     g.fillStyle = `rgba(255,120,40,${(0.15 + 0.35 * pu) * rk})`; g.fillRect(wx, wy, ww, wh * (0.3 + 0.2 * pu));
     if (rk > 0.6) { g.save(); g.translate(wd.x, wy + wh + 0.45); g.scale(1, -1); g.font = '0.62px "Lilita One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 0.14; g.strokeStyle = INK; g.strokeText('!', 0, 0); g.fillStyle = '#ffb02e'; g.fillText('!', 0, 0); g.restore(); }
   }
+  // cats never shrink below ~26 px on screen (zoomed-out towers on phones)
+  const catBig = Math.min(1.7, Math.max(1, 26 / (0.78 * 1.3 * s)));
   // cats sit above the fire and smoke so the player can always see who is in trouble
-  for (const c of S.cats) if (c.st !== 'saved' && c.st !== 'lost') drawCat(g, c.x, c.y + 0.02, c.coat, c.st === 'walk' ? 'walk' : c.st === 'wait' ? 'wait' : 'hide', c.face, now + c.coat, c.danger);
+  for (const c of S.cats) if (c.st !== 'saved' && c.st !== 'lost') drawCat(g, c.x, c.y + 0.02, c.coat, c.st === 'walk' ? 'walk' : c.st === 'wait' ? 'wait' : 'hide', c.face, now + c.coat, c.danger, catBig);
   // water stream
   drawWater(g, S);
   drawFx(g, 'back');

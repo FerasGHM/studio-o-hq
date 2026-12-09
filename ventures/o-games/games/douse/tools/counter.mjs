@@ -3,7 +3,7 @@
 // node tools/counter.mjs 9,13,27,...   (1-based call-out numbers)
 import { createSim, gearFrom, STEP } from '../src/sim.js';
 import { LEVELS, prepLevel } from '../src/levels.js';
-const list = process.argv[2].split(',').map(Number);
+const list = process.argv[2].split(',').map(Number), delay = +(process.argv[3] || 0); // seconds after control before spraying
 for (const n of list) {
   const li = n - 1, lv0 = prepLevel(LEVELS[li], li), S0 = createSim(lv0, gearFrom({}));
   const risky = S0.windows.map((w, i) => [w, i]).filter(([w]) => S0.winRisk(w) > 0.6 && w.side === 'L').map(([, i]) => i);
@@ -14,8 +14,8 @@ for (const n of list) {
     S.truck.spot = sp; S.truck.x = lv.spots[sp].x; S.basket.x = S.truck.x + 5.3; S.truck.to = null;
     let t = 0, bd = false, broke = false;
     S.ctl.goto = Math.max(S.basket.minY, w.y - 1.2);
-    while (t < 40 && !broke) {
-      S.ctl.ax = w.x; S.ctl.ay = w.y; S.ctl.nozzle = 'jet'; S.ctl.spray = t > 1.2;
+    while (t < 60 && !broke) {
+      S.ctl.ax = w.x; S.ctl.ay = w.y; S.ctl.nozzle = 'jet'; S.ctl.spray = t > 2.4 + delay;
       S.step(); t += STEP;
       for (const e of S.events) { if (e.type === 'backdraft') bd = true; if (e.type === 'glass' && Math.abs(e.x - w.x) < 0.3) broke = true; }
       S.events.length = 0;

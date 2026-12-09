@@ -285,6 +285,7 @@ function showGo() {
   sfx.go();
   if (li === 0 && !(save.levels[0] && save.levels[0].stars)) setTimeout(() => {
     if (!hudEl || scene !== 'game' || li !== 0) return;
+    hudEl.querySelectorAll('.hint').forEach(e => e.remove());
     const h = document.createElement('div'); h.className = 'hint';
     h.innerHTML = `<span class="hand">${HAND}</span>${coarse ? 'Hold on the fire to spray' : 'Hold the mouse button to spray'}`;
     hudEl.appendChild(h);
@@ -338,7 +339,7 @@ function updateHud() {
     const byPct = lv.stars.filter(s => p >= s).length, lit = byPct === 0 ? 0 : Math.max(1, byPct - lostN);
     lv.stars.forEach((s, i) => { const t = hudEl.querySelector(`.tick[data-i="${i}"]`); if (i >= lit && !t.classList.contains('gone')) { t.classList.add('gone'); sfx.starLost(); } });
   }
-  if (!hinted.smoky && S.t > 3 && S.windows.some(w => S.winRisk(w) > 0.6)) hint('smoky');
+  if (!hinted.smoky && S.truck.to == null && S.windows.some(w => S.winRisk(w) > 0.6)) hint('smoky');
   // drive buttons: which way are the other spots, and is there fire off-screen that way?
   const dl = hudEl.querySelector('.drv[data-d="-1"]'), dr = hudEl.querySelector('.drv[data-d="1"]');
   if (dl) {
@@ -402,7 +403,7 @@ function results() {
   scene = 'end';
   const title = S.lost ? 'Building lost' : stars === 3 ? 'Perfect save!' : stars === 2 ? 'Fire out!' : 'Fire out';
   const lostCats = S.cats.filter(c => c.st === 'lost').length;
-  const sub = S.lost ? `Too much burned. Keep it above ${100 - lv.limit}% next time.` : lostCats ? `Each lost cat costs a star` : isDaily ? `Daily bonus paid${save.streak > 1 ? ` · ${save.streak} day streak` : ''}. New one tomorrow!` : '';
+  const sub = S.lost ? `Keep more than ${100 - lv.limit}% standing.` : lostCats ? `Each lost cat costs a star` : isDaily ? `Daily bonus paid${save.streak > 1 ? ` · ${save.streak} day streak` : ''}. New one tomorrow!` : '';
   const canNext = !isDaily && li < LEVELS.length - 1 && unlocked(li + 1);
   const affordable = UPGRADES.some(u => (save.up[u.id] | 0) < tierCap(u) && save.cash >= u.cost[save.up[u.id] | 0]);
   const o = overlay(`<div class="card">

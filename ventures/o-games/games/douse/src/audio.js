@@ -11,8 +11,9 @@ import whoosh from '../assets/sfx/whoosh.mp3';
 import drum from '../assets/sfx/drum.mp3';
 import splash from '../assets/sfx/splash.mp3';
 import drip from '../assets/sfx/drip.mp3';
+import hoseLoop from '../assets/sfx/hose.mp3';
 
-const SRC = { boom, thump, slam, coins, register, whoosh, drum, splash, drip };
+const SRC = { boom, thump, slam, coins, register, whoosh, drum, splash, drip, hose: hoseLoop };
 const buf = {};
 let ctx = null, sfxBus = null, musBus = null, sfxOn = true, musOn = true, ready = false;
 const last = {};
@@ -30,7 +31,7 @@ function ensure() {
   sfxBus = ctx.createGain(); sfxBus.gain.value = sfxOn ? 0.9 : 0; sfxBus.connect(ctx.destination);
   musBus = ctx.createGain(); musBus.gain.value = musOn ? 0.2 : 0; musBus.connect(ctx.destination);
   pmuted(!sfxOn); pvolume(0.55);
-  for (const k in SRC) fetch(SRC[k]).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => { buf[k] = b; }).catch(() => { });
+  for (const k in SRC) fetch(SRC[k]).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => { buf[k] = b; if (k === 'hose') useRecordedHose(); }).catch(() => { });
   ready = true;
   beds();
 }
@@ -59,6 +60,13 @@ function loopNode(buffer, gain, filt) {
   if (filt) { const f = ctx.createBiquadFilter(); f.type = filt[0]; f.frequency.value = filt[1]; s.connect(f); n = f; }
   n.connect(g).connect(sfxBus); s.start();
   return { s, g, max: gain };
+}
+// once decoded, the hose bed switches from the synth placeholder to the loop built from the recorded splash
+function useRecordedHose() {
+  if (!hose || !buf.hose) return;
+  const old = hose, rec = loopNode(buf.hose, 0.42, ['lowpass', 7000]);
+  rec.g.gain.value = old.g.gain.value * 0.47; hose = rec;
+  try { old.s.stop(); } catch (e) { }
 }
 function beds() {
   try {

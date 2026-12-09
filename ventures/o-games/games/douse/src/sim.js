@@ -293,7 +293,7 @@ export function createSim(lv, gear, opts = {}) {
           // water on the glass of a smoke-logged room cools the gas behind it first: keep spraying and it breaks safely
           const w = S.windows.find(w => w.c === c && r >= w.r0 && r <= w.r1), cp = w ? winComp(w) : -1;
           const risky = cp >= 0 && S.smoke[cp] > BD_SMOKE - 0.1;
-          if (risky) S.smoke[cp] = Math.max(0, S.smoke[cp] - d.a * 0.012 * gear.power * (d.fog ? 2 : 1));
+          if (risky) S.smoke[cp] = Math.max(0, S.smoke[cp] - d.a * 0.02 * gear.power * (d.fog ? 2 : 1));
           glass[k] -= d.a * gear.power * (risky ? 0.015 : 0.07);
           if (glass[k] <= 0) breakWindow(c, r, 'water');
           else if (Math.random() < 0.15) ev({ type: 'splash', x: d.x, y: d.y, small: true });
@@ -419,7 +419,8 @@ export function createSim(lv, gear, opts = {}) {
       h /= (w.r1 - w.r0 + 1);
       w.hot = h;
       // a smoke-logged room is oxygen-starved, so its glass holds longer; a jet on the glass cools it further
-      if (h > 0.85) { const slow = (S.winRisk(w) > 0 ? 0.5 : 1) * (wet[idx(w.c, w.r0)] > 0.2 ? 0.25 : 1); for (let r = w.r0; r <= w.r1; r++) glass[idx(w.c, r)] -= dt * (h - 0.6) * 0.35 * slow; if (glass[idx(w.c, w.r0)] <= 0) breakWindow(w.c, w.r0, 'heat'); }
+      if (h > 0.85) { if (S.winRisk(w) > 0 && S.t < S.graceUntil + 0.4) continue;
+        const slow = (S.winRisk(w) > 0 ? 0.5 : 1) * (wet[idx(w.c, w.r0)] > 0.2 ? 0.25 : 1); for (let r = w.r0; r <= w.r1; r++) glass[idx(w.c, r)] -= dt * (h - 0.6) * 0.35 * slow; if (glass[idx(w.c, w.r0)] <= 0) breakWindow(w.c, w.r0, 'heat'); }
     }
     // hazards: gas canisters cook off
     for (const it of S.items) {
@@ -486,7 +487,7 @@ export function createSim(lv, gear, opts = {}) {
         cat.face = -1;
         const B = S.basket;
         if (Math.abs(B.y + 0.8 - w.y) < 1.3 && Math.abs(B.x - w.x) < 3 && !S.driving) {
-          if (!w.open) breakWindow(w.c, w.r0, 'open');
+          if (!w.open) { const cp = winComp(w); if (cp >= 0) S.smoke[cp] = Math.min(S.smoke[cp], BD_SMOKE - 0.05); breakWindow(w.c, w.r0, 'open'); }
           cat.st = 'saved'; S.stats.saved++;
           ev({ type: 'catSaved', x: cat.x, y: cat.y });
         }

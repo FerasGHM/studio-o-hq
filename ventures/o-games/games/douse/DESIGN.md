@@ -38,7 +38,7 @@ The game Feras picked from idea run 1: "fire spreads through a building cross-se
 - A detailed red ladder engine with flashing lights, a firefighter in the basket, and three cat coat types.
 
 ## Audio
-- Recorded (Wyzowl SFX Kit, CC0): water splash, drip under the steam, backdraft boom and whoosh, burn-through thump, blast slam, start drum, coins and register.
+- Recorded (Wyzowl SFX Kit, CC0): water splash, a hose loop built from grains of the recorded splash, drip under the steam, backdraft boom and whoosh, burn-through thump, blast slam, start drum, coins and register.
 - Synthesised (plinkfx, CC0): siren, engine, glass, steam hiss, oil spatter, cat meows, UI and star sounds.
 - Continuous beds: the hose hiss follows the spray and the pressure; the fire crackle and roar follow the total heat.
 - Music: procedural, one song per district, with soft triangle and sine timbres to suit the storybook look.

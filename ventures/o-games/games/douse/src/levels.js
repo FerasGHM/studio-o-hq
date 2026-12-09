@@ -128,7 +128,7 @@ export const LEVELS = [
 // Fills in bounds and truck position.
 export const GAP = 11.5, TRUCK_OFF = 7;
 // per-call-out [heat, 3-star %] from tools/calibrate.mjs
-const CALIB = { 0: [1.969, 85, 1], 1: [3.3, 61, 1], 2: [3.862, 77, 1], 3: [2.45, 71, 1], 4: [0.545, 60, 1], 5: [1.134, 78, 1], 6: [2.056, 65, 1], 7: [0.405, 82, 1], 8: [1.881, 64, 1], 9: [1.134, 73, 1], 10: [1.525, 75, 1], 11: [1.563, 67, 1], 12: [2.15, 62, 1], 13: [2.625, 57, 1], 14: [2.45, 59, 1], 15: [2.056, 66, 1], 16: [2.75, 60, 1], 17: [0.518, 78, 1], 18: [0.518, 74, 1], 19: [2.056, 70, 0.75], 20: [0.963, 91, 1], 21: [2.933, 65, 1], 22: [1.963, 62, 1], 23: [2.074, 70, 1], 24: [1.122, 62, 1], 25: [0.714, 75, 1], 26: [0.925, 63, 1], 27: [7.65, 69, 1], 28: [2.054, 78, 1], 29: [0.545, 82, 1], 30: [4.117, 64, 1], 31: [7.65, 65, 1], 32: [3.06, 64, 0.75], 33: [2.677, 68, 1], 34: [1.555, 74, 1], 35: [2.276, 69, 1], 36: [1.224, 66, 0.75], 37: [1.256, 74, 1], 38: [1.002, 63, 0.75], 39: [0.733, 66, 1] };
+const CALIB = { 0: [1.969, 85, 1], 1: [3.3, 61, 1], 2: [3.862, 77, 1], 3: [2.45, 71, 1], 4: [0.545, 60, 1], 5: [1.134, 78, 1], 6: [2.056, 65, 1], 7: [0.405, 82, 1], 8: [1.881, 64, 1], 9: [1.134, 73, 1], 10: [1.525, 75, 1], 11: [1.563, 67, 1], 12: [2.15, 62, 1], 13: [2.625, 57, 1], 14: [2.45, 59, 1], 15: [2.056, 66, 1], 16: [2.75, 60, 1], 17: [0.518, 78, 1], 18: [0.518, 74, 1], 19: [2.056, 70, 0.75], 20: [0.963, 91, 1], 21: [2.346, 65, 1], 22: [1.57, 62, 1], 23: [2.074, 70, 1], 24: [1.122, 62, 1], 25: [0.714, 75, 1], 26: [0.925, 63, 1], 27: [7.65, 69, 1], 28: [1.6, 72, 1], 29: [0.545, 82, 1], 30: [4.117, 64, 1], 31: [7.65, 65, 1], 32: [2.448, 64, 0.75], 33: [2.677, 68, 1], 34: [1.555, 74, 1], 35: [2.276, 69, 1], 36: [0.979, 66, 0.75], 37: [1.256, 74, 1], 38: [1.002, 63, 0.75], 39: [0.733, 66, 1] };
 export function prepLevel(L, idx) {
   const lv = JSON.parse(JSON.stringify(L));
   lv.wind = lv.wind || 0;
@@ -142,7 +142,7 @@ export function prepLevel(L, idx) {
   if (lv.catK == null) lv.catK = (CALIB[li] || [])[2] || 1;
   if (lv.preCells == null) lv.preCells = li < 0 ? 50 : Math.round((26 + wi * 3.5 + L.w * 10) * hk);
   if (lv.fireK == null) lv.fireK = (1 + L.w * 0.18 + wi * 0.025) * (0.6 + 0.4 * hk);
-  if (lv.lossK == null) { const lim = Math.round(44 - L.w * 1.5 - wi * 0.3); lv.limit = lim; lv.stars = [100 - lim, Math.round(100 - lim * 0.6), Math.round(100 - lim * 0.38)]; const s3 = L.s3 ?? (CALIB[li] || [])[1]; if (s3) { lv.stars[2] = Math.max(lv.stars[0] + 4, Math.min(lv.stars[2], s3)); lv.stars[1] = Math.round((lv.stars[0] + lv.stars[2]) / 2); } }
+  if (lv.lossK == null) { const lim = Math.round(44 - L.w * 1.5 - wi * 0.3); lv.limit = lim; lv.stars = [100 - lim, Math.round(100 - lim * 0.6), Math.round(100 - lim * 0.38)]; const s3 = L.s3 ?? (CALIB[li] || [])[1]; if (s3) { lv.stars[2] = Math.max(lv.stars[0] + 8, Math.min(lv.stars[2], s3)); lv.stars[1] = Math.round((lv.stars[0] + lv.stars[2]) / 2); } }
   // space buildings so the truck can park in the gap in front of each one (truck + ladder need ~11 m)
   for (let i = 1; i < lv.buildings.length; i++) { const p = lv.buildings[i - 1], b = lv.buildings[i]; const need = p.x + p.w + GAP; if (b.x < need) { const d = need - b.x; for (let j = i; j < lv.buildings.length; j++) lv.buildings[j].x += d; } }
   let maxX = -Infinity, topY = 0;
@@ -175,6 +175,8 @@ export function dailyLevel(dateStr) {
   L.name = 'Daily Call-out'; L.w = Math.floor(R() * 4); L.nozzles = ['jet', 'foam', 'fog'];
   L.tip = 'Daily: triple stars cash';
   // move the fires around
-  L.fires = L.fires.map(f => ({ b: f.b, f: Math.floor(R() * L.buildings[f.b].floors.length), at: 1 + R() * (L.buildings[f.b].w - 2) }));
+  // keep the base call-out's calibrated fires (and its district) and add one more fire somewhere new
+  L.w = base.w; const fb = Math.floor(R() * L.buildings.length);
+  L.fires = L.fires.concat([{ b: fb, f: Math.floor(R() * L.buildings[fb].floors.length), at: 1 + R() * (L.buildings[fb].w - 2) }]);
   return L;
 }

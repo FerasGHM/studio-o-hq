@@ -197,4 +197,4 @@ html,body{background:#2e2a5c}
 @keyframes drvfire{to{box-shadow:0 calc(4px*var(--u)) 0 var(--ink),0 0 0 calc(5px*var(--u)) rgba(232,71,58,.45)}}
 .drv:active{margin-top:calc(-24px*var(--u))}
 @media (max-aspect-ratio: 1/1.15){.drv{top:auto;margin-top:0;bottom:max(calc(96px*var(--u)),calc(env(safe-area-inset-bottom) + 84px*var(--u)))}.drv[data-d="-1"]{left:calc(50% - 84px*var(--u))}.drv[data-d="1"]{right:calc(50% - 84px*var(--u))}.drv:active{margin-top:0;bottom:calc(93px*var(--u))}}
-.node .best{position:absolute;left:calc(5px*var(--u));top:calc(4px*var(--u));font-family:"Lilita One";font-size:calc(12px*var(--u));color:#fff;-webkit-text-stroke:calc(3px*var(--u)) var(--ink);paint-order:stroke fill}
+.node .best{position:absolute;z-index:3;right:calc(6px*var(--u));top:calc(4px*var(--u));font-family:"Lilita One";font-size:calc(14px*var(--u));color:#fff;-webkit-text-stroke:calc(3.5px*var(--u)) var(--ink);paint-order:stroke fill}

@@ -183,9 +183,9 @@ export function puffSprite(px, col) {
 // ---------------- cat (world units, x,y = paws centre on floor)
 const COATS = [['#f0a64a', '#d47f2a'], ['#3a3446', '#25202f'], ['#f2f0ea', '#e0a35a']];
 export const CAT_SCALE = 1.3;
-export function drawCat(g, x, y, coat, pose, face, t, danger) {
+export function drawCat(g, x, y, coat, pose, face, t, danger, big = 1) {
   const [a, b] = COATS[coat % 3];
-  g.save(); g.translate(x, y);
+  g.save(); g.translate(x, y); g.scale(big, big);
   // a pale halo keeps the cat readable over flames and smoke; it pulses red when the cat is in danger
   const pr = 0.62 + (danger ? Math.sin(t * 9) * 0.06 : 0);
   g.fillStyle = danger ? 'rgba(255,225,215,.55)' : 'rgba(255,248,235,.38)'; g.beginPath(); g.ellipse(0, 0.42, pr * 1.15, pr, 0, 0, 7); g.fill();
