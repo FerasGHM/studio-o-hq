@@ -3,27 +3,30 @@
 import { newRun, start, step, ping, collide, DT, VMAX, progress } from '../src/sim.js';
 import { STEP, idxOf, distPoly } from '../src/cave.js';
 
-export function makeBrain(S, skill = 0.7, seed = 1, omni = false) {
+export function makeBrain(S, skill = 0.7, seed = 1, omni = false, human = false) {
   let s = seed >>> 0 || 1; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   const mem = S.fade * (0.75 + 0.5 * skill), noise = (1 - skill) * 16, margin = 17 + (1 - skill) * 6;
   const thinkEvery = Math.round((0.05 + (1 - skill) * 0.08) / DT);
   let target = S.bat.v, tick = 0, lastPing = -9;
   const off = new Map();
   const nz = (key) => { if (!off.has(key)) off.set(key, (rnd() - 0.5) * 2 * noise); return off.get(key); };
+  const react = human ? 0.12 + (1 - skill) * 0.2 : 0;
   const known = (lit) => omni || (S.t - lit < mem && lit > -50);
+  // what the player has actually registered: a ring touch counts only after the reaction delay
+  const SEEN = new Map(); const sv = (key, lit) => { if (S.t - lit >= react) { SEEN.set(key, lit); return lit; } return SEEN.has(key) ? SEEN.get(key) : -99; };
   function danger(u, v) {
     const c = S.cave, k = idxOf(u, c.n);
-    let kt = known(S.litTop[k]), kb = known(S.litBot[k]);
+    let kt = known(sv('t' + k, S.litTop[k])), kb = known(sv('b' + k, S.litBot[k]));
     let d = 0;
     if (kt && v < c.top[k] + nz('t' + k) + margin) d += 100; if (kb && v > c.bot[k] + nz('b' + k) - margin) d += 100;
     if (!kt && !kb) d += 0.4;
-    if (skill >= 0.5) for (const r of c.rocks) if (r.state === 'hang' && r.lit > -9 && !known(r.lit) && Math.abs(r.u - u) < r.w / 2 + 30 && v < c.T(r.u) + r.h + margin + 10) d += 50;
+    if (skill >= 0.5) for (const r of c.rocks) if (r.state === 'hang' && r.lit > -9 && !known(sv(r, r.lit)) && Math.abs(r.u - u) < r.w / 2 + 30 && v < c.T(r.u) + r.h + margin + 10) d += 50;
     for (const so of c.solids) {
-      if (u < so.x0 - margin || u > so.x1 + margin || !known(so.lit)) continue;
+      if (u < so.x0 - margin || u > so.x1 + margin || !known(sv(so, so.lit))) continue;
       if (distPoly(so, u, v + nz('s' + so.cx)) < margin) d += 100;
     }
     for (const r of c.rocks) {
-      if (r.state === 'gone' || Math.abs(r.u - u) > r.w / 2 + margin || !known(r.lit)) continue;
+      if (r.state === 'gone' || Math.abs(r.u - u) > r.w / 2 + margin || !known(sv(r, r.lit))) continue;
       const tp = c.T(r.u);
       if (r.state === 'hang') { if (v < tp + r.h + margin) d += 100; continue; }
       // shaking or falling: predict where it will be when the bat gets there
@@ -41,7 +44,7 @@ export function makeBrain(S, skill = 0.7, seed = 1, omni = false) {
     return d;
   }
   function think() {
-    const b = S.bat, spd = S.L.speed, N = 34, du = 24, dvMax = VMAX * 0.7 * du / spd, G = 9;
+    const b = S.bat, spd = S.L.speed, N = human ? Math.round(16 + 18 * skill) : 34, du = 24, dvMax = VMAX * 0.7 * du / spd, G = 9;
     const vs = []; for (let v = 14; v <= 526; v += G) vs.push(v);
     let cost = vs.map(v => Math.abs(v - b.v) > dvMax * 1.5 ? 1e6 : 0), from = [];
     for (let j = 1; j <= N; j++) {
@@ -61,14 +64,16 @@ export function makeBrain(S, skill = 0.7, seed = 1, omni = false) {
     }
     let bi = 0; for (let i = 1; i < vs.length; i++) if (cost[i] < cost[bi] || (cost[i] === cost[bi] && Math.abs(vs[i] - b.v) < Math.abs(vs[bi] - b.v))) bi = i;
     let i = bi; for (let j = from.length - 1; j >= 1; j--) i = from[j][i];
-    target = vs[i];
+    target = vs[i] + (human ? (rnd() + rnd() + rnd() - 1.5) * (1 - skill) * 18 : 0);
     // Ping when too little of the next 0.7 s is known.
-    const look = spd * (0.55 + 0.25 * skill); let unk = 0, tot = 0;
-    for (let u = b.u + 30; u < b.u + look; u += STEP * 2) { const k = idxOf(u, S.cave.n); tot++; if (!known(S.litTop[k]) || !known(S.litBot[k])) unk++; }
-    if (skill >= 0.4) for (const so of S.cave.solids) if (so.kind === 'island' && known(so.lit) && so.x0 > b.u - 50 && so.x0 - b.u < 420) { const k = idxOf(so.x0 + Math.min(440, (so.x1 - so.x0) * 0.4), S.cave.n); if (!known(S.litTop[k]) || !known(S.litBot[k])) unk = tot; }
+    const look = spd * (0.95 + 0.3 * skill); let unk = 0, tot = 0;
+    const bright = (lit) => omni || S.t - lit < S.fade * (0.45 + 0.25 * skill);
+    for (let u = b.u + 30; u < b.u + look; u += STEP * 2) { const k = idxOf(u, S.cave.n); tot++; if (!bright(S.litTop[k]) || !bright(S.litBot[k])) unk++; }
+    if (skill >= 0.4) for (const so of S.cave.solids) if (so.kind === 'island' && known(sv(so, so.lit)) && so.x0 > b.u - 50 && so.x0 - b.u < 420) { const k = idxOf(so.x0 + Math.min(440, (so.x1 - so.x0) * 0.4), S.cave.n); if (!known(sv('t' + k, S.litTop[k])) || !known(sv('b' + k, S.litBot[k]))) unk = tot; }
     const need = unk / Math.max(1, tot) > (0.25 + 0.3 * (1 - skill));
     let rockRisk = false;
-    if (need && S.charges >= 1 && S.t - lastPing > 0.25 && !rockRisk) { lastPing = S.t; return true; }
+    const ringOut = S.rings.some(R => R.src === 'bat' && R.r < 480);
+    if (need && S.charges >= 1 && S.t - lastPing > 0.25 && !rockRisk && !ringOut) { lastPing = S.t; return true; }
     return false;
   }
   return {
@@ -80,9 +85,9 @@ export function makeBrain(S, skill = 0.7, seed = 1, omni = false) {
   };
 }
 
-export function playLevel(L, { skill = 0.7, idle = false, seed = 1, maxT = 120, omni = false } = {}) {
+export function playLevel(L, { skill = 0.7, idle = false, seed = 1, maxT = 120, omni = false, human = false } = {}) {
   const S = newRun(L); start(S);
-  const br = makeBrain(S, skill, seed, omni);
+  const br = makeBrain(S, skill, seed, omni, human);
   while (!S.done && S.t < maxT) {
     if (idle) step(S, null);
     else { const a = br.act(); if (a.ping) ping(S); step(S, a.input); }

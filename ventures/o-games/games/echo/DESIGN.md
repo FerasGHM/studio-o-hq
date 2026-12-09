@@ -33,7 +33,7 @@ Picked from idea run 1 (scores 4/4/4/5/5/3, "pass"). Feras asked for it as a ful
 ## Art direction: "sound made visible"
 - The screen is almost black. Colour only exists where sound has touched it, plus warm moths and the moonlit exit. That contrast is the thumbnail.
 - Rock is painted per cave into cached chunks: deep strata, speckle and a bright rim on the passage edge. The sonar reveal fades it column by column; a white-hot contact line marks the moment a ring touches.
-- Faint parallax silhouettes and drifting dust that catches each ring stop the dark from feeling empty.
+- Drifting dust that glints as each ring passes, the warm moth glows and the entrance and exit light stop the dark from feeling empty. (A parallax far layer was cut for frame time.)
 - Pip the bat: big ears, wing membranes with finger bones, blinking eyes, an open-mouth "ping" pose, and a tumble on death.
 - Portrait play rotates the cave so the bat flies upward; the cave keeps its full width.
 
@@ -41,6 +41,12 @@ Picked from idea run 1 (scores 4/4/4/5/5/3, "pass"). Feras asked for it as a ful
 - Sonar ping: synthesised chirp into a generated cave reverb. Echo returns: short blips scheduled from what the ring actually touches, panned and filtered by distance.
 - Recorded CC0 (Wyzowl SFX Kit via @fastmotion/sfx): drips, impacts, whooshes, shimmer. Synthesised: wings, crystal chimes, spider skitter, UI.
 - Procedural ambient music per world (pads, sub drone, sparse plucks), ducked under pings.
+
+## Difficulty
+- Hand-set ramp per world (speed, memory fade, ping refill, gap widths), checked by bots in `tools/`: `feasible.mjs` (every cave solvable by an all-seeing bot), `bot.mjs` (idle must die everywhere; skill curves), `brain.mjs` (bot that only knows what it has seen, with an optional human model: reaction delay, aim noise, short planning).
+- The first fork (1-4) has both branches open; blocked branches start at 1-7, and a ping from before the fork always reaches the blocking rock.
+- Falling stalactites fall when a ring touches them; they fall slowly enough (0.35 s shake, then g 900) that you can pass above or below them.
+- Ping par per cave = median pings of a skilled bot (`tools/par.mjs`).
 
 ## Monetisation (CrazyGames SDK v3)
 - Midgame ad only on returning to the map, and at most every 3 minutes.

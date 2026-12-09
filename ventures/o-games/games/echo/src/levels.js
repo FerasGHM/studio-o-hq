@@ -64,21 +64,29 @@ const RAMP = [
   { speed: [255, 292], fade: [1.85, 1.5], regen: [2.3, 2.7], gap: [[280, 150], [255, 118]], drips: true },
 ];
 
-// Calibration overrides, written by tools/calibrate.mjs: id -> { speed, gapN, par }
-export const CALIB = {};
+// Calibration, written by tools/calibrate.mjs: id -> { ease, par }. ease > 0 widens, slows and lengthens memory.
+export const CALIB = {"1-1":{par:8},"1-2":{par:7},"1-3":{par:8},"1-4":{par:13},"1-5":{par:10},"1-6":{par:10},"1-7":{par:15},"1-8":{par:13},"1-9":{par:14},"1-10":{par:24},"2-1":{par:8},"2-2":{par:8},"2-4":{par:13},"2-5":{par:11},"2-6":{par:15},"2-7":{par:12},"2-8":{par:11},"2-9":{par:18},"2-10":{par:23},"3-1":{par:9},"3-2":{par:8},"3-3":{par:10},"3-4":{par:11},"3-5":{par:10},"3-6":{par:11},"3-7":{par:14},"3-8":{par:14},"3-9":{par:19},"3-10":{par:21},"4-1":{par:9},"4-2":{par:10},"4-3":{par:10},"4-4":{par:13},"4-5":{par:12},"4-6":{par:14},"4-8":{par:16},"4-9":{par:19},"4-10":{par:23}};
+export function withEase(L, C = {}) {
+  const e = C.ease || 0, o = Object.assign({}, L, { ease: e, par: C.par || L.par || 0, geoSpeed: L.speed });
+  o.speed = Math.round(L.speed * (1 - 0.07 * e)); o.fade = +(L.fade * (1 + 0.15 * e)).toFixed(2); o.regen = +(L.regen * (1 - 0.08 * e)).toFixed(2);
+  const gm = C.gapMul || 1; o.gap = L.gap.map(x => Math.round(x * gm)); o.clear = Math.round(L.clear * gm); o.wig = (L.wig || 1) / Math.sqrt(gm);
+  return o;
+}
 
-export const LEVELS = [];
+export const BASE = [];
 for (let w = 0; w < 4; w++) for (let i = 0; i < 10; i++) {
   const R = RAMP[w], f = i / 9, m = (a) => a[0] + (a[1] - a[0]) * f;
   const [name, segs] = LISTS[w][i];
-  const id = `${w + 1}-${i + 1}`, C = CALIB[id] || {};
-  LEVELS.push({
+  const id = `${w + 1}-${i + 1}`;
+  BASE.push(({
     id, w, i, name, segs: segs.split(' '), seed: 1000 + w * 97 + i * 13,
-    speed: Math.round(C.speed || m(R.speed)), fade: +m(R.fade).toFixed(2), regen: +m(R.regen).toFixed(2),
-    gap: [Math.round(m([R.gap[0][0], R.gap[1][0]])), Math.round(C.gapN || m([R.gap[0][1], R.gap[1][1]]))],
-    drips: !!R.drips, lenMul: +(1.3 + f * 0.2).toFixed(2), toothGap: 165 - f * 25, clear: 104 - f * 14, spiderPer: 2.8 - f * 0.5, par: C.par || 0,
-  });
+    speed: m(R.speed), fade: m(R.fade), regen: +m(R.regen).toFixed(2),
+    gap: [m([R.gap[0][0], R.gap[1][0]]), m([R.gap[0][1], R.gap[1][1]])],
+    wig: w === 0 ? 0.6 + 0.4 * f : 1, blocked: id !== '1-4', drips: !!R.drips, lenMul: +(1.3 + f * 0.2).toFixed(2), toothGap: 165 - f * 25, clear: 104 - f * 14, spiderPer: 2.8 - f * 0.5, par: 0,
+  }));
 }
+
+export const LEVELS = BASE.map(b => withEase(b, CALIB[b.id]));
 
 // Daily cave: one seed per calendar day, a mix of every world's hazards.
 export function dailyLevel(date = new Date()) {

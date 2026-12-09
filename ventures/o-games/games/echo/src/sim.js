@@ -7,11 +7,11 @@ export const DT = 1 / 120, VMAX = 440, RING_SPEED = 950;
 export function newRun(L, opts = {}) {
   const cave = buildCave(L);
   const n = cave.n;
-  const v0 = (cave.top[idxOf(160, n)] + cave.bot[idxOf(160, n)]) / 2;
+  const v0 = (cave.top[idxOf(260, n)] + cave.bot[idxOf(260, n)]) / 2;
   return {
     L, cave, t: 0, started: false, done: null,
-    bat: { u: 120, v: v0, vv: 0, flap: 0, alive: true, inv: 0, pingPose: 0 },
-    litTop: new Float32Array(n).fill(-99), litBot: new Float32Array(n).fill(-99),
+    bat: { u: 260, v: v0, vv: 0, flap: 0, alive: true, inv: 0, pingPose: 0 },
+    litTop: new Float32Array(n).fill(-99), litBot: new Float32Array(n).fill(-99), strTop: new Float32Array(n), strBot: new Float32Array(n), byTop: new Float64Array(n).fill(-99), byBot: new Float64Array(n).fill(-99),
     rings: [], charges: L.charges || 3, maxCharges: L.charges || 3, pingsUsed: 0,
     mothsGot: 0, lunasGot: 0, events: [], deathU: 0, revived: false,
     fade: L.fade, regen: L.regen,
@@ -56,29 +56,29 @@ export function step(S, input) {
     let nNew = 0, su = 0, sv = 0;
     const k0 = idxOf(R.u - rr, c.n), k1 = idxOf(R.u + rr, c.n);
     for (let k = k0; k <= k1; k++) {
-      const x = k * STEP, dx = x - R.u, dx2 = dx * dx, r2 = rr * rr;
-      if (S.litTop[k] < R.t0) { const dy = c.top[k] - R.v; if (dx2 + dy * dy <= r2) { S.litTop[k] = S.t; nNew++; su += x; sv += c.top[k]; } }
-      if (S.litBot[k] < R.t0) { const dy = c.bot[k] - R.v; if (dx2 + dy * dy <= r2) { S.litBot[k] = S.t; nNew++; su += x; sv += c.bot[k]; } }
+      const x = k * STEP, dx = x - R.u, dx2 = dx * dx, r2 = rr * rr, I = Math.min(1, 2.2 * (1 - rr / R.max)) * Math.min(1, R.strength + 0.3);
+      if (S.byTop[k] < R.t0) { const dy = c.top[k] - R.v; if (dx2 + dy * dy <= r2) { S.litTop[k] = S.t; S.byTop[k] = R.t0; S.strTop[k] = I; nNew++; su += x; sv += c.top[k]; } }
+      if (S.byBot[k] < R.t0) { const dy = c.bot[k] - R.v; if (dx2 + dy * dy <= r2) { S.litBot[k] = S.t; S.byBot[k] = R.t0; S.strBot[k] = I; nNew++; su += x; sv += c.bot[k]; } }
     }
     for (const s of c.solids) {
-      if (s.lit >= R.t0 || s.x1 < R.u - rr || s.x0 > R.u + rr) continue;
+      if ((s.by || -99) >= R.t0 || s.x1 < R.u - rr || s.x0 > R.u + rr) continue;
       if (distPoly(s, R.u, R.v) <= rr) {
-        s.lit = S.t; nNew += 3; su += s.cx * 3; sv += s.cy * 3;
+        s.lit = S.t; s.by = R.t0; nNew += 3; su += s.cx * 3; sv += s.cy * 3;
         if (s.kind === 'crystal' && S.t - s.ring > 1.4) { s.ring = S.t; fireRing(S, s.tipU, s.tipV, 'crystal', L.crystalR || 560, 0.07, 0.8); S.events.push({ type: 'crystal', u: s.cx, v: s.cy }); }
       }
     }
     for (const k of c.rocks) {
-      if (k.lit >= R.t0 || k.state === 'gone') continue;
+      if ((k.by || -99) >= R.t0 || k.state === 'gone') continue;
       const tp = c.T(k.u), tipV = tp + k.y + k.h;
       if (Math.hypot(k.u - R.u, Math.max(tp + k.y, Math.min(tipV, R.v)) - R.v) <= rr) {
-        k.lit = S.t; nNew += 2; su += k.u * 2; sv += tipV * 2;
+        k.lit = S.t; k.by = R.t0; nNew += 2; su += k.u * 2; sv += tipV * 2;
         if (k.state === 'hang' && R.src !== 'drip' && R.src !== 'shatter') { k.state = 'shake'; k.tFall = S.t + ROCK_DELAY; S.events.push({ type: 'crack', u: k.u, v: tp }); }
       }
     }
     for (const sp of c.spiders) {
-      if (sp.lit >= R.t0) continue;
+      if ((sp.by || -99) >= R.t0) continue;
       const tp = c.T(sp.u), cy = Math.max(tp, Math.min(sp.v, R.v));
-      if (Math.hypot(sp.u - R.u, cy - R.v) <= rr) { sp.lit = S.t; nNew += 2; su += sp.u * 2; sv += sp.v * 2; }
+      if (Math.hypot(sp.u - R.u, cy - R.v) <= rr) { sp.lit = S.t; sp.by = R.t0; nNew += 2; su += sp.u * 2; sv += sp.v * 2; }
     }
     if (nNew) { R.acc += nNew; R.accU += su; R.accV += sv; }
     R.age = (R.age || 0) + dt;

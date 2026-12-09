@@ -31,8 +31,8 @@ export function buildCave(L) {
     switch (x >= len ? 'exit' : s.name) {
       case 'intro': g = Math.max(gW, 300); c = ACROSS / 2 + Math.sin(lu / 300) * 20; break;
       case 'open': g = gW; c = ACROSS / 2 + Math.sin(lu / s.lam * 6.28 + s.ph) * room(g) * 0.45 * (L.wig || 1); break;
-      case 'snake': g = gM; c = ACROSS / 2 + Math.sin(lu / s.lam * 6.28 + s.ph) * room(g) * (L.wig || 1); break;
-      case 'zig': { g = gM; const p = (lu / (s.lam * 0.8) + s.ph) % 1; const tri = p < 0.5 ? p * 4 - 1 : 3 - p * 4; c = ACROSS / 2 + tri * room(g) * 0.9; break; }
+      case 'snake': g = gM; c = ACROSS / 2 + Math.sin(lu / s.lam * 6.28 + s.ph) * Math.max(room(g) * (L.wig || 1), Math.min(room(g), g / 2 + 30)); break;
+      case 'zig': { g = gM; const p = (lu / (s.lam * 0.8) + s.ph) % 1; const tri = p < 0.5 ? p * 4 - 1 : 3 - p * 4; c = ACROSS / 2 + tri * room(g) * 0.9 * (L.wig || 1); break; }
       case 'squeeze': g = gN + (gM - gN) * Math.pow(Math.abs(Math.cos(f * 3.1416)), 3); c = ACROSS / 2 + Math.sin(lu / s.lam * 6.28 + s.ph) * room(g) * 0.5; break;
       case 'teeth': g = Math.max(gW, 270); c = ACROSS / 2 + Math.sin(lu / 900 + s.ph) * 30; break;
       case 'fork': g = Math.min(ACROSS - 50, Math.max(2 * (gN + 12) + 150, 380)); c = ACROSS / 2; break;
@@ -46,7 +46,7 @@ export function buildCave(L) {
   // Smooth, then limit the slope so the bat can always follow the centreline.
   const smooth = (a, w) => { const o = new Float32Array(a.length); for (let k = 0; k < a.length; k++) { let s = 0, m = 0; for (let j = -w; j <= w; j++) { const i = k + j; if (i >= 0 && i < a.length) { s += a[i]; m++; } } o[k] = s / m; } return o; };
   const c = smooth(cT, 7), g = smooth(gT, 9);
-  const slopeMax = 0.5 * 440 / L.speed * STEP;
+  const slopeMax = 0.42 * 440 / (L.geoSpeed || L.speed) * STEP;
   for (let k = 1; k < n; k++) c[k] = Math.max(c[k - 1] - slopeMax, Math.min(c[k - 1] + slopeMax, c[k]));
   const top = new Float32Array(n), bot = new Float32Array(n);
   for (let k = 0; k < n; k++) {
