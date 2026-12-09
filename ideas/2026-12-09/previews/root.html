@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rootbound: preview</title>
+<style>html,body{margin:0;height:100%;background:#2b1d14;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;position:absolute;inset:0;margin:auto}</style></head><body><canvas id="c"></canvas>
+<script>
+{
+const W=960,H=540,cv=document.getElementById('c'),g=cv.getContext('2d');
+let sc=1;function fit(){const d=devicePixelRatio||1;sc=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*sc+'px';cv.style.height=H*sc+'px';cv.width=W*sc*d;cv.height=H*sc*d;g.setTransform(sc*d,0,0,sc*d,0,0)}
+addEventListener('resize',fit);fit();
+let ac=null;function au(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function tone(f,t,type='sine',v=.1,f2){if(!ac)return;const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+t);gn.gain.setValueAtTime(v,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
+const NOTES=[523,587,659,784,880,1046];
+function rng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const LV=[{name:'Garden bed',depth:2200,rocks:.5,seed:3,speed:70},{name:'Old orchard',depth:3000,rocks:.8,seed:11,speed:80},{name:'Drought field',depth:3800,rocks:1.1,seed:42,speed:90,dry:1}];
+let lv=0,L,tips,trail,rocks,drops,worms,cam,state='title',t=0,water,steer=0,ptrX=null,parts=[],combo=0,comboT=0,branches=0,best=0,shake=0;
+function load(i){lv=i;L=LV[i];const r=rng(L.seed);tips=[{x:W/2,y:60,a:Math.PI/2,alive:true}];trail=[[{x:W/2,y:20},{x:W/2,y:60}]];rocks=[];drops=[];worms=[];
+ for(let y=300;y<L.depth;y+=60){if(r()<L.rocks*.55){const w=50+r()*120;rocks.push({x:40+r()*(W-80-w)+w/2,y:y+r()*40,rx:w/2,ry:18+r()*22,rot:(r()-.5)*.6})}if(r()<(L.dry?.45:.7))drops.push({x:60+r()*(W-120),y:y+r()*50,got:false,big:r()<.15})}
+ for(let k=0;k<(lv+1)*2;k++)worms.push({x:r()*W,y:600+r()*(L.depth-800),vx:(r()<.5?-1:1)*(40+r()*30)});
+ cam=0;water=1;t=0;combo=0;branches=1;parts=[];state='play'}
+function loc(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc}}
+const keys={};let usePtr=false;
+cv.addEventListener('pointermove',e=>{ptrX=loc(e).x;usePtr=true});
+cv.addEventListener('pointerdown',e=>{au();ptrX=loc(e).x;usePtr=true;if(state==='title'){load(0);return}if(state==='end'){load(win?(lv+1)%LV.length:lv);return}split()});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='ArrowLeft'||e.code==='ArrowRight')usePtr=false;if(e.code==='Space'){au();if(state==='title')load(0);else if(state==='end')load(win?(lv+1)%LV.length:lv);else split();e.preventDefault()}});
+addEventListener('keyup',e=>{keys[e.code]=false});
+let win=false;
+function split(){if(state!=='play')return;const live=tips.filter(q=>q.alive);if(water<.25||live.length>=3){tone(150,.1,'square',.04);return}water-=.18;const src=live[live.length-1];const n={x:src.x,y:src.y,a:src.a+.5,alive:true,auto:true};src.a-=.25;tips.push(n);trail.push([{x:n.x,y:n.y}]);tone(330,.15,'triangle',.08,500)}
+function hitRock(x,y){for(const k of rocks){const c=Math.cos(-k.rot),s=Math.sin(-k.rot),dx=x-k.x,dy=y-k.y,u=dx*c-dy*s,v=dx*s+dy*c;if((u*u)/(k.rx*k.rx)+(v*v)/(k.ry*k.ry)<1)return true}return false}
+function update(dt){t+=dt;comboT-=dt;if(comboT<0)combo=0;for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);if(state!=='play')return;
+ for(const w of worms){w.x+=w.vx*dt;if(w.x<20||w.x>W-20)w.vx*=-1}
+ const live=tips.filter(q=>q.alive);let main=live.find(q=>!q.auto)||live[0];
+ if(main&&main.auto)main.auto=false;
+ for(const q of live){let want;
+  if(!q.auto){if(usePtr&&ptrX!=null){want=Math.atan2(140,ptrX-q.x)}else{const a=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);want=q.a-a*1.5}}
+  else{// auto tip seeks nearest drop below
+   let best=null,bd=1e9;for(const d of drops){if(d.got||d.y<q.y)continue;const dd=Math.hypot(d.x-q.x,d.y-q.y);if(dd<bd){bd=dd;best=d}}want=best?Math.atan2(best.y-q.y,best.x-q.x):Math.PI/2}
+  want=Math.max(.25,Math.min(Math.PI-.25,want));let da=Math.atan2(Math.sin(want-q.a),Math.cos(want-q.a));q.a+=Math.max(-2.2*dt,Math.min(2.2*dt,da));q.a=Math.max(.15,Math.min(Math.PI-.15,q.a));
+  const sp=L.speed*(q.auto?.9:1);q.x+=Math.cos(q.a)*sp*dt;q.y+=Math.sin(q.a)*sp*dt;
+  const tr=trail[tips.indexOf(q)];const lastp=tr[tr.length-1];if(Math.hypot(q.x-lastp.x,q.y-lastp.y)>6)tr.push({x:q.x,y:q.y});
+  if(q.x<8||q.x>W-8||hitRock(q.x,q.y)){q.alive=false;tone(140,.3,'sawtooth',.08,60);shake=6;for(let i=0;i<10;i++)parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*120,vy:-Math.random()*80,l:.7,c:'#c9a27a',r:2})}
+  for(const w of worms){if(Math.abs(w.x-q.x)<18&&Math.abs(w.y-q.y)<10){q.alive=false;tone(110,.3,'square',.06,60)}}
+  for(const d of drops){if(!d.got&&Math.hypot(d.x-q.x,d.y-q.y)<(d.big?22:16)){d.got=true;water=Math.min(1,water+(d.big?.35:.14));combo++;comboT=1.2;tone(NOTES[Math.min(5,combo-1)],.18,'sine',.1);for(let i=0;i<10;i++)parts.push({x:d.x,y:d.y,vx:(Math.random()-.5)*100,vy:-Math.random()*100,l:.6,c:'#8fd3ff',r:2.5})}}}
+ water-=dt*(.045+live.length*.012)*(L.dry?1.3:1);
+ const deepest=Math.max(...tips.map(q=>q.y));cam+=((deepest-H*.45)-cam)*Math.min(1,dt*3);cam=Math.max(0,cam);
+ const pct=Math.min(100,Math.floor(deepest/L.depth*100));best=pct;
+ if(deepest>=L.depth){win=true;state='end';[0,1,2,3].forEach(k=>setTimeout(()=>tone(NOTES[k+2],.3,'triangle',.1),k*120))}
+ else if(water<=0||!tips.some(q=>q.alive)){win=false;state='end'}}
+function draw(){g.save();if(shake>0){g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;if(shake<.4)shake=0}
+ if(state==='title'){g.restore();title();return}
+ const c0=Math.min(1,cam/L.depth);const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,`hsl(26,38%,${40-c0*12}%)`);gr.addColorStop(1,`hsl(22,40%,${31-c0*10}%)`);g.fillStyle=gr;g.fillRect(-10,-10,W+20,H+20);
+ g.translate(0,-cam);
+ // soil specks
+ g.fillStyle='rgba(255,230,200,.06)';const s0=Math.floor(cam/40)*40;for(let y=s0;y<cam+H+40;y+=40)for(let i=0;i<8;i++){const x=((y*7+i*131)%W);g.fillRect(x,y+(i*13)%40,3,3)}
+ if(cam<200){g.fillStyle='#6ea84f';g.fillRect(0,-40,W,58);g.fillStyle='#4f8a39';for(let x=0;x<W;x+=14)g.fillRect(x,10,6,8);
+  // sprout
+  g.strokeStyle='#5aa041';g.lineWidth=5;g.beginPath();g.moveTo(W/2,20);g.quadraticCurveTo(W/2+6,-10,W/2,-36);g.stroke();g.fillStyle='#78c257';g.beginPath();g.ellipse(W/2-14,-30,14,7,-.5,0,7);g.ellipse(W/2+14,-38,14,7,.5,0,7);g.fill()}
+ // aquifer
+ const ay=L.depth;if(ay<cam+H+60){const ag=g.createLinearGradient(0,ay-40,0,ay+80);ag.addColorStop(0,'rgba(90,180,255,0)');ag.addColorStop(.4,'rgba(90,180,255,.7)');ag.addColorStop(1,'rgba(60,140,230,.95)');g.fillStyle=ag;g.fillRect(0,ay-40,W,200)}
+ for(const k of rocks){if(k.y<cam-60||k.y>cam+H+60)continue;g.save();g.translate(k.x,k.y);g.rotate(k.rot);g.fillStyle='#6d6a72';g.beginPath();g.ellipse(0,0,k.rx,k.ry,0,0,7);g.fill();g.fillStyle='#8a8790';g.beginPath();g.ellipse(-k.rx*.2,-k.ry*.3,k.rx*.6,k.ry*.4,0,0,7);g.fill();g.restore()}
+ for(const d of drops){if(d.got||d.y<cam-30||d.y>cam+H+30)continue;const r=d.big?11:7,bob=Math.sin(t*3+d.x)*2;g.fillStyle='rgba(143,211,255,.3)';g.beginPath();g.arc(d.x,d.y+bob,r*2,0,7);g.fill();g.fillStyle='#bfe8ff';g.beginPath();g.moveTo(d.x,d.y+bob-r*1.5);g.quadraticCurveTo(d.x+r,d.y+bob,d.x,d.y+bob+r);g.quadraticCurveTo(d.x-r,d.y+bob,d.x,d.y+bob-r*1.5);g.fill()}
+ for(const w of worms){if(w.y<cam-30||w.y>cam+H+30)continue;g.strokeStyle='#e58a9a';g.lineWidth=7;g.lineCap='round';g.beginPath();for(let i=0;i<5;i++){const x=w.x-Math.sign(w.vx)*i*6,y=w.y+Math.sin(t*8+i)*3;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ // roots
+ trail.forEach((tr,i)=>{const q=tips[i];g.strokeStyle=q.alive?'#f2e2c4':'#a8916f';g.lineCap='round';g.lineJoin='round';for(const[w,a]of[[9,.25],[5,1]]){g.globalAlpha=a;g.lineWidth=w;g.beginPath();tr.forEach((p,k)=>k?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));if(q.alive)g.lineTo(q.x,q.y);g.stroke()}g.globalAlpha=1;
+  if(q.alive){g.fillStyle='#fff6e0';g.beginPath();g.arc(q.x,q.y,4.5,0,7);g.fill();g.fillStyle='rgba(255,246,224,.25)';g.beginPath();g.arc(q.x,q.y,12+Math.sin(t*6)*2,0,7);g.fill()}});
+ for(const p of parts){g.globalAlpha=Math.max(0,p.l*1.5);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.globalAlpha=1;
+ g.restore();
+ // HUD
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.roundRect(14,12,250,44,12);g.fill();g.fillStyle='#fff';g.font='700 16px system-ui,sans-serif';g.textAlign='left';g.fillText(L.name,26,30);g.fillStyle='rgba(255,255,255,.2)';g.fillRect(26,38,226,8);g.fillStyle=water<.25?'#ff9b8a':'#8fd3ff';g.fillRect(26,38,226*Math.max(0,water),8);
+ const deepest=Math.max(...tips.map(q=>q.y));g.textAlign='right';g.fillStyle='#fff';g.font='700 18px system-ui,sans-serif';g.fillText(Math.min(100,Math.floor(deepest/L.depth*100))+'% to water',W-20,36);
+ if(combo>1){g.textAlign='center';g.fillStyle='#bfe6ff';g.font='800 24px system-ui,sans-serif';g.fillText('x'+combo,W/2,40)}
+ if(t<5&&state==='play'){g.textAlign='center';g.fillStyle=`rgba(255,255,255,${Math.min(1,5-t)})`;g.font='600 20px system-ui,sans-serif';g.fillText('Steer with the pointer. Tap to branch (costs water).',W/2,H-24)}
+ if(state==='end'){g.fillStyle='rgba(20,12,8,.6)';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#fff';g.font='800 64px system-ui,sans-serif';g.fillText(win?'Water!':best+'%',W/2,H/2);g.font='500 20px system-ui,sans-serif';g.fillStyle='#e8d6b8';g.fillText(win?'The tree drinks. Tap for the next field.':(water<=0?'Dried out. Tap to retry.':'Blocked. Tap to retry.'),W/2,H/2+44)}}
+function title(){const T=performance.now()/1000;g.fillStyle='#3a271b';g.fillRect(0,0,W,H);g.fillStyle='#6ea84f';g.fillRect(0,0,W,110);
+ g.strokeStyle='#f2e2c4';g.lineWidth=5;g.lineCap='round';for(let b=0;b<5;b++){g.beginPath();g.moveTo(W/2,110);let x=W/2,y=110;for(let i=0;i<30;i++){x+=Math.sin(i*.4+b*1.7+T*.5)*6+(b-2)*3;y+=8;g.lineTo(x,y)}g.stroke()}
+ g.textAlign='center';g.fillStyle='#fff6e0';g.font='800 72px system-ui,sans-serif';g.fillText('ROOTBOUND',W/2,H/2+70);g.font='500 19px system-ui,sans-serif';g.fillText('Grow down. Find water. Don’t hit the rocks.',W/2,H/2+106);g.fillText('Tap to start',W/2,H/2+146)}
+let last=performance.now();function loop(n){const dt=Math.min(.033,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+}
+</script></body></html>

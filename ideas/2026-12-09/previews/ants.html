@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trailblaze: preview</title>
+<style>html,body{margin:0;height:100%;background:#d9c49a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;position:absolute;inset:0;margin:auto}</style></head><body><canvas id="c"></canvas>
+<script>
+{
+const W=960,H=540,cv=document.getElementById('c'),g=cv.getContext('2d');
+let sc=1;function fit(){const d=devicePixelRatio||1;sc=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*sc+'px';cv.style.height=H*sc+'px';cv.width=W*sc*d;cv.height=H*sc*d;g.setTransform(sc*d,0,0,sc*d,0,0)}
+addEventListener('resize',fit);fit();
+let ac=null;function au(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function tone(f,t,type='sine',v=.08,f2){if(!ac)return;const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+t);gn.gain.setValueAtTime(v,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
+const GOAL=50;
+const LV=[
+{name:'Picnic blanket',me:[100,440],them:[860,90],food:[[300,200,30],[520,380,30],[700,250,30],[460,120,25]],rate:7,spawn:.45,rspawn:.6},
+{name:'Kitchen floor',me:[100,270],them:[860,270],food:[[480,90,35],[480,450,35],[480,270,25],[300,420,15],[660,120,15]],rate:5.5,spawn:.42,rspawn:.5},
+{name:'Garden war',me:[90,90],them:[870,450],food:[[480,270,50],[250,420,20],[720,110,20],[600,420,15]],rate:4.5,spawn:.4,rspawn:.42}];
+let lv=0,L,ants,trails,rtrails,food,store,rstore,state='title',t=0,spawnT=0,rspawnT=0,rtrailT=0,drawing=null,parts=[],win=false,flashT=0;
+function load(i){lv=i;L=LV[i];ants=[];trails=[];rtrails=[];food=L.food.map(f=>({x:f[0],y:f[1],n:f[2],max:f[2]}));store=0;rstore=0;t=0;spawnT=0;rspawnT=0;rtrailT=2;parts=[];state='play'}
+function loc(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc}}
+cv.addEventListener('pointerdown',e=>{au();const p=loc(e);if(state==='title'){load(0);return}if(state==='end'){load(win?(lv+1)%LV.length:lv);return}
+ if(Math.hypot(p.x-L.me[0],p.y-L.me[1])<70){drawing=[{x:L.me[0],y:L.me[1]},p]}else{// start from the end of the nearest own trail
+  let best=null,bd=50;for(const tr of trails){const q=tr.pts[tr.pts.length-1];const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=tr}}if(best){drawing=best.pts.slice();trails.splice(trails.indexOf(best),1);drawing.push(p)}else{flashT=1}}});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=loc(e),q=drawing[drawing.length-1];if(Math.hypot(p.x-q.x,p.y-q.y)>10)drawing.push(p)});
+addEventListener('pointerup',()=>{if(!drawing)return;if(drawing.length>3){const end=drawing[drawing.length-1];const f=food.find(f=>f.n>0&&Math.hypot(f.x-end.x,f.y-end.y)<40);const tr={pts:drawing,food:f||null,born:t};trails.push(tr);if(trails.length>3)trails.shift();tone(f?660:330,.12,'triangle',.06,f?880:300)}drawing=null});
+addEventListener('keydown',e=>{if(e.code==='Space'){au();if(state==='title')load(0);else if(state==='end')load(win?(lv+1)%LV.length:lv)}});
+function mkAnt(side,tr){const n=side?L.them:L.me;return{x:n[0],y:n[1],side,tr,i:0,dir:1,carry:false,ph:Math.random()*7,hp:1}}
+function aiTrail(){const n=L.them;let best=null,bd=1e9;for(const f of food){if(f.n<=0)continue;const d=Math.hypot(f.x-n[0],f.y-n[1])+Math.random()*120;if(d<bd){bd=d;best=f}}if(!best)return;const pts=[];const steps=Math.ceil(bd/14),wob=(Math.random()-.5)*120;for(let k=0;k<=steps;k++){const u=k/steps;pts.push({x:n[0]+(best.x-n[0])*u+Math.sin(u*Math.PI)*wob,y:n[1]+(best.y-n[1])*u+Math.sin(u*Math.PI)*wob*.5})}rtrails.push({pts,food:best,born:t});if(rtrails.length>2)rtrails.shift()}
+function stepAnt(a,dt){const tr=a.tr;if(!tr||(!(a.side?rtrails:trails).includes(tr)&&!a.carry)){// lost: head home
+  const n=a.side?L.them:L.me;const dx=n[0]-a.x,dy=n[1]-a.y,d=Math.hypot(dx,dy);if(d<8)return'home';a.x+=dx/d*70*dt;a.y+=dy/d*70*dt;return}
+ const pts=tr.pts;const target=pts[Math.max(0,Math.min(pts.length-1,a.i))];const dx=target.x-a.x,dy=target.y-a.y,d=Math.hypot(dx,dy),sp=(a.carry?62:78)*dt;
+ if(d<sp+1){a.x=target.x;a.y=target.y;a.i+=a.dir;if(a.i>=pts.length){a.i=pts.length-1;a.dir=-1;if(tr.food&&tr.food.n>0&&Math.hypot(tr.food.x-a.x,tr.food.y-a.y)<45){tr.food.n--;a.carry=true}}else if(a.i<0){return'home'}}else{a.x+=dx/d*sp;a.y+=dy/d*sp}a.ang=Math.atan2(dy,dx)}
+function update(dt){t+=dt;flashT=Math.max(0,flashT-dt*2);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);if(state!=='play')return;
+ spawnT-=dt;rspawnT-=dt;rtrailT-=dt;
+ const live=trails.filter(tr=>tr.food&&tr.food.n>0);if(spawnT<=0&&live.length){spawnT=L.spawn;const mine=ants.filter(a=>!a.side).length;if(mine<70)ants.push(mkAnt(0,live[Math.floor(Math.random()*live.length)]))}
+ if(rtrailT<=0){rtrailT=L.rate;aiTrail()}
+ const rlive=rtrails.filter(tr=>tr.food&&tr.food.n>0);if(rspawnT<=0&&rlive.length){rspawnT=L.rspawn;if(ants.filter(a=>a.side).length<70)ants.push(mkAnt(1,rlive[Math.floor(Math.random()*rlive.length)]))}
+ for(const a of ants){const r=stepAnt(a,dt);if(r==='home'){a.dead=true;if(a.carry){if(a.side)rstore++;else{store++;tone(880+store*6,.05,'sine',.03)}}}}
+ // fights
+ for(const a of ants){if(a.dead||a.side)continue;for(const b of ants){if(b.dead||!b.side)continue;if(Math.abs(a.x-b.x)<7&&Math.abs(a.y-b.y)<7){const loser=Math.random()<.5?a:b;loser.dead=true;tone(200,.06,'square',.04);for(let k=0;k<6;k++)parts.push({x:loser.x,y:loser.y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,l:.4,c:loser.side?'#c0392b':'#2b2b2b'});if(loser.carry){const f=nearestFood(loser);}break}}}
+ ants=ants.filter(a=>!a.dead);
+ for(const tr of trails)if(tr.food&&tr.food.n<=0)tr.food=null;
+ if(store>=GOAL||rstore>=GOAL||(food.every(f=>f.n<=0)&&!ants.some(a=>a.carry))){win=store>rstore;state='end';if(win){[523,659,784,1046].forEach((f,k)=>setTimeout(()=>tone(f,.25,'triangle',.08),k*110))}else tone(180,.5,'triangle',.08,100)}}
+function nearestFood(){return null}
+function nest(x,y,red){g.fillStyle=red?'#a86a4a':'#8c6a45';g.beginPath();g.ellipse(x,y+6,46,22,0,0,7);g.fill();g.fillStyle=red?'#c9886a':'#a98458';g.beginPath();g.ellipse(x,y,34,20,0,0,7);g.fill();g.fillStyle='#2a1a10';g.beginPath();g.ellipse(x,y-2,10,6,0,0,7);g.fill()}
+function antDraw(a){g.save();g.translate(a.x,a.y);g.rotate(a.ang||0);const col=a.side?'#b8321f':'#1f1a1a';const l=Math.sin(t*30+a.ph)*2;g.strokeStyle=col;g.lineWidth=1;g.beginPath();for(const s of[-1,1]){g.moveTo(-2,0);g.lineTo(-4+l*s,4*s);g.moveTo(1,0);g.lineTo(1-l*s,5*s);g.moveTo(3,0);g.lineTo(5+l*s,4*s)}g.stroke();
+ g.fillStyle=col;g.beginPath();g.ellipse(-4,0,3.2,2.4,0,0,7);g.ellipse(0.5,0,2,1.6,0,0,7);g.ellipse(4,0,2.2,2,0,0,7);g.fill();if(a.carry){g.fillStyle='#fffdf2';g.fillRect(5,-2.5,4,4)}g.restore()}
+function trailDraw(tr,red,active){const pts=tr.pts;g.strokeStyle=red?'rgba(184,50,31,.25)':'rgba(70,160,90,.55)';g.lineWidth=red?6:8;g.lineCap='round';g.lineJoin='round';g.setLineDash(red?[2,10]:[]);g.beginPath();pts.forEach((p,k)=>k?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.setLineDash([]);
+ if(!red){g.strokeStyle='rgba(200,255,210,.6)';g.lineWidth=2;g.setLineDash([6,10]);g.lineDashOffset=-t*30;g.beginPath();pts.forEach((p,k)=>k?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.setLineDash([])}}
+function draw(){g.fillStyle='#dcc79c';g.fillRect(0,0,W,H);g.fillStyle='rgba(120,90,50,.12)';for(let i=0;i<160;i++){g.fillRect((i*157)%W,(i*263)%H,3,3)}
+ if(state==='title'){title();return}
+ if(lv===0){g.fillStyle='rgba(200,60,60,.12)';for(let x=0;x<W;x+=80)for(let y=0;y<H;y+=80)if(((x+y)/80)%2===0)g.fillRect(x,y,80,80)}
+ for(const tr of rtrails)trailDraw(tr,true);for(const tr of trails)trailDraw(tr,false);if(drawing)trailDraw({pts:drawing},false);
+ nest(L.me[0],L.me[1],false);nest(L.them[0],L.them[1],true);
+ for(const f of food){if(f.n<=0)continue;const s=8+14*f.n/f.max;g.fillStyle='rgba(0,0,0,.12)';g.fillRect(f.x-s+3,f.y-s+5,s*2,s*2);g.fillStyle='#fffdf2';g.fillRect(f.x-s,f.y-s,s*2,s*2);g.strokeStyle='#e2dccb';g.strokeRect(f.x-s,f.y-s,s*2,s*2);g.fillStyle='#e9e2cf';g.fillRect(f.x-s,f.y+s*.3,s*2,s*.7)}
+ for(const a of ants)antDraw(a);for(const p of parts){g.globalAlpha=Math.max(0,p.l*2);g.fillStyle=p.c;g.fillRect(p.x,p.y,2,2)}g.globalAlpha=1;
+ // HUD bars
+ g.fillStyle='rgba(40,30,20,.55)';g.beginPath();g.roundRect(W/2-220,10,440,40,12);g.fill();g.fillStyle='#fff';g.font='700 15px system-ui,sans-serif';g.textAlign='left';g.fillText('You '+store,W/2-206,35);g.textAlign='right';g.fillText(rstore+' Red',W/2+206,35);
+ g.fillStyle='rgba(255,255,255,.2)';g.fillRect(W/2-130,24,260,10);g.fillStyle='#7fd68f';g.fillRect(W/2-130,24,130*Math.min(1,store/GOAL),10);g.fillStyle='#e06a55';g.fillRect(W/2+130-130*Math.min(1,rstore/GOAL),24,130*Math.min(1,rstore/GOAL),10);g.fillStyle='#fff';g.fillRect(W/2-1,20,2,18);
+ g.textAlign='left';g.fillStyle='#4a3520';g.font='700 15px system-ui,sans-serif';g.fillText(L.name+'  ·  first to '+GOAL,14,H-14);
+ if(t<6&&state==='play'){g.textAlign='center';g.fillStyle=`rgba(60,40,20,${Math.min(1,6-t)})`;g.font='700 20px system-ui,sans-serif';g.fillText('Drag from your nest to the sugar to lay a trail',W/2,H/2+120)}
+ if(flashT>0){g.strokeStyle=`rgba(70,160,90,${flashT})`;g.lineWidth=4;g.beginPath();g.arc(L.me[0],L.me[1],70,0,7);g.stroke()}
+ if(state==='end'){g.fillStyle='rgba(40,30,20,.55)';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#fff';g.font='800 64px system-ui,sans-serif';g.fillText(win?'Feast!':'Red ate first',W/2,H/2);g.font='500 20px system-ui,sans-serif';g.fillText((win?'Tap for the next battle':'Tap to try again')+'   ('+store+' vs '+rstore+')',W/2,H/2+44)}}
+function title(){const T=performance.now()/1000;g.strokeStyle='rgba(70,160,90,.55)';g.lineWidth=8;g.lineCap='round';g.beginPath();for(let x=80;x<=880;x+=10){const y=170+Math.sin(x/80)*40;x===80?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
+ for(let i=0;i<18;i++){const u=((T*.08+i/18)%1),x=80+u*800,y=170+Math.sin(x/80)*40;antDraw({x,y,ang:Math.atan2(Math.cos(x/80)*.5,1),side:0,ph:i,carry:i%2})}
+ g.textAlign='center';g.fillStyle='#3d2a18';g.font='800 72px system-ui,sans-serif';g.fillText('TRAILBLAZE',W/2,H/2+70);g.font='500 19px system-ui,sans-serif';g.fillText('Draw the path. Your colony does the rest.',W/2,H/2+106);g.fillText('Tap to start',W/2,H/2+146)}
+let last=performance.now();function loop(n){const dt=Math.min(.033,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+}
+</script></body></html>
