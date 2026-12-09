@@ -1,0 +1,9 @@
+3-10 1280x720 dpr1 cpu x4: frames 190 median 33.4 ms p90 50.1 ms p99 100.0 ms
+4-10 1280x720 dpr1 cpu x4: frames 355 median 16.7 ms p90 33.3 ms p99 33.4 ms
+3-10 1280x720 dpr2 cpu x4: frames 39 median 150.0 ms p90 183.4 ms p99 216.7 ms
+3-10 390x844 dpr3 cpu x4: frames 96 median 66.7 ms p90 116.6 ms p99 133.4 ms
+1-1 1280x720 dpr1 cpu x4: frames 289 median 33.2 ms p90 33.4 ms p99 50.0 ms
+3-10 1280x720 dpr1 cpu x1: frames 459 median 16.7 ms p90 16.7 ms p99 16.8 ms
+lite: 3-10 1280x720 dpr1 cpu x4: frames 283 median 33.3 ms p90 33.4 ms p99 50.1 ms
+lite: 3-10 1280x720 dpr2 cpu x4: frames 301 median 16.7 ms p90 33.4 ms p99 50.1 ms
+lite: 3-10 390x844 dpr3 cpu x4: frames 377 median 16.7 ms p90 33.3 ms p99 33.4 ms

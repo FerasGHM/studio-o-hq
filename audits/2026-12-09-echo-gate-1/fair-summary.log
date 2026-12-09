@@ -1,0 +1,44 @@
+== h0.3 (h = builder human model, s = no human model)
+win % per cave: 1-1:100 1-2:100 1-3:100 1-4:100 1-5:100 1-6:95 1-7:20 1-8:100 1-9:80 1-10:0 2-1:100 2-2:100 2-3:90 2-4:35 2-5:100 2-6:20 2-7:95 2-8:100 2-9:0 2-10:65 3-1:100 3-2:100 3-3:100 3-4:100 3-5:100 3-6:70 3-7:100 3-8:95 3-9:0 3-10:10 4-1:100 4-2:100 4-3:95 4-4:0 4-5:95 4-6:15 4-7:0 4-8:60 4-9:0 4-10:0 
+world means: 80% / 71% / 78% / 47%  min/max cave: 0-100 / 0-100 / 0-100 / 0-100
+estimated minutes to clear each world (1/p attempts, +2.5 s per retry, +4 s per win): 30.7 / 14.7 / 18.1 / 48.3
+deaths 252 by cause {"tooth":38,"plug":123,"island":25,"rock":30,"wall":32,"thread":2,"spider":2}
+killer lit at death (age <= fade): 235; seen earlier but faded: 17; never lit in that run: 0
+never-lit deaths by cause {}
+non-rock deaths where the killer was first lit < 0.35 s before contact (lit age < 0.35): 60 [["1-6","tooth",0.17],["2-4","island",0.17],["2-4","plug",0.33],["2-4","plug",0.33],["2-4","plug",0.33],["2-4","plug",0.33]]
+rock deaths 30 trigger source {"bat":30} trigger distance ahead of bat p10/p50/p90 188/190/215 state {"fall":30}
+spider/thread deaths 4 killer spider never lit by any ring: 0
+deaths with < 1 ping charge at some point in the last 2 s: 100 of 252
+== h0.45 (h = builder human model, s = no human model)
+win % per cave: 1-1:100 1-2:100 1-3:100 1-4:100 1-5:100 1-6:100 1-7:100 1-8:100 1-9:0 1-10:0 2-1:100 2-2:100 2-3:100 2-4:100 2-5:100 2-6:100 2-7:100 2-8:100 2-9:95 2-10:20 3-1:100 3-2:100 3-3:100 3-4:100 3-5:100 3-6:100 3-7:100 3-8:100 3-9:0 3-10:15 4-1:100 4-2:100 4-3:100 4-4:0 4-5:100 4-6:50 4-7:0 4-8:50 4-9:10 4-10:0 
+world means: 80% / 91% / 82% / 51%  min/max cave: 0-100 / 20-100 / 0-100 / 0-100
+estimated minutes to clear each world (1/p attempts, +2.5 s per retry, +4 s per win): 36.5 / 5.5 / 16.6 / 34.6
+deaths 192 by cause {"island":24,"tooth":37,"plug":77,"wall":25,"rock":15,"spider":4,"thread":10}
+killer lit at death (age <= fade): 168; seen earlier but faded: 10; never lit in that run: 14
+never-lit deaths by cause {"spider":4,"thread":10}
+non-rock deaths where the killer was first lit < 0.35 s before contact (lit age < 0.35): 99 [["1-9","island",0.22],["1-9","island",0.21],["1-9","island",0.2],["1-9","island",0.22],["1-9","island",0.18],["1-9","island",0.22]]
+rock deaths 15 trigger source {"bat":15} trigger distance ahead of bat p10/p50/p90 204/204/205 state {"fall":15}
+spider/thread deaths 14 killer spider never lit by any ring: 14
+deaths with < 1 ping charge at some point in the last 2 s: 179 of 192
+== h0.6 (h = builder human model, s = no human model)
+win % per cave: 1-1:100 1-2:100 1-3:100 1-4:100 1-5:100 1-6:100 1-7:100 1-8:100 1-9:100 1-10:0 2-1:100 2-2:100 2-3:100 2-4:100 2-5:85 2-6:0 2-7:100 2-8:100 2-9:70 2-10:100 3-1:100 3-2:100 3-3:100 3-4:100 3-5:100 3-6:100 3-7:100 3-8:100 3-9:0 3-10:15 4-1:100 4-2:100 4-3:100 4-4:0 4-5:100 4-6:40 4-7:0 4-8:100 4-9:0 4-10:90 
+world means: 90% / 86% / 82% / 63%  min/max cave: 0-100 / 0-100 / 0-100 / 0-100
+estimated minutes to clear each world (1/p attempts, +2.5 s per retry, +4 s per win): 30.1 / 16.2 / 16.7 / 36.3
+deaths 160 by cause {"plug":90,"island":27,"rock":9,"tooth":12,"thread":18,"spider":3,"crystal":1}
+killer lit at death (age <= fade): 140; seen earlier but faded: 1; never lit in that run: 19
+never-lit deaths by cause {"thread":16,"spider":3}
+non-rock deaths where the killer was first lit < 0.35 s before contact (lit age < 0.35): 41 [["1-10","island",0.27],["1-10","island",0.27],["1-10","island",0.19],["1-10","island",0.19],["1-10","island",0.27],["2-6","island",0.09]]
+rock deaths 9 trigger source {"bat":9} trigger distance ahead of bat p10/p50/p90 122/122/190 state {"fall":9}
+spider/thread deaths 21 killer spider never lit by any ring: 19
+deaths with < 1 ping charge at some point in the last 2 s: 157 of 160
+== s0.85 (h = builder human model, s = no human model)
+win % per cave: 1-1:100 1-2:100 1-3:100 1-4:100 1-5:100 1-6:100 1-7:100 1-8:100 1-9:100 1-10:100 2-1:100 2-2:100 2-3:0 2-4:100 2-5:100 2-6:100 2-7:100 2-8:100 2-9:100 2-10:100 3-1:100 3-2:100 3-3:100 3-4:100 3-5:100 3-6:100 3-7:100 3-8:100 3-9:100 3-10:100 4-1:100 4-2:100 4-3:100 4-4:100 4-5:100 4-6:100 4-7:0 4-8:100 4-9:100 4-10:100 
+world means: 100% / 90% / 100% / 90%  min/max cave: 100-100 / 0-100 / 100-100 / 0-100
+estimated minutes to clear each world (1/p attempts, +2.5 s per retry, +4 s per win): 4.6 / 15.8 / 4.7 / 12.4
+deaths 16 by cause {"rock":8,"island":8}
+killer lit at death (age <= fade): 16; seen earlier but faded: 0; never lit in that run: 0
+never-lit deaths by cause {}
+non-rock deaths where the killer was first lit < 0.35 s before contact (lit age < 0.35): 8 [["4-7","island",0.08],["4-7","island",0.13],["4-7","island",0.13],["4-7","island",0.12],["4-7","island",0],["4-7","island",0.15]]
+rock deaths 8 trigger source {"bat":8} trigger distance ahead of bat p10/p50/p90 176/176/176 state {"fall":8}
+spider/thread deaths 0 killer spider never lit by any ring: 0
+deaths with < 1 ping charge at some point in the last 2 s: 1 of 16
