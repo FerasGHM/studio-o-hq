@@ -1,0 +1,36 @@
+# run 1 (concurrent with the sim bots)
+ok   first visit lands in gameplay in 666 ms
+ok   level 1 ended
+ok   level 1 saved with 3 stars
+ok   earned $191
+ok   Next loads level 2
+ok   returning player sees title
+ok   Continue resumes at level 2
+ok   keyboard moves the trolley
+ok   pause menu
+ok   2 contracts unlocked
+     (not enough cash for an upgrade yet)
+ok   all 40 levels stand still until hit
+ok   daily contract (21 blocks)
+ok   target contract has 2 targets
+ok   HUD fits 800x450
+ok   no console errors
+all passed
+# run 2 (machine idle)
+ok   first visit lands in gameplay in 453 ms
+ok   level 1 ended
+ok   level 1 saved with 3 stars
+ok   earned $198
+ok   Next loads level 2
+ok   returning player sees title
+ok   Continue resumes at level 2
+ok   keyboard moves the trolley
+ok   pause menu
+ok   2 contracts unlocked
+     (not enough cash for an upgrade yet)
+ok   all 40 levels stand still until hit
+ok   daily contract (21 blocks)
+ok   target contract has 2 targets
+ok   HUD fits 800x450
+ok   no console errors
+all passed

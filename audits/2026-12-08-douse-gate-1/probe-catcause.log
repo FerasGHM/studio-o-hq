@@ -1,0 +1,16 @@
+L13 idle: 0.0s catMove@16.3,3.5  2.0s catWindow@12.8,3.5  | cats: hide hp0.51, wait hp1.00
+L13 bot: 0.0s catMove@16.3,3.5  1.7s glass(water)@12.3,1.8  1.7s backdraft@12.3,1.8  2.0s catWindow@12.8,3.5  2.4s glass(open)@12.3,4.8  2.4s catSaved@12.8,3.5  2.9s catLost@21.3,0.5  3.4s glass(water)@21.8,4.8  9.1s glass(water)@21.8,1.8  9.1s backdraft@21.8,1.8  | cats: lost hp-0.00, saved hp1.00
+L18 idle: 0.0s catMove@22.3,3.5  5.8s catWindow@12.8,3.5  | cats: hide hp0.52, wait hp0.97
+L18 bot: 0.0s catMove@22.3,3.5  1.7s glass(water)@12.3,1.8  1.7s backdraft@12.3,1.8  2.8s catLost@18.8,0.5  3.3s glass(blast)@23.8,1.8  3.3s glass(blast)@23.8,4.8  3.3s explode@21.5,1.0  5.8s catWindow@12.8,3.5  13.8s glass(open)@12.3,4.8  13.8s catSaved@12.8,3.5  | cats: lost hp-0.01, saved hp0.97
+L20 idle: 0.0s catMove@15.3,3.5  0.0s catMove@21.3,6.5  2.0s catWindow@11.8,3.5  5.8s catWindow@11.8,6.5  | cats: hide hp0.54, wait hp0.72, wait hp1.00
+L20 bot: 0.0s catMove@15.3,3.5  0.0s catMove@21.3,6.5  1.7s glass(water)@11.3,1.8  1.7s backdraft@11.3,1.8  2.0s catWindow@11.8,3.5  2.4s glass(open)@11.3,4.8  2.4s catSaved@11.8,3.5  2.9s catLost@22.3,0.5  3.3s explode@16.5,1.0  5.8s catWindow@11.8,6.5  6.9s glass(open)@11.3,7.8  6.9s catSaved@11.8,6.5  | cats: lost hp-0.00, saved hp1.00, saved hp1.00
+L27 idle: 0.0s catMove@18.3,3.5  3.3s catWindow@12.8,3.5  | cats: hide hp0.53, wait hp1.00
+L27 bot: 0.0s catMove@18.3,3.5  1.7s glass(water)@12.3,1.8  1.7s backdraft@12.3,1.8  2.8s catLost@25.3,0.5  3.2s explode@18.5,1.0  3.3s catWindow@12.8,3.5  3.3s glass(open)@12.3,4.8  3.3s catSaved@12.8,3.5  | cats: lost hp-0.01, saved hp1.00
+L28 idle: 0.0s catMove@18.3,3.5  3.3s catWindow@12.8,3.5  10.9s catLost@22.3,6.5  | cats: hide hp0.54, wait hp1.00, lost hp-0.00
+L28 bot: 0.0s catMove@18.3,3.5  1.7s glass(water)@12.3,1.8  1.7s backdraft@12.3,1.8  2.8s catLost@22.8,0.5  3.3s catWindow@12.8,3.5  4.8s glass(open)@12.3,4.8  4.8s catSaved@12.8,3.5  10.9s catLost@22.3,6.5  | cats: lost hp-0.00, saved hp1.00, lost hp-0.00
+L29 idle: 0.0s catMove@26.3,3.5  8.3s catWindow@12.8,3.5  | cats: hide hp0.46, wait hp1.00
+L29 bot: 0.0s catMove@26.3,3.5  1.8s glass(water)@12.3,1.8  1.8s backdraft@12.3,1.8  2.9s catLost@19.3,0.5  3.3s glass(blast)@27.8,1.8  3.3s backdraft@27.8,1.8  3.3s glass(blast)@27.8,4.8  3.3s explode@25.5,1.0  8.3s catWindow@12.8,3.5  16.8s glass(open)@12.3,4.8  16.8s catSaved@12.8,3.5  | cats: lost hp-0.01, saved hp1.00
+L3 idle: (no events)  | cats: hide hp0.68
+L3 bot: 1.7s glass(water)@12.3,1.8  9.0s glass(water)@12.3,4.8  9.0s backdraft@12.3,4.8  10.1s catLost@19.3,3.5  | cats: lost hp-0.01
+L9 idle: 0.0s catMove@17.3,0.5  0.0s catMove@35.8,3.5  2.7s catWindow@31.3,3.5  3.3s catWindow@11.8,0.5  3.3s glass(open)@11.3,1.8  3.3s catSaved@11.8,0.5  7.9s catLost@31.3,3.5  | cats: saved hp1.00, lost hp-0.01
+L9 bot: 0.0s catMove@17.3,0.5  0.0s catMove@35.8,3.5  2.7s catWindow@31.3,3.5  3.3s catWindow@11.8,0.5  5.1s glass(open)@11.3,1.8  5.1s catSaved@11.8,0.5  7.9s catLost@31.3,3.5  9.3s glass(water)@30.8,4.8  12.8s glass(water)@30.8,1.8  12.8s backdraft@30.8,1.8  | cats: saved hp1.00, lost hp-0.01

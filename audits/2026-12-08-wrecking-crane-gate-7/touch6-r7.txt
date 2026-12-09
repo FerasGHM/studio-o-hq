@@ -1,0 +1,11 @@
+L1 sideways-only sine A=80px P=1.5s y=450: first damage at 7.1 s, demolished 24% in 10 s
+L1 sideways-only sine A=100px P=2s y=450: first damage at 7.9 s, demolished 24% in 10 s
+L1 sideways-only sine A=120px P=1.2s y=450: first damage at 7.9 s, demolished 24% in 10 s
+L1 sideways-only sine A=150px P=1.5s y=450: first damage at 8.8 s, demolished 52% in 10 s
+L1 sideways-only sine A=150px P=2.5s y=450: first damage at 1.4 s, demolished 28% in 10 s
+L1 sideways-only sine A=170px P=2s y=450: first damage at 8.5 s, demolished 52% in 10 s
+L1 sideways-only sine A=120px P=1.2s y=650: first damage at 7.1 s, demolished 76% in 10 s
+L1 sideways-only sine A=200px P=2s y=650: first damage at 8.5 s, demolished 52% in 10 s
+L1 sideways-only sine A=150px P=1.5s y=300: first damage at 7.8 s, demolished 52% in 10 s
+L1 sideways-only sine A=150px P=1.5s y=450: first damage at 8.6 s, demolished 24% in 10 s
+L1 sideways-only sine A=150px P=1.5s y=450: first damage at 7.8 s, demolished 52% in 10 s

@@ -1,0 +1,11 @@
+{
+  "name": "douse",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "plinkfx": "^0.3.0"
+  }
+}

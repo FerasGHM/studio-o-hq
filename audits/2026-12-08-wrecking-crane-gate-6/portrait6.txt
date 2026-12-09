@@ -1,0 +1,12 @@
+390x844: gameplay after 395 ms
+L1 frame {"name":"First Swing","follow":true,"scale":43.3,"siteScreenX":[65,325],"siteTopY":582,"jibY":283,"craneTopY":170,"groundY":760,"ballStart":[2.1,1.6],"siteX":[4,10],"siteTop":4.1}
+banner@450ms {"text":"Swing into the house","left":16,"right":374,"top":281,"bottom":379}
+hint {"text":"Drag left and right to swing","left":36,"right":354,"top":82,"bottom":123} hand left min 6 hand right max 108
+L5 banner {"text":"Mind where it falls","left":16,"right":374,"top":286,"bottom":384} frame {"name":"Tall Timber","follow":true,"scale":31.6,"siteScreenX":[132,258],"siteTopY":326,"jibY":121,"craneTopY":38,"groundY":760,"ballStart":[2.1,8.4],"siteX":[4,8],"siteTop":13.7}
+L9 banner {"text":"Wreck it!","left":104,"right":286,"top":312,"bottom":361} frame {"name":"Between Fences","follow":true,"scale":40.1,"siteScreenX":[75,315],"siteTopY":403,"jibY":143,"craneTopY":38,"groundY":760,"ballStart":[-5,5.8],"siteX":[6,12],"siteTop":8.899999999999999}
+L11 banner {"text":"Brick is tougher","left":40,"right":350,"top":312,"bottom":361} frame {"name":"Red Brick","follow":true,"scale":40.1,"siteScreenX":[75,315],"siteTopY":403,"jibY":143,"craneTopY":38,"groundY":760,"ballStart":[1.1,5.8],"siteX":[3,9],"siteTop":8.899999999999999}
+L21 banner {"text":"Concrete is heavy","left":21,"right":369,"top":312,"bottom":361} frame {"name":"Warehouse","follow":true,"scale":43.3,"siteScreenX":[-22,412],"siteTopY":552,"jibY":270,"craneTopY":157,"groundY":760,"ballStart":[0.1,3.5],"siteX":[2,12],"siteTop":4.8}
+L25 banner {"text":"Wreck it!","left":104,"right":286,"top":312,"bottom":361} frame {"name":"Dock Office","follow":true,"scale":38.6,"siteScreenX":[-94,484],"siteTopY":389,"jibY":139,"craneTopY":38,"groundY":760,"ballStart":[-1.9,6.2],"siteX":[0,15],"siteTop":9.6}
+L31 banner {"text":"Glass shatters!","left":47,"right":343,"top":312,"bottom":361} frame {"name":"Glass Box","follow":true,"scale":27.8,"siteScreenX":[111,279],"siteTopY":292,"jibY":111,"craneTopY":38,"groundY":760,"ballStart":[1.1,10.1],"siteX":[3,9],"siteTop":16.8}
+L40 banner {"text":"Wreck it!","left":104,"right":286,"top":312,"bottom":361} frame {"name":"The Big One","follow":true,"scale":23.5,"siteScreenX":[-28,418],"siteTopY":252,"jibY":100,"craneTopY":38,"groundY":760,"ballStart":[-1.9,12.8],"siteX":[0,19],"siteTop":21.599999999999998}
+errors/warnings []

@@ -1,0 +1,43 @@
+L1  Kitchen Fire     windows into burning rooms at arrival: Lb0f0:BD
+L2  Whiskers         windows into burning rooms at arrival: Rb0f0:BD
+L3  Upstairs         windows into burning rooms at arrival: Rb0f1:BD
+L4  Back Bedroom     windows into burning rooms at arrival: Lb0f0:BD Rb0f0:BD Lb0f1:BD Rb0f1:BD
+L5  Garage Sale      windows into burning rooms at arrival: Lb0f0:ok
+L6  Twin Cats        windows into burning rooms at arrival: Lb0f0:ok Rb0f0:ok Lb0f1:ok Rb0f1:ok
+L7  Attic            windows into burning rooms at arrival: Lb0f0:ok Lb0f1:BD Rb0f1:BD
+L8  Curtains         windows into burning rooms at arrival: Lb0f0:ok
+L9  Next Door        windows into burning rooms at arrival: Rb1f0:BD Lb1f1:ok Rb1f1:ok
+L10 Cul-de-sac       windows into burning rooms at arrival: Lb0f1:BD Rb0f1:BD Lb1f0:ok Rb1f0:ok Lb1f1:ok Rb1f1:ok
+L11 Bakery           windows into burning rooms at arrival: Lb0f0:BD Lb0f1:ok
+L12 Sealed Flat      windows into burning rooms at arrival: Lb0f1:BD
+L13 Bookshop         windows into burning rooms at arrival: Lb0f0:BD Rb0f0:BD Lb0f1:BD Rb0f1:BD
+L14 Corner Cafe      windows into burning rooms at arrival: Lb0f0:ok Lb0f2:BD
+L15 Three Floors     windows into burning rooms at arrival: Lb0f1:ok Lb0f2:BD
+L16 Tailor           windows into burning rooms at arrival: Rb0f0:BD Lb0f1:BD
+L17 Row Houses       windows into burning rooms at arrival: Lb0f1:ok Lb1f1:BD
+L18 Market Day       windows into burning rooms at arrival: Lb0f0:ok Rb0f0:ok Lb0f1:ok Rb0f1:ok
+L19 Theatre          windows into burning rooms at arrival: Lb0f0:ok Rb0f0:ok Lb0f2:ok
+L20 Old Town Hall    windows into burning rooms at arrival: Rb0f0:BD Lb0f1:BD
+L21 Net Shed         windows into burning rooms at arrival: Lb0f0:BD
+L22 Fish Market      windows into burning rooms at arrival: -
+L23 Rope Works       windows into burning rooms at arrival: Lb0f0:BD Rb0f0:BD Lb0f1:BD Rb0f1:BD
+L24 Boat Yard        windows into burning rooms at arrival: Lb0f0:ok
+L25 Cold Store       windows into burning rooms at arrival: Lb0f0:BD Rb0f0:BD Lb0f2:BD
+L26 Twin Sheds       windows into burning rooms at arrival: Lb0f0:ok Rb0f0:ok Lb1f0:ok Rb1f0:ok Lb1f1:ok Rb1f1:ok
+L27 Paint Store      windows into burning rooms at arrival: Lb0f0:ok Lb0f1:ok
+L28 Harbour Office   windows into burning rooms at arrival: -
+L29 Fuel Depot       windows into burning rooms at arrival: -
+L30 Lighthouse Inn   windows into burning rooms at arrival: Lb0f0:BD Rb0f0:BD Lb0f1:ok Rb0f1:ok
+L31 Night Shift      windows into burning rooms at arrival: -
+L32 Penthouse        windows into burning rooms at arrival: -
+L33 Windy Corner     windows into burning rooms at arrival: Lb0f0:BD Lb0f1:ok Lb0f3:BD Rb0f3:BD
+L34 Server Room      windows into burning rooms at arrival: Lb0f1:BD Lb0f3:BD Rb0f3:BD
+L35 Hotel            windows into burning rooms at arrival: Lb0f1:BD Rb0f1:BD Lb0f2:BD Rb0f2:BD Lb0f3:BD Rb0f3:BD
+L36 Gusty Tower      windows into burning rooms at arrival: Lb0f0:BD Lb0f1:ok Lb0f3:BD Rb0f3:BD
+L37 Office Block     windows into burning rooms at arrival: Lb0f0:ok Rb0f0:ok Lb0f3:BD Lb0f4:ok Rb0f4:ok
+L38 Restaurant Row   windows into burning rooms at arrival: Lb0f1:ok Lb1f2:BD Rb1f2:BD
+L39 Sky Lobby        windows into burning rooms at arrival: Lb0f1:ok Rb0f1:ok Lb0f3:ok Lb0f5:ok Rb0f5:ok
+L40 The Big Blaze    windows into burning rooms at arrival: Rb0f0:ok Lb0f2:ok Lb0f5:ok Rb0f5:ok
+
+levels where every window into a burning room backdrafts at arrival: 13/40
+levels where every facade window into a burning room backdrafts at arrival: 11/40

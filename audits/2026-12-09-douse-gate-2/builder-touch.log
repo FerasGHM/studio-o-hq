@@ -1,0 +1,10 @@
+{"level":9,"viewport":"390x844","secs":"49","drives":2,"catTaps":2,"scene":"game","done":true,"lost":false,"saved":65,"cats":"saved,saved","errors":[]}
+exit 0
+{"level":9,"viewport":"844x390","secs":"31","drives":2,"catTaps":1,"scene":"game","done":true,"lost":true,"saved":58,"cats":"saved,hide","errors":[]}
+exit 1
+{"level":10,"viewport":"390x844","secs":"46","drives":0,"catTaps":2,"scene":"game","done":true,"lost":true,"saved":59,"cats":"saved,saved","errors":[]}
+exit 1
+{"level":9,"viewport":"390x844","secs":"49","drives":2,"catTaps":2,"scene":"game","done":true,"lost":false,"saved":64,"cats":"saved,saved","errors":[]}
+exit 0
+{"level":9,"viewport":"390x844","secs":"55","drives":2,"catTaps":2,"scene":"game","done":true,"lost":false,"saved":65,"cats":"saved,saved","errors":[]}
+exit 0

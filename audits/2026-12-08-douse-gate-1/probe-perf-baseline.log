@@ -1,0 +1,6 @@
+Wrecking Crane (as loaded, first screen) cpu x1: median 16.7 p95 16.7 ms
+Douse L1 spraying cpu x1: median 16.7 p95 33.4 ms
+Douse L40 spraying cpu x1: median 16.7 p95 33.4 ms
+Wrecking Crane (as loaded, first screen) cpu x4: median 16.7 p95 33.3 ms
+Douse L1 spraying cpu x4: median 100.0 p95 133.3 ms
+Douse L40 spraying cpu x4: median 100.0 p95 183.3 ms

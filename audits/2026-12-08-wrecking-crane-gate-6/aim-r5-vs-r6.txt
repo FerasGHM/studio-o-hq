@@ -1,0 +1,36 @@
+AIM L38 Museum Next Door gear b4m4t3 (limit 85s, stars 55/66/74)
+  1-star: 20/36; Q1 5.6  median 20.5  Q3 never; fastest 3.9, 4.2, 4.2; under 6 s 11
+  2-star: 12/36; Q1 17.0  median never  Q3 never; fastest 5.7, 5.8, 7.1; under 6 s 2
+  3-star: 7/36; Q1 never  median never  Q3 never; fastest 7.4, 9.0, 16.7; under 6 s 0
+  end %: Q1 48 median 60 Q3 73 max 80; protected-hit fails 4/36
+AIM L38 Museum Next Door gear b5m4t4 (limit 90s, stars 55/66/74)
+  1-star: 23/36; Q1 5.6  median 7.9  Q3 never; fastest 3.7, 4.0, 4.1; under 6 s 11
+  2-star: 13/36; Q1 9.2  median never  Q3 never; fastest 5.7, 6.8, 7.0; under 6 s 1
+  3-star: 10/36; Q1 44.1  median never  Q3 never; fastest 7.9, 8.5, 8.8; under 6 s 0
+  end %: Q1 54 median 60 Q3 74 max 80; protected-hit fails 6/36
+AIM L40 The Big One gear b5m4t4 (limit 110s, stars 68/78/86)
+  1-star: 16/36; Q1 12.6  median never  Q3 never; fastest 3.9, 3.9, 4.8; under 6 s 3
+  2-star: 8/36; Q1 never  median never  Q3 never; fastest 9.7, 24.2, 30.7; under 6 s 0
+  3-star: 2/36; Q1 never  median never  Q3 never; fastest 37.9, 68.4, never; under 6 s 0
+  end %: Q1 60 median 66 Q3 75 max 87; protected-hit fails 0/36
+AIM L31 Glass Box gear b4m4t3 (limit 60s, stars 60/80/92)
+  1-star: 31/36; Q1 4.0  median 5.4  Q3 10.0; fastest 3.1, 3.1, 3.8; under 6 s 18
+  2-star: 14/36; Q1 12.9  median never  Q3 never; fastest 4.4, 5.7, 8.8; under 6 s 2
+  3-star: 2/36; Q1 never  median never  Q3 never; fastest 13.7, 24.4, never; under 6 s 0
+  end %: Q1 72 median 77 Q3 84 max 100; protected-hit fails 0/36
+=== gate-5 build (e71e03a)
+AIM L38 Museum Next Door gear b4m4t3 (limit 85s, stars 55/68/78)
+  1-star: 20/36; Q1 5.6  median 20.5  Q3 never; fastest 3.9, 4.2, 4.2; under 6 s 11
+  2-star: 10/36; Q1 22.1  median never  Q3 never; fastest 7.1, 7.6, 8.4; under 6 s 0
+  3-star: 7/36; Q1 never  median never  Q3 never; fastest 7.4, 12.5, 16.7; under 6 s 0
+  end %: Q1 48 median 60 Q3 73 max 80; protected-hit fails 4/36
+AIM L40 The Big One gear b5m4t4 (limit 110s, stars 65/76/84)
+  1-star: 18/36; Q1 10.6  median 53.0  Q3 never; fastest 3.9, 3.9, 6.0; under 6 s 3
+  2-star: 11/36; Q1 56.7  median never  Q3 never; fastest 4.1, 4.1, 13.7; under 6 s 2
+  3-star: 6/36; Q1 never  median never  Q3 never; fastest 5.4, 5.4, 14.9; under 6 s 2
+  end %: Q1 53 median 65 Q3 78 max 86; protected-hit fails 0/36
+AIM L31 Glass Box gear b4m4t3 (limit 60s, stars 55/74/86)
+  1-star: 33/36; Q1 3.9  median 4.5  Q3 9.0; fastest 2.9, 2.9, 3.2; under 6 s 24
+  2-star: 27/36; Q1 6.2  median 12.6  Q3 51.1; fastest 3.3, 3.6, 3.8; under 6 s 8
+  3-star: 5/36; Q1 never  median never  Q3 never; fastest 10.2, 11.8, 12.0; under 6 s 0
+  end %: Q1 72 median 77 Q3 81 max 91; protected-hit fails 0/36

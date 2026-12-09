@@ -1,0 +1,6 @@
+L1 sideways-only sine A=100px P=2s y=450: first damage at never, demolished 0% in 10 s
+L1 sideways-only sine A=150px P=1.5s y=450: first damage at never, demolished 0% in 10 s
+L1 sideways-only sine A=170px P=2s y=450: first damage at never, demolished 0% in 10 s
+L1 sideways-only sine A=120px P=1.2s y=650: first damage at never, demolished 0% in 10 s
+L2 sideways-only sine A=150px P=1.5s y=450: first damage at 6.7 s, demolished 30% in 10 s
+L5 sideways-only sine A=150px P=1.5s y=450: first damage at 7.6 s, demolished 45% in 10 s

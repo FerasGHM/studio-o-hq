@@ -1,0 +1,4 @@
+L1 First Swing: startLen 9.4 (ball y 1.6 m, site top 4.1 m). Sideways-only, gear 0, 15 s: any damage in 97/120, 1-star in 65/120; median % 52, max 100
+L2 Two Storeys: startLen 8.5 (ball y 4.5 m, site top 6.5 m). Sideways-only, gear 0, 15 s: any damage in 90/120, 1-star in 30/120; median % 28, max 72
+L5 Tall Timber: startLen 11.8 (ball y 8.4 m, site top 13.7 m). Sideways-only, gear 0, 15 s: any damage in 100/120, 1-star in 37/120; median % 35, max 82
+L1 First Swing: startLen 9.4 (ball y 1.6 m, site top 4.1 m). Sideways-only, gear 0, 40 s: any damage in 100/120, 1-star in 72/120; median % 76, max 100
