@@ -80,6 +80,8 @@ function press() {
   if (tap(lv, st)) { PF.gameplayStart(); }
 }
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+// iOS Safari unlocks audio only inside certain gestures (touchend/click), so resume on all of them.
+for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => { initAudio(); resumeAudio(); }, { capture: true, passive: true });
 window.addEventListener('keydown', e => {
   if (e.repeat) return;
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Enter') {
