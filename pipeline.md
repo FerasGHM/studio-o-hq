@@ -20,6 +20,9 @@ All runs are scheduled tasks bound to the GM session. Times are Amman/Doha (UTC+
 ## Daily ideation (since 2026-12-08)
 A dedicated thread produces 50 game ideas and 20 app ideas a day, each with something previewable, filtered with reasons, and sends Feras the full list. The 07:13 planning run reads its shortlist and turns the winners into build tasks. Focus is games and apps; Durba is parked.
 
+## Scan briefs
+Before a research run, read research/briefs/ for any brief addressed to that run (e.g. monday-deep-scan.md) and answer it in the run's output; then mark the brief done.
+
 ## Pipeline rules (every run)
 1. Pull FerasGHM/studio-o-hq. Read charter.md and the relevant skill.
 2. Read control.kill_switch in Supabase (project agfgiypyauefdpynvuab, via connector). If true, stop.
