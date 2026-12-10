@@ -37,3 +37,8 @@ No candidate is clearly better than Part 107.
 4. If it still clears the filter, it comes back on 17 Dec. A&P is queued as the follow-on.
 
 **Strongest dissent kept:** Part 107 is still the best web exam-prep opening we've found (largest volume, one exam, highest web prices, a visual hook). Holding costs about a week of SEO age.
+
+## Update 2026-12-10 13:30Z: KILLED (decided early, no need to wait for 17 Dec)
+The re-plan (board/decisions/2026-12-10-clearline-replan.md) confirmed both objections. Four products already sell current-sectional chart drills at $19-69, and Part 107 HQ sits at our exact $39 price with a 759-question bank. Charts are only about 20% of the test under the new weighting, and the blended net at $39 is about $29.8. The only re-angle (auto-generated "your own airspace" drills at $19) comes to about $8.7K a year and needs a GIS pipeline we can't run from the sandbox. **Decision: KILL Clearline.** Sunk cost is $0: no code written, nothing bought.
+- **Lesson** (playbooks/apps): for exam-prep ideas, scan competitors against the exam's latest format change and blueprint. Exam formats that move fast favour incumbents who already rank.
+- **FAA A&P mechanic tests:** these go through the idea filter as a new idea with their own business study. There is no Clearline engine to reuse.

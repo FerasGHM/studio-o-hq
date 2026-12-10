@@ -18,3 +18,5 @@ From the Auditor's review of the first two O Apps prototypes (`audits/2026-12-07
 
 ## 2026-12-07: Check whether the category's money is on the web or in the stores (Life in the UK study)
 If every grossing competitor is a store app and free web sites already give a full bank and mocks for free, a paid web-only product has no edge. Check this in the scan, before writing the full study, and park such ideas until the store path is open.
+
+- **Exam prep: check the exam's latest format change before costing the market** (Clearline, killed 2026-12-10). Our 8 Dec scan priced the Part 107 market as it stood before the 26 Oct 2026 test change. Within 6 weeks, four products had adapted at $19-69, one of them at our planned $39 with a bank twice our size. Fast-moving exams reward incumbents who already rank. Evidence: board/decisions/2026-12-10-clearline-replan.md.
