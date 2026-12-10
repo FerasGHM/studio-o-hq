@@ -21,8 +21,12 @@ const last = {};
 export function initAudio(opts) {
   sfxOn = opts.sfx !== false; musOn = opts.music !== false;
   unlockAudio();
-  const go = () => { ensure(); if (ctx.state !== 'running') ctx.resume(); removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); };
-  addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
+  // iOS Safari only lets a context start inside touchend/click, not pointerdown: keep listening on every gesture type
+  // until the context is actually running, then drop the listeners
+  const EV = ['pointerdown', 'touchend', 'click', 'keydown'];
+  const go = () => { ensure(); if (ctx.state === 'running') { EV.forEach(e => removeEventListener(e, go, true)); return; }
+    ctx.resume().then(() => { if (ctx.state === 'running') EV.forEach(e => removeEventListener(e, go, true)); }, () => {}); };
+  EV.forEach(e => addEventListener(e, go, true));
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
 }
 function ensure() {
