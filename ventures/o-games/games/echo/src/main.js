@@ -322,7 +322,7 @@ const ftS = [];
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   // Auto quality: if play runs slow, drop to 1x pixels, no vignette or far layer.
-  if (state === 'play' && !V.lite && !E2E) { ftS.push(dt); if (ftS.length >= 120) { const m = ftS.slice().sort((a, b) => a - b)[60]; ftS.length = 0; if (m > 0.024) { V.lite = true; resize(); } } }
+  if (state === 'play' && !V.lite && (!E2E || location.search.includes('autolite'))) { ftS.push(dt); if (ftS.length >= 120) { const m = ftS.slice().sort((a, b) => a - b)[60]; ftS.length = 0; if (m > 0.024) { V.lite = true; resize(); } } }
   if (state === 'title' || state === 'map' || state === 'bats' || state === 'boot') {
     titleT += dt; drawTitleBackdrop(titleT, world, skin, state === 'title' || state === 'boot');
   } else if (S) {

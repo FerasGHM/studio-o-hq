@@ -1,0 +1,4 @@
+3-10 1280x720 dpr1 cpu x4: frames 308 median 16.7 ms p90 33.4 ms p99 50.0 ms
+3-10 390x844 dpr1 cpu x4: frames 340 median 16.7 ms p90 33.4 ms p99 50.0 ms
+4-10 1280x720 dpr1 cpu x4: frames 380 median 16.7 ms p90 33.3 ms p99 33.4 ms
+4-10 390x844 dpr1 cpu x4: frames 435 median 16.7 ms p90 16.7 ms p99 33.4 ms
