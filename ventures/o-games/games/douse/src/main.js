@@ -253,7 +253,7 @@ function frameBody(now) {
   FX.quality.k = frameAvg > 24 ? 0.5 : frameAvg > 19 ? 0.75 : 1;
   if (!lowGfx && frameAvg > 26 && now > 8000) { lowGfx = true; slowSince = now; resize(); }
   else if (lowGfx && !lowRes && frameAvg > 24 && now - slowSince > 1500) { lowRes = true; resize(); }
-  if (lv && S) drawFrame(g, S, lv, theme, { paint: save.paint, now: now / 1000, hoverSpot, aim: scene === 'game' && !ended && (pointerType === 'mouse' || spraying) && S.truck.to == null, previewLen: lv.w >= 2 ? 0.4 : 0.6 });
+  if (lv && S) drawFrame(g, S, lv, theme, { paint: save.paint, now: now / 1000, hoverSpot, cover: !!window.__cover, aim: !window.__cover && scene === 'game' && !ended && (pointerType === 'mouse' || spraying) && S.truck.to == null, previewLen: lv.w >= 2 ? 0.4 : 0.6 });
 }
 // title: the truck fights the fire on its own
 let demoT = 0;
