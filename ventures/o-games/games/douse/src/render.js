@@ -170,7 +170,7 @@ export function drawFrame(g, S, lv, theme, o) {
   g.setTransform(md * s, 0, 0, -md * s, md * cam.ox, md * cam.oy);
   const L = cam.x - 1, R = cam.x + W / s + 1;
   // parking markers on the kerb
-  for (let i = 0; i < lv.spots.length; i++) {
+  if (!o.cover) for (let i = 0; i < lv.spots.length; i++) {
     const sp = lv.spots[i]; if (i === S.truck.spot && S.truck.to == null) continue;
     const px = sp.x, hl = o.hoverSpot === i;
     g.fillStyle = hl ? '#ffd23f' : 'rgba(255,255,255,.75)'; g.strokeStyle = INK; g.lineWidth = 0.06;
