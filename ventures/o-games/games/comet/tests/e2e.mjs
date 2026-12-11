@@ -21,7 +21,7 @@ async function playToClear(maxMs = 15000) {
   const end = Date.now() + maxMs;
   while (Date.now() < end) {
     const r = await p.evaluate(() => {
-      const { st, lv } = window.__game; if (st.done) return 'done'; if (st.mode !== 'orbit' || st.dead) return 'wait';
+      const { st, lv } = window.__game; if (st.done) return 'done'; if (st.mode !== 'orbit' || st.dead) return 'wait'; if (window.__game.held) return 'tap';
       const g = lv.planets[st.goal]; const vx = -Math.sin(st.a) * st.dir, vy = Math.cos(st.a) * st.dir;
       const rx = g.x - st.x, ry = g.y - st.y; const along = rx * vx + ry * vy, perp = Math.abs(rx * vy - ry * vx);
       return along > 0 && perp < 12 ? 'tap' : 'wait';
