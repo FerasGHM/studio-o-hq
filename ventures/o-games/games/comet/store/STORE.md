@@ -16,5 +16,5 @@ Kip is a small comet with a big appetite for stars. Circle a planet, tap to let 
 
 **Controls:** Tap, click, Space or Up arrow to let go of the orbit. P to pause.
 
-**Covers:** `cover-{a,b,c}-{landscape,portrait,square}.png` (variant b, magenta, picked by a blind test on 8 Dec; title enlarged after it). **Videos:** `preview-landscape.mp4`, `preview-portrait.mp4` (real gameplay, no sound, open on the cover).
+**Covers:** `cover-{d,e,f}-{landscape,portrait,square}.png`, the v2 set: big Kip, visible action and a distinct layout per variant. Submit **d** (Dash, magenta) as primary and **f** (Launch, teal) as the A/B runner-up. The Auditor picked them blind on 11 Dec (audits/2026-12-11-comet-kip-covers-v2.md). The older v1 set (a/b/c) failed the 11 Dec audit because Kip is too small at thumbnail size, and is kept for reference only. **Videos:** `preview-landscape.mp4`, `preview-portrait.mp4` (real gameplay, no sound, open on the cover).
 **Build:** `dist/index.html` (single file, 98 KB, CrazyGames SDK v3).
