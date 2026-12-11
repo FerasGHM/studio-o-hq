@@ -52,7 +52,7 @@ function title(g, W, H, U, x, y, size, col, acc, align = 'center') {
 
 // layouts per format: where Pip sits, how big, where the title goes
 const L = {
-  land: (W, H) => ({ U: H, px: W * 0.27, py: H * 0.55, ps: H / 98, tx: W * 0.7, ty: H * 0.4, ts: H * 0.21, talign: 'center' }),
+  land: (W, H) => ({ U: H, px: W * 0.25, py: H * 0.55, ps: H / 84, tx: W * 0.735, ty: H * 0.4, ts: H * 0.21, talign: 'center' }),
   port: (W, H) => ({ U: W * 1.15, px: W * 0.5, py: H * 0.6, ps: W / 92, tx: W * 0.5, ty: H * 0.2, ts: W * 0.2, talign: 'center' }),
   sq:   (W, H) => ({ U: W, px: W * 0.5, py: H * 0.6, ps: W / 100, tx: W * 0.5, ty: H * 0.2, ts: W * 0.19, talign: 'center' }),
 };
