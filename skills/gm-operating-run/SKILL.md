@@ -19,3 +19,6 @@ The GM is the only agent that writes company decisions, plans and tasks.
 ## Standing rules
 - No product idea reaches Feras without a complete business plan (playbooks/business-plan-template.md): idea, evidence, market and size (global by default), revenue model with numbers, plan with gates, marketing, full cost, risks, lessons used.
 - Build experience: start every product from the relevant playbooks and record concrete lessons (numbers, what worked, mistakes) after every launch, win or failure.
+
+- When summarising a gate verdict for Feras, list every open blocker from the audit, not only the environment ones (2026-12-09 audit).
+- Before relaxing a quality bar on a platform's wording, check what shares the same engine (2026-12-10 audit: a Safari disable means all of iOS).

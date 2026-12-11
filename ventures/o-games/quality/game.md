@@ -30,3 +30,5 @@ Plays like a finished game from a known studio: no bugs in 15 minutes of play, a
 
 ## How we reach it
 HTML5 canvas, hand-written engine (no heavy runtime), vector art and particles in code, procedural or CC0 audio with licences recorded, Playwright end-to-end tests, clean-context playtests on every milestone. Cost $0.
+
+**Gate hygiene (from the 2026-12-11 playbook):** before asking for a re-gate, the builder re-runs every earlier gate's probes against the new build and the previous build. Balance evidence uses an idle run, a best-of-N strategy bot and an economy model at N >= 30. At 390x844 portrait, every control and target is on screen. A run that follows the on-screen hint literally must succeed. Audio levels are measured (LUFS), not asserted. After forking a template, prune its stale files and credits. Sandbox-impossible checks (real device, iOS Safari) are booked as soon as gate 1 passes. See playbooks/games/README.md.

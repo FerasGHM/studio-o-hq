@@ -25,3 +25,5 @@ Every REWORK or KILL adds a dated lesson (with the evidence) to the right `playb
 
 ## Who decides
 Feras does not review work. The GM sets the bar from the market; the Auditor's gate is final.
+
+- Marketing truth check: grep for words left over from the source format or template (e.g. 'pack' in a book, stale CREDITS) and measure every numeric claim (e.g. LUFS) rather than trusting it (2026-12-11 playbook).
