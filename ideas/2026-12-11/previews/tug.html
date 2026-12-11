@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tugboat: preview</title>
+<style>html,body{margin:0;height:100%;background:#2b7a8c;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;position:absolute;inset:0;margin:auto}</style></head><body><canvas id="c"></canvas>
+<script>
+{
+const W=960,H=540,cv=document.getElementById('c'),g=cv.getContext('2d');
+let sc=1;function fit(){const d=devicePixelRatio||1;sc=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*sc+'px';cv.style.height=H*sc+'px';cv.width=W*sc*d;cv.height=H*sc*d;g.setTransform(sc*d,0,0,sc*d,0,0)}
+addEventListener('resize',fit);fit();
+let ac=null;function au(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function tone(f,t,type='sine',v=.1,f2){if(!ac)return;const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+t);gn.gain.setValueAtTime(v,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
+let engine=null;function engineSet(v){if(!ac)return;if(!engine){const o=ac.createOscillator(),gn=ac.createGain();o.type='sawtooth';o.frequency.value=48;gn.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=260;o.connect(f).connect(gn).connect(ac.destination);o.start();engine={o,gn}}engine.gn.gain.setTargetAtTime(.025*v,ac.currentTime,.1);engine.o.frequency.setTargetAtTime(44+v*26,ac.currentTime,.1)}
+const SL=230,SW=56,TR=15,M=25,I=M*(SL*SL+SW*SW)/12,TM=1;
+const LV=[
+{name:'First berth',walls:[[0,0,960,70]],berth:[620,104,0],start:[230,340,0],cur:[0,0]},
+{name:'Narrow slip',walls:[[0,0,960,50],[600,50,360,160],[600,292,360,248],[926,210,34,82]],berth:[809,251,0],start:[220,330,-.25],cur:[0,6]},
+{name:'Swing it',walls:[[0,0,330,222],[0,308,330,232],[0,0,960,30]],berth:[190,265,0],start:[700,300,-.9],cur:[0,0]}];
+let lv=0,L,ship,tug,state='title',t=0,hold=0,dmg=0,parts=[],wake=[],ptr=null,keys={},result='',shake=0,scrapeCd=0,bot=null;
+function load(i){lv=i;L=LV[i];ship={x:L.start[0],y:L.start[1],a:L.start[2],vx:0,vy:0,w:0};
+ const f=[Math.cos(ship.a),Math.sin(ship.a)];tug={x:ship.x-f[0]*(SL/2+40),y:ship.y-f[1]*(SL/2+40),vx:0,vy:0,a:ship.a};
+ state='play';result='';t=0;hold=0;dmg=0;parts=[];wake=[];scrapeCd=0}
+function loc(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc}}
+cv.addEventListener('pointerdown',e=>{au();if(state==='title'){load(0);return}if(state==='done'){load(result==='win'?(lv+1)%LV.length:lv);return}const q=loc(e);if(q.x>W-120&&q.y<44){load(lv);return}ptr=q});
+cv.addEventListener('pointermove',e=>{if(ptr)ptr=loc(e)});addEventListener('pointerup',()=>ptr=null);addEventListener('pointercancel',()=>ptr=null);
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'||e.code==='Enter'){au();if(state==='title')load(0);else if(state==='done')load(result==='win'?(lv+1)%LV.length:lv)}if(e.code==='KeyR'&&state==='play')load(lv)});
+addEventListener('keyup',e=>keys[e.code]=0);
+const angd=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+const angPi=(a,b)=>{let d=angd(a,b);if(d>Math.PI/2)d-=Math.PI;if(d<-Math.PI/2)d+=Math.PI;return d};
+function shipPt(lx,ly){const c=Math.cos(ship.a),s=Math.sin(ship.a);return[ship.x+c*lx-s*ly,ship.y+s*lx+c*ly]}
+function impulseShip(px,py,jx,jy){ship.vx+=jx/M;ship.vy+=jy/M;const rx=px-ship.x,ry=py-ship.y;ship.w+=(rx*jy-ry*jx)/I}
+function velAt(px,py){const rx=px-ship.x,ry=py-ship.y;return[ship.vx-ship.w*ry,ship.vy+ship.w*rx]}
+function inR(x,y,r){return x>r[0]&&x<r[0]+r[2]&&y>r[1]&&y<r[1]+r[3]}
+function step(dt,ctl){
+ // tug control
+ let ax=0,ay=0,thr=0;
+ if(ctl){const dx=ctl.x-tug.x,dy=ctl.y-tug.y,d=Math.hypot(dx,dy);if(d>4){const sp=Math.min(200,d*3);const dvx=dx/d*sp-tug.vx,dvy=dy/d*sp-tug.vy,dv=Math.hypot(dvx,dvy)||1,acc=Math.min(900,dv*8);ax=dvx/dv*acc;ay=dvy/dv*acc;thr=acc/900}}
+ else{let kx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),ky=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);if(kx||ky){const n=Math.hypot(kx,ky);ax=kx/n*900;ay=ky/n*900;thr=1}}
+ tug.vx+=ax*dt;tug.vy+=ay*dt;const td=Math.exp(-1.6*dt);tug.vx=L.cur[0]+(tug.vx-L.cur[0])*td;tug.vy=L.cur[1]+(tug.vy-L.cur[1])*td;
+ tug.x+=tug.vx*dt;tug.y+=tug.vy*dt;if(thr>.05)tug.a=Math.atan2(ay,ax);
+ // ship water drag (keel: sideways drag much higher)
+ const c=Math.cos(ship.a),s=Math.sin(ship.a),rvx=ship.vx-L.cur[0],rvy=ship.vy-L.cur[1];let vf=rvx*c+rvy*s,vs=-rvx*s+rvy*c;vf*=Math.exp(-.22*dt);vs*=Math.exp(-1.1*dt);
+ ship.vx=L.cur[0]+vf*c-vs*s;ship.vy=L.cur[1]+vf*s+vs*c;ship.w*=Math.exp(-1.3*dt);ship.x+=ship.vx*dt;ship.y+=ship.vy*dt;ship.a+=ship.w*dt;
+ // tug vs ship
+ {const c=Math.cos(ship.a),s=Math.sin(ship.a),dx=tug.x-ship.x,dy=tug.y-ship.y,lx=dx*c+dy*s,ly=-dx*s+dy*c;
+  let cx=Math.max(-SL/2,Math.min(SL/2,lx)),cy=Math.max(-SW/2,Math.min(SW/2,ly)),nx,ny,pen;
+  if(cx===lx&&cy===ly){const ex=SL/2-Math.abs(lx),ey=SW/2-Math.abs(ly);if(ex<ey){nx=Math.sign(lx)||1;ny=0;cx=nx*SL/2;pen=ex+TR}else{nx=0;ny=Math.sign(ly)||1;cy=ny*SW/2;pen=ey+TR}}
+  else{const ddx=lx-cx,ddy=ly-cy,d=Math.hypot(ddx,ddy);pen=TR-d;nx=ddx/d;ny=ddy/d}
+  if(pen>0){const wnx=nx*c-ny*s,wny=nx*s+ny*c,[px,py]=shipPt(cx,cy);
+   const tot=TM+M;tug.x+=wnx*pen*M/tot;tug.y+=wny*pen*M/tot;ship.x-=wnx*pen*TM/tot;ship.y-=wny*pen*TM/tot;
+   const[svx,svy]=velAt(px,py),vn=(tug.vx-svx)*wnx+(tug.vy-svy)*wny;
+   if(vn<0){const rx=px-ship.x,ry=py-ship.y,rn=rx*wny-ry*wnx,j=-(1.1)*vn/(1/TM+1/M+rn*rn/I);tug.vx+=j*wnx/TM;tug.vy+=j*wny/TM;impulseShip(px,py,-j*wnx,-j*wny);if(-vn>60&&ctl!=='bot')tone(120,.08,'triangle',.05,70)}}}
+ // ship vs walls (+ screen edge)
+ const walls=L.walls.concat([[-100,-100,100,H+200],[W,-100,100,H+200],[-100,-100,W+200,100],[-100,H,W+200,100]]);
+ const samples=[[SL/2,0],[SL/2-30,-SW/2],[SL/2-30,SW/2],[-SL/2,-SW/2],[-SL/2,SW/2],[0,-SW/2],[0,SW/2]];
+ for(const[lx,ly]of samples){const[px,py]=shipPt(lx,ly);for(const r of walls){if(!inR(px,py,r))continue;
+  const dl=px-r[0],dr=r[0]+r[2]-px,du=py-r[1],dd=r[1]+r[3]-py,m=Math.min(dl,dr,du,dd);let nx=0,ny=0;if(m===dl)nx=-1;else if(m===dr)nx=1;else if(m===du)ny=-1;else ny=1;
+  ship.x+=nx*m;ship.y+=ny*m;const[vx,vy]=velAt(px,py),vn=vx*nx+vy*ny;
+  if(vn<0){const rx=px-ship.x,ry=py-ship.y,rn=rx*ny-ry*nx,j=-(1.2)*vn/(1/M+rn*rn/I);impulseShip(px,py,j*nx,j*ny);
+   if(-vn>32&&scrapeCd<=0){scrapeCd=1;if(state==='play')dmg++;shake=8;if(ctl!=='bot'){tone(80,.3,'sawtooth',.08,40);tone(1800,.2,'square',.02,900)}for(let i=0;i<14;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*240,vy:(Math.random()-.5)*240,l:.5,c:'#ffd166'})}}}}
+ for(const r of walls){if(inR(tug.x,tug.y,[r[0]-TR,r[1]-TR,r[2]+2*TR,r[3]+2*TR])){const dl=tug.x-r[0]+TR,dr=r[0]+r[2]+TR-tug.x,du=tug.y-r[1]+TR,dd=r[1]+r[3]+TR-tug.y,m=Math.min(dl,dr,du,dd);if(m===dl){tug.x-=m;tug.vx=Math.min(0,tug.vx)}else if(m===dr){tug.x+=m;tug.vx=Math.max(0,tug.vx)}else if(m===du){tug.y-=m;tug.vy=Math.min(0,tug.vy)}else{tug.y+=m;tug.vy=Math.max(0,tug.vy)}}}
+ scrapeCd-=dt;
+ // berth check
+ const b=L.berth,dpos=Math.hypot(ship.x-b[0],ship.y-b[1]),da=Math.abs(angPi(ship.a,b[2])),sp=Math.hypot(ship.vx,ship.vy);
+ const ok=dpos<22&&da<.12&&sp<14&&Math.abs(ship.w)<.08;
+ if(state==='play'){if(ok)hold+=dt;else hold=Math.max(0,hold-dt*2);
+  if(dmg>=3){state='done';result='lose';if(ctl!=='bot')tone(160,.6,'triangle',.08,70)}
+  else if(hold>=1.2){state='done';result='win';shake=4;if(ctl!=='bot'){[392,523,659,784].forEach((f,k)=>setTimeout(()=>tone(f,.3,'triangle',.08),k*120));tone(110,1.2,'sawtooth',.05,105)}for(let i=0;i<40;i++)parts.push({x:ship.x,y:ship.y,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,l:1.2,c:['#fff','#ffd166','#ef476f'][i%3]})}}
+ return{dpos,da,sp,ok,thr}}
+// test hook: run with a controller, no render
+window.__tug={load,step:(dt,ctl)=>step(dt,ctl||'bot'),get ship(){return ship},get tug(){return tug},get state(){return state},get result(){return result},get dmg(){return dmg},get L(){return L},get hold(){return hold},SL,SW,setState:v=>state=v};
+let info={thr:0};
+function update(dt){t+=dt;shake*=.88;for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.l-=dt}parts=parts.filter(p=>p.l>0);
+ for(const w of wake){w.r+=dt*18;w.l-=dt}wake=wake.filter(w=>w.l>0);
+ if(state!=='play'&&state!=='done')return;
+ const n=3;for(let i=0;i<n;i++)info=step(dt/n,state==='play'?ptr:null);
+ engineSet(state==='play'?info.thr:0);
+ if(info.thr>.2&&Math.random()<.5)wake.push({x:tug.x-Math.cos(tug.a)*TR,y:tug.y-Math.sin(tug.a)*TR,r:3,l:1});
+ const sp=Math.hypot(ship.vx,ship.vy);if(sp>8&&Math.random()<.3)wake.push({x:ship.x-Math.cos(ship.a)*SL/2,y:ship.y-Math.sin(ship.a)*SL/2,r:6,l:1.4})}
+function water(){g.fillStyle='#2b7a8c';g.fillRect(-20,-20,W+40,H+40);g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=2;
+ for(let y=20;y<H;y+=36)for(let x=((y/36)%2)*40-40;x<W;x+=80){const o=Math.sin(t*1.5+x*.02+y*.05)*4;g.beginPath();g.moveTo(x+o,y);g.quadraticCurveTo(x+12+o,y-5,x+24+o,y);g.stroke()}
+ if(L&&(L.cur[0]||L.cur[1])){g.fillStyle='rgba(255,255,255,.16)';const cx=L.cur[0],cy=L.cur[1],m=Math.hypot(cx,cy);for(let i=0;i<14;i++){const x=(i*173)%W,y=((i*97)+t*cy*3)%H,xx=(x+t*cx*3+W)%W,yy=(y+H)%H;g.save();g.translate(xx,yy);g.rotate(Math.atan2(cy,cx));g.fillRect(-10,-1,20,2);g.beginPath();g.moveTo(10,-4);g.lineTo(16,0);g.lineTo(10,4);g.fill();g.restore()}}}
+function walls(){for(const r of L.walls){g.fillStyle='#7d7f86';g.fillRect(r[0],r[1],r[2],r[3]);g.fillStyle='#9a9ca3';g.fillRect(r[0]+6,r[1]+6,r[2]-12,r[3]-12);
+ g.fillStyle='#5b5d63';const edges=[];if(r[1]+r[3]<H)for(let x=r[0]+30;x<r[0]+r[2]-10;x+=70)edges.push([x,r[1]+r[3]-8]);if(r[1]>0)for(let x=r[0]+30;x<r[0]+r[2]-10;x+=70)edges.push([x,r[1]+8]);if(r[0]+r[2]<W)for(let y=r[1]+30;y<r[1]+r[3]-10;y+=70)edges.push([r[0]+r[2]-8,y]);
+ for(const[x,y]of edges){g.beginPath();g.arc(x,y,5,0,7);g.fill()}
+ g.fillStyle='#2f2f35';if(r[1]+r[3]<H)for(let x=r[0]+12;x<r[0]+r[2];x+=46)g.fillRect(x,r[1]+r[3]-3,22,6)}
+ // cranes / sheds for flavour
+ g.fillStyle='#e07a5f';const top=L.walls[0];if(top[3]>=50){g.fillRect(80,10,120,34);g.fillStyle='#3d405b';g.fillRect(230,8,90,38);g.fillStyle='#f2cc8f';g.fillRect(340,12,70,30)}}
+function shipShape(x,y,a,ghost,col){g.save();g.translate(x,y);g.rotate(a);
+ g.beginPath();g.moveTo(-SL/2,-SW/2);g.lineTo(SL/2-40,-SW/2);g.quadraticCurveTo(SL/2,-SW/2+4,SL/2,0);g.quadraticCurveTo(SL/2,SW/2-4,SL/2-40,SW/2);g.lineTo(-SL/2,SW/2);g.closePath();
+ if(ghost){g.setLineDash([10,8]);g.lineWidth=3;g.strokeStyle=col;g.stroke();g.setLineDash([]);g.restore();return}
+ g.fillStyle='#1d3557';g.fill();g.lineWidth=3;g.strokeStyle='#0d1b2a';g.stroke();
+ g.fillStyle='#e63946';g.fillRect(-SL/2+6,-SW/2+5,SL-60,SW-10);
+ const cols=['#f4a261','#2a9d8f','#e9c46a','#457b9d','#e76f51'];for(let i=0;i<6;i++)for(let j=0;j<2;j++){g.fillStyle=cols[(i*3+j*2)%5];g.fillRect(-SL/2+30+i*24,-SW/2+8+j*20,22,18)}
+ g.fillStyle='#f1faee';g.fillRect(-SL/2+4,-SW/2+6,24,SW-12);g.fillStyle='#1d3557';g.fillRect(-SL/2+10,-SW/2+10,12,SW-20);g.restore()}
+function tugShape(){g.save();g.translate(tug.x,tug.y);g.rotate(tug.a);g.fillStyle='#222';g.beginPath();g.arc(0,0,TR+2,0,7);g.fill();g.fillStyle='#ffb703';g.beginPath();g.moveTo(TR+4,0);g.quadraticCurveTo(TR,-TR,-TR+2,-TR+2);g.lineTo(-TR+2,TR-2);g.quadraticCurveTo(TR,TR,TR+4,0);g.fill();g.fillStyle='#fff';g.fillRect(-7,-6,11,12);g.fillStyle='#e63946';g.fillRect(-5,-3,5,6);g.restore()}
+function text(s,x,y,sz,col='#fff',al='center'){g.lineJoin='round';g.font=`800 ${sz}px system-ui,sans-serif`;g.textAlign=al;g.lineWidth=sz/6;g.strokeStyle='rgba(0,0,0,.55)';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
+function draw(){g.save();if(shake>.5)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ if(state==='title'){L=LV[1];water();walls();shipShape(400,330,-.2+Math.sin(t)*.05);tug={x:250+Math.sin(t)*6,y:360,a:-.2};tugShape();g.restore();
+  text('TUGBOAT',W/2,150,78,'#ffd166');text('Small boat. Big ships. Tight berths.',W/2,205,26);text('Hold to steer the tug. Push the ship into the dashed berth.',W/2,470,20);text(Math.sin(t*4)>0?'Tap or press Space':'',W/2,505,22,'#ffd166');L=null;return}
+ water();
+ for(const w of wake){g.strokeStyle=`rgba(255,255,255,${w.l*.35})`;g.lineWidth=2;g.beginPath();g.arc(w.x,w.y,w.r,0,7);g.stroke()}
+ walls();
+ const b=L.berth,dpos=Math.hypot(ship.x-b[0],ship.y-b[1]),da=Math.abs(angPi(ship.a,b[2])),close=dpos<22&&da<.12;
+ shipShape(b[0],b[1],b[2],true,close?'#80ed99':'#ffd166');
+ shipShape(ship.x,ship.y,ship.a);
+ if(hold>0){g.strokeStyle='#80ed99';g.lineWidth=6;g.beginPath();g.arc(ship.x,ship.y,40,-Math.PI/2,-Math.PI/2+hold/1.2*Math.PI*2);g.stroke()}
+ if(state==='done'&&result==='win'){g.strokeStyle='#f1faee';g.lineWidth=2;for(const lx of[-SL/2+10,SL/2-30]){const[px,py]=shipPt(lx,-SW/2);g.beginPath();g.moveTo(px,py);g.lineTo(px+(lx<0?-26:26),py-28);g.stroke()}}
+ tugShape();
+ if(ptr&&state==='play'){g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.setLineDash([4,6]);g.beginPath();g.moveTo(tug.x,tug.y);g.lineTo(ptr.x,ptr.y);g.stroke();g.setLineDash([]);g.beginPath();g.arc(ptr.x,ptr.y,10,0,7);g.stroke()}
+ for(const p of parts){g.globalAlpha=Math.max(0,p.l*1.5);g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;
+ g.restore();
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,H-40,W,40);g.fillRect(W-112,8,104,30);text('Restart',W-60,30,18);
+ text(`${lv+1}. ${L.name}`,16,H-12,20,'#fff','left');
+ text('Hull',W-150,H-12,20,'#fff','left');for(let i=0;i<3;i++){g.fillStyle=i<3-dmg?'#80ed99':'#555';g.fillRect(W-95+i*26,H-30,20,16)}
+ const spd=Math.hypot(ship.vx,ship.vy);text(close?(spd<14?'Hold it...':'Too fast: ease off'):'',W/2,H-12,20,'#80ed99');
+ if(state==='done'){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,W,H);
+  if(result==='win'){text('BERTHED!',W/2,220,72,'#80ed99');text(`${t.toFixed(1)} s, ${dmg?dmg+' scrape'+(dmg>1?'s':''):'no scrapes'}`,W/2,275,28);text(lv<LV.length-1?'Tap for the next harbour':'All three harbours done. Tap to replay',W/2,330,22,'#ffd166')}
+  else{text('HULL BREACHED',W/2,230,64,'#ef476f');text('Three hard scrapes. Tap to try again',W/2,290,24)}}}
+let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(state==='title')t+=dt;else update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+}
+</script></body></html>
