@@ -9,6 +9,7 @@ export const THEMES = [
   { name: 'Ion Deep', base: '#040913', glows: [['#1ab0c8', 0.1, 0.2, 0.7, 0.42], ['#3550ff', 0.9, 0.85, 0.75, 0.45], ['#c9f24a', 0.75, 0.15, 0.35, 0.12]],
     planets: [['#b5f6ff', '#29a3c9'], ['#c8d4ff', '#5468f0'], ['#effc9c', '#a4c22b'], ['#a6ffe0', '#1fb889'], ['#e5ccff', '#8f5cf5']], ring: '200,246,255' },
 ];
+export const VIEW = { rot: 0 }; // screen rotation compensation for upright faces/flags
 export const HAZARD = '#ff3f6c', STAR = '#ffd34d', GOAL = ['#c8ffd9', '#2fcf7a'];
 
 export const SKINS = [
@@ -108,8 +109,10 @@ export function drawPlanet(g, p, i, x, y, world, t, opts) {
   if (p.goal) { // beacon flag
     const bob = Math.sin(t * 3) * 2;
     g.strokeStyle = '#ffffff'; g.lineWidth = 2.5; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(x, y - r + 2); g.lineTo(x, y - r - 22); g.stroke();
-    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(x, y - r - 22); g.quadraticCurveTo(x + 10, y - r - 22 + bob, x + 18, y - r - 16 + bob); g.lineTo(x, y - r - 11); g.fill();
+    g.save(); g.translate(x, y); g.rotate(VIEW.rot);
+    g.beginPath(); g.moveTo(0, -r + 2); g.lineTo(0, -r - 22); g.stroke();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(0, -r - 22); g.quadraticCurveTo(10, -r - 22 + bob, 18, -r - 16 + bob); g.lineTo(0, -r - 11); g.fill();
+    g.restore();
   }
 }
 
@@ -239,9 +242,9 @@ export function drawComet(g, x, y, vx, vy, skin, t, squash = 0, blink = false) {
   g.fillStyle = body; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
   g.restore();
   // face stays upright, eyes look along travel
-  const lx = Math.cos(ang) * 2.2, ly = Math.sin(ang) * 2.2;
+  const lx = Math.cos(ang - VIEW.rot) * 2.2, ly = Math.sin(ang - VIEW.rot) * 2.2;
   const eye = skin.eyes || '#1b1530';
-  g.save(); g.translate(x, y);
+  g.save(); g.translate(x, y); g.rotate(VIEW.rot);
   if (skin.hat === 'shades') {
     g.fillStyle = '#15121f'; roundRect(g, -9 + lx, -5 + ly, 8, 5.5, 2); roundRect(g, 1 + lx, -5 + ly, 8, 5.5, 2);
     g.fillRect(-1.5 + lx, -4 + ly, 3, 1.5);

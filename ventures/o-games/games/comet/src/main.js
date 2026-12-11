@@ -8,10 +8,11 @@ import * as PF from './platform.js';
 
 const cv = document.getElementById('game'), g = cv.getContext('2d');
 const ui = document.getElementById('ui');
-let W = 0, H = 0, DPR = 1;
+let W = 0, H = 0, DPR = 1, ROT = false, VW = 0, VH = 0; // ROT: portrait plays the level turned 90 degrees (view only)
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1);
   W = window.innerWidth; H = window.innerHeight;
+  ROT = W < H * 0.8; VW = ROT ? H : W; VH = ROT ? W : H; R.VIEW.rot = ROT ? Math.PI / 2 : 0;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   cv.style.width = W + 'px'; cv.style.height = H + 'px';
   document.documentElement.style.setProperty('--u', Math.max(0.72, Math.min(1.25, Math.min(W / 900, H / 520))).toFixed(3));
@@ -39,11 +40,11 @@ let time = 0, realTime = 0;
 let parts = [], trail = [], pops = [], shake = 0, squash = 0, slow = 1, flash = 0;
 let deadT = 0, clearT = 0, fadeIn = 0;
 let cam = { x: 0, y: 0, z: 1, init: false };
+window.addEventListener('resize', () => { cam.init = false; });
 let clearsSinceAd = 0, lastAd = 0;
 let tutorial = false;
 let revived = false;
 let onStep = null; // test/recording hook
-let rotateShown = false;
 
 function startLevel(i, { instant = false } = {}) {
   mode = 'play'; endless = null;
@@ -55,7 +56,6 @@ function startLevel(i, { instant = false } = {}) {
   tutorial = li === 0 && !save.levels[0]?.done;
   hint = hintFor(li);
   if (hint && !levelRec(li).done) setTimeout(() => toast(hint, 4200), 250);
-  if (W < H * 0.9 && !rotateShown) { rotateShown = true; setTimeout(() => toast('Turn your phone sideways for a bigger view', 3500), 4600); }
   if (!instant) cam.init = false;
   setScene('game');
   playMusic(world);
@@ -77,7 +77,7 @@ function press() {
   if (scene === 'clear') { if (clearT > 0.35) nextLevel(); return; }
   if (scene !== 'game') return;
   if (st.dead || st.done) return;
-  if (tap(lv, st)) { PF.gameplayStart(); }
+  if (tap(lv, st)) { tutFreeze = false; tutGood = 0; PF.gameplayStart(); }
 }
 cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
 // iOS Safari unlocks audio only inside certain gestures (touchend/click), so resume on all of them.
@@ -200,11 +200,11 @@ function burst(x, y, c, n, sp) {
 
 // ---------------- camera ----------------
 function camTarget() {
-  const zMin = Math.min(W / 1150, H / 680), zMax = Math.min(W / 620, H / 400);
+  const zMin = Math.min(VW / 1150, VH / 680), zMax = Math.min(VW / 620, VH / 400);
   let b;
   if (mode === 'play') {
     const lb = bounds(lv);
-    const zFit = Math.min(W / (lb.x1 - lb.x0 + 120), H / (lb.y1 - lb.y0 + 150));
+    const zFit = Math.min(VW / (lb.x1 - lb.x0 + 120), VH / (lb.y1 - lb.y0 + 150));
     if (zFit >= zMin) return { x: (lb.x0 + lb.x1) / 2, y: (lb.y0 + lb.y1) / 2 + 10 / zFit, z: Math.min(zMax, zFit) };
   }
   const k = st.mode === 'orbit' ? st.k : Math.max(0, st.last);
@@ -218,7 +218,7 @@ function camTarget() {
     if (near) inc(px, py, p.o);
   });
   inc(st.x, st.y, 60);
-  const z = Math.max(zMin, Math.min(zMax, Math.min(W / (b.x1 - b.x0 + 140), H / (b.y1 - b.y0 + 160))));
+  const z = Math.max(zMin, Math.min(zMax, Math.min(VW / (b.x1 - b.x0 + 140), VH / (b.y1 - b.y0 + 160))));
   return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, z };
 }
 
@@ -235,7 +235,7 @@ function update(dtReal) {
   const dt = dtReal * slow;
   if (scene === 'game' && !st.dead && !st.done) {
     acc += dt;
-    while (acc >= DT) { step(lv, st); if (onStep) onStep(st); acc -= DT; if (st.dead || st.done) { acc = 0; break; } }
+    while (acc >= DT) { if (tutorialHold()) { acc = 0; break; } step(lv, st); if (onStep) onStep(st); acc -= DT; if (st.dead || st.done) { acc = 0; break; } }
     if (mode === 'endless' && !st.dead) extendEndless(endless);
     time = st.t;
     handleEvents();
@@ -263,7 +263,7 @@ function draw() {
   R.drawStarfield(g, W, H, cam.x, cam.y, realTime);
   const sx = (Math.random() - 0.5) * shake, sy = (Math.random() - 0.5) * shake;
   g.save();
-  g.translate(W / 2 + sx, H / 2 + sy); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
+  g.translate(W / 2 + sx, H / 2 + sy); if (ROT) g.rotate(-Math.PI / 2); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
   const t = st.t;
   // sweeper tracks
   for (const sw of lv.sweepers || []) { const [px, py] = posAt(lv.planets[sw.p], t); g.strokeStyle = 'rgba(255,63,108,0.16)'; g.lineWidth = 1.5; g.beginPath(); g.arc(px, py, sw.rad, 0, 7); g.stroke(); }
@@ -273,7 +273,7 @@ function draw() {
   for (const w of lv.worms || []) { R.drawWorm(g, w.ax, w.ay, w.r, realTime, false); R.drawWorm(g, w.bx, w.by, w.r, realTime, true); }
   for (const h of lv.holes || []) R.drawHole(g, h, realTime);
   const cur = st.mode === 'orbit' ? st.k : -1;
-  const vis = (x, y, r) => Math.abs(x - cam.x) < W / cam.z / 2 + r + 40 && Math.abs(y - cam.y) < H / cam.z / 2 + r + 40;
+  const vis = (x, y, r) => Math.abs(x - cam.x) < VW / cam.z / 2 + r + 40 && Math.abs(y - cam.y) < VH / cam.z / 2 + r + 40;
   lv.planets.forEach((p, i) => { const [x, y] = posAt(p, t); if (vis(x, y, p.o + 30)) R.drawRing(g, p, x, y, world, t, i === cur ? 'current' : 'idle'); });
   lv.planets.forEach((p, i) => { const [x, y] = posAt(p, t); if (vis(x, y, p.r * 2.2)) R.drawPlanet(g, p, i, x, y, world, realTime); });
   (lv.stars || []).forEach((s, i) => { if (!st.stars[i]) R.drawStarPickup(g, s[0], s[1], realTime, i); });
@@ -294,11 +294,11 @@ function draw() {
   for (const p of parts) { g.globalAlpha = Math.max(0, Math.min(1, p.l * 2)); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); }
   g.globalAlpha = 1;
   g.textAlign = 'center'; g.font = '700 22px Fredoka, system-ui, sans-serif';
-  for (const p of pops) { g.globalAlpha = Math.min(1, p.t * 2); g.fillStyle = p.c; g.fillText(p.s, p.x, p.y); }
+  for (const p of pops) { g.globalAlpha = Math.min(1, p.t * 2); g.fillStyle = p.c; upText(p.s, p.x, p.y); }
   g.globalAlpha = 1;
   if (st.dead && mode === 'play') {
     g.font = '700 30px Fredoka, system-ui, sans-serif'; g.fillStyle = '#ffffff'; g.globalAlpha = Math.min(1, deadT * 6);
-    g.fillText(Math.round(st.far * 100) + '%', st.x, st.y - 26); g.globalAlpha = 1;
+    upText(Math.round(st.far * 100) + '%', st.x, st.y, -26); g.globalAlpha = 1;
   }
   g.restore();
   if (flash > 0) { g.fillStyle = `rgba(255,80,110,${flash * 0.5})`; g.fillRect(0, 0, W, H); }
@@ -306,20 +306,36 @@ function draw() {
   updateHud();
 }
 
-function willCatchGoal(lead) {
+// text drawn upright on screen even when the view is turned; oy is a screen-space offset
+function upText(txt, x, y, oy = 0) { g.save(); g.translate(x, y); g.rotate(R.VIEW.rot); g.fillText(txt, 0, oy); g.restore(); }
+function tapResult(lead) {
   const c = structuredClone(st); c.ev = [];
   for (let i = 0; i < lead; i++) step(lv, c);
-  if (c.mode !== 'orbit' || c.dead) return false;
+  if (c.mode !== 'orbit' || c.dead) return null;
   tap(lv, c); let n = 0; while (c.mode === 'fly' && !c.dead && n++ < 400) step(lv, c);
-  return !!c.done;
+  return c;
+}
+function willCatchGoal(lead) { const c = tapResult(lead); return !!(c && c.done); }
+// Tutorial assist (1-1 until first clear): the orbit holds still at a perfect 3-star launch point until the player taps,
+// so following "TAP!" literally always works. Timing pressure starts on 1-2.
+let tutFreeze = false, tutGood = 0;
+function tutorialHold() {
+  if (!tutorial || !canTap(st)) { tutFreeze = false; tutGood = 0; return false; }
+  if (tutFreeze) return true;
+  const c = tapResult(0);
+  const perfect = c && c.done && c.stars.every(Boolean);
+  tutGood = perfect ? tutGood + 1 : 0;
+  if (tutGood >= 2) tutFreeze = true;
+  return tutFreeze;
 }
 let tutReady = 0;
 function drawTutorial() {
   // show the cue a quarter second early so a human reaction lands inside the window
-  const aligned = willCatchGoal(30) || willCatchGoal(12) || willCatchGoal(0);
+  const aligned = tutFreeze || willCatchGoal(30) || willCatchGoal(12) || willCatchGoal(0);
   tutReady = aligned ? 0.35 : Math.max(0, tutReady - 1 / 60);
   const s = cam.z;
-  const hx = W / 2 + (st.x - cam.x) * s, hy = H / 2 + (st.y - cam.y) * s;
+  const dx = (st.x - cam.x) * s, dy = (st.y - cam.y) * s;
+  const hx = W / 2 + (ROT ? dy : dx), hy = H / 2 + (ROT ? -dx : dy);
   g.save(); g.textAlign = 'center';
   g.font = `600 ${Math.round(18 * Math.max(0.8, s))}px Fredoka, system-ui, sans-serif`;
   if (aligned || tutReady > 0) {
@@ -529,6 +545,6 @@ async function boot() {
   document.getElementById('boot')?.remove();
   PF.loadingStop();
   requestAnimationFrame(frame);
-  window.__game = { get st() { return st; }, get lv() { return lv; }, get scene() { return scene; }, startLevel, startEndless, save: () => save, press, set onStep(f) { onStep = f; } };
+  window.__game = { get st() { return st; }, get lv() { return lv; }, get scene() { return scene; }, get cue() { return tutorial && tutReady > 0; }, get held() { return tutFreeze; }, audio: { setPrefs, sfx, playMusic }, startLevel, startEndless, save: () => save, press, set onStep(f) { onStep = f; } };
 }
 boot();

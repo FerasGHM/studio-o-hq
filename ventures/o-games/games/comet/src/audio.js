@@ -1,4 +1,5 @@
 // All sound is synthesized at runtime (no audio files, nothing to license).
+let curBus = null; // per-sound trim bus while an SFX is being built
 let ctx = null, master, sfxBus, musicBus, verb, noiseBuf;
 let sfxOn = true, musicOn = true, sdkMuted = false;
 let musicTimer = null, musicWorld = -1, nextBar = 0, bar = 0;
@@ -30,10 +31,10 @@ function applyVolumes() {
   const t = ctx.currentTime, on = !sdkMuted && !adPause;
   master.gain.setTargetAtTime(on ? 0.9 : 0, t, 0.05);
   sfxBus.gain.setTargetAtTime(sfxOn ? 1 : 0, t, 0.03);
-  musicBus.gain.setTargetAtTime(musicOn ? 0.32 : 0, t, 0.3);
+  musicBus.gain.setTargetAtTime(musicOn ? MUSIC_GAIN : 0, t, 0.3);
 }
 
-function tone(f, { d = 0.15, type = 'sine', v = 0.2, to = 0, at = 0, a = 0.005, bus = sfxBus, send = 0.25, q = 0 } = {}) {
+function tone(f, { d = 0.15, type = 'sine', v = 0.2, to = 0, at = 0, a = 0.005, bus = curBus || sfxBus, send = 0.25, q = 0 } = {}) {
   if (!ctx) return;
   const t = ctx.currentTime + at;
   const o = ctx.createOscillator(), g = ctx.createGain();
@@ -53,7 +54,7 @@ function noise({ d = 0.2, v = 0.2, f = 1200, to = 0, type = 'bandpass', at = 0, 
   const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); fl.Q.value = q;
   if (to) fl.frequency.exponentialRampToValueAtTime(to, t + d);
   const g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  s.connect(fl).connect(g).connect(sfxBus); s.start(t); s.stop(t + d + 0.05);
+  s.connect(fl).connect(g).connect(curBus || sfxBus); s.start(t); s.stop(t + d + 0.05);
 }
 
 const PENTA = [0, 2, 4, 7, 9];
@@ -71,6 +72,20 @@ export const sfx = {
   unlock() { [0, 7, 12, 19].forEach((s, k) => tone(note(s), { d: 0.5, type: 'sine', v: 0.12, at: k * 0.08, send: 0.6 })); },
   deny() { tone(150, { d: 0.12, type: 'square', v: 0.05, q: 900, send: 0 }); },
 };
+
+// Loudness trims in dB, measured with tests/probes/loudness.mjs (EBU R128 momentary max).
+// Target: every SFX at -18 +-3 LUFS momentary, music bed at about -24 LUFS integrated.
+const TRIM = JSON.parse('{"launch": 21, "catch": 9.8, "star": 6.6, "die": 16.4, "clear": 4, "warp": 10.3, "click": 17.7, "unlock": 4.6, "deny": 17.8}');
+const MUSIC_GAIN = 1.7;
+const trimBus = {};
+for (const name of Object.keys(sfx)) {
+  const play = sfx[name];
+  sfx[name] = (...a) => {
+    if (!ctx) return;
+    if (!trimBus[name]) { trimBus[name] = ctx.createGain(); trimBus[name].gain.value = Math.pow(10, (TRIM[name] || 0) / 20); trimBus[name].connect(sfxBus); }
+    curBus = trimBus[name]; try { play(...a); } finally { curBus = null; }
+  };
+}
 
 // ---- Music: a slow generative loop per world (chords + soft arpeggio) ----
 const SONGS = [
