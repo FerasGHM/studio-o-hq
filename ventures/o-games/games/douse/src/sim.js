@@ -29,10 +29,14 @@ export function gearFrom(up) {
   };
 }
 
+// Fire randomness is seeded. Without opts.seed, each new sim in a process takes the next seed of a fixed sequence, so a
+// probe that runs N games sees N different fires (as players do: the game passes a random seed per attempt) and the
+// whole probe still reproduces exactly from run to run.
+let simCount = 0;
 export function createSim(lv, gear, opts = {}) {
   // one seeded generator per sim: the game passes a fresh seed per attempt; tools get the same fixed seed so
   // bot runs (and the Auditor's probes) are reproducible
-  let rs = ((opts.seed ?? 20261212) >>> 0) % 2147483646 + 1;
+  let rs = ((opts.seed ?? (20261212 + 7919 * simCount++)) >>> 0) % 2147483646 + 1;
   const R = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
   const FK = lv.fireK || 1; EMIT = TUNE.EMIT * FK; GROW = TUNE.GROW * Math.sqrt(FK); BURNR = TUNE.BURN; GAS = TUNE.GAS * FK;
   const S = { t: 0, steps: 0, events: [], lv, gear };

@@ -10,7 +10,7 @@ function win(li, h) {
   const w = LEVELS[li].w, up = { pressure: w, tank: w, pump: w, ladder: Math.min(3, w) }; let n = 0;
   for (let i = 0; i < N; i++) {
     let s = 1 + i * 7919; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const lv = prepLevel(Object.assign({}, LEVELS[li], { heat: h }), li), S = createSim(lv, gearFrom(up)); let t = 0; const mem = {};
+    const lv = prepLevel(Object.assign({}, LEVELS[li], { heat: h }), li), S = createSim(lv, gearFrom(up), { seed: 20261212 + 7919 * (i + 1000) }); /* the same 30 fires for every heat tried */ let t = 0; const mem = {};
     while (!S.done && t < 300) { if (t >= 1.5) think(S, lv, mem, 0.6, rnd); S.step(); t += STEP; S.events.length = 0; }
     if (S.done && !S.lost) n++;
   }

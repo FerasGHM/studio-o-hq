@@ -1,0 +1,42 @@
+1-1   Kitchen Fire    Lb0f0 rk1.00! safe(water)@1.5s
+1-2   Whiskers        Lb0f0 rk1.00! safe(water)@1.5s  Rb0f0 rk1.00! safe(water)@1.5s
+1-3   Upstairs        Lb0f1 rk1.00! safe(water)@1.5s  Rb0f1 rk1.00! safe(water)@1.5s
+1-4   Back Bedroom    Lb0f0 rk1.00! safe(water)@1.5s  Rb0f0 rk1.00! safe(water)@1.5s  Lb0f1 rk1.00! safe(water)@1.5s  Rb0f1 rk1.00! safe(water)@1.5s
+1-5   Garage Sale     Lb0f0 rk1.00! safe(water)@1.5s
+1-6   Twin Cats       Lb0f0 rk0.99! safe(water)@1.5s  Rb0f0 rk0.99! safe(water)@1.5s  Lb0f1 rk0.95! rescue(open)@0.4s  Rb0f1 rk0.95! safe(water)@1.4s
+1-7   Attic           Lb0f0 rk1.00! safe(water)@1.5s  Lb0f1 rk1.00! safe(water)@1.5s  Rb0f1 rk1.00! safe(water)@1.5s
+1-8   Curtains        -
+1-9   Next Door       Rb1f0 rk1.00! safe(water)@1.5s  Rb1f1 rk1.00! safe(water)@1.5s
+1-10  Cul-de-sac      Lb0f1 rk1.00! safe(water)@1.5s  Rb0f1 rk1.00! safe(heat)@12.1s  Lb1f0 rk1.00! safe(water)@1.5s  Rb1f0 rk1.00! safe(water)@1.5s
+2-1   Bakery          Lb0f0 rk1.00! safe(water)@1.5s  Lb0f1 rk0.74! safe(water)@1.4s
+2-2   Sealed Flat     Lb0f1 rk1.00! safe(water)@1.5s
+2-3   Bookshop        Lb0f0 rk1.00! safe(water)@1.5s  Rb0f0 rk1.00! safe(water)@1.5s  Lb0f1 rk1.00! rescue(open)@0.4s  Rb0f1 rk1.00! safe(water)@1.5s
+2-4   Corner Cafe     Lb0f0 rk1.00! safe(water)@1.5s  Lb0f2 rk1.00! safe(water)@1.5s
+2-5   Three Floors    Lb0f2 rk1.00! safe(water)@1.5s
+2-6   Tailor          Lb0f0 rk1.00! safe(water)@1.5s  Rb0f0 rk1.00! safe(water)@1.5s  Lb0f1 rk1.00! safe(water)@1.5s
+2-7   Row Houses      Lb0f1 rk0.48 rescue(open)@0.4s  Lb1f1 rk1.00! safe(water)@1.5s  Rb1f1 rk1.00! safe(water)@1.5s
+2-8   Market Day      -
+2-9   Theatre         Lb0f0 rk0.39 safe(water)@1.4s  Rb0f0 rk0.39 safe(water)@1.4s
+2-10  Old Town Hall   Rb0f0 rk1.00! safe(water)@1.5s  Lb0f1 rk1.00! safe(water)@1.5s
+3-1   Net Shed        Lb0f0 rk1.00! safe(water)@1.5s
+3-2   Fish Market     Lb0f0 rk1.00! safe(water)@1.5s  Rb0f0 rk1.00! safe(water)@1.5s
+3-3   Rope Works      Lb0f0 rk1.00! safe(water)@1.5s  Rb0f0 rk1.00! safe(water)@1.5s  Lb0f1 rk1.00! safe(water)@1.5s  Rb0f1 rk1.00! safe(water)@1.5s
+3-4   Boat Yard       Lb0f0 rk1.00! safe(water)@1.5s
+3-5   Cold Store      Rb0f0 rk0.80! safe(water)@1.5s  Lb0f2 rk1.00! rescue(open)@1.2s
+3-6   Twin Sheds      Lb0f0 rk0.76! safe(water)@1.5s  Rb0f0 rk0.76! safe(heat)@12.4s  Lb1f0 rk0.76! rescue(open)@0.0s  Rb1f0 rk0.76! safe(water)@1.5s
+3-7   Paint Store     Lb0f0 rk1.00! BD(blast)@1.3s  Lb0f1 rk1.00! rescue(open)@0.4s
+3-8   Harbour Office  Lb0f0 rk1.00! safe(water)@1.5s  Rb0f0 rk1.00! safe(water)@1.5s  Lb0f2 rk1.00! safe(water)@1.5s
+3-9   Fuel Depot      -
+3-10  Lighthouse Inn  Lb0f0 rk1.00! safe(water)@1.5s  Rb0f0 rk1.00! safe(heat)@12.1s
+4-1   Night Shift     Lb0f1 rk1.00! safe(water)@1.5s  Rb0f1 rk1.00! safe(water)@1.5s  Lb0f2 rk1.00! safe(water)@1.5s  Rb0f2 rk1.00! safe(water)@1.5s
+4-2   Penthouse       Rb0f2 rk0.29 safe(water)@1.4s  Lb0f4 rk1.00! safe(water)@2.2s  Rb0f4 rk1.00! safe(water)@2.2s
+4-3   Windy Corner    Lb0f0 rk1.00! safe(water)@1.5s  Lb0f3 rk1.00! safe(water)@1.6s  Rb0f3 rk1.00! safe(water)@1.6s
+4-4   Server Room     Lb0f1 rk1.00! safe(water)@1.5s  Lb0f3 rk1.00! safe(water)@1.6s  Rb0f3 rk1.00! safe(water)@1.6s
+4-5   Hotel           Lb0f1 rk1.00! rescue(open)@0.4s  Rb0f1 rk1.00! safe(water)@1.5s  Lb0f2 rk1.00! safe(water)@1.5s  Rb0f2 rk1.00! safe(water)@1.5s  Lb0f3 rk1.00! safe(water)@1.6s  Rb0f3 rk1.00! safe(water)@1.6s
+4-6   Gusty Tower     Lb0f0 rk1.00! safe(water)@1.5s  Lb0f3 rk1.00! safe(water)@1.6s  Rb0f3 rk1.00! safe(water)@1.6s
+4-7   Office Block    Lb0f0 rk0.66! safe(water)@1.5s  Rb0f0 rk0.66! safe(water)@1.5s  Lb0f3 rk1.00! safe(water)@1.5s  Lb0f4 rk0.34 safe(water)@2.2s  Rb0f4 rk0.34 safe(water)@2.2s
+4-8   Restaurant Row  Lb0f0 rk1.00! safe(water)@1.5s  Lb1f2 rk1.00! safe(water)@1.5s  Rb1f2 rk1.00! safe(water)@1.5s
+4-9   Sky Lobby       Lb0f1 rk1.00! safe(water)@1.5s  Rb0f1 rk1.00! safe(water)@1.5s  Lb0f3 rk1.00! safe(water)@1.6s  Lb0f5 rk1.00! safe(water)@3.0s  Rb0f5 rk1.00! safe(water)@3.0s
+4-10  The Big Blaze   Rb0f0 rk0.44 safe(water)@1.4s  Lb0f2 rk1.00! safe(water)@1.5s  Lb0f5 rk0.14 safe(water)@2.5s  Rb0f5 rk0.14 safe(water)@3.0s
+
+delay 3s after arrival: windows sprayed BD 1, vented safely 95, held 40s 7; BD without "!" at start 0; levels with only BD outcomes 1; cat-rescue openings that backdrafted 0
