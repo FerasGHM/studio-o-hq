@@ -1,0 +1,4 @@
+390x844 touch arc run 0: WON 1* at sim t 72.8, saved 57%  errors []
+390x844 touch arc run 1: LOST at sim t 64, saved 56%  errors []
+390x844 touch arc run 2: WON 1* at sim t 73, saved 57%  errors []
+wins 2/3
