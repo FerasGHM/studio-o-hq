@@ -1,0 +1,14 @@
+A map 1280x720: [{"tile":"0","best":"92%","visible":true,"onTop":true,"pos":"x+74 of 118, y+8, 33x20px"},{"tile":"1","best":"71%","visible":true,"onTop":true,"pos":"x+78 of 118, y+8, 30x20px"},{"tile":"2","best":"60%","visible":true,"onTop":true,"pos":"x+72 of 118, y+8, 35x20px"},{"tile":"3","best":null,"visible":false,"onTop":false,"pos":""}]
+A map 390x844: [{"tile":"0","best":"92%","visible":true,"onTop":true,"pos":"x+36 of 67, y+6, 23x14px"},{"tile":"1","best":"71%","visible":true,"onTop":true,"pos":"x+38 of 67, y+6, 21x14px"},{"tile":"2","best":"60%","visible":true,"onTop":true,"pos":"x+34 of 67, y+6, 25x14px"},{"tile":"3","best":null,"visible":false,"onTop":false,"pos":""}]
+B first-visit 1-1 hint: {"hints":0,"hands":0,"text":[]}
+F audio after a click: decoded durations [2,1.1,0.9,0.55,1.2,0.67,0.6,2,3,1.6] loops [{"dur":3,"t":0.15},{"dur":0.994,"t":0.18},{"dur":2,"t":0.18},{"dur":3,"t":0.31},{"stopped":3}]
+C call-out 2: first "!" at sim t 0.02, parked 2.40, hint shown 2.40
+C call-out 3: first "!" at sim t 0.02, parked 2.40, hint shown 0.28
+C call-out 9: first "!" at sim t 0.02, parked 2.40, hint shown 0.28
+C call-out 13: first "!" at sim t 0.02, parked 2.40, hint shown 0.28
+C call-out 22: first "!" at sim t 0.02, parked 2.40, hint shown 0.28
+F audio after play: loops [{"dur":3,"t":0.15},{"dur":0.994,"t":0.18},{"dur":2,"t":0.18},{"dur":3,"t":0.31},{"stopped":3}]
+D idle 1-1 result: {"h2":"Building lost","ps":["Keep more than 56% standing."]}
+E ticks 1280x720: min centre gap 1-5 stars 58/63/67 tick 23px gap 11.3px; call-outs where ticks overlap (gap < tick width): 34/40
+E ticks 390x844: min centre gap 1-5 stars 58/63/67 tick 16px gap 8.0px; call-outs where ticks overlap (gap < tick width): 34/40
+errors []

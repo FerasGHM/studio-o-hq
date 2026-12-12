@@ -1,0 +1,2 @@
+# Auditor helper (gate 4): mean win% by district per config from a probe-curve log (win% is the 4th field from the end).
+awk '/^== /{cfg=$2" "$3} /^L[0-9]/{n=substr($1,2)+0; d=int((n-1)/10); v=$(NF-3); s[cfg","d]+=v; c[cfg","d]++; k=cfg","d; if(!(k in min)||v<min[k]){min[k]=v; mn[k]=$1}} END{for(k in s){split(k,a,","); printf "%-20s D%d %3.0f%%  (lowest %s %s%%)\n",a[1],a[2]+1,s[k]/c[k],mn[k],min[k]}}' "$1" | sort

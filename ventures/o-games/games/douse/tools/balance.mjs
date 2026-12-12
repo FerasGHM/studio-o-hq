@@ -11,7 +11,7 @@ for (let li = a; li <= b; li++) {
   const R = [];
   for (let i = 0; i < N; i++) {
     let s = 1 + i * 7919; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const lv = prepLevel(LEVELS[li], li), S = createSim(lv, gearFrom(up)); let t = 0; const mem = {};
+    const lv = prepLevel(LEVELS[li], li), S = createSim(lv, gearFrom(up), { seed: 20261212 + 7919 * (i + 1000) }); /* the same 30 fires for every heat tried */ let t = 0; const mem = {};
     while (!S.done && t < 300) { if (t >= 1.5) think(S, lv, mem, skill, rnd); S.step(); t += STEP; S.events.length = 0; }
     const saved = Math.round(S.saved() * 100), lost = S.cats.length - S.stats.saved;
     const st = S.lost || !S.done ? 0 : Math.max(1, lv.stars.filter(x => saved >= x).length - lost);

@@ -1,0 +1,30 @@
+1-1   Kitchen Fire    Rb0f0 rk1.00 spot1 parked@9.1s safe(water)@t10.7
+1-2   Whiskers        Rb0f0 rk1.00 spot1 parked@9.0s safe(water)@t10.6
+1-3   Upstairs        Rb0f1 rk1.00 spot1 parked@9.1s safe(water)@t10.6
+1-4   Back Bedroom    Rb0f0 rk1.00 spot1 parked@9.1s safe(water)@t10.6  Rb0f1 rk1.00 spot1 parked@9.1s safe(water)@t10.6
+1-6   Twin Cats       Rb0f0 rk0.99 spot1 parked@9.1s safe(water)@t10.7  Rb0f1 rk0.95 spot1 parked@9.1s safe(water)@t10.6
+1-7   Attic           Rb0f1 rk1.00 spot1 parked@9.1s safe(water)@t10.6
+1-9   Next Door       Rb1f0 rk1.00 spot2 parked@11.3s safe(water)@t12.8  Rb1f1 rk1.00 spot2 parked@11.3s safe(water)@t12.8
+1-10  Cul-de-sac      Rb0f1 rk1.00 spot2 parked@11.4s safe(heat)@t17.5  Lb1f0 rk1.00 spot1 parked@8.9s safe(water)@t10.4  Rb1f0 rk1.00 spot2 parked@11.4s safe(water)@t12.9
+2-3   Bookshop        Rb0f0 rk1.00 spot1 parked@9.3s safe(water)@t10.8  Rb0f1 rk1.00 spot1 parked@9.3s safe(water)@t10.8
+2-6   Tailor          Rb0f0 rk1.00 spot1 parked@9.3s safe(water)@t10.8
+2-7   Row Houses      Lb1f1 rk1.00 spot1 parked@8.8s safe(water)@t10.3  Rb1f1 rk1.00 spot2 parked@11.2s safe(water)@t12.7
+2-8   Market Day      Rb0f1 rk0.64 spot1 parked@9.5s BD(water)@t10.7
+2-9   Theatre         Rb0f0 rk0.99 spot1 parked@9.5s safe(water)@t11.0
+2-10  Old Town Hall   Rb0f0 rk1.00 spot1 parked@9.5s safe(water)@t10.9
+3-2   Fish Market     Rb0f0 rk1.00 spot1 parked@9.7s safe(water)@t11.2
+3-3   Rope Works      Rb0f0 rk1.00 spot1 parked@9.7s safe(water)@t11.2  Rb0f1 rk1.00 spot1 parked@9.7s safe(water)@t11.2
+3-8   Harbour Office  Rb0f0 rk1.00 spot1 parked@9.5s safe(water)@t11.0
+3-10  Lighthouse Inn  Rb0f0 rk1.00 spot2 parked@11.4s safe(heat)@t17.5
+4-1   Night Shift     Rb0f1 rk1.00 spot1 parked@9.3s safe(water)@t10.8  Rb0f2 rk1.00 spot1 parked@9.3s safe(water)@t10.8
+4-2   Penthouse       Rb0f1 rk1.00 spot1 parked@9.3s safe(water)@t10.8  Rb0f2 rk1.00 spot1 parked@9.3s safe(water)@t10.8  Rb0f4 rk1.00 spot1 parked@9.3s safe(water)@t10.8
+4-3   Windy Corner    Rb0f3 rk1.00 spot1 parked@9.3s safe(water)@t10.8
+4-4   Server Room     Rb0f2 rk0.46 spot1 parked@9.5s safe(water)@t11.0  Rb0f3 rk0.15 spot1 parked@9.5s safe(water)@t11.0
+4-5   Hotel           Rb0f1 rk1.00 spot1 parked@9.5s safe(water)@t11.0  Rb0f2 rk1.00 spot1 parked@9.5s safe(water)@t11.0  Rb0f3 rk1.00 spot1 parked@9.5s safe(water)@t11.0
+4-6   Gusty Tower     Rb0f3 rk1.00 spot1 parked@9.3s safe(water)@t10.8
+4-7   Office Block    Rb0f0 rk0.27 spot1 parked@9.7s safe(water)@t11.2  Rb0f4 rk0.06 spot1 parked@9.7s safe(water)@t11.2
+4-8   Restaurant Row  Lb1f2 rk1.00 spot1 parked@9.0s safe(water)@t10.5  Rb1f2 rk1.00 spot2 parked@11.5s safe(water)@t13.1
+4-9   Sky Lobby       Rb0f1 rk1.00 spot1 parked@9.5s safe(water)@t11.0  Rb0f5 rk1.00 spot1 parked@9.5s safe(water)@t11.0
+4-10  The Big Blaze   Rb0f0 rk0.44 spot1 parked@9.7s safe(water)@t11.2  Rb0f5 rk0.14 spot1 parked@9.7s safe(water)@t11.2
+
+drive-first windows, order at arrival + 3s: tested 46, vented safely 45, backdraft 1, held 60s 0, rescue 0, rescue backdraft 0; broke before the truck parked 0

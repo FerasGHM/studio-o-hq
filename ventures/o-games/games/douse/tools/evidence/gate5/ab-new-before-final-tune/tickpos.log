@@ -1,0 +1,42 @@
+1-1 Kitchen Fire       stars 56/70/83  ticks drawn at 56/70/83  offset 0/0/0  limit keep>56
+1-2 Whiskers           stars 56/61/65  ticks drawn at 56/65/74  offset 0/4/9  limit keep>56
+1-3 Upstairs           stars 57/67/77  ticks drawn at 57/67/77  offset 0/0/0  limit keep>57
+1-4 Back Bedroom       stars 57/64/71  ticks drawn at 57/66/75  offset 0/2/4  limit keep>57
+1-5 Garage Sale        stars 58/63/67  ticks drawn at 58/67/76  offset 0/4/9  limit keep>58
+1-6 Twin Cats          stars 58/68/78  ticks drawn at 58/68/78  offset 0/0/0  limit keep>58
+1-7 Attic              stars 59/64/68  ticks drawn at 59/68/77  offset 0/4/9  limit keep>59
+1-8 Curtains           stars 59/71/82  ticks drawn at 59/71/82  offset 0/0/0  limit keep>59
+1-9 Next Door          stars 58/63/67  ticks drawn at 58/67/76  offset 0/4/9  limit keep>58
+1-10 Cul-de-sac         stars 60/65/69  ticks drawn at 60/69/78  offset 0/4/9  limit keep>60
+2-1 Bakery             stars 59/64/69  ticks drawn at 59/68/77  offset 0/4/8  limit keep>59
+2-2 Sealed Flat        stars 59/64/68  ticks drawn at 59/68/77  offset 0/4/9  limit keep>59
+2-3 Bookshop           stars 60/65/69  ticks drawn at 60/69/78  offset 0/4/9  limit keep>60
+2-4 Corner Cafe        stars 60/65/69  ticks drawn at 60/69/78  offset 0/4/9  limit keep>60
+2-5 Three Floors       stars 61/66/70  ticks drawn at 61/70/79  offset 0/4/9  limit keep>61
+2-6 Tailor             stars 58/63/67  ticks drawn at 58/67/76  offset 0/4/9  limit keep>58
+2-7 Row Houses         stars 59/64/68  ticks drawn at 59/68/77  offset 0/4/9  limit keep>59
+2-8 Market Day         stars 62/70/78  ticks drawn at 62/71/80  offset 0/1/2  limit keep>62
+2-9 Theatre            stars 63/69/74  ticks drawn at 63/72/81  offset 0/3/7  limit keep>63
+2-10 Old Town Hall      stars 61/66/70  ticks drawn at 61/70/79  offset 0/4/9  limit keep>61
+3-1 Net Shed           stars 62/74/86  ticks drawn at 62/74/86  offset 0/0/0  limit keep>62
+3-2 Fish Market        stars 62/67/71  ticks drawn at 62/71/80  offset 0/4/9  limit keep>62
+3-3 Rope Works         stars 63/68/72  ticks drawn at 63/72/81  offset 0/4/9  limit keep>63
+3-4 Boat Yard          stars 63/68/72  ticks drawn at 63/72/81  offset 0/4/9  limit keep>63
+3-5 Cold Store         stars 64/69/73  ticks drawn at 64/73/82  offset 0/4/9  limit keep>64
+3-6 Twin Sheds         stars 64/69/73  ticks drawn at 64/73/82  offset 0/4/9  limit keep>64
+3-7 Paint Store        stars 62/67/71  ticks drawn at 62/71/80  offset 0/4/9  limit keep>62
+3-8 Harbour Office     stars 52/57/61  ticks drawn at 52/61/70  offset 0/4/9  limit keep>52
+3-9 Fuel Depot         stars 66/71/75  ticks drawn at 66/75/84  offset 0/4/9  limit keep>66
+3-10 Lighthouse Inn     stars 62/67/71  ticks drawn at 62/71/80  offset 0/4/9  limit keep>62
+4-1 Night Shift        stars 64/69/73  ticks drawn at 64/73/82  offset 0/4/9  limit keep>64
+4-2 Penthouse          stars 62/67/71  ticks drawn at 62/71/80  offset 0/4/9  limit keep>62
+4-3 Windy Corner       stars 65/70/74  ticks drawn at 65/74/83  offset 0/4/9  limit keep>65
+4-4 Server Room        stars 65/70/74  ticks drawn at 65/74/83  offset 0/4/9  limit keep>65
+4-5 Hotel              stars 66/71/75  ticks drawn at 66/75/84  offset 0/4/9  limit keep>66
+4-6 Gusty Tower        stars 66/71/75  ticks drawn at 66/75/84  offset 0/4/9  limit keep>66
+4-7 Office Block       stars 67/72/76  ticks drawn at 67/76/85  offset 0/4/9  limit keep>67
+4-8 Restaurant Row     stars 65/70/74  ticks drawn at 65/74/83  offset 0/4/9  limit keep>65
+4-9 Sky Lobby          stars 68/73/77  ticks drawn at 68/77/86  offset 0/4/9  limit keep>68
+4-10 The Big Blaze      stars 66/71/75  ticks drawn at 66/75/84  offset 0/4/9  limit keep>66
+
+call-outs with a tick drawn away from its threshold: 35/40; largest offset 9 points
