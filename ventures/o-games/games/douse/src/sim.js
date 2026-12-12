@@ -30,6 +30,10 @@ export function gearFrom(up) {
 }
 
 export function createSim(lv, gear, opts = {}) {
+  // one seeded generator per sim: the game passes a fresh seed per attempt; tools get the same fixed seed so
+  // bot runs (and the Auditor's probes) are reproducible
+  let rs = ((opts.seed ?? 20261212) >>> 0) % 2147483646 + 1;
+  const R = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
   const FK = lv.fireK || 1; EMIT = TUNE.EMIT * FK; GROW = TUNE.GROW * Math.sqrt(FK); BURNR = TUNE.BURN; GAS = TUNE.GAS * FK;
   const S = { t: 0, steps: 0, events: [], lv, gear };
   const ev = e => S.events.push(e);
@@ -201,7 +205,7 @@ export function createSim(lv, gear, opts = {}) {
     if (oil[k] && burn[k] > 0 && !foam) {
       // water on burning oil: little effect, and it spatters
       burn[k] = Math.max(0, burn[k] - pw * 0.01); heat[k] = Math.max(0, heat[k] - 0.01);
-      if (Math.random() < 0.08) ev({ type: 'spatter', x: x0 + ((k % NX) + 0.5) * CELL, y: ((k / NX | 0) + 0.5) * CELL });
+      if (R() < 0.08) ev({ type: 'spatter', x: x0 + ((k % NX) + 0.5) * CELL, y: ((k / NX | 0) + 0.5) * CELL });
       return;
     }
     const before = burn[k];
@@ -213,7 +217,7 @@ export function createSim(lv, gear, opts = {}) {
       const c = k % NX, r = (k / NX) | 0;
       for (let dc = -2; dc <= 2; dc++) for (let dr = -1; dr <= 2; dr++) { const c2 = c + dc, r2 = r + dr; if (!inb(c2, r2)) continue; const j = idx(c2, r2); if (!maxFuel[j]) continue; heat[j] = Math.max(0, heat[j] - pw * 0.03); if (burn[j] > 0 && !oil[j]) burn[j] = Math.max(0, burn[j] - pw * 0.012); wet[j] = Math.min(1.2, wet[j] + amt * 0.03); }
     }
-    if (before > 0) { S.stats.steam += before - burn[k]; if (Math.random() < 0.35) ev({ type: 'steam', x: x0 + ((k % NX) + 0.5) * CELL, y: ((k / NX | 0) + 0.5) * CELL, out: burn[k] <= 0 }); }
+    if (before > 0) { S.stats.steam += before - burn[k]; if (R() < 0.35) ev({ type: 'steam', x: x0 + ((k % NX) + 0.5) * CELL, y: ((k / NX | 0) + 0.5) * CELL, out: burn[k] <= 0 }); }
   }
   // spatter of burning oil: ignite a cell near (x,y)
   S.igniteAt = (x, y, h = 1) => { const c = cx(x), r = cy(y); if (!inb(c, r)) return; const k = idx(c, r); if (fuel[k] > 0.05 && wet[k] < 0.5) { heat[k] = Math.max(heat[k], h); burn[k] = Math.max(burn[k], 0.3); } };
@@ -276,8 +280,8 @@ export function createSim(lv, gear, opts = {}) {
       const n = fog ? 3 : 2;
       for (let i = 0; i < n; i++) {
         const spread = fog ? 0.38 : foam ? 0.06 : 0.025;
-        const aa = a + (Math.random() - 0.5) * 2 * spread;
-        const sp = gear.speed * (fog ? 0.55 : foam ? 0.72 : 1) * (0.96 + Math.random() * 0.06);
+        const aa = a + (R() - 0.5) * 2 * spread;
+        const sp = gear.speed * (fog ? 0.55 : foam ? 0.72 : 1) * (0.96 + R() * 0.06);
         S.drops.push({ x: N0.x + Math.cos(a) * 0.5, y: N0.y + Math.sin(a) * 0.5, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, a: fog ? 0.7 : 1, life: fog ? 0.55 : 3, foam, fog, px: N0.x, py: N0.y });
       }
     } else S.tank = Math.min(gear.tank, S.tank + gear.pump * dt);
@@ -287,7 +291,7 @@ export function createSim(lv, gear, opts = {}) {
       d.px = d.x; d.py = d.y;
       d.vy -= 9.8 * dt * (d.fog ? 0.5 : 1); d.vx += wind * dt; d.vx *= d.fog ? 0.985 : 0.999;
       d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt;
-      if (d.y < 0.05) { d.life = 0; if (Math.random() < 0.2) ev({ type: 'splash', x: d.x, y: 0.05, small: true }); continue; }
+      if (d.y < 0.05) { d.life = 0; if (R() < 0.2) ev({ type: 'splash', x: d.x, y: 0.05, small: true }); continue; }
       const c = cx(d.x), r = cy(d.y);
       if (!inb(c, r)) continue;
       const k = idx(c, r);
@@ -300,12 +304,12 @@ export function createSim(lv, gear, opts = {}) {
           if (risky) S.smoke[cp] = Math.max(0, S.smoke[cp] - d.a * 0.02 * gear.power * (d.fog ? 2 : 1));
           glass[k] -= d.a * gear.power * (risky ? 0.015 : 0.07);
           if (glass[k] <= 0) breakWindow(c, r, 'water');
-          else if (Math.random() < 0.15) ev({ type: 'splash', x: d.x, y: d.y, small: true });
+          else if (R() < 0.15) ev({ type: 'splash', x: d.x, y: d.y, small: true });
         } else {
           douse(k, d.a * 0.6, d.foam);
           // the surface just inside also gets wet
           const kk = d.vy < 0 && inb(c, r + 1) ? idx(c, r + 1) : k; douse(kk, d.a * 0.4, d.foam);
-          if (Math.random() < 0.25) ev({ type: 'splash', x: d.px, y: d.py, small: d.fog });
+          if (R() < 0.25) ev({ type: 'splash', x: d.px, y: d.py, small: d.fog });
         }
         d.life = 0; continue;
       }
@@ -316,7 +320,7 @@ export function createSim(lv, gear, opts = {}) {
           for (const j of [k + 1, k - 1, k + NX, k - NX]) if (j >= 0 && j < N && maxFuel[j]) douse(j, d.a * (d.fog ? 0.35 : 0.15), d.foam);
           d.a -= d.fog ? 0.25 : 0.35;
           if (d.a <= 0) { d.life = 0; continue; }
-        } else if (Math.random() < 0.02) { wet[k] = Math.min(1, wet[k] + 0.2); }
+        } else if (R() < 0.02) { wet[k] = Math.min(1, wet[k] + 0.2); }
       }
     }
     if (S.drops.length > 700) S.drops.splice(0, S.drops.length - 700);
@@ -382,9 +386,9 @@ export function createSim(lv, gear, opts = {}) {
     // embers: big flames on a roof or facade throw sparks that can light a neighbour downwind
     if (lv.buildings.length > 1) for (let k = 0; k < N; k++) {
       if (burn[k] < 0.6 || (type[k] !== T.ROOF && type[k] !== T.WALL && !(type[k] === T.AIR && bld[k] >= 0 && S.windows.some(w => w.open && w.c === k % NX && (k / NX | 0) >= w.r0 && (k / NX | 0) <= w.r1)))) continue;
-      if (Math.random() > dt * 0.05 * (1 + Math.abs(wind) * 0.4)) continue;
-      const dir = wind ? (Math.random() < 0.8 ? Math.sign(wind) : -Math.sign(wind)) : (Math.random() < 0.5 ? 1 : -1);
-      const dist = 4 + Math.random() * (10 + Math.abs(wind) * 2), c2 = (k % NX) + Math.round(dir * dist / CELL), r2 = ((k / NX) | 0) + Math.round((Math.random() * 3 - 2) / CELL);
+      if (R() > dt * 0.05 * (1 + Math.abs(wind) * 0.4)) continue;
+      const dir = wind ? (R() < 0.8 ? Math.sign(wind) : -Math.sign(wind)) : (R() < 0.5 ? 1 : -1);
+      const dist = 4 + R() * (10 + Math.abs(wind) * 2), c2 = (k % NX) + Math.round(dir * dist / CELL), r2 = ((k / NX) | 0) + Math.round((R() * 3 - 2) / CELL);
       if (!inb(c2, r2)) continue; const j = idx(c2, r2);
       if (bld[j] < 0 || bld[j] === bld[k]) continue;
       const fx = x0 + ((k % NX) + 0.5) * CELL, fy = (((k / NX) | 0) + 0.5) * CELL, tx = x0 + (c2 + 0.5) * CELL, ty = (r2 + 0.5) * CELL;
