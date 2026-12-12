@@ -55,3 +55,6 @@ The music is procedural, generated with WebAudio by Studio O (`src/audio.js`). N
 
 ## Known audio gaps
 The hose bed is now built from the recorded splash. The cat meows (plinkfx cat-meow) are still synthesised. This sandbox can only reach npm, and npm has no recorded CC0 meow. Recorded meows, from a CC0 or licensed library, are queued for the next audio pass. A human listening check at default volume has not been logged yet.
+
+## In-game loudness (measured 2026-12-12)
+The in-game mix is measured, not estimated: `tools/loudness.cjs` captures each sound, both beds and all four music cues from the WebAudio output in headless Chromium, and `tools/lufs.py` applies ITU-R BS.1770 K-weighting. Every event's momentary max (400 ms) sits within ±3 LU of the sound-effect median (about -28 LUFS), in two independent runs. Report: `tools/evidence/gate5/loudness.txt`.

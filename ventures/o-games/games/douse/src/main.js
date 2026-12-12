@@ -4,7 +4,7 @@ import { LEVELS, WORLDS, prepLevel, dailyLevel } from './levels.js';
 import { drawFrame, fitCamera, toWorld, cam, followCam, invalidateBuildings, setBgCanvas } from './render.js';
 import { PAINTS, backgroundTex, THEMES } from './art.js';
 import * as FX from './fx.js';
-import { initAudio, sfx, setSfx, setMusic, startMusic, hardMute, setBeds } from './audio.js';
+import { initAudio, sfx, setSfx, setMusic, startMusic, hardMute, setBeds, bedInfo } from './audio.js';
 import * as PF from './platform.js';
 
 // ---------------- icons (inline SVG, no emoji)
@@ -89,7 +89,7 @@ addEventListener('resize', resize);
 function loadLevel(i, asDemo = false, def = null, parked = false) {
   FX.clearFx();
   isDaily = !!def; li = def ? -1 : i; lv = prepLevel(def || LEVELS[i]); theme = WORLDS[lv.w].theme;
-  S = createSim(lv, gearFrom(save.up));
+  S = createSim(lv, gearFrom(save.up), { seed: (Math.random() * 2147483646) | 0 });
   invalidateBuildings();
   paused = false; ended = false; endAt = 0; aim = null; spraying = false; demo = asDemo; hinted = {}; starsLeft = 3;
   // the engine rolls up to the first spot with lights on
@@ -245,10 +245,10 @@ function frameBody(now) {
     handleEvents();
     ambientFx(dt);
     FX.updateFx(dt * (slowmo > 0 ? 0.45 : 1));
-    setBeds(S.spraying && scene !== 'title', Math.min(1, S.burning / 60) * (scene === 'title' ? 0.4 : 1), save.up.pressure | 0);
+    if (!window.__audioProbe) setBeds(S.spraying && scene !== 'title', Math.min(1, S.burning / 60) * (scene === 'title' ? 0.4 : 1), save.up.pressure | 0);
     if (scene === 'game') updateHud();
     followCam(S, dt);
-  } else setBeds(false, 0);
+  } else if (!window.__audioProbe) setBeds(false, 0);
   frameAvg = frameAvg * 0.95 + dt * 1000 * 0.05;
   FX.quality.k = frameAvg > 24 ? 0.5 : frameAvg > 19 ? 0.75 : 1;
   if (!lowGfx && frameAvg > 26 && now > 8000) { lowGfx = true; slowSince = now; resize(); }
@@ -597,4 +597,5 @@ if (location.protocol === 'file:' || /[?&]e2e/.test(location.search)) window.__g
   get scene() { return scene; }, get S() { return S; }, get lv() { return lv; }, get li() { return li; }, cam,
   save: () => save, startLevel, startDaily, finish, showMap, showGarage, showTitle, togglePause,
   setAim: (x, y, spray) => { aim = [x, y]; spraying = !!spray; pointerType = 'touch'; },
+  audio: { sfx, setBeds, startMusic, setMusic, setSfx, bedInfo },
 };

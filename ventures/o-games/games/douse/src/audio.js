@@ -33,14 +33,14 @@ function ensure() {
   if (ctx) return;
   ctx = context();
   sfxBus = ctx.createGain(); sfxBus.gain.value = sfxOn ? 0.9 : 0; sfxBus.connect(ctx.destination);
-  musBus = ctx.createGain(); musBus.gain.value = musOn ? 0.2 : 0; musBus.connect(ctx.destination);
+  musBus = ctx.createGain(); musBus.gain.value = musOn ? 0.26 : 0; musBus.connect(ctx.destination);
   pmuted(!sfxOn); pvolume(0.55);
   for (const k in SRC) fetch(SRC[k]).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => { buf[k] = b; if (k === 'hose') useRecordedHose(); }).catch(() => { });
   ready = true;
   beds();
 }
 export function setSfx(on) { sfxOn = on; if (sfxBus) sfxBus.gain.value = on ? 0.9 : 0; pmuted(!on); }
-export function setMusic(on) { musOn = on; if (musBus) musBus.gain.setTargetAtTime(on ? 0.2 : 0, ctx.currentTime, 0.1); }
+export function setMusic(on) { musOn = on; if (musBus) musBus.gain.setTargetAtTime(on ? 0.26 : 0, ctx.currentTime, 0.1); }
 export function hardMute(m) { if (!ctx) return; if (m) ctx.suspend(); else ctx.resume(); }
 
 function sample(name, vol = 1, rate = 1, cooldown = 0.05) {
@@ -68,18 +68,18 @@ function loopNode(buffer, gain, filt) {
 // once decoded, the hose bed switches from the synth placeholder to the loop built from the recorded splash
 function useRecordedHose() {
   if (!hose || !buf.hose) return;
-  const old = hose, rec = loopNode(buf.hose, 0.42, ['lowpass', 7000]);
+  const old = hose, rec = loopNode(buf.hose, 0.265, ['lowpass', 7000]);
   rec.g.gain.value = old.g.gain.value * 0.47; hose = rec;
   try { old.s.stop(); } catch (e) { }
 }
 function beds() {
   try {
-    hose = loopNode(pbuf('rain-loop', 1), 0.9, ['bandpass', 2600]);
-    fire = loopNode(pbuf('fire-crackle', 2), 0.7);
+    hose = loopNode(pbuf('rain-loop', 1), 0.57, ['bandpass', 2600]);
+    fire = loopNode(pbuf('fire-crackle', 2), 0.27);
     // roar: low-passed noise
     const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = nb.getChannelData(0);
     let b = 0; for (let i = 0; i < d.length; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = b * 3.5; }
-    roar = loopNode(nb, 0.5, ['lowpass', 320]);
+    roar = loopNode(nb, 0.21, ['lowpass', 320]);
   } catch (e) { }
 }
 export function setBeds(spray, fireAmt, pressure = 1) {
@@ -96,25 +96,25 @@ export function setBeds(spray, fireAmt, pressure = 1) {
 export const sfx = {
   siren() { P('siren', { volume: 0.45 }); },
   engine() { P('engine-rev', { volume: 0.4, rate: jit() }); },
-  park() { P('door-close', { volume: 0.4 }); },
-  glass() { P('glass-break', { volume: 0.75, rate: jit(), voices: 3 }); },
-  steam() { P('flamethrower', { volume: 0.12, rate: 2.2 + Math.random() * 0.4, cooldown: 0.12, voices: 2 }); sample('drip', 0.22, 0.8 + Math.random() * 0.5, 0.35); },
-  splash() { sample('splash', 0.32, 0.85 + Math.random() * 0.35, 0.11); },
+  park() { P('door-close', { volume: 0.55 }); },
+  glass() { P('glass-break', { volume: 0.61, rate: jit(), voices: 3 }); },
+  steam() { P('flamethrower', { volume: 0.19, rate: 2.2 + Math.random() * 0.4, cooldown: 0.12, voices: 2 }); sample('drip', 0.35, 0.8 + Math.random() * 0.5, 0.35); },
+  splash() { sample('splash', 0.36, 0.85 + Math.random() * 0.35, 0.11); },
   spatter() { P('fireball', { volume: 0.35, rate: 1.4 * jit(), cooldown: 0.25 }); },
-  backdraft() { P('fireball', { volume: 0.9, rate: 0.7 }); sample('whoosh', 0.8, 0.7, 0.3); sample('boom', 0.6, 0.8, 0.3); },
-  explode() { sample('slam', 0.9, jit(), 0.1); P('explosion-big', { volume: 0.75 }); },
-  burnthrough() { sample('thump', 0.35, jit() * 0.8, 0.3); },
+  backdraft() { P('fireball', { volume: 0.44, rate: 0.7 }); sample('whoosh', 0.39, 0.7, 0.3); sample('boom', 0.29, 0.8, 0.3); },
+  explode() { sample('slam', 0.46, jit(), 0.1); P('explosion-big', { volume: 0.38 }); },
+  burnthrough() { sample('thump', 1.25, jit() * 0.8, 0.3); },
   meow(sad) { P('cat-meow', { volume: 0.55, rate: sad ? 0.8 : jit() * 1.05, cooldown: 0.4 }); },
-  saved() { P('cat-meow', { volume: 0.6, rate: 1.2 }); P('star', { volume: 0.45, rate: 1.1, delay: 0.12 }); },
+  saved() { P('cat-meow', { volume: 0.5, rate: 1.2 }); P('star', { volume: 0.38, rate: 1.1, delay: 0.12 }); },
   out() { P('level-up', { volume: 0.4 }); },
-  ui() { P('click', { volume: 0.5 }); },
+  ui() { P('click', { volume: 0.58 }); },
   nozzle() { P('equip', { volume: 0.45 }); },
   buy() { sample('register', 0.6, 1, 0.1); P('level-up', { volume: 0.4 }); },
-  star(i) { P('star', { volume: 0.6, rate: 1 + i * 0.12 }); },
-  starLost() { P('buzzer-wrong', { volume: 0.25, rate: 1.3 }); },
+  star(i) { P('star', { volume: 0.54, rate: 1 + i * 0.12 }); },
+  starLost() { P('buzzer-wrong', { volume: 0.4, rate: 1.3 }); },
   win() { sample('coins', 0.7, 1, 0.3); P('level-complete', { volume: 0.5 }); },
   lose() { P('lose', { volume: 0.5 }); },
-  go() { sample('drum', 0.5, 1, 0.3); },
+  go() { sample('drum', 0.7, 1, 0.3); },
   empty() { P('dry-fire', { volume: 0.35, cooldown: 0.6 }); },
 };
 
@@ -212,3 +212,5 @@ function snare(t, v) {
   const g = ctx.createGain(); g.gain.setValueAtTime(0.5 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
   s.connect(bp).connect(g).connect(musBus); s.start(t); s.stop(t + 0.18);
 }
+// test hook: which hose bed is live (0.42 = the recorded loop, 0.9 = the synth placeholder)
+export const bedInfo = () => ({ hose: hose && hose.max, decoded: Object.keys(buf) });
