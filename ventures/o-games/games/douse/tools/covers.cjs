@@ -4,22 +4,12 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
 const src = process.argv[2] || '/tmp/cov3', out = process.argv[3] || path.resolve(__dirname, '../store');
 const font = fs.readFileSync(path.resolve(__dirname, '../assets/lilita-one-latin-400-normal.woff2')).toString('base64');
 // crop: [x, y, w] in quarter-size frame pixels (wide frames 960x540, tall 450x675); title: left/top/width as % of the cover
+// frames are already at the cover size (cover-frames.cjs renders each kind at its own viewport); title: left/top/width as % of the cover
+const T = { land: { x: 3, y: 5, w: 36, rot: -4 }, port: { x: 8, y: 4, w: 84, rot: -4 }, sq: { x: 5, y: 4, w: 56, rot: -4 } };
 const V = {
-  a: { // dusk house, cat upstairs, truck spraying
-    land: { f: 'wide-1-1-4.5', crop: [40, 52, 820], t: { x: 4, y: 6, w: 40, rot: -4 } },
-    port: { f: 'tall-1-1-4.5', crop: [40, 70, 410], t: { x: 8, y: 75, w: 84, rot: -4 } },
-    sq: { f: 'wide-1-1-4.5', crop: [218, 0, 540], t: { x: 4, y: 4, w: 52, rot: -4 } },
-  },
-  b: { // three floors on fire, two cats
-    land: { f: 'wide-3floors-6', crop: [20, 70, 800], t: { x: 4, y: 7, w: 38, rot: -4 } },
-    port: { f: 'tall-3floors-6', crop: [30, 40, 410], t: { x: 8, y: 77, w: 84, rot: -4 } },
-    sq: { f: 'wide-3floors-6', crop: [195, 0, 540], t: { x: 4, y: 4, w: 52, rot: -4 } },
-  },
-  c: { // night tower, three cats
-    land: { f: 'wide-tower-6', crop: [160, 70, 800], t: { x: 50, y: 40, w: 44, rot: -4 } },
-    port: { f: 'tall-tower-6', crop: [20, 50, 420], t: { x: 8, y: 77, w: 84, rot: -4 } },
-    sq: { f: 'wide-tower-6', crop: [130, 0, 540], t: { x: 4, y: 3, w: 52, rot: -4 } },
-  },
+  a: { t: 7, title: { land: { x: 3, y: 4, w: 36, rot: -4 } } }, // cat in peril: orange cat, fire closing in
+  b: { t: 7, title: { land: { x: 60, y: 76, w: 36, rot: -4 }, port: { x: 8, y: 80, w: 84, rot: -4 }, sq: { x: 40, y: 80, w: 56, rot: -4 } } }, // firefighter + cat
+  c: { t: 9, title: { land: { x: 3, y: 5, w: 36, rot: -4 } } }, // night tower: ladder up to the top-floor cat
 };
 const SIZES = { land: [1920, 1080], port: [800, 1200], sq: [800, 800] };
 const html = (img, iw, ih, [cx, cy, cw], [W, H], t) => {
@@ -41,8 +31,8 @@ const html = (img, iw, ih, [cx, cy, cw], [W, H], t) => {
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
-  for (const [v, set] of Object.entries(V)) for (const [kind, o] of Object.entries(set)) {
-    const [W, H] = SIZES[kind], img = `${src}/${o.f}.png`;
+  for (const [v, cv] of Object.entries(V)) for (const kind of Object.keys(SIZES)) {
+    const [W, H] = SIZES[kind], img = `${src}/${v}-${kind}-${cv.t}.png`, o = { crop: [0, 0, W / 4], t: cv.title[kind] || T[kind] };
     const { width: iw, height: ih } = await (async () => { const p = await b.newPage(); await p.goto('file://' + img); const r = await p.evaluate(() => ({ width: document.images[0].naturalWidth, height: document.images[0].naturalHeight })); await p.close(); return r; })();
     const p = await b.newPage({ viewport: { width: W, height: H } });
     const hf = `${src}/_cover.html`; fs.writeFileSync(hf, html(img, iw, ih, o.crop, [W, H], o.t)); await p.goto('file://' + hf); await p.evaluate(() => document.fonts.ready);

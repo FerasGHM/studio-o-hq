@@ -26,6 +26,9 @@ export function fitCamera(lv, W, H, dpr, hudTop = 60) {
     cam.scale = s; cam.oy = H * groundFrac;
   }
   cam.minX = lv.minX; cam.maxX = lv.maxX;
+  // store-cover close-ups only (tools/cover-frames.cjs): {cx, cy, h} = world centre and visible height in metres
+  const cc = typeof window !== 'undefined' && window.__coverCam;
+  if (cc) { cam.scale = H / cc.h; cam.oy = H / 2 + cc.cy * cam.scale; cam.minX = -1e9; cam.maxX = 1e9; }
   bgKey = '';
 }
 // keep the truck's front, the basket and the building it faces in frame
@@ -37,7 +40,7 @@ export function camTarget(S) {
   return left;
 }
 export function followCam(S, dt, snap) {
-  const want = camTarget(S);
+  const cc = typeof window !== 'undefined' && window.__coverCam, want = cc ? cc.cx - cam.W / cam.scale / 2 : camTarget(S);
   cam.x = snap ? want : cam.x + (want - cam.x) * Math.min(1, dt * 2.6);
   cam.ox = -cam.x * cam.scale;
 }
@@ -50,7 +53,8 @@ export function invalidateBuildings() { blDirty = true; }
 function buildLayer(S, lv) {
   const span = Math.max(...lv.buildings.map(b => b.x + b.w)) - lv.buildings[0].x + 3;
   // 1:1 with the screen (crisp at any DPR) unless that would make the cached layer too big for a phone's GPU
-  const ht = lv.topY + 1.5, px = Math.max(12, Math.min(cam.scale * cam.dpr, 4096 / span, 4096 / ht, Math.sqrt(9e6 / (span * ht))));
+  const ht = lv.topY + 1.5, cover = typeof window !== 'undefined' && window.__coverCam; // store covers: full resolution
+  const px = cover ? Math.min(cam.scale * cam.dpr, 16000 / span, 16000 / ht) : Math.max(12, Math.min(cam.scale * cam.dpr, 4096 / span, 4096 / ht, Math.sqrt(9e6 / (span * ht))));
   const x0 = lv.buildings[0].x - 1.5, x1 = Math.max(...lv.buildings.map(b => b.x + b.w)) + 1.5, y1 = lv.topY + 1.2;
   const w = Math.ceil((x1 - x0) * px), h = Math.ceil((y1 + 0.3) * px);
   if (!bl || bl.width !== w || bl.height !== h) { bl = document.createElement('canvas'); bl.width = w; bl.height = h; }
@@ -208,12 +212,12 @@ export function drawFrame(g, S, lv, theme, o) {
     g.fillStyle = `rgba(40,30,36,${0.55 * rk})`; g.fillRect(wx, wy, ww, wh);
     g.fillStyle = `rgba(255,120,40,${(0.15 + 0.35 * pu) * rk})`; g.fillRect(wx, wy, ww, wh * (0.3 + 0.2 * pu));
     if (wd.failing) { const fp = Math.sin(now * 22) > 0; g.strokeStyle = fp ? '#ff3b2e' : '#fff3b0'; g.lineWidth = 0.12; g.strokeRect(wx, wy, ww, wh); }
-    if (rk > 0.6) { g.save(); g.translate(wd.x, wy + wh + 0.45); if (wd.failing) { const sc = 1.25 + 0.25 * Math.sin(now * 22); g.scale(sc, sc); } g.scale(1, -1); g.font = '0.62px "Lilita One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 0.14; g.strokeStyle = INK; g.strokeText('!', 0, 0); g.fillStyle = '#ffb02e'; g.fillText('!', 0, 0); g.restore(); }
+    if (rk > 0.6 && !o.cover) { g.save(); g.translate(wd.x, wy + wh + 0.45); if (wd.failing) { const sc = 1.25 + 0.25 * Math.sin(now * 22); g.scale(sc, sc); } g.scale(1, -1); g.font = '0.62px "Lilita One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 0.14; g.strokeStyle = INK; g.strokeText('!', 0, 0); g.fillStyle = '#ffb02e'; g.fillText('!', 0, 0); g.restore(); }
   }
   // cats never shrink below ~26 px on screen (zoomed-out towers on phones)
-  const catBig = Math.min(1.7, Math.max(1, 26 / (0.78 * 1.3 * s)));
+  const catBig = (typeof window !== 'undefined' && window.__coverCam && window.__coverCam.cat) || Math.min(1.7, Math.max(1, 26 / (0.78 * 1.3 * s)));
   // cats sit above the fire and smoke so the player can always see who is in trouble
-  for (const c of S.cats) if (c.st !== 'saved' && c.st !== 'lost') drawCat(g, c.x, c.y + 0.02, c.coat, c.st === 'walk' ? 'walk' : c.st === 'wait' ? 'wait' : 'hide', c.face, now + c.coat, c.danger, catBig);
+  for (const c of S.cats) if (c.st !== 'saved' && c.st !== 'lost') drawCat(g, c.x, c.y + 0.02, c.coat, o.cover && window.__coverCam && window.__coverCam.pose || (c.st === 'walk' ? 'walk' : c.st === 'wait' ? 'wait' : 'hide'), o.cover && window.__coverCam && window.__coverCam.face || c.face, now + c.coat, c.danger, catBig);
   // water stream
   drawWater(g, S);
   drawFx(g, 'back');
@@ -234,7 +238,7 @@ export function drawFrame(g, S, lv, theme, o) {
   // aim preview and reticle
   if (o.aim && !S.done) drawAim(g, S, o);
   // floating text
-  drawTexts(g, s);
+  if (!o.cover) drawTexts(g, s);
 }
 
 function drawWater(g, S) {
