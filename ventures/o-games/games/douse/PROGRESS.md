@@ -7,7 +7,7 @@ Evidence for everything below is in `tools/evidence/gate5/`. The gate-4 build (`
 ### Should-fix 1: curve and campaign
 - **Fire randomness is now seeded** (`src/sim.js`). The game passes a random seed for each attempt. A sim created without a seed takes the next seed of a fixed sequence, so every Auditor probe reproduces exactly from run to run, while each of its N games still sees a different fire.
   - The first version used one default seed for every sim, so the bots replayed the same fire N times. The A/B pass caught this: Bookshop fell to 16/30 and 8 call-outs had no 3-star run. It is fixed, and the balance below was re-done on varied fires.
-- **Curve.** `tools/balance.mjs`, skill 0.6, district gear, N=30 on varied fires. D1 88.8%, D2 85.0%, D3 84.3%, **D4 73.0%** (target 70-85). The Auditor's own `probe-curve` N=30 output is in `final/curve.log`.
+- **Curve.** `tools/balance.mjs`, skill 0.6, district gear, N=30 on varied fires. D1 88.8%, D2 85.0%, D3 84.3%, **D4 73.0%** (target 70-85). The Auditor's own `probe-curve` at N=30 (`final/curve-sum.txt`) gives D1-D4 89/89/87/**74%** for the skill-0.6 district-gear row; skill 0.6 with no gear gives 89/83/65/46. The curve between D1 and D3 is flatter in the Auditor's seeds than in mine.
 - **Campaign.** The median of 4 skill-0.6 campaigns is **53 attempts**: 47 (`probe-campaign`, unmodified), plus 55, 56 and 51 (`tools/campaign.mjs`, seeds 2-4). Gate-4 build: 41.
 - **Loss line.** `lim = 44 - 3.0*w - 0.5*wi + CALIB[3]`. The 3-star floor is now s0+9. A 4th CALIB entry eases the loss line for single call-outs where a clean run's saved% band is narrow.
 
