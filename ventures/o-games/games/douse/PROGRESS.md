@@ -1,5 +1,77 @@
 # Douse: builder progress notes
 
+## 2026-12-12 (evening): gate-5 rework (re-gate task 23, due 15 Dec 12:00 UTC)
+
+Evidence: `tools/evidence/gate6/`. The gate-5 probes were copied unmodified to `tools/probes/g6/`. The A/B baseline is the gate-5 build `a8e05d8`.
+
+### Blocker 1: 1-1 hint followed literally
+- **Changes:**
+  - 1-1 Kitchen Fire: the ground-floor (kitchen) windows start open (`fl(..., { open: true })`), so the first jet goes straight in.
+  - Fire heat 1.5 -> 0.6.
+  - The cat upstairs is unchanged.
+- **Literal runs:**
+  - `probe-literal.mjs` 1-1, N=30: policies A, B, C, D, E and F all win 30/30. D and E also win 30/30 on SEEDBASE 2, 3 and 5.
+  - `probe-literal-browser.cjs` arc: 5/5 at 1280x720 mouse, 5/5 at 390x844 touch, 5/5 at 844x390 touch. Gate-5 build: 3/10, 2/3, 1/3.
+- **Idle:** idle still loses 1-1, at 37 s.
+- **"Glowing window" toast:**
+  - It now fires only for a window the jet can hit from the current parking spot. The check aims a preview at the window from the basket height the ladder would take (`canHit` in main.js).
+  - Otherwise the toast says "Glowing window: drive closer to cool it". It does this only where there is somewhere to drive.
+- **Every level change since gate 5:**
+  - 1-1: open kitchen windows, heat 0.6.
+  - The harbour district (w 2) loss line is 2 points tighter.
+  - CALIB changes:
+
+    | Call-out | Field | Before | After |
+    | --- | --- | --- | --- |
+    | 2-1 (idx 10) | lim delta | (none) | -3 |
+    | 2-2 (idx 11) | heat | 3.108 | 4.382 |
+    | 2-2 (idx 11) | lim delta | (none) | -4 |
+    | 2-4 (idx 13) | heat | 3.208 | 4.333 |
+    | 2-8 (idx 17) | lim delta | (none) | -3 |
+    | 2-9 (idx 18) | heat | 0.68 | 0.72 |
+    | 3-1 (idx 20) | lim delta | (none) | -3 |
+    | 3-2 (idx 21) | lim delta | (none) | +4 |
+    | 3-7 (idx 26) | lim delta | 3 | 8 |
+    | 3-8 (idx 27) | lim delta | 13 | 15 |
+    | 4-2 (idx 31) | lim delta | 3 | 2 |
+
+### Blocker 2: lit star on a loss
+- Star 1 is the loss line.
+- The HUD now judges star 1 on the unrounded saved value. Just under the line it shows at most "line - 1%", so 55.6% reads "55%", not "56%". A lost building lights no star.
+- `probe-tickall`:
+  - 0 lost runs end with a lit tick (80/80 end with lit 0).
+  - 0 ticks lit that should be out.
+  - 0 ticks go out early.
+  - 0/80 ticks off their position, 0 overlapping.
+
+### Should-fixes
+- 3-7: `probe-3star` reports no call-out without a 3-star run on the default seeds and on SEEDBASE=5.
+- Campaign median over N>=30: **50** (mean 50.0, range 42-57) over 32 skill-0.6 campaigns (`tools/campaign.mjs` seeds 301-332), which is on the line with no margin. Gate-5 Auditor run: 50 over 33.
+  - Per-call-out heat barely moves it. Campaign players can own district+1 gear, which outruns the district-gear baseline the D4 band is measured on.
+  - A real margin needs a decision on the gear cap or on the economy. That decision was not taken in this round.
+- Covers:
+  - re-rendered with full-resolution flame sprites;
+  - cats in danger now have a frightened face (wide eyes, worried brows, open mouth). This shows in game as well;
+  - cover A moved to 1-3 Upstairs (1-1 no longer burns near the cat);
+  - cover A's portrait keeps the tail;
+  - cover C is filled with the building.
+- Hand hint: the first press clears it. A player who is already holding when it appears sees it fade after 1.2 s.
+- Portrait toast: moved below the star meter's lowered middle tick.
+- Backdraft pairs within 2 s: unchanged from gate 5 (4-6 per 200 runs). Not addressed.
+
+### Also re-checked (A/B against the gate-5 build)
+- Auditor `probe-curve` N=30, skill 0.6 with district gear: D1 89%, D2 83%, D3 85%, **D4 73%**. With no gear: 89%, 74%, 63%, 46%.
+- `probe-literal` across D1, D and E: unchanged from gate 5 except 1-1. 1-7 Attic and 1-10 Cul-de-sac lose to the hold-and-never-drive policy on both builds. Neither shows an on-screen hint: they need the ladder or driving.
+- Idle: 40/40 lost.
+- Cats lost before control: 0/40.
+- Dailies: 30/30 lost idle.
+- Bookshop: 29/30 (unchanged).
+- probe-counter at 3 s: 1 backdraft, 0 call-outs with only a backdraft outcome.
+- Drive at 8 s: 11 of 52 (gate 5: 11 of 53).
+- glass4: 0 stale frames.
+- e2e: 22/22.
+- Scripted touch 1-9 at 390x844: 2/5. The gate-5 build also scored 2/5; it is the scripted bot on a district-1 call-out where the bot wins 90% at skill 0.6.
+
 ## 2026-12-12: gate-5 re-gate prep (task 19, re-gate task 23 due 15 Dec 12:00 UTC)
 
 Evidence for everything below is in `tools/evidence/gate5/`. The gate-4 build (`1be67ea`) was re-probed with the same scripts for A/B (`ab-old-1be67ea/`). Auditor probes were copied unmodified to `tools/probes/g5/`.

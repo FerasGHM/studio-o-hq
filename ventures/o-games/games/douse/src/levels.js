@@ -36,7 +36,7 @@ export const LEVELS = [
   // ---------------- Maple Lane: learn the stream, the windows and the cats
   { w: 0, name: 'Kitchen Fire', limit: 70, stars: [40, 70, 88], tip: 'Save the cat upstairs!',
     buildings: [twoUp(12, { cats1: [6.8], floors: [
-      fl([4.5, 4.5], [it('counter', 0.6), it('table', 3), it('sofa', 5.2), it('shelf', 7.6)], []),
+      fl([4.5, 4.5], [it('counter', 0.6), it('table', 3), it('sofa', 5.2), it('shelf', 7.6)], [], { open: true }), /* tutorial: the kitchen windows are open, so the first jet goes straight in */
       fl([4, 5], [it('bed', 0.8), it('shelf', 3), it('bed', 5.2)], [6.8]),
     ] })], fires: [fire(0, 0, 1.5)] },
   { w: 0, name: 'Whiskers', limit: 70, stars: [40, 68, 86], tip: 'Get the cat out!',
@@ -131,7 +131,7 @@ export const LEVELS = [
 // Fills in bounds and truck position.
 export const GAP = 11.5, TRUCK_OFF = 7;
 // per-call-out [heat, 3-star %] from tools/calibrate.mjs
-const CALIB = { 0: [1.5, 88, 1], 1: [3.3, 61, 1], 2: [4.997, 77, 1], 3: [2.45, 71, 1], 4: [0.545, 60, 1], 5: [1.793, 78, 1], 6: [3.251, 65, 1], 7: [0.903, 82, 1], 8: [2.652, 64, 1, 2], 9: [1.793, 69, 1], 10: [2.7, 69, 1], 11: [3.108, 67, 1], 12: [1.6, 62, 1], 13: [3.208, 57, 1], 14: [3.357, 59, 1], 15: [5.442, 66, 1, 3], 16: [2.75, 67, 1, 3], 17: [0.69, 78, 1], 18: [0.68, 74, 1], 19: [4.854, 70, 0.75, 2], 20: [0.927, 91, 1], 21: [1.323, 65, 1], 22: [1.616, 62, 1], 23: [3.345, 70, 1], 24: [0.741, 62, 1], 25: [0.414, 64, 1], 26: [0.569, 68, 1, 3], 27: [6.325, 61, 1, 13], 28: [1.728, 72, 1], 29: [0.575, 68, 1, 4], 30: [7.899, 64, 1, 3], 31: [1.95, 65, 1, 3], 32: [3.0, 64, 0.75, 1], 33: [1.025, 68, 0.7, 2], 34: [2.4, 74, 1, 1], 35: [2.581, 69, 1, 1], 36: [0.75, 63, 0.75, 1], 37: [1.283, 73, 1, 3], 38: [1.216, 63, 0.75, 1], 39: [0.749, 59, 1, 3] };
+const CALIB = { 0: [0.6, 88, 1], 1: [3.3, 61, 1], 2: [4.997, 77, 1], 3: [2.45, 71, 1], 4: [0.545, 60, 1], 5: [1.793, 78, 1], 6: [3.251, 65, 1], 7: [0.903, 82, 1], 8: [2.652, 64, 1, 2], 9: [1.793, 69, 1], 10: [2.7, 69, 1, -3], 11: [4.382, 67, 1, -4], 12: [1.6, 62, 1], 13: [4.333, 57, 1], 14: [3.357, 59, 1], 15: [5.442, 66, 1, 3], 16: [2.75, 67, 1, 3], 17: [0.69, 78, 1, -3], 18: [0.72, 74, 1], 19: [4.854, 70, 0.75, 2], 20: [0.927, 91, 1, -3], 21: [1.323, 65, 1, 4], 22: [1.616, 62, 1], 23: [3.345, 70, 1], 24: [0.741, 62, 1], 25: [0.414, 64, 1], 26: [0.569, 68, 1, 8], 27: [6.325, 61, 1, 15], 28: [1.728, 72, 1], 29: [0.575, 68, 1, 4], 30: [7.899, 64, 1, 3], 31: [1.95, 65, 1, 2], 32: [3.0, 64, 0.75, 1], 33: [1.025, 68, 0.7, 2], 34: [2.4, 74, 1, 1], 35: [2.581, 69, 1, 1], 36: [0.75, 63, 0.75, 1], 37: [1.283, 73, 1, 3], 38: [1.216, 63, 0.75, 1], 39: [0.749, 59, 1, 3] };
 export function prepLevel(L, idx) {
   const lv = JSON.parse(JSON.stringify(L));
   lv.wind = lv.wind || 0;
@@ -145,7 +145,7 @@ export function prepLevel(L, idx) {
   if (lv.catK == null) lv.catK = (CALIB[li] || [])[2] || 1;
   if (lv.preCells == null) lv.preCells = li < 0 ? 50 : Math.round((26 + wi * 3.5 + L.w * 10) * hk);
   if (lv.fireK == null) lv.fireK = (1 + L.w * 0.18 + wi * 0.025) * (0.6 + 0.4 * hk);
-  if (lv.lossK == null) { const lim = Math.round(44 - L.w * 3.0 - wi * 0.5) + ((CALIB[li] || [])[3] || 0) /* 4th CALIB entry: per-call-out loss-line easing */; lv.limit = lim; lv.stars = [100 - lim, Math.round(100 - lim * 0.6), Math.round(100 - lim * 0.38)]; const s3 = L.s3 ?? (CALIB[li] || [])[1]; if (s3) { lv.stars[2] = Math.max(lv.stars[0] + 9, Math.min(lv.stars[2], s3)); lv.stars[1] = Math.round((lv.stars[0] + lv.stars[2]) / 2); } }
+  if (lv.lossK == null) { const lim = Math.round(44 - L.w * 3.0 - wi * 0.5) - (L.w === 2 ? 2 : 0) /* harbour: campaign gear made it soft */ + ((CALIB[li] || [])[3] || 0) /* 4th CALIB entry: per-call-out loss-line easing */; lv.limit = lim; lv.stars = [100 - lim, Math.round(100 - lim * 0.6), Math.round(100 - lim * 0.38)]; const s3 = L.s3 ?? (CALIB[li] || [])[1]; if (s3) { lv.stars[2] = Math.max(lv.stars[0] + 9, Math.min(lv.stars[2], s3)); lv.stars[1] = Math.round((lv.stars[0] + lv.stars[2]) / 2); } }
   // space buildings so the truck can park in the gap in front of each one (truck + ladder need ~11 m)
   for (let i = 1; i < lv.buildings.length; i++) { const p = lv.buildings[i - 1], b = lv.buildings[i]; const need = p.x + p.w + GAP; if (b.x < need) { const d = need - b.x; for (let j = i; j < lv.buildings.length; j++) lv.buildings[j].x += d; } }
   let maxX = -Infinity, topY = 0;

@@ -7,7 +7,7 @@ const font = fs.readFileSync(path.resolve(__dirname, '../assets/lilita-one-latin
 // frames are already at the cover size (cover-frames.cjs renders each kind at its own viewport); title: left/top/width as % of the cover
 const T = { land: { x: 3, y: 5, w: 36, rot: -4 }, port: { x: 8, y: 4, w: 84, rot: -4 }, sq: { x: 5, y: 4, w: 56, rot: -4 } };
 const V = {
-  a: { t: 7, title: { land: { x: 3, y: 4, w: 36, rot: -4 } } }, // cat in peril: orange cat, fire closing in
+  a: { t: 10, title: { land: { x: 3, y: 4, w: 36, rot: -4 } } }, // cat in peril: orange cat, fire closing in
   b: { t: 7, title: { land: { x: 60, y: 76, w: 36, rot: -4 }, port: { x: 8, y: 80, w: 84, rot: -4 }, sq: { x: 40, y: 80, w: 56, rot: -4 } } }, // firefighter + cat
   c: { t: 9, title: { land: { x: 3, y: 5, w: 36, rot: -4 } } }, // night tower: ladder up to the top-floor cat
 };

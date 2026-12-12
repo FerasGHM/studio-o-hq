@@ -7,7 +7,7 @@ import { createRequire } from 'module';
 const think = createRequire(import.meta.url)('./brain.cjs');
 const [a, b] = process.argv[2].split('-').map(Number), N = +(process.argv[3] || 30);
 function win(li, h) {
-  const w = LEVELS[li].w, up = { pressure: w, tank: w, pump: w, ladder: Math.min(3, w) }; let n = 0;
+  const w = LEVELS[li].w + (+process.env.GEARUP || 0), up = { pressure: w, tank: w, pump: w, ladder: Math.min(3, w) }; let n = 0; /* GEARUP=1: the gear a campaign player can own in that district */
   for (let i = 0; i < N; i++) {
     let s = 1 + i * 7919; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     const lv = prepLevel(Object.assign({}, LEVELS[li], { heat: h }), li), S = createSim(lv, gearFrom(up), { seed: 20261212 + 7919 * (i + 1000) }); /* the same 30 fires for every heat tried */ let t = 0; const mem = {};

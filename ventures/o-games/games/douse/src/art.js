@@ -211,6 +211,11 @@ export function drawCat(g, x, y, coat, pose, face, t, danger, big = 1) {
   // face
   g.fillStyle = INK;
   if (pose === 'hide') { g.fillRect(hx - 0.09, hy + 0.02, 0.06, 0.02); g.fillRect(hx + 0.03, hy + 0.02, 0.06, 0.02); }
+  else if (danger) { // scared: wide eyes with whites, worried brows and an open mouth
+    g.fillStyle = '#fff'; g.lineWidth = 0.022; g.beginPath(); g.arc(hx - 0.065, hy + 0.025, 0.055, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(hx + 0.075, hy + 0.025, 0.055, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.arc(hx - 0.055, hy + 0.02, 0.028, 0, 7); g.arc(hx + 0.085, hy + 0.02, 0.028, 0, 7); g.fill();
+    g.lineWidth = 0.028; g.lineCap = 'round'; g.beginPath(); g.moveTo(hx - 0.12, hy + 0.1); g.lineTo(hx - 0.03, hy + 0.13); g.moveTo(hx + 0.13, hy + 0.1); g.lineTo(hx + 0.04, hy + 0.13); g.stroke();
+    g.fillStyle = '#7a2533'; g.beginPath(); g.ellipse(hx + 0.005, hy - 0.085, 0.032, 0.04, 0, 0, 7); g.fill(); g.lineWidth = 0.05; }
   else { g.beginPath(); g.arc(hx - 0.06, hy + 0.02, 0.035, 0, 7); g.arc(hx + 0.07, hy + 0.02, 0.035, 0, 7); g.fill(); }
   g.fillStyle = '#ff8fa3'; g.beginPath(); g.moveTo(hx, hy - 0.04); g.lineTo(hx - 0.03, hy - 0.01); g.lineTo(hx + 0.03, hy - 0.01); g.fill();
   if (pose === 'wait') { // waving paw

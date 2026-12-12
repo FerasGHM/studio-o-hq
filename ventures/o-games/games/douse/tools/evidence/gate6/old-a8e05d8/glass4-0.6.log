@@ -1,0 +1,8 @@
+warning lead under 1 s: 4/209, under 2 s: 7/209
+1-1:bd0.8 1-2:bd0.8 1-3:bd0.8 1-4:bd1.2 1-5:bd1.0 1-6:bd1.0 1-7:bd1.2 1-8:bd0.6 1-9:bd0.0 1-10:bd1.2 2-1:bd1.0 2-2:bd0.6 2-3:bd1.2 2-4:bd0.4 2-5:bd0.0 2-6:bd1.0 2-7:bd0.4 2-8:bd0.0 2-9:bd1.2 2-10:bd0.2 3-1:bd0.8 3-2:bd0.6 3-3:bd1.2 3-4:bd0.0 3-5:bd0.0 3-6:bd1.4 3-7:bd0.0 3-8:bd1.8 3-9:bd0.0 3-10:bd1.6 4-1:bd0.6 4-2:bd1.6 4-3:bd0.8 4-4:bd1.2 4-5:bd2.0 4-6:bd0.0 4-7:bd1.2 4-8:bd2.0 4-9:bd3.4 4-10:bd2.2
+skill 0.6, district gear, N=5 x 40 = 200 runs, wins 173
+glowing windows that gave from heat: 209; before building watched 8 s: 0; before t 10.4: 0; within 2 s of the previous: 34
+  warned first ('failing' frame shown): 209/209; warning lead s: min 0.60 p10 2.80 median 2.80 p90 4.85
+non-glowing windows that gave from heat: 36
+backdrafts: 185 (0.93/run): from heat-failed glass 167, from glass the crew broke 18; second backdraft within 2 s of another: 6
+stale 'failing' warnings (flag on intact glass whose room has been below the damage line >1 s): 0 frames, in 0/200 runs; all failing frames 41276

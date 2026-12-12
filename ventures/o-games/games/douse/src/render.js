@@ -199,7 +199,7 @@ export function drawFrame(g, S, lv, theme, o) {
     const x = S.x0 + (k % NX + 0.5) * CELL + Math.sin(now * 5 + ph) * 0.06, y = (k / NX | 0) * CELL + CELL * 0.35;
     const fl = 0.78 + 0.22 * Math.sin(now * (9 + (hs % 7)) + ph) + 0.1 * Math.sin(now * 21 + ph * 2);
     const w = (0.55 + b * 0.6 + (hs % 5) * 0.06) * Math.sqrt(tstep), h = w * (1.45 + (hs % 4) * 0.22) * fl;
-    const spr = flameSprite((hs >>> 3) % 6, 48);
+    const spr = flameSprite((hs >>> 3) % 6, o.cover ? 256 : 48); // store covers are close-ups: big sprites stay crisp
     // translate(x,y) . rotate(r) . scale(fx,-1) folded into one setTransform on top of the world matrix
     const r = Math.sin(now * 3 + ph) * 0.1 - (S.lv.wind || 0) * 0.04, cs = Math.cos(r), sn = Math.sin(r), fx = (hs & 1) ? 1 : -1, A = md * s, D = -md * s;
     g.setTransform(A * cs * fx, D * sn * fx, A * sn, -D * cs, A * x + md * cam.ox, D * y + md * cam.oy); g.drawImage(spr, -w / 2, -h, w, h);
@@ -217,7 +217,7 @@ export function drawFrame(g, S, lv, theme, o) {
   // cats never shrink below ~26 px on screen (zoomed-out towers on phones)
   const catBig = (typeof window !== 'undefined' && window.__coverCam && window.__coverCam.cat) || Math.min(1.7, Math.max(1, 26 / (0.78 * 1.3 * s)));
   // cats sit above the fire and smoke so the player can always see who is in trouble
-  for (const c of S.cats) if (c.st !== 'saved' && c.st !== 'lost') drawCat(g, c.x, c.y + 0.02, c.coat, o.cover && window.__coverCam && window.__coverCam.pose || (c.st === 'walk' ? 'walk' : c.st === 'wait' ? 'wait' : 'hide'), o.cover && window.__coverCam && window.__coverCam.face || c.face, now + c.coat, c.danger, catBig);
+  for (const c of S.cats) if (c.st !== 'saved' && c.st !== 'lost') drawCat(g, c.x, c.y + 0.02, c.coat, o.cover && window.__coverCam && window.__coverCam.pose || (c.st === 'walk' ? 'walk' : c.st === 'wait' ? 'wait' : 'hide'), o.cover && window.__coverCam && window.__coverCam.face || c.face, now + c.coat, c.danger || (o.cover && window.__coverCam && window.__coverCam.scared), catBig);
   // water stream
   drawWater(g, S);
   drawFx(g, 'back');

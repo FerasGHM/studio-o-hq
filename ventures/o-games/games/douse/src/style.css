@@ -124,6 +124,7 @@ h2.bad{color:#ff7d6e}
 .sect{font-family:"Lilita One";font-size:calc(22px*var(--u));color:#fff;-webkit-text-stroke:calc(6px*var(--u)) var(--ink);paint-order:stroke fill;width:min(100%,780px);margin-top:calc(6px*var(--u))}
 .toast{position:fixed;left:50%;top:calc(64px*var(--u));transform:translate(-50%,-10px);background:var(--ink);color:#fff;padding:calc(8px*var(--u)) calc(16px*var(--u));border-radius:calc(12px*var(--u));font-family:"Lilita One";font-size:calc(18px*var(--u));opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:5}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+@media (orientation:portrait){.toast{top:calc(104px*var(--u))}} /* clear of the star meter's lowered middle tick */
 @media (max-width:620px){.ups{grid-template-columns:1fr}.logo .l1{font-size:calc(56px*var(--u))}.logo .l2{font-size:calc(44px*var(--u))}}
 @media (max-height:430px){.grid{grid-template-columns:repeat(10,1fr);width:min(100%,900px)}.node{aspect-ratio:.95}.node .num{font-size:calc(20px*var(--u))}}
 

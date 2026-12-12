@@ -270,10 +270,15 @@ function demoInput() {
 }
 
 // ---------------- HUD
+// can the jet hit this window from where the truck is parked (the ladder rises to follow the aim)?
+function canHit(w) {
+  const ny = S.basketFor(w.y, S.basket.y) + 1.15, p = S.preview(w.x, w.y, 'jet', ny);
+  return !!(p && p.glass && Math.abs(p.x - w.x) < 0.8);
+}
 function hint(k) {
   if (save.seen[k] || hinted[k]) return;
   hinted[k] = true;
-  const msg = { glass: 'Broken glass lets water in', backdraft: 'Spray glowing windows to cool them', foam: 'Oil fire? Switch to Foam', drive: 'No spraying while driving', cat: 'Ladder heading to the cat', smoky: 'Glowing window: spray to cool' }[k];
+  const msg = { glass: 'Broken glass lets water in', backdraft: 'Spray glowing windows to cool them', foam: 'Oil fire? Switch to Foam', drive: 'No spraying while driving', cat: 'Ladder heading to the cat', smoky: 'Glowing window: spray to cool', smokyDrive: 'Glowing window: drive closer to cool it' }[k];
   if (!msg) return;
   save.seen[k] = 1; persist();
   toast(msg, 2600);
@@ -290,7 +295,8 @@ function showGo() {
     h.innerHTML = `<span class="hand">${HAND}</span>${coarse ? 'Hold on the fire to spray' : 'Hold the mouse button to spray'}`;
     hudEl.appendChild(h);
     const kill = () => { h.remove(); canvas.removeEventListener('pointerdown', kill); };
-    setTimeout(() => canvas.addEventListener('pointerdown', kill), 400);
+    // the first press clears it; a player already holding the button when it appears has got it, so it fades after a beat
+    canvas.addEventListener('pointerdown', kill); if (spraying) setTimeout(kill, 1200);
   }, 1300);
 }
 function showHud() {
@@ -329,18 +335,25 @@ function showHud() {
 let last = {};
 function updateHud() {
   if (!hudEl) return;
-  const p = Math.round(S.saved() * 100);
+  // rounded like the result screen, except just under the loss line (= star 1), where 55.6% must not read "56%"
+  const p0 = S.saved() * 100, p = p0 < lv.stars[0] ? Math.min(lv.stars[0] - 1, Math.round(p0)) : Math.round(p0);
   const lostN = S.cats.filter(c => c.st === 'lost').length;
-  if (p !== last.p || lostN !== last.lostN) {
-    last.p = p; last.lostN = lostN;
+  const raw = S.saved() * 100, lostB = !!S.lost;
+  if (p !== last.p || lostN !== last.lostN || lostB !== last.lost || (raw < lv.stars[0] && !last.below)) {
+    last.p = p; last.lostN = lostN; last.lost = lostB; last.below = raw < lv.stars[0];
     hudEl.querySelector('.fill').style.width = p + '%';
     hudEl.querySelector('.pct').textContent = p + '% saved';
     hudEl.querySelector('.meter').classList.toggle('danger', p < 100 - lv.limit + 8);
     // the lit ticks are exactly the stars the result screen would give right now (same rule as scoreOf)
-    const byPct = lv.stars.filter(s => p >= s).length, lit = byPct === 0 ? 0 : Math.max(1, byPct - lostN);
+    // star 1 is the loss line, so it uses the unrounded value (55.6% shows as "56%" but loses); a lost building has no stars
+    const byPct = raw < lv.stars[0] ? 0 : lv.stars.filter(s => p >= s).length, lit = S.lost || byPct === 0 ? 0 : Math.max(1, byPct - lostN);
     lv.stars.forEach((s, i) => { const t = hudEl.querySelector(`.tick[data-i="${i}"]`); if (i >= lit && !t.classList.contains('gone')) { t.classList.add('gone'); sfx.starLost(); } });
   }
-  if (!hinted.smoky && S.truck.to == null && (li !== 0 || S.t > 7) && S.windows.some(w => S.winRisk(w) > 0.6)) hint('smoky');
+  if (!hinted.smoky && S.truck.to == null && (li !== 0 || S.t > 7)) {
+    // only tell the player to spray a glowing window the jet can actually reach from here; otherwise tell them to drive
+    const glow = S.windows.filter(w => S.winRisk(w) > 0.6);
+    if (glow.some(canHit)) hint('smoky'); else if (glow.length && lv.spots.length > 1) hint('smokyDrive');
+  }
   // drive buttons: which way are the other spots, and is there fire off-screen that way?
   const dl = hudEl.querySelector('.drv[data-d="-1"]'), dr = hudEl.querySelector('.drv[data-d="1"]');
   if (dl) {

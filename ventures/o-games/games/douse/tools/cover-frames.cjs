@@ -7,9 +7,9 @@ const SIZES = { land: [1920, 1080], port: [800, 1200], sq: [800, 800] };
 // character size at the portal thumbnail: cat (1.9 m tall at big 1.9) is >= 50 px at 240x135 / 120x180 / 150x150 when h <= ~5 / 6.6 / 5.5
 // concept: level, focus cat index, camera {dx, dy from the cat, h visible metres per kind}, cat size, spray, grab times
 const C = {
-  a: { li: 0, cat: 0, cam: { land: [-2.4, 1.0, 4.6], port: [-1.0, 0.4, 6.0], sq: [-1.4, 0.8, 4.8] }, big: 1.9, pose: 'stand', face: -1, spray: true, ts: [7] },
+  a: { li: 2, cat: 0, cam: { land: [-2.4, 1.0, 4.6], port: [-0.5, 0.4, 6.0], sq: [-1.4, 0.8, 4.8] }, big: 1.9, pose: 'stand', face: -1, spray: true, ts: [10] },
   b: { li: 14, cat: 1, cam: { land: [-1.4, 0.3, 5.0], port: [-1.1, -0.3, 6.6], sq: [-0.6, 0, 5.4] }, big: 1.9, pose: 'stand', face: -1, spray: true, ts: [7] },
-  c: { li: 30, cat: 2, cam: { land: [-2.2, -0.5, 5.7], port: [-1.2, -0.6, 6.6], sq: [-1.6, -0.1, 5.4] }, big: 1.9, pose: 'stand', face: -1, spray: true, ts: [9] },
+  c: { li: 30, cat: 2, cam: { land: [-1.3, -0.5, 5.7], port: [-1.2, -0.6, 6.6], sq: [-1.6, -0.1, 5.4] }, big: 1.9, pose: 'stand', face: -1, spray: true, ts: [9] },
 };
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -28,7 +28,7 @@ const C = {
       await p.evaluate(([o, cm]) => {
         const g = window.__game, S = g.S; if (!S) return;
         const cat = S.cats[o.cat] || S.cats[0];
-        window.__cover = 1; window.__coverCam = { cx: (o.abs ? 0 : cat.x) + cm[0], cy: (o.abs ? 0 : cat.y) + cm[1], h: cm[2], cat: o.big, pose: o.pose, face: o.face };
+        window.__cover = 1; window.__coverCam = { cx: (o.abs ? 0 : cat.x) + cm[0], cy: (o.abs ? 0 : cat.y) + cm[1], h: cm[2], cat: o.big, pose: o.pose, face: o.face, scared: 1 };
         if (!window.__fitted) { window.__fitted = 1; dispatchEvent(new Event('resize')); }
         if (!o.spray || S.truck.to != null) return;
         let best = null, bs = 1e9; const N0 = S.nozzle();
