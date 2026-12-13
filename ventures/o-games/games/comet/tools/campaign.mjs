@@ -1,7 +1,7 @@
 // Campaign builder: generates candidates for one level slot, screens them on the Auditor's fairness lines,
 // and keeps the ones closest to the slot's target difficulty. Usage: node tools/campaign.mjs <slot 1..45> [K]
 import { generate } from './gen.mjs';
-import { routeMinWindow, forced, botStats } from './lib/eval.mjs';
+import { routeMinWindow, forced, botStats, maximin } from './lib/eval.mjs';
 export const PER = 20; // levels per world
 export const SLOTS = (() => {
   const S = [];
@@ -18,7 +18,7 @@ export const SLOTS = (() => {
       feats = j < 4 ? ['move'] : j < 8 ? ['move', 'mmine'] : j < 12 ? ['sweep', 'move', 'mine'] : j < 16 ? ['pulse', 'move', 'mine'] : ['move', 'mmine', 'sweep', 'pulse', 'mine'];
       diff = lerp(0.5, 0.85, f); T = lerp(16, 30, f); A = lerp(2.0, 2.8, f);
     } else {
-      hops = Math.round(lerp(7, 8, f));
+      hops = j >= 15 ? 7 : Math.round(lerp(7, 8, f));
       feats = j < 4 ? ['hole'] : j < 8 ? ['worm', 'hole', 'mine'] : ['hole', 'worm', 'move', 'mine', 'sweep', 'pulse', 'mmine'];
       diff = lerp(0.65, 1.0, f); T = lerp(24, 38, f); A = lerp(2.8, 3.6, f);
     }
@@ -26,12 +26,14 @@ export const SLOTS = (() => {
   }
   return S;
 })();
-if (process.argv[2]) {
-  const sp = SLOTS[+process.argv[2] - 1], K = +(process.argv[3] || 12), out = [];
-  for (let seed = 1; seed <= K * 3 && out.length < K; seed++) {
+if (process.argv[1]?.endsWith('campaign.mjs') && process.argv[2]) {
+  const sp = { ...SLOTS[+process.argv[2] - 1] }, K = +(process.argv[3] || 12), out = [];
+  if (process.env.DIFF) sp.diff = +process.env.DIFF;
+  for (let seed = +(process.env.SEED0 || 1); seed <= +(process.env.SEED0 || 1) - 1 + K * (+process.env.SPAN || 3) && out.length < K; seed++) {
     const lv = generate({ ...sp, seed: seed + sp.slot * 1000 });
     if (!lv) continue;
     const rw = routeMinWindow(lv); if (rw < sp.minWin) continue;
+    if (maximin(lv) < (sp.slot <= 5 ? 100 : 50)) continue; // the Auditor's maximin probe, same budget
     const fo = forced(lv); if (fo.minIdle < 0.8 || fo.noEscape) continue;
     const b45 = botStats(lv, 45, 6, seed, 40, true); if (b45.capped || b45.median > 4) continue;
     const b70 = botStats(lv, 70, 6, seed + 99, 40, true); if (b70.capped || b70.median > 7) continue;

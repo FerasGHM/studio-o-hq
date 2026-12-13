@@ -120,14 +120,14 @@ export function routeMinWindow(lv) {
 
 // Stars along the exact-aim route (the widest forward windows), so all 3 are collectable in one clean run.
 export function placeStars(lv) {
-  let st = createState(lv), hops = 0; const pts = [];
+  let st = createState(lv), hops = 0; const pts = [], route = [];
   const g = lv.planets[st.goal], dist = k => Math.hypot(lv.planets[k].x - g.x, lv.planets[k].y - g.y);
   while (!st.done && hops++ < 12) {
     const here = dist(st.k); let good = windows(lv, st);
     const fwd = good.filter(win => win.key === 'D' || dist(+win.key) < here); good = fwd.length ? fwd : good;
     if (!good.length) return null;
     good.sort((a, b) => (b.w1 - b.w0) * (b.key === 'D' ? 1.5 : 1) - (a.w1 - a.w0) * (a.key === 'D' ? 1.5 : 1));
-    const win = good[0], w = (win.w0 + win.w1) >> 1;
+    const win = good[0], w = (win.w0 + win.w1) >> 1; route.push(w);
     for (let i = 0; i < w; i++) step(lv, st);
     tap(lv, st); const hop = []; let n = 0;
     while (st.mode === 'fly' && !st.dead && n++ < 1200) { step(lv, st); if (st.mode === 'fly' && st.ft > 0.15) hop.push([st.x, st.y, st.t, hops]); }
@@ -143,5 +143,12 @@ export function placeStars(lv) {
   // one star early, the others spread out (farthest-point sampling)
   const stars = [cand[Math.floor(cand.length * 0.12)]];
   while (stars.length < 3) { let best = null, bd = -1; for (const c of cand) { const d = Math.min(...stars.map(o => Math.hypot(o[0] - c[0], o[1] - c[1]))); if (d > bd) { bd = d; best = c; } } stars.push(best); }
-  return stars.map(p => [Math.round(p[0]), Math.round(p[1])]).sort((a, b) => a[0] - b[0]);
+  return { stars: stars.map(p => [Math.round(p[0]), Math.round(p[1])]).sort((a, b) => a[0] - b[0]), route };
+}
+
+// Replays a recorded route (waits in sim steps before each tap). Returns the end state.
+export function replayRoute(lv, route) {
+  const st = createState(lv);
+  for (const w of route) { for (let i = 0; i < w; i++) step(lv, st); if (st.dead || st.mode !== 'orbit') return st; tap(lv, st); fly(lv, st); if (st.dead) return st; }
+  return st;
 }

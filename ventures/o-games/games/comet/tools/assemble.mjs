@@ -2,7 +2,7 @@
 // Level 1-1 stays hand-made (it carries the tutorial hold). Stars are placed on the exact-aim route.
 // Usage: node tools/assemble.mjs [campDir] [pick.json]   (pick.json: optional {slot: candidateIndex} overrides)
 import { readFileSync, writeFileSync, existsSync } from 'fs';
-import { placeStars } from './lib/eval.mjs';
+import { placeStars, replayRoute, maximin } from './lib/eval.mjs';
 import { PER } from './campaign.mjs';
 const dir = process.argv[2] || '/tmp/camp';
 const pick = process.argv[3] && existsSync(process.argv[3]) ? JSON.parse(readFileSync(process.argv[3], 'utf8')) : {};
@@ -24,7 +24,7 @@ for (let i = 0; i < 3 * PER; i++) {
   const cands = d.cands; if (!cands.length) throw new Error('no candidate for slot ' + (i + 1));
   let lv = null;
   const order = pick[i + 1] !== undefined ? [pick[i + 1], ...cands.keys()] : [...cands.keys()];
-  for (const k of order) { const c = cands[k]; if (!c) continue; const L = { name: NAMES[w][j], ...c.lv }; const stars = placeStars(L); if (stars) { L.stars = stars; lv = L; break; } }
+  for (const k of order) { const c = cands[k]; if (!c) continue; const L = { name: NAMES[w][j], ...c.lv }; const ps = placeStars(L); if (ps) { L.stars = ps.stars; L.route = ps.route; const chk = replayRoute(L, ps.route); if (chk.done && chk.stars.every(Boolean) && maximin(L) >= (i < 5 ? 100 : 50)) { lv = L; break; } } }
   if (!lv) throw new Error('no star route for slot ' + (i + 1));
   out.push('  ' + JSON.stringify(lv) + ',');
   if (j === PER - 1 && w < 2) out.push(`\n  // ---------------- World ${w + 2} ----------------`);
