@@ -1,0 +1,317 @@
+[
+{
+"level": 1,
+"name": "First Light",
+"medianAttempts": 1,
+"firstTry": 0.9,
+"capped": 0
+},
+{
+"level": 2,
+"name": "Two Step",
+"medianAttempts": 1,
+"firstTry": 0.77,
+"capped": 0
+},
+{
+"level": 3,
+"name": "Zig",
+"medianAttempts": 1,
+"firstTry": 0.83,
+"capped": 0
+},
+{
+"level": 4,
+"name": "Small World",
+"medianAttempts": 3,
+"firstTry": 0.2,
+"capped": 0
+},
+{
+"level": 5,
+"name": "Big Swing",
+"medianAttempts": 1,
+"firstTry": 1,
+"capped": 0
+},
+{
+"level": 6,
+"name": "Up and Over",
+"medianAttempts": 2,
+"firstTry": 0.47,
+"capped": 0
+},
+{
+"level": 7,
+"name": "First Mine",
+"medianAttempts": 1.5,
+"firstTry": 0.5,
+"capped": 0
+},
+{
+"level": 8,
+"name": "Minefield",
+"medianAttempts": 2,
+"firstTry": 0.27,
+"capped": 0
+},
+{
+"level": 9,
+"name": "Fork",
+"medianAttempts": 1,
+"firstTry": 0.63,
+"capped": 0
+},
+{
+"level": 10,
+"name": "Backtrack",
+"medianAttempts": 1,
+"firstTry": 0.57,
+"capped": 0
+},
+{
+"level": 11,
+"name": "Turnabout",
+"medianAttempts": 1,
+"firstTry": 0.93,
+"capped": 0
+},
+{
+"level": 12,
+"name": "Slalom",
+"medianAttempts": 2,
+"firstTry": 0.43,
+"capped": 0
+},
+{
+"level": 13,
+"name": "Tight Ring",
+"medianAttempts": 3,
+"firstTry": 0.2,
+"capped": 0
+},
+{
+"level": 14,
+"name": "Spiral In",
+"medianAttempts": 1,
+"firstTry": 0.57,
+"capped": 0
+},
+{
+"level": 15,
+"name": "Dawn Gate",
+"medianAttempts": 1,
+"firstTry": 0.57,
+"capped": 0
+},
+{
+"level": 16,
+"name": "Drift",
+"medianAttempts": 1,
+"firstTry": 0.83,
+"capped": 0
+},
+{
+"level": 17,
+"name": "Ferry",
+"medianAttempts": 1.5,
+"firstTry": 0.5,
+"capped": 0
+},
+{
+"level": 18,
+"name": "Patrol",
+"medianAttempts": 1,
+"firstTry": 0.63,
+"capped": 0
+},
+{
+"level": 19,
+"name": "Guard Dog",
+"medianAttempts": 2,
+"firstTry": 0.37,
+"capped": 0
+},
+{
+"level": 20,
+"name": "Waltz",
+"medianAttempts": 1,
+"firstTry": 0.93,
+"capped": 0
+},
+{
+"level": 21,
+"name": "Blink",
+"medianAttempts": 1,
+"firstTry": 0.87,
+"capped": 0
+},
+{
+"level": 22,
+"name": "Crossfire",
+"medianAttempts": 1,
+"firstTry": 0.73,
+"capped": 0
+},
+{
+"level": 23,
+"name": "Lift",
+"medianAttempts": 1,
+"firstTry": 0.57,
+"capped": 0
+},
+{
+"level": 24,
+"name": "Two Dogs",
+"medianAttempts": 2,
+"firstTry": 0.3,
+"capped": 0
+},
+{
+"level": 25,
+"name": "Rose Bloom",
+"medianAttempts": 1,
+"firstTry": 0.6,
+"capped": 0
+},
+{
+"level": 26,
+"name": "Metronome",
+"medianAttempts": 1,
+"firstTry": 0.67,
+"capped": 0
+},
+{
+"level": 27,
+"name": "Carousel",
+"medianAttempts": 1,
+"firstTry": 0.57,
+"capped": 0
+},
+{
+"level": 28,
+"name": "Shuttle Run",
+"medianAttempts": 1,
+"firstTry": 0.7,
+"capped": 0
+},
+{
+"level": 29,
+"name": "Thorn Garden",
+"medianAttempts": 2,
+"firstTry": 0.37,
+"capped": 0
+},
+{
+"level": 30,
+"name": "Nebula Heart",
+"medianAttempts": 1,
+"firstTry": 0.8,
+"capped": 0
+},
+{
+"level": 31,
+"name": "Pull",
+"medianAttempts": 1.5,
+"firstTry": 0.5,
+"capped": 0
+},
+{
+"level": 32,
+"name": "Hook Shot",
+"medianAttempts": 1,
+"firstTry": 0.83,
+"capped": 0
+},
+{
+"level": 33,
+"name": "Wormhole",
+"medianAttempts": 2.5,
+"firstTry": 0.23,
+"capped": 0
+},
+{
+"level": 34,
+"name": "Detour",
+"medianAttempts": 2,
+"firstTry": 0.43,
+"capped": 0
+},
+{
+"level": 35,
+"name": "Twin Pull",
+"medianAttempts": 2,
+"firstTry": 0.43,
+"capped": 0
+},
+{
+"level": 36,
+"name": "Portal Pair",
+"medianAttempts": 1,
+"firstTry": 0.57,
+"capped": 0
+},
+{
+"level": 37,
+"name": "Event Horizon",
+"medianAttempts": 2,
+"firstTry": 0.37,
+"capped": 0
+},
+{
+"level": 38,
+"name": "Ion Patrol",
+"medianAttempts": 2,
+"firstTry": 0.3,
+"capped": 0
+},
+{
+"level": 39,
+"name": "Loop the Hole",
+"medianAttempts": 3.5,
+"firstTry": 0.13,
+"capped": 0
+},
+{
+"level": 40,
+"name": "Relay",
+"medianAttempts": 1,
+"firstTry": 0.53,
+"capped": 0
+},
+{
+"level": 41,
+"name": "Static Storm",
+"medianAttempts": 2.5,
+"firstTry": 0.37,
+"capped": 0
+},
+{
+"level": 42,
+"name": "Gravity Gate",
+"medianAttempts": 3,
+"firstTry": 0.2,
+"capped": 0
+},
+{
+"level": 43,
+"name": "Far Side",
+"medianAttempts": 1,
+"firstTry": 0.7,
+"capped": 0
+},
+{
+"level": 44,
+"name": "Deep Current",
+"medianAttempts": 2,
+"firstTry": 0.37,
+"capped": 0
+},
+{
+"level": 45,
+"name": "Ion Crown",
+"medianAttempts": 2,
+"firstTry": 0.2,
+"capped": 0
+}
+]
