@@ -1,0 +1,10 @@
+// A waiting cat is tapped after 1 s. Reports win/loss, saved %, stars, time. node probe-literal-browser.cjs <gameDir> <shotDir> <w> <h> <touch 0|1> <policy> <runs>
+const [dir, out, W, H, T, POL = 'arc', RUNS = '3'] = process.argv.slice(2);
+1280x720 mouse arc run 4: WON 3* at sim t 65.3, saved 87%  errors []
+wins 5/5
+390x844 touch arc run 4: WON 3* at sim t 54.9, saved 87%  errors []
+wins 5/5
+844x390 touch arc run 4: WON 3* at sim t 49.9, saved 88%  errors []
+wins 5/5
+
+[exited with code 0]

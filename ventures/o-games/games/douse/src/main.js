@@ -278,7 +278,7 @@ function canHit(w) {
 function hint(k) {
   if (save.seen[k] || hinted[k]) return;
   hinted[k] = true;
-  const msg = { glass: 'Broken glass lets water in', backdraft: 'Spray glowing windows to cool them', foam: 'Oil fire? Switch to Foam', drive: 'No spraying while driving', cat: 'Ladder heading to the cat', smoky: 'Glowing window: spray to cool', smokyDrive: 'Glowing window: drive closer to cool it' }[k];
+  const msg = { glass: 'Broken glass lets water in', backdraft: 'Spray glowing windows to cool them', foam: 'Oil fire? Switch to Foam', drive: 'No spraying while driving', cat: 'Ladder heading to the cat', smoky: 'Glowing window: spray to cool', smokyDrive: 'Glowing window: drive closer' }[k];
   if (!msg) return;
   save.seen[k] = 1; persist();
   toast(msg, 2600);
@@ -336,7 +336,7 @@ let last = {};
 function updateHud() {
   if (!hudEl) return;
   // rounded like the result screen, except just under the loss line (= star 1), where 55.6% must not read "56%"
-  const p0 = S.saved() * 100, p = p0 < lv.stars[0] ? Math.min(lv.stars[0] - 1, Math.round(p0)) : Math.round(p0);
+  const p = shownPct(S, lv);
   const lostN = S.cats.filter(c => c.st === 'lost').length;
   const raw = S.saved() * 100, lostB = !!S.lost;
   if (p !== last.p || lostN !== last.lostN || lostB !== last.lost || (raw < lv.stars[0] && !last.below)) {
@@ -391,6 +391,9 @@ function togglePause() {
     wireSound(o);
   } else { PF.gameplayStart(); const o = ui.querySelector('.overlay'); if (o) o.remove(); lastT = performance.now(); }
 }
+// the % the HUD and the result card both show: rounded, except just under the loss line (= star 1), where 55.6% must
+// not read "56%" next to "Keep more than 56% standing"
+function shownPct(S, lv) { const p0 = S.saved() * 100; return p0 < lv.stars[0] ? Math.min(lv.stars[0] - 1, Math.round(p0)) : Math.round(p0); }
 export function scoreOf(S, lv) {
   const saved = Math.round(S.saved() * 100), catsLost = S.cats.filter(c => c.st === 'lost').length;
   const stars = S.lost ? 0 : Math.max(1, lv.stars.filter(s => saved >= s).length - catsLost);
@@ -424,7 +427,7 @@ function results() {
     <h2 class="${stars ? '' : 'bad'}">${title}</h2>
     <div class="bigstars">${[0, 1, 2].map(i => `<span class="bstar ${i < stars ? 'got' : ''}" style="animation-delay:${0.25 + i * 0.28}s">${I.star}</span>`).join('')}</div>
     ${sub ? `<div class="sub">${sub}</div>` : ''}
-    <div class="stats"><span>Property saved</span><span>${saved}%</span>
+    <div class="stats"><span>Property saved</span><span>${shownPct(S, lv)}%</span>
       ${S.cats.length ? `<span>Cats rescued</span><span>${catsSaved}/${S.cats.length}</span>` : ''}
       ${stars ? `<span>Saved property</span><span>$${base}</span>` : ''}
       ${catBonus ? `<span>Cat bonus</span><span>$${stars ? catBonus : Math.round(catBonus * 0.5)}</span>` : ''}

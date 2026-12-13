@@ -337,7 +337,10 @@ export function createSim(lv, gear, opts = {}) {
     if (!S.done) {
       const dmg = S.damage();
       if (dmg > lv.limit / 100) { S.done = true; S.lost = true; ev({ type: 'lost' }); }
-      else if (S.burning === 0 && S.maxHeat < 0.45) { S.fireOut = true; calm += dt; if (calm > 0.8 && S.cats.every(c => c.st === 'saved' || c.st === 'lost')) { S.done = true; ev({ type: 'out' }); } }
+      else if (S.burning === 0 && S.maxHeat < 0.45) { S.fireOut = true; calm += dt;
+        // fire out but a cat still waits at a window: after a moment the crew fetches it without being asked
+        if (calm > 2.5 && C.goto == null && !S.driving) { const w = S.cats.find(c => c.st === 'wait'); if (w) S.callTo(w); }
+        if (calm > 0.8 && S.cats.every(c => c.st === 'saved' || c.st === 'lost')) { S.done = true; ev({ type: 'out' }); } }
       else calm = 0;
     }
   };

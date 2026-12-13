@@ -1,5 +1,29 @@
 # Douse: builder progress notes
 
+## 2026-12-13 (evening): gate-6 rework (re-gate due 15 Dec 12:00 UTC)
+
+Evidence: `tools/evidence/gate7/`. The gate-6 probes were copied unmodified to `tools/probes/g7/` and run from there. Shim runs use `tools/probes/g7/shim-sim.js` with SEEDBASE.
+
+### Blocker: 1-1 must win with slow, imprecise aim
+- **Change:** 1-1 Kitchen Fire heat 0.6 -> 0.3 (CALIB 0). Windows stay open; the cat is unchanged.
+- `probe-literal-cadence.mjs` (default grid + the Auditor's fine GRID, 14 cells): 30/30 in every cell on the default seeds, SEEDBASE 7 and SEEDBASE 11. Lowest saved in any cell 61% (loss line 56%).
+- `probe-literal-browser.cjs` arc: 5/5 at 1280x720 mouse, 390x844 touch and 844x390 touch.
+- `probe-literal-browser-throttle.cjs` RATE=4, 1280x720 arc: 10/10.
+- `probe-literal.mjs` 1-1 D and E: 30/30 each (gate-5 build: 15/30 and 0/30).
+- Idle still loses 1-1 (45 s, 56%).
+
+### Should-fixes
+1. **HUD vs result card %:** both now use one `shownPct()` (main.js): rounded, except just under the loss line where it shows at most star-1 minus 1. `probe-tickall`: 0/80 views off, 0 lit ticks on losses.
+2. **Toast:** "Glowing window: drive closer" (4 words).
+3. **Campaign margin:** no change (GM decision). probe-campaign skill 0.6: 49 attempts, ~40 min.
+4. **Novice 1-1 never ends:** sim.js now has the crew fetch a cat still waiting at a window once the fire has been out for 2.5 s (only when the player is not driving or already sending the ladder). `probe-novice` 1-1: nearest 30/30 W, biggest 30/30 W (was 0/30, T99@300). Idle is unaffected (the fire is never out).
+5. **2-6 Tailor 3 stars with district gear:** heat 5.442 -> 3.0 (CALIB 15). The level started with ~180 cells burning, and the district-gear bot lost at the line every run whatever the cat toughness. probe-3star 2-6 (full run order): s0.8 dist 8/10, s1 max 10/10 on default seeds; 9/10 and 10/10 on SEEDBASE 5 and 9; 8-10/10 on SEEDBASE 2, 3, 4, 6, 7. skill-1 dist stays 0-3/10 (cause not traced). probe-curve L16 skill 0.6 dist-gear: 100% win (was 97% at gate 5 seeds, 83% on balance.mjs at heat 5.442).
+6. **Covers (native building layer, bigger firefighter on B):** not done this round; the gate-5 covers stand.
+7. **Backdraft pairs:** note only; glass4 shows 4 second-backdrafts within 2 s in 200 runs, same as gate 5.
+
+### Full probe set (g7, final build)
+- Curve skill 0.6 dist-gear D4 73% (gate 6: 73%). No call-out without a 3-star run. Bookshop 29/30 (dist, 1.5 s). glass4 stale warnings 0. e2e ALL PASS. Logs in `tools/evidence/gate7/`.
+
 ## 2026-12-12 (evening): gate-5 rework (re-gate task 23, due 15 Dec 12:00 UTC)
 
 Evidence: `tools/evidence/gate6/`. The gate-5 probes were copied unmodified to `tools/probes/g6/`. The A/B baseline is the gate-5 build `a8e05d8`.
