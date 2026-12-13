@@ -1,0 +1,30 @@
+{"level":1,"name":"First Light","medianAttempts":1,"firstTry":0.93,"capped":0,"meanAttempts":1.07,"p90":1,"orbitWaitSecPerClear":0.5,"simSecPerClear":1.7}
+{"level":2,"name":"Two Step","medianAttempts":1,"firstTry":0.93,"capped":0,"meanAttempts":1.07,"p90":1,"orbitWaitSecPerClear":1.1,"simSecPerClear":2.9}
+{"level":3,"name":"Zig","medianAttempts":1,"firstTry":0.67,"capped":0,"meanAttempts":1.33,"p90":2,"orbitWaitSecPerClear":1.6,"simSecPerClear":4.5}
+{"level":4,"name":"Small World","medianAttempts":2,"firstTry":0.4,"capped":0,"meanAttempts":2.2,"p90":4,"orbitWaitSecPerClear":1.9,"simSecPerClear":6.7}
+{"level":5,"name":"Big Swing","medianAttempts":1,"firstTry":0.93,"capped":0,"meanAttempts":1.07,"p90":1,"orbitWaitSecPerClear":1.5,"simSecPerClear":3.3}
+{"level":6,"name":"Up and Over","medianAttempts":2,"firstTry":0.47,"capped":0,"meanAttempts":2,"p90":4,"orbitWaitSecPerClear":2.4,"simSecPerClear":7.7}
+{"level":7,"name":"First Mine","medianAttempts":1,"firstTry":0.53,"capped":0,"meanAttempts":2.13,"p90":3,"orbitWaitSecPerClear":1.1,"simSecPerClear":3.3}
+{"level":8,"name":"Minefield","medianAttempts":2,"firstTry":0.33,"capped":0,"meanAttempts":2.33,"p90":3,"orbitWaitSecPerClear":1.6,"simSecPerClear":5.3}
+{"level":9,"name":"Fork","medianAttempts":1,"firstTry":0.6,"capped":0,"meanAttempts":1.67,"p90":3,"orbitWaitSecPerClear":1.1,"simSecPerClear":3.9}
+{"level":10,"name":"Backtrack","medianAttempts":1,"firstTry":0.8,"capped":0,"meanAttempts":1.27,"p90":2,"orbitWaitSecPerClear":0.7,"simSecPerClear":2.9}
+{"level":11,"name":"Turnabout","medianAttempts":1,"firstTry":0.93,"capped":0,"meanAttempts":1.07,"p90":1,"orbitWaitSecPerClear":0.9,"simSecPerClear":2.5}
+{"level":12,"name":"Slalom","medianAttempts":1,"firstTry":0.53,"capped":0,"meanAttempts":2,"p90":5,"orbitWaitSecPerClear":2.9,"simSecPerClear":8}
+{"level":13,"name":"Tight Ring","medianAttempts":2,"firstTry":0.27,"capped":0,"meanAttempts":3.07,"p90":7,"orbitWaitSecPerClear":2,"simSecPerClear":7.6}
+{"level":14,"name":"Spiral In","medianAttempts":1,"firstTry":0.53,"capped":0,"meanAttempts":1.87,"p90":3,"orbitWaitSecPerClear":3.5,"simSecPerClear":8.1}
+{"level":15,"name":"Dawn Gate","medianAttempts":2,"firstTry":0.47,"capped":0,"meanAttempts":2,"p90":4,"orbitWaitSecPerClear":1.9,"simSecPerClear":6.4}
+{"level":16,"name":"Drift","medianAttempts":1,"firstTry":0.93,"capped":0,"meanAttempts":1.07,"p90":1,"orbitWaitSecPerClear":1.6,"simSecPerClear":3.6}
+{"level":17,"name":"Ferry","medianAttempts":1,"firstTry":0.6,"capped":0,"meanAttempts":1.53,"p90":3,"orbitWaitSecPerClear":6,"simSecPerClear":8.9}
+{"level":18,"name":"Patrol","medianAttempts":1,"firstTry":0.6,"capped":0,"meanAttempts":1.47,"p90":2,"orbitWaitSecPerClear":4.5,"simSecPerClear":7.1}
+{"level":19,"name":"Guard Dog","medianAttempts":1,"firstTry":0.6,"capped":0,"meanAttempts":1.93,"p90":4,"orbitWaitSecPerClear":4.9,"simSecPerClear":6.1}
+{"level":20,"name":"Waltz","medianAttempts":1,"firstTry":0.93,"capped":0,"meanAttempts":1.07,"p90":1,"orbitWaitSecPerClear":6.7,"simSecPerClear":8.1}
+{"level":21,"name":"Blink","medianAttempts":1,"firstTry":0.87,"capped":0,"meanAttempts":1.13,"p90":2,"orbitWaitSecPerClear":3,"simSecPerClear":4.9}
+{"level":22,"name":"Crossfire","medianAttempts":1,"firstTry":0.67,"capped":0,"meanAttempts":1.47,"p90":2,"orbitWaitSecPerClear":5.4,"simSecPerClear":8.2}
+{"level":23,"name":"Lift","medianAttempts":2,"firstTry":0.47,"capped":0,"meanAttempts":1.87,"p90":3,"orbitWaitSecPerClear":3.7,"simSecPerClear":7.7}
+{"level":24,"name":"Two Dogs","medianAttempts":2,"firstTry":0.47,"capped":0,"meanAttempts":2.13,"p90":4,"orbitWaitSecPerClear":6.2,"simSecPerClear":9.3}
+{"level":25,"name":"Rose Bloom","medianAttempts":2,"firstTry":0.47,"capped":0,"meanAttempts":1.6,"p90":2,"orbitWaitSecPerClear":2.5,"simSecPerClear":5.9}
+{"level":26,"name":"Metronome","medianAttempts":1,"firstTry":0.73,"capped":0,"meanAttempts":1.4,"p90":2,"orbitWaitSecPerClear":4.1,"simSecPerClear":7.2}
+{"level":27,"name":"Carousel","medianAttempts":2,"firstTry":0.4,"capped":0,"meanAttempts":1.93,"p90":3,"orbitWaitSecPerClear":7.4,"simSecPerClear":11}
+{"level":28,"name":"Shuttle Run","medianAttempts":1,"firstTry":0.67,"capped":0,"meanAttempts":1.6,"p90":2,"orbitWaitSecPerClear":7.8,"simSecPerClear":8.5}
+{"level":29,"name":"Thorn Garden","medianAttempts":2,"firstTry":0.4,"capped":0,"meanAttempts":2.07,"p90":4,"orbitWaitSecPerClear":5.6,"simSecPerClear":11.3}
+{"level":30,"name":"Nebula Heart","medianAttempts":1,"firstTry":0.67,"capped":0,"meanAttempts":1.47,"p90":3,"orbitWaitSecPerClear":2.7,"simSecPerClear":6.1}

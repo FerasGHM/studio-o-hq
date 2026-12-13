@@ -1,0 +1,13 @@
+ref-997Hz-minus20dBFS {"I":-20,"maxM":-20,"truePeak":-20}
+music-world1 {"I":-24.4,"maxM":-21.4,"truePeak":-12.2}
+music-world2 {"I":-24.4,"maxM":-21.1,"truePeak":-12.2}
+music-world3 {"I":-24.6,"maxM":-21.7,"truePeak":-12.6}
+sfx-launch {"I":-21.6,"maxM":-20.5,"truePeak":-1.3}
+sfx-catch {"I":-21,"maxM":-19.7,"truePeak":-5.4}
+sfx-star {"I":-21.8,"maxM":-19.1,"truePeak":-9.2}
+sfx-die {"I":-21.5,"maxM":-20.2,"truePeak":-2.4}
+sfx-clear {"I":-21.6,"maxM":-18.5,"truePeak":-10.2}
+sfx-warp {"I":-21.2,"maxM":-19.3,"truePeak":-6.4}
+sfx-click {"I":-29,"maxM":-25.6,"truePeak":-5.3}
+sfx-unlock {"I":-21.5,"maxM":-18.6,"truePeak":-11.6}
+sfx-deny {"I":-26.1,"maxM":-23.7,"truePeak":-8}

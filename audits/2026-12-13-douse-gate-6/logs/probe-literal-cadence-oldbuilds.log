@@ -1,0 +1,16 @@
+== gate-5 build a8e05d8
+1-1 re-aim every 0.5s, lag 0s, spray gap at cat tap 0s: win 28/30, saved min 56% median 57%
+1-1 re-aim every 0.5s, lag 0s, spray gap at cat tap 0.5s: win 27/30, saved min 56% median 57%
+1-1 re-aim every 0.5s, lag 0.3s, spray gap at cat tap 0.5s: win 30/30, saved min 56% median 56%
+1-1 re-aim every 1s, lag 0.3s, spray gap at cat tap 0.5s: win 30/30, saved min 70% median 71%
+1-1 re-aim every 1s, lag 0.6s, spray gap at cat tap 1s: win 24/30, saved min 56% median 60%
+1-1 re-aim every 1.5s, lag 0.6s, spray gap at cat tap 1s: win 19/30, saved min 56% median 58%
+1-1 re-aim every 2s, lag 1s, spray gap at cat tap 1s: win 0/30, saved min 56% median 56%
+== gate-4 build 1be67ea
+1-1 re-aim every 0.5s, lag 0s, spray gap at cat tap 0s: win 30/30, saved min 77% median 78%
+1-1 re-aim every 0.5s, lag 0s, spray gap at cat tap 0.5s: win 30/30, saved min 77% median 78%
+1-1 re-aim every 0.5s, lag 0.3s, spray gap at cat tap 0.5s: win 30/30, saved min 76% median 76%
+1-1 re-aim every 1s, lag 0.3s, spray gap at cat tap 0.5s: win 30/30, saved min 74% median 75%
+1-1 re-aim every 1s, lag 0.6s, spray gap at cat tap 1s: win 30/30, saved min 72% median 73%
+1-1 re-aim every 1.5s, lag 0.6s, spray gap at cat tap 1s: win 30/30, saved min 72% median 72%
+1-1 re-aim every 2s, lag 1s, spray gap at cat tap 1s: win 30/30, saved min 69% median 70%

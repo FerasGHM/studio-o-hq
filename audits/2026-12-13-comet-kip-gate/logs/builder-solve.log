@@ -1,0 +1,45 @@
+ 3 Zig                OK  stars 3/3 hops 3 tightest 0.08 nodes 11
+ 1 First Light        OK  stars 3/3 hops 1 tightest 0.08 nodes 1
+ 2 Two Step           OK  stars 3/3 hops 4 tightest 0.08 nodes 7
+ 4 Small World        OK  stars 3/3 hops 3 tightest 0.06 nodes 10
+ 7 First Mine         OK  stars 3/3 hops 1 tightest 0.04 nodes 1
+ 5 Big Swing          OK  stars 3/3 hops 4 tightest 0.12 nodes 8
+ 8 Minefield          OK  stars 3/3 hops 2 tightest 0.04 nodes 4
+ 6 Up and Over        OK  stars 3/3 hops 15 tightest 0.08 nodes 27
+11 Turnabout          OK  stars 3/3 hops 3 tightest 0.1 nodes 9
+10 Backtrack          OK  stars 3/3 hops 3 tightest 0.15 nodes 15
+ 9 Fork               OK  stars 3/3 hops 12 tightest 0.13 nodes 21
+12 Slalom             OK  stars 3/3 hops 14 tightest 0.07 nodes 26
+13 Tight Ring         OK  stars 3/3 hops 6 tightest 0.05 nodes 11
+14 Spiral In          OK  stars 3/3 hops 4 tightest 0.07 nodes 14
+15 Dawn Gate          OK  stars 3/3 hops 11 tightest 0.06 nodes 33
+18 Patrol             OK  stars 3/3 hops 8 tightest 0.03 nodes 65
+19 Guard Dog          OK  stars 3/3 hops 14 tightest 0.06 nodes 166
+21 Blink              OK  stars 3/3 hops 2 tightest 0.05 nodes 16
+20 Waltz              OK  stars 3/3 hops 11 tightest 0.08 nodes 135
+16 Drift              OK  stars 3/3 hops 14 tightest 0.07 nodes 172
+24 Two Dogs           OK  stars 3/3 hops 15 tightest 0.07 nodes 95
+23 Lift               OK  stars 3/3 hops 15 tightest 0.08 nodes 232
+26 Metronome          OK  stars 3/3 hops 7 tightest 0.01 nodes 63
+17 Ferry              OK  stars 3/3 hops 4 tightest 0.05 nodes 184
+28 Shuttle Run        OK  stars 3/3 hops 7 tightest 0.08 nodes 101
+27 Carousel           OK  stars 3/3 hops 15 tightest 0.08 nodes 177
+30 Nebula Heart       OK  stars 3/3 hops 3 tightest 0.14 nodes 60
+31 Pull               OK  stars 3/3 hops 6 tightest 0.05 nodes 8
+32 Hook Shot          OK  stars 3/3 hops 2 tightest 0.14 nodes 7
+22 Crossfire          OK  stars 3/3 hops 14 tightest 0.04 nodes 312
+33 Wormhole           OK  stars 3/3 hops 2 tightest 0.03 nodes 3
+34 Detour             OK  stars 3/3 hops 4 tightest 0.05 nodes 10
+35 Twin Pull          OK  stars 3/3 hops 6 tightest 0.05 nodes 8
+36 Portal Pair        OK  stars 3/3 hops 4 tightest 0.04 nodes 9
+37 Event Horizon      OK  stars 3/3 hops 9 tightest 0.06 nodes 14
+39 Loop the Hole      OK  stars 3/3 hops 1 tightest 0.01 nodes 1
+38 Ion Patrol         OK  stars 3/3 hops 14 tightest 0.06 nodes 171
+40 Relay              OK  stars 3/3 hops 6 tightest 0.08 nodes 55
+41 Static Storm       OK  stars 3/3 hops 5 tightest 0.05 nodes 52
+43 Far Side           OK  stars 3/3 hops 2 tightest 0.07 nodes 5
+42 Gravity Gate       OK  stars 3/3 hops 14 tightest 0.03 nodes 123
+29 Thorn Garden       OK  stars 3/3 hops 15 tightest 0.14 nodes 552
+25 Rose Bloom         OK  stars 3/3 hops 14 tightest 0.08 nodes 838
+45 Ion Crown          OK  stars 3/3 hops 3 tightest 0.06 nodes 172
+44 Deep Current       OK  stars 3/3 hops 15 tightest 0.06 nodes 167

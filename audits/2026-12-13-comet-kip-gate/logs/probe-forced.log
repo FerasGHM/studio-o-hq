@@ -1,0 +1,12 @@
+{"level":18,"name":"Patrol","catchesSampled":9,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":19,"name":"Guard Dog","catchesSampled":10,"killedIfIdle":10,"idleSecondsToDeath":{"min":0.09,"median":0.86,"max":1.9},"catchesWithNoEscapeBeforeDeath":4}
+{"level":22,"name":"Crossfire","catchesSampled":7,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":24,"name":"Two Dogs","catchesSampled":9,"killedIfIdle":9,"idleSecondsToDeath":{"min":0.08,"median":0.7,"max":2.29},"catchesWithNoEscapeBeforeDeath":1}
+{"level":25,"name":"Rose Bloom","catchesSampled":18,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":28,"name":"Shuttle Run","catchesSampled":13,"killedIfIdle":13,"idleSecondsToDeath":{"min":4.81,"median":5.19,"max":9.71},"catchesWithNoEscapeBeforeDeath":0}
+{"level":29,"name":"Thorn Garden","catchesSampled":18,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":30,"name":"Nebula Heart","catchesSampled":21,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":38,"name":"Ion Patrol","catchesSampled":8,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":42,"name":"Gravity Gate","catchesSampled":5,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":44,"name":"Deep Current","catchesSampled":9,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":45,"name":"Ion Crown","catchesSampled":7,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
