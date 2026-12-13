@@ -1,6 +1,7 @@
 // Records CrazyGames preview videos from real gameplay driven by solver routes. node tools/video.cjs
 const { chromium } = require('playwright'); const { execSync } = require('child_process'); const fs = require('fs');
-const CLIPS = [{ level: 8, waits: [54, 48] }, { level: 5, waits: [66, 124] }, { level: 33, waits: [48, 10] }];
+// waits come from each level's recorded 3-star route (lv.route, written by tools/assemble.mjs)
+const CLIPS = [{ level: 9 }, { level: 30 }, { level: 55 }];
 (async () => {
   const b = await chromium.launch();
   for (const [W, H, tag, cover] of [[1920, 1080, 'landscape', 'store/cover-d-landscape.png'], [1080, 1620, 'portrait', 'store/cover-d-portrait.png']]) {
@@ -8,7 +9,7 @@ const CLIPS = [{ level: 8, waits: [54, 48] }, { level: 5, waits: [66, 124] }, { 
     for (const c of CLIPS) {
       const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: '/tmp/vid', size: { width: W, height: H } } });
       // mark earlier levels done so no first-time hints cover the action
-      await ctx.addInitScript(() => { const lv = {}; for (let i = 0; i < 45; i++) lv[i] = { done: true, stars: [false, false, false], best: 100, tries: 1 }; localStorage.setItem('ogames.comet.v1', JSON.stringify({ v: 1, levels: lv, skin: 'spark', endlessBest: 0, sfx: false, music: false, lastLevel: 0 })); });
+      await ctx.addInitScript(() => { const lv = {}; for (let i = 0; i < 80; i++) lv[i] = { done: true, stars: [false, false, false], best: 100, tries: 1 }; localStorage.setItem('ogames.comet.v2', JSON.stringify({ v: 1, levels: lv, skin: 'spark', endlessBest: 0, sfx: false, music: false, lastLevel: 0 })); });
       const p = await ctx.newPage(); await p.route('**/sdk.crazygames.com/**', r => r.abort());
       const t0 = Date.now();
       await p.goto('file://' + process.cwd() + '/dist/index.html?level=' + c.level);
@@ -16,11 +17,11 @@ const CLIPS = [{ level: 8, waits: [54, 48] }, { level: 5, waits: [66, 124] }, { 
       const tStart = (Date.now() - t0) / 1000 + 0.4;
       await p.evaluate(([waits, L]) => new Promise(res => {
         let hop = 0, arrive = 0, wasOrbit = true;
-        setTimeout(() => { window.__game.startLevel(L - 1); window.__game.onStep = st => {
+        setTimeout(() => { window.__game.startLevel(L - 1); waits = window.__game.lv.route; window.__game.onStep = st => {
           if (st.mode === 'orbit' && !wasOrbit) arrive = st.t; wasOrbit = st.mode === 'orbit';
           if (st.mode === 'orbit' && hop < waits.length && Math.round((st.t - arrive) * 120) >= waits[hop]) { hop++; window.__game.press(); }
         }; }, 300);
-        const chk = () => { const st = window.__game.st; if (st.done) setTimeout(res, 900); else if (st.dead) res(); else requestAnimationFrame(chk); }; chk();
+        const chk = () => { const st = window.__game.st; if (st.done) setTimeout(res, 900); else if (st.dead) res(); else requestAnimationFrame(chk); }; setTimeout(chk, 400);
       }), [c.waits, c.level]);
       const ok = await p.evaluate(() => window.__game.st.done);
       const dur = (Date.now() - t0) / 1000;
