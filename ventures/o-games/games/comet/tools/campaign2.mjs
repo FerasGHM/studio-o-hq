@@ -14,6 +14,9 @@ let A70, M70, A45;
 if (w === 0) { spec.diff = 0.5; spec.hops = 6; A70 = 3.5; M70 = 4; A45 = 1.5; }
 else if (w === 1) { spec.diff = +lerp(0.45, 0.58, f).toFixed(2); spec.hops = Math.min(7, base.hops); A70 = lerp(3.5, 5, f); M70 = 5; A45 = lerp(1.6, 2.0, f); }
 else { spec.diff = +lerp(0.5, 0.62, f).toFixed(2); spec.hops = j < 6 ? 7 : 8; A70 = lerp(4.5, 6.5, f); M70 = 6.5; A45 = lerp(2.0, 2.7, f); }
+const E = process.env; // optional overrides for targeted re-tunes
+if (E.DIFF) spec.diff = +E.DIFF; if (E.HOPS) spec.hops = +E.HOPS; if (E.A70) A70 = +E.A70; if (E.M70) M70 = +E.M70; if (E.A45) A45 = +E.A45;
+const MINSIM = +(E.MINSIM || 0), MAXA45 = +(E.MAXA45 || 99);
 const K = +(process.env.K || 3), SEEDS = +(process.env.SEEDS || 40), out = [];
 const jit = [0, -0.04, 0.04];
 for (let s = +(process.env.SEED0 || 1); s < +(process.env.SEED0 || 1) + SEEDS && out.length < K; s++) {
@@ -25,11 +28,11 @@ for (let s = +(process.env.SEED0 || 1); s < +(process.env.SEED0 || 1) + SEEDS &&
   const mm = maximin(lv); if (mm < 75) continue;
   const fo = forced(lv); if (fo.minIdle < 0.8 || fo.noEscape) continue;
   const b70 = botStats(lv, 70, 10, seed, 40, 'memo'); if (b70.capped || b70.median > M70) continue;
-  const b45 = botStats(lv, 45, 10, seed + 7, 40, 'memo'); if (b45.capped || b45.median > 3) continue;
+  const b45 = botStats(lv, 45, 10, seed + 7, 40, 'memo'); if (b45.capped || b45.median > 3 || b45.mean > MAXA45 || b45.simSec < MINSIM) continue;
   const score = Math.abs(Math.log(b70.mean / A70)) + Math.abs(Math.log(b45.mean / A45)) + 0.3 * Math.abs(Math.log(b45.simSec / base.T));
   out.push({ seed, diff, score: +score.toFixed(3), rw, mm, b45, b70, lv });
   console.error(id, 'cand', seed, diff, 'b70', b70.median, b70.mean.toFixed(2), 'b45', b45.mean.toFixed(2), 'score', score.toFixed(2));
 }
 out.sort((a, b) => a.score - b.score);
-writeFileSync(`${outDir}/${extra ? id : 's' + slot}.json`, JSON.stringify({ slot, spec, targets: { A70, M70, A45 }, cands: out }));
+writeFileSync(`${outDir}/${E.OUT || (extra ? id : 's' + slot)}.json`, JSON.stringify({ slot, spec, targets: { A70, M70, A45 }, cands: out }));
 console.log(id, 'done', out.length);

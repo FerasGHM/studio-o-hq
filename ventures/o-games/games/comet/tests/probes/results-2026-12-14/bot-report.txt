@@ -1,0 +1,33 @@
+--- sigma 45 seed 4242: 80 levels
+ W1 n=30 meanAttempts=1.28 sum=38.3 firstTry=0.79 maxMedian=1.5 capped=0 sim=163s
+ W2 n=34 meanAttempts=1.39 sum=47.1 firstTry=0.73 maxMedian=1 capped=0 sim=450s
+ W3 n=16 meanAttempts=1.59 sum=25.5 firstTry=0.65 maxMedian=1.5 capped=0 sim=233s
+ W1+W2 content estimate: 718 s = 12.0 min (sim 612, attempts 85.4)
+ spikes []  over-limit []  capped []  1-5 firstTry [0.93, 0.93, 0.87, 0.8, 0.83]
+--- sigma 45 seed 9090: 80 levels
+ W1 n=30 meanAttempts=1.36 sum=40.8 firstTry=0.76 maxMedian=1.5 capped=0 sim=171s
+ W2 n=34 meanAttempts=1.60 sum=54.3 firstTry=0.69 maxMedian=2 capped=0 sim=508s
+ W3 n=16 meanAttempts=1.88 sum=30.1 firstTry=0.58 maxMedian=2 capped=0 sim=263s
+ W1+W2 content estimate: 788 s = 13.1 min (sim 678, attempts 95.1)
+ spikes []  over-limit []  capped []  1-5 firstTry [0.8, 0.87, 0.9, 0.83, 0.87]
+--- sigma 45 seed 31337: 80 levels
+ W1 n=30 meanAttempts=1.30 sum=38.9 firstTry=0.78 maxMedian=1 capped=0 sim=166s
+ W2 n=34 meanAttempts=1.83 sum=62.2 firstTry=0.55 maxMedian=2 capped=0 sim=564s
+ W3 n=16 meanAttempts=2.01 sum=32.1 firstTry=0.50 maxMedian=2 capped=0 sim=282s
+ W1+W2 content estimate: 842 s = 14.0 min (sim 729, attempts 101.2)
+ spikes []  over-limit []  capped []  1-5 firstTry [0.87, 1, 0.97, 0.93, 0.77]
+--- sigma 70 seed 4242: 80 levels
+ W1 n=30 meanAttempts=2.08 sum=62.3 firstTry=0.50 maxMedian=2 capped=0 sim=242s
+ W2 n=34 meanAttempts=3.75 sum=127.7 firstTry=0.25 maxMedian=5 capped=0 sim=962s
+ W3 n=16 meanAttempts=4.67 sum=74.6 firstTry=0.24 maxMedian=5 capped=0 sim=527s
+ spikes []  over-limit []  capped []  1-5 firstTry 
+--- sigma 70 seed 9090: 80 levels
+ W1 n=30 meanAttempts=2.64 sum=79.2 firstTry=0.45 maxMedian=3.5 capped=0 sim=302s
+ W2 n=34 meanAttempts=4.83 sum=164.2 firstTry=0.23 maxMedian=6 capped=0 sim=1177s
+ W3 n=16 meanAttempts=5.62 sum=89.9 firstTry=0.18 maxMedian=7 capped=0 sim=620s
+ spikes []  over-limit []  capped []  1-5 firstTry 
+--- sigma 70 seed 31337: 80 levels
+ W1 n=30 meanAttempts=2.52 sum=75.6 firstTry=0.41 maxMedian=4 capped=0 sim=281s
+ W2 n=34 meanAttempts=4.82 sum=163.7 firstTry=0.21 maxMedian=6 capped=0 sim=1162s
+ W3 n=16 meanAttempts=5.91 sum=94.5 firstTry=0.17 maxMedian=7.5 capped=1 sim=637s
+ spikes []  over-limit []  capped [(79, 1)]  1-5 firstTry 

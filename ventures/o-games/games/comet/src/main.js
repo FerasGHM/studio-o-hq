@@ -38,7 +38,7 @@ let li = 0, lv, st, endless = null;
 let world = 0;
 let time = 0, realTime = 0;
 let parts = [], trail = [], pops = [], shake = 0, squash = 0, slow = 1, flash = 0;
-let deadT = 0, clearT = 0, fadeIn = 0, doomed = false; // doomed: this flight can no longer catch anything (miss); fast-forward it
+let deadT = 0, clearT = 0, fadeIn = 0, doomed = false, kipPx = 0; // doomed: this flight can no longer catch anything (miss); fast-forward it
 let cam = { x: 0, y: 0, z: 1, init: false };
 window.addEventListener('resize', () => { cam.init = false; });
 let clearsSinceAd = 0, lastAd = 0;
@@ -290,6 +290,7 @@ function draw() {
     const blink = (realTime % 3.4) < 0.12;
     g.globalAlpha = 1 - fadeIn / 0.25;
     const ks = Math.max(1, 8 / (11 * cam.z)); // never draw Kip under 8 px radius on small screens
+    kipPx = 11 * cam.z * ks;
     if (ks > 1) { g.save(); g.translate(st.x, st.y); g.scale(ks, ks); R.drawComet(g, 0, 0, vx, vy, sk, realTime, squash, blink); g.restore(); }
     else R.drawComet(g, st.x, st.y, vx, vy, sk, realTime, squash, blink);
     g.globalAlpha = 1;
@@ -550,6 +551,6 @@ async function boot() {
   document.getElementById('boot')?.remove();
   PF.loadingStop();
   requestAnimationFrame(frame);
-  window.__game = { get st() { return st; }, get lv() { return lv; }, get scene() { return scene; }, get cue() { return tutorial && tutReady > 0; }, get held() { return tutFreeze; }, audio: { setPrefs, sfx, playMusic }, startLevel, startEndless, save: () => save, press, set onStep(f) { onStep = f; } };
+  window.__game = { get st() { return st; }, get lv() { return lv; }, get scene() { return scene; }, get cue() { return tutorial && tutReady > 0; }, get held() { return tutFreeze; }, get kipPx() { return kipPx; }, audio: { setPrefs, sfx, playMusic }, startLevel, startEndless, save: () => save, press, set onStep(f) { onStep = f; } };
 }
 boot();
