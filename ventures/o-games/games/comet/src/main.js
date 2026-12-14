@@ -38,7 +38,7 @@ let li = 0, lv, st, endless = null;
 let world = 0;
 let time = 0, realTime = 0;
 let parts = [], trail = [], pops = [], shake = 0, squash = 0, slow = 1, flash = 0;
-let deadT = 0, clearT = 0, fadeIn = 0;
+let deadT = 0, clearT = 0, fadeIn = 0, doomed = false; // doomed: this flight can no longer catch anything (miss); fast-forward it
 let cam = { x: 0, y: 0, z: 1, init: false };
 window.addEventListener('resize', () => { cam.init = false; });
 let clearsSinceAd = 0, lastAd = 0;
@@ -64,7 +64,7 @@ function startEndless() {
   mode = 'endless'; revived = false; tutorial = false; hint = null; endless = createEndless(); lv = endless.lv; st = endless.st; world = 2;
   resetFx(); cam.init = false; setScene('game'); playMusic(2);
 }
-function resetFx() { parts = []; trail = []; pops = []; deadT = 0; clearT = 0; slow = 1; fadeIn = 0.25; time = 0; }
+function resetFx() { doomed = false; parts = []; trail = []; pops = []; deadT = 0; clearT = 0; slow = 1; fadeIn = 0.25; time = 0; }
 function retry() {
   if (mode === 'endless') { startEndless(); return; }
   st = createState(lv); resetFx(); fadeIn = 0.2;
@@ -100,7 +100,7 @@ window.addEventListener('blur', () => { if (scene === 'game' && st && !st.dead &
 function handleEvents() {
   const sk = skinObj();
   for (const ev of st.ev) {
-    if (ev.e === 'launch') { sfx.launch(); burst(ev.x, ev.y, sk.tail[0] === 'rainbow' ? '#ffffff' : sk.tail[0], 8, 90); }
+    if (ev.e === 'launch') { doomed = mode === 'play' && missPredicted(); sfx.launch(); burst(ev.x, ev.y, sk.tail[0] === 'rainbow' ? '#ffffff' : sk.tail[0], 8, 90); }
     else if (ev.e === 'catch') {
       sfx.catch(ev.combo); squash = 1; shake = Math.max(shake, 2.5);
       burst(ev.x, ev.y, '#ffffff', 10, 120);
@@ -232,7 +232,8 @@ function frame(now) {
 }
 function update(dtReal) {
   slow += (1 - slow) * Math.min(1, dtReal * 2.5);
-  const dt = dtReal * slow;
+  let dt = dtReal * slow;
+  if (doomed && st.mode === 'fly' && st.ft > 0.4) dt *= 3; // a miss plays out fast: shorter fail-to-retry loop
   if (scene === 'game' && !st.dead && !st.done) {
     acc += dt;
     while (acc >= DT) { if (tutorialHold()) { acc = 0; break; } step(lv, st); if (onStep) onStep(st); acc -= DT; if (st.dead || st.done) { acc = 0; break; } }
@@ -240,7 +241,7 @@ function update(dtReal) {
     time = st.t;
     handleEvents();
   } else { time += dt; }
-  if (st.dead && mode === 'play') { deadT += dtReal; if (deadT > 0.42) retry(); }
+  if (st.dead && mode === 'play') { deadT += dtReal; if (deadT > 0.36) retry(); }
   if (scene === 'clear') clearT += dtReal;
   // trail
   if (!st.dead) { trail.push([st.x, st.y]); if (trail.length > 26) trail.shift(); }
@@ -317,6 +318,7 @@ function tapResult(lead) {
   tap(lv, c); let n = 0; while (c.mode === 'fly' && !c.dead && n++ < 400) step(lv, c);
   return c;
 }
+function missPredicted() { const c = structuredClone(st); c.ev = []; let n = 0; while (c.mode === 'fly' && !c.dead && n++ < 400) step(lv, c); return c.dead === 'lost'; }
 function willCatchGoal(lead) { const c = tapResult(lead); return !!(c && c.done); }
 // Tutorial assist (1-1 until first clear): the orbit holds still at a perfect 3-star launch point until the player taps,
 // so following "TAP!" literally always works. Timing pressure starts on 1-2.

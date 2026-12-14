@@ -75,14 +75,15 @@ export function makeBot(sigmaMs, seed, quant = 2, fast = false) {
   const rnd = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
   const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
   const erf = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+  const shared = new Map(); // fast === 'memo': reuse reachability answers across attempts (screening approximation)
   return function attempt(lv) {
     let st = createState(lv), hops = 0;
     while (!st.done && hops++ < 25) {
-      const memo = new Map();
+      const memo = fast === 'memo' ? shared : new Map();
       const g = lv.planets[st.goal], dist = k => Math.hypot(lv.planets[k].x - g.x, lv.planets[k].y - g.y), here = dist(st.k);
       // fast screening mode: assume any catch on a planet nearer the goal can still finish (exact mode = Auditor's rule)
       let good = windows(lv, st);
-      if (fast) { const fwd = good.filter(win => win.key === 'D' || dist(+win.key) < here); good = fwd.length ? fwd : good; }
+      if (fast === true) { const fwd = good.filter(win => win.key === 'D' || dist(+win.key) < here); good = fwd.length ? fwd : good; }
       else good = good.filter(win => win.key === 'D' || reachable(lv, outcome(lv, st, (win.w0 + win.w1) >> 1), 1, memo, { n: 120 }));
       if (!good.length) return { ok: false, t: st.t };
       const pHit = w => erf(((w.w1 - w.w0 + 1) / 2) / (Math.max(SIGMA, 0.5) * Math.SQRT2));
