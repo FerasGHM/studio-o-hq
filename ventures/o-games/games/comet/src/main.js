@@ -305,11 +305,38 @@ function draw() {
     upText(Math.round(st.far * 100) + '%', st.x, st.y, -26); g.globalAlpha = 1;
   }
   g.restore();
+  drawGoalMarker();
   if (flash > 0) { g.fillStyle = `rgba(255,80,110,${flash * 0.5})`; g.fillRect(0, 0, W, H); }
   if (tutorial && canTap(st) && scene === 'game') drawTutorial();
   updateHud();
 }
 
+// off-screen goal: an edge marker on the line from the screen centre to the goal, pointing at it
+let goalMark = null;
+function drawGoalMarker() {
+  goalMark = null;
+  if (!lv || mode !== 'play' || st.done || st.goal == null) return;
+  const gp = lv.planets[st.goal]; const [gx, gy] = posAt(gp, st.t);
+  const dx = (gx - cam.x) * cam.z, dy = (gy - cam.y) * cam.z;
+  const sx = W / 2 + (ROT ? dy : dx), sy = H / 2 + (ROT ? -dx : dy), rr = gp.r * cam.z;
+  const top = 64, bot = 34, m = 30, mtop = H < 500 ? 72 : 104; // mtop: keep the marker clear of the HUD and hint toasts
+  const on = (sx > m && sx < W - m && sy > 24 && sy < H - bot) || (sx + rr > m && sx - rr < W - m && sy + rr > top && sy - rr < H - bot);
+  goalMark = { on, x: sx, y: sy };
+  if (on) return;
+  const cx = W / 2, cy = (top + H - bot) / 2, vx = sx - cx, vy = sy - cy;
+  const kx = vx ? ((vx > 0 ? W - m : m) - cx) / vx : Infinity, ky = vy ? ((vy > 0 ? H - bot - 6 : mtop) - cy) / vy : Infinity;
+  const k = Math.min(kx, ky), mx = cx + vx * k, my = cy + vy * k, a = Math.atan2(vy, vx);
+  goalMark = { on, x: sx, y: sy, mx, my };
+  const pulse = 1 + 0.08 * Math.sin(realTime * 5);
+  g.save(); g.translate(mx, my); g.scale(pulse, pulse);
+  g.fillStyle = 'rgba(12,20,48,0.72)'; g.beginPath(); g.arc(0, 0, 17, 0, 7); g.fill();
+  g.strokeStyle = R.GOAL[1]; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 17, 0, 7); g.stroke();
+  g.save(); g.rotate(a); g.fillStyle = R.GOAL[0]; g.beginPath(); g.moveTo(25, 0); g.lineTo(17, -7); g.lineTo(17, 7); g.closePath(); g.fill(); g.restore();
+  // flag glyph
+  g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(-4, 8); g.lineTo(-4, -8); g.stroke();
+  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-4, -8); g.lineTo(7, -4); g.lineTo(-4, 0); g.fill();
+  g.restore();
+}
 // text drawn upright on screen even when the view is turned; oy is a screen-space offset
 function upText(txt, x, y, oy = 0) { g.save(); g.translate(x, y); g.rotate(R.VIEW.rot); g.fillText(txt, 0, oy); g.restore(); }
 function tapResult(lead) {
@@ -551,6 +578,6 @@ async function boot() {
   document.getElementById('boot')?.remove();
   PF.loadingStop();
   requestAnimationFrame(frame);
-  window.__game = { get st() { return st; }, get lv() { return lv; }, get scene() { return scene; }, get cue() { return tutorial && tutReady > 0; }, get held() { return tutFreeze; }, get kipPx() { return kipPx; }, audio: { setPrefs, sfx, playMusic }, startLevel, startEndless, save: () => save, press, set onStep(f) { onStep = f; } };
+  window.__game = { get st() { return st; }, get lv() { return lv; }, get scene() { return scene; }, get cue() { return tutorial && tutReady > 0; }, get held() { return tutFreeze; }, get kipPx() { return kipPx; }, get goalMark() { return goalMark; }, audio: { setPrefs, sfx, playMusic }, startLevel, startEndless, save: () => save, press, set onStep(f) { onStep = f; } };
 }
 boot();

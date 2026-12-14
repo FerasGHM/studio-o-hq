@@ -1,0 +1,26 @@
+{"viewport":"390x844","level":2,"name":"Two Step","cleared":true,"attempts":1}
+{"viewport":"390x844","level":5,"name":"Big Swing","cleared":true,"attempts":1}
+{"viewport":"390x844","level":8,"name":"Minefield","cleared":true,"attempts":1}
+{"viewport":"390x844","level":12,"name":"Uphill","cleared":true,"attempts":1}
+{"viewport":"390x844","level":16,"name":"Slalom","cleared":true,"attempts":1}
+{"viewport":"390x844","level":21,"name":"Arrow Arch","cleared":true,"attempts":2}
+{"viewport":"390x844","level":26,"name":"Sunrise Run","cleared":true,"attempts":1}
+{"viewport":"390x844","level":31,"name":"Ferry","cleared":true,"attempts":1}
+{"viewport":"390x844","level":33,"name":"Patrol","cleared":true,"attempts":1}
+{"viewport":"390x844","level":40,"name":"Petal Fall","cleared":true,"attempts":1}
+{"viewport":"390x844","level":45,"name":"Two Dogs","cleared":true,"attempts":1}
+{"viewport":"390x844","level":3,"name":"First Mine","cleared":true,"attempts":1}
+{"viewport":"390x844","uiTouch":{"next":true,"pauseBtn":true,"levels":true,"mapFits":true,"comets":true},"errors":[]}
+{"viewport":"844x390","level":2,"name":"Two Step","cleared":true,"attempts":1}
+{"viewport":"844x390","level":5,"name":"Big Swing","cleared":true,"attempts":1}
+{"viewport":"844x390","level":8,"name":"Minefield","cleared":true,"attempts":1}
+{"viewport":"844x390","level":12,"name":"Uphill","cleared":true,"attempts":1}
+{"viewport":"844x390","level":16,"name":"Slalom","cleared":true,"attempts":1}
+{"viewport":"844x390","level":21,"name":"Arrow Arch","cleared":true,"attempts":1}
+{"viewport":"844x390","level":26,"name":"Sunrise Run","cleared":true,"attempts":1}
+{"viewport":"844x390","level":31,"name":"Ferry","cleared":true,"attempts":1}
+{"viewport":"844x390","level":33,"name":"Patrol","cleared":true,"attempts":1}
+{"viewport":"844x390","level":40,"name":"Petal Fall","cleared":true,"attempts":1}
+{"viewport":"844x390","level":45,"name":"Two Dogs","cleared":true,"attempts":1}
+{"viewport":"844x390","level":3,"name":"First Mine","cleared":true,"attempts":1}
+{"viewport":"844x390","uiTouch":{"next":true,"pauseBtn":true,"levels":true,"mapFits":true,"comets":true},"errors":[]}

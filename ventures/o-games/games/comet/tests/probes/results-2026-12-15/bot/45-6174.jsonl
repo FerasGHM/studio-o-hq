@@ -1,0 +1,86 @@
+{"level":1,"name":"First Light","medianAttempts":1,"meanAttempts":1.03,"firstTry":0.97,"capped":0,"simSecPerClear":1.6}
+{"level":2,"name":"Two Step","medianAttempts":1,"meanAttempts":1.23,"firstTry":0.87,"capped":0,"simSecPerClear":3.3}
+{"level":3,"name":"First Mine","medianAttempts":1,"meanAttempts":1.13,"firstTry":0.9,"capped":0,"simSecPerClear":1.8}
+{"level":4,"name":"Zig","medianAttempts":1,"meanAttempts":1.17,"firstTry":0.87,"capped":0,"simSecPerClear":4}
+{"level":5,"name":"Big Swing","medianAttempts":1,"meanAttempts":1,"firstTry":1,"capped":0,"simSecPerClear":3.1}
+{"level":6,"name":"Up and Over","medianAttempts":1,"meanAttempts":1.43,"firstTry":0.67,"capped":0,"simSecPerClear":6.3}
+{"level":7,"name":"Small World","medianAttempts":1,"meanAttempts":1.5,"firstTry":0.73,"capped":0,"simSecPerClear":4.8}
+{"level":8,"name":"Minefield","medianAttempts":1,"meanAttempts":1.73,"firstTry":0.57,"capped":0,"simSecPerClear":3.8}
+{"level":9,"name":"Fork","medianAttempts":1,"meanAttempts":1.4,"firstTry":0.73,"capped":0,"simSecPerClear":3.6}
+{"level":10,"name":"Twin Pebbles","medianAttempts":1,"meanAttempts":1.1,"firstTry":0.9,"capped":0,"simSecPerClear":5}
+{"level":11,"name":"Backtrack","medianAttempts":1,"meanAttempts":1.33,"firstTry":0.8,"capped":0,"simSecPerClear":3}
+{"level":12,"name":"Uphill","medianAttempts":1,"meanAttempts":1.27,"firstTry":0.77,"capped":0,"simSecPerClear":4.8}
+{"level":13,"name":"Turnabout","medianAttempts":1,"meanAttempts":1.13,"firstTry":0.9,"capped":0,"simSecPerClear":2.9}
+{"level":14,"name":"Thread It","medianAttempts":1,"meanAttempts":1.27,"firstTry":0.8,"capped":0,"simSecPerClear":7.6}
+{"level":15,"name":"Kite Line","medianAttempts":1,"meanAttempts":1.2,"firstTry":0.87,"capped":0,"simSecPerClear":5.6}
+{"level":16,"name":"Slalom","medianAttempts":1,"meanAttempts":1.13,"firstTry":0.9,"capped":0,"simSecPerClear":5.2}
+{"level":17,"name":"Backspin","medianAttempts":1,"meanAttempts":1.07,"firstTry":0.93,"capped":0,"simSecPerClear":4.6}
+{"level":18,"name":"Zigzag","medianAttempts":1,"meanAttempts":1.13,"firstTry":0.87,"capped":0,"simSecPerClear":5}
+{"level":19,"name":"Long Haul","medianAttempts":1,"meanAttempts":1.37,"firstTry":0.77,"capped":0,"simSecPerClear":7.2}
+{"level":20,"name":"Tight Ring","medianAttempts":1,"meanAttempts":1.63,"firstTry":0.53,"capped":0,"simSecPerClear":4.6}
+{"level":21,"name":"Arrow Arch","medianAttempts":1,"meanAttempts":1.13,"firstTry":0.9,"capped":0,"simSecPerClear":5}
+{"level":22,"name":"Sunspot","medianAttempts":1,"meanAttempts":1.3,"firstTry":0.73,"capped":0,"simSecPerClear":5.3}
+{"level":23,"name":"Spiral In","medianAttempts":1,"meanAttempts":1.8,"firstTry":0.53,"capped":0,"simSecPerClear":2.8}
+{"level":24,"name":"Halo Hop","medianAttempts":1,"meanAttempts":1.2,"firstTry":0.93,"capped":0,"simSecPerClear":5}
+{"level":25,"name":"Hairpin","medianAttempts":1,"meanAttempts":1.43,"firstTry":0.73,"capped":0,"simSecPerClear":6.8}
+{"level":26,"name":"Sunrise Run","medianAttempts":1,"meanAttempts":1.5,"firstTry":0.63,"capped":0,"simSecPerClear":5.5}
+{"level":27,"name":"Dawn Gate","medianAttempts":1,"meanAttempts":1.43,"firstTry":0.73,"capped":0,"simSecPerClear":4.8}
+{"level":28,"name":"Three Mines","medianAttempts":1,"meanAttempts":1.73,"firstTry":0.53,"capped":0,"simSecPerClear":9.6}
+{"level":29,"name":"Switchback","medianAttempts":1,"meanAttempts":1.33,"firstTry":0.77,"capped":0,"simSecPerClear":7.8}
+{"level":30,"name":"Drift","medianAttempts":1,"meanAttempts":1.47,"firstTry":0.7,"capped":0,"simSecPerClear":4.7}
+{"level":31,"name":"Ferry","medianAttempts":1,"meanAttempts":1.47,"firstTry":0.67,"capped":0,"simSecPerClear":8.2}
+{"level":32,"name":"Crossing","medianAttempts":1,"meanAttempts":1.27,"firstTry":0.83,"capped":0,"simSecPerClear":13.5}
+{"level":33,"name":"Patrol","medianAttempts":1,"meanAttempts":1.9,"firstTry":0.63,"capped":0,"simSecPerClear":8.6}
+{"level":34,"name":"Side Slide","medianAttempts":1,"meanAttempts":1.6,"firstTry":0.6,"capped":0,"simSecPerClear":14.4}
+{"level":35,"name":"Guard Dog","medianAttempts":1,"meanAttempts":1.9,"firstTry":0.53,"capped":0,"simSecPerClear":4.9}
+{"level":36,"name":"Tidal Drift","medianAttempts":1,"meanAttempts":1.43,"firstTry":0.7,"capped":0,"simSecPerClear":16.5}
+{"level":37,"name":"Waltz","medianAttempts":1,"meanAttempts":1.07,"firstTry":0.93,"capped":0,"simSecPerClear":7.4}
+{"level":38,"name":"Searchlight","medianAttempts":1,"meanAttempts":1.63,"firstTry":0.63,"capped":0,"simSecPerClear":18.7}
+{"level":39,"name":"Blink","medianAttempts":1,"meanAttempts":1.47,"firstTry":0.73,"capped":0,"simSecPerClear":6.2}
+{"level":40,"name":"Petal Fall","medianAttempts":1,"meanAttempts":1.17,"firstTry":0.87,"capped":0,"simSecPerClear":13.3}
+{"level":41,"name":"Crossfire","medianAttempts":1.5,"meanAttempts":2.23,"firstTry":0.5,"capped":0,"simSecPerClear":11.1}
+{"level":42,"name":"Flicker","medianAttempts":1,"meanAttempts":1.47,"firstTry":0.77,"capped":0,"simSecPerClear":11.9}
+{"level":43,"name":"Lift","medianAttempts":1,"meanAttempts":1.73,"firstTry":0.63,"capped":0,"simSecPerClear":6.8}
+{"level":44,"name":"Watchtower","medianAttempts":1,"meanAttempts":1.23,"firstTry":0.8,"capped":0,"simSecPerClear":14.3}
+{"level":45,"name":"Two Dogs","medianAttempts":2,"meanAttempts":2.13,"firstTry":0.47,"capped":0,"simSecPerClear":6.9}
+{"level":46,"name":"Rose Window","medianAttempts":1,"meanAttempts":1.47,"firstTry":0.73,"capped":0,"simSecPerClear":14.1}
+{"level":47,"name":"Rose Bloom","medianAttempts":1.5,"meanAttempts":1.97,"firstTry":0.5,"capped":0,"simSecPerClear":5.8}
+{"level":48,"name":"Mine Alley","medianAttempts":1,"meanAttempts":1.43,"firstTry":0.8,"capped":0,"simSecPerClear":12.7}
+{"level":49,"name":"Metronome","medianAttempts":1,"meanAttempts":1.83,"firstTry":0.57,"capped":0,"simSecPerClear":9.1}
+{"level":50,"name":"Spin Cycle","medianAttempts":1,"meanAttempts":1.4,"firstTry":0.7,"capped":0,"simSecPerClear":9.3}
+{"level":51,"name":"Strobe","medianAttempts":1,"meanAttempts":1.47,"firstTry":0.67,"capped":0,"simSecPerClear":12.3}
+{"level":52,"name":"Lantern Loop","medianAttempts":1,"meanAttempts":1.57,"firstTry":0.6,"capped":0,"simSecPerClear":15.3}
+{"level":53,"name":"Carousel","medianAttempts":1,"meanAttempts":1.73,"firstTry":0.57,"capped":0,"simSecPerClear":9.9}
+{"level":54,"name":"Rush Hour","medianAttempts":1,"meanAttempts":1.57,"firstTry":0.73,"capped":0,"simSecPerClear":18.7}
+{"level":55,"name":"Clock Tower","medianAttempts":1,"meanAttempts":1.37,"firstTry":0.67,"capped":0,"simSecPerClear":16.5}
+{"level":56,"name":"Shuttle Run","medianAttempts":1,"meanAttempts":2.07,"firstTry":0.53,"capped":0,"simSecPerClear":17.6}
+{"level":57,"name":"Night Ferry","medianAttempts":1,"meanAttempts":1.5,"firstTry":0.67,"capped":0,"simSecPerClear":14.9}
+{"level":58,"name":"Rose Gate","medianAttempts":1,"meanAttempts":1.27,"firstTry":0.8,"capped":0,"simSecPerClear":8.5}
+{"level":59,"name":"Thorn Garden","medianAttempts":2,"meanAttempts":2.2,"firstTry":0.43,"capped":0,"simSecPerClear":12.2}
+{"level":60,"name":"Night Market","medianAttempts":1,"meanAttempts":1.37,"firstTry":0.8,"capped":0,"simSecPerClear":9.4}
+{"level":61,"name":"Thornway","medianAttempts":1,"meanAttempts":1.43,"firstTry":0.67,"capped":0,"simSecPerClear":11.6}
+{"level":62,"name":"Bramble","medianAttempts":1,"meanAttempts":1.63,"firstTry":0.6,"capped":0,"simSecPerClear":19.8}
+{"level":63,"name":"Petal Storm","medianAttempts":1,"meanAttempts":1.43,"firstTry":0.7,"capped":0,"simSecPerClear":13.3}
+{"level":64,"name":"Nebula Heart","medianAttempts":1,"meanAttempts":1.63,"firstTry":0.67,"capped":0,"simSecPerClear":6.7}
+{"level":65,"name":"Bloom Line","medianAttempts":1,"meanAttempts":1.23,"firstTry":0.83,"capped":0,"simSecPerClear":16}
+{"level":66,"name":"Pull","medianAttempts":2,"meanAttempts":2.37,"firstTry":0.43,"capped":0,"simSecPerClear":5.8}
+{"level":67,"name":"Hook Shot","medianAttempts":1,"meanAttempts":1.07,"firstTry":0.93,"capped":0,"simSecPerClear":2}
+{"level":68,"name":"Long Detour","medianAttempts":1.5,"meanAttempts":1.67,"firstTry":0.5,"capped":0,"simSecPerClear":8.6}
+{"level":69,"name":"Wormhole","medianAttempts":2,"meanAttempts":2.3,"firstTry":0.43,"capped":0,"simSecPerClear":5.4}
+{"level":70,"name":"Detour","medianAttempts":2,"meanAttempts":2.27,"firstTry":0.47,"capped":0,"simSecPerClear":5.9}
+{"level":71,"name":"Twin Pull","medianAttempts":2,"meanAttempts":2.23,"firstTry":0.47,"capped":0,"simSecPerClear":5.6}
+{"level":72,"name":"Three Wells","medianAttempts":1,"meanAttempts":1.4,"firstTry":0.7,"capped":0,"simSecPerClear":6.7}
+{"level":73,"name":"Portal Pair","medianAttempts":2,"meanAttempts":2.43,"firstTry":0.4,"capped":0,"simSecPerClear":5.8}
+{"level":74,"name":"Loop the Hole","medianAttempts":1,"meanAttempts":1.53,"firstTry":0.7,"capped":0,"simSecPerClear":2.8}
+{"level":75,"name":"Ion Patrol","medianAttempts":1.5,"meanAttempts":2.2,"firstTry":0.5,"capped":0,"simSecPerClear":7.1}
+{"level":76,"name":"Relay","medianAttempts":1,"meanAttempts":1.67,"firstTry":0.63,"capped":0,"simSecPerClear":3.1}
+{"level":77,"name":"Undertow","medianAttempts":1,"meanAttempts":1.5,"firstTry":0.67,"capped":0,"simSecPerClear":11.3}
+{"level":78,"name":"Event Horizon","medianAttempts":2,"meanAttempts":2.67,"firstTry":0.37,"capped":0,"simSecPerClear":7.7}
+{"level":79,"name":"Rabbit Hole","medianAttempts":2,"meanAttempts":2.2,"firstTry":0.43,"capped":0,"simSecPerClear":10.5}
+{"level":80,"name":"Static Storm","medianAttempts":2,"meanAttempts":2.33,"firstTry":0.43,"capped":0,"simSecPerClear":13.1}
+{"level":81,"name":"Keyhole","medianAttempts":1,"meanAttempts":1.33,"firstTry":0.73,"capped":0,"simSecPerClear":16.9}
+{"level":82,"name":"Gravity Gate","medianAttempts":2,"meanAttempts":3.27,"firstTry":0.33,"capped":0,"simSecPerClear":9.4}
+{"level":83,"name":"Starfall","medianAttempts":1,"meanAttempts":1.5,"firstTry":0.73,"capped":0,"simSecPerClear":16.6}
+{"level":84,"name":"Deep Current","medianAttempts":2,"meanAttempts":2.83,"firstTry":0.3,"capped":0,"simSecPerClear":17}
+{"level":85,"name":"Far Side","medianAttempts":1,"meanAttempts":1.23,"firstTry":0.87,"capped":0,"simSecPerClear":3.8}
+{"level":86,"name":"Ion Crown","medianAttempts":2,"meanAttempts":2.37,"firstTry":0.37,"capped":0,"simSecPerClear":7.1}
