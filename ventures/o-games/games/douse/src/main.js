@@ -114,7 +114,6 @@ function startLevel(i, def = null) {
 }
 
 // ---------------- input
-const coarse = matchMedia('(pointer:coarse)').matches;
 function worldAt(e) { const r = canvas.getBoundingClientRect(); return toWorld(e.clientX - r.left, e.clientY - r.top - (e.pointerType === 'touch' ? 36 : 0)); }
 function spotAt(x, y) { if (!lv || y > 2.4) return -1; return lv.spots.findIndex((p, i) => i !== S.truck.spot && Math.abs(p.x - x) < 1.1); }
 function catAt(x, y) { if (!S) return null; return S.cats.find(c => c.st === 'wait' && Math.abs(c.x - x) < 1.4 && y > c.y - 0.6 && y < c.y + 2.6) || null; }
@@ -142,7 +141,8 @@ addEventListener('keydown', e => {
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
   keys[e.code] = true;
   if (scene !== 'game' || !S) return;
-  if (e.code === 'KeyP' || e.code === 'Escape') { if (!ended) togglePause(); return; }
+  // P pauses (and the on-screen button). Not Escape: the browser uses it to leave fullscreen (CrazyGames restricted keys).
+  if (e.code === 'KeyP') { if (!ended) togglePause(); return; }
   if (ended || paused) return;
   if (e.code === 'KeyR') { isDaily ? startDaily() : startLevel(li); return; }
   if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') setNozzle(lv.nozzles[+e.code.slice(5) - 1]);
@@ -187,7 +187,7 @@ function handleEvents() {
       case 'burnthrough': FX.debris(e.x, e.y, 'r', 2, 2); if (Math.random() < 0.3) sfx.burnthrough(); break;
       case 'ember': FX.ember(e.x, e.y, e.tx, e.ty); break;
       case 'catMove': if (performance.now() - lastMeow > 1500) { sfx.meow(); lastMeow = performance.now(); } break;
-      case 'catWindow': sfx.meow(); FX.label(e.x, e.y + 2.6, coarse ? 'Tap the cat!' : 'Click the cat!', '#ffffff', 0.8); break;
+      case 'catWindow': sfx.meow(); FX.label(e.x, e.y + 2.6, PF.touchDevice() ? 'Tap the cat!' : 'Click the cat!', '#ffffff', 0.8); break;
       case 'catSaved': sfx.saved(); FX.label(e.x - 1, e.y + 2.2, 'Saved!', '#7ee07a', 1); FX.steam(e.x, e.y + 0.6, 3, 0.6); break;
       case 'catLost': sfx.meow(true); FX.label(e.x, e.y + 2, 'Cat lost', '#ff7d6e', 0.9); FX.smoke(e.x, e.y + 0.5, 4, 0.7); break;
       case 'parked': sfx.park(); break;
@@ -292,7 +292,7 @@ function showGo() {
     if (!hudEl || scene !== 'game' || li !== 0) return;
     hudEl.querySelectorAll('.hint').forEach(e => e.remove());
     const h = document.createElement('div'); h.className = 'hint';
-    h.innerHTML = `<span class="hand">${HAND}</span>${coarse ? 'Hold on the fire to spray' : 'Hold the mouse button to spray'}`;
+    h.innerHTML = `<span class="hand">${HAND}</span>${PF.touchDevice() ? 'Hold on the fire to spray' : 'Hold the mouse button to spray'}`;
     hudEl.appendChild(h);
     const kill = () => { h.remove(); canvas.removeEventListener('pointerdown', kill); };
     // the first press clears it; a player already holding the button when it appears has got it, so it fades after a beat
@@ -305,7 +305,7 @@ function showHud() {
   // each star marker sits exactly on its line; the middle one hangs below the bar so neighbours never overlap
   const ticks = lv.stars.map((s, i) => `<span class="tick${i === 1 ? ' low' : ''}" data-i="${i}" style="left:${s}%">${I.star}</span>`).join('');
   const cats = S.cats.map((c, i) => `<span class="cat" data-i="${i}">${I.cat}</span>`).join('');
-  const noz = lv.nozzles.length > 1 ? `<div class="nozzles">${lv.nozzles.map((n, i) => `<button class="noz ${n === S.ctl.nozzle ? 'on' : ''}" data-n="${n}" aria-label="${NOZ_NAME[n]}">${NOZ_ICON[n]}<small>${coarse ? NOZ_NAME[n] : `${i + 1} ${NOZ_NAME[n]}`}</small></button>`).join('')}</div>` : '';
+  const noz = lv.nozzles.length > 1 ? `<div class="nozzles">${lv.nozzles.map((n, i) => `<button class="noz ${n === S.ctl.nozzle ? 'on' : ''}" data-n="${n}" aria-label="${NOZ_NAME[n]}">${NOZ_ICON[n]}<small>${PF.touchDevice() ? NOZ_NAME[n] : `${i + 1} ${NOZ_NAME[n]}`}</small></button>`).join('')}</div>` : '';
   hudEl.innerHTML = `
     <div class="hud-l">
       <div class="lvl"><span class="badge">${isDaily ? 'Daily' : `${lv.w + 1}-${(li % 10) + 1}`}</span><span class="lname">${lv.name}</span></div>
@@ -318,7 +318,7 @@ function showHud() {
       ${noz}
     </div>
     ${lv.spots.length > 1 ? `<button class="drv" data-d="-1" aria-label="Drive left">${I.drive}</button><button class="drv" data-d="1" aria-label="Drive right">${I.drive}</button>` : ''}
-    ${coarse ? `<div class="ladder"><button class="lbtn" data-l="1" aria-label="Ladder up">${I.up}</button><button class="lbtn" data-l="-1" aria-label="Ladder down">${I.down}</button></div>` : `<div class="keys">Hold mouse: spray · W/S: ladder · A/D: drive${lv.nozzles.length > 1 ? ' · 1-3: nozzle' : ''}</div>`}`;
+    ${PF.touchDevice() ? `<div class="ladder"><button class="lbtn" data-l="1" aria-label="Ladder up">${I.up}</button><button class="lbtn" data-l="-1" aria-label="Ladder down">${I.down}</button></div>` : `<div class="keys">Hold mouse: spray · W/S: ladder · A/D: drive${lv.nozzles.length > 1 ? ' · 1-3: nozzle' : ''}</div>`}`;
   ui.appendChild(hudEl);
   last = {};
   hudEl.querySelector('[data-a=pause]').onclick = () => { sfx.ui(); togglePause(); };
@@ -438,7 +438,7 @@ function results() {
       <button class="btn ${affordable ? 'primary' : ''}" data-a="garage">${I.wrench}Garage</button>
       ${stars && canNext ? `<button class="btn green big" data-a="next">${I.next}Next</button>` : ''}
     </div>
-    ${PF.adsAvailable() && total > 0 ? `<button class="btn" data-a="double">${I.film}Watch ad: +$${total}</button>` : ''}
+    ${PF.rewardedAvailable() && total > 0 ? `<button class="btn" data-a="double">${I.film}Watch ad: +$${total}</button>` : ''}
     <div class="row"><button class="ibtn" data-a="levels" aria-label="Levels">${I.grid}</button><div class="money"><span class="coin"></span><span class="bal">$${save.cash}</span></div></div>
   </div>`, 'clear');
   const cnt = o.querySelector('.count'); const c0 = performance.now();
@@ -454,8 +454,9 @@ function results() {
   const db = o.querySelector('[data-a=double]');
   if (db) db.onclick = async () => {
     db.disabled = true;
-    const ok = await PF.rewardedAd(() => hardMute(true), () => hardMute(false));
-    if (ok) { save.cash += total; persist(); o.querySelector('.bal').textContent = '$' + save.cash; db.remove(); sfx.buy(); } else db.disabled = false;
+    const r = await PF.rewardedAd(() => hardMute(true), () => hardMute(false));
+    if (r.ok) { save.cash += total; persist(); o.querySelector('.bal').textContent = '$' + save.cash; db.remove(); sfx.buy(); toast(`+$${total} added`); }
+    else { db.remove(); toast('No ad now. Try later.'); } // never reward, never leave a dead button
   };
 }
 // midgame ads only between call-outs and at most every 3 minutes

@@ -1,5 +1,35 @@
 # Douse: builder progress notes
 
+## 2026-12-14 (late): SDK change set for a scoped delta gate (task 23)
+
+The GM approved three fixes from `store/SUBMISSION.md` section 4; nothing else changed. Only `src/platform.js` and `src/main.js` changed; `sim.js`, `levels.js`, art, audio and CSS are untouched. Evidence: `tools/evidence/gate8/`.
+
+1. **Rewarded "Watch ad" offer.**
+   - It shows only after an ad has actually played this session: `adStarted` sets the ad state to `ok`, and the button checks `PF.rewardedAvailable()`.
+   - An `adsDisabled` or `adblock` error from any request (Basic Launch, ad blockers) switches ads off for the session. After that, no offer appears and no midgame is requested.
+   - Any other rewarded `adError` (unfilled, cooldown, other) removes the button and shows "No ad now. Try later." The player is not rewarded, and the button is never re-enabled silently.
+   - A watched ad pays out as before, plus a "+$X added" toast. The ad rules ask for a clear reward notice.
+2. **Touch controls from the SDK device type.**
+   - The touch ladder buttons, nozzle labels and "Tap/Hold" texts now use `PF.touchDevice()` (`deviceType() !== 'desktop'`), and `deviceType()` reads `sdk.user.systemInfo.device.type`.
+   - Off the portal it falls back to `matchMedia('(pointer:coarse)')`, the exact test used before, so behaviour outside CrazyGames is unchanged.
+3. **Escape no longer pauses.** P and the on-screen pause button still do.
+
+**Tests: `tests/sdk.mjs` (new; a stub SDK):**
+- It covers Basic Launch (adsDisabled), Full Launch (play, then unfilled), SDK mobile, desktop and tablet devices, and the Escape and P keys.
+- 20/20 pass on this build.
+- On `c66e4b3`, 11 fail: every fix's checks, plus "P pauses", because there Escape had already paused.
+- `tests/e2e.mjs` ALL PASS. It caught a missed `coarse` reference in the nozzle labels before the commit.
+
+**Gate-7 probes re-run unmodified (`tools/probes/g7/`):**
+- **All 23 sim probe logs are byte-identical** to the gate-7 builder run (`cmp`). The sim and levels are unchanged, and the seeds are deterministic. That covers idle, curve, campaign, 3-star, cadence, literal, novice, bookshop, glass4, counters, daily and arrival.
+- Browser literal arc: 5/5 desk, 5/5 phone, 5/5 landscape.
+- 4x CPU throttle: 10/10.
+- tickall: 0/80 off.
+- probe-ui3 and probe-portrait match gate 7.
+- firsthint4: the desk shows "Hold the mouse button…" and the phone shows "Hold on the fire…", as before.
+- probe-load: 0 errors.
+- touch-1-9 lost again (it was 2/5 at gate 6, a known item).
+
 ## 2026-12-13 (evening): gate-6 rework (re-gate due 15 Dec 12:00 UTC)
 
 Evidence: `tools/evidence/gate7/`. The gate-6 probes were copied unmodified to `tools/probes/g7/` and run from there. Shim runs use `tools/probes/g7/shim-sim.js` with SEEDBASE.

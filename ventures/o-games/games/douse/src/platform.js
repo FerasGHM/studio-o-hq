@@ -28,10 +28,13 @@ export function locale() {
   try { const l = sdk && sdk.user && sdk.user.systemInfo && sdk.user.systemInfo.locale; if (l) return l; } catch (e) {}
   return navigator.language || 'en';
 }
+// Device type from the CrazyGames SDK's system info ('desktop' | 'tablet' | 'mobile'); off the portal, a coarse pointer
+// means a touch device (the same test the game used before the SDK check).
 export function deviceType() {
   try { const d = sdk && sdk.user && sdk.user.systemInfo && sdk.user.systemInfo.device; if (d && d.type) return d.type; } catch (e) {}
-  return matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches ? 'mobile' : 'desktop';
+  return matchMedia('(pointer:coarse)').matches ? 'mobile' : 'desktop';
 }
+export const touchDevice = () => deviceType() !== 'desktop';
 
 // Midgame ad at a natural break. Resolves when play may continue. Never blocks the game if ads fail.
 export function midgameAd(onStart, onEnd) {
@@ -41,9 +44,9 @@ export function midgameAd(onStart, onEnd) {
     const end = ok => { if (started) onEnd && onEnd(); res(ok); };
     try {
       sdk.ad.requestAd('midgame', {
-        adStarted: () => { started = true; onStart && onStart(); },
+        adStarted: () => { started = true; adState = 'ok'; onStart && onStart(); },
         adFinished: () => end(true),
-        adError: () => end(false),
+        adError: e => { adErr(e); end(false); },
       });
     } catch (e) { res(false); }
   });
@@ -62,15 +65,21 @@ export function saveData(obj) {
   try { if (sdk) sdk.data.setItem(KEY, raw); else localStorage.setItem(KEY, raw); } catch (e) {}
 }
 
-export const adsAvailable = () => !!sdk;
-// Rewarded ad: resolves true only if the player watched it to the end.
+// Ad state for this session. Rewarded offers show only once an ad has actually played ('ok'). An adsDisabled or
+// adblock error (Basic Launch, ad blockers) switches ads off for the session, so no ad button ever does nothing.
+let adState = 'unknown';
+const adErr = e => { const c = e && (e.code || e); if (c === 'adsDisabled' || c === 'adblock') adState = 'off'; return c || 'other'; };
+export const adsAvailable = () => !!sdk && adState !== 'off';
+export const rewardedAvailable = () => !!sdk && adState === 'ok';
+export const adStatus = () => adState;
+// Rewarded ad: resolves { ok: true } only if the player watched it to the end, else { ok: false, code } (adError code).
 export function rewardedAd(onStart, onEnd) {
   return new Promise(res => {
-    if (!sdk) return res(false);
+    if (!sdk) return res({ ok: false, code: 'nosdk' });
     let started = false;
-    const end = ok => { if (started) onEnd && onEnd(); res(ok); };
+    const end = (ok, code) => { if (started) onEnd && onEnd(); res({ ok, code }); };
     try {
-      sdk.ad.requestAd('rewarded', { adStarted: () => { started = true; onStart && onStart(); }, adFinished: () => end(true), adError: () => end(false) });
-    } catch (e) { res(false); }
+      sdk.ad.requestAd('rewarded', { adStarted: () => { started = true; adState = 'ok'; onStart && onStart(); }, adFinished: () => end(true), adError: e => end(false, adErr(e)) });
+    } catch (e) { res({ ok: false, code: 'other' }); }
   });
 }
