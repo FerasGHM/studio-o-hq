@@ -1,0 +1,80 @@
+1-1	First Light	1	330		0
+1-2	Two Step	2	447		37/66
+1-3	Hop Along	3	690		34/18/22
+1-4	Easy Orbit	4	620		42/59/-35/-51
+1-5	Pebble Path	4	859	mine1	8/12/-10/23
+1-6	First Mine	4	847		38/5/19/-2
+1-7	Side Step	4	842		41/-6/-15/-19
+1-8	Stepping Stones	4	603		49/66/-55/-12
+1-9	Minefield	4	558		43/47/-50/-66
+1-10	Morning Hop	4	816	mine2	51/15/-27/8
+1-11	Glint	4	648		-23/-54/50/35
+1-12	Mind the Gap	4	893	mine1	-29/15/-30/-37
+1-13	Backspin	4	880	rev,mine1	-9/-11/-8/-12
+1-14	Thread It	5	933	mine1	28/39/-66/-24/-31
+1-15	Ember Step	4	730	rev,mine1	16/60/-39/-20
+1-16	Kite Line	4	615	rev	43/33/-49/-66
+1-17	Zigzag	4	867	rev	-3/-34/-8/-36
+1-18	Crosswind	5	1076	mine1	18/-15/-2/2/48
+1-19	Ricochet	4	624	rev,small,mine1	18/39/66/-63
+1-20	Tight Ring	4	549	rev	55/47/-34/-59
+1-21	Long Way Home	4	522	rev,small,mine1	-53/-66/65/33
+1-22	Pinball	4	569	rev,small,mine2	-36/-65/66/28
+1-23	Sunspot	4	799	rev,small	19/-25/12/-23
+1-24	Halo Hop	4	851	rev,small	16/-2/19/-9
+1-25	Turnabout	5	603	rev,mine1	58/65/-38/-66/-65
+1-26	Sunrise Run	7	713	rev,small,mine1	33/65/-65/-65/-65/66/65
+1-27	Dawn Gate	6	883	rev,small,mine2	-19/13/40/66/-65/-66
+1-28	Spiral In	7	816	rev,small,mine2	-52/-66/66/66/66/-63/-40
+1-29	Small World	6	862	rev,mine3	39/34/-65/-41/-60/66
+1-30	Switchback	6	1243	rev,mine2	-25/12/30/-4/4/-42
+2-1	Waltz	6	1196	move	-9/-27/-13/-17/57/54
+2-2	Ferry	6	1035	move	-3/-5/-43/-38/66/66
+2-3	Lift	6	1206	move	-6/41/12/0/24/-66
+2-4	Tidal Drift	6	1235	move	27/14/-4/-1/36/-66
+2-5	Drift	6	1040	move	-23/-33/-37/65/46/53
+2-6	Patrol	6	874	move	-22/-62/66/50/66/-41
+2-7	Rose Drift	7	1386	move	38/-4/-37/-12/22/65/66
+2-8	Rush Hour	7	1454	move	46/26/-26/3/-35/-4/38
+2-9	Crossfire	7	1265	move,mine1	8/30/-16/-36/-65/66/19
+2-10	Swing Shift	7	1462	move,mine1	1/32/20/-13/29/-19/-43
+2-11	Shuttle Run	7	1161	move,mine1	-16/-31/-20/66/66/66/-39
+2-12	Sentry Loop	7	1260	move,mine1	-39/-66/66/24/25/28/-19
+2-13	Searchlight	7	1197	move,sweep1	-26/-31/-3/28/65/66/-54
+2-14	Carousel	7	848	move,mine1,sweep1	-57/-66/66/64/56/42/-64
+2-15	Lantern Walk	7	1117	move,mine1,sweep1	-9/28/65/-49/-65/-66/34
+2-16	Lantern Loop	7	1444	move,mine1,sweep1	5/4/-5/-6/27/59/-53
+2-17	Watchtower	7	1418	move,sweep2	-40/-8/-27/37/37/15/39
+2-18	Two Dogs	7	1198	move,mine2,sweep1	23/-13/-50/-65/35/3/48
+2-19	Guard Dog	7	1293	move	-16/-60/30/-4/27/53/65
+2-20	Blink	7	998	move,pulse,mine1	50/21/-44/-66/-57/66/66
+2-21	Heartbeat	7	949	move,mine1	-21/-58/57/62/66/-65/-40
+2-22	Strobe	7	1106	move,pulse,mine1	5/-4/-52/-66/51/66/40
+2-23	Metronome	7	1125	move,pulse,mine1	15/32/65/-43/-55/-66/-66
+2-24	Rose Window	7	1146	move,pulse	35/5/32/-66/-66/-28/66
+2-25	Rose Bloom	7	1183	move,pulse	-13/-45/-44/53/65/26/55
+2-26	Night Ferry	7	998	move,pulse,mine1	27/66/-66/-57/-50/65/40
+2-27	Petal Path	7	1406	move	11/-26/-28/-49/65/26/-22
+2-28	Rose Gate	7	990	move,pulse,sweep2	-37/-12/-54/66/66/66/-48
+2-29	Night Market	7	1207	move,pulse,mine1,sweep1	5/20/49/-51/-62/-65/39
+2-30	Thornway	7	1085	move,pulse,mine1	-31/-35/30/66/66/-37/-65
+2-31	Nebula Heart	7	1469	move	31/3/10/-7/-2/29/-66
+2-32	Thorn Garden	7	987	move,pulse,mine1,sweep3	-37/-66/54/66/44/17/-65
+2-33	Bloom Line	7	1461	move	-4/44/-3/-37/-18/11/43
+2-34	Petal Storm	7	1545	move,pulse,mine1,sweep2	-8/-21/8/-32/-7/20/7
+3-1	Pull	7	972	hole3	-31/-66/66/51/66/-66/-28
+3-2	Detour	7	899	hole1	26/54/-66/-66/-55/54/66
+3-3	Shortcut	8	962	mine3,hole3,worm	-29/-66/66/66/66/-65/-63/-66
+3-4	Portal Pair	7	873	mine1,hole4,worm	27/37/-65/-66/-65/65/65
+3-5	Wormhole	7	979	mine3,hole4,worm	-46/-66/51/52/28/53/-66
+3-6	Ion Patrol	8	1049	move,pulse,mine1,sweep2,hole1,worm	28/56/-28/-66/-56/-65/65/66
+3-7	Loop the Hole	8	1003	move,pulse,sweep3,hole1,worm	48/35/-61/-66/-66/65/66/65
+3-8	Static Storm	8	1054	move,pulse,mine1,sweep3,hole1,worm	12/41/61/-66/-65/-42/-65/66
+3-9	Deep Current	8	924	move,pulse,mine1,sweep1,hole1	-50/-66/41/66/65/66/-66/-66
+3-10	Gravity Gate	8	1325	move,sweep1,hole1,worm	30/66/-66/-56/-34/-8/41/41
+3-11	Singularity	8	1457	move,pulse,sweep1	-4/-30/-30/65/56/23/-26/-66
+3-12	Undertow	8	1364	move,pulse	63/37/-19/-17/-33/-63/-66/48
+3-13	Far Side	8	1278	move,pulse,sweep3,hole2,worm	8/56/36/-24/-63/-53/-41/65
+3-14	Dark Tide	8	1511	move	-29/-14/18/9/-25/-46/65/54
+3-15	Ion Crown	8	1361	move,pulse,mine1,sweep1,hole2,worm	25/-4/13/36/-26/-66/-66/66
+3-16	Last Light	8	1270	move,pulse,mine1,sweep3,hole1,worm	-13/-55/65/46/3/45/-65/-65

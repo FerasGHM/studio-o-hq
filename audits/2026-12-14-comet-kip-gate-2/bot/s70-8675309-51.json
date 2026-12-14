@@ -1,0 +1,1 @@
+{"level":51,"name":"Heartbeat","medianAttempts":3.5,"firstTry":0.13,"capped":0,"meanAttempts":3.75,"p90":8,"orbitWaitSecPerClear":16.1,"simSecPerClear":26.4}

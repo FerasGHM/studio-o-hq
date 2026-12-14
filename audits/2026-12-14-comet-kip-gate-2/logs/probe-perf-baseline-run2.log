@@ -1,0 +1,8 @@
+{"kind":"empty","viewport":"1280x720@1","frames":481,"median":16.7,"p95":16.7,"over20ms":0}
+{"kind":"empty","viewport":"390x844@3","frames":481,"median":16.7,"p95":16.8,"over20ms":0}
+{"kind":"canvas","viewport":"1280x720@1","frames":481,"median":16.7,"p95":16.7,"over20ms":0}
+{"kind":"canvas","viewport":"390x844@3","frames":408,"median":16.7,"p95":33.4,"over20ms":70}
+{"kind":"empty","viewport":"1280x720@1","frames":482,"median":16.7,"p95":16.8,"over20ms":0}
+{"kind":"empty","viewport":"390x844@3","frames":481,"median":16.7,"p95":16.7,"over20ms":0}
+{"kind":"canvas","viewport":"1280x720@1","frames":482,"median":16.7,"p95":16.7,"over20ms":1}
+{"kind":"canvas","viewport":"390x844@3","frames":402,"median":16.7,"p95":33.4,"over20ms":77}

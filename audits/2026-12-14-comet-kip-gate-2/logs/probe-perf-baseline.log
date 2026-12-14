@@ -1,0 +1,4 @@
+{"kind":"empty","viewport":"1280x720@1","frames":481,"median":16.7,"p95":16.7,"over20ms":0}
+{"kind":"empty","viewport":"390x844@3","frames":482,"median":16.7,"p95":16.7,"over20ms":0}
+{"kind":"canvas","viewport":"1280x720@1","frames":457,"median":16.7,"p95":33.3,"over20ms":24}
+{"kind":"canvas","viewport":"390x844@3","frames":273,"median":33.3,"p95":50.1,"over20ms":155}

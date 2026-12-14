@@ -1,0 +1,12 @@
+call-out 39
+t12.42 b0f5L failing (risk 1.00)
+t14.75 b0f1L failing (risk 1.00)
+t14.75 b0f1R failing (risk 1.00)
+t14.75 b0f3L failing (risk 1.00)
+t14.75 b0f5R failing (risk 1.00)
+t15.20 b0f5L broke by heat after 2.78 s of warning
+t17.95 b0f5R broke by heat after 3.20 s of warning
+t21.50 b0f1L broke by heat after 6.75 s of warning
+t21.50 b0f1R broke by heat after 6.75 s of warning
+t23.55 b0f3L broke by heat after 8.80 s of warning
+errors []

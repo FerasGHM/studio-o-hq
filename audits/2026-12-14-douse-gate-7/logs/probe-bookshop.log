@@ -1,0 +1,8 @@
+file:///home/user/studio-o-hq/audits/2026-12-14-douse-gate-7/probes/probe-bookshop.mjs:9
+const dg = LEVELS[li].w + 1;
+                      ^
+
+TypeError: Cannot read properties of undefined (reading 'w')
+    at file:///home/user/studio-o-hq/audits/2026-12-14-douse-gate-7/probes/probe-bookshop.mjs:9:23
+
+Node.js v22.23.5

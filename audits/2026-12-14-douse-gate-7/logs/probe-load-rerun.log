@@ -1,0 +1,6 @@
+no throttle run 0: transferred 393 KB, DOMContentLoaded 476 ms, game scene (boot gone) 578 ms, truck parked/control 2910 ms (control - DCL 2434 ms), errors []
+no throttle run 1: transferred 393 KB, DOMContentLoaded 598 ms, game scene (boot gone) 763 ms, truck parked/control 2992 ms (control - DCL 2394 ms), errors []
+no throttle run 2: transferred 393 KB, DOMContentLoaded 675 ms, game scene (boot gone) 795 ms, truck parked/control 3159 ms (control - DCL 2484 ms), errors []
+slow 4G + cpu x4 run 0: transferred 393 KB, DOMContentLoaded 1558 ms, game scene (boot gone) 3574 ms, truck parked/control 6055 ms (control - DCL 4497 ms), errors []
+slow 4G + cpu x4 run 1: transferred 393 KB, DOMContentLoaded 1502 ms, game scene (boot gone) 3496 ms, truck parked/control 6078 ms (control - DCL 4576 ms), errors []
+slow 4G + cpu x4 run 2: transferred 393 KB, DOMContentLoaded 1484 ms, game scene (boot gone) 3558 ms, truck parked/control 6366 ms (control - DCL 4882 ms), errors []

@@ -1,0 +1,28 @@
+sigma 45 seed 8675309: 80/80 levels
+world mean attempts [1.17, 1.48, 1.67] rising True
+max median 2 at [(79, 'Ion Crown', 2), (71, 'Loop the Hole', 2), (78, 'Dark Tide', 2), (68, 'Portal Pair', 2), (43, 'Searchlight', 2)]
+capped total 0 []
+first-try 1-1..1-5 [0.93, 0.93, 1, 0.87, 0.87]
+spikes (median > 2x median of 4 neighbours) []
+time est min W1 3.3 W2 8.9 W1+W2 12.1 W3 4.6
+sigma 45 seed 271828: 80/80 levels
+world mean attempts [1.32, 1.51, 1.74] rising True
+max median 2 at [(75, 'Singularity', 2), (70, 'Ion Patrol', 2), (76, 'Undertow', 2), (78, 'Dark Tide', 2)]
+capped total 0 []
+first-try 1-1..1-5 [0.93, 0.93, 0.87, 0.73, 0.73]
+spikes (median > 2x median of 4 neighbours) []
+time est min W1 3.5 W2 8.9 W1+W2 12.4 W3 4.6
+sigma 70 seed 8675309: 80/80 levels
+world mean attempts [2.02, 3.76, 5.38] rising True
+max median 9 at [(75, 'Singularity', 9)]
+capped total 0 []
+first-try 1-1..1-5 [0.63, 0.75, 0.63, 0.5, 0.63]
+spikes (median > 2x median of 4 neighbours) [(75, 'Singularity', 9, 4.0)]
+time est min W1 4.7 W2 17.1 W1+W2 21.8 W3 11.1
+sigma 70 seed 271828: 80/80 levels
+world mean attempts [2.24, 3.6, 4.38] rising True
+max median 6 at [(75, 'Singularity', 6), (41, 'Shuttle Run', 6)]
+capped total 0 []
+first-try 1-1..1-5 [0.88, 0.88, 0.88, 0.38, 0.38]
+spikes (median > 2x median of 4 neighbours) [(41, 'Shuttle Run', 6, 2.25), (59, 'Night Market', 4.5, 1.5)]
+time est min W1 5.2 W2 16.7 W1+W2 21.9 W3 9.3

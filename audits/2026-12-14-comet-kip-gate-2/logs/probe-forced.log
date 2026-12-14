@@ -1,0 +1,19 @@
+{"level":43,"name":"Searchlight","catchesSampled":15,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":44,"name":"Carousel","catchesSampled":12,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":45,"name":"Lantern Walk","catchesSampled":13,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":46,"name":"Lantern Loop","catchesSampled":15,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":47,"name":"Watchtower","catchesSampled":19,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":48,"name":"Two Dogs","catchesSampled":15,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":58,"name":"Rose Gate","catchesSampled":12,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":59,"name":"Night Market","catchesSampled":12,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":62,"name":"Thorn Garden","catchesSampled":19,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":64,"name":"Petal Storm","catchesSampled":12,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":70,"name":"Ion Patrol","catchesSampled":15,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":71,"name":"Loop the Hole","catchesSampled":14,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":72,"name":"Static Storm","catchesSampled":14,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":73,"name":"Deep Current","catchesSampled":10,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":74,"name":"Gravity Gate","catchesSampled":17,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":75,"name":"Singularity","catchesSampled":10,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":77,"name":"Far Side","catchesSampled":13,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":79,"name":"Ion Crown","catchesSampled":13,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0}
+{"level":80,"name":"Last Light","catchesSampled":14,"killedIfIdle":12,"idleSecondsToDeath":{"min":5.22,"median":7.06,"max":7.2},"catchesWithNoEscapeBeforeDeath":0}

@@ -1,0 +1,3 @@
+45 Lantern Walk {"2->4":{"catches":75,"doa":3},"3->4":{"catches":66,"doa":7}} route [60,59,39,188,249,40]
+71 Loop the Hole {"3->1":{"catches":43,"doa":2},"2->1":{"catches":57,"doa":4},"7->6":{"catches":71,"doa":2},"4->6":{"catches":88,"doa":4}} route [313,247,192,71,285]
+80 Last Light {"2->1":{"catches":58,"doa":2}} route [62,215,200,251,294,254,79]
