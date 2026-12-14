@@ -33,17 +33,24 @@ export function deviceType() {
   return matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches ? 'mobile' : 'desktop';
 }
 
+// Ad state for this session. The rewarded offer shows only once an ad has actually played ('ok'). An adsDisabled or
+// adblock error (Basic Launch, ad blockers) switches ads off for the session, so no ad button ever does nothing.
+let adState = 'unknown';
+const adErr = e => { const c = e && (e.code || e); if (c === 'adsDisabled' || c === 'adblock') adState = 'off'; return c || 'other'; };
+export const adsAvailable = () => !!sdk && adState !== 'off';
+export const rewardedOffer = () => !!sdk && adState === 'ok';
+
 // Midgame ad at a natural break. Resolves when play may continue. Never blocks the game if ads fail.
 export function midgameAd(onStart, onEnd) {
   return new Promise(res => {
-    if (!sdk) return res(false);
+    if (!adsAvailable()) return res(false);
     let started = false;
     const end = ok => { if (started) onEnd && onEnd(); res(ok); };
     try {
       sdk.ad.requestAd('midgame', {
-        adStarted: () => { started = true; onStart && onStart(); },
+        adStarted: () => { started = true; adState = 'ok'; onStart && onStart(); },
         adFinished: () => end(true),
-        adError: () => end(false),
+        adError: e => { adErr(e); end(false); },
       });
     } catch (e) { res(false); }
   });
@@ -62,15 +69,14 @@ export function saveData(obj) {
   try { if (sdk) sdk.data.setItem(KEY, raw); else localStorage.setItem(KEY, raw); } catch (e) {}
 }
 
-export const adsAvailable = () => !!sdk;
 // Rewarded ad: resolves true only if the player watched it to the end.
 export function rewardedAd(onStart, onEnd) {
   return new Promise(res => {
-    if (!sdk) return res(false);
+    if (!adsAvailable()) return res(false);
     let started = false;
     const end = ok => { if (started) onEnd && onEnd(); res(ok); };
     try {
-      sdk.ad.requestAd('rewarded', { adStarted: () => { started = true; onStart && onStart(); }, adFinished: () => end(true), adError: () => end(false) });
+      sdk.ad.requestAd('rewarded', { adStarted: () => { started = true; adState = 'ok'; onStart && onStart(); }, adFinished: () => end(true), adError: e => { adErr(e); end(false); } });
     } catch (e) { res(false); }
   });
 }

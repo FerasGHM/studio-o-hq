@@ -28,3 +28,16 @@
 
 ## Still outside the sandbox
 iOS Safari and a low-end device (TestingBot pending), cover vs top 5, a human listen.
+
+## Addendum: CrazyGames ad and SDK fix folded into this gate (GM, 15 Dec)
+Change set (only `src/platform.js` and three spots in `src/main.js`; levels and sim untouched):
+- **Rewarded "Continue (watch ad)"** shows only once an ad has actually started this session. An `adsDisabled` or `adblock` error turns ads off for the session: no rewarded offer, no further midgame requests.
+- **On `adError`** the button is replaced by "No ad right now" (no revive, no silent re-enable). The button disables itself on the first click.
+- **No midgame on the card that offers rewarded:** "Again" skips the midgame when the offer was shown.
+- **Tutorial text** follows the SDK device type: "Click when dots reach the flag" on desktop, "Tap…" on mobile and tablet (pointer fallback when there is no SDK).
+
+Evidence (`tests/probes/results-2026-12-15/adfix/`):
+- `tests/sdk.mjs` (stub SDK, Playwright clock): 24/24 pass, covering Basic Launch, adblock, Full Launch, rewarded `adError` and the tutorial text for desktop, mobile and tablet. On `f22abd0` the same test fails 3 cases and then crashes.
+- Your `probe-forced-deep.mjs` and `probe-forced.mjs` were re-run unmodified, and `lvstats.mjs` too: output is byte-identical to the pre-fix run, with 0 no-escape catches and 0 idle kills on 86/86.
+- e2e OK; touch-play OK; first10 has 18/18 runs with no errors.
+- Bot results are unchanged because levels and sim are unchanged.

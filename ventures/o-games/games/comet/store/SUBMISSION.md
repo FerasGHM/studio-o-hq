@@ -1,6 +1,6 @@
 # Comet Kip: CrazyGames submission package
 
-Prepared 15 Dec 2026 (Amman) for build `f22abd0` on main. The build is **frozen** until the gate-2 re-gate (15 Dec 20:07). Nothing in `src/` was changed for this package.
+Prepared 15 Dec 2026 (Amman). Package written for `f22abd0`; the GM then folded the ad/SDK fix (section 4) into the gate-2 re-gate (15 Dec 20:07), so the build to submit is the gated one.
 
 The requirements were checked on 14-15 Dec 2026 against these CrazyGames docs pages:
 - docs.crazygames.com/requirements/ads
@@ -11,7 +11,6 @@ The requirements were checked on 14-15 Dec 2026 against these CrazyGames docs pa
 - Gate-2 verdict.
 - Feras's CrazyGames developer account.
 - One real-device iOS Safari pass and a low-end device test (TestingBot, queued).
-- The SDK fix in section 4 (item 1), which must go in before submission.
 
 ## 1. Metadata (Developer Portal fields)
 
@@ -87,11 +86,11 @@ How they meet the rules:
 | Midgame ads only at natural breaks | OK. Asked only on "Next" after a level clear (a level transition) and on "Again" after an endless run. Never during play or from menu, settings or shop buttons. |
 | Midgame frequency | OK. Own limit is at most one per 60 s and at least one clear in between; the SDK enforces its 3-minute cap, and `adError` (including `adCooldown`) resolves and the game continues. |
 | UI blocked until `adFinished` / `adError`; mute only on `adStarted` | OK (`await` on the ad; `setAdPause(true)` in `adStarted`) |
-| **Rewarded ad ("Continue (watch ad)" on endless game over)** | **FIX BEFORE SUBMISSION (same issue as Douse).** `adsAvailable()` is `!!sdk`, so the button shows whenever the SDK loads, Basic Launch included, where ads are disabled. There `requestAd` fails with `adError`, and the button silently does nothing, which the Basic Launch rules name as a rejection cause. On `adError` there is also no "try later" message. **Fix:** hide the button unless ads are enabled (and during adblock), and on `adError` replace it with "No ad right now". |
-| Rewarded not combined with a midgame on the same break | **Check with the fix.** The endless game-over card offers the rewarded continue, and its "Again" button can trigger a midgame. The rules say not to pair a between-levels midgame with a "watch to keep playing" offer. **Fix:** skip the midgame on that card when the rewarded offer was shown. |
+| Rewarded ad ("Continue (watch ad)" on endless game over) | **FIXED** (gate-2 fold-in): shown only after an ad has played this session; `adsDisabled`/`adblock` turn ads off for the session; `adError` shows "No ad right now" with no reward. `tests/sdk.mjs`. |
+| Rewarded not combined with a midgame on the same break | **FIXED**: "Again" skips the midgame on a card that offered rewarded. `tests/sdk.mjs`. |
 | Rewarded offers an alternative / not on every death | OK. Offered once per endless run (`revived`), never in the campaign; "Again" is the free alternative. |
 | Adblock players not blocked | OK (errors resolve; the game never waits on ads) |
-| **Device detection via SDK system info** | **Minor (Douse issue 2 mostly does not apply).** Comet has no touch-only UI; input is one tap anywhere. `PF.deviceType()` (SDK `systemInfo.device.type` with a pointer fallback) exists but is unused. The one device-specific string is the 1-1 tutorial line "Tap when dots reach the flag", shown to mouse and keyboard players too. **Optional fix:** say "Click or press Space" when `deviceType() === 'desktop'`. |
+| Device detection via SDK system info | **FIXED**: the 1-1 tutorial text uses `deviceType()` (SDK `systemInfo.device.type`, pointer fallback): "Click…" on desktop, "Tap…" on mobile/tablet. No other touch-only UI exists. |
 | **Restricted keys (Escape)** | OK. Escape is not bound (pause is P), so Douse issue 3 does not apply. Space and arrows call `preventDefault`, so the page does not scroll. |
 | No custom fullscreen button, external links or cross-promotion | OK (none in the build) |
 | `user-select: none`, `touch-action: none`, no callout | OK (`style.css`) |
@@ -100,7 +99,9 @@ How they meet the rules:
 | Lands in gameplay in ≤ 1 click | OK (a first visit starts 1-1 directly; first accepted tap at about 250 ms, or 1.2 s at 4x CPU on slow 4G: `tests/probes/results-2026-12-15/first10.txt`) |
 | Pauses on tab hide | OK (`visibilitychange`) |
 
-**After the gate (one small change set, then a scoped delta gate):**
+**Update 15 Dec: items 1-3 below are fixed and tested (`tests/sdk.mjs`, 24/24) and are part of the gate-2 re-gate.**
+
+**The change set:**
 1. Hide the rewarded button when ads are disabled or blocked, and show "No ad right now" on `adError`.
 2. Skip the midgame on the endless card when the rewarded offer was shown.
 3. Optional: show device-specific tutorial text from `deviceType()`.

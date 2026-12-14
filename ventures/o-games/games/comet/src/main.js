@@ -156,7 +156,7 @@ async function nextLevel() {
 async function maybeAd() {
   const now = performance.now() / 1000;
   // ask at every natural break; the SDK itself enforces its 3-minute cap
-  if (clearsSinceAd < 1 || now - lastAd < 60) return;
+  if (!PF.adsAvailable() || clearsSinceAd < 1 || now - lastAd < 60) return;
   clearsSinceAd = 0; lastAd = now;
   await PF.midgameAd(() => setAdPause(true), () => setAdPause(false));
   setAdPause(false);
@@ -378,7 +378,7 @@ function drawTutorial() {
     g.font = `700 ${Math.round(24 * Math.max(0.8, s))}px Fredoka, system-ui, sans-serif`;
     g.fillStyle = '#ffffff'; g.fillText('TAP!', W / 2, H - 46);
   } else {
-    g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillText('Tap when dots reach the flag', W / 2, H - 46);
+    g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillText(PF.deviceType() === 'desktop' ? 'Click when dots reach the flag' : 'Tap when dots reach the flag', W / 2, H - 46);
   }
   g.restore();
 }
@@ -504,14 +504,16 @@ function clearPanel({ stars, newSkin, worldDone }) {
 }
 
 function overPanel({ score, best, isBest }) {
+  // rewarded continue only once an ad has played this session; no midgame on a card that offers it
+  const offer = !revived && PF.rewardedOffer();
   return h('div', { class: 'overlay' }, h('div', { class: 'card' },
     h('h2', {}, isBest ? 'New best!' : 'Lost in space'),
     h('div', { class: 'score' }, String(score)),
     h('div', { class: 'sub' }, `Best ${best}`),
-    !revived && PF.adsAvailable() ? h('button', { class: 'btn', onclick: async e => { e.stopPropagation(); sfx.click(); const ok = await PF.rewardedAd(() => setAdPause(true), () => setAdPause(false)); setAdPause(false); if (ok) revive(); } }, h('span', { html: ICON.play }), 'Continue (watch ad)') : null,
+    offer ? h('button', { class: 'btn', 'data-a': 'rewarded', onclick: async e => { e.stopPropagation(); const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; sfx.click(); const ok = await PF.rewardedAd(() => setAdPause(true), () => setAdPause(false)); setAdPause(false); if (ok) revive(); else btn.replaceWith(h('div', { class: 'sub', 'data-a': 'noad' }, 'No ad right now')); } }, h('span', { html: ICON.play }), 'Continue (watch ad)') : null,
     h('div', { class: 'row' },
       iconBtn('map', 'Levels', () => setScene('map')),
-      h('button', { class: 'btn primary big', onclick: async e => { e.stopPropagation(); sfx.click(); clearsSinceAd += 2; await maybeAd(); startEndless(); } }, h('span', { html: ICON.retry }), 'Again'))));
+      h('button', { class: 'btn primary big', onclick: async e => { e.stopPropagation(); sfx.click(); if (!offer) { clearsSinceAd += 2; await maybeAd(); } startEndless(); } }, h('span', { html: ICON.retry }), 'Again'))));
 }
 
 function mapPanel(wsel) {

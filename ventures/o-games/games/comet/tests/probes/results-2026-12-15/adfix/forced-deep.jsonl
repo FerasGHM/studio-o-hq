@@ -1,0 +1,86 @@
+{"level":1,"name":"First Light","planetsReached":0,"catchesSampled":0,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":2,"name":"Two Step","planetsReached":2,"catchesSampled":141,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":3,"name":"First Mine","planetsReached":0,"catchesSampled":0,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":4,"name":"Zig","planetsReached":3,"catchesSampled":322,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":5,"name":"Big Swing","planetsReached":2,"catchesSampled":231,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":6,"name":"Up and Over","planetsReached":4,"catchesSampled":491,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":7,"name":"Small World","planetsReached":3,"catchesSampled":236,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":8,"name":"Minefield","planetsReached":2,"catchesSampled":100,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":9,"name":"Fork","planetsReached":3,"catchesSampled":305,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":10,"name":"Twin Pebbles","planetsReached":4,"catchesSampled":540,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":11,"name":"Backtrack","planetsReached":3,"catchesSampled":349,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":12,"name":"Uphill","planetsReached":4,"catchesSampled":515,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":13,"name":"Turnabout","planetsReached":2,"catchesSampled":168,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":14,"name":"Thread It","planetsReached":5,"catchesSampled":851,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":15,"name":"Kite Line","planetsReached":4,"catchesSampled":612,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":16,"name":"Slalom","planetsReached":4,"catchesSampled":475,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":17,"name":"Backspin","planetsReached":4,"catchesSampled":534,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":18,"name":"Zigzag","planetsReached":4,"catchesSampled":505,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":19,"name":"Long Haul","planetsReached":5,"catchesSampled":679,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":20,"name":"Tight Ring","planetsReached":3,"catchesSampled":224,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":21,"name":"Arrow Arch","planetsReached":4,"catchesSampled":618,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":22,"name":"Sunspot","planetsReached":4,"catchesSampled":620,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":23,"name":"Spiral In","planetsReached":4,"catchesSampled":499,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":24,"name":"Halo Hop","planetsReached":4,"catchesSampled":469,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":25,"name":"Hairpin","planetsReached":5,"catchesSampled":966,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":26,"name":"Sunrise Run","planetsReached":7,"catchesSampled":1147,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":27,"name":"Dawn Gate","planetsReached":4,"catchesSampled":418,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":28,"name":"Three Mines","planetsReached":6,"catchesSampled":784,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":29,"name":"Switchback","planetsReached":6,"catchesSampled":840,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":30,"name":"Drift","planetsReached":2,"catchesSampled":105,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":31,"name":"Ferry","planetsReached":2,"catchesSampled":103,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":32,"name":"Crossing","planetsReached":6,"catchesSampled":879,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":33,"name":"Patrol","planetsReached":2,"catchesSampled":85,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":34,"name":"Side Slide","planetsReached":7,"catchesSampled":1091,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":35,"name":"Guard Dog","planetsReached":2,"catchesSampled":100,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":36,"name":"Tidal Drift","planetsReached":6,"catchesSampled":686,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":37,"name":"Waltz","planetsReached":3,"catchesSampled":222,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":38,"name":"Searchlight","planetsReached":7,"catchesSampled":937,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":39,"name":"Blink","planetsReached":2,"catchesSampled":67,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":40,"name":"Petal Fall","planetsReached":7,"catchesSampled":992,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":41,"name":"Crossfire","planetsReached":2,"catchesSampled":81,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":42,"name":"Flicker","planetsReached":7,"catchesSampled":1132,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":43,"name":"Lift","planetsReached":3,"catchesSampled":210,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":44,"name":"Watchtower","planetsReached":7,"catchesSampled":1025,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":45,"name":"Two Dogs","planetsReached":3,"catchesSampled":193,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":46,"name":"Rose Window","planetsReached":7,"catchesSampled":984,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":47,"name":"Rose Bloom","planetsReached":3,"catchesSampled":203,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":48,"name":"Mine Alley","planetsReached":7,"catchesSampled":1101,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":49,"name":"Metronome","planetsReached":3,"catchesSampled":183,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":50,"name":"Spin Cycle","planetsReached":7,"catchesSampled":1210,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":51,"name":"Strobe","planetsReached":7,"catchesSampled":959,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":52,"name":"Lantern Loop","planetsReached":7,"catchesSampled":894,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":53,"name":"Carousel","planetsReached":3,"catchesSampled":235,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":54,"name":"Rush Hour","planetsReached":7,"catchesSampled":844,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":55,"name":"Clock Tower","planetsReached":7,"catchesSampled":958,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":56,"name":"Shuttle Run","planetsReached":3,"catchesSampled":200,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":57,"name":"Night Ferry","planetsReached":7,"catchesSampled":1034,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":58,"name":"Rose Gate","planetsReached":7,"catchesSampled":1033,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":59,"name":"Thorn Garden","planetsReached":4,"catchesSampled":475,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":60,"name":"Night Market","planetsReached":7,"catchesSampled":947,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":61,"name":"Thornway","planetsReached":7,"catchesSampled":1022,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":62,"name":"Bramble","planetsReached":7,"catchesSampled":1043,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":63,"name":"Petal Storm","planetsReached":7,"catchesSampled":796,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":64,"name":"Nebula Heart","planetsReached":4,"catchesSampled":523,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":65,"name":"Bloom Line","planetsReached":7,"catchesSampled":964,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":66,"name":"Pull","planetsReached":2,"catchesSampled":83,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":67,"name":"Hook Shot","planetsReached":2,"catchesSampled":84,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":68,"name":"Long Detour","planetsReached":7,"catchesSampled":1187,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":69,"name":"Wormhole","planetsReached":1,"catchesSampled":4,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":70,"name":"Detour","planetsReached":2,"catchesSampled":76,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":71,"name":"Twin Pull","planetsReached":2,"catchesSampled":87,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":72,"name":"Three Wells","planetsReached":7,"catchesSampled":1233,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":73,"name":"Portal Pair","planetsReached":2,"catchesSampled":81,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":74,"name":"Loop the Hole","planetsReached":0,"catchesSampled":0,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":75,"name":"Ion Patrol","planetsReached":2,"catchesSampled":105,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":76,"name":"Relay","planetsReached":2,"catchesSampled":73,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":77,"name":"Undertow","planetsReached":8,"catchesSampled":1400,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":78,"name":"Event Horizon","planetsReached":3,"catchesSampled":197,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":79,"name":"Rabbit Hole","planetsReached":7,"catchesSampled":1200,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":80,"name":"Static Storm","planetsReached":3,"catchesSampled":146,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":81,"name":"Keyhole","planetsReached":8,"catchesSampled":1359,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":82,"name":"Gravity Gate","planetsReached":2,"catchesSampled":17,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":83,"name":"Starfall","planetsReached":8,"catchesSampled":985,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":84,"name":"Deep Current","planetsReached":3,"catchesSampled":148,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":85,"name":"Far Side","planetsReached":2,"catchesSampled":117,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
+{"level":86,"name":"Ion Crown","planetsReached":4,"catchesSampled":227,"killedIfIdle":0,"idleSecondsToDeath":null,"catchesWithNoEscapeBeforeDeath":0,"bad":[]}
