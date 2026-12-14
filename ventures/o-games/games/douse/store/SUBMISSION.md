@@ -119,6 +119,8 @@ The capture runs on Playwright's paused fake clock, so every frame is exactly 1/
 | Initial download < 20 MB (mobile homepage) | OK (449 KB) |
 | Relative paths only | OK (single file; fonts and sounds inlined) |
 
+**Update 2026-12-14: items 1-3 below are fixed in `da9837a` (tests/sdk.mjs) and await the Auditor's scoped delta gate.**
+
 **Before Full Launch (after the freeze lifts), one small change set:**
 1. Fix the rewarded button in Basic Launch and on `adError`.
 2. Show the touch controls from the SDK device type.
