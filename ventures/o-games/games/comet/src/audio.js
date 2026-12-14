@@ -9,7 +9,10 @@ export function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   ctx = new AC();
-  master = ctx.createGain(); master.connect(ctx.destination);
+  // brickwall-style limiter on the whole mix so true peak stays under -3 dBTP (Auditor 13 Dec)
+  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
+  const out = ctx.createGain(); out.gain.value = 0.8;
+  master = ctx.createGain(); master.connect(lim).connect(out).connect(ctx.destination);
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(master);
   sfxBus = ctx.createGain(); sfxBus.connect(comp);
   musicBus = ctx.createGain(); musicBus.gain.value = 0.0; musicBus.connect(comp);
@@ -76,7 +79,7 @@ export const sfx = {
 // Loudness trims in dB, measured with tests/probes/loudness.mjs (EBU R128 momentary max).
 // Target: every SFX at -18 +-3 LUFS momentary, music bed at about -24 LUFS integrated.
 const TRIM = JSON.parse('{"launch": 21, "catch": 9.8, "star": 6.6, "die": 16.4, "clear": 4, "warp": 10.3, "click": 17.7, "unlock": 4.6, "deny": 17.8}');
-const MUSIC_GAIN = 1.7;
+const MUSIC_GAIN = 1.4;
 const trimBus = {};
 for (const name of Object.keys(sfx)) {
   const play = sfx[name];

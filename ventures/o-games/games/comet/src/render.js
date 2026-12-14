@@ -74,7 +74,7 @@ export function drawStarfield(g, w, h, camX, camY, time) {
 }
 
 // ---------- planets ----------
-export function drawPlanet(g, p, i, x, y, world, t, opts) {
+function planetBody(g, p, i, x, y, world) {
   const th = THEMES[world];
   const [hi, lo] = p.goal ? GOAL : th.planets[(i * 3 + 1) % th.planets.length];
   const r = p.r;
@@ -91,7 +91,7 @@ export function drawPlanet(g, p, i, x, y, world, t, opts) {
   const kind = p.goal ? 3 : (i * 7 + world) % 3;
   if (kind === 0) { // bands
     g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = r * 0.16;
-    for (let k = -2; k <= 2; k++) { g.beginPath(); g.ellipse(x, y + k * r * 0.38 + Math.sin(t * 0.3 + i) * 1.5, r * 1.3, r * 0.12, 0.12, 0, 7); g.stroke(); }
+    for (let k = -2; k <= 2; k++) { g.beginPath(); g.ellipse(x, y + k * r * 0.38, r * 1.3, r * 0.12, 0.12, 0, 7); g.stroke(); }
   } else if (kind === 1) { // craters
     const rr = rng(i * 13 + world);
     g.fillStyle = 'rgba(0,0,0,0.12)';
@@ -106,6 +106,24 @@ export function drawPlanet(g, p, i, x, y, world, t, opts) {
   g.restore();
   // rim light
   g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r - 0.75, Math.PI * 1.05, Math.PI * 1.6); g.stroke();
+}
+
+const planetCache = new Map();
+export function drawPlanet(g, p, i, x, y, world, t, opts) {
+  const r = p.r;
+  // static body is cached as a sprite at the current device scale (perf: gradients per frame were the hot spot)
+  const m = g.getTransform(), sc = Math.max(0.5, Math.round(Math.hypot(m.a, m.b) * 4) / 4);
+  const key = world + ':' + i + ':' + r + ':' + (p.goal ? 1 : 0) + ':' + sc;
+  let spr = planetCache.get(key);
+  if (!spr) {
+    if (planetCache.size > 400) planetCache.clear();
+    const R = r * 2.2 + 2, size = Math.ceil(R * 2 * sc);
+    spr = document.createElement('canvas'); spr.width = spr.height = size;
+    const c = spr.getContext('2d'); c.scale(sc, sc); c.translate(R, R);
+    planetBody(c, p, i, 0, 0, world);
+    spr.R = R; planetCache.set(key, spr);
+  }
+  g.drawImage(spr, x - spr.R, y - spr.R, spr.R * 2, spr.R * 2);
   if (p.goal) { // beacon flag
     const bob = Math.sin(t * 3) * 2;
     g.strokeStyle = '#ffffff'; g.lineWidth = 2.5; g.lineCap = 'round';

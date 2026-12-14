@@ -6,6 +6,7 @@ export const STAR_R = 20;      // pickup radius
 export const RANGE = 1.42;       // seconds of flight before the comet fizzles out
 
 const TAU = Math.PI * 2;
+const dist = (x, y) => Math.sqrt(x * x + y * y);
 
 // Position of anything that may move on a path {dx,dy,T,ph} (sine) or circle {cx,cy,rad,T,ph}.
 export function posAt(o, t) {
@@ -99,20 +100,20 @@ export function step(lv, st) {
     placeOnOrbit(lv, st);
   } else {
     // black holes bend the path
-    for (const h of lv.holes || []) {
+    if (lv.holes) for (const h of lv.holes) {
       const dx = h.x - st.x, dy = h.y - st.y, d2 = dx * dx + dy * dy, d = Math.sqrt(d2);
       if (d < h.r + COMET_R * 0.5) { kill(st, 'hole'); return; }
       const acc = h.m / Math.max(d2, 900);
       st.vx += dx / d * acc * DT; st.vy += dy / d * acc * DT;
     }
     // keep speed constant so timing stays readable
-    const sp = Math.hypot(st.vx, st.vy);
+    const sp = dist(st.vx, st.vy);
     st.vx *= SPEED / sp; st.vy *= SPEED / sp;
     const px = st.x, py = st.y;
     st.x += st.vx * DT; st.y += st.vy * DT; st.ft += DT;
     st.warpCd -= DT;
-    for (const w of lv.worms || []) {
-      if (st.warpCd <= 0 && Math.hypot(st.x - w.ax, st.y - w.ay) < w.r) {
+    if (lv.worms) for (const w of lv.worms) {
+      if (st.warpCd <= 0 && dist(st.x - w.ax, st.y - w.ay) < w.r) {
         st.x = w.bx + (st.x - w.ax); st.y = w.by + (st.y - w.ay); st.warpCd = 0.35;
         st.ev.push({ e: 'warp', x: st.x, y: st.y, fx: w.ax, fy: w.ay });
         break;
@@ -120,13 +121,14 @@ export function step(lv, st) {
     }
     for (let i = 0; i < lv.planets.length; i++) {
       const p = lv.planets[i];
-      const [cx, cy] = posAt(p, t);
-      const d = Math.hypot(st.x - cx, st.y - cy);
+      let cx = p.x, cy = p.y; if (p.path) [cx, cy] = posAt(p, t);
+      const d = dist(st.x - cx, st.y - cy);
       if (d < p.r + COMET_R) { kill(st, 'planet'); return; }
+      if (d >= p.o) continue; // a catch needs the comet inside the ring now
       if (i === st.last && st.ft < 0.2) continue;
-      const [ox, oy] = posAt(p, t - DT);
-      const dPrev = Math.hypot(px - ox, py - oy);
-      if (dPrev >= p.o && d < p.o && ringActive(p, t)) {
+      let ox = p.x, oy = p.y; if (p.path) [ox, oy] = posAt(p, t - DT);
+      const dPrev = dist(px - ox, py - oy);
+      if (dPrev >= p.o && ringActive(p, t)) {
         // caught: keep travelling the same way round
         const rx = st.x - cx, ry = st.y - cy;
         st.dir = (rx * st.vy - ry * st.vx) > 0 ? 1 : -1;
@@ -144,17 +146,17 @@ export function step(lv, st) {
     }
   }
   // hazards hit in orbit or in flight
-  for (const m of lv.mines || []) {
-    const [mx, my] = posAt(m, t);
-    if (Math.hypot(st.x - mx, st.y - my) < m.r * 0.8 + COMET_R) { kill(st, 'mine'); return; }
+  if (lv.mines) for (const m of lv.mines) {
+    let mx = m.x, my = m.y; if (m.path) [mx, my] = posAt(m, t);
+    if (dist(st.x - mx, st.y - my) < m.r * 0.8 + COMET_R) { kill(st, 'mine'); return; }
   }
-  for (const s of lv.sweepers || []) {
+  if (lv.sweepers) for (const s of lv.sweepers) {
     const [mx, my] = sweeperPos(lv, s, t);
-    if (Math.hypot(st.x - mx, st.y - my) < s.r * 0.8 + COMET_R) { kill(st, 'mine'); return; }
+    if (dist(st.x - mx, st.y - my) < s.r * 0.8 + COMET_R) { kill(st, 'mine'); return; }
   }
   const stars = lv.stars || [];
   for (let i = 0; i < stars.length; i++) {
-    if (!st.stars[i] && Math.hypot(st.x - stars[i][0], st.y - stars[i][1]) < STAR_R) {
+    if (!st.stars[i] && dist(st.x - stars[i][0], st.y - stars[i][1]) < STAR_R) {
       st.stars[i] = true;
       st.ev.push({ e: 'star', i, x: stars[i][0], y: stars[i][1], n: st.stars.filter(Boolean).length });
     }
@@ -162,7 +164,7 @@ export function step(lv, st) {
   if (st.goal < 0) return;
   const g = lv.planets[st.goal];
   const [gx, gy] = posAt(g, t);
-  st.far = Math.max(st.far, Math.min(1, Math.max(0, 1 - (Math.hypot(gx - st.x, gy - st.y) - g.o) / Math.max(1, st.startD - g.o))));
+  st.far = Math.max(st.far, Math.min(1, Math.max(0, 1 - (dist(gx - st.x, gy - st.y) - g.o) / Math.max(1, st.startD - g.o))));
   if (st.done) st.far = 1;
 }
 

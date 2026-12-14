@@ -38,7 +38,7 @@ let li = 0, lv, st, endless = null;
 let world = 0;
 let time = 0, realTime = 0;
 let parts = [], trail = [], pops = [], shake = 0, squash = 0, slow = 1, flash = 0;
-let deadT = 0, clearT = 0, fadeIn = 0;
+let deadT = 0, clearT = 0, fadeIn = 0, doomed = false; // doomed: this flight can no longer catch anything (miss); fast-forward it
 let cam = { x: 0, y: 0, z: 1, init: false };
 window.addEventListener('resize', () => { cam.init = false; });
 let clearsSinceAd = 0, lastAd = 0;
@@ -64,7 +64,7 @@ function startEndless() {
   mode = 'endless'; revived = false; tutorial = false; hint = null; endless = createEndless(); lv = endless.lv; st = endless.st; world = 2;
   resetFx(); cam.init = false; setScene('game'); playMusic(2);
 }
-function resetFx() { parts = []; trail = []; pops = []; deadT = 0; clearT = 0; slow = 1; fadeIn = 0.25; time = 0; }
+function resetFx() { doomed = false; parts = []; trail = []; pops = []; deadT = 0; clearT = 0; slow = 1; fadeIn = 0.25; time = 0; }
 function retry() {
   if (mode === 'endless') { startEndless(); return; }
   st = createState(lv); resetFx(); fadeIn = 0.2;
@@ -100,7 +100,7 @@ window.addEventListener('blur', () => { if (scene === 'game' && st && !st.dead &
 function handleEvents() {
   const sk = skinObj();
   for (const ev of st.ev) {
-    if (ev.e === 'launch') { sfx.launch(); burst(ev.x, ev.y, sk.tail[0] === 'rainbow' ? '#ffffff' : sk.tail[0], 8, 90); }
+    if (ev.e === 'launch') { doomed = mode === 'play' && missPredicted(); sfx.launch(); burst(ev.x, ev.y, sk.tail[0] === 'rainbow' ? '#ffffff' : sk.tail[0], 8, 90); }
     else if (ev.e === 'catch') {
       sfx.catch(ev.combo); squash = 1; shake = Math.max(shake, 2.5);
       burst(ev.x, ev.y, '#ffffff', 10, 120);
@@ -175,9 +175,9 @@ function predict() {
 const MECH = [
   ['mines', lv => (lv.mines || []).length, 'Spiky mines: don\'t touch'],
   ['rev', lv => lv.planets.some(p => p.rev), 'Arrow rings flip your spin'],
-  ['move', lv => lv.planets.some(p => p.path), 'Planets move: lead your shot'],
+  ['move', lv => lv.planets.some(p => p.path), 'Moving planets: lead your shot'],
   ['sweep', lv => (lv.sweepers || []).length, 'Mines patrol some orbits'],
-  ['pulse', lv => lv.planets.some(p => p.pulse), 'Blinking rings only catch when lit'],
+  ['pulse', lv => lv.planets.some(p => p.pulse), 'Blinking rings catch only when lit'],
   ['hole', lv => (lv.holes || []).length, 'Black holes bend your path'],
   ['worm', lv => (lv.worms || []).length, 'Wormholes jump you across'],
 ];
@@ -232,7 +232,8 @@ function frame(now) {
 }
 function update(dtReal) {
   slow += (1 - slow) * Math.min(1, dtReal * 2.5);
-  const dt = dtReal * slow;
+  let dt = dtReal * slow;
+  if (doomed && st.mode === 'fly' && st.ft > 0.4) dt *= 3; // a miss plays out fast: shorter fail-to-retry loop
   if (scene === 'game' && !st.dead && !st.done) {
     acc += dt;
     while (acc >= DT) { if (tutorialHold()) { acc = 0; break; } step(lv, st); if (onStep) onStep(st); acc -= DT; if (st.dead || st.done) { acc = 0; break; } }
@@ -240,7 +241,7 @@ function update(dtReal) {
     time = st.t;
     handleEvents();
   } else { time += dt; }
-  if (st.dead && mode === 'play') { deadT += dtReal; if (deadT > 0.42) retry(); }
+  if (st.dead && mode === 'play') { deadT += dtReal; if (deadT > 0.36) retry(); }
   if (scene === 'clear') clearT += dtReal;
   // trail
   if (!st.dead) { trail.push([st.x, st.y]); if (trail.length > 26) trail.shift(); }
@@ -288,7 +289,9 @@ function draw() {
     const vx = st.mode === 'fly' ? st.vx : -Math.sin(st.a) * st.dir, vy = st.mode === 'fly' ? st.vy : Math.cos(st.a) * st.dir;
     const blink = (realTime % 3.4) < 0.12;
     g.globalAlpha = 1 - fadeIn / 0.25;
-    R.drawComet(g, st.x, st.y, vx, vy, sk, realTime, squash, blink);
+    const ks = Math.max(1, 8 / (11 * cam.z)); // never draw Kip under 8 px radius on small screens
+    if (ks > 1) { g.save(); g.translate(st.x, st.y); g.scale(ks, ks); R.drawComet(g, 0, 0, vx, vy, sk, realTime, squash, blink); g.restore(); }
+    else R.drawComet(g, st.x, st.y, vx, vy, sk, realTime, squash, blink);
     g.globalAlpha = 1;
   }
   for (const p of parts) { g.globalAlpha = Math.max(0, Math.min(1, p.l * 2)); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); }
@@ -315,6 +318,7 @@ function tapResult(lead) {
   tap(lv, c); let n = 0; while (c.mode === 'fly' && !c.dead && n++ < 400) step(lv, c);
   return c;
 }
+function missPredicted() { const c = structuredClone(st); c.ev = []; let n = 0; while (c.mode === 'fly' && !c.dead && n++ < 400) step(lv, c); return c.dead === 'lost'; }
 function willCatchGoal(lead) { const c = tapResult(lead); return !!(c && c.done); }
 // Tutorial assist (1-1 until first clear): the orbit holds still at a perfect 3-star launch point until the player taps,
 // so following "TAP!" literally always works. Timing pressure starts on 1-2.
@@ -346,7 +350,7 @@ function drawTutorial() {
     g.font = `700 ${Math.round(24 * Math.max(0.8, s))}px Fredoka, system-ui, sans-serif`;
     g.fillStyle = '#ffffff'; g.fillText('TAP!', W / 2, H - 46);
   } else {
-    g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillText('Tap when the dots reach the flag', W / 2, H - 46);
+    g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillText('Tap when dots reach the flag', W / 2, H - 46);
   }
   g.restore();
 }
@@ -493,16 +497,17 @@ function mapPanel(wsel) {
     const got = LEVELS.slice(w.from, w.to).reduce((n, _, j) => n + (save.levels[w.from + j]?.stars.filter(Boolean).length || 0), 0);
     return h('button', { class: `tab w${i}` + (i === wsel ? ' on' : '') + (open ? '' : ' locked'), onclick: () => { sfx.click(); wrap.replaceWith(panel = mapPanel(i)); } },
       h('div', { class: 'tname' }, w.name), h('div', { class: 'tsub', html: open ? `${STAR_SVG} ${got}/${(w.to - w.from) * 3}` : ICON.lock }));
-  }), h('button', { class: 'tab endless' + (endlessUnlocked() ? '' : ' locked'), onclick: () => { if (!endlessUnlocked()) { sfx.deny(); toast('Clear level 1-5 to unlock Endless'); return; } sfx.click(); startEndless(); } },
+  }), h('button', { class: 'tab endless' + (endlessUnlocked() ? '' : ' locked'), onclick: () => { if (!endlessUnlocked()) { sfx.deny(); toast('Clear 1-5 to unlock Endless'); return; } sfx.click(); startEndless(); } },
     h('div', { class: 'tname' }, 'Endless'), h('div', { class: 'tsub', html: endlessUnlocked() ? `best ${save.endlessBest}` : `${ICON.lock}<small>Clear 1-5</small>` })));
   const w = WORLDS[wsel];
   const grid = h('div', { class: `grid w${wsel}` });
   for (let i = w.from; i < w.to; i++) {
     const rec = save.levels[i], open = unlocked(i);
     grid.append(h('button', { class: 'node' + (open ? '' : ' locked') + (rec?.done ? ' done' : '') + (i === save.lastLevel ? ' cur' : ''),
-      onclick: () => { if (!open) { sfx.deny(); toast('Clear the level before it first'); return; } sfx.click(); startLevel(i); } },
+      onclick: () => { if (!open) { sfx.deny(); toast('Clear the previous level first'); return; } sfx.click(); startLevel(i); } },
       h('div', { class: 'num', html: open ? String(i - w.from + 1) : ICON.lock }),
-      h('div', { class: 'ns' }, [0, 1, 2].map(k => h('span', { class: 'hstar' + (rec?.stars[k] ? ' got' : ''), html: STAR_SVG })))));
+      open && rec && !rec.done && rec.best > 0 ? h('div', { class: 'best' }, `Best ${rec.best}%`)
+        : h('div', { class: 'ns' }, [0, 1, 2].map(k => h('span', { class: 'hstar' + (rec?.stars[k] ? ' got' : ''), html: STAR_SVG })))));
   }
   wrap.append(head, tabs, grid, toggles());
   return wrap;
@@ -521,7 +526,7 @@ function skinsPanel() {
     const tr = []; for (let k = 0; k < 18; k++) tr.push([12 + k * 2.6, 44 - Math.sin(k * 0.25) * 6]);
     R.drawTail(gg, tr, s, 1); R.drawComet(gg, tr[tr.length - 1][0], tr[tr.length - 1][1], 1, -0.2, s, 1);
     grid.append(h('button', { class: 'skin' + (open ? '' : ' locked') + (s.id === save.skin ? ' on' : ''), onclick: () => {
-      if (!open) { sfx.deny(); toast(`Collect ${s.need - ts} more stars to unlock`); return; } sfx.click(); save.skin = s.id; persist(); wrap.replaceWith(panel = skinsPanel());
+      if (!open) { const need = s.need - ts; sfx.deny(); toast(`Need ${need} more stars`); return; } sfx.click(); save.skin = s.id; persist(); wrap.replaceWith(panel = skinsPanel());
     } }, c, h('div', { class: 'sname' }, s.name), open ? null : h('div', { class: 'need', html: `${STAR_SVG}${s.need}` })));
   }
   wrap.append(head, h('h2', {}, 'Comets'), grid);

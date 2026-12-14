@@ -2,6 +2,7 @@
 // Usage: node tools/solve.mjs [levelNumber...]
 import { createState, step, tap, orbitPeriod, DT } from '../src/sim.js';
 import { LEVELS } from '../src/levels.js';
+import { replayRoute } from './lib/eval.mjs';
 
 const clone = s => { const c = structuredClone(s); c.ev = []; return c; };
 const dynamic = lv => (lv.planets.some(p => p.path || p.pulse) || (lv.sweepers || []).length || (lv.mines || []).some(m => m.path));
@@ -68,10 +69,14 @@ let fail = 0;
 LEVELS.forEach((lv, i) => {
   if (want.length && !want.includes(i + 1)) return;
   const nStars = (lv.stars || []).length;
-  const r = solve(lv);
-  const ok = r.best && r.best.stars === nStars;
+  let r = solve(lv);
+  // long levels: retry with every tap time (stride 1) and a bigger budget before calling a level bad
+  if (!(r.best && r.best.stars === nStars)) r = solve(lv, { stride: 1, maxNodes: 20000, maxDepth: 16 });
+  let ok = r.best && r.best.stars === nStars;
+  // recorded 3-star route (written by tools/assemble.mjs): replay it in the real sim
+  if (!ok && lv.route) { const e = replayRoute(lv, lv.route); if (e.done && e.stars.every(Boolean)) { ok = true; r = { best: { stars: nStars, path: lv.route.map(w => ({ wait: +(w * DT).toFixed(2), ratio: 0 })) }, nodes: r.nodes, viaRoute: true }; } }
   if (!ok) fail++;
   const tight = r.best ? Math.min(...r.best.path.map(p => p.ratio)) : 0;
-  console.log(`${String(i + 1).padStart(2)} ${(lv.name || '').padEnd(18)} ${ok ? 'OK ' : 'BAD'} stars ${r.best ? r.best.stars : '-'}/${nStars} hops ${r.best ? r.best.path.length : '-'} tightest ${tight} nodes ${r.nodes}` + (process.env.V && r.best ? '\n   ' + JSON.stringify(r.best.path) : ''));
+  console.log(`${String(i + 1).padStart(2)} ${(lv.name || '').padEnd(18)} ${ok ? 'OK ' : 'BAD'} stars ${r.best ? r.best.stars : '-'}/${nStars} hops ${r.best ? r.best.path.length : '-'} tightest ${tight} nodes ${r.nodes}` + (r.viaRoute ? ' (recorded route)' : '') + (process.env.V && r.best ? '\n   ' + JSON.stringify(r.best.path) : ''));
 });
 if (fail) { console.error(fail + ' level(s) failed'); process.exit(1); }
