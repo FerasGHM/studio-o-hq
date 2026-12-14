@@ -38,7 +38,7 @@ Revenue figures are TrustMRR listings, which founders verify by connecting their
 | Window | Date | Verdict |
 |---|---|---|
 | Christmas web games | now-26 Dec | Too late. Basic Launch earns nothing for about 2 weeks. |
-| New Year resolutions | late Dec-Jan | Best fit. Amazon budget-planner searches about 500k in 30 days (+163%), sales +53%, wellness journals +106% (https://www.junglescout.com/blog/amazon-market-watch-new-years-resolution-product-trends/, updated Jul 2026). Ship by about 28 Dec. |
+| New Year resolutions | late Dec-Jan | Best fit. Amazon budget-planner searches about 500k in 30 days (+163%), sales +53%, wellness journals +106% (https://www.junglescout.com/blog/amazon-market-watch-new-years-resolution-product-trends/; data is Nov 2023-Jan 2024, physical Amazon products, article 24 Jan 2024; corrected 14 Dec by O Digital). Ship by about 28 Dec. |
 | Australian Open | 10-31 Jan | Portal demand unproven. Skip. |
 | Lunar New Year (Goat) | 6 Feb | Feasible, but the seasonal rule limits it to reskins of winning games. |
 | Ramadan | about 8 Feb (forecast) | Ramadan pack is already planned. Needs Gumroad by 18 Dec. |
