@@ -1,1 +1,1 @@
-{"level":69,"name":"Twin Pull","medianAttempts":7.5,"firstTry":0.13,"capped":0,"meanAttempts":11.43,"p90":32,"orbitWaitSecPerClear":18.5,"simSecPerClear":48.7}
+{"level":69,"name":"Wormhole","medianAttempts":4,"firstTry":0.27,"capped":0,"meanAttempts":5.67,"p90":14,"orbitWaitSecPerClear":6.3,"simSecPerClear":19.6}

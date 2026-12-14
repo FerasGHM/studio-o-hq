@@ -1,1 +1,1 @@
-{"level":73,"name":"Relay","medianAttempts":1.5,"firstTry":0.5,"capped":0,"meanAttempts":2.13,"p90":5,"orbitWaitSecPerClear":4.6,"simSecPerClear":11.9}
+{"level":73,"name":"s59-2","medianAttempts":1,"firstTry":0.67,"capped":0,"meanAttempts":1.73,"p90":4,"orbitWaitSecPerClear":8.3,"simSecPerClear":13.1}

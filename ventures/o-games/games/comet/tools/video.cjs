@@ -9,7 +9,7 @@ const CLIPS = [{ level: 12 }, { level: 45 }, { level: 76 }];
     for (const c of CLIPS) {
       const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: '/tmp/vid', size: { width: W, height: H } } });
       // mark earlier levels done so no first-time hints cover the action
-      await ctx.addInitScript(() => { const lv = {}; for (let i = 0; i < 90; i++) lv[i] = { done: true, stars: [false, false, false], best: 100, tries: 1 }; localStorage.setItem('ogames.comet.v1', JSON.stringify({ v: 1, levels: lv, skin: 'spark', endlessBest: 0, sfx: false, music: false, lastLevel: 0 })); });
+      await ctx.addInitScript(() => { const lv = {}; for (let i = 0; i < 80; i++) lv[i] = { done: true, stars: [false, false, false], best: 100, tries: 1 }; localStorage.setItem('ogames.comet.v1', JSON.stringify({ v: 1, levels: lv, skin: 'spark', endlessBest: 0, sfx: false, music: false, lastLevel: 0 })); });
       const p = await ctx.newPage(); await p.route('**/sdk.crazygames.com/**', r => r.abort());
       const t0 = Date.now();
       await p.goto('file://' + process.cwd() + '/dist/index.html?level=' + c.level);

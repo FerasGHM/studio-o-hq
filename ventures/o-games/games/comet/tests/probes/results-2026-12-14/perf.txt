@@ -1,0 +1,24 @@
+== /tmp/prevb/ventures/o-games/games/comet/dist/index.html
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goto: net::ERR_FILE_NOT_FOUND at file:///tmp/prevb/ventures/o-games/games/comet/dist/index.html?level=45&dev
+Call log:
+[2m  - navigating to "file:///tmp/prevb/ventures/o-games/games/comet/dist/index.html?level=45&dev", waiting until "load"[22m
+
+    at /home/user/studio-o-hq/ventures/o-games/games/comet/tests/probes/audit/probe-perf.cjs:13:13 {
+  log: [
+    '  - navigating to "file:///tmp/prevb/ventures/o-games/games/comet/dist/index.html?level=45&dev", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v22.23.5
+== /home/user/studio-o-hq/ventures/o-games/games/comet/dist/index.html
+{"viewport":"1280x720@1","cpu":"4x","scene":"L45","frames":435,"median":16.7,"p95":33.3,"p99":33.4,"max":50,"over20ms":45}
+{"viewport":"1280x720@1","cpu":"4x","scene":"endless","frames":441,"median":16.7,"p95":33.3,"p99":33.4,"max":33.5,"over20ms":40}
+{"viewport":"390x844@3","cpu":"4x","scene":"L45","frames":365,"median":16.7,"p95":33.4,"p99":33.4,"max":50.1,"over20ms":114}
+{"viewport":"390x844@3","cpu":"4x","scene":"endless","frames":366,"median":16.7,"p95":33.4,"p99":33.4,"max":49.9,"over20ms":115}
+{"viewport":"800x450@2","cpu":"4x","scene":"L45","frames":377,"median":16.7,"p95":33.4,"p99":33.4,"max":33.5,"over20ms":105}
+{"viewport":"800x450@2","cpu":"4x","scene":"endless","frames":415,"median":16.7,"p95":33.3,"p99":33.4,"max":33.4,"over20ms":67}

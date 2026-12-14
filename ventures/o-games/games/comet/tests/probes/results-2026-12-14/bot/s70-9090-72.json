@@ -1,1 +1,1 @@
-{"level":72,"name":"Wormhole","medianAttempts":4,"firstTry":0.27,"capped":0,"meanAttempts":5.67,"p90":14,"orbitWaitSecPerClear":6.3,"simSecPerClear":19.6}
+{"level":72,"name":"Static Storm","medianAttempts":3.5,"firstTry":0.27,"capped":0,"meanAttempts":5.23,"p90":13,"orbitWaitSecPerClear":14.3,"simSecPerClear":27.4}

@@ -1,1 +1,1 @@
-{"level":80,"name":"s57-2","medianAttempts":4,"firstTry":0.2,"capped":0,"meanAttempts":5.37,"p90":13,"orbitWaitSecPerClear":34.2,"simSecPerClear":50}
+{"level":80,"name":"Event Horizon","medianAttempts":4.5,"firstTry":0.1,"capped":0,"meanAttempts":6.17,"p90":18,"orbitWaitSecPerClear":34.4,"simSecPerClear":52}

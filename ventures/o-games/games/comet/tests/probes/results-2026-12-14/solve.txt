@@ -54,32 +54,27 @@
 54 Rose Window        OK  stars 3/3 hops 15 tightest 0.07 nodes 499
 55 Rose Bloom         OK  stars 3/3 hops 15 tightest 0.1 nodes 2130
 56 Night Ferry        OK  stars 3/3 hops 15 tightest 0.08 nodes 1440
-57 Pulse Line         OK  stars 3/3 hops 15 tightest 0.07 nodes 2115
-58 Petal Path         OK  stars 3/3 hops 14 tightest 0.08 nodes 2463
-59 Rose Gate          OK  stars 3/3 hops 14 tightest 0.08 nodes 2101
-60 Night Market       OK  stars 3/3 hops 15 tightest 0.09 nodes 1826
-61 Thornway           OK  stars 3/3 hops 14 tightest 0.1 nodes 2165
-62 Nebula Heart       OK  stars 3/3 hops 15 tightest 0.1 nodes 1277
-63 Thorn Garden       OK  stars 3/3 hops 14 tightest 0.11 nodes 256
-64 Bloom Line         OK  stars 3/3 hops 15 tightest 0.11 nodes 2407
-65 Petal Storm        OK  stars 3/3 hops 16 tightest 0.08 nodes 2703
-66 Pull               OK  stars 3/3 hops 16 tightest 0.08 nodes 55
-67 Detour             OK  stars 3/3 hops 15 tightest 0.08 nodes 42
-68 Hook Shot          OK  stars 3/3 hops 13 tightest 0.08 nodes 43
-69 Twin Pull          OK  stars 3/3 hops 12 tightest 0.08 nodes 27
-70 Shortcut           OK  stars 3/3 hops 17 tightest 0.05 nodes 48
-71 Portal Pair        OK  stars 3/3 hops 12 tightest 0.08 nodes 36
-72 Wormhole           OK  stars 3/3 hops 5 tightest 0 nodes 45 (recorded route)
-73 Relay              OK  stars 3/3 hops 7 tightest 0 nodes 35 (recorded route)
-74 Ion Patrol         OK  stars 3/3 hops 15 tightest 0.1 nodes 2191
-75 Loop the Hole      OK  stars 3/3 hops 15 tightest 0.09 nodes 1165
-76 Static Storm       OK  stars 3/3 hops 15 tightest 0.09 nodes 2962
-77 Deep Current       OK  stars 3/3 hops 15 tightest 0.07 nodes 2136
-78 Gravity Gate       OK  stars 3/3 hops 15 tightest 0.12 nodes 2724
-79 Singularity        OK  stars 3/3 hops 17 tightest 0.04 nodes 1178
-80 Undertow           OK  stars 3/3 hops 14 tightest 0.08 nodes 2275
-81 Far Side           OK  stars 3/3 hops 14 tightest 0.08 nodes 2475
-82 Dark Tide          OK  stars 3/3 hops 15 tightest 0.09 nodes 943
-83 Ion Crown          OK  stars 3/3 hops 14 tightest 0.09 nodes 1781
-84 Event Horizon      OK  stars 3/3 hops 17 tightest 0.1 nodes 1706
-85 Last Light         OK  stars 3/3 hops 15 tightest 0.1 nodes 433
+57 Petal Path         OK  stars 3/3 hops 14 tightest 0.08 nodes 2463
+58 Rose Gate          OK  stars 3/3 hops 14 tightest 0.08 nodes 2101
+59 Night Market       OK  stars 3/3 hops 15 tightest 0.09 nodes 1826
+60 Thornway           OK  stars 3/3 hops 14 tightest 0.1 nodes 2165
+61 Nebula Heart       OK  stars 3/3 hops 15 tightest 0.1 nodes 1277
+62 Thorn Garden       OK  stars 3/3 hops 14 tightest 0.11 nodes 256
+63 Bloom Line         OK  stars 3/3 hops 15 tightest 0.11 nodes 2407
+64 Petal Storm        OK  stars 3/3 hops 16 tightest 0.08 nodes 2703
+65 Pull               OK  stars 3/3 hops 16 tightest 0.08 nodes 55
+66 Detour             OK  stars 3/3 hops 15 tightest 0.08 nodes 42
+67 Shortcut           OK  stars 3/3 hops 17 tightest 0.05 nodes 48
+68 Portal Pair        OK  stars 3/3 hops 12 tightest 0.08 nodes 36
+69 Wormhole           OK  stars 3/3 hops 5 tightest 0 nodes 45 (recorded route)
+70 Ion Patrol         OK  stars 3/3 hops 15 tightest 0.1 nodes 2191
+71 Loop the Hole      OK  stars 3/3 hops 15 tightest 0.09 nodes 1165
+72 Static Storm       OK  stars 3/3 hops 15 tightest 0.09 nodes 2962
+73 Deep Current       OK  stars 3/3 hops 15 tightest 0.07 nodes 2136
+74 Gravity Gate       OK  stars 3/3 hops 15 tightest 0.12 nodes 2724
+75 Singularity        OK  stars 3/3 hops 17 tightest 0.04 nodes 1178
+76 Undertow           OK  stars 3/3 hops 14 tightest 0.08 nodes 2275
+77 Far Side           OK  stars 3/3 hops 14 tightest 0.08 nodes 2475
+78 Dark Tide          OK  stars 3/3 hops 15 tightest 0.09 nodes 943
+79 Ion Crown          OK  stars 3/3 hops 14 tightest 0.09 nodes 1781
+80 Last Light         OK  stars 3/3 hops 17 tightest 0.1 nodes 1706

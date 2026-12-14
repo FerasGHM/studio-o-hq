@@ -1,1 +1,1 @@
-{"probe":"idle","levels":85,"idleWins":0,"idleDeaths":0}
+{"probe":"idle","levels":80,"idleWins":0,"idleDeaths":0}

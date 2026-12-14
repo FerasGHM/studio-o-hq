@@ -54,32 +54,27 @@
 {"level":54,"name":"Rose Window","maximinWindowMs":133}
 {"level":55,"name":"Rose Bloom","maximinWindowMs":108}
 {"level":56,"name":"Night Ferry","maximinWindowMs":133}
-{"level":57,"name":"Pulse Line","maximinWindowMs":117}
-{"level":58,"name":"Petal Path","maximinWindowMs":125}
-{"level":59,"name":"Rose Gate","maximinWindowMs":150}
-{"level":60,"name":"Night Market","maximinWindowMs":150}
-{"level":61,"name":"Thornway","maximinWindowMs":133}
-{"level":62,"name":"Nebula Heart","maximinWindowMs":150}
-{"level":63,"name":"Thorn Garden","maximinWindowMs":125}
-{"level":64,"name":"Bloom Line","maximinWindowMs":117}
-{"level":65,"name":"Petal Storm","maximinWindowMs":142}
-{"level":66,"name":"Pull","maximinWindowMs":142}
-{"level":67,"name":"Detour","maximinWindowMs":142}
-{"level":68,"name":"Hook Shot","maximinWindowMs":108}
-{"level":69,"name":"Twin Pull","maximinWindowMs":108}
-{"level":70,"name":"Shortcut","maximinWindowMs":142}
-{"level":71,"name":"Portal Pair","maximinWindowMs":133}
-{"level":72,"name":"Wormhole","maximinWindowMs":133}
-{"level":73,"name":"Relay","maximinWindowMs":133}
-{"level":74,"name":"Ion Patrol","maximinWindowMs":83}
-{"level":75,"name":"Loop the Hole","maximinWindowMs":125}
-{"level":76,"name":"Static Storm","maximinWindowMs":100}
-{"level":77,"name":"Deep Current","maximinWindowMs":117}
-{"level":78,"name":"Gravity Gate","maximinWindowMs":83}
-{"level":79,"name":"Singularity","maximinWindowMs":117}
-{"level":80,"name":"Undertow","maximinWindowMs":108}
-{"level":81,"name":"Far Side","maximinWindowMs":117}
-{"level":82,"name":"Dark Tide","maximinWindowMs":117}
-{"level":83,"name":"Ion Crown","maximinWindowMs":133}
-{"level":84,"name":"Event Horizon","maximinWindowMs":100}
-{"level":85,"name":"Last Light","maximinWindowMs":100}
+{"level":57,"name":"Petal Path","maximinWindowMs":125}
+{"level":58,"name":"Rose Gate","maximinWindowMs":150}
+{"level":59,"name":"Night Market","maximinWindowMs":150}
+{"level":60,"name":"Thornway","maximinWindowMs":133}
+{"level":61,"name":"Nebula Heart","maximinWindowMs":150}
+{"level":62,"name":"Thorn Garden","maximinWindowMs":125}
+{"level":63,"name":"Bloom Line","maximinWindowMs":117}
+{"level":64,"name":"Petal Storm","maximinWindowMs":142}
+{"level":65,"name":"Pull","maximinWindowMs":142}
+{"level":66,"name":"Detour","maximinWindowMs":142}
+{"level":67,"name":"Shortcut","maximinWindowMs":142}
+{"level":68,"name":"Portal Pair","maximinWindowMs":133}
+{"level":69,"name":"Wormhole","maximinWindowMs":133}
+{"level":70,"name":"Ion Patrol","maximinWindowMs":83}
+{"level":71,"name":"Loop the Hole","maximinWindowMs":125}
+{"level":72,"name":"Static Storm","maximinWindowMs":100}
+{"level":73,"name":"Deep Current","maximinWindowMs":117}
+{"level":74,"name":"Gravity Gate","maximinWindowMs":83}
+{"level":75,"name":"Singularity","maximinWindowMs":117}
+{"level":76,"name":"Undertow","maximinWindowMs":108}
+{"level":77,"name":"Far Side","maximinWindowMs":117}
+{"level":78,"name":"Dark Tide","maximinWindowMs":117}
+{"level":79,"name":"Ion Crown","maximinWindowMs":133}
+{"level":80,"name":"Last Light","maximinWindowMs":100}

@@ -1,1 +1,1 @@
-{"level":65,"name":"Petal Storm","medianAttempts":4.5,"firstTry":0.13,"capped":0,"meanAttempts":6.23,"p90":13,"orbitWaitSecPerClear":15.9,"simSecPerClear":32.2}
+{"level":65,"name":"Pull","medianAttempts":3.5,"firstTry":0.3,"capped":0,"meanAttempts":4.07,"p90":8,"orbitWaitSecPerClear":5.2,"simSecPerClear":15.4}

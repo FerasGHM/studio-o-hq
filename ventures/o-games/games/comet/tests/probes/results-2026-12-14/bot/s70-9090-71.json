@@ -1,1 +1,1 @@
-{"level":71,"name":"Portal Pair","medianAttempts":4,"firstTry":0.2,"capped":0,"meanAttempts":4.4,"p90":9,"orbitWaitSecPerClear":6.9,"simSecPerClear":17.5}
+{"level":71,"name":"Loop the Hole","medianAttempts":3.5,"firstTry":0.13,"capped":0,"meanAttempts":4.63,"p90":10,"orbitWaitSecPerClear":27.6,"simSecPerClear":39}

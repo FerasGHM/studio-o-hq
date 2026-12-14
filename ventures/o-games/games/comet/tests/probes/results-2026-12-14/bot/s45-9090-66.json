@@ -1,1 +1,1 @@
-{"level":66,"name":"Pull","medianAttempts":1,"firstTry":0.67,"capped":0,"meanAttempts":1.6,"p90":3,"orbitWaitSecPerClear":3.1,"simSecPerClear":7.9}
+{"level":66,"name":"Detour","medianAttempts":1.5,"firstTry":0.5,"capped":0,"meanAttempts":2.03,"p90":5,"orbitWaitSecPerClear":4.5,"simSecPerClear":10.7}
