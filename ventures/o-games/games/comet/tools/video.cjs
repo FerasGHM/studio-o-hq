@@ -1,7 +1,7 @@
 // Records CrazyGames preview videos from real gameplay driven by solver routes. node tools/video.cjs
 const { chromium } = require('playwright'); const { execSync } = require('child_process'); const fs = require('fs');
 // waits come from each level's recorded 3-star route (lv.route, written by tools/assemble.mjs)
-const CLIPS = [{ level: 16 }, { level: 45 }, { level: 79 }];
+const CLIPS = [{ level: 26 }, { level: 60 }, { level: 79 }];
 (async () => {
   const b = await chromium.launch();
   for (const [W, H, tag, cover] of [[1920, 1080, 'landscape', 'store/cover-d-landscape.png'], [1080, 1620, 'portrait', 'store/cover-d-portrait.png']]) {
