@@ -50,7 +50,7 @@ export function midgameAd(onStart, onEnd) {
 }
 
 // Save data: SDK data module on CrazyGames (synced to the account), localStorage elsewhere.
-const KEY = 'ogames.comet.v2';
+const KEY = 'ogames.comet.v1';
 export function loadData() {
   try {
     const raw = sdk ? sdk.data.getItem(KEY) : localStorage.getItem(KEY);
