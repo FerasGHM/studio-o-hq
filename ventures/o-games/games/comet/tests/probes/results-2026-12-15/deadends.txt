@@ -1,0 +1,1 @@
+DEADENDS=1 node tools/solve.mjs: no output (no dead ends)

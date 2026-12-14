@@ -320,7 +320,7 @@ function drawGoalMarker() {
   const dx = (gx - cam.x) * cam.z, dy = (gy - cam.y) * cam.z;
   const sx = W / 2 + (ROT ? dy : dx), sy = H / 2 + (ROT ? -dx : dy), rr = gp.r * cam.z;
   const top = 64, bot = 34, m = 30, mtop = H < 500 ? 72 : 104; // mtop: keep the marker clear of the HUD and hint toasts
-  const on = sx + rr > m && sx - rr < W - m && sy + rr > top && sy - rr < H - bot;
+  const on = (sx > m && sx < W - m && sy > 24 && sy < H - bot) || (sx + rr > m && sx - rr < W - m && sy + rr > top && sy - rr < H - bot);
   goalMark = { on, x: sx, y: sy };
   if (on) return;
   const cx = W / 2, cy = (top + H - bot) / 2, vx = sx - cx, vy = sy - cy;

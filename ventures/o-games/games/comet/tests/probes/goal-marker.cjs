@@ -32,7 +32,7 @@ const states = JSON.parse(fs.readFileSync(statesF, 'utf8'));
         }
         res.push({ vp, level: i + 1, phase, goalOnScreen: !!(r && r.on), marker: !!(r && !r.on && r.mx != null), ok, why });
         const w = (i < 30 ? 1 : i < 66 ? 2 : 3);
-        const take = (phase === 'start' && (shots === 'all' || (shots === 'nonfit' && r && !r.on))) || (phase === 'mid' && r && !r.on && !worldShot[vp + w]);
+        const take = (phase === 'start' && (shots === 'all' || (shots === 'nonfit' && r && !r.on))) || (phase === 'mid' && r && !worldShot[vp + w] && (!r.on || (i + 1) % 10 === 0));
         if (take) { if (phase === 'mid') worldShot[vp + w] = 1; await p.screenshot({ path: `${out}/${vp}-L${i + 1}-${phase}.jpg`, type: 'jpeg', quality: 70 }); }
       }
     }

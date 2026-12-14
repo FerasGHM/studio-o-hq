@@ -37,7 +37,6 @@ W1=[
  ('g',25,'Hairpin','Climb up, then hairpin back down; two backward spinners flip the throw.'),
  ('g',26,'Sunrise Run','Seven hops, three on small planets: the belt\'s first long route.'),
  ('o',15,None,'The belt\'s exam: backward spin and three mines across four hops.'),
- ('g',27,'Mine Pair','Six hops with two mines flanking the middle and one small planet between them.'),
  ('g',29,'Three Mines','Six hops over a wave with three mines and three backward spinners.'),
  ('g',30,'Switchback','The belt\'s last run: six hops up and down across a wide gap, two mines.'),
 ]
@@ -89,17 +88,17 @@ W3=[
  ('g',65,'Three Wells','Three black holes along a zigzag: keep to the outside of each pull.'),
  ('o',36,None,'A wormhole links the bottom to the goal\'s side: use it or go over.'),
  ('o',39,None,'Loop around the black hole to drop onto the goal below the start.'),
- ('o',37,None,'Two hops skirt the rim of a strong black hole.'),
  ('o',38,None,'A small black hole on one side, a patrolling mine on the other.'),
  ('o',40,None,'A bobbing planet, a black hole and a wormhole that jumps you ahead.'),
  ('g',73,'Undertow','Four moving planets drift past a black hole; a blink, a mine and a sweeper on top.'),
+ ('o',37,None,'Two hops skirt the rim of a strong black hole.'),
  ('g',68,'Rabbit Hole','Four black holes, a wormhole and a mine on a seven-hop route.'),
  ('o',41,None,'Two blinking rings, out of step, beside a black hole.'),
  ('g',74,'Keyhole','A black hole, a wormhole and a sweeper on an eight-hop run with three moving planets.'),
  ('o',42,None,'Thread the gap between two black holes; a sweeper guards the goal.'),
- ('o',43,None,'The goal hides behind a huge planet: swing round it or take the wormhole.'),
- ('o',44,None,'Two sliding planets drift past a black hole to a guarded goal.'),
  ('g',79,'Starfall','Two black holes, a wormhole, two blinking rings, a mine and a sweeper.'),
+ ('o',44,None,'Two sliding planets drift past a black hole to a guarded goal.'),
+ ('o',43,None,'The goal hides behind a huge planet: swing round it or take the wormhole.'),
  ('o',45,None,'The crown: backward spin, a blink, a black hole, a wormhole, a mine and a sweeper.'),
 ]
 def emit(src,i,name,note):
