@@ -16,7 +16,7 @@ else if (w === 1) { spec.diff = +lerp(0.45, 0.58, f).toFixed(2); spec.hops = Mat
 else { spec.diff = +lerp(0.5, 0.62, f).toFixed(2); spec.hops = j < 6 ? 7 : 8; A70 = lerp(4.5, 6.5, f); M70 = 6.5; A45 = lerp(2.0, 2.7, f); }
 const K = +(process.env.K || 3), SEEDS = +(process.env.SEEDS || 40), out = [];
 const jit = [0, -0.04, 0.04];
-for (let s = 1; s <= SEEDS && out.length < K; s++) {
+for (let s = +(process.env.SEED0 || 1); s < +(process.env.SEED0 || 1) + SEEDS && out.length < K; s++) {
   const diff = +(spec.diff + jit[s % 3]).toFixed(2);
   const seed = 50000 + slot * 1000 + (extra ? 500 : 0) + s;
   const lv = generate({ ...spec, diff, seed });
