@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-15",
+ "trend_note": "No new research scan since the 14 Dec weekly scan: portals are filtering AI slop, so originality and craft count most, and seasonal one-offs are too late. Today's games lean on simple touch verbs with physics that reads in one glance (cut, drift, stack). Apps were checked against the run 7 lessons: Paddle's content-generation ban and free incumbents doing the core job.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3.",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Floe",
+   "Swipe to cut the ice floe so the penguin's piece fits between rocks and drifts to the rescue boat.",
+   [
+    4,
+    4,
+    4,
+    4,
+    3,
+    3
+   ],
+   "pass",
+   "22/30. Passes. A fresh cut-and-drift puzzle: every swipe is a decision (smaller piece drifts faster but too small tips the penguin). Preview tested: all 3 levels solvable by a bot, idle loses, and L3 wins in 29/80 grid layouts. Thumbnail reads instantly (penguin on a shrinking floe)."
+  ],
+  [
+   "Lantern Lift",
+   "Release paper lanterns so their rising light reveals a safe path for a night hiker.",
+   [
+    3,
+    4,
+    3,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "19/30. Pretty, but the player only waits for the light; little skill past the first minutes."
+  ],
+  [
+   "Sock Match",
+   "Pair socks tumbling out of a dryer before the pile overflows.",
+   [
+    4,
+    2,
+    2,
+    3,
+    5,
+    3
+   ],
+   "cut",
+   "19/30. Match-pair games are a crowded genre; Originality 2."
+  ],
+  [
+   "Glacier Golf",
+   "Putt across a melting glacier where the ice shape changes every stroke.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Mini-golf with a twist, but the melt makes shots feel random."
+  ],
+  [
+   "Pinwheel Post",
+   "Spin pinwheels to blow a paper letter through a windy town.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Too close to Hot Air Post from run 5; one wind game in the queue is enough."
+  ],
+  [
+   "Kettle Rush",
+   "Keep six kettles from boiling over in a busy cafe.",
+   [
+    4,
+    2,
+    3,
+    3,
+    5,
+    3
+   ],
+   "cut",
+   "20/30. Spinning-plates time management; looks like many cooking games."
+  ],
+  [
+   "Ant Chain",
+   "Drag ants into a living chain to bridge gaps for the colony.",
+   [
+    4,
+    3,
+    3,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "20/30. Fun, but crowd physics in portrait is hard to read at 390 px; close to bridge builders."
+  ],
+  [
+   "Mole Mail",
+   "Tunnel underground to deliver post to burrows while avoiding roots.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. A digging maze; weak 10-second hook."
+  ],
+  [
+   "Paper Plane Pilot",
+   "Fold the plane's wings before launch, then glide through a cardboard city.",
+   [
+    4,
+    3,
+    3,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "20/30. Glide games are common; the fold step adds little."
+  ],
+  [
+   "Shelf Stack",
+   "Stack groceries on a wobbling shop shelf as the cart keeps coming.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Tower-stacking with a skin; Originality 2."
+  ],
+  [
+   "Gutter Run",
+   "Rotate gutter pieces to route rainwater into the garden barrels.",
+   [
+    3,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. A pipe puzzle; the genre is saturated."
+  ],
+  [
+   "Snowball Bully",
+   "Roll a snowball downhill, growing it, to flatten the snowman of a rival.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Grow-the-ball games already rank high on portals; look-alike risk."
+  ],
+  [
+   "Kite Fight Fest",
+   "Cut the rival's kite string by crossing lines in a festival sky.",
+   [
+    4,
+    3,
+    3,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "19/30. Strong hook, but 1v1 AI kite physics is a large build and shallow solo."
+  ],
+  [
+   "Ferry Fill",
+   "Load cars onto a ferry so it stays level as it sails.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Balance-and-load puzzle with little to clip."
+  ],
+  [
+   "Beehive Builder",
+   "Place hex cells so bees reach every flower before winter.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Calm and slow; the first 10 seconds sell nothing."
+  ],
+  [
+   "Owl Post Night",
+   "Fly an owl between windows that light up for only a moment.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Memory flight; close to Echo's dark-cave reveal."
+  ],
+  [
+   "Splash Boots",
+   "Time a kid's jumps through puddles for the biggest splash combos.",
+   [
+    4,
+    2,
+    2,
+    4,
+    5,
+    2
+   ],
+   "cut",
+   "19/30. One-button runner; depth fails past a few minutes."
+  ],
+  [
+   "Peg It",
+   "Peg clothes on a line before the wind blows them away.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. A chore with thin depth."
+  ],
+  [
+   "Cog Clock",
+   "Fit gears so the clock hands reach the right time.",
+   [
+    3,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Gear puzzles exist in many forms; weak clip."
+  ],
+  [
+   "Tide Pool",
+   "Shape sand walls so the retreating tide leaves the crabs a pool.",
+   [
+    3,
+    4,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. Nice idea but water sim cost is high and outcomes are slow to read."
+  ],
+  [
+   "Bubble Wrap Panic",
+   "Pop the right bubbles to keep a parcel from bursting in transit.",
+   [
+    3,
+    2,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. Fidget toy with a score; depth fails."
+  ],
+  [
+   "Giraffe Graze",
+   "Stretch a giraffe's neck through branches to eat leaves without tangling.",
+   [
+    4,
+    3,
+    3,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "19/30. Funny thumbnail, but snake-like body logic and tangles are close to many rope games."
+  ],
+  [
+   "Mirror Maze Mouse",
+   "Turn mirrors so a light beam scares the cat away from the mouse.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Laser-mirror puzzles are well worn."
+  ],
+  [
+   "Drift Bottle",
+   "Guide a message bottle across the ocean by nudging currents.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Slow, and too close to Floe's drift; Floe has the stronger hook."
+  ],
+  [
+   "Hammock Swing",
+   "Swing a hammock to launch a sloth onto fruit trees.",
+   [
+    4,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Good clip, one mechanic, no depth."
+  ],
+  [
+   "Pizza Slice",
+   "Slice a pizza so every guest gets one topping they like.",
+   [
+    4,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Cutting puzzle close to Floe but without motion; Floe's drift makes it live."
+  ],
+  [
+   "Train Couple",
+   "Couple and uncouple wagons to sort a freight train in a tiny yard.",
+   [
+    3,
+    3,
+    4,
+    2,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Deep for puzzle fans but a dull thumbnail."
+  ],
+  [
+   "Glow Path",
+   "Catch fireflies in rhythm to light a path through the woods.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Pretty but shallow."
+  ],
+  [
+   "Sandbag Wall",
+   "Stack sandbags before a flood wave hits the village.",
+   [
+    4,
+    3,
+    3,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "19/30. Physics stacking and water: build cost high, close to Douse's rescue theme."
+  ],
+  [
+   "Skate Ramp",
+   "Draw ramps so a skateboarder lands tricks to the finish.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Draw-a-line games are a crowded portal category."
+  ],
+  [
+   "Elevator Boss",
+   "Run three lifts in a tower so no guest waits too long.",
+   [
+    3,
+    3,
+    4,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Good depth but no hook in the thumbnail."
+  ],
+  [
+   "Pancake Flip",
+   "Flip a stack of pancakes so they land in order.",
+   [
+    4,
+    2,
+    2,
+    4,
+    5,
+    3
+   ],
+   "cut",
+   "20/30. Flip games are common and one-note."
+  ],
+  [
+   "Seed Spitter",
+   "Spit watermelon seeds to plant a garden in odd plots.",
+   [
+    4,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Funny but thin after a few levels."
+  ],
+  [
+   "Crane Claw Zoo",
+   "Use a claw machine to rescue toy animals into matching pens.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Claw machines are a known clip type; Originality 2."
+  ],
+  [
+   "Fog Lighthouse",
+   "Swing a lighthouse beam to steer ships off the rocks at night.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "19/30. Tidy, but steering ships by light is fiddly on touch."
+  ],
+  [
+   "Melting Snowman",
+   "Keep a snowman alive through a sunny day by moving clouds.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Mostly waiting; weak depth."
+  ],
+  [
+   "Stamp Sort",
+   "Sort letters into mail slots by stamp shape as the belt speeds up.",
+   [
+    3,
+    2,
+    2,
+    2,
+    5,
+    2
+   ],
+   "cut",
+   "16/30. A sorting reflex game; seen many times."
+  ],
+  [
+   "Bounce House",
+   "Bounce kids to grab balloons without anyone bumping heads.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Chaotic and shallow."
+  ],
+  [
+   "Hedge Maze Shears",
+   "Trim a hedge maze live so a lost dog finds the exit.",
+   [
+    4,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. Similar to dig-a-path games."
+  ],
+  [
+   "Tiny Tsunami",
+   "Tilt a bathtub so the toy boat surfs to the drain.",
+   [
+    3,
+    3,
+    2,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "16/30. Water sim heavy, short loop."
+  ],
+  [
+   "Domino Delivery",
+   "Place dominoes so the chain rings the doorbell.",
+   [
+    4,
+    2,
+    3,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. Close to Domino Architect, already a near-miss."
+  ],
+  [
+   "Space Laundry",
+   "Catch floating socks in zero-g with a vacuum hose.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Joke premise, thin game."
+  ],
+  [
+   "Cheese Rolling",
+   "Steer a cheese wheel down a steep hill past runners.",
+   [
+    4,
+    2,
+    2,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "19/30. Downhill runner; depth fails."
+  ],
+  [
+   "Lily Pad Hop",
+   "Grow lily pads so a frog can hop to the fly in fewer jumps.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Mild puzzle; not catchy."
+  ],
+  [
+   "Wind Chime",
+   "Tap chimes to match tunes the wind plays.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Simon-says; weak hook."
+  ],
+  [
+   "Candle Keeper",
+   "Shield candle flames from drafts as doors open in a manor.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Whack-a-mole in disguise."
+  ],
+  [
+   "Stilt Walker",
+   "Step two stilts in turn to cross a busy fair.",
+   [
+    4,
+    3,
+    2,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. QWOP-like comedy; frustrating on touch."
+  ],
+  [
+   "Volcano Chef",
+   "Cook on a volcano's lava flow before it hardens.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Mixed metaphor; unclear goal."
+  ],
+  [
+   "Duck Derby Stream",
+   "Blow ducks down a fairground stream past rivals.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Thin racing."
+  ],
+  [
+   "Sky Gardener",
+   "Water floating sky islands so they grow bridges to each other.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Idle-adjacent, slow first minute."
+  ]
+ ],
+ "apps": [
+  [
+   "Wedding seating chart planner",
+   "Drag-and-drop seating with rules (exes apart, kids table).",
+   "cut",
+   "Paying demand exists but free tools (AllSeated, Zola) cover it; look-alike."
+  ],
+  [
+   "Recipe cost calculator for home bakers",
+   "Price cakes from ingredient costs and time.",
+   "cut",
+   "Free spreadsheets and Etsy templates cover it; low willingness to pay."
+  ],
+  [
+   "Pet medication reminder",
+   "Dose times and refill alerts for pets.",
+   "cut",
+   "Store-native need (push alerts); web-only weakens it, and free apps exist."
+  ],
+  [
+   "Language flashcards from your own reading",
+   "Turn pasted articles into spaced-repetition cards.",
+   "cut",
+   "LingQ, Readlang and Anki plugins already do it; look-alike."
+  ],
+  [
+   "Resume tailoring with AI",
+   "Rewrite a CV per job ad.",
+   "cut",
+   "AI-output product; Paddle's 'content generation' risk (run 7 lesson), and dozens of rivals."
+  ],
+  [
+   "Freelancer invoice tracker",
+   "Send invoices and track who paid.",
+   "cut",
+   "Wave and Zoho Invoice are free; no wedge."
+  ],
+  [
+   "Plant watering schedule",
+   "Tells you when to water each plant.",
+   "cut",
+   "Planta and Greg dominate stores; web adds nothing."
+  ],
+  [
+   "Running pace planner",
+   "Race-day split plans from a target time.",
+   "cut",
+   "Free calculators everywhere; no paying demand."
+  ],
+  [
+   "Family chore points board",
+   "Points and rewards for household chores.",
+   "cut",
+   "OurHome and free printables; families buy native apps, not web."
+  ],
+  [
+   "Browser PDF signer",
+   "Fill and sign PDFs in the browser.",
+   "cut",
+   "Adobe, Smallpdf and iLovePDF own search; can't win marketing."
+  ],
+  [
+   "Garage sale pricing guide",
+   "Suggest prices for used items from photos.",
+   "cut",
+   "AI output and no data moat; eBay sold listings are free."
+  ],
+  [
+   "Tabletop RPG initiative tracker",
+   "Track turns and HP for game masters.",
+   "cut",
+   "Free tools (Owlbear, D&D Beyond) cover it; tiny payers."
+  ],
+  [
+   "Guitar chord transposer",
+   "Shift chord sheets to a new key.",
+   "cut",
+   "Ultimate Guitar does it free; look-alike."
+  ],
+  [
+   "Study timetable maker for GCSE",
+   "Revision plans counted back from exam dates.",
+   "cut",
+   "Free planners from exam boards and Seneca; weak payment proof."
+  ],
+  [
+   "Habit streak tracker",
+   "Daily habit check-ins with streaks.",
+   "cut",
+   "Saturated store category; web can't send reliable reminders."
+  ],
+  [
+   "Subtitle timing fixer",
+   "Shift and sync subtitle files.",
+   "cut",
+   "Free tools (Subtitle Edit) do it; no payers."
+  ],
+  [
+   "Moving-house checklist",
+   "Task list counted back from moving day.",
+   "cut",
+   "Free checklists; one-time use."
+  ],
+  [
+   "Board game score keeper",
+   "Scores for many board games in one app.",
+   "cut",
+   "Free apps exist and willingness to pay is near zero."
+  ],
+  [
+   "Barista latte ratio calculator",
+   "Brew ratios and timers for espresso.",
+   "cut",
+   "Free calculators and niche demand; no proof of payment on the web."
+  ],
+  [
+   "Photo-to-sticker maker",
+   "Cut out photo subjects as printable stickers.",
+   "cut",
+   "Free background removers and Canva; AI output risk with Paddle."
+  ]
+ ]
+}
