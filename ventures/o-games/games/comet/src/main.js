@@ -41,7 +41,7 @@ let parts = [], trail = [], pops = [], shake = 0, squash = 0, slow = 1, flash = 
 let deadT = 0, clearT = 0, fadeIn = 0, doomed = false, kipPx = 0; // doomed: this flight can no longer catch anything (miss); fast-forward it
 let cam = { x: 0, y: 0, z: 1, init: false };
 window.addEventListener('resize', () => { cam.init = false; });
-let clearsSinceAd = 0, lastAd = 0;
+let clearsSinceAd = 0, lastAd = 0, lastOffer = -1e9;
 let tutorial = false;
 let revived = false;
 let onStep = null; // test/recording hook
@@ -66,6 +66,7 @@ function startEndless() {
 }
 function resetFx() { doomed = false; parts = []; trail = []; pops = []; deadT = 0; clearT = 0; slow = 1; fadeIn = 0.25; time = 0; }
 function retry() {
+  if (advancing) return;
   if (mode === 'endless') { startEndless(); return; }
   st = createState(lv); resetFx(); fadeIn = 0.2;
   setScene('game');
@@ -83,7 +84,7 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
 // iOS Safari unlocks audio only inside certain gestures (touchend/click), so resume on all of them.
 for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => { initAudio(); resumeAudio(); }, { capture: true, passive: true });
 window.addEventListener('keydown', e => {
-  if (e.repeat) return;
+  if (e.repeat || advancing) return;
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Enter') {
     e.preventDefault();
     if (scene === 'game' || scene === 'clear') press();
@@ -146,12 +147,22 @@ function onClear() {
   PF.gameplayStop();
   setTimeout(() => setScene('clear', { stars: st.stars.slice(), newSkin, worldDone }), 420);
 }
+// advancing: a break (and its midgame ad) is in progress. Every way off the card (Next, overlay tap, Space,
+// Again, card icons) is ignored until the ad finishes or errors, so a second input can't start play under the ad.
+let advancing = false;
 async function nextLevel() {
-  sfx.click();
+  if (advancing) return;
+  advancing = true; sfx.click();
   const next = li + 1;
-  await maybeAd();
+  try { await maybeAd(); } finally { advancing = false; }
   if (next >= LEVELS.length) { setScene('map'); return; }
   startLevel(next);
+}
+async function againEndless(withAd) {
+  if (advancing) return;
+  advancing = true; sfx.click();
+  try { if (withAd) { clearsSinceAd += 2; await maybeAd(); } } finally { advancing = false; }
+  startEndless();
 }
 async function maybeAd() {
   const now = performance.now() / 1000;
@@ -376,7 +387,7 @@ function drawTutorial() {
     drawHand(g);
     g.restore(); g.save(); g.textAlign = 'center';
     g.font = `700 ${Math.round(24 * Math.max(0.8, s))}px Fredoka, system-ui, sans-serif`;
-    g.fillStyle = '#ffffff'; g.fillText('TAP!', W / 2, H - 46);
+    g.fillStyle = '#ffffff'; g.fillText(PF.deviceType() === 'desktop' ? 'CLICK!' : 'TAP!', W / 2, H - 46);
   } else {
     g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillText(PF.deviceType() === 'desktop' ? 'Click when dots reach the flag' : 'Tap when dots reach the flag', W / 2, H - 46);
   }
@@ -411,7 +422,7 @@ const ICON = {
   back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   infinity: '<svg viewBox="0 0 24 24"><path d="M7 8.5a3.5 3.5 0 1 0 0 7c3 0 7-7 10-7a3.5 3.5 0 1 1 0 7c-3 0-7-7-10-7z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
 };
-const iconBtn = (name, label, on, cls = '') => h('button', { class: 'ibtn ' + cls, 'aria-label': label, title: label, html: ICON[name], onclick: e => { e.stopPropagation(); sfx.click(); on(); } });
+const iconBtn = (name, label, on, cls = '') => h('button', { class: 'ibtn ' + cls, 'aria-label': label, title: label, html: ICON[name], onclick: e => { e.stopPropagation(); if (advancing) return; sfx.click(); on(); } });
 
 // HUD
 const hud = h('div', { class: 'hud' });
@@ -505,7 +516,10 @@ function clearPanel({ stars, newSkin, worldDone }) {
 
 function overPanel({ score, best, isBest }) {
   // rewarded continue only once an ad has played this session; no midgame on a card that offers it
-  const offer = !revived && PF.rewardedOffer();
+  // capped: at most one offer per 3 minutes (not on every death)
+  const now = performance.now() / 1000;
+  const offer = !revived && PF.rewardedOffer() && now - lastOffer >= 180;
+  if (offer) lastOffer = now;
   return h('div', { class: 'overlay' }, h('div', { class: 'card' },
     h('h2', {}, isBest ? 'New best!' : 'Lost in space'),
     h('div', { class: 'score' }, String(score)),
@@ -513,7 +527,7 @@ function overPanel({ score, best, isBest }) {
     offer ? h('button', { class: 'btn', 'data-a': 'rewarded', onclick: async e => { e.stopPropagation(); const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; sfx.click(); const ok = await PF.rewardedAd(() => setAdPause(true), () => setAdPause(false)); setAdPause(false); if (ok) revive(); else btn.replaceWith(h('div', { class: 'sub', 'data-a': 'noad' }, 'No ad right now')); } }, h('span', { html: ICON.play }), 'Continue (watch ad)') : null,
     h('div', { class: 'row' },
       iconBtn('map', 'Levels', () => setScene('map')),
-      h('button', { class: 'btn primary big', onclick: async e => { e.stopPropagation(); sfx.click(); if (!offer) { clearsSinceAd += 2; await maybeAd(); } startEndless(); } }, h('span', { html: ICON.retry }), 'Again'))));
+      h('button', { class: 'btn primary big', onclick: e => { e.stopPropagation(); againEndless(!offer); } }, h('span', { html: ICON.retry }), 'Again'))));
 }
 
 function mapPanel(wsel) {

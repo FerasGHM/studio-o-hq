@@ -7,8 +7,8 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.p
 const b = await chromium.launch();
 
 // stub SDK: ads behave per window.__adPlan[type] = 'play' | <adError code>; device type from opts.device
-const stub = ({ device, plan, fresh }) => {
-  window.__adPlan = plan; window.__adCalls = []; window.__texts = new Set();
+const stub = ({ device, plan, fresh, delay }) => {
+  window.__adPlan = plan; const D = delay || { start: 20, dur: 50 }; window.__adCalls = []; window.__adLog = []; window.__texts = new Set();
   const ft = CanvasRenderingContext2D.prototype.fillText;
   CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.__texts.add(String(t)); return ft.call(this, t, ...a); };
   const store = {};
@@ -21,7 +21,7 @@ const stub = ({ device, plan, fresh }) => {
     user: { systemInfo: { device: { type: device }, locale: 'en-US' } },
     data: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
     ad: { requestAd: (type, cb) => { window.__adCalls.push(type); const r = window.__adPlan[type] || 'unfilled';
-      setTimeout(() => { if (r === 'play') { cb.adStarted && cb.adStarted(); setTimeout(() => cb.adFinished && cb.adFinished(), 50); } else cb.adError && cb.adError({ code: r, message: r }); }, 20); } },
+      setTimeout(() => { if (r === 'play') { window.__adLog.push('start:' + window.__game.scene); cb.adStarted && cb.adStarted(); setTimeout(() => { window.__adLog.push('end:' + window.__game.scene); cb.adFinished && cb.adFinished(); }, D.dur); } else cb.adError && cb.adError({ code: r, message: r }); }, D.start); } },
   } };
 };
 async function open(opts, vp = { width: 960, height: 540 }) {
@@ -75,6 +75,17 @@ const clickAgain = async p => { await p.evaluate(() => [...document.querySelecto
   ok(p.errs.length === 0, 'basic: no page errors ' + p.errs.join(' | '));
   await p.context().close();
 }
+// 1b. Rewarded offer cap: not offered again within 3 minutes, offered again after.
+{
+  const p = await open({ device: 'desktop', plan: { midgame: 'play', rewarded: 'play' } });
+  await p.clock.fastForward(61000); await clearAndNext(p);
+  ok(await endlessOver(p) && await hasRewarded(p), 'cap: first run offers rewarded');
+  await clickAgain(p);
+  ok(await endlessOver(p) && !(await hasRewarded(p)), 'cap: next run within 3 min does not');
+  await p.clock.fastForward(181000); await clickAgain(p);
+  ok(await endlessOver(p) && await hasRewarded(p), 'cap: offered again after 3 min');
+  await p.context().close();
+}
 // 2. Adblock behaves the same as adsDisabled.
 {
   const p = await open({ device: 'desktop', plan: { midgame: 'adblock', rewarded: 'adblock' } });
@@ -95,6 +106,7 @@ const clickAgain = async p => { await p.evaluate(() => [...document.querySelecto
   const n0 = await p.evaluate(() => window.__adCalls.length);
   await clickAgain(p);
   ok((await p.evaluate(() => window.__adCalls.length)) === n0, 'full: "Again" on a card offering rewarded requests no midgame');
+  await p.clock.fastForward(181000); // the rewarded offer is capped to once per 3 minutes
   ok(await endlessOver(p), 'full: next endless run ends');
   await p.evaluate(() => document.querySelector('[data-a=rewarded]').click()); await p.clock.runFor(800);
   ok((await p.evaluate(() => window.__adCalls.at(-1))) === 'rewarded' && await p.evaluate(() => window.__game.scene === 'game'), 'full: a watched rewarded ad revives the run');
@@ -110,6 +122,46 @@ const clickAgain = async p => { await p.evaluate(() => [...document.querySelecto
   await p.evaluate(() => document.querySelector('[data-a=rewarded]').click()); await p.clock.runFor(800);
   ok(await p.evaluate(() => window.__game.scene === 'over'), 'error: no revive on adError');
   ok(!(await hasRewarded(p)) && await p.evaluate(() => document.querySelector('[data-a=noad]')?.textContent === 'No ad right now'), 'error: button removed, "No ad right now" shown');
+  await p.context().close();
+}
+// 4b. Second input while a midgame is requested or playing (gate 3): request 1 s, ad 1.5 s. Nothing may start play
+//     until the ad finishes; exactly one request per break.
+const prepClear = async (p, L) => {
+  await p.evaluate(L => { const g = window.__game; g.startLevel(L - 1); const waits = g.lv.route; let hop = 0, arrive = 0, was = true;
+    g.onStep = st => { if (st.mode === 'orbit' && !was) arrive = st.t; was = st.mode === 'orbit';
+      if (st.mode === 'orbit' && hop < waits.length && Math.round((st.t - arrive) * 120) >= waits[hop]) { hop++; g.press(); } }; }, L);
+  for (let i = 0; i < 400 && !(await p.evaluate(() => window.__game.scene === 'clear')); i++) await p.clock.runFor(100);
+  await p.evaluate(() => { window.__game.onStep = null; }); await p.clock.runFor(1000);
+};
+for (const [name, act] of [
+  ['double-click Next', async p => { const nx = () => p.evaluate(() => [...document.querySelectorAll('.btn.primary')].find(x => /Next/.test(x.textContent))?.click()); await nx(); await p.clock.runFor(150); await nx(); }],
+  ['double-tap clear overlay', async p => { await p.mouse.click(20, 520); await p.clock.runFor(150); await p.mouse.click(20, 520); }],
+  ['Space then Space during request', async p => { await p.keyboard.press('Space'); await p.clock.runFor(400); await p.keyboard.press('Space'); await p.clock.runFor(300); await p.mouse.click(20, 520); }],
+]) {
+  const p = await open({ device: 'desktop', plan: { midgame: 'play' }, delay: { start: 1000, dur: 1500 } });
+  await p.clock.fastForward(61000); await prepClear(p, 10);
+  const lv0 = await p.evaluate(() => window.__game.lv.name);
+  await act(p);
+  const mid = []; for (let t = 0; t < 4000; t += 100) { await p.clock.runFor(100); const [sc, ended] = await p.evaluate(() => [window.__game.scene, window.__adLog.some(x => x.startsWith('end'))]); if (ended) break; mid.push(sc); }
+  await p.clock.runFor(1200);
+  const r = await p.evaluate(() => ({ calls: window.__adCalls.length, log: window.__adLog, scene: window.__game.scene, lv: window.__game.lv.name }));
+  ok(r.calls === 1 && mid.every(s => s === 'clear') && r.log.join() === 'start:clear,end:clear' && r.scene === 'game' && r.lv !== lv0,
+    `double input (${name}): stays on the card until the ad ends, 1 request, then next level ${JSON.stringify(r)} ${mid.join('/')}`);
+  ok(p.errs.length === 0, `double input (${name}): no page errors`);
+  await p.context().close();
+}
+{
+  const p = await open({ device: 'desktop', plan: { midgame: 'play' }, delay: { start: 1000, dur: 1500 } });
+  // rewarded offer not shown (no ad played yet), so "Again" takes a midgame break
+  ok(await endlessOver(p) && !(await hasRewarded(p)), 'double input (Again): card without rewarded offer');
+  await p.clock.fastForward(61000);
+  const ag = () => p.evaluate(() => [...document.querySelectorAll('.btn.primary')].find(x => /Again/.test(x.textContent))?.click());
+  await ag(); await p.clock.runFor(150); await ag(); await p.keyboard.press('Space');
+  const mid = []; for (let t = 0; t < 4000; t += 100) { await p.clock.runFor(100); const [sc, ended] = await p.evaluate(() => [window.__game.scene, window.__adLog.some(x => x.startsWith('end'))]); if (ended) break; mid.push(sc); }
+  await p.clock.runFor(1200);
+  const r = await p.evaluate(() => ({ calls: window.__adCalls.length, log: window.__adLog, scene: window.__game.scene }));
+  ok(r.calls === 1 && mid.every(s => s === 'over') && r.log.join() === 'start:over,end:over' && r.scene === 'game',
+    `double input (Again + Space): stays on the card until the ad ends, 1 request ${JSON.stringify(r)} ${mid.join('/')}`);
   await p.context().close();
 }
 // 5. Tutorial text follows the SDK device type (1-1 on a fresh save).
