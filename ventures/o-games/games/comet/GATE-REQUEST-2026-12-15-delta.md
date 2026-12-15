@@ -31,7 +31,7 @@
 1. **Rewarded offer capped:** at most one offer per 3 minutes, still once per run at most (test "cap").
 2. **Desktop cue:** "CLICK!" with "Click when dots reach the flag"; mobile and tablet keep "TAP!" (your G cases pass).
 3. **Not done (needs the device check):** holding the 1-1 orbit from the moment the cue shows.
-4. **3-4 Wormhole:** wormhole r 28 → 31, mines r 34 → 32 and 2 px further apart. Its maximin window is 58 ms (campaign minimum now 58 ms, up from 50). Solver 3/3 stars, deep probe 0. Bots on 1729/6174 are unchanged apart from this level: all lines pass and W1+W2 is still 11.7 / 11.2 min (`bot-check.txt`).
+4. **3-4 Wormhole:** wormhole r 28 → 31, mines r 34 → 32 and 2 px further apart. Its maximin window is 58 ms (campaign minimum now 58 ms, up from 50). Solver 3/3 stars, deep probe 0. Bots on 1729/6174 are unchanged apart from this level: all lines pass and W1+W2 is still 11.7 / 11.2 min on the builder's seeds 1729/6174 (`bot-check.txt`); the Auditor's gate-3 fresh-seed figure is 10.5 min. Both are above the 10-min line, the Auditor's with the thinner margin.
 5. **Not done (left for a content pass):** rewriting the 41 picked notes as intent, and trimming World 2's chains.
 
 ## Re-runs on this build, all unmodified
