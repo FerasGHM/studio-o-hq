@@ -447,12 +447,17 @@ function results() {
   for (let i = 0; i < stars; i++) setTimeout(() => sfx.star(i), 250 + i * 280);
   if (stars) { sfx.win(); PF.happytime(); } else sfx.lose();
   if (stars && !prev.stars && li === LEVELS.length - 1) toast('Every call-out answered!');
-  o.querySelector('[data-a=retry]').onclick = () => { sfx.ui(); o.remove(); afterBreak(() => isDaily ? startDaily() : startLevel(li)); };
-  o.querySelector('[data-a=garage]').onclick = () => { sfx.ui(); showGarage(() => isDaily ? showTitle() : startLevel(stars && canNext ? li + 1 : li)); };
-  o.querySelector('[data-a=levels]').onclick = () => { sfx.ui(); showMap(isDaily ? null : lv.w); };
-  const nx = o.querySelector('[data-a=next]'); if (nx) nx.onclick = () => { sfx.ui(); o.remove(); afterBreak(() => startLevel(li + 1)); };
+  // a break with a possible midgame ad: the card stays up with every button inert until the ad ends or errors, so a double
+  // click/tap/key can't start play under the ad or request a second ad (CrazyGames ad rules)
+  let leaving = false;
+  const leave = fn => { if (leaving) return; leaving = true; sfx.ui(); o.querySelectorAll('button').forEach(b => { b.disabled = true; }); o.classList.add('busy'); afterBreak(() => { o.remove(); fn(); }); };
+  o.querySelector('[data-a=retry]').onclick = () => leave(() => isDaily ? startDaily() : startLevel(li));
+  o.querySelector('[data-a=garage]').onclick = () => { if (leaving) return; sfx.ui(); showGarage(() => isDaily ? showTitle() : startLevel(stars && canNext ? li + 1 : li)); };
+  o.querySelector('[data-a=levels]').onclick = () => { if (leaving) return; sfx.ui(); showMap(isDaily ? null : lv.w); };
+  const nx = o.querySelector('[data-a=next]'); if (nx) nx.onclick = () => leave(() => startLevel(li + 1));
   const db = o.querySelector('[data-a=double]');
   if (db) db.onclick = async () => {
+    if (leaving) return;
     db.disabled = true;
     const r = await PF.rewardedAd(() => hardMute(true), () => hardMute(false));
     if (r.ok) { save.cash += total; persist(); o.querySelector('.bal').textContent = '$' + save.cash; db.remove(); sfx.buy(); toast(`+$${total} added`); }
@@ -491,8 +496,8 @@ function showTitle() {
     <div class="tbar">${soundBtns()}</div>
     ${save.cash ? `<div class="tbar l"><div class="money"><span class="coin"></span>$${save.cash}</div></div>` : ''}`, 'title');
   o.querySelector('[data-a=play]').onclick = () => { sfx.ui(); startLevel(nextLevel()); };
-  o.querySelector('[data-a=levels]').onclick = () => { sfx.ui(); showMap(); };
-  o.querySelector('[data-a=garage]').onclick = () => { sfx.ui(); showGarage(); };
+  o.querySelector('[data-a=levels]').onclick = () => { if (leaving) return; sfx.ui(); showMap(); };
+  o.querySelector('[data-a=garage]').onclick = () => { if (leaving) return; sfx.ui(); showGarage(); };
   const dl = o.querySelector('[data-a=daily]'); if (dl) dl.onclick = () => { sfx.ui(); if (save.daily === today()) toast('Come back tomorrow for a new one'); else startDaily(); };
   wireSound(o);
 }
@@ -517,7 +522,7 @@ function showMap(world) {
     <div class="row"><button class="btn primary" data-a="garage">${I.wrench}Garage</button></div>`, 'page');
   o.style.background = `url(${panorama(world)}) center bottom / cover no-repeat, #2e2a5c`;
   o.querySelector('[data-a=home]').onclick = () => { sfx.ui(); showTitle(); };
-  o.querySelector('[data-a=garage]').onclick = () => { sfx.ui(); showGarage(() => showMap(world)); };
+  o.querySelector('[data-a=garage]').onclick = () => { if (leaving) return; sfx.ui(); showGarage(() => showMap(world)); };
   o.querySelectorAll('.tab').forEach(t => t.onclick = () => { sfx.ui(); if (!t.classList.contains('locked')) showMap(+t.dataset.w); else toast('Finish the last district first'); });
   o.querySelectorAll('.node:not(.locked)').forEach(n => n.onclick = () => { sfx.ui(); startLevel(+n.dataset.i); });
 }
@@ -588,7 +593,7 @@ function showGarage(back) {
 let toastEl = null, toastT = 0;
 function toast(s, ms = 1800) {
   if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast'; document.body.appendChild(toastEl); }
-  toastEl.textContent = s; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms);
+  toastEl.textContent = s; toastEl.classList.toggle('low', !!ui.querySelector('.overlay .card')); toastEl.classList.add('on'); // over a card: below it, not on its top stripe clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms);
 }
 
 // ---------------- boot
