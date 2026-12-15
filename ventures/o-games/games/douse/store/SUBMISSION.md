@@ -1,6 +1,14 @@
 # Douse: CrazyGames submission package
 
-Prepared 2026-12-14 for build `c66e4b3` (Douse source as of `cbe1a2c`, gate 7 SHIP). The build is frozen. Nothing in `src/` was changed for this package.
+**Build to submit:** Douse source as of `0efbc0e` (2026-12-15). That build carries:
+- the gate-8 SDK fixes (`da9837a`);
+- the midgame-break hardening: the card stays up until the ad ends, and the toast sits below the card.
+
+It is pending the Auditor's scoped delta gate.
+- Earlier builds: gate 7 SHIP was `c66e4b3` (source `cbe1a2c`); the gate-8 delta SHIP was `da9837a`.
+- Build it with `node tools/build.mjs`. Upload `dist/index.html`, the single file at 449 KB.
+
+The package was first prepared 2026-12-14 against `c66e4b3`. Nothing in the metadata, covers or videos depends on the later changes.
 
 Requirements were checked on 2026-12-14 against these pages:
 - docs.crazygames.com/requirements/technical
@@ -119,7 +127,7 @@ The capture runs on Playwright's paused fake clock, so every frame is exactly 1/
 | Initial download < 20 MB (mobile homepage) | OK (449 KB) |
 | Relative paths only | OK (single file; fonts and sounds inlined) |
 
-**Update 2026-12-14: items 1-3 below are fixed in `da9837a` (tests/sdk.mjs) and await the Auditor's scoped delta gate.**
+**Update: items 1-3 below were fixed in `da9837a` (tests/sdk.mjs) and passed the gate-8 delta. The 'Partial' row (block the UI during the ad request) is fixed in `0efbc0e` (tests/adbreak.mjs).**
 
 **Before Full Launch (after the freeze lifts), one small change set:**
 1. Fix the rewarded button in Basic Launch and on `adError`.

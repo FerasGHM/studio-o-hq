@@ -1,5 +1,41 @@
 # Douse: builder progress notes
 
+## 2026-12-15: midgame-ad break hardening (scoped delta)
+
+The GM asked me to check Douse for Comet Kip's gate-3 bug: a double tap while a midgame ad loads starts play under the ad. Evidence is in `tools/evidence/gate9/`.
+
+**Finding on `da9837a` (the gate-8 build):** the bug was **not** present.
+- Play never started under the ad, and each break made exactly one request.
+- However, Next and Retry removed the result card at once. The game scene sat there with no UI while the ad loaded.
+- The ad rules ask that the game and UI stay blocked until `adFinished`/`adError`.
+- `tests/adbreak.mjs` on that build: 9 FAIL, all "card stays until the ad ends" (`adbreak-on-da9837a.log`).
+
+**Fix (`src/main.js`, results card only):**
+- Next and Retry go through one `leave()`. It disables every card button and keeps the card up until `afterBreak` resolves (ad ended, errored, or no ad due).
+- Only then does it remove the card and start the call-out.
+- Garage, Levels and Watch-ad ignore clicks once leaving.
+
+**Toast (Auditor nit, since the build was open anyway):** while a result card is up, the toast sits at the bottom of the screen (`.toast.low`) instead of on the card's top stripe.
+
+**New tests:**
+- `tests/adbreak.mjs`: 45/45. It covers:
+  - Next and Retry × double click, double tap (touch), Space ×2 and Enter ×2;
+  - a second press during the load;
+  - the ad-errors case.
+  
+  For each, it checks one request, no play under the ad, the card staying up, and play starting right after the ad. It runs on a paused fake clock, so slow input can't let the ad finish unseen.
+- `tests/toast-card.mjs`: 3/3. The toast is clear of the card and its buttons, and on screen, at 1280x720, 390x844 and 844x390. On `da9837a` it overlapped the card at 1280x720 and 844x390.
+- e2e and sdk tests: ALL PASS.
+
+**Gate-7 probes (unmodified):**
+- All 23 sim logs are byte-identical to the gate-8 run.
+- Browser literal arc: 5/5 at all three sizes. 4x throttle: 10/10.
+- tickall: 0/80. ui3: identical. firsthint4 desk/phone: OK. load: 0 errors.
+- touch-1-9 is unchanged (a known item).
+
+**Docs:**
+- `tools/evidence/gate8/sdk-test-on-c66e4b3.log` was a run against the new build by mistake (the test reads `dist` from the current directory). It is replaced by a real run from a c66e4b3 worktree: 11 FAIL.
+
 ## 2026-12-14 (late): SDK change set for a scoped delta gate (task 23)
 
 The GM approved three fixes from `store/SUBMISSION.md` section 4; nothing else changed. Only `src/platform.js` and `src/main.js` changed; `sim.js`, `levels.js`, art, audio and CSS are untouched. Evidence: `tools/evidence/gate8/`.
