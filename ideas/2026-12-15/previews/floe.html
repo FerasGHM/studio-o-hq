@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floe: preview</title>
+<style>html,body{margin:0;height:100%;background:#0e3a5c;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;position:absolute;inset:0;margin:auto}</style></head><body><canvas id="c"></canvas>
+<script>
+{
+const VH=960;let VW=540;const cv=document.getElementById('c'),g=cv.getContext('2d');
+let sc=1;function fit(){const d=devicePixelRatio||1;VW=Math.round(Math.max(440,Math.min(1500,innerWidth/innerHeight*VH)));sc=Math.min(innerWidth/VW,innerHeight/VH);cv.style.width=VW*sc+'px';cv.style.height=VH*sc+'px';cv.width=VW*sc*d;cv.height=VH*sc*d;g.setTransform(sc*d,0,0,sc*d,0,0)}
+addEventListener('resize',fit);fit();
+let ac=null;function au(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function tone(f,t,type='sine',v=.1,f2){if(!ac||window.__silent)return;const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+t);gn.gain.setValueAtTime(v,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
+function crack(){if(!ac||window.__silent)return;const n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);n.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1200;const gn=ac.createGain();gn.gain.value=.25;n.connect(f).connect(gn).connect(ac.destination);n.start();tone(160,.3,'triangle',.06,60)}
+// world column is 440 wide, centred; current flows down; boat dock at the bottom
+const CW=440,X0=()=>(VW-CW)/2,BOATY=860,AMIN=2600;
+// level: floes as polygons (column coords), penguin pos, rocks [x,y,r], cuts allowed, current speed
+const box=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+const LV=[
+{name:'Too wide',floes:[box(90,120,260,170)],peng:[220,200],rocks:[[70,470,90],[370,470,90]],cuts:2,cur:45},
+{name:'Zig zag',floes:[box(80,100,280,190)],peng:[170,150],rocks:[[30,400,80],[310,400,80],[150,680,80],[420,680,80]],cuts:3,cur:45},
+{name:'Thin ice',floes:[[[70,110],[370,90],[380,260],[60,280]],box(150,300,140,60)],peng:[110,140],rocks:[[0,500,100],[350,500,100],[250,720,40]],cuts:3,cur:50}];
+let lv=0,L,floes=[],rocks=[],peng=null,state='title',t=0,cuts=0,drag=null,parts=[],result='',shake=0,hint=1,stars=0,why='',wobble=0;
+function area(p){let a=0;for(let i=0;i<p.length;i++){const[x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];a+=x1*y2-x2*y1}return Math.abs(a)/2}
+function cent(p){let x=0,y=0;for(const q of p){x+=q[0];y+=q[1]}return[x/p.length,y/p.length]}
+function inside(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function mkFloe(poly){return{p:poly.map(q=>q.slice()),vx:0,vy:0,a:area(poly)}}
+function load(i){lv=i;L=LV[i];floes=L.floes.map(mkFloe);rocks=L.rocks.map(r=>r.slice());peng={x:L.peng[0],y:L.peng[1],f:null};for(const f of floes)if(inside(f.p,peng.x,peng.y))peng.f=f;state='play';t=0;cuts=0;parts=[];result='';why=''}
+// split a convex polygon by the infinite line through a,b
+function split(p,a,b){const side=q=>(b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]);const A=[],B=[];
+ for(let i=0;i<p.length;i++){const P=p[i],Q=p[(i+1)%p.length],sp=side(P),sq=side(Q);if(sp>=0)A.push(P);if(sp<=0)B.push(P);if(sp*sq<0){const k=sp/(sp-sq),X=[P[0]+(Q[0]-P[0])*k,P[1]+(Q[1]-P[1])*k];A.push(X);B.push(X)}}
+ return A.length>=3&&B.length>=3&&area(A)>40&&area(B)>40?[A,B]:null}
+function segHitsPoly(p,a,b){// does segment a-b cross the polygon's interior? check two crossings
+ let n=0;for(let i=0;i<p.length;i++){const P=p[i],Q=p[(i+1)%p.length];if(segX(a,b,P,Q))n++}return n>=2}
+function segX(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0}
+function cut(a,b,silent){if(cuts>=L.cuts||state!=='play')return false;let any=false;const nf=[];
+ for(const f of floes){if(!segHitsPoly(f.p,a,b)){nf.push(f);continue}const s=split(f.p,a,b);if(!s){nf.push(f);continue}any=true;
+  const nx=-(b[1]-a[1]),ny=b[0]-a[0],nl=Math.hypot(nx,ny);const[f1,f2]=s.map(mkFloe);const push=26;
+  for(const[ff,sg]of[[f1,1],[f2,-1]]){const c=cent(ff.p),sd=Math.sign((nx*(c[0]-a[0])+ny*(c[1]-a[1])))||sg;ff.vx=f.vx+nx/nl*push*sd;ff.vy=f.vy+ny/nl*push*sd;nf.push(ff)}
+  if(peng.f===f)peng.f=inside(f1.p,peng.x,peng.y)?f1:f2;
+  if(!silent)for(let k=0;k<14;k++){const u=Math.random(),x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u;if(inside(f.p,x,y))parts.push({x,y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,l:.6,c:'#e8f6ff'})}}
+ if(!any)return false;floes=nf;cuts++;shake=5;if(!silent)crack();hint=0;
+ if(peng.f.a<AMIN){state='done';result='lose';why='Penguin\'s piece was too small and tipped over';if(!silent)setTimeout(()=>tone(200,.6,'triangle',.07,90),200)}
+ return true}
+function polyCircle(p,cx,cy,r){// returns push vector if overlapping
+ if(inside(p,cx,cy)){let best=1e9,bx=0,by=0;for(let i=0;i<p.length;i++){const[x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),nx=dy/l,ny=-dx/l,d=(cx-x1)*nx+(cy-y1)*ny;const dd=Math.abs(d)+r;if(dd<best){best=dd;bx=-nx*Math.sign(d||1)*dd;by=-ny*Math.sign(d||1)*dd}}return[bx,by]}
+ let md=1e9,mx=0,my=0;for(let i=0;i<p.length;i++){const[x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy;let u=((cx-x1)*dx+(cy-y1)*dy)/l2;u=Math.max(0,Math.min(1,u));const px=x1+dx*u,py=y1+dy*u,d=Math.hypot(cx-px,cy-py);if(d<md){md=d;mx=px;my=py}}
+ if(md<r){const nx=(mx-cx)/(md||1),ny=(my-cy)/(md||1);return[nx*(r-md),ny*(r-md)]}return null}
+function sat(A,B){let min=1e9,ax=0,ay=0;for(const P of[A,B])for(let i=0;i<P.length;i++){const[x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length];let nx=y2-y1,ny=x1-x2;const l=Math.hypot(nx,ny);nx/=l;ny/=l;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const q of A){const d=q[0]*nx+q[1]*ny;a0=Math.min(a0,d);a1=Math.max(a1,d)}for(const q of B){const d=q[0]*nx+q[1]*ny;b0=Math.min(b0,d);b1=Math.max(b1,d)}const o=Math.min(a1,b1)-Math.max(a0,b0);if(o<=0)return null;if(o<min){min=o;const[ca,cb]=[cent(A),cent(B)];const s=((cb[0]-ca[0])*nx+(cb[1]-ca[1])*ny)>0?1:-1;ax=nx*o*s;ay=ny*o*s}}return[ax,ay]}
+function mv(f,dx,dy){for(const q of f.p){q[0]+=dx;q[1]+=dy}if(peng.f===f){peng.x+=dx;peng.y+=dy}}
+function step(dt){t+=dt;
+ for(const f of floes){const k=.9*Math.sqrt(14000/Math.max(f.a,2000));// small floes catch the current faster
+  f.vx+=(0-f.vx)*k*dt;f.vy+=(L.cur-f.vy)*k*dt;mv(f,f.vx*dt,f.vy*dt);
+  for(const r of rocks){const pv=polyCircle(f.p,r[0],r[1],r[2]);if(pv){mv(f,pv[0],pv[1]);const l=Math.hypot(pv[0],pv[1])||1,nx=pv[0]/l,ny=pv[1]/l,vn=f.vx*nx+f.vy*ny;if(vn<0){f.vx-=vn*nx*1.2;f.vy-=vn*ny*1.2}const c=cent(f.p),off=c[0]-r[0];f.vx+=Math.sign(off||1)*Math.min(60,20+Math.abs(off)*.4)*dt*6}}
+  // column walls
+  let mnx=1e9,mxx=-1e9;for(const q of f.p){mnx=Math.min(mnx,q[0]);mxx=Math.max(mxx,q[0])}if(mnx<0){mv(f,-mnx,0);f.vx=Math.abs(f.vx)*.3}if(mxx>CW){mv(f,CW-mxx,0);f.vx=-Math.abs(f.vx)*.3}}
+ for(let i=0;i<floes.length;i++)for(let j=i+1;j<floes.length;j++){const s=sat(floes[i].p,floes[j].p);if(s){const A=floes[i],B=floes[j],ta=A.a+B.a;mv(A,-s[0]*B.a/ta,-s[1]*B.a/ta);mv(B,s[0]*A.a/ta,s[1]*A.a/ta)}}
+ floes=floes.filter(f=>cent(f.p)[1]<VH+300);
+ if(state==='play'){const c=cent(peng.f.p);
+  if(peng.y>BOATY-10&&peng.y<VH){state='done';result='win';stars=1+(cuts<L.cuts?1:0)+(t<L.par?1:0);if(!window.__silent)[523,659,784,1046].forEach((f,k)=>setTimeout(()=>tone(f,.25,'triangle',.08),k*110))}
+  else if(t>45){state='done';result='lose';why='Stuck. The current could not carry the penguin to the boat';if(!window.__silent)tone(200,.6,'triangle',.07,90)}}}
+LV.forEach(l=>l.par=20);
+window.__floe={load,cut:(a,b)=>cut(a,b,true),step,get state(){return state},get result(){return result},get why(){return why},get floes(){return floes},get peng(){return peng},LV,CW};
+function loc(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/sc-X0(),y:(e.clientY-r.top)/sc}}
+cv.addEventListener('pointerdown',e=>{au();const p=loc(e);if(state==='title'){load(0);return}if(state==='done'){load(result==='win'?(lv+1)%LV.length:lv);return}if(p.x+X0()>VW-120&&p.y<60){load(lv);return}drag={a:[p.x,p.y],b:[p.x,p.y]}});
+cv.addEventListener('pointermove',e=>{if(drag){const p=loc(e);drag.b=[p.x,p.y]}});
+addEventListener('pointerup',()=>{if(drag){if(Math.hypot(drag.b[0]-drag.a[0],drag.b[1]-drag.a[1])>30)cut(drag.a,drag.b);drag=null}});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){au();if(state==='title')load(0);else if(state==='done')load(result==='win'?(lv+1)%LV.length:lv)}if(e.code==='KeyR'&&state!=='title')load(lv)});
+function update(dt){if(state==='play'||state==='done')step(dt);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);shake*=.85;wobble+=dt}
+function text(s,x,y,sz,col='#fff',al='center'){g.lineJoin='round';g.font=`800 ${sz}px system-ui,sans-serif`;g.textAlign=al;g.lineWidth=sz/5;g.strokeStyle='rgba(5,30,55,.7)';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
+function sea(){const gr=g.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#1d6fa3');gr.addColorStop(1,'#0e3a5c');g.fillStyle=gr;g.fillRect(-20,-20,VW+40,VH+40);
+ g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=2;for(let i=0;i<26;i++){const x=(i*97)%VW,y=((i*173)+t*(L?L.cur:40)*1.5)%VH;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+18);g.stroke()}}
+function penguin(x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);g.rotate(Math.sin(wobble*3)*.06);g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(2,14,13,5,0,0,7);g.fill();g.fillStyle='#1b1b2f';g.beginPath();g.ellipse(0,0,13,18,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(0,4,8,13,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(-4,-9,3,0,7);g.arc(4,-9,3,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(-4,-9,1.5,0,7);g.arc(4,-9,1.5,0,7);g.fill();g.fillStyle='#ffb703';g.beginPath();g.moveTo(-3,-5);g.lineTo(3,-5);g.lineTo(0,-1);g.fill();g.fillRect(-8,16,6,3);g.fillRect(2,16,6,3);g.restore()}
+function draw(){g.save();if(shake>.5)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ if(state==='title'){L=null;sea();g.restore();g.fillStyle='#e8f6ff';g.beginPath();g.moveTo(VW/2-150,420);g.lineTo(VW/2+40,390);g.lineTo(VW/2+150,450);g.lineTo(VW/2-120,500);g.closePath();g.fill();g.strokeStyle='#0e3a5c';g.lineWidth=4;g.setLineDash([12,10]);g.beginPath();g.moveTo(VW/2-30,360);g.lineTo(VW/2+10,540);g.stroke();g.setLineDash([]);penguin(VW/2+70,430,1.6);
+  text('FLOE',VW/2,210,110,'#e8f6ff');text('Slice the ice. Save the penguin.',VW/2,270,26);text('Swipe to cut the ice so it fits between the rocks.',VW/2,690,22);text("Keep the penguin's piece big, or it tips.",VW/2,722,22);text(Math.sin(t*4)>0?'Tap or press Space':'',VW/2,800,26,'#ffd166');t+=1/60;return}
+ sea();g.translate(X0(),0);
+ // column edges
+ g.fillStyle='rgba(255,255,255,.06)';g.fillRect(-6,0,6,VH);g.fillRect(CW,0,6,VH);
+ // boat dock
+ g.fillStyle='#e63946';g.beginPath();g.moveTo(40,BOATY+10);g.lineTo(CW-40,BOATY+10);g.lineTo(CW-80,BOATY+70);g.lineTo(80,BOATY+70);g.closePath();g.fill();g.fillStyle='#fff';g.fillRect(60,BOATY+10,CW-120,8);g.fillStyle='#ffd166';g.globalAlpha=.25+.15*Math.sin(t*4);g.fillRect(0,BOATY-14,CW,24);g.globalAlpha=1;text('Rescue boat',CW/2,BOATY+52,20);
+ for(const r of rocks){g.fillStyle='#4a4e69';g.beginPath();g.arc(r[0],r[1],r[2],0,7);g.fill();g.fillStyle='#6c6f8c';g.beginPath();g.arc(r[0]-r[2]*.25,r[1]-r[2]*.25,r[2]*.55,0,7);g.fill()}
+ for(const f of floes){const pf=f===peng.f;g.fillStyle=pf?(f.a<AMIN*1.5?'#ffd6d6':'#f1fbff'):'#d6eef9';g.strokeStyle='#9cc9e0';g.lineWidth=3;g.beginPath();f.p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();g.stroke();
+  if(pf&&state==='play'){const c=cent(f.p);const pct=Math.min(1,(f.a-AMIN)/(L.floes[0]?area(L.floes[0])-AMIN:1));}}
+ if(peng&&!(state==='done'&&result==='lose'&&why.startsWith('Penguin')))penguin(peng.x,peng.y-6);
+ else if(peng){g.globalAlpha=.6;penguin(peng.x,peng.y+10,.9);g.globalAlpha=1}
+ for(const p of parts){g.globalAlpha=Math.max(0,p.l*1.6);g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;
+ if(drag){g.strokeStyle='#ffd166';g.lineWidth=3;g.setLineDash([10,8]);g.beginPath();g.moveTo(drag.a[0],drag.a[1]);g.lineTo(drag.b[0],drag.b[1]);g.stroke();g.setLineDash([])}
+ g.restore();
+ g.fillStyle='rgba(5,30,55,.6)';g.fillRect(0,0,VW,60);text(`${lv+1}. ${L.name}`,16,40,24,'#fff','left');g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.roundRect(VW-116,10,106,40,10);g.fill();text('Restart',VW-63,38,20);
+ text(`Cuts left: ${L.cuts-cuts}`,VW/2,VH-20,24,'#ffd166');
+ if(hint&&state==='play'){text('Swipe across the ice to cut it.',VW/2,330+60,22);text('Narrow the penguin\'s piece to fit the gap.',VW/2,360+60,20)}
+ if(state==='done'){g.fillStyle='rgba(5,25,45,.6)';g.fillRect(0,0,VW,VH);if(result==='win'){text('RESCUED!',VW/2,400,68,'#80ed99');for(let i=0;i<3;i++){g.fillStyle=i<stars?'#ffd166':'rgba(255,255,255,.25)';star(VW/2-60+i*60,460,22)}text('Stars: rescue, spare a cut, under 20 s',VW/2,510,20);text(lv<LV.length-1?'Tap for the next floe':'All floes done. Tap to replay',VW/2,560,24,'#ffd166')}
+  else{text('OH NO',VW/2,400,68,'#ef476f');text(why,VW/2,450,20);text('Tap to try again',VW/2,500,24)}}}
+function star(x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.fill()}
+let last=performance.now(),acc=0;function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;acc+=dt;while(acc>=1/60){acc-=1/60;if(state!=='title')update(1/60)}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+}
+</script></body></html>
