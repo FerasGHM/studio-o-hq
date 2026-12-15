@@ -1,0 +1,17 @@
+sigma 70 seed 314159: 86/86 levels
+world mean attempts [1.98, 3.24, 3.84] rising True
+max median 6.5 at [(84, 'Deep Current', 6.5)]
+capped total 0 []
+first-try 1-1..1-5 [0.88, 0.5, 0.75, 0.38, 0.88]
+spikes (median > 2x median of 4 neighbours) [(44, 'Watchtower', 5, 2.25), (63, 'Petal Storm', 4.5, 2.0), (75, 'Ion Patrol', 3, 1.25)]
+time est min W1 4.3 W2 15.4 W1+W2 19.7 W3 6.7
+
+sigma 70 seed 577215: 85/86 levels
+missing [81]
+world mean attempts [1.78, 2.38, 2.75] rising True
+max median 4.5 at [(41, 'Crossfire', 4.5), (82, 'Gravity Gate', 4.5)]
+capped total 0 []
+first-try 1-1..1-5 [0.88, 0.63, 0.75, 0.5, 0.75]
+spikes (median > 2x median of 4 neighbours) [(41, 'Crossfire', 4.5, 2.0)]
+time est min W1 3.9 W2 11.4 W1+W2 15.3 W3 None
+

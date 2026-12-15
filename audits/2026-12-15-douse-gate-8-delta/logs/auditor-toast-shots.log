@@ -1,0 +1,7 @@
+1280x720 play: {"text":"+$110 added","box":[558,80,722,126],"onscreen":true,"overlapsButtons":[]} errors [] -> OK (toast-play-1280x720.png)
+1280x720 unfilled: {"text":"No ad now. Try later.","box":[522,80,758,126],"onscreen":true,"overlapsButtons":[]} errors [] -> OK (toast-unfilled-1280x720.png)
+390x844 play: {"text":"+$110 added","box":[137,92,253,125],"onscreen":true,"overlapsButtons":[]} errors [] -> OK (toast-play-390x844.png)
+390x844 unfilled: {"text":"No ad now. Try later.","box":[111,92,279,125],"onscreen":true,"overlapsButtons":[]} errors [] -> OK (toast-unfilled-390x844.png)
+844x390 play: {"text":"+$110 added","box":[373,48,471,75],"onscreen":true,"overlapsButtons":[]} errors [] -> OK (toast-play-844x390.png)
+844x390 unfilled: {"text":"No ad now. Try later.","box":[351,48,493,75],"onscreen":true,"overlapsButtons":[]} errors [] -> OK (toast-unfilled-844x390.png)
+ALL OK

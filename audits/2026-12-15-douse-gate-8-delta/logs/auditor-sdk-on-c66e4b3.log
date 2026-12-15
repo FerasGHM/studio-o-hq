@@ -1,0 +1,73 @@
+PASS A basic: back in play after break 1
+PASS A basic: back in play after break 2
+PASS A basic: back in play after break 3
+FAIL A basic: no "Watch ad" on any of 4 cards (["Watch ad: +$110","Watch ad: +$110","Watch ad: +$110","Watch ad: +$110"])
+FAIL A basic: exactly one ad request in the session, a midgame (got "midgame,midgame,midgame")
+PASS A basic: 0 page/console errors 
+PASS A2 env disabled: no offer
+PASS A2 env disabled: no ad requests
+PASS A2 env disabled: SDK device ignored, fine pointer -> no touch buttons
+PASS A2: 0 errors 
+FAIL B full: no offer before any ad
+FAIL B full: midgame unfilled (never started) -> still no offer
+PASS B full: back in play after a played midgame
+PASS B full: offer appears once a midgame has actually started
+PASS B startfail: no reward (330 -> 330)
+FAIL B startfail: button removed
+FAIL B startfail: notice shown ("")
+PASS B: offer re-appears on the next card (ad state stays ok after a non-disabling error)
+PASS B unfilled: no reward
+FAIL B unfilled: button removed with notice
+PASS B play: a double click requests one ad (1)
+PASS B play: pays exactly the offered $110 (550 -> 660)
+FAIL B play: reward toast ""
+PASS B play: card balance updated
+PASS B play: button gone after reward
+PASS B: 0 errors 
+PASS C adblock: play continues after adblock
+FAIL C adblock: no offer
+FAIL C adblock: one request only, then ads off ("midgame,midgame,midgame")
+PASS C adblock: still playable after 3 breaks
+PASS C adblock: 0 errors 
+PASS C adblock(string): play continues after adblock
+FAIL C adblock(string): no offer
+FAIL C adblock(string): one request only, then ads off ("midgame,midgame,midgame")
+PASS C adblock(string): still playable after 3 breaks
+PASS C adblock(string): 0 errors 
+FAIL D SDK mobile, 800x450 mouse: ladder=false keys=true (want touch=true)
+FAIL D SDK mobile, 800x450 mouse: hint "Hold the mouse button to spray"
+FAIL D SDK mobile, 800x450 mouse: nozzle label "1 Jet"
+PASS D SDK mobile, 800x450 mouse: 0 errors 
+FAIL D SDK tablet, 1080x607 mouse: ladder=false keys=true (want touch=true)
+FAIL D SDK tablet, 1080x607 mouse: hint "Hold the mouse button to spray"
+FAIL D SDK tablet, 1080x607 mouse: nozzle label "1 Jet"
+PASS D SDK tablet, 1080x607 mouse: 0 errors 
+FAIL D SDK desktop, touch laptop 1280x720: ladder=true keys=false (want touch=false)
+FAIL D SDK desktop, touch laptop 1280x720: hint "Hold on the fire to spray"
+FAIL D SDK desktop, touch laptop 1280x720: nozzle label "Jet"
+PASS D SDK desktop, touch laptop 1280x720: 0 errors 
+PASS D SDK desktop, 1280x720 mouse: ladder=false keys=true (want touch=false)
+PASS D SDK desktop, 1280x720 mouse: hint "Hold the mouse button to spray"
+PASS D SDK desktop, 1280x720 mouse: nozzle label "1 Jet"
+PASS D SDK desktop, 1280x720 mouse: 0 errors 
+PASS D SDK without device field, phone: ladder=true keys=false (want touch=true)
+PASS D SDK without device field, phone: hint "Hold on the fire to spray"
+PASS D SDK without device field, phone: nozzle label "Jet"
+PASS D SDK without device field, phone: 0 errors 
+PASS D off-portal (no SDK), phone 390x844: ladder=true keys=false (want touch=true)
+PASS D off-portal (no SDK), phone 390x844: hint "Hold on the fire to spray"
+PASS D off-portal (no SDK), phone 390x844: nozzle label "Jet"
+PASS D off-portal (no SDK), phone 390x844: 0 errors 
+PASS D off-portal (no SDK), desktop mouse: ladder=false keys=true (want touch=false)
+PASS D off-portal (no SDK), desktop mouse: hint "Hold the mouse button to spray"
+PASS D off-portal (no SDK), desktop mouse: nozzle label "1 Jet"
+PASS D off-portal (no SDK), desktop mouse: 0 errors 
+FAIL E Escape: no pause, sim time advances (1.10 -> 1.10)
+FAIL E P: pauses
+PASS E Escape while paused: stays paused (no toggle)
+PASS E P: resumes
+PASS E on-screen button: pauses
+PASS E Resume button: resumes
+PASS E: 0 errors 
+
+48/71 pass; FAILED: 23

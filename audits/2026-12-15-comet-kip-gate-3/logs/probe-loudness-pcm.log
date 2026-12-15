@@ -1,0 +1,14 @@
+ref-997Hz-minus20dBFS {"I":-20,"maxM":-20,"truePeak":-19.9}
+music-world1 {"I":-24.5,"maxM":-21.6,"truePeak":-12.2}
+music-world2 {"I":-24.5,"maxM":-21.1,"truePeak":-12.3}
+music-world3 {"I":-24.6,"maxM":-21.8,"truePeak":-12.6}
+sfx-launch {"I":-22.3,"maxM":-20.6,"truePeak":-4}
+sfx-catch {"I":-20.1,"maxM":-18.6,"truePeak":-4.3}
+sfx-star {"I":-20.4,"maxM":-17.5,"truePeak":-7.8}
+sfx-die {"I":-20.3,"maxM":-19.3,"truePeak":-4.1}
+sfx-clear {"I":-20.2,"maxM":-17.1,"truePeak":-9}
+sfx-warp {"I":-18.7,"maxM":-17.8,"truePeak":-5.4}
+sfx-click {"I":-27.7,"maxM":-24.4,"truePeak":-4.3}
+sfx-unlock {"I":-20.1,"maxM":-17.1,"truePeak":-9.8}
+sfx-deny {"I":-25.4,"maxM":-22.2,"truePeak":-6.7}
+{"ref-997Hz-minus20dBFS":{"I":-20,"maxM":-20,"truePeak":-19.9},"music-world1":{"I":-24.5,"maxM":-21.6,"truePeak":-12.2},"music-world2":{"I":-24.5,"maxM":-21.1,"truePeak":-12.3},"music-world3":{"I":-24.6,"maxM":-21.8,"truePeak":-12.6},"sfx-launch":{"I":-22.3,"maxM":-20.6,"truePeak":-4},"sfx-catch":{"I":-20.1,"maxM":-18.6,"truePeak":-4.3},"sfx-star":{"I":-20.4,"maxM":-17.5,"truePeak":-7.8},"sfx-die":{"I":-20.3,"maxM":-19.3,"truePeak":-4.1},"sfx-clear":{"I":-20.2,"maxM":-17.1,"truePeak":-9},"sfx-warp":{"I":-18.7,"maxM":-17.8,"truePeak":-5.4},"sfx-click":{"I":-27.7,"maxM":-24.4,"truePeak":-4.3},"sfx-unlock":{"I":-20.1,"maxM":-17.1,"truePeak":-9.8},"sfx-deny":{"I":-25.4,"maxM":-22.2,"truePeak":-6.7}}

@@ -1,0 +1,6 @@
+{"viewport":"1280x720@1","cpu":"4x","scene":"L45","frames":453,"median":16.7,"p95":33.3,"p99":33.4,"max":33.4,"over20ms":29}
+{"viewport":"1280x720@1","cpu":"4x","scene":"endless","frames":476,"median":16.7,"p95":16.8,"p99":33.3,"max":33.3,"over20ms":5}
+{"viewport":"390x844@3","cpu":"4x","scene":"L45","frames":351,"median":16.7,"p95":33.4,"p99":33.4,"max":50,"over20ms":129}
+{"viewport":"390x844@3","cpu":"4x","scene":"endless","frames":326,"median":16.8,"p95":33.4,"p99":50,"max":50.1,"over20ms":153}
+{"viewport":"800x450@2","cpu":"4x","scene":"L45","frames":303,"median":33.3,"p95":33.4,"p99":50,"max":50.1,"over20ms":169}
+{"viewport":"800x450@2","cpu":"4x","scene":"endless","frames":353,"median":16.7,"p95":33.4,"p99":33.4,"max":33.5,"over20ms":130}

@@ -1,0 +1,1 @@
+{"requests":["file:///tmp/ck3/ventures/o-games/games/comet/dist/index.html","https://sdk.crazygames.com/crazygames-sdk-v3.js"],"after60sIdle":{"scene":"game","mode":"orbit","dead":null,"done":false,"held":true,"cue":true},"consoleErrors":["Failed to load resource: net::ERR_FAILED"]}

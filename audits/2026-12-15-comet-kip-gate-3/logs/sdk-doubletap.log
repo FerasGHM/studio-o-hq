@@ -1,0 +1,3 @@
+double-click Next -> adStarted@game/Two Step adFinished@game/Two Step
+tap clear overlay twice -> adStarted@game/Two Step adFinished@game/Two Step
+single click Next only -> adStarted@clear/First Light adFinished@clear/First Light

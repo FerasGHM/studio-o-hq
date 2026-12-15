@@ -1,0 +1,29 @@
+PASS A clear card reached on 1-1
+PASS A exactly one midgame request for one break (got 1)
+FAIL A cannot progress while midgame requested/playing (scene after extra clicks: game/game, level Two Step/Two Step)
+PASS A midgame never requested during gameplay (scene clear)
+PASS B rewarded offer shown after an ad has played: ["Best 0","Continue (watch ad)","","Again"]
+PASS B one rewarded request on double click
+PASS B no revive before adFinished (scene during ad over)
+PASS B revived after adFinished
+PASS B no second rewarded offer in the same run: ["Best 0","","Again"]
+PASS B offer again on next run death (frequency: every run) ["Best 1","Continue (watch ad)","","Again"]
+PASS B no midgame on Again from a card that offered rewarded
+PASS A/B console errors: []
+   A/B sequence: loadingStop@undefined gameplayStart@game gameplayStop@game adStarted:midgame@game adFinished:midgame@game gameplayStart@game gameplayStop@game adStarted:rewarded@over adFinished:rewarded@over gameplayStart@game gameplayStop@game gameplayStart@game gameplayStop@game
+PASS A/B no gameplayStart while an ad plays
+PASS C unfilled -> "No ad right now": ["Best 1","No ad right now","","Again"]
+PASS C no revive on adError
+PASS adsDisabled: game continues after adError ({"s":"game","l":"Two Step"})
+PASS adsDisabled: no rewarded offer ["Best 0","","Again"]
+PASS adsDisabled: no further ad requests after the error (requests 1)
+PASS adsDisabled: console errors []
+PASS adblock: game continues after adError ({"s":"game","l":"Two Step"})
+PASS adblock: no rewarded offer ["Best 0","","Again"]
+PASS adblock: no further ad requests after the error (requests 1)
+PASS adblock: console errors []
+PASS F adCooldown: game continues
+PASS F no rewarded offer before any ad has played ["Best 0","","Again"]
+PASS G desktop: ["Click when dots reach the flag","TAP!"]
+PASS G mobile: ["Tap when dots reach the flag","TAP!"]
+PASS G tablet: ["Tap when dots reach the flag","TAP!"]

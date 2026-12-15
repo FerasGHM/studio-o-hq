@@ -1,0 +1,16 @@
+sigma 45 seed 314159: 86/86 levels
+world mean attempts [1.25, 1.39, 1.76] rising True
+max median 2 at [(82, 'Gravity Gate', 2), (45, 'Two Dogs', 2), (77, 'Undertow', 2), (75, 'Ion Patrol', 2), (86, 'Ion Crown', 2), (20, 'Tight Ring', 2), (84, 'Deep Current', 2), (79, 'Rabbit Hole', 2), (80, 'Static Storm', 2), (78, 'Event Horizon', 2), (43, 'Lift', 2), (49, 'Metronome', 2), (27, 'Dawn Gate', 2)]
+capped total 0 []
+first-try 1-1..1-5 [0.93, 0.87, 0.87, 0.87, 1]
+spikes (median > 2x median of 4 neighbours) []
+time est min W1 3.0 W2 7.5 W1+W2 10.5 W3 3.3
+
+sigma 45 seed 577215: 86/86 levels
+world mean attempts [1.25, 1.37, 1.55] rising True
+max median 2 at [(52, 'Lantern Loop', 2), (84, 'Deep Current', 2), (83, 'Starfall', 2), (82, 'Gravity Gate', 2), (86, 'Ion Crown', 2), (57, 'Night Ferry', 2)]
+capped total 0 []
+first-try 1-1..1-5 [0.87, 0.8, 0.87, 0.87, 1]
+spikes (median > 2x median of 4 neighbours) []
+time est min W1 3.0 W2 7.6 W1+W2 10.6 W3 3.0
+

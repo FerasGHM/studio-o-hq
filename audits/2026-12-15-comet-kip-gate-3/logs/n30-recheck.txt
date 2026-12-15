@@ -1,0 +1,10 @@
+seed 314159 N=30 sigma70
+41 Crossfire median 3 neigh [2, 3, 3, 2] line 2x 5.0 ok
+44 Watchtower median 5 neigh [3, 2, 3, 3] line 2x 6.0 ok
+63 Petal Storm median 3.5 neigh [2, 3, 2, 3] line 2x 5.0 ok
+75 Ion Patrol median 3 neigh [2.5, 2, 2, 3] line 2x 4.5 ok
+seed 577215 N=30 sigma70
+41 Crossfire median 3 neigh [1, 4, 3, 2.5] line 2x 5.5 ok
+44 Watchtower median 3 neigh [3, 2.5, 4, 3] line 2x 6.0 ok
+63 Petal Storm median 5 neigh [2.5, 3, 1.5, 3] line 2x 5.5 ok
+75 Ion Patrol median 2 neigh [2, 1, 2, 3] line 2x 4.0 ok

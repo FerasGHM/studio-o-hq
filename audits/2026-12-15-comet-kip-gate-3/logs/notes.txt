@@ -1,0 +1,86 @@
+1-1 First Light | Hold to aim, tap to launch: one throw straight to the goal.
+1-2 Two Step | One planet in the middle: catch its ring, then throw again.
+1-3 First Mine | A mine sits on the straight line: throw around it.
+1-4 Zig | Three hops that zig up and down, so each throw points a new way.
+1-5 Big Swing | A giant planet with a wide, slow ring: an easy breather.
+1-6 Up and Over | Four hops up over a ridge and back down to the goal.
+1-7 Small World | Two small planets with short rings that come round fast.
+1-8 Minefield | Four mines ring the middle planet: find the clear lane.
+1-9 Fork | A mine splits the route: go over the top or under the bottom.
+1-10 Twin Pebbles | Four hops drifting down to the right, with two mines just off the line.
+1-11 Backtrack | The goal is behind you: double back past a mine.
+1-12 Uphill | A four-hop climb up and to the right with one mine on the way.
+1-13 Turnabout | The middle planet spins backwards: read its arrow before you launch.
+1-14 Thread It | Five hops over a hump; one mine waits where the throw must thread past.
+1-15 Kite Line | Up, then down a kite string of planets; two of them spin backwards.
+1-16 Slalom | Weave left and right around three mines on a four-hop slalom.
+1-17 Backspin | Four planets in a straight row and three spin backwards; one mine on the row.
+1-18 Zigzag | A zigzag climb where one planet spins the other way.
+1-19 Long Haul | Five long, flat hops to the right; one mine sits near the end.
+1-20 Tight Ring | Two small rings squeezed between two mines: short, exact throws.
+1-21 Arrow Arch | An arch of four planets, three spinning backwards: watch every arrow.
+1-22 Sunspot | A zigzag with one tiny planet whose short ring needs a quick throw.
+1-23 Spiral In | Four hops spiral inward around two mines to a goal near the start.
+1-24 Halo Hop | A straight run over two small, backward-spinning planets.
+1-25 Hairpin | Climb up, then hairpin back down; two backward spinners flip the throw.
+1-26 Sunrise Run | Seven hops, three on small planets: the belt's first long route.
+1-27 Dawn Gate | The belt's exam: backward spin and three mines across four hops.
+1-28 Three Mines | Six hops over a wave with three mines and three backward spinners.
+1-29 Switchback | The belt's last run: six hops up and down across a wide gap, two mines.
+2-1 Drift | The middle planet drifts up and down: launch when it comes close.
+2-2 Ferry | A planet ferries back and forth across the gap: catch it on the near side.
+2-3 Crossing | Six hops; one planet slides across and one rides up and down.
+2-4 Patrol | Two mines patrol the gap: wait for them to pass, then go.
+2-5 Side Slide | Two planets slide side to side on a seven-hop run with one fixed mine.
+2-6 Guard Dog | A sweeper circles wide around the middle planet: land after it passes.
+2-7 Tidal Drift | Two planets wheel in small circles and one bobs: throw as the next swings in.
+2-8 Waltz | A planet waltzes in a circle: catch it on the near side of its loop.
+2-9 Searchlight | Five moving planets and one sweeper circling like a searchlight.
+2-10 Blink | The middle ring blinks on and off: arrive while it is lit.
+2-11 Petal Fall | A long fall downward: one planet circles, one bobs, one ring blinks.
+2-12 Crossfire | Two moving mines cross the lane out of step: slip through the gap.
+2-13 Flicker | Four moving planets and one blinking ring, with a mine on the route.
+2-14 Lift | Two planets rise and fall like lifts: ride them up to the goal.
+2-15 Watchtower | Two sweepers stand guard on a seven-hop route with a bobbing and a circling planet.
+2-16 Two Dogs | Two sweepers circle two planets: time each landing between them.
+2-17 Rose Window | Two planets circle like a rose window around one blinking ring.
+2-18 Rose Bloom | Two sweepers circle the start: pick the upper or lower petal.
+2-19 Mine Alley | Two mines and one sweeper line a seven-hop run; one planet bobs.
+2-20 Metronome | Two rings blink on a steady beat: count the rhythm, then throw.
+2-21 Spin Cycle | One planet circles, two slide; a sweeper and a mine guard the middle.
+2-22 Strobe | Two blinking rings and two sliding planets: match both rhythms.
+2-23 Lantern Loop | Two sliding planets, a mine, and a sweeper looping a planet like a lantern.
+2-24 Carousel | Two small planets ride a wide carousel around a big mine.
+2-25 Rush Hour | Seven hops through four moving planets, two bobbing and two circling.
+2-26 Clock Tower | A steep climb past three blinking rings that tick like clocks.
+2-27 Shuttle Run | Two planets shuttle side to side while a mine bobs between them.
+2-28 Night Ferry | Three moving planets and two blinking rings, down and back up.
+2-29 Rose Gate | Two sweepers guard the gate; one blinking ring and two moving planets.
+2-30 Thorn Garden | A blinking ring, a bobbing mine and a sweeper on one four-hop path.
+2-31 Night Market | Everything moves: a bobbing, circling and sliding planet, a blink, a mine and a sweeper.
+2-32 Thornway | Four moving planets in a down-up-down line, one blinking ring and one mine.
+2-33 Bramble | Three sweepers, three bobbing planets, a blinking ring and a mine.
+2-34 Petal Storm | Two blinking rings and two sweepers on a long, flat seven-hop run.
+2-35 Nebula Heart | The nebula's heart: two bobbing planets and two sweepers around a big one.
+2-36 Bloom Line | The last nebula run: four moving planets over seven long hops.
+3-1 Pull | A black hole bends the throw: aim wide and let it curve you in.
+3-2 Hook Shot | The goal is below you: hook round the black hole to get there.
+3-3 Long Detour | A black hole beside a seven-hop route bends every throw that passes it.
+3-4 Wormhole | A mine wall blocks the way: fly into the wormhole to skip it.
+3-5 Detour | A black hole sits on the straight line: take the long way round.
+3-6 Twin Pull | Two black holes pull from both sides: fly straight between them.
+3-7 Three Wells | Three black holes along a zigzag: keep to the outside of each pull.
+3-8 Portal Pair | A wormhole links the bottom to the goal's side: use it or go over.
+3-9 Loop the Hole | Loop around the black hole to drop onto the goal below the start.
+3-10 Ion Patrol | A small black hole on one side, a patrolling mine on the other.
+3-11 Relay | A bobbing planet, a black hole and a wormhole that jumps you ahead.
+3-12 Undertow | Four moving planets drift past a black hole; a blink, a mine and a sweeper on top.
+3-13 Event Horizon | Two hops skirt the rim of a strong black hole.
+3-14 Rabbit Hole | Four black holes, a wormhole and a mine on a seven-hop route.
+3-15 Static Storm | Two blinking rings, out of step, beside a black hole.
+3-16 Keyhole | A black hole, a wormhole and a sweeper on an eight-hop run with three moving planets.
+3-17 Gravity Gate | Thread the gap between two black holes; a sweeper guards the goal.
+3-18 Starfall | Two black holes, a wormhole, two blinking rings, a mine and a sweeper.
+3-19 Deep Current | Two sliding planets drift past a black hole to a guarded goal.
+3-20 Far Side | The goal hides behind a huge planet: swing round it or take the wormhole.
+3-21 Ion Crown | The crown: backward spin, a blink, a black hole, a wormhole, a mine and a sweeper.
