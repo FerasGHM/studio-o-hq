@@ -1,8 +1,9 @@
 # Douse: CrazyGames submission package
 
-**Build to submit:** Douse source as of `0efbc0e` (2026-12-15). That build carries:
+**Build to submit:** Douse source as of the gate-9 rework commit (2026-12-16; see PROGRESS.md). That build carries:
 - the gate-8 SDK fixes (`da9837a`);
-- the midgame-break hardening: the card stays up until the ad ends, and the toast sits below the card.
+- the midgame-break hardening (`0efbc0e`): the card stays up until the ad ends, and the toast sits below the card;
+- the gate-9 fixes: the title Levels/Garage and map Garage buttons work again, and toasts hide on time (`tests/buttons.mjs` clicks every button on every screen).
 
 It is pending the Auditor's scoped delta gate.
 - Earlier builds: gate 7 SHIP was `c66e4b3` (source `cbe1a2c`); the gate-8 delta SHIP was `da9837a`.
@@ -86,7 +87,7 @@ B was redrawn on 2026-12-16 to pass the blind cover checklist (`research/2026-12
 | 7 | Strong contrast subject vs background | Y. A dark cat on a pale wall; a red and white firefighter on the night sky |
 | 8 | Title bold and stylised, not dominant | Y. Lilita One with a yellow and ink outline, about 34% of the width (landscape) |
 | 9 | Art matches the real gameplay | Y. A real frame of 2-3 Bookshop rendered by the game (same art, cat, basket and flames). The cat is drawn at the cover size (×1.9-2.5) and the heat tint is off |
-| 10 | Videos: ≤ 20 s, ≤ 50 MB, open on the cover, no sound, cursor, bars or promo text, both ratios | Y. 19.0 s each; 8.5 MB and 5.4 MB; open on the new cover B (landscape: the cover itself; portrait: the 1080x1620 frame the portrait cover is made from); no audio stream; no cursor, bars or text; 1920x1080 and 1080x1620 |
+| 10 | Videos: ≤ 20 s, ≤ 50 MB, open on the cover, no sound, cursor, bars or promo text, both ratios | Y. 19.0 s each; 8.5 MB and 5.4 MB; open on the new cover B (landscape: the cover itself; portrait: the 1080x1620 frame the portrait cover is made from); no audio stream; no cursor, bars or promo text (the in-game HUD shows, as play footage: level name, % saved meter and control hint, which the rules allow); 1920x1080 and 1080x1620 |
 
 ## 3. Preview (hover) videos
 
@@ -100,7 +101,7 @@ How they meet the rules:
 - **File size:** under 50 MB.
 - **Formats:** both required formats (1080p 16:9 and 1080p 2:3).
 - **Opening frame:** the static cover B, crossfading into play at 1.0-1.3 s.
-- **Content:** no black bars, cursor, "Play now" text, icons or logo transition.
+- **Content:** no black bars, cursor, "Play now" text, icons or logo transition. In-game HUD text (level name, % meter, control hint) is part of the gameplay footage and is allowed.
 - **Speed:** real speed, no fast-forward.
 
 **Content:** real play of 2-3 Bookshop by the shared bot (`tools/brain.cjs`, skill 1, district-2 gear). The truck arrives while a cat waits at a window, then the bot sprays the upper floor, sends the ladder, survives a backdraft and puts the fire out with both cats saved. That run ends in a "Perfect save!" at about 30 s, which falls after the clip.

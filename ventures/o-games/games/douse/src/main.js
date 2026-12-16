@@ -496,8 +496,8 @@ function showTitle() {
     <div class="tbar">${soundBtns()}</div>
     ${save.cash ? `<div class="tbar l"><div class="money"><span class="coin"></span>$${save.cash}</div></div>` : ''}`, 'title');
   o.querySelector('[data-a=play]').onclick = () => { sfx.ui(); startLevel(nextLevel()); };
-  o.querySelector('[data-a=levels]').onclick = () => { if (leaving) return; sfx.ui(); showMap(); };
-  o.querySelector('[data-a=garage]').onclick = () => { if (leaving) return; sfx.ui(); showGarage(); };
+  o.querySelector('[data-a=levels]').onclick = () => { sfx.ui(); showMap(); };
+  o.querySelector('[data-a=garage]').onclick = () => { sfx.ui(); showGarage(); };
   const dl = o.querySelector('[data-a=daily]'); if (dl) dl.onclick = () => { sfx.ui(); if (save.daily === today()) toast('Come back tomorrow for a new one'); else startDaily(); };
   wireSound(o);
 }
@@ -522,7 +522,7 @@ function showMap(world) {
     <div class="row"><button class="btn primary" data-a="garage">${I.wrench}Garage</button></div>`, 'page');
   o.style.background = `url(${panorama(world)}) center bottom / cover no-repeat, #2e2a5c`;
   o.querySelector('[data-a=home]').onclick = () => { sfx.ui(); showTitle(); };
-  o.querySelector('[data-a=garage]').onclick = () => { if (leaving) return; sfx.ui(); showGarage(() => showMap(world)); };
+  o.querySelector('[data-a=garage]').onclick = () => { sfx.ui(); showGarage(() => showMap(world)); };
   o.querySelectorAll('.tab').forEach(t => t.onclick = () => { sfx.ui(); if (!t.classList.contains('locked')) showMap(+t.dataset.w); else toast('Finish the last district first'); });
   o.querySelectorAll('.node:not(.locked)').forEach(n => n.onclick = () => { sfx.ui(); startLevel(+n.dataset.i); });
 }
@@ -593,7 +593,8 @@ function showGarage(back) {
 let toastEl = null, toastT = 0;
 function toast(s, ms = 1800) {
   if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast'; document.body.appendChild(toastEl); }
-  toastEl.textContent = s; toastEl.classList.toggle('low', !!ui.querySelector('.overlay .card')); toastEl.classList.add('on'); // over a card: below it, not on its top stripe clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms);
+  toastEl.textContent = s; toastEl.classList.toggle('low', !!ui.querySelector('.overlay .card')); toastEl.classList.add('on'); // over a card: below it, not on its top stripe
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms);
 }
 
 // ---------------- boot

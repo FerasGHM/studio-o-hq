@@ -1,0 +1,22 @@
+PASS basic launch: no "Watch ad" on the first result card (no ad has played yet)
+PASS basic launch: the break requests one midgame
+PASS basic launch: play continues after adsDisabled
+PASS basic launch: still no "Watch ad" after adsDisabled
+PASS basic launch: no more ad requests once ads are off for the session
+PASS basic launch: no page errors 
+PASS full launch: no offer before the first ad has played
+PASS full launch: "Watch ad" shows once an ad has played
+PASS full launch: watched rewarded ad pays +$106 (216 -> 322)
+PASS full launch: the button is gone after the reward
+PASS full launch: offer shows on the next card
+PASS unfilled: the button is removed, not silently re-enabled
+PASS unfilled: no reward without an ad
+PASS unfilled: the player is told to try later
+PASS full launch: no page errors 
+PASS SDK mobile (fine pointer): touch ladder buttons shown
+PASS SDK desktop (coarse pointer): no touch ladder buttons
+PASS SDK tablet: touch ladder buttons shown
+PASS Escape does not pause
+PASS P pauses
+
+ALL PASS

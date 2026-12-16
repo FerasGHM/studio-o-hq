@@ -1,0 +1,37 @@
+PASS next dblclick: one ad request per break (1)
+PASS next dblclick: play does not start under the ad
+PASS next dblclick: the result card stays until the ad ends
+PASS next dblclick: play starts after the ad (request > adStarted > adFinished > gameplayStart)
+PASS next dblclick: no page errors 
+PASS retry dblclick: one ad request per break (1)
+PASS retry dblclick: play does not start under the ad
+PASS retry dblclick: the result card stays until the ad ends
+PASS retry dblclick: play starts after the ad (request > adStarted > adFinished > gameplayStart)
+PASS retry dblclick: no page errors 
+PASS next tap (touch): one ad request per break (1)
+PASS next tap (touch): play does not start under the ad
+PASS next tap (touch): the result card stays until the ad ends
+PASS next tap (touch): play starts after the ad (request > adStarted > adFinished > gameplayStart)
+PASS next tap (touch): no page errors 
+PASS retry tap (touch): one ad request per break (1)
+PASS retry tap (touch): play does not start under the ad
+PASS retry tap (touch): the result card stays until the ad ends
+PASS retry tap (touch): play starts after the ad (request > adStarted > adFinished > gameplayStart)
+PASS retry tap (touch): no page errors 
+PASS next Enter: one ad request per break (1)
+PASS next Enter: play does not start under the ad
+PASS next Enter: the result card stays until the ad ends
+PASS next Enter: play starts after the ad (request > adStarted > adFinished > gameplayStart)
+PASS next Enter: no page errors 
+PASS retry Enter: one ad request per break (1)
+PASS retry Enter: play does not start under the ad
+PASS retry Enter: the result card stays until the ad ends
+PASS retry Enter: play starts after the ad (request > adStarted > adFinished > gameplayStart)
+PASS retry Enter: no page errors 
+PASS next dblclick, ad errors: one ad request per break (1)
+PASS next dblclick, ad errors: play does not start under the ad
+PASS next dblclick, ad errors: the result card stays until the ad errors
+PASS next dblclick, ad errors: play starts after the ad (request > adError > gameplayStart)
+PASS next dblclick, ad errors: no page errors 
+
+ALL PASS

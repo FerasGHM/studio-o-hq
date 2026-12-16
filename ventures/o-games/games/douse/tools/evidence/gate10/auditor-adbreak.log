@@ -1,0 +1,59 @@
+PASS A1 Next double-click: exactly one ad request (1)
+PASS A1 Next double-click: no play / gameplayStart under the ad
+PASS A1 Next double-click: card stayed up across 73 samples until adFinished
+PASS A1 Next double-click: every card button disabled during the break
+PASS A1 Next double-click: play starts after adFinished [request:midgame > adStarted > adFinished > gameplayStart] pokes=7
+PASS A1 Next double-click: no page errors 
+PASS A2 Next tap then double-tap overlay (touch): exactly one ad request (1)
+PASS A2 Next tap then double-tap overlay (touch): no play / gameplayStart under the ad
+PASS A2 Next tap then double-tap overlay (touch): card stayed up across 72 samples until adFinished
+PASS A2 Next tap then double-tap overlay (touch): every card button disabled during the break
+PASS A2 Next tap then double-tap overlay (touch): play starts after adFinished [request:midgame > adStarted > adFinished > gameplayStart] pokes=7
+PASS A2 Next tap then double-tap overlay (touch): no page errors 
+PASS A3 Next Space x2: exactly one ad request (1)
+PASS A3 Next Space x2: no play / gameplayStart under the ad
+PASS A3 Next Space x2: card stayed up across 79 samples until adFinished
+FAIL A3 Next Space x2: every card button disabled during the break
+PASS A3 Next Space x2: play starts after adFinished [request:midgame > adStarted > adFinished > gameplayStart] pokes=8
+PASS A3 Next Space x2: no page errors 
+PASS A4 Next Enter x2: exactly one ad request (1)
+PASS A4 Next Enter x2: no play / gameplayStart under the ad
+PASS A4 Next Enter x2: card stayed up across 73 samples until adFinished
+PASS A4 Next Enter x2: every card button disabled during the break
+PASS A4 Next Enter x2: play starts after adFinished [request:midgame > adStarted > adFinished > gameplayStart] pokes=7
+PASS A4 Next Enter x2: no page errors 
+PASS A5 Retry double-click: exactly one ad request (1)
+PASS A5 Retry double-click: no play / gameplayStart under the ad
+PASS A5 Retry double-click: card stayed up across 73 samples until adFinished
+PASS A5 Retry double-click: every card button disabled during the break
+PASS A5 Retry double-click: play starts after adFinished [request:midgame > adStarted > adFinished > gameplayStart] pokes=7
+PASS A5 Retry double-click: no page errors 
+PASS A6 Retry double-tap (touch): exactly one ad request (1)
+PASS A6 Retry double-tap (touch): no play / gameplayStart under the ad
+PASS A6 Retry double-tap (touch): card stayed up across 73 samples until adFinished
+PASS A6 Retry double-tap (touch): every card button disabled during the break
+PASS A6 Retry double-tap (touch): play starts after adFinished [request:midgame > adStarted > adFinished > gameplayStart] pokes=7
+PASS A6 Retry double-tap (touch): no page errors 
+PASS A7 Next double-click, ad errors: exactly one ad request (1)
+PASS A7 Next double-click, ad errors: no play / gameplayStart under the ad
+PASS A7 Next double-click, ad errors: card stayed up across 23 samples until adError
+PASS A7 Next double-click, ad errors: every card button disabled during the break
+PASS A7 Next double-click, ad errors: play starts after adError [request:midgame > adError > gameplayStart] pokes=2
+PASS A7 Next double-click, ad errors: no page errors 
+PASS A8 Retry Enter x2, ad errors (touch): exactly one ad request (1)
+PASS A8 Retry Enter x2, ad errors (touch): no play / gameplayStart under the ad
+PASS A8 Retry Enter x2, ad errors (touch): card stayed up across 23 samples until adError
+PASS A8 Retry Enter x2, ad errors (touch): every card button disabled during the break
+PASS A8 Retry Enter x2, ad errors (touch): play starts after adError [request:midgame > adError > gameplayStart] pokes=2
+PASS A8 Retry Enter x2, ad errors (touch): no page errors 
+PASS B1 title screen Levels button opens the map (opened=true; page errors: none)
+PASS B2 title screen Garage button opens the garage (opened=true; page errors: none)
+PASS B3 map Garage button opens the garage (opened=true; page errors: none)
+PASS B4 results Garage opens (opened=true; errors: none)
+PASS B5 results Levels opens (opened=true; errors: none)
+PASS B6a toast shown (["Finish the last district first",true])
+PASS B6b toast hidden 5 s later (["Finish the last district first",false,"0"])
+PASS B6c toast not still showing during play 8 s later (["Finish the last district first",false,"0","game"])
+
+1 FAILED
+exit 1

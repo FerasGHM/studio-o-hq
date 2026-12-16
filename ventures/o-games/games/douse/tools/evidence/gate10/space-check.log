@@ -1,0 +1,3 @@
+after Space on focused Next: card? true newS? false
+after Enter: card? false newS? true
+exit 0

@@ -1,4 +1,4 @@
-// Midgame ad at a break: a double click / double tap / Space / Enter on Next or Retry while the ad loads must not start
+// Midgame ad at a break: a double click / double tap / Enter (Space is the hose key, so the game reserves it) on Next or Retry while the ad loads must not start
 // play under the ad. The player stays on the result card (buttons inert) until the ad ends or errors, and each break
 // makes exactly one ad request. Stub SDK (the real one is blocked).   node tests/adbreak.mjs
 import { createRequire } from 'module';
@@ -67,7 +67,7 @@ async function trial(name, mode, touch, btn, how) {
   ok(p.errs.length === 0, `${name}: no page errors ${p.errs.join(' | ')}`);
   await p.context().close();
 }
-for (const [btn, how, touch] of [['next', 'dblclick'], ['retry', 'dblclick'], ['next', 'tap', 1], ['retry', 'tap', 1], ['next', 'Space'], ['next', 'Enter'], ['retry', 'Space'], ['retry', 'Enter']])
+for (const [btn, how, touch] of [['next', 'dblclick'], ['retry', 'dblclick'], ['next', 'tap', 1], ['retry', 'tap', 1], ['next', 'Enter'], ['retry', 'Enter']])
   await trial(`${btn} ${how}${touch ? ' (touch)' : ''}`, 'play', touch, btn, how);
 await trial('next dblclick, ad errors', 'error', 0, 'next', 'dblclick');
 await b.close();

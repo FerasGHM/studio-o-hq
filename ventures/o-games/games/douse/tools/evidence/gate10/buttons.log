@@ -1,0 +1,96 @@
+PASS desktop title: has buttons (6)
+PASS desktop title [play]: no error, reacts
+PASS desktop title [levels]: no error, reacts
+PASS desktop title [garage]: no error, reacts
+PASS desktop title [daily]: no error, reacts
+PASS desktop title [sfx]: no error, reacts
+PASS desktop title [music]: no error, reacts
+PASS desktop map: has buttons (7)
+PASS desktop map [home]: no error, reacts
+PASS desktop map [tab on ]: no error, reacts (already selected: no-op)
+PASS desktop map [tab  locked]: no error, reacts, toast clears
+PASS desktop map [tab  locked]: no error, reacts, toast clears
+PASS desktop map [tab  locked]: no error, reacts, toast clears
+PASS desktop map [0]: no error, reacts
+PASS desktop map [garage]: no error, reacts
+PASS desktop garage: has buttons (12)
+PASS desktop garage [back]: no error, reacts
+PASS desktop garage [pressure]: no error, reacts
+PASS desktop garage [tank]: no error, reacts
+PASS desktop garage [pump]: no error, reacts
+PASS desktop garage [ladder]: no error, reacts
+PASS desktop garage [paint on ]: no error, reacts (already selected: no-op)
+PASS desktop garage [paint  locked]: no error, reacts, toast clears
+PASS desktop garage [paint  locked]: no error, reacts, toast clears
+PASS desktop garage [paint  locked]: no error, reacts, toast clears
+PASS desktop garage [paint  locked]: no error, reacts, toast clears
+PASS desktop garage [paint  locked]: no error, reacts, toast clears
+PASS desktop garage [go]: no error, reacts
+PASS desktop hud: has buttons (5)
+PASS desktop hud [pause]: no error, reacts, toast clears
+PASS desktop hud [jet]: no error, reacts (already selected: no-op)
+PASS desktop hud [foam]: no error, reacts
+PASS desktop hud [fog]: no error, reacts
+PASS desktop hud [Drive right]: no error, reacts, toast clears
+PASS desktop pause: has buttons (5)
+PASS desktop pause [resume]: no error, reacts
+PASS desktop pause [restart]: no error, reacts
+PASS desktop pause [levels]: no error, reacts
+PASS desktop pause [sfx]: no error, reacts
+PASS desktop pause [music]: no error, reacts
+PASS desktop card: has buttons (4)
+PASS desktop card [retry]: no error, reacts
+PASS desktop card [garage]: no error, reacts
+PASS desktop card [next]: no error, reacts
+PASS desktop card [levels]: no error, reacts
+PASS desktop: no page errors overall 
+PASS mobile title: has buttons (6)
+PASS mobile title [play]: no error, reacts
+PASS mobile title [levels]: no error, reacts
+PASS mobile title [garage]: no error, reacts
+PASS mobile title [daily]: no error, reacts
+PASS mobile title [sfx]: no error, reacts
+PASS mobile title [music]: no error, reacts
+PASS mobile map: has buttons (7)
+PASS mobile map [home]: no error, reacts
+PASS mobile map [tab on ]: no error, reacts (already selected: no-op)
+PASS mobile map [tab  locked]: no error, reacts, toast clears
+PASS mobile map [tab  locked]: no error, reacts, toast clears
+PASS mobile map [tab  locked]: no error, reacts, toast clears
+PASS mobile map [0]: no error, reacts
+PASS mobile map [garage]: no error, reacts
+PASS mobile garage: has buttons (12)
+PASS mobile garage [back]: no error, reacts
+PASS mobile garage [pressure]: no error, reacts
+PASS mobile garage [tank]: no error, reacts
+PASS mobile garage [pump]: no error, reacts
+PASS mobile garage [ladder]: no error, reacts
+PASS mobile garage [paint on ]: no error, reacts (already selected: no-op)
+PASS mobile garage [paint  locked]: no error, reacts, toast clears
+PASS mobile garage [paint  locked]: no error, reacts, toast clears
+PASS mobile garage [paint  locked]: no error, reacts, toast clears
+PASS mobile garage [paint  locked]: no error, reacts, toast clears
+PASS mobile garage [paint  locked]: no error, reacts, toast clears
+PASS mobile garage [go]: no error, reacts
+PASS mobile hud: has buttons (7)
+PASS mobile hud [pause]: no error, reacts, toast clears
+PASS mobile hud [jet]: no error, reacts (already selected: no-op)
+PASS mobile hud [foam]: no error, reacts
+PASS mobile hud [fog]: no error, reacts
+PASS mobile hud [Drive right]: no error, reacts, toast clears
+PASS mobile hud [1]: no error, reacts
+PASS mobile hud [-1]: no error, reacts
+PASS mobile pause: has buttons (5)
+PASS mobile pause [resume]: no error, reacts
+PASS mobile pause [restart]: no error, reacts
+PASS mobile pause [levels]: no error, reacts
+PASS mobile pause [sfx]: no error, reacts
+PASS mobile pause [music]: no error, reacts
+PASS mobile card: has buttons (4)
+PASS mobile card [retry]: no error, reacts
+PASS mobile card [garage]: no error, reacts
+PASS mobile card [next]: no error, reacts
+PASS mobile card [levels]: no error, reacts
+PASS mobile: no page errors overall 
+
+ALL PASS
