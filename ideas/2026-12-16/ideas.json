@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-16",
+ "trend_note": "No new portal or video trend since the 14 Dec weekly scan; the 15 Dec scan covered the CrazyGames account and iOS device testing only. After 400 earlier ideas, most new concepts landed close to something already scored, so today's repeat check covered themes as well as names. Apps were checked against free incumbents and Paddle's content-generation rule.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3.",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Leaky Ship",
+   "Drag sailors to plug leaks and bail as the hull tilts and the water sloshes to the low side.",
+   [
+    4,
+    4,
+    3,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "21/30. Near miss: a frantic, readable panic loop and a fresh slosh twist, but it is one escalating wave; past 10 minutes it needs a voyage map we can't yet show is fun."
+  ],
+  [
+   "Lasso Loop",
+   "Swing and throw a lasso at runaway farm animals, then reel them in without snapping the rope.",
+   [
+    4,
+    3,
+    3,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "20/30. Throw-then-reel echoes Fishing Lines (cut 9 Dec) and Rodeo Stampede's lasso; originality only 3."
+  ],
+  [
+   "Zamboni Line",
+   "Resurface the ice rink in one unbroken line before the skaters come back.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. A one-line route puzzle with a fresh skin, but route puzzles read slowly in a thumbnail."
+  ],
+  [
+   "Escalator Rush",
+   "Switch escalator directions in a mall so shoppers reach the right shops.",
+   [
+    3,
+    4,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Clever routing, but an escalator thumbnail won't get clicks."
+  ],
+  [
+   "Parade Float",
+   "Steer a giant balloon float down city streets by tugging its ropes in the wind.",
+   [
+    4,
+    4,
+    2,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "19/30. Great cover, but steering is the whole game; depth fails past a few streets."
+  ],
+  [
+   "Toll Troll",
+   "Run a troll's bridge: read travellers and decide who pays, who passes, who goes in the river.",
+   [
+    3,
+    3,
+    4,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. A judge-the-traveller loop that reads as Papers, Please with a skin."
+  ],
+  [
+   "Octo Keeper",
+   "An octopus goalkeeper blocks shots with whichever arm you touch.",
+   [
+    4,
+    4,
+    2,
+    4,
+    2,
+    2
+   ],
+   "cut",
+   "18/30. Funny, but it needs multi-touch; one mouse pointer makes it a different, weaker game on desktop."
+  ],
+  [
+   "Bubble Diver",
+   "Ride your own air bubbles up through a sunken ship before the tank runs out.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Air-budget platformer; competent but not catchy."
+  ],
+  [
+   "Kite Lantern Festival",
+   "Fly a lantern kite through gusts to light the festival poles.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Close to Hot Air Post and Pinwheel Post; wind games are already queued."
+  ],
+  [
+   "Pigeon Roost",
+   "Shoo pigeons so they land on the right statues for the photo.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. A one-joke herding toy; Herd already covers flock control."
+  ],
+  [
+   "Slime Courier",
+   "Stretch a slime between pegs to fling it to the mailbox.",
+   [
+    4,
+    3,
+    3,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "20/30. Stretch-and-fling is close to Flop Courier (in the queue) and Cut the Rope physics."
+  ],
+  [
+   "Chopstick Chef",
+   "Pick slippery dumplings with chopsticks and plate them before they cool.",
+   [
+    4,
+    3,
+    2,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "19/30. A satisfying precision toy, but one verb; depth fails."
+  ],
+  [
+   "Bee Dance",
+   "Waggle-dance directions so worker bees find the flowers.",
+   [
+    2,
+    5,
+    2,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "15/30. Very original but nobody gets it in 10 seconds."
+  ],
+  [
+   "Sneeze Ninja",
+   "Hold in a sneeze through a silent library heist, then aim it to blow guards over.",
+   [
+    4,
+    4,
+    2,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "19/30. Strong joke and cover, but a stealth loop with one gag; thin depth."
+  ],
+  [
+   "Lighthouse Painter",
+   "Paint stripes on a spinning lighthouse as storms roll in.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. A painting toy, not a game."
+  ],
+  [
+   "Drum Bridge",
+   "Tap drums to raise bridge planks in rhythm for marching ants.",
+   [
+    3,
+    3,
+    2,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "16/30. Rhythm-puzzle mix that blurs both."
+  ],
+  [
+   "Scarecrow Wars",
+   "Pose scarecrows to scare crows off different crops.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Positional puzzle with a weak hook."
+  ],
+  [
+   "Mailbag Sorter Owl",
+   "An owl sorts night post by the colour of each window light.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Owl Post Night (15 Dec) covers the theme; thin."
+  ],
+  [
+   "Snail Racer",
+   "Lay a slime trail that speeds your snail and slows rivals.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Line-drawing racer, thin."
+  ],
+  [
+   "Cuckoo Clock",
+   "Fix a cuckoo clock's gears so the bird pops out on time.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Gear puzzles again (Cog Clock cut 15 Dec)."
+  ],
+  [
+   "Ghost Movers",
+   "Carry furniture through a haunted house while ghosts shove it.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Moving-furniture physics; hard to make tidy in portrait."
+  ],
+  [
+   "Vending Jam",
+   "Shake a jammed vending machine to drop the snack without toppling the machine.",
+   [
+    4,
+    4,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "20/30. Funny and original, but one level type; no 10-minute loop."
+  ],
+  [
+   "Sunflower Turn",
+   "Turn sunflowers to catch the moving sun and grow taller than the neighbour's.",
+   [
+    2,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Calm, slow, little to clip."
+  ],
+  [
+   "Cannon Choir",
+   "Fire singing cannonballs at bells to play a tune.",
+   [
+    3,
+    4,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Music toy; thin goal."
+  ],
+  [
+   "Penguin Slide Relay",
+   "Slide penguins down ice ramps to pass a fish baton.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Floe (15 Dec) already covers penguins; this is thinner."
+  ],
+  [
+   "Ladder Climb Duel",
+   "Two climbers race up ladders you extend rung by rung.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Thin race."
+  ],
+  [
+   "Lost Luggage",
+   "Sort suitcases off a carousel to the right owners from clues.",
+   [
+    3,
+    3,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Deduction sorter; dull cover."
+  ],
+  [
+   "Mushroom Bounce",
+   "Grow mushrooms as springs to bounce a frog home.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Place-the-spring puzzles are familiar; mild hook."
+  ],
+  [
+   "Cat Cafe Crowd",
+   "Seat cats on customers' laps so everyone is calm.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Cat-cafe managers are common on portals."
+  ],
+  [
+   "Popcorn Machine",
+   "Catch popcorn as it pops in random directions.",
+   [
+    3,
+    2,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. Catcher game, seen many times."
+  ],
+  [
+   "Yarn Unravel",
+   "Pull loose yarn ends to free a knitted animal.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cut",
+   "18/30. Untangle puzzles are crowded (screw and rope pin games)."
+  ],
+  [
+   "Hiccup Hero",
+   "Time a hiccupping character's jumps through a museum.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Comedy platformer; thin."
+  ],
+  [
+   "Rooftop Gardens",
+   "Grow vines between rooftops to link a city.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Slow to read."
+  ],
+  [
+   "Pebble Skipper",
+   "Skip stones across a lake to ring lily bells.",
+   [
+    4,
+    2,
+    2,
+    4,
+    5,
+    2
+   ],
+   "cut",
+   "19/30. Stone-skipping games exist and are shallow."
+  ],
+  [
+   "Sausage Dog Stretch",
+   "Stretch a long dog around obstacles to reach the bowl.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Stretchy-dog games already exist on portals."
+  ],
+  [
+   "Hot Air Duel",
+   "Two balloons pop each other with darts in shifting winds.",
+   [
+    3,
+    3,
+    2,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "16/30. Too close to Hot Air Post."
+  ],
+  [
+   "Train Whistle",
+   "Whistle at the right pitch to switch rail points.",
+   [
+    2,
+    4,
+    2,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "14/30. Microphone input; poor on portals."
+  ],
+  [
+   "Tortoise Express",
+   "Stack messages on a tortoise's shell without tipping on a long walk.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Balance walk; thin."
+  ],
+  [
+   "Planet Gardener",
+   "Spin a tiny planet so the sun reaches every plant.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Rotation puzzle; not catchy."
+  ],
+  [
+   "Deep Freeze",
+   "Freeze lake water in time to make stepping stones for a fox.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Timing puzzle; mild hook."
+  ],
+  [
+   "Candy Factory Belts",
+   "Route sweets along belts to fill orders.",
+   [
+    3,
+    2,
+    4,
+    2,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Factory-routing games are common."
+  ],
+  [
+   "Fox and Hens",
+   "Guard a henhouse by closing doors as a fox circles.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Whack-a-mole with doors."
+  ],
+  [
+   "Mud Pie Bakery",
+   "Bake mud pies to look like real ones for a picky critic.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Weak hook."
+  ],
+  [
+   "Bike Bell Courier",
+   "Ring a bike bell to clear pedestrians on a delivery run.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Endless runner skin."
+  ],
+  [
+   "Rain Dance",
+   "Dance in rhythm to call rain over a village.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Rhythm game with little visible payoff."
+  ],
+  [
+   "Teacup Ride",
+   "Spin teacups to fling sugar cubes into a giant mug.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. One mechanic."
+  ],
+  [
+   "Junk Robot",
+   "Snap scrap parts into a walking robot and race it.",
+   [
+    3,
+    3,
+    3,
+    3,
+    2,
+    3
+   ],
+   "cut",
+   "17/30. Build-and-race needs a physics engine; feasibility 2."
+  ],
+  [
+   "Bridge of Birds",
+   "Line up birds into a bridge across a river.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Thin and slow."
+  ],
+  [
+   "Ice Cream Tower",
+   "Catch scoops on a cone as they fly off a dropping machine.",
+   [
+    3,
+    2,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. Stacking catcher; seen often."
+  ],
+  [
+   "Goat Peak",
+   "Headbutt rocks loose to make a path up a cliff for baby goats.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Cute, but a thin level set."
+  ]
+ ],
+ "apps": [
+  [
+   "Contractor quote builder",
+   "Trade contractors build branded job quotes from a price list.",
+   "cut",
+   "Jobber, Joist and Invoice Simple do this with free tiers; no wedge."
+  ],
+  [
+   "Quincea\u00f1era planning checklist",
+   "Budget, vendors and timeline for a quincea\u00f1era.",
+   "cut",
+   "Free planners exist, and we can't run Spanish-language community marketing."
+  ],
+  [
+   "Tenant screening checklist",
+   "Step-by-step screening for small landlords.",
+   "cut",
+   "Regulated per state and served free by listing sites (Zillow, Avail)."
+  ],
+  [
+   "Reading-age text checker for teachers",
+   "Score texts by reading level and suggest swaps.",
+   "cut",
+   "Free readability tools and AI chat do it; little paying demand."
+  ],
+  [
+   "Shift swap board for small teams",
+   "Staff swap shifts with manager approval.",
+   "cut",
+   "When I Work and Homebase have free tiers; sales-led market."
+  ],
+  [
+   "Allergen menu matrix maker",
+   "Restaurants build and print allergen charts for their menu.",
+   "cut",
+   "Free templates from food agencies cover it, and a wrong chart is a legal liability we can't carry."
+  ],
+  [
+   "Music practice log for students",
+   "Teachers assign pieces; students log minutes.",
+   "cut",
+   "Tonara and free tools; schools buy through sales."
+  ],
+  [
+   "Pool and spa chemistry calculator",
+   "Dosing amounts from water test results for home pool owners.",
+   "cut",
+   "Free apps from chemical brands (Orenda, Taylor) do it well."
+  ],
+  [
+   "Clinic queue display",
+   "Waiting-room ticket screen for small clinics.",
+   "cut",
+   "Needs on-site hardware and local sales; we can't run that from here."
+  ],
+  [
+   "Cocktail batch calculator",
+   "Scale recipes to a crowd with dilution.",
+   "cut",
+   "Free calculators; no payers."
+  ],
+  [
+   "Dog walking route log",
+   "Route maps and notes for walkers.",
+   "cut",
+   "Rover and Time To Pet own it; native GPS."
+  ],
+  [
+   "Podcast guest booking page",
+   "Guests pick a slot and fill a pre-interview form.",
+   "cut",
+   "Calendly and free schedulers cover it; no wedge."
+  ],
+  [
+   "Homeschool lesson planner",
+   "Weekly plans and records for homeschool families.",
+   "cut",
+   "Homeschool Planet and free planners; crowded."
+  ],
+  [
+   "Choir part-learning tracks",
+   "Hear your own voice part louder to learn it.",
+   "cut",
+   "Needs licensed scores per song; free MIDI and rehearsal-track services exist."
+  ],
+  [
+   "Garden planting calendar",
+   "When to sow by postcode.",
+   "cut",
+   "Free from seed companies and RHS; ad-funded at best."
+  ],
+  [
+   "Sticker chart for potty training",
+   "Reward chart for toddlers.",
+   "cut",
+   "Free printables; one-time need."
+  ],
+  [
+   "Jigsaw puzzle maker from photos",
+   "Turn your photos into web jigsaws.",
+   "cut",
+   "Free sites (Jigsaw Explorer) do it."
+  ],
+  [
+   "Band setlist manager",
+   "Setlists, keys and song notes for gigging bands.",
+   "cut",
+   "BandHelper and OnSong own it, native-first."
+  ],
+  [
+   "Translation glossary for freelancers",
+   "Term lists per client.",
+   "cut",
+   "CAT tools (memoQ, Trados) include it; free options exist."
+  ],
+  [
+   "Coin collection catalogue",
+   "Log coins with photos and values.",
+   "cut",
+   "Numista is free and community-run; look-alike."
+  ]
+ ]
+}

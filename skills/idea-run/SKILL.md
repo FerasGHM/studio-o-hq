@@ -3,7 +3,7 @@
 Asked for by Feras on 8 Dec 2026: every day, 50 new game ideas and 20 new app ideas. Filter them with a reason for every cut, build something previewable for the survivors, and share the full list. The goal is to submit a new web game every few days, but only when a concept is genuinely catchy.
 
 ## Inputs to read first
-- `ideas/*/ideas.json` from all earlier runs. Never repeat an idea already listed. A "re-score tomorrow" or backlog idea may come back only with a new angle, and the run must say so.
+- `ideas/*/ideas.json` from all earlier runs. Never repeat an idea already listed. A "re-score tomorrow" or backlog idea may come back only with a new angle, and the run must say so. Check themes as well as names: before scoring, search every earlier name and pitch for each idea's key nouns (e.g. tetherball, laundry, caravan), and swap any idea whose core verb and theme were already scored. On 16 Dec, 10 of the first 70 drafts repeated earlier concepts under new names.
 - `ventures/o-games/quality/game.md`, `ventures/o-games/research/` (latest portal scan), `audits/2026-12-07-o-games-concept-pick.md`.
 - `ventures/o-apps/plan.md`, `playbooks/apps/README.md`, `playbooks/games/README.md`, `playbooks/business-plan-template.md`.
 - The day's `research/<date>-scan.md` if it exists.
