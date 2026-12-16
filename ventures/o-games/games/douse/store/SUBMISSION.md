@@ -60,11 +60,33 @@ Requirements were checked on 2026-12-14 against these pages:
 
 ## 2. Covers (three sizes, consistent set)
 
-The files are in `store/`, three variants, each at 1920x1080, 800x1200 and 800x800 (RGB PNG; sizes verified). Each carries only the title, with no borders, icons or "Play" text, and is built from frames the game itself renders (`tools/cover-frames.cjs` + `tools/covers.cjs`).
+The files are in `store/`, as three variants at 1920x1080, 800x1200 and 800x800. **Submit variant B.**
 
-**Submit variant B**, the night building, firefighter and cat close-up. The Auditor (gate 7) picked B as the strongest, provisionally. The cover rework still open from gate 6 is post-launch work, to be judged on the portal's A/B data:
-- a native-resolution building layer;
-- a bigger, less cropped firefighter on B.
+B was redrawn on 2026-12-16 to pass the blind cover checklist (`research/2026-12-16-scan.md`):
+- The soft, blocky look at full size came from the game's per-cell smoke/heat tint. That layer has one texel per 0.5 m cell, so at cover zoom a texel is about 100 px wide.
+- `tools/cover-frames.cjs` now skips that one layer for covers only, through a page hook; the game code is unchanged. Everything else is the game's own vector art at full resolution.
+- The camera is wider, so the firefighter, basket and ladder are fully in frame, which was gate-6 should-fix 6.
+- The title moved onto the plain night sky (landscape, square) or the road (portrait).
+- The portrait cover is the 1080x1620 portrait video opening frame, downscaled. The opening frame is kept at `store/video/opening-frame-port-1080x1620.png`.
+- To rebuild:
+  ```
+  VIDEO=1 node tools/cover-frames.cjs /tmp/covV b
+  VIDEO=1 node tools/covers.cjs /tmp/covV <out> b
+  ```
+  Then downscale pv to 800x1200 for the portrait cover.
+
+| # | Checklist item | B (2026-12-16) |
+| --- | --- | --- |
+| 1 | All 3 sizes, exact pixels, matching visuals | Y. 1920x1080, 800x1200, 800x800 (verified); same scene, cat, firefighter and title on all three |
+| 2 | No border, badge, logo or extra text; title only | Y |
+| 3 | Genre and subject readable at about 200 px | Y. At 240x135, 120x180 and 110x110: a burning house, a frightened cat in a red ring, and a firefighter with a hose |
+| 4 | One dominant focal point | Y. The frightened cat (largest shape, red danger ring, centre-right); the firefighter is secondary |
+| 5 | Visible emotion or open mouth | Y. The cat has wide eyes and an open mouth |
+| 6 | Plain or low-detail background, not blurry at full size | Y. A flat night sky and flat-colour rooms. The 100% crops are crisp. The only soft-edged shapes are the game's translucent smoke and steam discs |
+| 7 | Strong contrast subject vs background | Y. A dark cat on a pale wall; a red and white firefighter on the night sky |
+| 8 | Title bold and stylised, not dominant | Y. Lilita One with a yellow and ink outline, about 34% of the width (landscape) |
+| 9 | Art matches the real gameplay | Y. A real frame of 2-3 Bookshop rendered by the game (same art, cat, basket and flames). The cat is drawn at the cover size (×1.9-2.5) and the heat tint is off |
+| 10 | Videos: ≤ 20 s, ≤ 50 MB, open on the cover, no sound, cursor, bars or promo text, both ratios | Y. 19.0 s each; 8.5 MB and 5.4 MB; open on the new cover B (landscape: the cover itself; portrait: the 1080x1620 frame the portrait cover is made from); no audio stream; no cursor, bars or text; 1920x1080 and 1080x1620 |
 
 ## 3. Preview (hover) videos
 

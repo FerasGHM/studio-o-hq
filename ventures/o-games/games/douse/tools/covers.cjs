@@ -1,17 +1,17 @@
 // Composes CrazyGames covers (1920x1080, 800x1200, 800x800) from real gameplay frames made by cover-frames.cjs.
 // Covers carry the title only (portal rule). node tools/covers.cjs [framesdir] [outdir]
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const src = process.argv[2] || '/tmp/cov3', out = process.argv[3] || path.resolve(__dirname, '../store');
+const src = process.argv[2] || '/tmp/cov3', out = process.argv[3] || path.resolve(__dirname, '../store'), only = process.argv[4];
 const font = fs.readFileSync(path.resolve(__dirname, '../assets/lilita-one-latin-400-normal.woff2')).toString('base64');
 // crop: [x, y, w] in quarter-size frame pixels (wide frames 960x540, tall 450x675); title: left/top/width as % of the cover
 // frames are already at the cover size (cover-frames.cjs renders each kind at its own viewport); title: left/top/width as % of the cover
 const T = { land: { x: 3, y: 5, w: 36, rot: -4 }, port: { x: 8, y: 4, w: 84, rot: -4 }, sq: { x: 5, y: 4, w: 56, rot: -4 } };
 const V = {
   a: { t: 10, title: { land: { x: 3, y: 4, w: 36, rot: -4 } } }, // cat in peril: orange cat, fire closing in
-  b: { t: 7, title: { land: { x: 60, y: 76, w: 36, rot: -4 }, port: { x: 8, y: 80, w: 84, rot: -4 }, sq: { x: 40, y: 80, w: 56, rot: -4 } } }, // firefighter + cat
+  b: { t: 7, title: { land: { x: 3, y: 6, w: 34, rot: -4 }, port: { x: 10, y: 84, w: 80, rot: -4 }, sq: { x: 3, y: 4, w: 52, rot: -4 } } }, // firefighter + cat; title on the plain night sky / road
   c: { t: 9, title: { land: { x: 3, y: 5, w: 36, rot: -4 } } }, // night tower: ladder up to the top-floor cat
 };
-const SIZES = { land: [1920, 1080], port: [800, 1200], sq: [800, 800] };
+const SIZES = { land: [1920, 1080], port: [800, 1200], sq: [800, 800], ...(process.env.VIDEO ? { pv: [1080, 1620] } : {}) }; // pv: portrait hover-video opening frame (VIDEO=1)
 const html = (img, iw, ih, [cx, cy, cw], [W, H], t) => {
   const k = W / (cw * 4); // frames are 4x the quarter-size coordinates
   return `<!doctype html><style>@font-face{font-family:L;src:url(data:font/woff2;base64,${font})}
@@ -32,7 +32,8 @@ const html = (img, iw, ih, [cx, cy, cw], [W, H], t) => {
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
   for (const [v, cv] of Object.entries(V)) for (const kind of Object.keys(SIZES)) {
-    const [W, H] = SIZES[kind], img = `${src}/${v}-${kind}-${cv.t}.png`, o = { crop: [0, 0, W / 4], t: cv.title[kind] || T[kind] };
+    if (only && !only.split(',').includes(v)) continue;
+    const [W, H] = SIZES[kind], img = `${src}/${v}-${kind}-${cv.t}.png`, o = { crop: [0, 0, W / 4], t: cv.title[kind === 'pv' ? 'port' : kind] || T[kind === 'pv' ? 'port' : kind] };
     const { width: iw, height: ih } = await (async () => { const p = await b.newPage(); await p.goto('file://' + img); const r = await p.evaluate(() => ({ width: document.images[0].naturalWidth, height: document.images[0].naturalHeight })); await p.close(); return r; })();
     const p = await b.newPage({ viewport: { width: W, height: H } });
     const hf = `${src}/_cover.html`; fs.writeFileSync(hf, html(img, iw, ih, o.crop, [W, H], o.t)); await p.goto('file://' + hf); await p.evaluate(() => document.fonts.ready);
