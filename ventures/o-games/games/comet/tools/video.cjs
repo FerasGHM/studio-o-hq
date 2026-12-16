@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const { execSync } = require('child_
 const CLIPS = [{ level: 26 }, { level: 60 }, { level: 79 }];
 (async () => {
   const b = await chromium.launch();
-  for (const [W, H, tag, cover] of [[1920, 1080, 'landscape', 'store/cover-d-landscape.png'], [1080, 1620, 'portrait', 'store/cover-d-portrait.png']]) {
+  for (const [W, H, tag, cover] of [[1920, 1080, 'landscape', 'store/cover-g-landscape.png'], [1080, 1620, 'portrait', 'store/cover-g-portrait.png']]) {
     const parts = [];
     for (const c of CLIPS) {
       const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: '/tmp/vid', size: { width: W, height: H } } });

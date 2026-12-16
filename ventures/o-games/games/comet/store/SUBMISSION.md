@@ -42,13 +42,13 @@ The requirements were checked on 14-15 Dec 2026 against these CrazyGames docs pa
 
 ## 2. Covers
 
-The files are in `store/`. Each cover comes in three sizes: 1920x1080 landscape, 800x1200 portrait and 800x800 square (all RGB PNG; sizes verified 15 Dec). They carry only the title, with no borders, icons or "Play" text, and are rendered by the game's own drawing code (`src/cover.js`, `tools/covers.cjs`).
+The files are in `store/`. Each cover comes in three sizes: 1920x1080, 800x1200 and 800x800 (RGB PNG). They carry only the title, with no borders, icons or "Play" text, and are drawn with the game's own renderer.
 
-- Submit **d** ("Dash", magenta) as the primary cover.
-- Use **f** ("Launch", teal) as the A/B runner-up.
-- The Auditor picked both blind on 11 Dec (`audits/2026-12-11-comet-kip-covers-v2.md`).
-- Set v1 (a/b/c) failed that audit because Kip was too small at thumbnail size; it is kept for reference only.
-- **Open:** the comparison against the top 5 comparables on the portal. This is post-launch A/B work on the portal's data.
+- **Submit v3 g** ("Dash", magenta): one big, excited Kip swooping toward a smaller flag planet past a mine.
+- **Runner-up v3 h** ("Launch", teal): leaving an orbit past a black hole.
+- **Checklist:** the 10-point blind checklist self-check is in `store/COVER-CHECKLIST.md`. v2 d and f fail point 4 (focal point) and are weak on point 5 (emotion), so they are kept for reference only, as is v1 a/b/c.
+- **A/B tests:** CrazyGames allows them only after Full Launch, so g is the cover scored on CTR during Basic Launch.
+- **Rebuild:** `node tools/covers3.mjs` (source `store/src/cover3.js`).
 
 ## 3. Preview (hover) videos
 
@@ -61,7 +61,7 @@ How they meet the rules:
 - **Length:** 15-20 s.
 - **File size:** under 50 MB.
 - **Formats:** both required formats (1080p 16:9 and 1080p 2:3).
-- **Opening frame:** opens on cover d for 1.2 s.
+- **Opening frame:** opens on cover g for 1.2 s.
 - **Content:** no black bars, cursor, "Play now" text or logo.
 - **Speed:** real speed. Playwright records wall-clock time, and the runs hit no misses, so the miss fast-forward never triggers.
 
