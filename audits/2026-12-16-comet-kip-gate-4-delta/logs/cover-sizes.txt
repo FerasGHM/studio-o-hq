@@ -1,0 +1,6 @@
+cover-g-landscape.png (1920, 1080) RGB
+cover-g-portrait.png (800, 1200) RGB
+cover-g-square.png (800, 800) RGB
+cover-h-landscape.png (1920, 1080) RGB
+cover-h-portrait.png (800, 1200) RGB
+cover-h-square.png (800, 800) RGB

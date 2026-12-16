@@ -1,0 +1,36 @@
+PASS basic: endless run ends on the game-over card
+PASS basic: no "Continue (watch ad)" before any ad has played
+PASS basic: the level break requests one midgame
+PASS basic: play continues after adsDisabled
+PASS basic: second endless run ends
+PASS basic: still no rewarded offer after adsDisabled
+PASS basic: no further ad requests once ads are off for the session
+PASS basic: no page errors 
+PASS cap: first run offers rewarded
+PASS cap: next run within 3 min does not
+PASS cap: offered again after 3 min
+PASS adblock: endless run ends
+PASS adblock: no rewarded offer
+PASS full: midgame played at the level break
+PASS full: endless run ends
+PASS full: "Continue (watch ad)" shows once an ad has played
+PASS full: "Again" on a card offering rewarded requests no midgame
+PASS full: next endless run ends
+PASS full: a watched rewarded ad revives the run
+PASS full: no second offer in the same run
+PASS full: no page errors 
+PASS error: endless run ends
+PASS error: no revive on adError
+PASS error: button removed, "No ad right now" shown
+PASS double input (double-click Next): stays on the card until the ad ends, 1 request, then next level {"calls":1,"log":["start:clear","end:clear"],"scene":"game","lv":"Backtrack"} clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear
+PASS double input (double-click Next): no page errors
+PASS double input (double-tap clear overlay): stays on the card until the ad ends, 1 request, then next level {"calls":1,"log":["start:clear","end:clear"],"scene":"game","lv":"Backtrack"} clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear
+PASS double input (double-tap clear overlay): no page errors
+PASS double input (Space then Space during request): stays on the card until the ad ends, 1 request, then next level {"calls":1,"log":["start:clear","end:clear"],"scene":"game","lv":"Backtrack"} clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear/clear
+PASS double input (Space then Space during request): no page errors
+PASS double input (Again): card without rewarded offer
+PASS double input (Again + Space): stays on the card until the ad ends, 1 request {"calls":1,"log":["start:over","end:over"],"scene":"game"} over/over/over/over/over/over/over/over/over/over/over/over/over/over/over/over/over/over/over/over/over/over
+PASS tutorial (desktop): "Click when dots reach the flag"
+PASS tutorial (mobile): "Tap when dots reach the flag"
+PASS tutorial (tablet): "Tap when dots reach the flag"
+sdk OK

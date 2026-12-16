@@ -1,0 +1,86 @@
+{"level":1,"name":"First Light","cleared":true,"minWindowMs":142,"windowsMs":[142],"periodsMs":[1759],"waitsMs":[433]}
+{"level":2,"name":"Two Step","cleared":true,"minWindowMs":133,"windowsMs":[133,150],"periodsMs":[1759,1608],"waitsMs":[525,592]}
+{"level":3,"name":"First Mine","cleared":true,"minWindowMs":117,"windowsMs":[117],"periodsMs":[1759],"waitsMs":[425]}
+{"level":4,"name":"Zig","cleared":true,"minWindowMs":158,"windowsMs":[158,158,183],"periodsMs":[1759,1810,1810],"waitsMs":[275,183,183]}
+{"level":5,"name":"Big Swing","cleared":true,"minWindowMs":217,"windowsMs":[217,242],"periodsMs":[1608,3016],"waitsMs":[392,1083]}
+{"level":6,"name":"Up and Over","cleared":true,"minWindowMs":142,"windowsMs":[142,150,142,183],"periodsMs":[1759,1659,1659,1659],"waitsMs":[242,417,8,400]}
+{"level":7,"name":"Small World","cleared":true,"minWindowMs":108,"windowsMs":[133,108,142],"periodsMs":[1759,1357,1357],"waitsMs":[458,275,375]}
+{"level":8,"name":"Minefield","cleared":true,"minWindowMs":83,"windowsMs":[83,133],"periodsMs":[1759,2011],"waitsMs":[400,417]}
+{"level":9,"name":"Fork","cleared":true,"minWindowMs":117,"windowsMs":[117,125],"periodsMs":[1759,1508],"waitsMs":[325,517]}
+{"level":10,"name":"Twin Pebbles","cleared":true,"minWindowMs":167,"windowsMs":[175,175,167,175],"periodsMs":[1759,1784,1558,1659],"waitsMs":[692,708,275,325]}
+{"level":11,"name":"Backtrack","cleared":true,"minWindowMs":125,"windowsMs":[133,125],"periodsMs":[1759,1508],"waitsMs":[150,533]}
+{"level":12,"name":"Uphill","cleared":true,"minWindowMs":117,"windowsMs":[117,175,192,200],"periodsMs":[1759,1709,1759,1835],"waitsMs":[358,225,292,567]}
+{"level":13,"name":"Turnabout","cleared":true,"minWindowMs":100,"windowsMs":[158,100],"periodsMs":[1759,1810],"waitsMs":[442,0]}
+{"level":14,"name":"Thread It","cleared":true,"minWindowMs":175,"windowsMs":[175,175,183,175,183],"periodsMs":[1759,1810,1759,1759,1709],"waitsMs":[575,483,0,567,525]}
+{"level":15,"name":"Kite Line","cleared":true,"minWindowMs":117,"windowsMs":[183,158,117,200],"periodsMs":[1759,1659,1583,1784],"waitsMs":[658,292,0,325]}
+{"level":16,"name":"Slalom","cleared":true,"minWindowMs":142,"windowsMs":[142,142,142,183],"periodsMs":[1608,1608,1608,1608],"waitsMs":[533,725,725,692]}
+{"level":17,"name":"Backspin","cleared":true,"minWindowMs":167,"windowsMs":[167,183,192,217],"periodsMs":[1759,1659,1709,1734],"waitsMs":[408,325,367,325]}
+{"level":18,"name":"Zigzag","cleared":true,"minWindowMs":158,"windowsMs":[175,158,175,208],"periodsMs":[1759,1659,1684,1659],"waitsMs":[433,633,608,200]}
+{"level":19,"name":"Long Haul","cleared":true,"minWindowMs":167,"windowsMs":[167,183,192,175,208],"periodsMs":[1759,1659,1835,1734,1709],"waitsMs":[533,175,442,500,700]}
+{"level":20,"name":"Tight Ring","cleared":true,"minWindowMs":100,"windowsMs":[117,100,167],"periodsMs":[1759,1206,1206],"waitsMs":[450,283,308]}
+{"level":21,"name":"Arrow Arch","cleared":true,"minWindowMs":142,"windowsMs":[175,158,142,183],"periodsMs":[1759,1533,1583,1659],"waitsMs":[725,275,0,258]}
+{"level":22,"name":"Sunspot","cleared":true,"minWindowMs":158,"windowsMs":[183,183,158,167],"periodsMs":[1759,1684,1734,1332],"waitsMs":[542,133,558,508]}
+{"level":23,"name":"Spiral In","cleared":true,"minWindowMs":50,"windowsMs":[50],"periodsMs":[1558],"waitsMs":[592]}
+{"level":24,"name":"Halo Hop","cleared":true,"minWindowMs":142,"windowsMs":[142,150,158,150],"periodsMs":[1759,1332,1759,1307],"waitsMs":[550,200,433,342]}
+{"level":25,"name":"Hairpin","cleared":true,"minWindowMs":108,"windowsMs":[183,142,183,108],"periodsMs":[1759,1784,1709,1684],"waitsMs":[725,133,0,583]}
+{"level":26,"name":"Sunrise Run","cleared":true,"minWindowMs":108,"windowsMs":[133,142,108],"periodsMs":[1759,1181,1508],"waitsMs":[642,117,442]}
+{"level":27,"name":"Dawn Gate","cleared":true,"minWindowMs":125,"windowsMs":[125,133,142],"periodsMs":[1558,1558,1558],"waitsMs":[292,492,350]}
+{"level":28,"name":"Three Mines","cleared":true,"minWindowMs":75,"windowsMs":[183,125,75],"periodsMs":[1759,1709,1759],"waitsMs":[642,75,517]}
+{"level":29,"name":"Switchback","cleared":true,"minWindowMs":150,"windowsMs":[175,150,183,183,175,208],"periodsMs":[1759,1608,1608,1835,1634,1734],"waitsMs":[333,508,383,567,525,142]}
+{"level":30,"name":"Drift","cleared":true,"minWindowMs":108,"windowsMs":[108,125],"periodsMs":[1759,1307],"waitsMs":[500,100]}
+{"level":31,"name":"Ferry","cleared":true,"minWindowMs":100,"windowsMs":[150,100],"periodsMs":[1759,1257],"waitsMs":[2233,1625]}
+{"level":32,"name":"Crossing","cleared":true,"minWindowMs":142,"windowsMs":[225,150,200,183,142,158],"periodsMs":[1759,1483,1634,1684,1558,1558],"waitsMs":[442,1925,1983,2042,75,433]}
+{"level":33,"name":"Patrol","cleared":true,"minWindowMs":100,"windowsMs":[100,117],"periodsMs":[1759,1307],"waitsMs":[2167,358]}
+{"level":34,"name":"Side Slide","cleared":true,"minWindowMs":125,"windowsMs":[158,125,233,167,200,183],"periodsMs":[1759,1508,1583,1634,1608,1634],"waitsMs":[2258,358,1783,2242,133,583]}
+{"level":35,"name":"Guard Dog","cleared":true,"minWindowMs":108,"windowsMs":[108,125],"periodsMs":[1759,1407],"waitsMs":[458,350]}
+{"level":36,"name":"Tidal Drift","cleared":true,"minWindowMs":142,"windowsMs":[175,158,167,142,158],"periodsMs":[1759,1608,1583,1483,1558],"waitsMs":[2292,1883,2067,1875,117]}
+{"level":37,"name":"Waltz","cleared":true,"minWindowMs":142,"windowsMs":[142,242,158],"periodsMs":[1759,1307,1307],"waitsMs":[2133,1542,1567]}
+{"level":38,"name":"Searchlight","cleared":true,"minWindowMs":142,"windowsMs":[225,142,167,158,242,200],"periodsMs":[1759,1634,1709,1659,1659,1508],"waitsMs":[2125,2067,200,317,2425,2242]}
+{"level":39,"name":"Blink","cleared":true,"minWindowMs":117,"windowsMs":[117,133],"periodsMs":[1759,1407],"waitsMs":[2217,267]}
+{"level":40,"name":"Petal Fall","cleared":true,"minWindowMs":158,"windowsMs":[217,183,208,225,158,175,192],"periodsMs":[1759,1709,1608,1483,1684,1734,1634],"waitsMs":[2067,1892,1967,25,650,692,600]}
+{"level":41,"name":"Crossfire","cleared":true,"minWindowMs":100,"windowsMs":[100,108],"periodsMs":[1759,1407],"waitsMs":[2217,1692]}
+{"level":42,"name":"Flicker","cleared":true,"minWindowMs":67,"windowsMs":[217,175,167,67],"periodsMs":[1759,1684,1759,1533],"waitsMs":[617,2383,508,108]}
+{"level":43,"name":"Lift","cleared":true,"minWindowMs":100,"windowsMs":[142,100,142],"periodsMs":[1759,1357,1357],"waitsMs":[483,83,258]}
+{"level":44,"name":"Watchtower","cleared":true,"minWindowMs":150,"windowsMs":[258,175,158,175,167,150,183],"periodsMs":[1759,1759,1634,1709,1784,1634,1558],"waitsMs":[2075,242,425,750,533,2067,183]}
+{"level":45,"name":"Two Dogs","cleared":true,"minWindowMs":100,"windowsMs":[117,100,142],"periodsMs":[1759,1458,1458],"waitsMs":[417,417,150]}
+{"level":46,"name":"Rose Window","cleared":true,"minWindowMs":92,"windowsMs":[158,183,133,192,92],"periodsMs":[1759,1634,1558,1784,1558],"waitsMs":[617,558,442,1642,2133]}
+{"level":47,"name":"Rose Bloom","cleared":true,"minWindowMs":92,"windowsMs":[100,92],"periodsMs":[2061,1206],"waitsMs":[342,83]}
+{"level":48,"name":"Mine Alley","cleared":true,"minWindowMs":117,"windowsMs":[183,158,200,175,158,133,117],"periodsMs":[1759,1634,1483,1659,1734,1533,1533],"waitsMs":[558,250,1583,667,1008,608,683]}
+{"level":49,"name":"Metronome","cleared":true,"minWindowMs":100,"windowsMs":[133,100,150],"periodsMs":[1759,1407,1407],"waitsMs":[2217,283,267]}
+{"level":50,"name":"Spin Cycle","cleared":true,"minWindowMs":142,"windowsMs":[142,275,142,192,175],"periodsMs":[1759,1709,1608,1634,1684],"waitsMs":[208,283,883,233,2492]}
+{"level":51,"name":"Strobe","cleared":true,"minWindowMs":142,"windowsMs":[150,142,175,192,142,175],"periodsMs":[1759,1533,1433,1508,1483,1458],"waitsMs":[475,267,1442,2067,1542,217]}
+{"level":52,"name":"Lantern Loop","cleared":true,"minWindowMs":158,"windowsMs":[250,183,158,192,167,158],"periodsMs":[1759,1608,1583,1659,1659,1634],"waitsMs":[483,2108,417,2150,2275,200]}
+{"level":53,"name":"Carousel","cleared":true,"minWindowMs":92,"windowsMs":[192,92],"periodsMs":[1759,1257],"waitsMs":[2233,1492]}
+{"level":54,"name":"Rush Hour","cleared":true,"minWindowMs":133,"windowsMs":[150,133,167,183,167,175,158],"periodsMs":[1759,1433,1533,1583,1583,1583,1533],"waitsMs":[2442,175,2125,367,1975,233,2092]}
+{"level":55,"name":"Clock Tower","cleared":true,"minWindowMs":117,"windowsMs":[275,308,150,117,150,117],"periodsMs":[1759,1759,1734,1659,1583,1634],"waitsMs":[2317,2275,2017,100,458,383]}
+{"level":56,"name":"Shuttle Run","cleared":true,"minWindowMs":125,"windowsMs":[150,142,142,158,133,125,150],"periodsMs":[1759,1508,1759,1508,1759,1508,1508],"waitsMs":[2142,2558,3142,2533,1400,2000,2125]}
+{"level":57,"name":"Night Ferry","cleared":true,"minWindowMs":133,"windowsMs":[142,158,175,167,133,175],"periodsMs":[1759,1508,1508,1659,1558,1558],"waitsMs":[592,2117,300,2192,842,2058]}
+{"level":58,"name":"Rose Gate","cleared":true,"minWindowMs":142,"windowsMs":[150,142,158,175,250],"periodsMs":[1759,1558,1634,1583,1583],"waitsMs":[275,425,408,833,2308]}
+{"level":59,"name":"Thorn Garden","cleared":true,"minWindowMs":117,"windowsMs":[117,117,183],"periodsMs":[1608,1508,1659],"waitsMs":[292,533,150]}
+{"level":60,"name":"Night Market","cleared":true,"minWindowMs":142,"windowsMs":[167,175,217,167,158,142],"periodsMs":[1759,1608,1734,1634,1709,1608],"waitsMs":[458,333,608,1458,2042,225]}
+{"level":61,"name":"Thornway","cleared":true,"minWindowMs":108,"windowsMs":[167,192,167,158,108],"periodsMs":[1759,1533,1458,1608,1634],"waitsMs":[242,1767,1525,575,1500]}
+{"level":62,"name":"Bramble","cleared":true,"minWindowMs":150,"windowsMs":[200,317,158,150,192,150,183],"periodsMs":[1759,1533,1784,1533,1558,1583,1533],"waitsMs":[2100,1617,2600,400,1858,433,692]}
+{"level":63,"name":"Petal Storm","cleared":true,"minWindowMs":142,"windowsMs":[150,150,142,142,158,342,308],"periodsMs":[1759,1583,1583,1508,1508,1634,1583],"waitsMs":[417,267,1933,275,300,150,2008]}
+{"level":64,"name":"Nebula Heart","cleared":true,"minWindowMs":125,"windowsMs":[125,233,133,192],"periodsMs":[1759,1257,1257,2011],"waitsMs":[358,1817,708,2675]}
+{"level":65,"name":"Bloom Line","cleared":true,"minWindowMs":158,"windowsMs":[183,208,158,192,167,158,200],"periodsMs":[1759,1659,1583,1608,1634,1634,1583],"waitsMs":[425,1900,1867,1850,1917,375,1875]}
+{"level":66,"name":"Pull","cleared":true,"minWindowMs":83,"windowsMs":[83,92],"periodsMs":[1583,1257],"waitsMs":[258,475]}
+{"level":67,"name":"Hook Shot","cleared":true,"minWindowMs":125,"windowsMs":[125],"periodsMs":[1583],"waitsMs":[800]}
+{"level":68,"name":"Long Detour","cleared":true,"minWindowMs":133,"windowsMs":[150,142,142,142,133,200],"periodsMs":[1759,1533,1608,1533,1608,1684],"waitsMs":[575,408,1017,450,200,800]}
+{"level":69,"name":"Wormhole","cleared":true,"minWindowMs":58,"windowsMs":[58,150],"periodsMs":[1583,1232],"waitsMs":[350,167]}
+{"level":70,"name":"Detour","cleared":true,"minWindowMs":83,"windowsMs":[83,100],"periodsMs":[1583,1357],"waitsMs":[258,483]}
+{"level":71,"name":"Twin Pull","cleared":true,"minWindowMs":83,"windowsMs":[83,108],"periodsMs":[1583,1357],"waitsMs":[425,275]}
+{"level":72,"name":"Three Wells","cleared":true,"minWindowMs":142,"windowsMs":[158,167,150,183,142],"periodsMs":[1759,1508,1608,1634,1508],"waitsMs":[308,308,717,83,525]}
+{"level":73,"name":"Portal Pair","cleared":true,"minWindowMs":75,"windowsMs":[75,100],"periodsMs":[1583,1357],"waitsMs":[258,542]}
+{"level":74,"name":"Loop the Hole","cleared":true,"minWindowMs":75,"windowsMs":[75],"periodsMs":[1583],"waitsMs":[833]}
+{"level":75,"name":"Ion Patrol","cleared":true,"minWindowMs":58,"windowsMs":[100,58],"periodsMs":[1583,1483],"waitsMs":[400,1850]}
+{"level":76,"name":"Relay","cleared":true,"minWindowMs":58,"windowsMs":[58],"periodsMs":[1583],"waitsMs":[583]}
+{"level":77,"name":"Undertow","cleared":true,"minWindowMs":117,"windowsMs":[125,175,150,117],"periodsMs":[1759,1608,1533,1659],"waitsMs":[2025,275,1425,1692]}
+{"level":78,"name":"Event Horizon","cleared":true,"minWindowMs":100,"windowsMs":[100,108,117],"periodsMs":[1583,1407,1407],"waitsMs":[267,408,292]}
+{"level":79,"name":"Rabbit Hole","cleared":true,"minWindowMs":108,"windowsMs":[142,108,150,108],"periodsMs":[1759,1458,1533,1659],"waitsMs":[592,400,833,0]}
+{"level":80,"name":"Static Storm","cleared":true,"minWindowMs":75,"windowsMs":[108,75,142],"periodsMs":[1583,1357,1357],"waitsMs":[1933,1600,1767]}
+{"level":81,"name":"Keyhole","cleared":true,"minWindowMs":125,"windowsMs":[167,200,125,142,167,167,200],"periodsMs":[1759,1583,1709,1608,1734,1634,1734],"waitsMs":[2358,142,2533,2200,450,0,500]}
+{"level":82,"name":"Gravity Gate","cleared":true,"minWindowMs":67,"windowsMs":[67,67],"periodsMs":[1583,1307],"waitsMs":[233,1817]}
+{"level":83,"name":"Starfall","cleared":true,"minWindowMs":125,"windowsMs":[192,150,158,133,142,125],"periodsMs":[1759,1583,1558,1583,1583,1508],"waitsMs":[2358,2175,2067,417,33,442]}
+{"level":84,"name":"Deep Current","cleared":true,"minWindowMs":50,"windowsMs":[117,50,142],"periodsMs":[1583,1357,1357],"waitsMs":[2150,1300,1900]}
+{"level":85,"name":"Far Side","cleared":true,"minWindowMs":117,"windowsMs":[117,142],"periodsMs":[1583,2036],"waitsMs":[392,467]}
+{"level":86,"name":"Ion Crown","cleared":true,"minWindowMs":58,"windowsMs":[92,58],"periodsMs":[1583,1407],"waitsMs":[250,2217]}

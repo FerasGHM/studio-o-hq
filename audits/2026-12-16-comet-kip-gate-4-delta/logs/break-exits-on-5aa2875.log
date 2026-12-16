@@ -1,0 +1,152 @@
+PASS clear 1-1 / Next button [play]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / Next button [play]: stays on card until adFinished/adError (during request: map/Two Step; during ad: map/Two Step)
+FAIL clear 1-1 / Next button [play]: no gameplayStart before the ad ends
+FAIL clear 1-1 / Next button [play]: adStarted while on card (map/Two Step)
+PASS clear 1-1 / Next button [play]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / Next button [play]: 0 console errors 
+   log: gameplayStart@game/Two Step adStarted:midgame@map/Two Step adFinished:midgame@map/Two Step
+PASS clear 1-1 / overlay click [play]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / overlay click [play]: stays on card until adFinished/adError (during request: map/Two Step; during ad: map/Two Step)
+FAIL clear 1-1 / overlay click [play]: no gameplayStart before the ad ends
+FAIL clear 1-1 / overlay click [play]: adStarted while on card (map/Two Step)
+PASS clear 1-1 / overlay click [play]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / overlay click [play]: 0 console errors 
+   log: gameplayStart@game/Two Step adStarted:midgame@map/Two Step adFinished:midgame@map/Two Step
+PASS clear 1-1 / Space [play]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / Space [play]: stays on card until adFinished/adError (during request: map/Two Step; during ad: map/Two Step)
+FAIL clear 1-1 / Space [play]: no gameplayStart before the ad ends
+FAIL clear 1-1 / Space [play]: adStarted while on card (map/Two Step)
+PASS clear 1-1 / Space [play]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / Space [play]: 0 console errors 
+   log: gameplayStart@game/Two Step adStarted:midgame@map/Two Step adFinished:midgame@map/Two Step
+PASS clear 1-1 / Enter [play]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / Enter [play]: stays on card until adFinished/adError (during request: map/Two Step; during ad: map/Two Step)
+FAIL clear 1-1 / Enter [play]: no gameplayStart before the ad ends
+FAIL clear 1-1 / Enter [play]: adStarted while on card (map/Two Step)
+PASS clear 1-1 / Enter [play]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / Enter [play]: 0 console errors 
+   log: gameplayStart@game/Two Step adStarted:midgame@map/Two Step adFinished:midgame@map/Two Step
+PASS clear 1-1 / ArrowUp [play]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / ArrowUp [play]: stays on card until adFinished/adError (during request: map/Two Step; during ad: map/Two Step)
+FAIL clear 1-1 / ArrowUp [play]: no gameplayStart before the ad ends
+FAIL clear 1-1 / ArrowUp [play]: adStarted while on card (map/Two Step)
+PASS clear 1-1 / ArrowUp [play]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / ArrowUp [play]: 0 console errors 
+   log: gameplayStart@game/Two Step adStarted:midgame@map/Two Step adFinished:midgame@map/Two Step
+PASS clear 1-1 / KeyW [play]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / KeyW [play]: stays on card until adFinished/adError (during request: map/Two Step; during ad: map/Two Step)
+FAIL clear 1-1 / KeyW [play]: no gameplayStart before the ad ends
+FAIL clear 1-1 / KeyW [play]: adStarted while on card (map/Two Step)
+PASS clear 1-1 / KeyW [play]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / KeyW [play]: 0 console errors 
+   log: gameplayStart@game/Two Step adStarted:midgame@map/Two Step adFinished:midgame@map/Two Step
+PASS clear 1-1 / double-click Next [unfilled]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / double-click Next [unfilled]: stays on card until adFinished/adError (during request: map/Two Step; after error: game/Two Step)
+FAIL clear 1-1 / double-click Next [unfilled]: no gameplayStart before the ad ends
+PASS clear 1-1 / double-click Next [unfilled]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / double-click Next [unfilled]: 0 console errors 
+   log: gameplayStart@game/Two Step adError:unfilled@map/Two Step
+PASS clear 1-1 / Space+click [unfilled]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / Space+click [unfilled]: stays on card until adFinished/adError (during request: map/Two Step; after error: game/Two Step)
+FAIL clear 1-1 / Space+click [unfilled]: no gameplayStart before the ad ends
+PASS clear 1-1 / Space+click [unfilled]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / Space+click [unfilled]: 0 console errors 
+   log: gameplayStart@game/Two Step adError:unfilled@map/Two Step
+PASS clear 1-1 / double-click Next [adCooldown]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / double-click Next [adCooldown]: stays on card until adFinished/adError (during request: map/Two Step; after error: game/Two Step)
+FAIL clear 1-1 / double-click Next [adCooldown]: no gameplayStart before the ad ends
+PASS clear 1-1 / double-click Next [adCooldown]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / double-click Next [adCooldown]: 0 console errors 
+   log: gameplayStart@game/Two Step adError:adCooldown@map/Two Step
+PASS clear 1-1 / Space+click [adCooldown]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / Space+click [adCooldown]: stays on card until adFinished/adError (during request: map/Two Step; after error: game/Two Step)
+FAIL clear 1-1 / Space+click [adCooldown]: no gameplayStart before the ad ends
+PASS clear 1-1 / Space+click [adCooldown]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / Space+click [adCooldown]: 0 console errors 
+   log: gameplayStart@game/Two Step adError:adCooldown@map/Two Step
+PASS clear 1-1 / double-click Next [adsDisabled]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / double-click Next [adsDisabled]: stays on card until adFinished/adError (during request: map/Two Step; after error: game/Two Step)
+FAIL clear 1-1 / double-click Next [adsDisabled]: no gameplayStart before the ad ends
+PASS clear 1-1 / double-click Next [adsDisabled]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / double-click Next [adsDisabled]: 0 console errors 
+   log: gameplayStart@game/Two Step adError:adsDisabled@map/Two Step
+PASS clear 1-1 / Space+click [adsDisabled]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / Space+click [adsDisabled]: stays on card until adFinished/adError (during request: map/Two Step; after error: game/Two Step)
+FAIL clear 1-1 / Space+click [adsDisabled]: no gameplayStart before the ad ends
+PASS clear 1-1 / Space+click [adsDisabled]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / Space+click [adsDisabled]: 0 console errors 
+   log: gameplayStart@game/Two Step adError:adsDisabled@map/Two Step
+PASS clear 1-1 / double-click Next [adblock]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / double-click Next [adblock]: stays on card until adFinished/adError (during request: map/Two Step; after error: game/Two Step)
+FAIL clear 1-1 / double-click Next [adblock]: no gameplayStart before the ad ends
+PASS clear 1-1 / double-click Next [adblock]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / double-click Next [adblock]: 0 console errors 
+   log: gameplayStart@game/Two Step adError:adblock@map/Two Step
+PASS clear 1-1 / Space+click [adblock]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / Space+click [adblock]: stays on card until adFinished/adError (during request: map/Two Step; after error: game/Two Step)
+FAIL clear 1-1 / Space+click [adblock]: no gameplayStart before the ad ends
+PASS clear 1-1 / Space+click [adblock]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / Space+click [adblock]: 0 console errors 
+   log: gameplayStart@game/Two Step adError:adblock@map/Two Step
+PASS clear 1-1 / touch double tap overlay [play]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / touch double tap overlay [play]: stays on card until adFinished/adError (during request: map/Two Step; during ad: map/Two Step)
+FAIL clear 1-1 / touch double tap overlay [play]: no gameplayStart before the ad ends
+FAIL clear 1-1 / touch double tap overlay [play]: adStarted while on card (map/Two Step)
+PASS clear 1-1 / touch double tap overlay [play]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / touch double tap overlay [play]: 0 console errors 
+   log: gameplayStart@game/Two Step adStarted:midgame@map/Two Step adFinished:midgame@map/Two Step
+PASS clear 1-1 / touch double tap overlay [unfilled]: exactly 1 requestAd (got 1)
+FAIL clear 1-1 / touch double tap overlay [unfilled]: stays on card until adFinished/adError (during request: map/Two Step; after error: game/Two Step)
+FAIL clear 1-1 / touch double tap overlay [unfilled]: no gameplayStart before the ad ends
+PASS clear 1-1 / touch double tap overlay [unfilled]: proceeds once after the break to game Two Step (got game/Two Step)
+PASS clear 1-1 / touch double tap overlay [unfilled]: 0 console errors 
+   log: gameplayStart@game/Two Step adError:unfilled@map/Two Step
+PASS clear 3-21 / double-click Finish [play]: exactly 1 requestAd (got 1)
+FAIL clear 3-21 / double-click Finish [play]: stays on card until adFinished/adError (during request: map/Ion Crown; during ad: map/Ion Crown)
+PASS clear 3-21 / double-click Finish [play]: no gameplayStart before the ad ends
+FAIL clear 3-21 / double-click Finish [play]: adStarted while on card (map/Ion Crown)
+PASS clear 3-21 / double-click Finish [play]: proceeds once after the break to map (got map/Ion Crown)
+PASS clear 3-21 / double-click Finish [play]: 0 console errors 
+   log: adStarted:midgame@map/Ion Crown adFinished:midgame@map/Ion Crown
+PASS clear 3-21 / double-click Finish [unfilled]: exactly 1 requestAd (got 1)
+FAIL clear 3-21 / double-click Finish [unfilled]: stays on card until adFinished/adError (during request: map/Ion Crown; after error: map/Ion Crown)
+PASS clear 3-21 / double-click Finish [unfilled]: no gameplayStart before the ad ends
+PASS clear 3-21 / double-click Finish [unfilled]: proceeds once after the break to map (got map/Ion Crown)
+PASS clear 3-21 / double-click Finish [unfilled]: 0 console errors 
+   log: adError:unfilled@map/Ion Crown
+PASS endless over / double-click Again [play]: exactly 1 requestAd (got 1)
+FAIL endless over / double-click Again [play]: stays on card until adFinished/adError (during request: map/Endless; during ad: map/Endless)
+FAIL endless over / double-click Again [play]: no gameplayStart before the ad ends
+FAIL endless over / double-click Again [play]: adStarted while on card (map/Endless)
+PASS endless over / double-click Again [play]: proceeds once after the break to game (got game/Endless)
+PASS endless over / double-click Again [play]: 0 console errors 
+   log: gameplayStart@game/Endless adStarted:midgame@map/Endless adFinished:midgame@map/Endless
+PASS endless over / double-click Again [unfilled]: exactly 1 requestAd (got 1)
+FAIL endless over / double-click Again [unfilled]: stays on card until adFinished/adError (during request: map/Endless; after error: game/Endless)
+FAIL endless over / double-click Again [unfilled]: no gameplayStart before the ad ends
+PASS endless over / double-click Again [unfilled]: proceeds once after the break to game (got game/Endless)
+PASS endless over / double-click Again [unfilled]: 0 console errors 
+   log: gameplayStart@game/Endless adError:unfilled@map/Endless
+PASS endless over / double-click Again [adCooldown]: exactly 1 requestAd (got 1)
+FAIL endless over / double-click Again [adCooldown]: stays on card until adFinished/adError (during request: map/Endless; after error: game/Endless)
+FAIL endless over / double-click Again [adCooldown]: no gameplayStart before the ad ends
+PASS endless over / double-click Again [adCooldown]: proceeds once after the break to game (got game/Endless)
+PASS endless over / double-click Again [adCooldown]: 0 console errors 
+   log: gameplayStart@game/Endless adError:adCooldown@map/Endless
+PASS endless over / double-click Again [adsDisabled]: exactly 1 requestAd (got 1)
+FAIL endless over / double-click Again [adsDisabled]: stays on card until adFinished/adError (during request: map/Endless; after error: game/Endless)
+FAIL endless over / double-click Again [adsDisabled]: no gameplayStart before the ad ends
+PASS endless over / double-click Again [adsDisabled]: proceeds once after the break to game (got game/Endless)
+PASS endless over / double-click Again [adsDisabled]: 0 console errors 
+   log: gameplayStart@game/Endless adError:adsDisabled@map/Endless
+PASS endless over / double-click Again [adblock]: exactly 1 requestAd (got 1)
+FAIL endless over / double-click Again [adblock]: stays on card until adFinished/adError (during request: map/Endless; after error: game/Endless)
+FAIL endless over / double-click Again [adblock]: no gameplayStart before the ad ends
+PASS endless over / double-click Again [adblock]: proceeds once after the break to game (got game/Endless)
+PASS endless over / double-click Again [adblock]: 0 console errors 
+   log: gameplayStart@game/Endless adError:adblock@map/Endless
+PASS cap: first death after a played ad offers rewarded (true); Again on that card requests no midgame (0)
+FAIL cap: death 30+ s later in a new run shows no offer (true)
+PASS cap: offer returns after 3 min (true)
+PASS cap: 0 console errors
+RESULT 54 FAIL

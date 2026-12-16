@@ -1,0 +1,8 @@
+== preview-landscape.mp4 4516341 B
+stream|codec_name=h264|codec_type=video|width=1920|height=1080|r_frame_rate=30/1
+format|duration=17.700000|size=4516341
+== preview-portrait.mp4 4824185 B
+stream|codec_name=h264|codec_type=video|width=1080|height=1620|r_frame_rate=30/1
+format|duration=17.700000|size=4824185
+audio streams: 0
+first frame mean abs diff vs cover-g (RGB, 0-255): landscape 1.35/1.59/1.35, portrait 1.46/1.69/1.45; t=0.5 s same; t=1.5 s gameplay (diff 40-73)

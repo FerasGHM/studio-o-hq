@@ -1,0 +1,16 @@
+sigma 45 seed 161803: 86/86 levels
+world mean attempts [1.6, 1.78, 2.32] rising True
+max median 3 at [(41, 'Crossfire', 3), (86, 'Ion Crown', 3), (75, 'Ion Patrol', 3)]
+capped total 0 []
+first-try 1-1..1-5 [0.73, 0.53, 0.6, 0.6, 0.93]
+spikes (median > 2x median of 4 neighbours) [(41, 'Crossfire', 3, 1.0)]
+time est min W1 3.6 W2 8.9 W1+W2 12.5 W3 4.0
+
+sigma 45 seed 141421: 86/86 levels
+world mean attempts [1.48, 1.8, 2.25] rising True
+max median 2 at [(59, 'Thorn Garden', 2), (43, 'Lift', 2), (45, 'Two Dogs', 2), (41, 'Crossfire', 2), (73, 'Portal Pair', 2), (47, 'Rose Bloom', 2), (49, 'Metronome', 2), (66, 'Pull', 2), (53, 'Carousel', 2), (70, 'Detour', 2), (42, 'Flicker', 2), (82, 'Gravity Gate', 2), (84, 'Deep Current', 2), (86, 'Ion Crown', 2), (8, 'Minefield', 2), (78, 'Event Horizon', 2), (56, 'Shuttle Run', 2), (80, 'Static Storm', 2), (68, 'Long Detour', 2), (6, 'Up and Over', 2), (79, 'Rabbit Hole', 2), (69, 'Wormhole', 2), (23, 'Spiral In', 2), (75, 'Ion Patrol', 2), (64, 'Nebula Heart', 2)]
+capped total 0 []
+first-try 1-1..1-5 [0.87, 0.8, 0.8, 0.87, 1]
+spikes (median > 2x median of 4 neighbours) []
+time est min W1 3.4 W2 8.9 W1+W2 12.3 W3 4.0
+
