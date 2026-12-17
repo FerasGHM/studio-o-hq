@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-17",
+ "trend_note": "The 16 Dec scan studied portal cover click-through: on CrazyGames the cover submitted for Basic Launch is the one judged (cover A/B tests are Full Launch only). What lifts clicks: one focal point, a plain background, an expressive face and the genre readable at about 200 px. Today's Clip scores reward ideas whose cover is a single expressive character. Repeat check covered themes and key nouns, not only names.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3.",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Puff",
+   "A pufferfish swims through a reef: hold to puff up and float, let go to shrink and sink. Only a small fish fits through coral gaps, but only a big one scares sharks off.",
+   [
+    4,
+    3,
+    3,
+    5,
+    4,
+    3
+   ],
+   "pass",
+   "22/30. Passes. One-touch and readable in a second, and the size trade-off (big floats and scares sharks, small fits gaps) gives every press two meanings. The cover is a shocked, spiky puffed fish, the single expressive focal point the 16 Dec cover research favours. Preview tested: a search bot wins all 3 levels with every pearl; idle, hold-only and mash all lose; a reaction-delayed bot wins 40/40, 29/40 and 18/40, a real curve. Originality is only 3 because one-touch swimmers are a known genre, so the build must lean on the size and shark rules."
+  ],
+  [
+   "Parrot Parley",
+   "Teach a pirate parrot words so it repeats the right one at the right moment in a captain's bluff.",
+   [
+    3,
+    4,
+    2,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. A word-timing gag; thin after the joke lands."
+  ],
+  [
+   "Turtle Taxi",
+   "Ferry baby turtles across a lagoon on your shell while gulls dive.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Cute cover, but a one-loop escort game."
+  ],
+  [
+   "Monkey Bars",
+   "Swing a monkey hand over hand along jungle vines, timing each grab.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Swing-and-grab games are common on portals."
+  ],
+  [
+   "Dragon Nanny",
+   "Keep baby dragons from setting the nursery on fire by soothing the right one.",
+   [
+    3,
+    4,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Whack-a-mole in a costume; depth fails."
+  ],
+  [
+   "Paper Knight",
+   "Cut a paper knight out of the page so he can step into the story.",
+   [
+    3,
+    4,
+    2,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Charming, but cutting shapes is slow on touch."
+  ],
+  [
+   "Slingshot Squirrel",
+   "Launch a squirrel at acorns hanging from swaying branches.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Launch-at-targets is the Angry Birds pattern; Originality 2."
+  ],
+  [
+   "Sandwich Stack",
+   "Catch falling fillings in the right order for each order slip.",
+   [
+    3,
+    2,
+    2,
+    3,
+    5,
+    3
+   ],
+   "cut",
+   "18/30. Order-catching is common."
+  ],
+  [
+   "Volley Crabs",
+   "Two crabs keep a beach ball up with claw flips.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Volley-the-ball games exist; shallow solo."
+  ],
+  [
+   "Frisbee Dog",
+   "Throw a frisbee so the dog catches it mid-air over the obstacles.",
+   [
+    4,
+    2,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. One throw verb, little depth."
+  ],
+  [
+   "Boomerang Chef",
+   "Throw a boomerang knife to slice ingredients on the way out and back.",
+   [
+    4,
+    3,
+    3,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "20/30. Fun arc, but slicing games are crowded and the arc is hard to judge in portrait."
+  ],
+  [
+   "BMX Backflip",
+   "Flip a BMX over dunes and land on both wheels.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Flip-and-land bike games are a large genre."
+  ],
+  [
+   "Parkour Pigeon",
+   "A pigeon runs rooftops, flapping only to clear gaps.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Runner; thin."
+  ],
+  [
+   "Samurai Slice Fruit",
+   "Slice fruit tossed by a sensei in set patterns.",
+   [
+    3,
+    1,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "16/30. Fruit Ninja look-alike; Originality 1."
+  ],
+  [
+   "UFO Abduct",
+   "Beam up cows with a tractor beam without dropping them on fences.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Abduction games already exist on portals."
+  ],
+  [
+   "Zombie Choir",
+   "Arrange zombies so their groans form a song.",
+   [
+    2,
+    4,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "15/30. A music toy."
+  ],
+  [
+   "Vampire Sunrise",
+   "Lead a vampire home through streets before shadows shrink at dawn.",
+   [
+    3,
+    4,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. Neat shadow-path idea, but slow and hard to read."
+  ],
+  [
+   "Potion Pour",
+   "Pour coloured potions into flasks to match the recipe colours.",
+   [
+    3,
+    2,
+    3,
+    3,
+    5,
+    3
+   ],
+   "cut",
+   "19/30. Liquid-sort games saturate portals."
+  ],
+  [
+   "Broom Rider",
+   "Fly a witch's broom through a storm, picking up lost cats.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Flyer; generic."
+  ],
+  [
+   "Cauldron Bubble",
+   "Stir a cauldron so bubbles pop the right ingredients up.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Unclear goal."
+  ],
+  [
+   "Alien Parking",
+   "Park a flying saucer in tight backyard spots without scorching lawns.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Parking puzzles are common; mild hook."
+  ],
+  [
+   "Hot Dog Launcher",
+   "Fire hot dogs into a stadium crowd's hands.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Thin."
+  ],
+  [
+   "Tennis Wall",
+   "Hit a tennis ball against a crumbling wall to break it in a pattern.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Breakout with a racket; look-alike risk."
+  ],
+  [
+   "Yak Shaver",
+   "Shave a yak's coat into shapes before it wanders off.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Funny cover, no loop."
+  ],
+  [
+   "Hermit Swap",
+   "Swap shells between hermit crabs so each gets the right size, in one beach chain.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Close to Hermit Crab Home (13 Dec)."
+  ],
+  [
+   "Goose Chase",
+   "Steal a picnic as a goose while the family chases you.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Too close to a famous goose game; look-alike risk."
+  ],
+  [
+   "Moth Lamp",
+   "Steer a moth between lamps without getting zapped.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Thin."
+  ],
+  [
+   "Llama Spit",
+   "Spit at targets across a canyon, judging the wind.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Aim-in-the-wind games are common; thin."
+  ],
+  [
+   "Gum Wall",
+   "Stick chewing gum to plug holes in a dam of sweets.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Leaky Ship (16 Dec) did plug-the-leak better."
+  ],
+  [
+   "Meteor Gardener",
+   "Plant seeds in craters as meteors fall.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Confused theme."
+  ],
+  [
+   "Owl Eyes",
+   "Spot hidden owls in a forest at dusk before the light goes.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Hidden-object games are common."
+  ],
+  [
+   "Hammer Hat",
+   "Hammer nails into a moving board without hitting the cat walking on it.",
+   [
+    3,
+    3,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "18/30. Timing toy; thin."
+  ],
+  [
+   "Squid Ink Art",
+   "Squirt ink to draw shapes a critic must guess.",
+   [
+    2,
+    4,
+    2,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "14/30. Ink Jet (11 Dec) used squid ink; slow to read."
+  ],
+  [
+   "Jellyfish Lift",
+   "Ride jellyfish pulses up a deep trench.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Close to Puff, which does the underwater one-touch better."
+  ],
+  [
+   "Whale Song",
+   "Sing to guide a lost whale calf by matching pitch.",
+   [
+    2,
+    4,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "15/30. Pitch control on web is weak."
+  ],
+  [
+   "Tug of Worms",
+   "Pull worms from the ground with a bird before they snap.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Tug-strength toy; thin."
+  ],
+  [
+   "Raccoon Raid",
+   "Pick a bin lock as a raccoon while the porch light timer runs.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. A lock-picking minigame stretched into a game."
+  ],
+  [
+   "Taco Tower",
+   "Fold a taco around fillings before it cracks.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. A one-trick food toy."
+  ],
+  [
+   "Kangaroo Courier",
+   "Bounce a kangaroo across the outback, tucking parcels in its pouch without dropping the joey.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. A bouncing runner; thin past the first minutes."
+  ],
+  [
+   "Cactus Hug",
+   "Help a lonely cactus hug friends without popping balloons.",
+   [
+    3,
+    4,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "18/30. A cute joke with no loop."
+  ],
+  [
+   "Ladybug Lights",
+   "Light up ladybugs' spots in patterns to signal friends.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Thin."
+  ],
+  [
+   "Bat Cave Sort",
+   "Sort bats onto the right roost by wing colour as they swoop in.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Colour sorting; Echo covers bats."
+  ],
+  [
+   "Flamingo Balance",
+   "Keep a flamingo on one leg as waves, wind and frogs push it.",
+   [
+    3,
+    4,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. A balance toy; depth fails."
+  ],
+  [
+   "Pelican Pantry",
+   "Scoop fish into a pelican's bill without overfilling so it can still fly.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Fun silhouette, but one scoop-and-fly loop."
+  ],
+  [
+   "Gondola Gold",
+   "Pan for gold from a gondola while dodging canal boats.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Mixed theme."
+  ],
+  [
+   "Garden Hose Tag",
+   "Spray friends with a hose in a backyard tag game.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Shooter skin; Douse already owns water spraying."
+  ],
+  [
+   "Sunscreen Dash",
+   "Rub sunscreen on beachgoers before they burn.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Chore loop; thin."
+  ],
+  [
+   "Lighthouse Keeper",
+   "Wind the lighthouse lamp and fend off gulls overnight.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Close to Fog Lighthouse (15 Dec)."
+  ],
+  [
+   "Bubble Tea Toss",
+   "Toss tapioca pearls into cups across a busy counter.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Throwing toy; Boba Shop (9 Dec) covers the theme."
+  ],
+  [
+   "Wind-up Knight",
+   "A toy knight walks until his key runs down; place springs to help.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Lemmings-like placement; slow first minute."
+  ]
+ ],
+ "apps": [
+  [
+   "Brewery batch logger",
+   "Homebrew recipe and gravity log with ABV maths.",
+   "cut",
+   "Brewfather is the paid leader and Brewer's Friend is free; look-alike."
+  ],
+  [
+   "Aquarium water log",
+   "Test results and dosing reminders for fish keepers.",
+   "cut",
+   "Free apps exist, and reminders need native push."
+  ],
+  [
+   "Golf yardage book maker",
+   "Printable yardage books from course maps.",
+   "cut",
+   "Golf apps (18Birdies) give GPS yardages free."
+  ],
+  [
+   "Choir seating planner",
+   "Arrange singers by part and height.",
+   "cut",
+   "A tiny market; directors use paper."
+  ],
+  [
+   "Tutor booking page",
+   "Lessons booking with payments for private tutors.",
+   "cut",
+   "Calendly, TutorBird and Teachworks cover it."
+  ],
+  [
+   "Thesis citation checker",
+   "Find missing or mismatched citations in a thesis.",
+   "cut",
+   "Zotero, Grammarly and Scribbr do it; academic sales are slow."
+  ],
+  [
+   "Rental deposit photo log",
+   "Timestamped move-in photos for tenants.",
+   "cut",
+   "Free phone camera plus cloud folders do it; low pay."
+  ],
+  [
+   "Dog breed DNA explainer",
+   "Explain a dog DNA report in plain words.",
+   "cut",
+   "DNA firms already explain results; no paying demand."
+  ],
+  [
+   "Vinyl collection tracker",
+   "Catalogue records with values.",
+   "cut",
+   "Discogs is free and dominant."
+  ],
+  [
+   "Dentist appointment reminder SMS",
+   "Automated recall texts for small dental practices.",
+   "cut",
+   "Practice software (Dentrix, Weave) already includes recalls; sales-led."
+  ],
+  [
+   "Speech therapy home practice",
+   "Exercises therapists assign to kids.",
+   "cut",
+   "Clinical content needs licensed therapists; liability."
+  ],
+  [
+   "Car boot sale map",
+   "Find local boot sales by date.",
+   "cut",
+   "Local listings sites dominate; ad-funded only."
+  ],
+  [
+   "Freelance rate calculator",
+   "Set an hourly rate from target income.",
+   "cut",
+   "Free calculators everywhere."
+  ],
+  [
+   "Diet macro planner",
+   "Daily meals to hit macro targets.",
+   "cut",
+   "MyFitnessPal and Cronometer own it; native-first."
+  ],
+  [
+   "Kids' allowance tracker",
+   "Pocket money ledger for families.",
+   "cut",
+   "GoHenry and free apps; native-first."
+  ],
+  [
+   "Teeth-whitening kit comparisons",
+   "Affiliate site comparing home whitening kits.",
+   "cut",
+   "Health claims need care, and Amazon Associates payouts from Jordan are unconfirmed."
+  ],
+  [
+   "Lawn mowing quote tool",
+   "Price lawn jobs from a satellite map outline.",
+   "cut",
+   "Yardbook and Jobber cover it, and satellite map licensing costs money."
+  ],
+  [
+   "Wedding budget splitter",
+   "Split costs between families.",
+   "cut",
+   "Free spreadsheets and planner apps cover it."
+  ],
+  [
+   "Home inventory for insurance",
+   "List and photograph belongings.",
+   "cut",
+   "Sortly and free apps; one-time use."
+  ],
+  [
+   "Board game rules lookup",
+   "Quick rule answers for popular games.",
+   "cut",
+   "BoardGameGeek forums and publishers' PDFs are free; licensing issues."
+  ]
+ ]
+}
