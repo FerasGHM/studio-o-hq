@@ -1,0 +1,34 @@
+kM400: median -19.5, spread 12.3 LU, outside ±3: crystal[6,0,2] 3.9, drip[0,0] -8.4
+kM100: median -15.4, spread 10.5 LU, outside ±3: drip[0,0] -8.4
+rms400: median -19.8, spread 12.4 LU, outside ±3: ping[true] -3.4, drip[0,0] -8.7, die[] 3.7, spider[0] -4.0
+{"ev":"ping[false]","kM400":-18.1,"kM100":-14.8,"rms400":-20.9,"peak":-7.1}
+{"ev":"ping[true]","kM400":-20.6,"kM100":-17,"rms400":-23.2,"peak":-8.4}
+{"ev":"crystal[2,0,0]","kM400":-17.7,"kM100":-15.9,"rms400":-18.2,"peak":-13.1}
+{"ev":"crystal[6,0,2]","kM400":-15.6,"kM100":-13.3,"rms400":-18.5,"peak":-12.9}
+{"ev":"crystal[0,0,3]","kM400":-18.8,"kM100":-17.7,"rms400":-18.8,"peak":-14.1}
+{"ev":"drip[0,0]","kM400":-27.9,"kM100":-23.8,"rms400":-28.5,"peak":-15}
+{"ev":"drip[0,1]","kM400":-18.3,"kM100":-15.3,"rms400":-19.5,"peak":-6.8}
+{"ev":"moth[0]","kM400":-19.2,"kM100":-13.8,"rms400":-21.3,"peak":-9.1}
+{"ev":"luna[0]","kM400":-19.6,"kM100":-17.6,"rms400":-22.6,"peak":-11.4}
+{"ev":"empty[]","kM400":-20.9,"kM100":-14.9,"rms400":-19.8,"peak":-4.2}
+{"ev":"die[]","kM400":-20.1,"kM100":-17.9,"rms400":-16.1,"peak":-8}
+{"ev":"crack[0]","kM400":-19.9,"kM100":-15.4,"rms400":-22.6,"peak":-4.4}
+{"ev":"fall[0]","kM400":-18.9,"kM100":-13.3,"rms400":-19.6,"peak":-5.1}
+{"ev":"shatter[0]","kM400":-19.7,"kM100":-16,"rms400":-20,"peak":-2.8}
+{"ev":"win[]","kM400":-18.8,"kM100":-15.6,"rms400":-19.2,"peak":-8.8}
+{"ev":"star[0]","kM400":-20.6,"kM100":-15.7,"rms400":-20.5,"peak":-12.5}
+{"ev":"star[1]","kM400":-19.5,"kM100":-14.7,"rms400":-19.8,"peak":-11.5}
+{"ev":"star[2]","kM400":-19.1,"kM100":-14.2,"rms400":-19.7,"peak":-10.9}
+{"ev":"ui[]","kM400":-21.1,"kM100":-15.5,"rms400":-21.5,"peak":-3.6}
+{"ev":"spider[0]","kM400":-20.5,"kM100":-14.8,"rms400":-23.8,"peak":-5.2}
+{"ev":"echo[12,0,100,1]","kM400":-25.3,"kM100":-21.6,"rms400":-28,"peak":-13.3}
+{"ev":"echo[40,0,300,1]","kM400":-22.8,"kM100":-19,"rms400":-24.8,"peak":-10.4}
+{"ev":"flap[0]","kM400":-36.8,"kM100":-30.8,"rms400":-37.9,"peak":-22}
+normaliser {"file":"crash.mp3","gainDb":4.2,"peakAfterDb":-0.5,"clampedSamples":0,"of":7776}
+normaliser {"file":"drip.mp3","gainDb":14.6,"peakAfterDb":-1.5,"clampedSamples":0,"of":60807}
+normaliser {"file":"exit.mp3","gainDb":12.4,"peakAfterDb":-2.4,"clampedSamples":0,"of":33407}
+normaliser {"file":"fall.mp3","gainDb":13.2,"peakAfterDb":-0.7,"clampedSamples":0,"of":12000}
+normaliser {"file":"pebble.mp3","gainDb":6.9,"peakAfterDb":-0.5,"clampedSamples":0,"of":4152}
+normaliser {"file":"sparkle.mp3","gainDb":9.9,"peakAfterDb":-0.5,"clampedSamples":0,"of":23383}
+normaliser {"file":"thud.mp3","gainDb":5,"peakAfterDb":-5.5,"clampedSamples":0,"of":49933}
+no page errors

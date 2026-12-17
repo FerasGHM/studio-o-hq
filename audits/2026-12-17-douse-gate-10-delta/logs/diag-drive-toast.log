@@ -1,0 +1,10 @@
+run 1 desktop daily "Daily Call-out" spots 3: 152ms ON No spraying while driving | 2750ms off No spraying while driving | 4167ms ON Glowing window: drive closer (0 page errors)
+run 2 desktop daily "Daily Call-out" spots 3: 128ms ON No spraying while driving | 2750ms off No spraying while driving | 4177ms ON Glowing window: drive closer (0 page errors)
+run 3 desktop daily "Daily Call-out" spots 3: 132ms ON No spraying while driving | 2700ms off No spraying while driving | 4203ms ON Glowing window: drive closer (0 page errors)
+run 1 mobile daily "Daily Call-out" spots 3: 50ms ON No spraying while driving | 2650ms off No spraying while driving | 4167ms ON Glowing window: drive closer (0 page errors)
+run 2 mobile daily "Daily Call-out" spots 3: 104ms ON No spraying while driving | 2700ms off No spraying while driving | 4152ms ON Glowing window: drive closer (0 page errors)
+--- 8 s window, by daily date
+run 1 desktop 2026-12-16 daily "Daily Call-out" spots 2: 65ms ON No spraying while driving | 2700ms off No spraying while driving | 4908ms ON Glowing window: spray to cool | 7502ms off Glowing window: spray to cool (0 page errors)
+run 2 desktop 2026-12-16 daily "Daily Call-out" spots 2: 50ms none | 105ms ON No spraying while driving | 2700ms off No spraying while driving | 4894ms ON Glowing window: spray to cool | 7500ms off Glowing window: spray to cool (0 page errors)
+run 1 desktop 2026-12-17 daily "Daily Call-out" spots 3: 50ms none | 106ms ON No spraying while driving | 2702ms off No spraying while driving | 4162ms ON Glowing window: drive closer | 6752ms off Glowing window: drive closer (0 page errors)
+run 2 desktop 2026-12-17 daily "Daily Call-out" spots 3: 60ms ON No spraying while driving | 2651ms off No spraying while driving | 4193ms ON Glowing window: drive closer | 6800ms off Glowing window: drive closer (0 page errors)

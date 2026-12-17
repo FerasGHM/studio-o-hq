@@ -1,0 +1,41 @@
+PASS midgame win card next: suspended for the whole ad (suspended after 13.3 ms, 124 samples, 5 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS midgame win card next: audio resumes after the ad (running, game state ready)
+PASS midgame win card next: 0 errors 
+PASS midgame win card again (touch): suspended for the whole ad (suspended after 0.3 ms, 333 samples, 6 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS midgame win card again (touch): audio resumes after the ad (running, game state ready)
+PASS midgame win card again (touch): 0 errors 
+PASS midgame win card map: suspended for the whole ad (suspended after 1.4 ms, 140 samples, 4 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS midgame win card map: audio resumes after the ad (running, game state map)
+PASS midgame win card map: 0 errors 
+PASS midgame death card map: suspended for the whole ad (suspended after 0.5 ms, 283 samples, 12 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS midgame death card map: audio resumes after the ad (running, game state map)
+PASS midgame death card map: 0 errors 
+PASS midgame death card map (touch): suspended for the whole ad (suspended after 0.4 ms, 405 samples, 8 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS midgame death card map (touch): audio resumes after the ad (running, game state map)
+PASS midgame death card map (touch): 0 errors 
+PASS midgame pause card map: suspended for the whole ad (suspended after 0.9 ms, 184 samples, 9 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS midgame pause card map: audio resumes after the ad (running, game state map)
+PASS midgame pause card map: 0 errors 
+PASS midgame pause card map (touch): suspended for the whole ad (suspended after 3.8 ms, 340 samples, 6 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS midgame pause card map (touch): audio resumes after the ad (running, game state map)
+PASS midgame pause card map (touch): 0 errors 
+PASS midgame win card next (touch): suspended for the whole ad (suspended after 0.6 ms, 337 samples, 6 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS midgame win card next (touch): audio resumes after the ad (running, game state ready)
+PASS midgame win card next (touch): 0 errors 
+PASS rewarded: "Keep flying" offered after a played midgame ad
+PASS rewarded: suspended for the whole ad (suspended after 0.5 ms, 285 samples, 13 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS rewarded: audio resumes after the ad (running, game state play)
+PASS rewarded: 0 errors 
+PASS rewarded (touch): "Keep flying" offered after a played midgame ad
+PASS rewarded (touch): suspended for the whole ad (suspended after 0.9 ms, 354 samples, 8 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS rewarded (touch): audio resumes after the ad (running, game state play)
+PASS rewarded (touch): 0 errors 
+PASS midgame win next, tab hidden at ad end: suspended for the whole ad (suspended after 0.5 ms, 219 samples, 2 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS midgame win next, tab hidden at ad end: tab still hidden after the ad: stays suspended (suspended)
+PASS midgame win next, tab hidden at ad end: audio resumes after the ad (running, game state ready)
+PASS midgame win next, tab hidden at ad end: 0 errors 
+PASS midgame death map, ad starts then errors: suspended for the whole ad (suspended after 0.4 ms, 307 samples, 15 barrage rounds, running-leaks 0, resume() calls during ad 0, state at ad end suspended)
+PASS midgame death map, ad starts then errors: audio resumes after the ad (running, game state map)
+PASS midgame death map, ad starts then errors: 0 errors 
+
+39 PASS, 0 FAIL

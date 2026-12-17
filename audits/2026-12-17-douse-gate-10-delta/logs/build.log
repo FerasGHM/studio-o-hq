@@ -1,0 +1,20 @@
+build 021810b: npm ci + node tools/build.mjs
+-rw-r--r-- 1 root root 460128 Dec 17 17:13 dist/index.html
+-rw-r--r-- 1 root root 460371 Dec 17 17:13 dist/preview/index.html
+017eb171d5696a23b393419b3fe7b0ca71a991d86342507327fb020498bebdb3  dist/index.html
+ca24cce7c4991d87aa3a0599403259b6d81cc069487b925df58b4bbed084c3c9  dist/preview/index.html
+gzip bytes: 233521
+dist total bytes: 920499
+toast auto-hide in minified build:
+references to 'Come back tomorrow':
+1
+ ventures/o-games/games/douse/src/main.js   | 9 +++++----
+ ventures/o-games/games/douse/src/style.css | 4 ++--
+ 2 files changed, 7 insertions(+), 6 deletions(-)
+toast timer in build: ".overlay .card")),se.classList.add("on"),clearTimeout(ar),ar=setTimeout(()=>se.classList.remove("on"),t)}as
+levels handler: [data-a=levels]").onclick=()=>{W.ui(),E0=!1,Te(N.w)}
+levels handler: [data-a=levels]").onclick=()=>{F||(W.ui(),Te(H0?null:N.w))}
+levels handler: [data-a=levels]").onclick=()=>{W.ui(),Te()}
+garage handler: [data-a=garage]").onclick=()=>{F||(W.ui(),Ra(()=>H0?Ye():Y0(t&&w?x0+1:x0)))
+garage handler: [data-a=garage]").onclick=()=>{W.ui(),Ra()
+garage handler: [data-a=garage]").onclick=()=>{W.ui(),Ra(()=>Te(e))

@@ -1,0 +1,2 @@
+{"device":"1280x720 mouse","hint":"Clickto ping · Move to steer","calibration":[[250,188.55897033277057],[470,353.31650856500687]],"result":{"st":"won","attempts":1,"pct":100,"pingsUsed":12},"errors":[]}
+{"device":"390x844 touch","hint":"Tap to ping · Drag to steer","calibration":[[180,281.9003562927246],[215,346.5050045569856]],"result":{"st":"dead","attempts":1,"pct":43,"pingsUsed":7},"errors":[]}

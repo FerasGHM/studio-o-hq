@@ -1,0 +1,6 @@
+PASS 1280x720 toast over a result card: clear of the card and its buttons, on screen {"onCard":false,"onBtn":false,"onScreen":true,"text":"No ad now. Try later."}
+PASS 390x844 toast over a result card: clear of the card and its buttons, on screen {"onCard":false,"onBtn":false,"onScreen":true,"text":"No ad now. Try later."}
+PASS 844x390 toast over a result card: clear of the card and its buttons, on screen {"onCard":false,"onBtn":false,"onScreen":true,"text":"No ad now. Try later."}
+
+ALL PASS
+exit 0 (11 s)

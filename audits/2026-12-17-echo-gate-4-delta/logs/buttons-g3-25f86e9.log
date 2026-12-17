@@ -1,0 +1,53 @@
+PASS desktop title Caves -> map (#caves) in view true, result true
+PASS desktop map Back -> title (#back) in view true, result true
+PASS desktop title Bats -> bats (#bats) in view true, result true
+PASS desktop bats Back -> title (#back) in view true, result true
+PASS desktop title toggle tsfx flips (#tsfx) in view true, result true
+PASS desktop title toggle tmus flips (#tmus) in view true, result true
+PASS desktop title Daily -> daily cave ready (#daily) in view true, result true
+PASS desktop HUD pause -> paused (#pause) in view true, result true
+PASS desktop pause toggle tsfx flips (#tsfx) in view true, result true
+PASS desktop pause toggle tmus flips (#tmus) in view true, result true
+PASS desktop pause Resume -> ready again (#res) in view true, result true
+PASS desktop pause Restart -> ready (#rst) in view true, result true
+PASS desktop pause Caves -> map (#map) in view true, result true
+PASS desktop map cave 1-1 -> ready 1-1 ([data-id="1-1"]) in view true, result true
+PASS desktop death Caves -> map (.death #map) in view true, result true
+PASS desktop map next world arrow (#nw) in view true, result true
+PASS desktop map prev world arrow (#pw) in view true, result true
+PASS desktop map Back -> title (#back) in view true, result true
+PASS desktop win Again -> ready 1-1 (#again) in view true, result true
+PASS desktop win Next -> ready 1-2 (#next) in view true, result true
+PASS desktop win Caves -> map (#map) in view true, result true
+PASS desktop map Back -> title (#back) in view true, result true
+PASS desktop title Play -> ready (next cave) (#play) in view true, result true
+PASS desktop bats select ember (.skin[data-id="ember"]) in view true, result true
+PASS desktop 0 page errors 
+PASS phone title Caves -> map (#caves) in view true, result true
+PASS phone map Back -> title (#back) in view true, result true
+PASS phone title Bats -> bats (#bats) in view true, result true
+PASS phone bats Back -> title (#back) in view true, result true
+PASS phone title toggle tsfx flips (#tsfx) in view true, result true
+PASS phone title toggle tmus flips (#tmus) in view true, result true
+PASS phone title Daily -> daily cave ready (#daily) in view true, result true
+PASS phone HUD pause -> paused (#pause) in view true, result true
+PASS phone pause toggle tsfx flips (#tsfx) in view true, result true
+PASS phone pause toggle tmus flips (#tmus) in view true, result true
+PASS phone pause Resume -> ready again (#res) in view true, result true
+PASS phone pause Restart -> ready (#rst) in view true, result true
+PASS phone pause Caves -> map (#map) in view true, result true
+PASS phone map cave 1-1 -> ready 1-1 ([data-id="1-1"]) in view true, result true
+PASS phone death Caves -> map (.death #map) in view true, result true
+PASS phone map next world arrow (#nw) in view true, result true
+PASS phone map prev world arrow (#pw) in view true, result true
+PASS phone map Back -> title (#back) in view true, result true
+PASS phone win Again -> ready 1-1 (#again) in view true, result true
+PASS phone win Next -> ready 1-2 (#next) in view true, result true
+PASS phone win Caves -> map (#map) in view true, result true
+PASS phone map Back -> title (#back) in view true, result true
+PASS phone title Play -> ready (next cave) (#play) in view true, result true
+PASS phone bats select ember (.skin[data-id="ember"]) in view true, result true
+PASS phone 0 page errors 
+
+50 PASS, 0 FAIL
+exit 0

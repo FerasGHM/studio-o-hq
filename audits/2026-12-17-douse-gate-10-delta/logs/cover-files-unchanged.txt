@@ -1,0 +1,5 @@
+same cover-b-land-1920x1080.png
+same cover-b-port-800x1200.png
+same cover-b-sq-800x800.png
+same video/douse-preview-land-1920x1080.mp4
+same video/douse-preview-port-1080x1620.mp4

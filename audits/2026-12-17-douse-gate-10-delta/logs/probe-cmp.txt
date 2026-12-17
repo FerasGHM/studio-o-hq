@@ -1,0 +1,8 @@
+196e99d8ccf317428041067c3b2b6ee714a94b315707273799d27ab669837fda  2026-12-16-douse-gate-9-delta/probes/auditor-adbreak.mjs
+5e84299ea32f840b81a7b3bc79e01f7ee48948f29bbe4b03b37cd40a0ba3245a  2026-12-16-douse-gate-9-delta/probes/space-check.cjs
+196e99d8ccf317428041067c3b2b6ee714a94b315707273799d27ab669837fda  2026-12-17-douse-gate-10-delta/probes/auditor-adbreak.mjs
+5e84299ea32f840b81a7b3bc79e01f7ee48948f29bbe4b03b37cd40a0ba3245a  2026-12-17-douse-gate-10-delta/probes/space-check.cjs
+cmp auditor-adbreak.mjs: byte-identical
+builder copy tools/probes/g9/auditor-adbreak.mjs: byte-identical
+cmp space-check.cjs: byte-identical
+builder copy tools/probes/g9/space-check.cjs: byte-identical

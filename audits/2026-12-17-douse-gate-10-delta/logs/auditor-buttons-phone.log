@@ -1,0 +1,258 @@
+
+======== phone {"width":390,"height":844} device=mobile
+PASS phone fresh boot goes straight into call-out 1 (scene game li 0)
+# phone title-fresh: 5 controls [play, levels, garage, sfx, music]
+PASS phone title-fresh: inventory complete, every control identified (5)
+PASS phone title-fresh: reached with 0 page/console errors 
+PASS phone title-fresh [play "Play"] scene game li 0 want 0 label "Play"
+PASS phone title-fresh [levels "Call-outs"] scene map nodes 10
+PASS phone title-fresh [garage "Garage"] scene garage ups true play-btn false
+PASS phone title-fresh [sfx "Sound"] sfx true->false stored=false btn.off=true
+PASS phone title-fresh [music "Music"] music true->false stored=false btn.off=true
+# phone title-returning: 6 controls [play, levels, garage, daily, sfx, music]
+PASS phone title-returning: inventory complete, every control identified (6)
+PASS phone title-returning: reached with 0 page/console errors 
+PASS phone title-returning [play "Continue"] scene game li 14 want 14 label "Continue"
+PASS phone title-returning [levels "Call-outs"] scene map nodes 10
+PASS phone title-returning [garage "Garage"] scene garage ups true play-btn false
+PASS phone title-returning [daily "Daily x3"] scene game badge Daily
+PASS phone title-returning [sfx "Sound"] sfx true->false stored=false btn.off=true
+PASS phone title-returning [music "Music"] music true->false stored=false btn.off=true
+# phone title-daily-done: 6 controls [play, levels, garage, daily, sfx, music]
+PASS phone title-daily-done: inventory complete, every control identified (6)
+PASS phone title-daily-done: reached with 0 page/console errors 
+PASS phone title-daily-done [play "Continue"] scene game li 14 want 14 label "Continue"
+PASS phone title-daily-done [levels "Call-outs"] scene map nodes 10
+PASS phone title-daily-done [garage "Garage"] scene garage ups true play-btn false
+PASS phone title-daily-done [daily "Daily done · 3 day streak"] toast "Come back tomorrow for a new one" then hides
+PASS phone title-daily-done [sfx "Sound"] sfx true->false stored=false btn.off=true
+PASS phone title-daily-done [music "Music"] music true->false stored=false btn.off=true
+# phone map-default: 16 controls [home, tab:0, tab:1, tab:2, tab:3, node:10, node:11, node:12, node:13, node:14, node:15(disabled), node:16(disabled), node:17(disabled), node:18(disabled), node:19(disabled), garage]
+PASS phone map-default: inventory complete, every control identified (16)
+PASS phone map-default: reached with 0 page/console errors 
+PASS phone map-default [home "Home"] scene title
+PASS phone map-default [tab:0 "Maple Lane27/30"] -> tab 0
+PASS phone map-default [tab:1 "Old Town11/30"] -> tab 1
+PASS phone map-default [tab:2 "Dockside Locked"] locked: toast "Finish the last district first", stays on 1
+PASS phone map-default [tab:3 "Skyline Locked"] locked: toast "Finish the last district first", stays on 1
+PASS phone map-default [node:10 "181%"] -> scene game li 10
+PASS phone map-default [node:11 "281%"] -> scene game li 11
+PASS phone map-default [node:12 "381%"] -> scene game li 12
+PASS phone map-default [node:13 "481%"] -> scene game li 13
+  note: #ui .overlay .node[data-i="14"] pressed at its centre (animated, never stable for Playwright)
+PASS phone map-default [node:14 "5"] -> scene game li 14
+PASS phone map-default [node:15] locked node 15; force-click: no change true
+PASS phone map-default [node:16] locked node 16; force-click: no change true
+PASS phone map-default [node:17] locked node 17; force-click: no change true
+PASS phone map-default [node:18] locked node 18; force-click: no change true
+PASS phone map-default [node:19] locked node 19; force-click: no change true
+PASS phone map-default [garage "Garage"] garage opened with Play; go -> map tab 1
+# phone map-district1: 16 controls [home, tab:0, tab:1, tab:2, tab:3, node:0, node:1, node:2, node:3, node:4, node:5, node:6, node:7, node:8, node:9, garage]
+PASS phone map-district1: inventory complete, every control identified (16)
+PASS phone map-district1: reached with 0 page/console errors 
+PASS phone map-district1 [home "Home"] scene title
+PASS phone map-district1 [tab:0 "Maple Lane27/30"] -> tab 0
+PASS phone map-district1 [tab:1 "Old Town11/30"] -> tab 1
+PASS phone map-district1 [tab:2 "Dockside Locked"] locked: toast "Finish the last district first", stays on 0
+PASS phone map-district1 [tab:3 "Skyline Locked"] locked: toast "Finish the last district first", stays on 0
+PASS phone map-district1 [node:0 "181%"] -> scene game li 0
+PASS phone map-district1 [node:1 "281%"] -> scene game li 1
+PASS phone map-district1 [node:2 "381%"] -> scene game li 2
+PASS phone map-district1 [node:3 "481%"] -> scene game li 3
+PASS phone map-district1 [node:4 "581%"] -> scene game li 4
+PASS phone map-district1 [node:5 "681%"] -> scene game li 5
+PASS phone map-district1 [node:6 "781%"] -> scene game li 6
+PASS phone map-district1 [node:7 "881%"] -> scene game li 7
+PASS phone map-district1 [node:8 "981%"] -> scene game li 8
+PASS phone map-district1 [node:9 "1081%"] -> scene game li 9
+PASS phone map-district1 [garage "Garage"] garage opened with Play; go -> map tab 0
+# phone map-all-open-d4: 16 controls [home, tab:0, tab:1, tab:2, tab:3, node:30, node:31, node:32, node:33, node:34, node:35, node:36, node:37, node:38, node:39(disabled), garage]
+PASS phone map-all-open-d4: inventory complete, every control identified (16)
+PASS phone map-all-open-d4: reached with 0 page/console errors 
+PASS phone map-all-open-d4 [home "Home"] scene title
+PASS phone map-all-open-d4 [tab:0 "Maple Lane27/30"] -> tab 0
+PASS phone map-all-open-d4 [tab:1 "Old Town28/30"] -> tab 1
+PASS phone map-all-open-d4 [tab:2 "Dockside27/30"] -> tab 2
+PASS phone map-all-open-d4 [tab:3 "Skyline22/30"] -> tab 3
+PASS phone map-all-open-d4 [node:30 "181%"] -> scene game li 30
+PASS phone map-all-open-d4 [node:31 "281%"] -> scene game li 31
+PASS phone map-all-open-d4 [node:32 "381%"] -> scene game li 32
+PASS phone map-all-open-d4 [node:33 "481%"] -> scene game li 33
+PASS phone map-all-open-d4 [node:34 "581%"] -> scene game li 34
+PASS phone map-all-open-d4 [node:35 "681%"] -> scene game li 35
+PASS phone map-all-open-d4 [node:36 "781%"] -> scene game li 36
+PASS phone map-all-open-d4 [node:37 "881%"] -> scene game li 37
+  note: #ui .overlay .node[data-i="38"] pressed at its centre (animated, never stable for Playwright)
+PASS phone map-all-open-d4 [node:38 "9"] -> scene game li 38
+PASS phone map-all-open-d4 [node:39] locked node 39; force-click: no change true
+PASS phone map-all-open-d4 [garage "Garage"] garage opened with Play; go -> map tab 3
+# phone garage-from-title: 11 controls [back, u:pressure, u:tank, u:pump(disabled), u:ladder, p:0, p:1, p:2, p:3, p:4, p:5]
+PASS phone garage-from-title: inventory complete, every control identified (11)
+PASS phone garage-from-title: reached with 0 page/console errors 
+PASS phone garage-from-title [back "Back"] -> title
+PASS phone garage-from-title [u:pressure "700"] pressure tier 1->2 cash 2600->1900 (cost 700) pips 2
+PASS phone garage-from-title [u:tank "300"] tank tier 0->1 cash 2600->2300 (cost 300) pips 1
+PASS phone garage-from-title [u:pump "Dockside"] upgrade "Dockside" cash 2600; force-click: no change true
+PASS phone garage-from-title [u:ladder "400"] ladder tier 0->1 cash 2600->2200 (cost 400) pips 1
+PASS phone garage-from-title [p:0 "Engine Red"] paint 0->0
+PASS phone garage-from-title [p:1 "Lime"] paint 0->1
+PASS phone garage-from-title [p:2 "Midnight"] paint 0->2
+PASS phone garage-from-title [p:3 "50 stars"] locked: toast "Earn 50 stars to unlock"
+PASS phone garage-from-title [p:4 "75 stars"] locked: toast "Earn 75 stars to unlock"
+PASS phone garage-from-title [p:5 "100 stars"] locked: toast "Earn 100 stars to unlock"
+# phone garage-from-map: 12 controls [back, u:pressure, u:tank, u:pump(disabled), u:ladder, p:0, p:1, p:2, p:3, p:4, p:5, go]
+PASS phone garage-from-map: inventory complete, every control identified (12)
+PASS phone garage-from-map: reached with 0 page/console errors 
+PASS phone garage-from-map [back "Back"] -> title
+PASS phone garage-from-map [u:pressure "700"] pressure tier 1->2 cash 2600->1900 (cost 700) pips 2
+PASS phone garage-from-map [u:tank "300"] tank tier 0->1 cash 2600->2300 (cost 300) pips 1
+PASS phone garage-from-map [u:pump "Dockside"] upgrade "Dockside" cash 2600; force-click: no change true
+PASS phone garage-from-map [u:ladder "400"] ladder tier 0->1 cash 2600->2200 (cost 400) pips 1
+PASS phone garage-from-map [p:0 "Engine Red"] paint 0->0
+PASS phone garage-from-map [p:1 "Lime"] paint 0->1
+PASS phone garage-from-map [p:2 "Midnight"] paint 0->2
+PASS phone garage-from-map [p:3 "50 stars"] locked: toast "Earn 50 stars to unlock"
+PASS phone garage-from-map [p:4 "75 stars"] locked: toast "Earn 75 stars to unlock"
+PASS phone garage-from-map [p:5 "100 stars"] locked: toast "Earn 100 stars to unlock"
+PASS phone garage-from-map [go "Play"] -> map tab 1
+# phone garage-late: 11 controls [back, u:pressure, u:tank(disabled), u:pump, u:ladder, p:0, p:1, p:2, p:3, p:4, p:5]
+PASS phone garage-late: inventory complete, every control identified (11)
+PASS phone garage-late: reached with 0 page/console errors 
+PASS phone garage-late [back "Back"] -> title
+PASS phone garage-late [u:pressure "1500"] pressure tier 2->3 cash 30000->28500 (cost 1500) pips 3
+PASS phone garage-late [u:tank "MAX"] upgrade "MAX" cash 30000; force-click: no change true
+PASS phone garage-late [u:pump "850"] pump tier 1->2 cash 30000->29150 (cost 850) pips 2
+PASS phone garage-late [u:ladder "400"] ladder tier 0->1 cash 30000->29600 (cost 400) pips 1
+PASS phone garage-late [p:0 "Engine Red"] paint 1->0
+PASS phone garage-late [p:1 "Lime"] paint 1->1
+PASS phone garage-late [p:2 "Midnight"] paint 1->2
+PASS phone garage-late [p:3 "Chrome"] paint 1->3
+PASS phone garage-late [p:4 "Gold"] paint 1->4
+PASS phone garage-late [p:5 "Retro"] paint 1->5
+# phone garage-broke: 11 controls [back, u:pressure(disabled), u:tank(disabled), u:pump(disabled), u:ladder(disabled), p:0, p:1, p:2, p:3, p:4, p:5]
+PASS phone garage-broke: inventory complete, every control identified (11)
+PASS phone garage-broke: reached with 0 page/console errors 
+PASS phone garage-broke [back "Back"] -> title
+PASS phone garage-broke [u:pressure "250"] upgrade "250" cash 10; force-click: no change true
+PASS phone garage-broke [u:tank "300"] upgrade "300" cash 10; force-click: no change true
+PASS phone garage-broke [u:pump "300"] upgrade "300" cash 10; force-click: no change true
+PASS phone garage-broke [u:ladder "400"] upgrade "400" cash 10; force-click: no change true
+PASS phone garage-broke [p:0 "Engine Red"] paint 0->0
+PASS phone garage-broke [p:1 "Lime"] paint 0->1
+PASS phone garage-broke [p:2 "Midnight"] paint 0->2
+PASS phone garage-broke [p:3 "50 stars"] locked: toast "Earn 50 stars to unlock"
+PASS phone garage-broke [p:4 "75 stars"] locked: toast "Earn 75 stars to unlock"
+PASS phone garage-broke [p:5 "100 stars"] locked: toast "Earn 100 stars to unlock"
+# phone garage-from-card: 12 controls [back, u:pressure, u:tank, u:pump(disabled), u:ladder, p:0, p:1, p:2, p:3, p:4, p:5, go]
+PASS phone garage-from-card: inventory complete, every control identified (12)
+PASS phone garage-from-card: reached with 0 page/console errors 
+PASS phone garage-from-card [back "Back"] -> title
+PASS phone garage-from-card [u:pressure "700"] pressure tier 1->2 cash 2708->2008 (cost 700) pips 2
+PASS phone garage-from-card [u:tank "300"] tank tier 0->1 cash 2708->2408 (cost 300) pips 1
+PASS phone garage-from-card [u:pump "Dockside"] upgrade "Dockside" cash 2708; force-click: no change true
+PASS phone garage-from-card [u:ladder "400"] ladder tier 0->1 cash 2708->2308 (cost 400) pips 1
+PASS phone garage-from-card [p:0 "Engine Red"] paint 0->0
+PASS phone garage-from-card [p:1 "Lime"] paint 0->1
+PASS phone garage-from-card [p:2 "Midnight"] paint 0->2
+PASS phone garage-from-card [p:3 "50 stars"] locked: toast "Earn 50 stars to unlock"
+PASS phone garage-from-card [p:4 "75 stars"] locked: toast "Earn 75 stars to unlock"
+PASS phone garage-from-card [p:5 "100 stars"] locked: toast "Earn 100 stars to unlock"
+PASS phone garage-from-card [go "Play"] -> game li 4 want 4
+# phone hud: 14 controls [cat:0, cat:1, cat:2, cat:3, cat:4, cat:5, pause, noz:jet, noz:foam, noz:fog, drv:-1(disabled), drv:1, lbtn:1, lbtn:-1]
+PASS phone hud: inventory complete, every control identified (14)
+PASS phone hud: reached with 0 page/console errors 
+PASS phone hud [cat:0] cat 0 never waited (st lost); skipped
+  note: #ui .hud .cats .cat[data-i="1"] pressed at its centre (animated, never stable for Playwright)
+PASS phone hud [cat:1] cat 1: ladder goto null->3.95, drive null->null
+  note: #ui .hud .cats .cat[data-i="2"] pressed at its centre (animated, never stable for Playwright)
+PASS phone hud [cat:2] cat 2: ladder goto null->6.95, drive null->null
+  note: #ui .hud .cats .cat[data-i="3"] pressed at its centre (animated, never stable for Playwright)
+PASS phone hud [cat:3] cat 3: ladder goto null->0.95, drive null->null
+  note: #ui .hud .cats .cat[data-i="4"] pressed at its centre (animated, never stable for Playwright)
+PASS phone hud [cat:4] cat 4: ladder goto null->3.95, drive null->null
+  note: #ui .hud .cats .cat[data-i="5"] pressed at its centre (animated, never stable for Playwright)
+PASS phone hud [cat:5] cat 5: ladder goto null->9.95, drive null->null
+PASS phone hud [pause "Pause"] card "Paused" gameplayStop true sim frozen true
+PASS phone hud [noz:jet "Jet"] nozzle jet->jet btn.on true
+PASS phone hud [noz:foam "Foam"] nozzle jet->foam btn.on true
+PASS phone hud [noz:fog "Fog"] nozzle jet->fog btn.on true
+PASS phone hud [drv:-1 "Drive left"] drive -1: truck at the leftmost spot; force-click: no change true
+PASS phone hud [drv:1 "Drive right"] drive 1: want spot 1, truck spot 1 to null x 4.0->25.5
+PASS phone hud [lbtn:1 "Ladder up"] basket y 1.50 -> 6.48 (up)
+PASS phone hud [lbtn:-1 "Ladder down"] basket y 6.48 -> 1.98 (down)
+# phone hud-after-drive-right: 14 controls [cat:0, cat:1, cat:2, cat:3, cat:4, cat:5, pause, noz:jet, noz:foam, noz:fog, drv:-1, drv:1, lbtn:1, lbtn:-1]
+PASS phone hud-after-drive-right: inventory complete, every control identified (14)
+PASS phone hud-after-drive-right: reached with 0 page/console errors 
+PASS phone hud-after-drive-right [cat:0] cat 0 never waited (st lost); skipped
+  note: #ui .hud .cats .cat[data-i="1"] pressed at its centre (animated, never stable for Playwright)
+PASS phone hud-after-drive-right [cat:1] cat 1: ladder goto null->3.95, drive null->null
+  note: #ui .hud .cats .cat[data-i="2"] pressed at its centre (animated, never stable for Playwright)
+PASS phone hud-after-drive-right [cat:2] cat 2: ladder goto null->6.95, drive null->null
+PASS phone hud-after-drive-right [cat:3] cat 3 never waited (st saved); skipped
+  note: #ui .hud .cats .cat[data-i="4"] pressed at its centre (animated, never stable for Playwright)
+PASS phone hud-after-drive-right [cat:4] cat 4: ladder goto null->3.95, drive null->null
+  note: #ui .hud .cats .cat[data-i="5"] pressed at its centre (animated, never stable for Playwright)
+PASS phone hud-after-drive-right [cat:5] cat 5: ladder goto null->9.95, drive null->null
+PASS phone hud-after-drive-right [pause "Pause"] card "Paused" gameplayStop true sim frozen true
+PASS phone hud-after-drive-right [noz:jet "Jet"] nozzle jet->jet btn.on true
+PASS phone hud-after-drive-right [noz:foam "Foam"] nozzle jet->foam btn.on true
+PASS phone hud-after-drive-right [noz:fog "Fog"] nozzle jet->fog btn.on true
+PASS phone hud-after-drive-right [drv:-1 "Drive left"] drive -1: want spot 0, truck spot 0 to null x 25.5->4.0
+PASS phone hud-after-drive-right [drv:1 "Drive right"] drive 1: want spot 2, truck spot 2 to null x 25.5->48.5
+PASS phone hud-after-drive-right [lbtn:1 "Ladder up"] basket y 1.50 -> 6.48 (up)
+PASS phone hud-after-drive-right [lbtn:-1 "Ladder down"] basket y 6.48 -> 1.98 (down)
+# phone pause: 5 controls [resume, restart, levels, sfx, music]
+PASS phone pause: inventory complete, every control identified (5)
+PASS phone pause: reached with 0 page/console errors 
+PASS phone pause [resume "Resume"] overlay null sim 4.80->5.78
+PASS phone pause [restart "Restart"] new sim true li 37
+PASS phone pause [levels "Levels"] -> map tab 3 (lv.w 3)
+PASS phone pause [sfx "Sound"] sfx true->false stored=false btn.off=true
+PASS phone pause [music "Music"] music true->false stored=false btn.off=true
+# phone pause-fresh-1-1: 5 controls [resume, restart, levels, sfx, music]
+PASS phone pause-fresh-1-1: inventory complete, every control identified (5)
+PASS phone pause-fresh-1-1: reached with 0 page/console errors 
+PASS phone pause-fresh-1-1 [resume "Resume"] overlay null sim 3.42->4.40
+PASS phone pause-fresh-1-1 [restart "Restart"] new sim true li 0
+PASS phone pause-fresh-1-1 [levels "Levels"] -> map tab 0 (lv.w 0)
+PASS phone pause-fresh-1-1 [sfx "Sound"] sfx true->false stored=false btn.off=true
+PASS phone pause-fresh-1-1 [music "Music"] music true->false stored=false btn.off=true
+# phone card-win: 4 controls [retry, garage, next, levels]
+PASS phone card-win: inventory complete, every control identified (4)
+PASS phone card-win: reached with 0 page/console errors 
+PASS phone card-win [retry "Retry"] new sim true li 3 badge 1-4
+PASS phone card-win [garage "Garage"] garage with Play; go -> game li 4 (want 4)
+PASS phone card-win [next "Next"] li 3->4
+PASS phone card-win [levels "Levels"] -> map tab 0
+# phone card-lost: 3 controls [retry, garage, levels]
+PASS phone card-lost: inventory complete, every control identified (3)
+PASS phone card-lost: reached with 0 page/console errors 
+PASS phone card-lost [retry "Retry"] new sim true li 3 badge 1-4
+PASS phone card-lost [garage "Garage"] garage with Play; go -> game li 3 (want 3)
+PASS phone card-lost [levels "Levels"] -> map tab 0
+# phone card-daily: 3 controls [retry, garage, levels]
+PASS phone card-daily: inventory complete, every control identified (3)
+PASS phone card-daily: reached with 0 page/console errors 
+PASS phone card-daily [retry "Retry"] new sim true li -1 badge Daily
+PASS phone card-daily [garage "Garage"] garage with Play; go -> title
+PASS phone card-daily [levels "Levels"] -> map tab 1
+# phone card-with-rewarded: 5 controls [retry, garage, next, double, levels]
+PASS phone card-with-rewarded: inventory complete, every control identified (5)
+PASS phone card-with-rewarded: reached with 0 page/console errors 
+PASS phone card-with-rewarded [retry "Retry"] new sim true li 4 badge 1-5
+PASS phone card-with-rewarded [garage "Garage"] garage with Play; go -> game li 5 (want 5)
+PASS phone card-with-rewarded [next "Next"] li 4->5
+PASS phone card-with-rewarded [double "Watch ad: +$109"] rewarded: cash +109, toast "+$109 added", removed true
+PASS phone card-with-rewarded [levels "Levels"] -> map tab 0
+# phone card-rewarded-error: 5 controls [retry, garage, next, double, levels]
+PASS phone card-rewarded-error: inventory complete, every control identified (5)
+PASS phone card-rewarded-error: reached with 0 page/console errors 
+PASS phone card-rewarded-error [retry "Retry"] new sim true li 4 badge 1-5
+PASS phone card-rewarded-error [garage "Garage"] garage with Play; go -> game li 5 (want 5)
+PASS phone card-rewarded-error [next "Next"] li 4->5
+PASS phone card-rewarded-error [double "Watch ad: +$109"] ad error: cash +0, button removed true, toast "No ad now. Try later."
+PASS phone card-rewarded-error [levels "Levels"] -> map tab 0
+
+221 passed, 0 failed
+ALL PASS
+exit 0

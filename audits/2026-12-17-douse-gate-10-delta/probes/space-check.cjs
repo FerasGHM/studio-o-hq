@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await b.newPage();
+await p.goto('file://' + process.cwd() + '/dist/index.html'); await p.waitForFunction(() => window.__game && window.__game.scene === 'game', null, {timeout: 20000});
+await p.evaluate(() => window.__game.finish()); await p.waitForTimeout(2000);
+const S0 = await p.evaluate(() => (window.__S0 = window.__game.S, 1));
+await p.focus('[data-a=next]'); await p.keyboard.press('Space'); await p.waitForTimeout(800);
+console.log('after Space on focused Next: card?', await p.evaluate(() => !!document.querySelector('.overlay .card')), 'newS?', await p.evaluate(() => window.__game.S !== window.__S0));
+await p.keyboard.press('Enter'); await p.waitForTimeout(800);
+console.log('after Enter: card?', await p.evaluate(() => !!document.querySelector('.overlay .card')), 'newS?', await p.evaluate(() => window.__game.S !== window.__S0));
+await b.close(); })();

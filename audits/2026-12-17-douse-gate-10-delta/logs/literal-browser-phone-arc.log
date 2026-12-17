@@ -1,0 +1,8 @@
+ 18:11:17 up 59 min,  0 user,  load average: 0.52, 0.88, 2.53
+390x844 touch arc run 0: WON 3* at sim t 64.6, saved 89%  errors []
+390x844 touch arc run 1: WON 3* at sim t 103.8, saved 86%  errors []
+390x844 touch arc run 2: WON 3* at sim t 47.6, saved 89%  errors []
+390x844 touch arc run 3: WON 3* at sim t 55.5, saved 88%  errors []
+390x844 touch arc run 4: WON 3* at sim t 56, saved 86%  errors []
+wins 5/5
+ 18:16:47 up  1:04,  0 user,  load average: 0.75, 0.92, 2.06

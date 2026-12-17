@@ -1,0 +1,55 @@
+FAIL midgame win card next: suspended for the whole ad (suspended after 16.0 ms, 113 samples, 4 barrage rounds, running-leaks 74 first at [432,"poll"], resume() calls during ad 15, state at ad end running)
+PASS midgame win card next: audio resumes after the ad (running, game state ready)
+PASS midgame win card next: 0 errors 
+FAIL midgame win card again (touch): suspended for the whole ad (suspended after 0.6 ms, 371 samples, 6 barrage rounds, running-leaks 239 first at [343,"statechange"], resume() calls during ad 17, state at ad end running)
+PASS midgame win card again (touch): audio resumes after the ad (running, game state ready)
+PASS midgame win card again (touch): 0 errors 
+FAIL midgame win card map: suspended for the whole ad (suspended after 1.0 ms, 145 samples, 4 barrage rounds, running-leaks 96 first at [919,"statechange"], resume() calls during ad 15, state at ad end running)
+PASS midgame win card map: audio resumes after the ad (running, game state map)
+PASS midgame win card map: 0 errors 
+FAIL midgame death card map: suspended for the whole ad (suspended after 0.7 ms, 307 samples, 14 barrage rounds, running-leaks 119 first at [162,"statechange"], resume() calls during ad 25, state at ad end suspended)
+PASS midgame death card map: audio resumes after the ad (running, game state map)
+PASS midgame death card map: 0 errors 
+FAIL midgame death card map (touch): suspended for the whole ad (suspended after 0.7 ms, 395 samples, 10 barrage rounds, running-leaks 239 first at [226,"statechange"], resume() calls during ad 21, state at ad end running)
+PASS midgame death card map (touch): audio resumes after the ad (running, game state map)
+PASS midgame death card map (touch): 0 errors 
+FAIL midgame pause card map: suspended for the whole ad (suspended after 0.8 ms, 191 samples, 6 barrage rounds, running-leaks 26 first at [291,"statechange"], resume() calls during ad 33, state at ad end suspended)
+PASS midgame pause card map: audio resumes after the ad (running, game state map)
+PASS midgame pause card map: 0 errors 
+FAIL midgame pause card map (touch): suspended for the whole ad (suspended after 0.5 ms, 332 samples, 6 barrage rounds, running-leaks 119 first at [348,"statechange"], resume() calls during ad 44, state at ad end suspended)
+PASS midgame pause card map (touch): audio resumes after the ad (running, game state map)
+PASS midgame pause card map (touch): 0 errors 
+FAIL midgame win card next (touch): suspended for the whole ad (suspended after 2.4 ms, 343 samples, 6 barrage rounds, running-leaks 216 first at [367,"statechange"], resume() calls during ad 9, state at ad end running)
+PASS midgame win card next (touch): audio resumes after the ad (running, game state ready)
+PASS midgame win card next (touch): 0 errors 
+PASS rewarded: "Keep flying" offered after a played midgame ad
+FAIL rewarded: suspended for the whole ad (suspended after 0.4 ms, 321 samples, 11 barrage rounds, running-leaks 155 first at [318,"statechange"], resume() calls during ad 22, state at ad end suspended)
+PASS rewarded: audio resumes after the ad (running, game state play)
+PASS rewarded: 0 errors 
+PASS rewarded (touch): "Keep flying" offered after a played midgame ad
+FAIL rewarded (touch): suspended for the whole ad (suspended after 1.4 ms, 369 samples, 8 barrage rounds, running-leaks 224 first at [362,"statechange"], resume() calls during ad 19, state at ad end running)
+PASS rewarded (touch): audio resumes after the ad (running, game state play)
+PASS rewarded (touch): 0 errors 
+FAIL midgame win next, tab hidden at ad end: suspended for the whole ad (suspended after 1.0 ms, 302 samples, 2 barrage rounds, running-leaks 14 first at [218,"poll"], resume() calls during ad 6, state at ad end suspended)
+FAIL midgame win next, tab hidden at ad end: tab still hidden after the ad: stays suspended (running)
+PASS midgame win next, tab hidden at ad end: audio resumes after the ad (running, game state ready)
+PASS midgame win next, tab hidden at ad end: 0 errors 
+FAIL midgame death map, ad starts then errors: suspended for the whole ad (suspended after 0.6 ms, 324 samples, 14 barrage rounds, running-leaks 127 first at [166,"statechange"], resume() calls during ad 26, state at ad end suspended)
+PASS midgame death map, ad starts then errors: audio resumes after the ad (running, game state map)
+PASS midgame death map, ad starts then errors: 0 errors 
+
+26 PASS, 13 FAIL
+FAILED:
+midgame win card next: suspended for the whole ad (suspended after 16.0 ms, 113 samples, 4 barrage rounds, running-leaks 74 first at [432,"poll"], resume() calls during ad 15, state at ad end running)
+midgame win card again (touch): suspended for the whole ad (suspended after 0.6 ms, 371 samples, 6 barrage rounds, running-leaks 239 first at [343,"statechange"], resume() calls during ad 17, state at ad end running)
+midgame win card map: suspended for the whole ad (suspended after 1.0 ms, 145 samples, 4 barrage rounds, running-leaks 96 first at [919,"statechange"], resume() calls during ad 15, state at ad end running)
+midgame death card map: suspended for the whole ad (suspended after 0.7 ms, 307 samples, 14 barrage rounds, running-leaks 119 first at [162,"statechange"], resume() calls during ad 25, state at ad end suspended)
+midgame death card map (touch): suspended for the whole ad (suspended after 0.7 ms, 395 samples, 10 barrage rounds, running-leaks 239 first at [226,"statechange"], resume() calls during ad 21, state at ad end running)
+midgame pause card map: suspended for the whole ad (suspended after 0.8 ms, 191 samples, 6 barrage rounds, running-leaks 26 first at [291,"statechange"], resume() calls during ad 33, state at ad end suspended)
+midgame pause card map (touch): suspended for the whole ad (suspended after 0.5 ms, 332 samples, 6 barrage rounds, running-leaks 119 first at [348,"statechange"], resume() calls during ad 44, state at ad end suspended)
+midgame win card next (touch): suspended for the whole ad (suspended after 2.4 ms, 343 samples, 6 barrage rounds, running-leaks 216 first at [367,"statechange"], resume() calls during ad 9, state at ad end running)
+rewarded: suspended for the whole ad (suspended after 0.4 ms, 321 samples, 11 barrage rounds, running-leaks 155 first at [318,"statechange"], resume() calls during ad 22, state at ad end suspended)
+rewarded (touch): suspended for the whole ad (suspended after 1.4 ms, 369 samples, 8 barrage rounds, running-leaks 224 first at [362,"statechange"], resume() calls during ad 19, state at ad end running)
+midgame win next, tab hidden at ad end: suspended for the whole ad (suspended after 1.0 ms, 302 samples, 2 barrage rounds, running-leaks 14 first at [218,"poll"], resume() calls during ad 6, state at ad end suspended)
+midgame win next, tab hidden at ad end: tab still hidden after the ad: stays suspended (running)
+midgame death map, ad starts then errors: suspended for the whole ad (suspended after 0.6 ms, 324 samples, 14 barrage rounds, running-leaks 127 first at [166,"statechange"], resume() calls during ad 26, state at ad end suspended)
