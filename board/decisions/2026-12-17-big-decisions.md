@@ -59,3 +59,6 @@ Nothing to start, kill, scale or replicate on a live product: nothing is live ye
 - Labelled: the plan PASS is a GM close-out; the 20 Jan cutoff is judgment.
 - Noted: Comet Kip's SHIP is pending an iOS Safari pass (audits/2026-12-16.md), which supports putting the iPhone check in the ask.
 - Reasoning for A, A2 and B judged to follow from the supported facts.
+
+## Follow-up 13:17 UTC
+The coordinator had already put both asks in today's report in the project chat, with a phone notification. It will repeat them in its next catch-up post rather than send a second ask the same day. The 4 Jan weekly-digest fallback stands.
