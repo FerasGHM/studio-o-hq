@@ -1,6 +1,6 @@
-# Echo: asset credits and licences
+# Echo Pip: asset credits and licences
 
-Everything in Echo is original to Studio O except the items below. Every third-party asset is CC0 or OFL; both allow commercial use. This file lists exactly what ships in `dist/index.html`.
+Everything in Echo Pip is original to Studio O except the items below. Every third-party asset is CC0 or OFL; both allow commercial use. This file lists exactly what ships in `dist/index.html`.
 
 ## Art
 All art is drawn in code by Studio O (`src/art.js`, `src/render.js`): Pip the bat and its six skins, moths and luna moths, cave rock and strata, stalactites, crystals, spiders, the title cave, sonar rings and UI icons (inline SVG). No external images are used.
@@ -23,4 +23,7 @@ From "SFX Kit" by Wyzowl, distributed in the npm package @fastmotion/sfx under C
 | assets/sfx/fall.mp3 | whooshes/whoosh-fast-soft.flac | a stalactite dropping |
 
 ## Synthesised in code (Studio O, `src/audio.js`)
-Sonar ping, echo returns, crystal chimes, moth chime, empty-ping click, rock cracks, wing flaps, UI ticks, stars, the cave reverb, the cave air bed and all music.
+Sonar ping, echo returns, crystal chimes, moth chime, spider skitter, empty-ping click, rock cracks, wing flaps, UI ticks, stars, the cave reverb, the cave air bed and all music.
+
+## Store covers and preview videos
+Drawn by `tools/covers/cover.js` with the game's own art code (`src/art.js`), and captured from the shipped build (`tools/hover-video.cjs`). No external images, footage or generative models.

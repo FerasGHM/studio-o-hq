@@ -77,7 +77,7 @@ function showTitle() {
   const nx = nextLevel(), first = !save.lv['1-1'];
   const d = dailyLevel(), dd = save.daily && save.daily.key === d.key ? save.daily : null;
   const o = el(`<div class="overlay title">
-    <div class="logo disp">ECHO</div>
+    <div class="logo disp">ECHO<span class="pip">PIP</span></div>
     <div class="tag">The cave is dark. Your voice is the light.</div>
     <div class="stack">
       <button class="btn main" id="play">${IC.play}${first ? 'Play' : `Play ${nx.id}`}</button>
