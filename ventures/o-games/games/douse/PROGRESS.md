@@ -9,7 +9,7 @@ The Auditor's gate-9 delta found two regressions from `0efbc0e`:
 New `tests/buttons.mjs` clicks every button on every screen (title, map, garage, HUD incl. touch ladder/drive, pause, result card) on desktop 1280x720 and mobile 390x844. Each click must throw no page error, must change something (or be the already-selected option), and any toast must clear within 3 s.
 - A/B: ALL PASS on this build; 70 FAIL on `0efbc0e` (`tools/evidence/gate10/buttons-on-0efbc0e.log`).
 - `tests/adbreak.mjs` no longer has Space trials: Space is the hose key, and the keydown handler reserves it, so it never activates a focused card button (Auditor A3 note). Enter covers keyboard activation.
-- Re-runs in `tools/evidence/gate10/`: adbreak, toast-card, sdk, e2e, buttons ALL PASS. The Auditor's gate-9 probes (copied unmodified to `tools/probes/g9/`): auditor-adbreak all PASS except A3 "buttons disabled", the expected Space note; space-check: Space leaves the card, Enter works.
+- Re-runs in `tools/evidence/gate10/`: adbreak, toast-card, sdk, e2e, buttons ALL PASS. The Auditor's gate-9 probes (copied unmodified to `tools/probes/g9/`): auditor-adbreak all PASS except A3 "buttons disabled", the expected Space note; space-check: Space does nothing on the card (it stays up), and Enter leaves it.
 - SUBMISSION.md: build line updated, and the video row now says the HUD shows as play footage (no promo text).
 
 ## 2026-12-15: midgame-ad break hardening (scoped delta)

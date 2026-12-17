@@ -55,9 +55,11 @@ for (const dev of ['desktop', 'mobile']) {
       else await p.locator(sc.sel).nth(i).click({ force: true, timeout: 3000 });
       await p.waitForTimeout(450);
       const after = await snap(p);
-      const toastOn = await p.evaluate(() => !!document.querySelector('.toast.on'));
+      const toastTxt = await p.evaluate(() => { const t = document.querySelector('.toast.on'); return t ? t.textContent : null; });
+      const toastOn = toastTxt != null;
       let cleared = true;
-      if (toastOn) { await p.waitForTimeout(3000); cleared = await p.evaluate(() => !document.querySelector('.toast.on')); }
+      // the toast this click showed must be gone 3 s later; a different later toast (e.g. the daily level's timed hint) doesn't count
+      if (toastOn) { await p.waitForTimeout(3000); cleared = await p.evaluate(t0 => { const t = document.querySelector('.toast.on'); return !t || t.textContent !== t0; }, toastTxt); }
       const newErr = errs.slice(e0);
       ok(newErr.length === 0 && (after !== before || toastOn || cur) && cleared, `${dev} ${name} [${label}]: no error, reacts${toastOn ? ', toast clears' : ''}${newErr.length ? ' ERR ' + newErr.join(' | ') : ''}${after === before && !toastOn ? (cur ? ' (already selected: no-op)' : ' (no visible change)') : ''}`);
     }
