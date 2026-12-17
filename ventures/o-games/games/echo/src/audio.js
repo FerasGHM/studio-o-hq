@@ -51,16 +51,18 @@ export function unlock() {
     ac.onstatechange = () => { if (ac.state === 'interrupted') setTimeout(kick, 300); };
     applyMute();
   }
-  if (ac.state !== 'running' && !extMute) ac.resume();
+  if (ac.state !== 'running' && !extMute && !adHold && !paused) ac.resume();
 }
-let paused = false;
+let paused = false, adHold = false;
+// While an ad plays the game stays silent: no key, tap, focus or tab change may resume the context until adMute(false).
+export function adMute(yes) { adHold = yes; if (!ac) return; if (yes) ac.suspend(); else if (!paused && !extMute) ac.resume(); }
 // iOS Safari moves the context to 'interrupted' (calls, Siri, lock); resume when the page is back.
-function kick() { if (ac && !paused && !extMute && ac.state !== 'running' && document.visibilityState === 'visible') ac.resume().catch(() => {}); }
+function kick() { if (ac && !paused && !adHold && !extMute && ac.state !== 'running' && document.visibilityState === 'visible') ac.resume().catch(() => {}); }
 if (typeof document !== 'undefined') { document.addEventListener('visibilitychange', kick); window.addEventListener('focus', kick); window.addEventListener('pageshow', kick); ['touchend', 'pointerdown', 'keydown'].forEach(t => window.addEventListener(t, kick, { passive: true })); }
 export function setSfx(on) { sfxOn = on; applyMute(); }
 export function setMusic(on) { musOn = on; applyMute(); }
 export function setExternalMute(m) { extMute = m; applyMute(); }
-export function suspend(yes) { if (!ac) return; paused = yes; if (yes) ac.suspend(); else if (!extMute) ac.resume(); }
+export function suspend(yes) { paused = yes; if (!ac) return; if (yes) ac.suspend(); else if (!extMute && !adHold) ac.resume(); }
 function applyMute() {
   if (!ac) return; const t = ac.currentTime;
   sfx.gain.setTargetAtTime(sfxOn && !extMute ? 1 : 0, t, 0.02);

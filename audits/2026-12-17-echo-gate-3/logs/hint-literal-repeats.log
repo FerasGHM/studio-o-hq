@@ -1,0 +1,8 @@
+run2 5eb1455 {"device":"1280x720 mouse","hint":"Clickto ping · Move to steer","calibration":[[250,188.55897033277057],[470,353.060187365326]],"result":{"st":"won","attempts":1,"pct":100,"pingsUsed":13},"errors":[]}
+run2 5eb1455 {"device":"390x844 touch","hint":"Tap to ping · Drag to steer","calibration":[[180,281.9003562927246],[215,346.47500921939985]],"result":{"st":"dead","attempts":1,"pct":42,"pingsUsed":6},"errors":[]}
+run2 e01182e {"device":"1280x720 mouse","hint":"Clickto ping · Move to steer","calibration":[[250,188.55034111877177],[470,353.0619270889022]],"result":{"st":"won","attempts":1,"pct":100,"pingsUsed":12},"errors":[]}
+run2 e01182e {"device":"390x844 touch","hint":"Tap to ping · Drag to steer","calibration":[[180,281.9003562927246],[215,346.47500921939985]],"result":{"st":"dead","attempts":1,"pct":55,"pingsUsed":8},"errors":[]}
+run3 5eb1455 {"device":"1280x720 mouse","hint":"Clickto ping · Move to steer","calibration":[[250,188.55034111877177],[470,353.3183986064699]],"result":{"st":"won","attempts":1,"pct":100,"pingsUsed":12},"errors":[]}
+run3 5eb1455 {"device":"390x844 touch","hint":"Tap to ping · Drag to steer","calibration":[[180,281.9003562927246],[215,346.47500921939985]],"result":{"st":"dead","attempts":1,"pct":41,"pingsUsed":7},"errors":[]}
+run3 e01182e {"device":"1280x720 mouse","hint":"Clickto ping · Move to steer","calibration":[[250,188.5612093498921],[470,353.3159345581426]],"result":{"st":"won","attempts":1,"pct":100,"pingsUsed":12},"errors":[]}
+run3 e01182e {"device":"390x844 touch","hint":"Tap to ping · Drag to steer","calibration":[[180,281.9003562927246],[215,346.5050045569856]],"result":{"st":"won","attempts":1,"pct":100,"pingsUsed":13},"errors":[]}

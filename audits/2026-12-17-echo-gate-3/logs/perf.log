@@ -1,0 +1,10 @@
+5eb1455 3-10 x4 dpr1 Q=: 3-10 1280x720 dpr1 cpu x4: frames 176 median 33.4 ms p90 66.7 ms p99 100.0 ms
+5eb1455 3-10 x4 dpr1 Q=&autolite: 3-10 1280x720 dpr1 cpu x4: frames 309 median 16.7 ms p90 33.4 ms p99 50.1 ms
+5eb1455 4-10 x4 dpr1 Q=: 4-10 1280x720 dpr1 cpu x4: frames 264 median 33.3 ms p90 33.4 ms p99 50.1 ms
+5eb1455 4-10 x4 dpr1 Q=&autolite: 4-10 1280x720 dpr1 cpu x4: frames 360 median 16.7 ms p90 33.3 ms p99 49.9 ms
+5eb1455 3-10 x1 dpr2: 3-10 1280x720 dpr2 cpu x1: frames 311 median 16.7 ms p90 33.4 ms p99 49.9 ms
+e01182e 3-10 x4 dpr1 Q=: 3-10 1280x720 dpr1 cpu x4: frames 200 median 33.4 ms p90 66.6 ms p99 83.2 ms
+e01182e 3-10 x4 dpr1 Q=&autolite: 3-10 1280x720 dpr1 cpu x4: frames 330 median 16.7 ms p90 33.4 ms p99 50.0 ms
+e01182e 4-10 x4 dpr1 Q=: 4-10 1280x720 dpr1 cpu x4: frames 304 median 16.7 ms p90 33.4 ms p99 50.0 ms
+e01182e 4-10 x4 dpr1 Q=&autolite: 4-10 1280x720 dpr1 cpu x4: frames 412 median 16.7 ms p90 16.8 ms p99 33.4 ms
+e01182e 3-10 x1 dpr2: 3-10 1280x720 dpr2 cpu x1: frames 317 median 16.7 ms p90 33.4 ms p99 50.0 ms

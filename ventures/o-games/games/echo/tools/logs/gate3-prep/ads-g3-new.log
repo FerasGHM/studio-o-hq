@@ -1,0 +1,190 @@
+PASS midgame play: win card next by dblclick: 1 ad request (1)
+PASS midgame play: win card next by dblclick: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card next by dblclick: moves on once to {"st":"ready","id":"1-5"} (got {"st":"ready","id":"1-5"})
+PASS midgame play: win card next by dblclick: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card next by dblclick: 0 page/console errors 
+PASS midgame play: win card again by dblclick: 1 ad request (1)
+PASS midgame play: win card again by dblclick: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card again by dblclick: moves on once to {"st":"ready","id":"1-4"} (got {"st":"ready","id":"1-4"})
+PASS midgame play: win card again by dblclick: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card again by dblclick: 0 page/console errors 
+PASS midgame play: win card map by dblclick: 1 ad request (1)
+PASS midgame play: win card map by dblclick: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card map by dblclick: moves on once to {"st":"map"} (got {"st":"map","id":"1-4"})
+PASS midgame play: win card map by dblclick: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card map by dblclick: 0 page/console errors 
+PASS midgame play: death card map by dblclick: 1 ad request (1)
+PASS midgame play: death card map by dblclick: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: death card map by dblclick: moves on once to {"st":"map"} (got {"st":"map","id":"1-3"})
+PASS midgame play: death card map by dblclick: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: death card map by dblclick: 0 page/console errors 
+PASS midgame play: pause card map by dblclick: 1 ad request (1)
+PASS midgame play: pause card map by dblclick: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: pause card map by dblclick: moves on once to {"st":"map"} (got {"st":"map","id":"1-5"})
+PASS midgame play: pause card map by dblclick: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: pause card map by dblclick: 0 page/console errors 
+PASS midgame play: win card next by Enter: 1 ad request (1)
+PASS midgame play: win card next by Enter: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card next by Enter: moves on once to {"st":"ready","id":"1-5"} (got {"st":"ready","id":"1-5"})
+PASS midgame play: win card next by Enter: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card next by Enter: 0 page/console errors 
+PASS midgame play: win card again by Enter: 1 ad request (1)
+PASS midgame play: win card again by Enter: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card again by Enter: moves on once to {"st":"ready","id":"1-4"} (got {"st":"ready","id":"1-4"})
+PASS midgame play: win card again by Enter: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card again by Enter: 0 page/console errors 
+PASS midgame play: win card map by Enter: 1 ad request (1)
+PASS midgame play: win card map by Enter: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card map by Enter: moves on once to {"st":"map"} (got {"st":"map","id":"1-4"})
+PASS midgame play: win card map by Enter: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card map by Enter: 0 page/console errors 
+PASS midgame play: death card map by Enter: 1 ad request (1)
+PASS midgame play: death card map by Enter: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: death card map by Enter: moves on once to {"st":"map"} (got {"st":"map","id":"1-3"})
+PASS midgame play: death card map by Enter: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: death card map by Enter: 0 page/console errors 
+PASS midgame play: pause card map by Enter: 1 ad request (1)
+PASS midgame play: pause card map by Enter: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: pause card map by Enter: moves on once to {"st":"map"} (got {"st":"map","id":"1-5"})
+PASS midgame play: pause card map by Enter: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: pause card map by Enter: 0 page/console errors 
+PASS midgame play: win card next by Space: 1 ad request (1)
+PASS midgame play: win card next by Space: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card next by Space: moves on once to {"st":"ready","id":"1-5"} (got {"st":"ready","id":"1-5"})
+PASS midgame play: win card next by Space: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card next by Space: 0 page/console errors 
+PASS midgame play: win card again by Space: 1 ad request (1)
+PASS midgame play: win card again by Space: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card again by Space: moves on once to {"st":"ready","id":"1-4"} (got {"st":"ready","id":"1-4"})
+PASS midgame play: win card again by Space: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card again by Space: 0 page/console errors 
+PASS midgame play: win card map by Space: 1 ad request (1)
+PASS midgame play: win card map by Space: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card map by Space: moves on once to {"st":"map"} (got {"st":"map","id":"1-4"})
+PASS midgame play: win card map by Space: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card map by Space: 0 page/console errors 
+PASS midgame play: death card map by Space: 1 ad request (1)
+PASS midgame play: death card map by Space: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: death card map by Space: moves on once to {"st":"map"} (got {"st":"map","id":"1-3"})
+PASS midgame play: death card map by Space: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: death card map by Space: 0 page/console errors 
+PASS midgame play: pause card map by Space: 1 ad request (1)
+PASS midgame play: pause card map by Space: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: pause card map by Space: moves on once to {"st":"map"} (got {"st":"map","id":"1-5"})
+PASS midgame play: pause card map by Space: game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: pause card map by Space: 0 page/console errors 
+PASS midgame play: win card next by dbltap (touch): 1 ad request (1)
+PASS midgame play: win card next by dbltap (touch): card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card next by dbltap (touch): moves on once to {"st":"ready","id":"1-5"} (got {"st":"ready","id":"1-5"})
+PASS midgame play: win card next by dbltap (touch): game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card next by dbltap (touch): 0 page/console errors 
+PASS midgame play: win card again by dbltap (touch): 1 ad request (1)
+PASS midgame play: win card again by dbltap (touch): card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card again by dbltap (touch): moves on once to {"st":"ready","id":"1-4"} (got {"st":"ready","id":"1-4"})
+PASS midgame play: win card again by dbltap (touch): game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card again by dbltap (touch): 0 page/console errors 
+PASS midgame play: win card map by dbltap (touch): 1 ad request (1)
+PASS midgame play: win card map by dbltap (touch): card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: win card map by dbltap (touch): moves on once to {"st":"map"} (got {"st":"map","id":"1-4"})
+PASS midgame play: win card map by dbltap (touch): game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: win card map by dbltap (touch): 0 page/console errors 
+PASS midgame play: death card map by dbltap (touch): 1 ad request (1)
+PASS midgame play: death card map by dbltap (touch): card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: death card map by dbltap (touch): moves on once to {"st":"map"} (got {"st":"map","id":"1-3"})
+PASS midgame play: death card map by dbltap (touch): game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: death card map by dbltap (touch): 0 page/console errors 
+PASS midgame play: pause card map by dbltap (touch): 1 ad request (1)
+PASS midgame play: pause card map by dbltap (touch): card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame play: pause card map by dbltap (touch): moves on once to {"st":"map"} (got {"st":"map","id":"1-5"})
+PASS midgame play: pause card map by dbltap (touch): game audio stays suspended during the ad after the input barrage (states seen suspended)
+PASS midgame play: pause card map by dbltap (touch): 0 page/console errors 
+PASS midgame unfilled: win card next by dblclick: 1 ad request (1)
+PASS midgame unfilled: win card next by dblclick: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame unfilled: win card next by dblclick: moves on once to {"st":"ready","id":"1-5"} (got {"st":"ready","id":"1-5"})
+PASS midgame unfilled: win card next by dblclick: 0 page/console errors 
+PASS midgame unfilled: death card map by dbltap (touch): 1 ad request (1)
+PASS midgame unfilled: death card map by dbltap (touch): card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame unfilled: death card map by dbltap (touch): moves on once to {"st":"map"} (got {"st":"map","id":"1-3"})
+PASS midgame unfilled: death card map by dbltap (touch): 0 page/console errors 
+PASS midgame unfilled: pause card map by Enter: 1 ad request (1)
+PASS midgame unfilled: pause card map by Enter: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame unfilled: pause card map by Enter: moves on once to {"st":"map"} (got {"st":"map","id":"1-5"})
+PASS midgame unfilled: pause card map by Enter: 0 page/console errors 
+PASS midgame starterr: win card next by dblclick: 1 ad request (1)
+PASS midgame starterr: win card next by dblclick: card stays and nothing starts under the ad (under false, card gone false, gameplayStart before end 0)
+PASS midgame starterr: win card next by dblclick: moves on once to {"st":"ready","id":"1-5"} (got {"st":"ready","id":"1-5"})
+PASS midgame starterr: win card next by dblclick: 0 page/console errors 
+PASS R1 no "Keep flying" past 30% before any ad has played
+PASS R1b the midgame ad played and the game went to the map
+PASS R6 no offer below 30% even after an ad
+PASS R2 offer appears past 30% once an ad has played
+PASS R2 nothing happens under the rewarded ad (states dead/dead)
+PASS R2 a watched rewarded ad revives the same run ({"st":"play","same":true,"revived":true,"log":"request>adStarted>adFinished>gameplayStart"})
+PASS R2 game audio suspended during the rewarded ad, also after key presses (suspended/suspended)
+PASS R3 unfilled rewarded: no revive, button gone, "No ad right now" ({"st":"dead","rev":false,"toast":"No ad right now","revived":false})
+PASS R3 the death card still retries afterwards
+PASS R4 rewarded that starts then errors never revives ({"st":"dead","revived":false,"toast":"No ad right now"})
+PASS R 0 page errors 
+PASS C adsDisabled on a midgame: ads off for the session (status off, offer false, later requests 0, went to map)
+PASS C adsDisabled on a rewarded: toast, then ads off for the session (toast No ad right now, later requests 0, offer false)
+PASS C adblock on a midgame: ads off for the session (status off, offer false, later requests 0, went to map)
+PASS C adblock on a rewarded: toast, then ads off for the session (toast No ad right now, later requests 0, offer false)
+PASS D device mobile on desktop: UI says "Tap" (hint "Tap to ping · Drag to steer", card "Tap to retry")
+PASS D mobile: Escape does nothing in play (play) or pause (paused); P pauses (paused) and resumes (play)
+PASS D mobile: on-screen pause button inside the viewport ({"x":1208,"y":12.859375,"w":56.578125,"h":56.578125,"vw":1280,"vh":720})
+PASS D mobile: 0 page errors 
+PASS D device tablet on desktop: UI says "Tap" (hint "Tap to ping · Drag to steer", card "Tap to retry")
+PASS D tablet: Escape does nothing in play (play) or pause (paused); P pauses (paused) and resumes (play)
+PASS D tablet: on-screen pause button inside the viewport ({"x":1208,"y":12.859375,"w":56.578125,"h":56.578125,"vw":1280,"vh":720})
+PASS D tablet: 0 page errors 
+PASS D device desktop on a touch phone: UI says "Click" (hint "Clickto ping · Move to steer", card "Click or Space to retry")
+PASS D desktop: Escape does nothing in play (play) or pause (paused); P pauses (paused) and resumes (play)
+PASS D desktop: on-screen pause button inside the viewport ({"x":337.375,"y":7.1875,"w":44,"h":44,"vw":390,"vh":844})
+PASS D desktop: tapping the pause button pauses
+PASS D desktop: 0 page errors 
+PASS D device desktop on desktop: UI says "Click" (hint "Clickto ping · Move to steer", card "Click or Space to retry")
+PASS D desktop: Escape does nothing in play (play) or pause (paused); P pauses (paused) and resumes (play)
+PASS D desktop: on-screen pause button inside the viewport ({"x":1208,"y":12.859375,"w":56.578125,"h":56.578125,"vw":1280,"vh":720})
+PASS D desktop: 0 page errors 
+PASS D device nosdk on a touch phone: UI says "Tap" (hint "Tap to ping · Drag to steer", card "Tap to retry")
+PASS D nosdk: Escape does nothing in play (play) or pause (paused); P pauses (paused) and resumes (play)
+PASS D nosdk: on-screen pause button inside the viewport ({"x":337.375,"y":7.1875,"w":44,"h":44,"vw":390,"vh":844})
+PASS D nosdk: tapping the pause button pauses
+PASS D nosdk: 0 page errors 
+PASS D device nosdk on desktop: UI says "Click" (hint "Clickto ping · Move to steer", card "Click or Space to retry")
+PASS D nosdk: Escape does nothing in play (play) or pause (paused); P pauses (paused) and resumes (play)
+PASS D nosdk: on-screen pause button inside the viewport ({"x":1208,"y":12.859375,"w":56.578125,"h":56.578125,"vw":1280,"vh":720})
+PASS D nosdk: 0 page errors 
+PASS E midgame ad playing, one key (KeyX) press: game AudioContext suspended -> suspended
+PASS E midgame ad playing, one ArrowUp press: game AudioContext suspended -> suspended
+PASS E midgame ad playing, one mouse click on the card backdrop: game AudioContext suspended -> suspended
+PASS E midgame ad playing, one tap on the card backdrop: game AudioContext suspended -> suspended
+PASS E midgame ad playing, no input: game AudioContext suspended -> suspended
+
+SDK logs per midgame trial:
+midgame play: win card next by dblclick: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: win card again by dblclick: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: win card map by dblclick: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: death card map by dblclick: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: pause card map by dblclick: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: win card next by Enter: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: win card again by Enter: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: win card map by Enter: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: death card map by Enter: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: pause card map by Enter: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: win card next by Space: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: win card again by Space: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: win card map by Space: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: death card map by Space: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: pause card map by Space: request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: win card next by dbltap (touch): request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: win card again by dbltap (touch): request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: win card map by dbltap (touch): request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: death card map by dbltap (touch): request:midgame > adStarted:midgame > adFinished:midgame
+midgame play: pause card map by dbltap (touch): request:midgame > adStarted:midgame > adFinished:midgame
+midgame unfilled: win card next by dblclick: request:midgame > adError:midgame
+midgame unfilled: death card map by dbltap (touch): request:midgame > adError:midgame
+midgame unfilled: pause card map by Enter: request:midgame > adError:midgame
+midgame starterr: win card next by dblclick: request:midgame > adStarted:midgame > adError:midgame
+
+162 PASS, 0 FAIL
