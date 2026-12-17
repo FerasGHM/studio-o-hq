@@ -1,4 +1,4 @@
-PASS 1280x720 title interactive in 161 ms
+PASS 1280x720 title interactive in 202 ms
 PASS one click from title to the cave
 PASS first input starts the flight
 PASS 1-1 can be finished (state won)
@@ -6,13 +6,14 @@ PASS result card shows Next
 PASS clear saved with the exit star
 PASS flying into the ceiling kills
 PASS death shows % reached
-PASS retry flies again in 18 ms with one input
-PASS Escape pauses
+PASS retry flies again in 37 ms with one input
+PASS Escape does not pause (restricted key)
+PASS P pauses
 PASS sim frozen while paused
 PASS Resume works
 PASS on-screen pause button for touch
 PASS no page or console errors 
-PASS 390x844 title interactive in 110 ms
+PASS 390x844 title interactive in 133 ms
 PASS one click from title to the cave
 PASS first input starts the flight
 PASS 1-1 can be finished (state won)
@@ -20,8 +21,9 @@ PASS result card shows Next
 PASS clear saved with the exit star
 PASS flying into the ceiling kills
 PASS death shows % reached
-PASS retry flies again in 25 ms with one input
-PASS Escape pauses
+PASS retry flies again in 28 ms with one input
+PASS Escape does not pause (restricted key)
+PASS P pauses
 PASS sim frozen while paused
 PASS Resume works
 PASS on-screen pause button for touch

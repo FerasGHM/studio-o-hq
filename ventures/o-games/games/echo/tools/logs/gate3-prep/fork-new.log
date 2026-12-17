@@ -1,0 +1,20 @@
+{"id":"1-7","fork":1,"speed":238,"islandTip":1027,"plugX0":1170,"plugAfterTip":143,"latestDecision":1014,"earliestUsefulInfo":693,"margin_s":1.35}
+{"id":"1-7","fork":2,"speed":238,"islandTip":3874,"plugX0":4045,"plugAfterTip":171,"latestDecision":3865,"earliestUsefulInfo":3581,"margin_s":1.2}
+{"id":"1-9","fork":1,"speed":246,"islandTip":4198,"plugX0":4332,"plugAfterTip":134,"latestDecision":4182,"earliestUsefulInfo":3863,"margin_s":1.3}
+{"id":"1-10","fork":1,"speed":250,"islandTip":2218,"plugX0":2344,"plugAfterTip":126,"latestDecision":2200,"earliestUsefulInfo":1883,"margin_s":1.27}
+{"id":"1-10","fork":2,"speed":250,"islandTip":7307,"plugX0":7454,"plugAfterTip":147,"latestDecision":7286,"earliestUsefulInfo":7001,"margin_s":1.14}
+{"id":"2-4","fork":1,"speed":243,"islandTip":2193,"plugX0":2337,"plugAfterTip":144,"latestDecision":2181,"earliestUsefulInfo":1865,"margin_s":1.3}
+{"id":"2-6","fork":1,"speed":250,"islandTip":3225,"plugX0":3360,"plugAfterTip":135,"latestDecision":3204,"earliestUsefulInfo":2904,"margin_s":1.2}
+{"id":"2-9","fork":1,"speed":261,"islandTip":2282,"plugX0":2409,"plugAfterTip":127,"latestDecision":2265,"earliestUsefulInfo":1960,"margin_s":1.17}
+{"id":"2-10","fork":1,"speed":265,"islandTip":3526,"plugX0":3669,"plugAfterTip":143,"latestDecision":3507,"earliestUsefulInfo":3223,"margin_s":1.07}
+{"id":"3-4","fork":1,"speed":257,"islandTip":2218,"plugX0":2357,"plugAfterTip":139,"latestDecision":2207,"earliestUsefulInfo":1899,"margin_s":1.2}
+{"id":"3-7","fork":1,"speed":268,"islandTip":2328,"plugX0":2465,"plugAfterTip":137,"latestDecision":2315,"earliestUsefulInfo":2018,"margin_s":1.11}
+{"id":"3-9","fork":1,"speed":263,"islandTip":2306,"plugX0":2468,"plugAfterTip":162,"latestDecision":2288,"earliestUsefulInfo":2016,"margin_s":1.03}
+{"id":"3-9","fork":2,"speed":263,"islandTip":4858,"plugX0":5022,"plugAfterTip":164,"latestDecision":4842,"earliestUsefulInfo":4575,"margin_s":1.02}
+{"id":"3-10","fork":1,"speed":280,"islandTip":8564,"plugX0":8704,"plugAfterTip":140,"latestDecision":8548,"earliestUsefulInfo":8270,"margin_s":1}
+{"id":"4-4","fork":1,"speed":267,"islandTip":2173,"plugX0":2340,"plugAfterTip":167,"latestDecision":2160,"earliestUsefulInfo":1897,"margin_s":0.99}
+{"id":"4-7","fork":1,"speed":280,"islandTip":2361,"plugX0":2518,"plugAfterTip":157,"latestDecision":2344,"earliestUsefulInfo":2084,"margin_s":0.93}
+{"id":"4-9","fork":1,"speed":274,"islandTip":2407,"plugX0":2569,"plugAfterTip":162,"latestDecision":2389,"earliestUsefulInfo":2129,"margin_s":0.95}
+{"id":"4-10","fork":1,"speed":261,"islandTip":6327,"plugX0":6471,"plugAfterTip":144,"latestDecision":6309,"earliestUsefulInfo":6017,"margin_s":1.12}
+{"id":"daily","fork":1,"speed":255,"islandTip":1786,"plugX0":1910,"plugAfterTip":124,"latestDecision":1772,"earliestUsefulInfo":1451,"margin_s":1.26}
+blocked forks: 19; plug cannot be seen in time (margin < 0): 0 []; tight (0-0.3 s): 0 []
