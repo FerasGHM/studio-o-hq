@@ -77,7 +77,7 @@ function showTitle() {
   const nx = nextLevel(), first = !save.lv['1-1'];
   const d = dailyLevel(), dd = save.daily && save.daily.key === d.key ? save.daily : null;
   const o = el(`<div class="overlay title">
-    <div class="logo disp">ECHO<span class="pip">PIP</span></div>
+    <div class="logo disp">Echo Pip</div>
     <div class="tag">The cave is dark. Your voice is the light.</div>
     <div class="stack">
       <button class="btn main" id="play">${IC.play}${first ? 'Play' : `Play ${nx.id}`}</button>
@@ -200,7 +200,7 @@ function onDeath() {
     on(o, '#map', () => breakTo(o, toMap));
     on(o, '#rev', async () => {
       const rb = o.querySelector('#rev'); if (rb.disabled) return; rb.disabled = true; adBusy = true;
-      const r = await P.rewardedAd(() => A.suspend(true), () => A.suspend(false));
+      const r = await P.rewardedAd(() => A.adMute(true), () => A.adMute(false));
       adBusy = false;
       if (!r.ok) { rb.remove(); if (state === 'dead') toast('No ad right now'); return; } // never reward, never leave a dead button
       if (state === 'dead') { revive(S); fx.reset(); clearUI(); ui.appendChild(el(`<div class="hud-r"><button class="ibtn" id="pause">${IC.pause}</button></div>`)); on(ui, '#pause', pause); state = 'play'; P.gameplayStart(); }
@@ -243,7 +243,7 @@ async function maybeAd() {
   if (!P.adsAvailable()) return;
   if (performance.now() - lastAd < 180000 || levelsSinceAd < 2) return;
   lastAd = performance.now(); levelsSinceAd = 0;
-  await P.midgameAd(() => A.suspend(true), () => A.suspend(false));
+  await P.midgameAd(() => A.adMute(true), () => A.adMute(false));
 }
 
 function pause() {

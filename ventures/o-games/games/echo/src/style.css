@@ -15,7 +15,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .disp{font-family:Baloo,Nunito,sans-serif;font-weight:800;letter-spacing:.5px}
 
 .hud-r{position:absolute;right:calc(12px*var(--u));top:max(calc(10px*var(--u)),env(safe-area-inset-top));display:flex;gap:calc(8px*var(--u));pointer-events:auto}
-.ibtn{width:calc(44px*var(--u));height:calc(44px*var(--u));border-radius:50%;display:grid;place-items:center;font-size:calc(20px*var(--u));background:rgba(20,17,40,.55);border:1.5px solid var(--line);color:var(--ink);backdrop-filter:blur(4px);transition:transform .08s,background .15s}
+.ibtn{width:max(44px,calc(44px*var(--u)));height:max(44px,calc(44px*var(--u)));border-radius:50%;display:grid;place-items:center;font-size:calc(20px*var(--u));background:rgba(20,17,40,.55);border:1.5px solid var(--line);color:var(--ink);backdrop-filter:blur(4px);transition:transform .08s,background .15s}
 .ibtn:hover{background:rgba(40,34,80,.7)}.ibtn:active{transform:scale(.92)}.ibtn.off{opacity:.45}
 .banner{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;pointer-events:none;animation:ban 2.2s ease-out forwards;width:max-content;max-width:92vw}
 .banner .n{font-size:calc(15px*var(--u));color:var(--son);letter-spacing:3px;text-transform:uppercase}
@@ -47,7 +47,7 @@ h3{font-size:calc(14px*var(--u));letter-spacing:3px;color:var(--son);text-transf
 
 /* title */
 .title{justify-content:flex-end;padding-bottom:max(8vh,calc(30px*var(--u)))}
-.logo{font-size:min(calc(120px*var(--u)),26vw);line-height:.85;letter-spacing:6px;background:linear-gradient(180deg,#fff,var(--son));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(143,123,255,.7))}
+.logo{font-size:min(calc(104px*var(--u)),17vw);line-height:.95;letter-spacing:1px;white-space:nowrap;background:linear-gradient(180deg,#fff,var(--son));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(143,123,255,.7))}
 .tag{color:var(--dim);font-size:calc(17px*var(--u));margin-top:calc(-4px*var(--u));text-align:center}
 .stack{display:flex;flex-direction:column;gap:calc(10px*var(--u));align-items:stretch;min-width:min(calc(280px*var(--u)),80vw)}
 .stack .btn.main{font-size:calc(24px*var(--u));padding:calc(14px*var(--u))}

@@ -6,7 +6,7 @@
 {"id":"2-4","fork":1,"speed":243,"islandTip":2193,"plugX0":2337,"plugAfterTip":144,"latestDecision":2181,"earliestUsefulInfo":1865,"margin_s":1.3}
 {"id":"2-6","fork":1,"speed":250,"islandTip":3225,"plugX0":3360,"plugAfterTip":135,"latestDecision":3204,"earliestUsefulInfo":2904,"margin_s":1.2}
 {"id":"2-9","fork":1,"speed":261,"islandTip":2282,"plugX0":2409,"plugAfterTip":127,"latestDecision":2265,"earliestUsefulInfo":1960,"margin_s":1.17}
-{"id":"2-10","fork":1,"speed":265,"islandTip":3526,"plugX0":3669,"plugAfterTip":143,"latestDecision":3507,"earliestUsefulInfo":3223,"margin_s":1.07}
+{"id":"2-10","fork":1,"speed":258,"islandTip":3526,"plugX0":3669,"plugAfterTip":143,"latestDecision":3507,"earliestUsefulInfo":3216,"margin_s":1.13}
 {"id":"3-4","fork":1,"speed":257,"islandTip":2218,"plugX0":2357,"plugAfterTip":139,"latestDecision":2207,"earliestUsefulInfo":1899,"margin_s":1.2}
 {"id":"3-7","fork":1,"speed":268,"islandTip":2328,"plugX0":2465,"plugAfterTip":137,"latestDecision":2315,"earliestUsefulInfo":2018,"margin_s":1.11}
 {"id":"3-9","fork":1,"speed":263,"islandTip":2306,"plugX0":2468,"plugAfterTip":162,"latestDecision":2288,"earliestUsefulInfo":2016,"margin_s":1.03}

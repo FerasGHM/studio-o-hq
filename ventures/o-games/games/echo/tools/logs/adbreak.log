@@ -38,6 +38,8 @@ PASS win next dblclick, ad errors: nothing starts under the ad
 PASS win next dblclick, ad errors: the card stays until the ad errors
 PASS win next dblclick, ad errors: the game moves on after the ad (state ready; request:midgame > adError)
 PASS win next dblclick, ad errors: no page errors 
+PASS audio stays suspended during the ad (start suspended, after input suspended, after hide/show suspended)
+PASS audio resumes after the ad (running)
 PASS no rewarded offer before any ad has played
 PASS rewarded offer appears once an ad has played
 PASS failed rewarded: no revive, button gone, toast ({"st":"dead","rev":false,"toast":"No ad right now"})
