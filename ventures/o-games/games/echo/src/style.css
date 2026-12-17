@@ -97,3 +97,4 @@ h3{font-size:calc(14px*var(--u));letter-spacing:3px;color:var(--son);text-transf
 .toggles{display:flex;gap:calc(10px*var(--u))}
 
 @media (orientation:portrait){.hint{bottom:calc(4% + env(safe-area-inset-bottom))}.banner{top:30%}}
+.toast{position:fixed;left:50%;bottom:calc(10% + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,16,40,.92);border:1px solid var(--son);color:#fff;padding:.6em 1.1em;border-radius:999px;font-size:calc(16px*var(--u));z-index:50;pointer-events:none;transition:opacity .4s}.toast.out{opacity:0}.overlay.busy button{opacity:.55}

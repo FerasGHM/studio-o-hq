@@ -41,13 +41,14 @@ const worldOpen = w => w === 0 || cleared(`${w}-10`);
 const levelOpen = L => worldOpen(L.w) && (L.i === 0 || cleared(`${L.w + 1}-${L.i}`));
 const nextLevel = () => LEVELS.find(L => levelOpen(L) && !cleared(L.id)) || LEVELS[LEVELS.length - 1];
 const skinObj = () => SKINS.find(s => s.id === save.skin && totalStars() >= s.stars) || SKINS[0];
-const touchUI = P.deviceType() === 'mobile' || matchMedia('(pointer:coarse)').matches;
+let touchUI = matchMedia('(pointer:coarse)').matches; // set from the SDK device type once the SDK is up (boot)
 const parOf = (L, S) => L.par || Math.ceil(S.cave.len / (L.speed * 2.1));
 
 // ---------- state ----------
 let state = 'boot', S = null, L = null, fx = makeFx(), world = WORLDS[0], skin = SKINS[0];
 let acc = 0, last = performance.now(), deadAt = 0, wonAt = 0, attempts = 0, lastAd = performance.now(), levelsSinceAd = 0;
 let target = 270, axis = 0, keyUp = false, keyDn = false, mouseMode = false, inputMode = 'none';
+let adBusy = false, toastEl = null;
 let lastFlap = 0, emptyShown = false, mapWorld = 0, titleT = 0, hudBump = 0, emptyShake = 0;
 
 function setVars() {
@@ -57,8 +58,17 @@ function setVars() {
   document.documentElement.style.setProperty('--acc', world.accent);
 }
 function clearUI() { ui.innerHTML = ''; }
+function toast(t) { if (toastEl) toastEl.remove(); toastEl = el(`<div class="toast">${t}</div>`); document.body.appendChild(toastEl); const me = toastEl; setTimeout(() => { me.classList.add('out'); setTimeout(() => me.remove(), 400); }, 2200); }
+// A natural break that may show a midgame ad: the card stays up with every button inert until the ad ends or errors,
+// so a double click, double tap or key can't start play under the ad.
+async function breakTo(o, fn) {
+  if (adBusy) return; adBusy = true;
+  if (o) { o.querySelectorAll('button').forEach(b => { b.disabled = true; }); o.classList.add('busy'); }
+  try { await maybeAd(); } finally { adBusy = false; }
+  fn();
+}
 function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
-function on(root, sel, fn) { const n = root.querySelector(sel); if (n) n.addEventListener('click', e => { e.stopPropagation(); A.unlock(); A.ui(); fn(e); }); }
+function on(root, sel, fn) { const n = root.querySelector(sel); if (n) n.addEventListener('click', e => { e.stopPropagation(); if (adBusy || n.disabled) return; A.unlock(); A.ui(); fn(e); }); }
 
 // ---------- screens ----------
 function showTitle() {
@@ -178,7 +188,7 @@ function onDeath() {
   persist();
   setTimeout(() => {
     if (state !== 'dead') return;
-    const canRevive = P.adsAvailable() && !S.revived && pct >= 30;
+    const canRevive = P.rewardedAvailable() && !S.revived && pct >= 30;
     const o = el(`<div class="overlay death">
       <div class="pct disp">${pct}%</div>
       <div class="best">${pct >= best && pct > 0 ? 'New best' : 'Best ' + best + '%'}</div>
@@ -187,16 +197,17 @@ function onDeath() {
     </div>`);
     clearUI(); ui.appendChild(o);
     o.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); retry(); });
-    on(o, '#map', () => leaveToMap());
+    on(o, '#map', () => breakTo(o, toMap));
     on(o, '#rev', async () => {
-      A.suspend(true);
-      const ok = await P.rewardedAd();
-      A.suspend(false);
-      if (ok && state === 'dead') { revive(S); fx.reset(); clearUI(); ui.appendChild(el(`<div class="hud-r"><button class="ibtn" id="pause">${IC.pause}</button></div>`)); on(ui, '#pause', pause); state = 'play'; P.gameplayStart(); }
+      const rb = o.querySelector('#rev'); if (rb.disabled) return; rb.disabled = true; adBusy = true;
+      const r = await P.rewardedAd(() => A.suspend(true), () => A.suspend(false));
+      adBusy = false;
+      if (!r.ok) { rb.remove(); if (state === 'dead') toast('No ad right now'); return; } // never reward, never leave a dead button
+      if (state === 'dead') { revive(S); fx.reset(); clearUI(); ui.appendChild(el(`<div class="hud-r"><button class="ibtn" id="pause">${IC.pause}</button></div>`)); on(ui, '#pause', pause); state = 'play'; P.gameplayStart(); }
     });
   }, 420);
 }
-function retry() { if (state === 'dead' && performance.now() - deadAt < 380) return; const wasDead = state === 'dead'; playLevel(L); if (wasDead) begin(); } // a retry flies at once
+function retry() { if (adBusy || (state === 'dead' && performance.now() - deadAt < 380)) return; const wasDead = state === 'dead'; playLevel(L); if (wasDead) begin(); } // a retry flies at once
 
 function onWin() {
   state = 'won'; wonAt = performance.now(); P.gameplayStop(); P.happytime();
@@ -222,13 +233,12 @@ function onWin() {
     </div></div>`);
     ui.appendChild(o);
     o.querySelectorAll('.s').forEach((s, i) => { if (got[i]) setTimeout(() => { s.classList.add('on'); A.star(i); }, 300 + i * 280); });
-    on(o, '#map', () => leaveToMap());
-    on(o, '#again', () => playLevel(L));
-    on(o, '#next', () => goNext(nx));
+    on(o, '#map', () => breakTo(o, toMap));
+    on(o, '#again', () => breakTo(o, () => playLevel(L)));
+    on(o, '#next', () => breakTo(o, () => nx && levelOpen(nx) ? playLevel(nx) : showMap(nx ? nx.w : 3)));
   }, 1300);
 }
-async function goNext(nx) { await maybeAd(); if (nx && levelOpen(nx)) playLevel(nx); else showMap(nx ? nx.w : 3); }
-async function leaveToMap() { await maybeAd(); showMap(L && L.id !== 'daily' ? L.w : mapWorld); }
+function toMap() { showMap(L && L.id !== 'daily' ? L.w : mapWorld); }
 async function maybeAd() {
   if (!P.adsAvailable()) return;
   if (performance.now() - lastAd < 180000 || levelsSinceAd < 2) return;
@@ -244,7 +254,7 @@ function pause() {
     <div class="toggles">${toggles()}</div></div></div>`);
   ui.appendChild(o);
   const resume = () => { o.remove(); A.suspend(false); state = prev; last = performance.now(); if (prev === 'play') P.gameplayStart(); };
-  on(o, '#res', resume); on(o, '#rst', () => { A.suspend(false); playLevel(L); }); on(o, '#map', () => { A.suspend(false); leaveToMap(); });
+  on(o, '#res', resume); on(o, '#rst', () => { A.suspend(false); playLevel(L); }); on(o, '#map', () => breakTo(o, () => { A.suspend(false); toMap(); }));
   wireToggles(o); pause.resume = resume;
 }
 
@@ -252,7 +262,7 @@ function pause() {
 let touches = new Map();
 canvas.addEventListener('pointerdown', e => {
   A.unlock(); A.startAir();
-  if (state === 'title' || state === 'map' || state === 'bats') return;
+  if (adBusy || state === 'title' || state === 'map' || state === 'bats') return;
   if (e.pointerType === 'mouse') { mouseMode = true; inputMode = 'mouse'; target = clampV(toWorldAcross(e.clientX, e.clientY)); doPing(); return; }
   inputMode = 'touch';
   touches.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 });
@@ -275,6 +285,8 @@ canvas.addEventListener('pointerup', endTouch); canvas.addEventListener('pointer
 function clampV(v) { return Math.max(10, Math.min(530, v)); }
 addEventListener('keydown', e => {
   A.unlock();
+  if (adBusy) { if (e.code === 'Space') e.preventDefault(); return; }
+  if ((e.code === 'Enter' || e.code === 'Space') && e.target && e.target.closest && e.target.closest('button')) return; // a focused button handles its own key
   const k = e.code;
   if (k === 'ArrowUp' || k === 'KeyW' || (V.portrait && (k === 'ArrowLeft' || k === 'KeyA'))) { keyUp = true; inputMode = 'keys'; }
   else if (k === 'ArrowDown' || k === 'KeyS' || (V.portrait && (k === 'ArrowRight' || k === 'KeyD'))) { keyDn = true; inputMode = 'keys'; }
@@ -283,7 +295,7 @@ addEventListener('keydown', e => {
     if (state === 'dead') retry(); else if (state === 'won' && performance.now() - wonAt > 1400) { const b = $('#next') || $('#again'); b && b.click(); }
     else if (state === 'title' && k !== 'Space') { $('#play') && $('#play').click(); }
     else doPing();
-  } else if (k === 'Escape' || k === 'KeyP') { if (state === 'paused' && pause.resume) pause.resume(); else pause(); }
+  } else if (k === 'KeyP') { /* not Escape: the browser uses it to leave fullscreen (CrazyGames restricted key) */ if (state === 'paused' && pause.resume) pause.resume(); else pause(); }
   else if (k === 'KeyR' && (state === 'play' || state === 'dead')) playLevel(L);
 });
 addEventListener('keyup', e => { const k = e.code; if (k === 'ArrowUp' || k === 'KeyW' || k === 'ArrowLeft' || k === 'KeyA') keyUp = false; if (k === 'ArrowDown' || k === 'KeyS' || k === 'ArrowRight' || k === 'KeyD') keyDn = false; });
@@ -390,6 +402,7 @@ function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w
 (async function boot() {
   await P.initPlatform();
   P.loadingStart();
+  touchUI = P.touchDevice();
   if (P.sdkMuted()) A.setExternalMute(true);
   P.onSettings(s => A.setExternalMute(!!s.muteAudio));
   try { await document.fonts.ready; } catch (e) {}
@@ -400,5 +413,10 @@ function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w
   const b = $('#boot'); b.style.opacity = '0'; setTimeout(() => b.remove(), 450);
   showTitle();
   requestAnimationFrame(t => { last = t; frame(t); });
-  window.__echo = { get state() { return state; }, get S() { return S; }, playLevel, LEVELS, save: () => save, doPing, audio: { unlock: A.unlock, render: A.renderOffline }, setTarget: v => { target = v; inputMode = 'mouse'; } };
+  window.__echo = {
+    // test hooks: open each screen, force the end of a run, and make the next break due for a midgame ad
+    showTitle, showMap, showBats, pause, begin, adStatus: P.adStatus, get adBusy() { return adBusy; },
+    finish: (won = true) => { if (state === 'ready') begin(); S.bat.u = won ? S.cave.len + 1 : S.bat.u; S.done = won ? 'won' : 'dead'; S.lastHit = 'wall'; if (won) onWin(); else onDeath(); },
+    adDue: () => { lastAd = -1e9; levelsSinceAd = 9; },
+    get state() { return state; }, get S() { return S; }, playLevel, LEVELS, save: () => save, doPing, audio: { unlock: A.unlock, render: A.renderOffline }, setTarget: v => { target = v; inputMode = 'mouse'; } };
 })();
