@@ -1,0 +1,46 @@
+PASS win next dblclick: one ad request per break (1)
+PASS win next dblclick: nothing starts under the ad
+PASS win next dblclick: the card stays until the ad ends
+PASS win next dblclick: the game moves on after the ad (state ready; request:midgame > adStarted > adFinished)
+PASS win next dblclick: no page errors 
+PASS win next tap (touch): one ad request per break (1)
+PASS win next tap (touch): nothing starts under the ad
+PASS win next tap (touch): the card stays until the ad ends
+PASS win next tap (touch): the game moves on after the ad (state ready; request:midgame > adStarted > adFinished)
+PASS win next tap (touch): no page errors 
+PASS win next Enter: one ad request per break (1)
+PASS win next Enter: nothing starts under the ad
+PASS win next Enter: the card stays until the ad ends
+PASS win next Enter: the game moves on after the ad (state ready; request:midgame > adStarted > adFinished)
+PASS win next Enter: no page errors 
+PASS win next Space: one ad request per break (1)
+PASS win next Space: nothing starts under the ad
+PASS win next Space: the card stays until the ad ends
+PASS win next Space: the game moves on after the ad (state ready; request:midgame > adStarted > adFinished)
+PASS win next Space: no page errors 
+PASS death map dblclick: one ad request per break (1)
+PASS death map dblclick: nothing starts under the ad
+PASS death map dblclick: the card stays until the ad ends
+PASS death map dblclick: the game moves on after the ad (state map; request:midgame > adStarted > adFinished)
+PASS death map dblclick: no page errors 
+PASS death map tap (touch): one ad request per break (1)
+PASS death map tap (touch): nothing starts under the ad
+PASS death map tap (touch): the card stays until the ad ends
+PASS death map tap (touch): the game moves on after the ad (state map; request:midgame > adStarted > adFinished)
+PASS death map tap (touch): no page errors 
+PASS death map Enter: one ad request per break (1)
+PASS death map Enter: nothing starts under the ad
+PASS death map Enter: the card stays until the ad ends
+PASS death map Enter: the game moves on after the ad (state map; request:midgame > adStarted > adFinished)
+PASS death map Enter: no page errors 
+PASS win next dblclick, ad errors: one ad request per break (1)
+PASS win next dblclick, ad errors: nothing starts under the ad
+PASS win next dblclick, ad errors: the card stays until the ad errors
+PASS win next dblclick, ad errors: the game moves on after the ad (state ready; request:midgame > adError)
+PASS win next dblclick, ad errors: no page errors 
+PASS no rewarded offer before any ad has played
+PASS rewarded offer appears once an ad has played
+PASS failed rewarded: no revive, button gone, toast ({"st":"dead","rev":false,"toast":"No ad right now"})
+PASS adsDisabled: ads off for the session (status off, offer false, later requests 0)
+PASS adblock: ads off for the session (status off, offer false, later requests 0)
+ALL PASS

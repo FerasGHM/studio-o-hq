@@ -1,0 +1,91 @@
+PASS desktop: a midgame ad played at a break
+PASS desktop title: has buttons (6)
+PASS desktop title: "play" works
+PASS desktop title: "caves" works
+PASS desktop title: "daily" works
+PASS desktop title: "bats" works
+PASS desktop title: "tsfx" works
+PASS desktop title: "tmus" works
+PASS desktop map: has buttons (12)
+PASS desktop map: "back" works
+PASS desktop map: "nw" works
+PASS desktop map: "1-1" works
+PASS desktop map: "1-2" works
+PASS desktop map: "1-3" works
+PASS desktop map: "1-4" works
+PASS desktop map: "1-5" works
+PASS desktop map: "1-6" works
+PASS desktop map: "1-7" works
+PASS desktop map: "1-8" works
+PASS desktop map: "1-9" works
+PASS desktop map: "1-10" works
+PASS desktop map2: has buttons (4)
+PASS desktop map2: "back" works
+PASS desktop map2: "pw" works
+PASS desktop map2: "nw" works
+PASS desktop map2: "2-1" works
+PASS desktop bats: has buttons (3)
+PASS desktop bats: "back" works
+PASS desktop bats: "ember" works
+PASS desktop bats: "mint" works
+PASS desktop hud: has buttons (1)
+PASS desktop hud: "pause" works
+PASS desktop pause: has buttons (5)
+PASS desktop pause: "res" works
+PASS desktop pause: "rst" works
+PASS desktop pause: "map" works
+PASS desktop pause: "tsfx" works
+PASS desktop pause: "tmus" works
+PASS desktop death: has buttons (2)
+PASS desktop death: "map" works
+PASS desktop death: "rev" works
+PASS desktop win: has buttons (3)
+PASS desktop win: "map" works
+PASS desktop win: "again" works
+PASS desktop win: "next" works
+PASS mobile: a midgame ad played at a break
+PASS mobile title: has buttons (6)
+PASS mobile title: "play" works
+PASS mobile title: "caves" works
+PASS mobile title: "daily" works
+PASS mobile title: "bats" works
+PASS mobile title: "tsfx" works
+PASS mobile title: "tmus" works
+PASS mobile map: has buttons (12)
+PASS mobile map: "back" works
+PASS mobile map: "nw" works
+PASS mobile map: "1-1" works
+PASS mobile map: "1-2" works
+PASS mobile map: "1-3" works
+PASS mobile map: "1-4" works
+PASS mobile map: "1-5" works
+PASS mobile map: "1-6" works
+PASS mobile map: "1-7" works
+PASS mobile map: "1-8" works
+PASS mobile map: "1-9" works
+PASS mobile map: "1-10" works
+PASS mobile map2: has buttons (4)
+PASS mobile map2: "back" works
+PASS mobile map2: "pw" works
+PASS mobile map2: "nw" works
+PASS mobile map2: "2-1" works
+PASS mobile bats: has buttons (3)
+PASS mobile bats: "back" works
+PASS mobile bats: "ember" works
+PASS mobile bats: "mint" works
+PASS mobile hud: has buttons (1)
+PASS mobile hud: "pause" works
+PASS mobile pause: has buttons (5)
+PASS mobile pause: "res" works
+PASS mobile pause: "rst" works
+PASS mobile pause: "map" works
+PASS mobile pause: "tsfx" works
+PASS mobile pause: "tmus" works
+PASS mobile death: has buttons (2)
+PASS mobile death: "map" works
+PASS mobile death: "rev" works
+PASS mobile win: has buttons (3)
+PASS mobile win: "map" works
+PASS mobile win: "again" works
+PASS mobile win: "next" works
+ALL PASS
