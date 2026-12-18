@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-18",
+ "trend_note": "No new research since the 16 Dec cover study (the 17 Dec scan was a no-op). The studio is in a build freeze while launches wait on accounts, and the survivor queue already holds 13 tested games, so today's bar stays strict: only a concept that would beat the queue's top (25/30) changes anything. Repeat check covered names and key nouns of all earlier runs.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3.",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Bubble Wand",
+   "Drag a soap-bubble wand to grow one huge bubble around a drifting kitten and float it home past thorns.",
+   [
+    4,
+    4,
+    2,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "19/30. Lovely cover, but carrying one bubble is a single loop; depth fails past a few levels."
+  ],
+  [
+   "Mother Cat Move",
+   "A mother cat carries kittens one at a time across rooftops before the rain.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Escort shuttle; repetitive."
+  ],
+  [
+   "Grandma Getaway",
+   "Grandma's mobility scooter drifts through a mall chase.",
+   [
+    4,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Funny cover; a one-joke driving game."
+  ],
+  [
+   "Seed Bomb",
+   "Lob seed bombs over a wall to green a grey city block before the bulldozer comes.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Lob-and-cover loop; thin past a few blocks."
+  ],
+  [
+   "Wobble Waiter",
+   "Carry a tray of wobbling jellies across a crowded restaurant without spilling.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Tray-balance waiter games are well known on portals."
+  ],
+  [
+   "Bee Bowling",
+   "Bowl a bumblebee into flower pins; it bounces off petals.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Bowling skin; thin."
+  ],
+  [
+   "Cupboard Chaos",
+   "Open kitchen cupboards in the right order so falling pans don't wake the baby.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Order puzzle; the clip is a cupboard."
+  ],
+  [
+   "Lift the Lid",
+   "Peek under cups in a shell game run by a cheating seagull.",
+   [
+    3,
+    2,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. Shell game; known and shallow."
+  ],
+  [
+   "Ink Blot Hero",
+   "Spread an ink blot across paper to swallow doodle enemies.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Grow-and-absorb games (io style) are crowded."
+  ],
+  [
+   "Ice Cube Escape",
+   "Melt an ice cube along a hot pan path so the trapped fly is freed in time.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Odd premise, weak loop."
+  ],
+  [
+   "Twister Tango",
+   "Hold fingers on coloured dots as a dance mat calls them.",
+   [
+    3,
+    2,
+    2,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "15/30. Multi-touch party game; desktop can't play it."
+  ],
+  [
+   "Crater Chef",
+   "Cook on a lunar base where the low gravity throws food high.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Cooking skin with a gimmick."
+  ],
+  [
+   "Umbrella Relay",
+   "Pass one umbrella down a queue so nobody gets soaked as rain bands move.",
+   [
+    3,
+    4,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Original routing, but an umbrella queue is a weak thumbnail."
+  ],
+  [
+   "Bookworm Burrow",
+   "A worm eats through a book's letters to spell words.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Word game; weak clip."
+  ],
+  [
+   "Thunder Drum",
+   "Hit thunder drums to steer a storm over dry fields.",
+   [
+    2,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Abstract; slow to read."
+  ],
+  [
+   "Lemonade Line",
+   "Pour lemonade to the line as cups speed up.",
+   [
+    3,
+    2,
+    2,
+    2,
+    5,
+    2
+   ],
+   "cut",
+   "16/30. Pour-to-line games are common."
+  ],
+  [
+   "Hat Stack",
+   "Toss hats onto a growing pile of heads at a wedding.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Toss toy; thin."
+  ],
+  [
+   "Shy Ghost Photo",
+   "Photograph shy ghosts without scaring them off the frame.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Ghost themes repeat (5 earlier); photo-timing loop thin."
+  ],
+  [
+   "Bowling Alley Cat",
+   "A cat knocks bowling pins off a shelf one paw-swipe at a time, aiming for a strike on the floor.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Cat-knocks-things gag; one loop."
+  ],
+  [
+   "Duckling Line",
+   "Lead ducklings across roads; they copy your exact path a beat later.",
+   [
+    4,
+    4,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "21/30 near miss: the follow-the-path tail is a strong, readable rule, but it is Snake with a delay, and a portrait road view leaves little room to plan."
+  ],
+  [
+   "Couch Pivot",
+   "Pivot a sofa up a twisting staircase without scratching the walls.",
+   [
+    4,
+    3,
+    3,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "20/30. Funny and relatable, but rotation in tight spaces is fiddly on touch and close to known 'pivot' moving games."
+  ],
+  [
+   "Sundae Tower",
+   "Scoop ice cream so the sundae balances on a wobbly cone.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Stacking; Ice Cream Tower cut 16 Dec."
+  ],
+  [
+   "Hamster Wheel Power",
+   "Run a hamster wheel to power a tiny house's gadgets in order.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Tapping endurance; thin."
+  ],
+  [
+   "Sardine Squeeze",
+   "Pack sardines into tins so all the heads face the same way.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Packing puzzle with a fish skin; crowded genre."
+  ],
+  [
+   "Scuba Selfie",
+   "Take selfies with sea creatures before your air runs out.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Photo loop; Puff covers the reef."
+  ],
+  [
+   "Mountain Goat Jump",
+   "Jump a goat between crumbling ledges.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Goat Peak cut 16 Dec; generic jumper."
+  ],
+  [
+   "Tiny Tailor",
+   "Stitch clothes to fit customers' odd shapes.",
+   [
+    2,
+    3,
+    3,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "14/30. Slow; weak clip."
+  ],
+  [
+   "Rainbow Bridge",
+   "Paint a rainbow arc so unicorns can cross the gap.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Draw-a-line bridge; crowded."
+  ],
+  [
+   "Snow Fort Siege",
+   "Build a snow fort, then lob snowballs over the rival's walls.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Lob duels are common, and Christmas timing has passed."
+  ],
+  [
+   "Bin Day",
+   "Drag bins to the kerb before the truck passes each house.",
+   [
+    3,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Chore; weak hook."
+  ],
+  [
+   "Elevator Pitch",
+   "Pitch to a CEO in the time an elevator takes, choosing the right lines.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Dialogue choice; weak for portals."
+  ],
+  [
+   "Tire Swing",
+   "Swing a kid on a tire to grab apples from a tree.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Swing toy; thin."
+  ],
+  [
+   "Spaghetti Slurp",
+   "Slurp spaghetti strands without splashing sauce on your shirt.",
+   [
+    4,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Funny cover; one gag."
+  ],
+  [
+   "Gravity Socks",
+   "Socks that stick to walls; flip a sock-wearing kid around a house.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Gravity flip; Cat Flip and Flip Courier came before."
+  ],
+  [
+   "Popsicle Melt",
+   "Eat a popsicle before drips hit your hand in the sun.",
+   [
+    3,
+    3,
+    1,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. A 30-second toy."
+  ],
+  [
+   "Fridge Magnet Poet",
+   "Arrange fridge magnet words to make a poem the cat likes.",
+   [
+    2,
+    4,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Word toy; slow to read."
+  ],
+  [
+   "Cannonball Splash",
+   "Do cannonball dives for the biggest splash past the lifeguard.",
+   [
+    4,
+    2,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Belly-flop toys exist; one-note."
+  ],
+  [
+   "Toad Tongue Taxi",
+   "A toad grabs flies with its tongue to swing across a swamp.",
+   [
+    4,
+    3,
+    3,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "20/30. Tongue swing is a known genre; tongue physics hard to tune to the bar."
+  ],
+  [
+   "Marble Run Builder",
+   "Place track pieces so marbles hit every bell.",
+   [
+    3,
+    2,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "16/30. Close to Marble Works (queued)."
+  ],
+  [
+   "Balloon Animal Twist",
+   "Twist balloon animals to match orders before they pop.",
+   [
+    3,
+    4,
+    2,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. Fun cover; twisting is fiddly on touch."
+  ],
+  [
+   "Sky Diver Formation",
+   "Steer skydivers into a formation shape before the parachutes open.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Formation matching; thin after the first shapes."
+  ],
+  [
+   "Firefly Count",
+   "Count fireflies flashing in a jar to win a bet.",
+   [
+    2,
+    3,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "14/30. Counting quiz."
+  ],
+  [
+   "Bicycle Bell Orchestra",
+   "Ring bells on passing bikes to play a tune.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Music toy."
+  ],
+  [
+   "Root Beer Float",
+   "Fill floats so the foam stops exactly at the rim.",
+   [
+    3,
+    2,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. Pour-to-line again."
+  ],
+  [
+   "Dust Bunny",
+   "Roll a dust bunny under furniture, growing as you gather fluff.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Katamari-like growth; look-alike risk."
+  ],
+  [
+   "Pond Skater",
+   "Skate on water by keeping a bug's legs on the surface film.",
+   [
+    3,
+    4,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Novel but hard to read."
+  ],
+  [
+   "Hedgehog Hibernation",
+   "Pile leaves so hedgehogs stay warm as the night gets colder.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Calm, no tension."
+  ],
+  [
+   "Air Hockey Planets",
+   "Air hockey with planets that pull the puck.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Twist on air hockey; shallow solo."
+  ],
+  [
+   "Stack the Sheep Clouds",
+   "Stack cloud sheep so a dreamer can climb to the moon.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Stacking skin."
+  ],
+  [
+   "Sleepy Train",
+   "Keep sleepy passengers asleep by smoothing the train's ride over bumps.",
+   [
+    2,
+    4,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Original but slow to read."
+  ]
+ ],
+ "apps": [
+  [
+   "Pilates class booking",
+   "Bookings and packs for small studios.",
+   "cut",
+   "Mindbody, Momence and Glofox dominate; sales-led."
+  ],
+  [
+   "Pottery kiln log",
+   "Firing schedules and glaze notes for potters.",
+   "cut",
+   "Tiny market; Glazy is free."
+  ],
+  [
+   "Scuba logbook",
+   "Digital dive log with certifications.",
+   "cut",
+   "Free apps (Subsurface, MacDive) and dive computers' own apps."
+  ],
+  [
+   "Microgreens grow planner",
+   "Seeding and harvest times for small growers.",
+   "cut",
+   "Niche, and spreadsheets do it."
+  ],
+  [
+   "Escape room booking",
+   "Bookings for escape room owners.",
+   "cut",
+   "Bookeo, Resova and FareHarbor own it."
+  ],
+  [
+   "Drone flight log",
+   "Flight hours and maintenance for drone pilots.",
+   "cut",
+   "DroneLogbook and Airdata lead; Clearline lessons on drone niche."
+  ],
+  [
+   "Kids' birthday party planner",
+   "Invites, RSVPs and gift lists.",
+   "cut",
+   "Evite and Paperless Post are free."
+  ],
+  [
+   "Cleaning business checklist app",
+   "Job checklists for cleaning crews.",
+   "cut",
+   "Jobber and ZenMaid cover it; native and sales-led."
+  ],
+  [
+   "Wine cellar tracker",
+   "Bottles, drinking windows and values.",
+   "cut",
+   "CellarTracker is free and dominant."
+  ],
+  [
+   "Garden shed inventory",
+   "Track tools lent to neighbours.",
+   "cut",
+   "Tiny problem; a note app does it."
+  ],
+  [
+   "Tattoo studio consent forms",
+   "Digital consent and aftercare forms.",
+   "cut",
+   "Free form builders and studio software do it; health-regulated."
+  ],
+  [
+   "Darts scoring app",
+   "Score 501 and track averages.",
+   "cut",
+   "Free apps (DartCounter) dominate."
+  ],
+  [
+   "Photographer contract templates",
+   "Contracts and invoicing for photographers.",
+   "cut",
+   "HoneyBook and Dubsado cover it; legal liability."
+  ],
+  [
+   "Calligraphy practice sheets",
+   "Printable practice sheets with guides.",
+   "cut",
+   "Etsy floods with them; Etsy isn't open to us from Jordan."
+  ],
+  [
+   "Running club organiser",
+   "Routes, RSVPs and pace groups.",
+   "cut",
+   "Strava clubs are free."
+  ],
+  [
+   "Sign language fingerspelling trainer",
+   "Practise reading fingerspelled words at speed.",
+   "cut",
+   "Free trainers exist (ASL fingerspelling sites); low payment proof."
+  ],
+  [
+   "Meal train organiser",
+   "Coordinate meals for a family in need.",
+   "cut",
+   "MealTrain.com is free."
+  ],
+  [
+   "Woodworking cut list optimiser",
+   "Cut lists from plans to save timber.",
+   "cut",
+   "Free tools (CutList Optimizer) exist."
+  ],
+  [
+   "Moving box label printer",
+   "Printable QR labels listing box contents.",
+   "cut",
+   "Free QR generators do it; one-time use."
+  ],
+  [
+   "Bike fit calculator",
+   "Saddle height and reach from body measures.",
+   "cut",
+   "Free calculators everywhere."
+  ]
+ ]
+}
