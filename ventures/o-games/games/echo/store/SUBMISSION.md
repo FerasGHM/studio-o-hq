@@ -10,7 +10,7 @@ Requirements were read on 2026-12-17 from the CrazyGames docs (technical, gamepl
 - Feras's CrazyGames developer account (identity).
 - One real-device iOS Safari pass: load, play, audio resume after an interruption, 0 console errors (TestingBot free tier).
 - A logged human listen, and a short playtest with 2-3 new players.
-- The Auditor's confirmation of the gate-3 must-fixes (both done; see section 5).
+- Auditor gate 4 (`audits/2026-12-17-echo-gate-4-delta.md`): SHIP to submission on build 25f86e9; the build is frozen. Before upload: a final name and the real-device checks H1-H4 in that report.
 
 ## 1. Metadata (Developer Portal fields)
 
@@ -72,7 +72,7 @@ Pip's face is about 54 px wide at the 240x135 landscape thumbnail (Auditor measu
 | `store/video/echo-pip-preview-land-1920x1080.mp4` | 2.7 MB | 17.2 s | H.264, 30 fps, no audio track |
 | `store/video/echo-pip-preview-port-1080x1620.mp4` | 2.6 MB | 17.2 s | H.264 (2:3), 30 fps, no audio track |
 
-- **Opening:** 1.2 s on cover C (landscape: the cover itself, mean abs diff 1.7/255 at frames 0 and 0.6 s; portrait: `store/video/opening-frame-port-1080x1620.png`, the same art drawn at 1080x1620, 1.8/255 from the 800x1200 cover when downscaled).
+- **Opening:** 1.2 s on cover C (landscape: the cover itself, mean abs diff 1.7/255 at frames 0 and 0.6 s; portrait: `store/video/opening-frame-port-1080x1620.png`, the same art drawn at 1080x1620, 2.93/255 from the 800x1200 cover when downscaled (Auditor gate-4 measurement)).
 - **Content:** 16 s of real play of cave 4-1 "Cobwebs" (the spider world, matching cover C) by the shared bot (`tools/brain.mjs`, skill 0.85): pings lighting the walls, spiders on their threads, moths caught, and the flight out into the moonlit exit. The in-game HUD shows (ping charges, progress, pause), which the rules allow. No cursor, bars or promo text.
 - **Speed:** real speed. Frames are captured on Playwright's paused fake clock, so each is exactly 1/30 s of game time.
 - **Rebuild:**
@@ -94,7 +94,7 @@ Pip's face is about 54 px wide at the 240x135 landscape thumbnail (Auditor measu
 | Data module saves (localStorage off-portal) | OK | probe-sdk |
 | `muteAudio` setting respected | OK | code |
 | Midgame ads only at breaks (win card Next/Again/Caves, death card Caves, pause Caves), ≥ 3 min and ≥ 2 caves apart | OK | `tests/adbreak.cjs` |
-| The card stays up with every button inert until the ad ends or errors; double click, double tap, Enter and Space can't start play under the ad; one request per break | OK | `tests/adbreak.cjs` (46 checks) |
+| The card stays up with every button inert until the ad ends or errors; double click, double tap, Enter and Space can't start play under the ad; one request per break | OK | `tests/adbreak.cjs` (48 checks) |
 | Game audio suspended from `adStarted` until the ad ends; no key, tap, focus or tab hide/show resumes it during the ad (`A.adMute`) | OK | `tests/adbreak.cjs`; Auditor `probe-ads-g3.cjs` 162 PASS, 0 FAIL |
 | Rewarded "Keep flying" appears only after an ad has actually played in the session | OK | adbreak |
 | A failed rewarded ad never revives, removes the button and shows "No ad right now" | OK | adbreak |
