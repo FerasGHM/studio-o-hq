@@ -32,7 +32,7 @@ Verified lessons only, each dated with its evidence. Lessons are added by pull r
   - Comet's forced-death probe checked only the first hop, so it passed. Extended to every reachable planet, it found deaths with no escape 0.02-0.08 s after a catch on 2-15, 3-7 and 3-16. Level 2-15 is the one in the store video.
   - Evidence: audits/2026-12-14-comet-kip-gate-2.md; audits/2026-12-13-comet-kip-gate.md.
 - **A "small" scoped fix still needs an every-button smoke test before re-gating.** Douse's one-line ad-break change (0efbc0e) broke two things that no builder test touched:
-  - a `leaving` ReferenceError killed the title and map Levels/Garage buttons;
+  - a `leaving` ReferenceError killed the title Levels, title Garage and map Garage buttons;
   - a misplaced comment disabled the toast auto-hide.
   An independent every-button sweep found no problems at gate 10: 660/660 checks across 20 screens and 3 viewports.
   - Evidence: audits/2026-12-16-douse-gate-9-delta.md; audits/2026-12-17-douse-gate-10-delta.md.

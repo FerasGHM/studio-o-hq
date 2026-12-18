@@ -29,6 +29,6 @@ Approve or reject lesson candidates filed by runs. Approved lessons go into play
 1. Douse 0efbc0e: the every-button sweep must FAIL (title Levels/Garage dead, and the toast never hides).
 2. Comet Kip before 884f8c1: the double-tap ad probe must FAIL (the next level starts under the ad).
 3. Echo Pip 5eb1455: the audio-under-ad probe must FAIL (26 pass / 13 fail).
-4. Comet Kip gate-1 build: the forced-death probe extended to all hops must FAIL on 2-15, 3-7 and 3-16.
+4. Comet Kip gate-2 build (476c517): the forced-death probe extended to all hops must FAIL on 2-15, 3-7 and 3-16.
 
 All four must PASS on their fixed builds: 021810b, 884f8c1, 25f86e9, and 5aa2875 or later.
