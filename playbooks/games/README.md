@@ -1,6 +1,6 @@
 # Playbook: games
 
-Owner: GM. Review date: set when the first lesson lands.
+Owner: GM. Review date: Fri 2026-12-25.
 
 Verified lessons only, each dated with its evidence. Lessons are added by pull request after Auditor approval.
 
@@ -24,5 +24,30 @@ Verified lessons only, each dated with its evidence. Lessons are added by pull r
 - **Measure audio, don't assert it.** Douse's credits claimed -18 LUFS, but the audit measured -19 to -37. Synthesized placeholders held Audio at 3 in every game. Echo passed once levels were matched within +-3 LU. Evidence: audits/2026-12-09-douse-gate-2.md, audits/2026-12-09-echo-gate-2.md
 - **A forked template carries stale files.** Douse shipped Crane's CREDITS, unused SFX and UI kit. Grep and prune after every fork. Evidence: audits/2026-12-08-douse-gate-1.md
 - **Covers must be different concepts, with the character's face large enough to read at 240x135 (the v2 audit asks for >= 50 px).** The first Comet set were palette swaps with a ~19 px face, and failed. A big character on a contrasting background passed. Evidence: audits/2026-12-11-comet-kip-covers.md, audits/2026-12-11-comet-kip-covers-v2.md
-- **Plan sandbox-impossible checks (real device, iOS Safari) at gate 1, not at the end.** These blocked SHIP for every game. Use a free real-device tier (TestingBot) as soon as gate 1 passes. Evidence: audits/2026-12-08-wrecking-crane-gate-8.md, audits/2026-12-09-douse-gate-4.md, research/2026-12-10-scan.md
+- **Plan sandbox-impossible checks (real device, iOS Safari) at gate 1, not at the end.** These blocked SHIP for every game. Use a free real-device tier (Sauce Labs 28-day trial preferred, TestingBot backup; research/2026-12-15-scan.md) as soon as gate 1 passes, and put the account on the owner's action list at plan stage. Evidence: audits/2026-12-08-wrecking-crane-gate-8.md, audits/2026-12-09-douse-gate-4.md, research/2026-12-10-scan.md
 - **Read the portal's own requirements before writing the bar.** Our bar demanded Firefox, which CrazyGames doesn't require. Relaxing Safari on the docs' wording missed that a Safari disable takes out all of iOS (WebKit). Evidence: audits/2026-12-10.md
+
+## Lessons (distilled 2026-12-18 from the week's gates: Comet Kip gates 1-4, Douse gates 5-10, Echo gates 3-4)
+- **Probes must be as hard as a real player, or they pass broken builds.** The builder's probes kept being too kind. They used fixed seeds and a quiet machine, and they tested only the first move. Probe with fresh seeds, human reaction spreads (sigma 45 and 70 ms), 4x CPU throttle, and every reachable state, not just the first hop.
+  - Comet's forced-death probe checked only the first hop, so it passed. Extended to every reachable planet, it found deaths with no escape 0.02-0.08 s after a catch on 2-15, 3-7 and 3-16. Level 2-15 is the one in the store video.
+  - Evidence: audits/2026-12-14-comet-kip-gate-2.md; audits/2026-12-13-comet-kip-gate.md.
+- **A "small" scoped fix still needs an every-button smoke test before re-gating.** Douse's one-line ad-break change (0efbc0e) broke two things that no builder test touched:
+  - a `leaving` ReferenceError killed the title and map Levels/Garage buttons;
+  - a misplaced comment disabled the toast auto-hide.
+  An independent every-button sweep found no problems at gate 10: 660/660 checks across 20 screens and 3 viewports.
+  - Evidence: audits/2026-12-16-douse-gate-9-delta.md; audits/2026-12-17-douse-gate-10-delta.md.
+- **Ad breaks: test them under an input barrage, and check game state and audio state, not just the UI.** CrazyGames rule: the player can't progress while an ad is requested or shown. Fire double taps, double clicks, Enter, Space, focus/blur and tab hide/show during both the request and the ad. Then assert three things: no game start, a single request, and the AudioContext suspended until the ad ends.
+  - Comet: a second tap during a midgame request started the next level under the ad.
+  - Echo: any key press resumed game audio under the ad, in 17 of 23 audio checks. The cause was that `unlock()` ignored the pause flag.
+  - Both were fixed with re-entrancy and pause guards. Echo then passed 39/39 audio checks.
+  - Evidence: audits/2026-12-15-comet-kip-gate-3.md; audits/2026-12-17-echo-gate-3.md; audits/2026-12-17-echo-gate-4-delta.md.
+- **Hand-tune levels; don't pad with generated ones.** Comet replaced 45 hand-tuned levels with 79 generated chains, and gate 2 failed the Content row. The fix was to restore the 45 hand-made levels and keep only noted, picked generated ones (86 in total).
+  - Evidence: audits/2026-12-14-comet-kip-gate-2.md.
+- **Score covers on the 10-point checklist before submitting, and make the hover videos open on the chosen cover.**
+  - Echo's cover A failed point 7: a purple character on a purple background. Cover C passed 10/10, but the videos still opened on A.
+  - The portrait opening frame passed at 2.93/255 against a limit of 3, so re-check it after every re-encode.
+  - Evidence: audits/2026-12-17-echo-gate-3.md; audits/2026-12-17-echo-gate-4-delta.md; research/2026-12-16-scan.md.
+- **Tests must not depend on the date.** Douse's button test failed only on days when the daily level shows a second timed hint. The fix was to assert that the clicked toast's own text clears.
+  - Evidence: audits/2026-12-17-douse-gate-10-delta.md (F1).
+- **Get the publishing account before the first game finishes.** By 17 Dec, three games had passed their gates (Comet Kip, Douse, Echo Pip), but none could be submitted because no CrazyGames developer account existed. Put the portal account on the owner's action list when the game plan is approved.
+  - Evidence: board/decisions/2026-12-17-big-decisions.md; audits/2026-12-17.md.

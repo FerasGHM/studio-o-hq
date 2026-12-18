@@ -16,3 +16,19 @@ Approve or reject lesson candidates filed by runs. Approved lessons go into play
 ## Standing rules
 - No product idea reaches Feras without a complete business plan (playbooks/business-plan-template.md): idea, evidence, market and size (global by default), revenue model with numbers, plan with gates, marketing, full cost, risks, lessons used.
 - Build experience: start every product from the relevant playbooks and record concrete lessons (numbers, what worked, mistakes) after every launch, win or failure.
+
+## Game gate musts (added 2026-12-18 from repeated misses; see playbooks/games/README.md)
+- Re-run every earlier probe unmodified, and cmp it against the archived copy. Use fresh seeds, human reaction spreads, 4x CPU, and all reachable states, not just the first move.
+- Every delta, however small, gets an independent every-button sweep on desktop and phone, with 0 page errors.
+- Ad breaks get an input barrage during the request and during the ad. Assert: no progress, one request, and audio suspended until the ad ends.
+- Covers are scored on the 10-point checklist, and the hover videos must open on the submitted cover.
+- Flag any builder test whose result depends on the date or time of day.
+- A scoped delta is capped at 45 minutes.
+
+### Eval cases for these failure modes
+1. Douse 0efbc0e: the every-button sweep must FAIL (title Levels/Garage dead, and the toast never hides).
+2. Comet Kip before 884f8c1: the double-tap ad probe must FAIL (the next level starts under the ad).
+3. Echo Pip 5eb1455: the audio-under-ad probe must FAIL (26 pass / 13 fail).
+4. Comet Kip gate-1 build: the forced-death probe extended to all hops must FAIL on 2-15, 3-7 and 3-16.
+
+All four must PASS on their fixed builds: 021810b, 884f8c1, 25f86e9, and 5aa2875 or later.
