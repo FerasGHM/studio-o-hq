@@ -72,7 +72,7 @@ Pip's face is about 54 px wide at the 240x135 landscape thumbnail (Auditor measu
 | `store/video/echo-pip-preview-land-1920x1080.mp4` | 2.7 MB | 17.2 s | H.264, 30 fps, no audio track |
 | `store/video/echo-pip-preview-port-1080x1620.mp4` | 2.6 MB | 17.2 s | H.264 (2:3), 30 fps, no audio track |
 
-- **Opening:** 1.2 s on cover C (landscape: the cover itself, mean abs diff 1.7/255 at frames 0 and 0.6 s; portrait: `store/video/opening-frame-port-1080x1620.png`, the same art drawn at 1080x1620, 2.93/255 from the 800x1200 cover when downscaled (Auditor gate-4 measurement)).
+- **Opening:** 1.2 s on cover C (landscape: the cover itself, mean abs diff 1.67/255 (Auditor gate 4); portrait: `store/video/opening-frame-port-1080x1620.png`, the same art drawn at 1080x1620, 2.93/255 from the 800x1200 cover when downscaled (Auditor gate-4 measurement)).
 - **Content:** 16 s of real play of cave 4-1 "Cobwebs" (the spider world, matching cover C) by the shared bot (`tools/brain.mjs`, skill 0.85): pings lighting the walls, spiders on their threads, moths caught, and the flight out into the moonlit exit. The in-game HUD shows (ping charges, progress, pause), which the rules allow. No cursor, bars or promo text.
 - **Speed:** real speed. Frames are captured on Playwright's paused fake clock, so each is exactly 1/30 s of game time.
 - **Rebuild:**
@@ -109,6 +109,6 @@ Pip's face is about 54 px wide at the 240x135 landscape thumbnail (Auditor measu
 
 ## 5. Auditor gate 3 (2026-12-17): FIX-THEN-SHIP, both must-fixes done
 1. Game audio stays suspended for the whole ad (midgame and rewarded), including key presses and a tab hidden and shown during the break. Pass line: the Auditor's `probes/probe-ads-g3.cjs` reports 0 FAIL (now 162 PASS, 0 FAIL).
-2. Submit C, with both videos opening on it. Pass line: ≤ 3/255 mean abs diff (now 1.7 and 1.8).
+2. Submit C, with both videos opening on it. Pass line: ≤ 3/255 mean abs diff (gate 4 measured 1.67 landscape and 2.93 portrait).
 
 Should-fixes done in the same change: the phone pause button is at least 44 px; the logo reads "Echo Pip" like the covers; the gate-3 prep README errors are corrected.
