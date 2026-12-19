@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-19",
+ "trend_note": "The 18 Dec scan found CrazyGames US play peaks in winter (January), on weekdays (Thursday top) and at lunchtime, with hypercasual and puzzle the top genres 99.9% of the time; 66% of players are adults. Today's Trend scores favour quick hypercasual and puzzle loops that read as all-ages, not kids-only. Repeat check covered names and key nouns of all earlier runs.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3.",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Domino Drop",
+   "Tap to drop dominoes from above so the toppling chain reaches the bell before it stalls.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Domino chains repeat Domino Architect and Domino Delivery."
+  ],
+  [
+   "Ketchup Splat",
+   "Squeeze a ketchup bottle in bursts to draw a smiley on each burger.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Drawing toy; thin."
+  ],
+  [
+   "Jar Opener",
+   "Twist stuck jar lids with the right grip before your hands slip.",
+   [
+    3,
+    3,
+    1,
+    3,
+    5,
+    1
+   ],
+   "cut",
+   "16/30. A 30-second gag."
+  ],
+  [
+   "Knot Tie Sailor",
+   "Tie sailing knots in time to stop the boat drifting off.",
+   [
+    2,
+    3,
+    3,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "14/30. Knot Rush (8 Dec) covered knots."
+  ],
+  [
+   "Bird Feeder Fight",
+   "Refill feeders so small birds eat before the squirrel steals it all.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Whack-a-mole with birds."
+  ],
+  [
+   "Pinwheel Puzzle",
+   "Rotate interlocking pinwheels so all colours line up.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    3
+   ],
+   "cut",
+   "16/30. Rotation puzzles are crowded."
+  ],
+  [
+   "Laser Tag Maze",
+   "Bounce a laser through a maze of tagged players.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Laser bounce puzzles repeat Laser Mirrors."
+  ],
+  [
+   "Glow Stick Rave",
+   "Crack glow sticks in time to light a crowd.",
+   [
+    2,
+    3,
+    1,
+    3,
+    5,
+    1
+   ],
+   "cut",
+   "15/30. Rhythm toy."
+  ],
+  [
+   "Sand Timer Swap",
+   "Flip hourglasses so every pot boils on cue.",
+   [
+    2,
+    4,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Clever, but slow to read."
+  ],
+  [
+   "Pulley Pals",
+   "Pull ropes over pulleys to lift friends onto ledges.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Rope physics, and Tiny Tow and Rope Feed came before."
+  ],
+  [
+   "Bottle Flip Pro",
+   "Flip a water bottle onto shelves.",
+   [
+    4,
+    1,
+    2,
+    4,
+    5,
+    3
+   ],
+   "cut",
+   "19/30. Bottle flip games are a known genre; Originality 1."
+  ],
+  [
+   "Muffin Rise",
+   "Pull muffins from the oven at their peak rise.",
+   [
+    2,
+    3,
+    1,
+    3,
+    5,
+    1
+   ],
+   "cut",
+   "15/30. Timing toy."
+  ],
+  [
+   "Overflow",
+   "Pour one stream of water into a rack of glasses so each fills to its line by spilling over the one above.",
+   [
+    4,
+    2,
+    4,
+    4,
+    4,
+    4
+   ],
+   "cut",
+   "22/30, but Originality 2: routing one stream into containers is what Sandflow (24, queued) and Marble Works (23, queued) already do. A third stream-into-cups game would compete with our own queue."
+  ],
+  [
+   "Crumb Trail",
+   "Leave breadcrumbs so pigeons walk a path that trips a thief.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Lure puzzle; Herd covers flock steering."
+  ],
+  [
+   "Cat Nap Spot",
+   "Move sunbeams with blinds so a cat naps on the right cushion.",
+   [
+    2,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Calm; weak tension."
+  ],
+  [
+   "Ice Rink Puck",
+   "Slide a puck across melting ice patches into the goal.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Sliding puzzle; Glacier Golf came before."
+  ],
+  [
+   "Wind Tunnel Wear",
+   "Dress mannequins so their outfits survive a wind tunnel.",
+   [
+    2,
+    4,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "15/30. Odd; slow."
+  ],
+  [
+   "Dino Egg Drop",
+   "Drop dinosaur eggs into nests on swaying trees.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Egg-drop games are common."
+  ],
+  [
+   "Chalk Hopscotch",
+   "Draw a hopscotch grid so a kid hops to the ice cream van.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Draw-a-path; weak."
+  ],
+  [
+   "Space Junk Sweep",
+   "Sweep orbiting junk with a net satellite without hitting live ones.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Orbit theme is Comet Kip's; net loop thin."
+  ],
+  [
+   "Tiny Lighthouse Ships",
+   "Angle reflectors so ships see the lighthouse beam.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Fog Lighthouse and Lighthouse Keeper covered it."
+  ],
+  [
+   "Toothpaste Squeeze",
+   "Squeeze toothpaste so the stripe lands exactly on each brush.",
+   [
+    3,
+    3,
+    1,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. One-note."
+  ],
+  [
+   "Gift Box Nest",
+   "Nest boxes inside each other in the right order.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Nesting puzzles exist; Christmas is past."
+  ],
+  [
+   "Weather Balloon",
+   "Release a weather balloon to reach a height without popping in jet streams.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Hot Air Post covers balloons."
+  ],
+  [
+   "Mailbox Sort",
+   "Sort letters into apartment mailboxes by clue.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Sorting; repeats Mail Sorter."
+  ],
+  [
+   "Biscuit Bridge",
+   "Lay biscuits across a mug of tea so a toy mouse can cross before they go soggy.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Funny, but slow and one loop."
+  ],
+  [
+   "Swing Set Launch",
+   "Pump a swing and jump at the peak to land on targets.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Swing-launch exists; thin."
+  ],
+  [
+   "Grill Master",
+   "Flip burgers on a crowded grill at the right moment.",
+   [
+    3,
+    1,
+    2,
+    3,
+    5,
+    3
+   ],
+   "cut",
+   "17/30. Grill and cooking timers flood portals."
+  ],
+  [
+   "Kayak Ferry",
+   "Ferry kayakers across a river using the current.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Kayak Rapids and Tugboat came before."
+  ],
+  [
+   "Robot Arm Pick",
+   "Pick parts off a belt with a robot arm.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Claw-style; repeats."
+  ],
+  [
+   "Shoe Lace",
+   "Lace shoes in patterns before the race starts.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Weak hook."
+  ],
+  [
+   "Wet Paint Walk",
+   "Cross a park without touching freshly painted benches as people move them.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Dodge toy; thin."
+  ],
+  [
+   "Crowd Wave",
+   "Start a stadium wave by timing each section.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Rhythm-chain toy."
+  ],
+  [
+   "Firefighter Pole",
+   "Slide down poles and dash to the right truck as alarms ring.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Douse owns the firefighter theme."
+  ],
+  [
+   "Pond Lily Bloom",
+   "Open lily flowers so a dragonfly can hop to the reeds.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Lily Pad Hop came before."
+  ],
+  [
+   "Haunted Doorbell",
+   "Answer the door to trick-or-treaters while hiding the ghost.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Seasonal and thin."
+  ],
+  [
+   "Seagull Chips",
+   "Guard your chips from seagulls on a pier by shooing the boldest.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Whack-a-mole with a funny cover."
+  ],
+  [
+   "Glue Gun Craft",
+   "Glue craft pieces into the shape on the card.",
+   [
+    2,
+    3,
+    2,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "13/30. Slow to read."
+  ],
+  [
+   "Tractor Pull",
+   "Balance a tractor's weight to pull a sled the furthest.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Niche; thin."
+  ],
+  [
+   "Bubble Bath Boat",
+   "Steer a toy boat through foam that hides rocks.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Weak."
+  ],
+  [
+   "Sumo Snowmen",
+   "Roll snowmen into each other on a frozen lake.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Snowball Sumo came before."
+  ],
+  [
+   "Window Box Garden",
+   "Arrange window boxes so every flower gets sun all day.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Calm puzzle; weak clip."
+  ],
+  [
+   "Chicken Crossing",
+   "Guide chickens across a farmyard as the tractor circles.",
+   [
+    3,
+    1,
+    2,
+    3,
+    5,
+    3
+   ],
+   "cut",
+   "17/30. Crossy-road look-alike."
+  ],
+  [
+   "Meteor Mail",
+   "Bounce mail between asteroids to reach a tiny moon base.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Space bounce repeats Comet Kip."
+  ],
+  [
+   "Melody Bridge",
+   "Play notes to raise bridge planks.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Drum Bridge came before."
+  ],
+  [
+   "Ant Picnic Heist",
+   "Lead ants to carry picnic food home in a line.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Ant Chain and Ant Farm came before."
+  ],
+  [
+   "Flip Phone Frenzy",
+   "Answer calls on many flip phones before they ring out.",
+   [
+    2,
+    3,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "14/30. Whack-a-mole."
+  ],
+  [
+   "Hula Hoop",
+   "Keep a hula hoop up by timing hip swings.",
+   [
+    3,
+    3,
+    1,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. One-note."
+  ],
+  [
+   "Tent Pitch",
+   "Pitch a tent in the wind before the storm.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Chore; thin."
+  ],
+  [
+   "Yarn Cat Tangle",
+   "Untangle a cat from yarn by pulling the right strands.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Untangle puzzles are crowded."
+  ]
+ ],
+ "apps": [
+  [
+   "Overflow puzzle pack (app version)",
+   "Same puzzle as a paid app.",
+   "cut",
+   "Games earn through portals, not paid web apps; no proof of payment."
+  ],
+  [
+   "Gym class punch-card",
+   "Digital punch cards for small gyms.",
+   "cut",
+   "Mindbody and Glofox include it; sales-led."
+  ],
+  [
+   "Ceramics class booking",
+   "Class bookings for pottery studios.",
+   "cut",
+   "Same incumbents as other studio booking (Momence, Acuity)."
+  ],
+  [
+   "Gift wrap calculator",
+   "Paper needed per box.",
+   "cut",
+   "A free calculator idea with no payers."
+  ],
+  [
+   "Garage band rehearsal booking",
+   "Book rehearsal rooms by the hour.",
+   "cut",
+   "Room software (Bandago, Studio Manager) and local sales."
+  ],
+  [
+   "Car wash membership app",
+   "Unlimited wash memberships.",
+   "cut",
+   "DRB and WashCard own it; hardware tie-in."
+  ],
+  [
+   "Puppy training log",
+   "Daily training sessions and milestones.",
+   "cut",
+   "Free apps (Dogo, Zigzag) are strong."
+  ],
+  [
+   "Parking spot sharing",
+   "Rent driveways to commuters.",
+   "cut",
+   "JustPark and SpotHero dominate; marketplace needs liquidity."
+  ],
+  [
+   "Hackathon judging tool",
+   "Score projects with judges.",
+   "cut",
+   "Devpost is free for organisers; tiny market."
+  ],
+  [
+   "Bakery pre-order page",
+   "Customers pre-order bread for pickup.",
+   "cut",
+   "Square Online and Shopify are free or cheap; local sales."
+  ],
+  [
+   "Lost pet poster maker",
+   "Printable lost-pet posters.",
+   "cut",
+   "Free templates; one-time distress use."
+  ],
+  [
+   "Retirement countdown",
+   "Days left to retirement with milestones.",
+   "cut",
+   "A free toy; no payers."
+  ],
+  [
+   "Sourdough starter tracker",
+   "Feeding times and rise notes for home bakers.",
+   "cut",
+   "Free apps and notes do it; tiny payers."
+  ],
+  [
+   "Plant swap marketplace",
+   "Trade cuttings locally.",
+   "cut",
+   "Facebook groups do it free; needs liquidity."
+  ],
+  [
+   "Trivia night host kit",
+   "Questions and scoring for pub quizzes.",
+   "cut",
+   "Free and paid quiz packs exist; crowded."
+  ],
+  [
+   "Fishing licence reminder",
+   "Renewal reminders by state.",
+   "cut",
+   "Official apps do it free."
+  ],
+  [
+   "Cosplay build planner",
+   "Material lists and progress for cosplay.",
+   "cut",
+   "Tiny market; notes apps cover it."
+  ],
+  [
+   "Window cleaning route planner",
+   "Route and billing for window cleaners.",
+   "cut",
+   "Squeegee and Jobber cover it."
+  ],
+  [
+   "Stamp collection catalogue",
+   "Catalogue stamps with values.",
+   "cut",
+   "Colnect is free; look-alike."
+  ],
+  [
+   "Babysitting co-op points",
+   "Points ledger for parent co-ops.",
+   "cut",
+   "Free apps and spreadsheets; tiny payers."
+  ]
+ ]
+}
