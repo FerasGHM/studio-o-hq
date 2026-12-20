@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-20",
+ "trend_note": "The 19 Dec scan found no change to CrazyGames terms or review (manual, no stated turnaround; no exclusivity). The 18 Dec play-time data still frames scoring: hypercasual and puzzle lead, and 66% of players are adults. New ideas were also checked against the mechanics of the 13 queued survivors, not just earlier names.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3.",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Cork Shot",
+   "Shake a bottle to build pressure, then pop the cork at the right angle to ring bells around a party.",
+   [
+    4,
+    3,
+    2,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Strong first second and cover, but one shot per level; depth fails past a few minutes."
+  ],
+  [
+   "Zip It",
+   "Drag a zipper pull along a winding jacket seam without snagging on loose threads.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Fresh verb, but a path-tracing toy with little depth."
+  ],
+  [
+   "Block Pull Tower",
+   "Pull blocks from a wobbling tower so it never falls.",
+   [
+    4,
+    1,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "19/30. A well-known tabletop game on screen; Originality 1."
+  ],
+  [
+   "Screw Loose",
+   "Unscrew bolts in the right order so a machine falls apart into the bin.",
+   [
+    3,
+    1,
+    3,
+    3,
+    5,
+    4
+   ],
+   "cut",
+   "19/30. Screw-pin puzzles flood portals and stores."
+  ],
+  [
+   "Nutcracker Rush",
+   "Crack nuts with the right force so the kernel survives.",
+   [
+    3,
+    3,
+    1,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. A force-meter toy."
+  ],
+  [
+   "Stamp Pad",
+   "Stamp patterns on paper so they match a pattern card.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Weak hook."
+  ],
+  [
+   "Fishbone Fit",
+   "Pack fish skeletons into a cat's food bowl puzzle.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Packing; weak."
+  ],
+  [
+   "Bell Ringers",
+   "Pull bell ropes in sequence as the church tower sways.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Bell Tower (12 Dec) came before."
+  ],
+  [
+   "Mime Freeze",
+   "Hold a mime pose while tourists poke at you; break it only when they look away.",
+   [
+    3,
+    4,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Red-light-green-light with a mime; one loop."
+  ],
+  [
+   "Wrecking Bubble",
+   "Pop a soap bubble wall to drop toys into the right box.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Pop-to-drop puzzles are common."
+  ],
+  [
+   "Lift Off Luggage",
+   "Throw luggage onto a moving plane's hold before it taxis.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Throw toy."
+  ],
+  [
+   "Hair Dryer Hover",
+   "Hold a hair dryer under a ping-pong ball to guide it through rings.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Close to Puff and Hot Air Post's height control."
+  ],
+  [
+   "Swat Team Flies",
+   "Swat flies with a newspaper without hitting the cake.",
+   [
+    3,
+    2,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. Swat games are common."
+  ],
+  [
+   "Bin Lid Drum",
+   "Play bin lids as drums for street dancers.",
+   [
+    2,
+    3,
+    1,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Music toy."
+  ],
+  [
+   "Couch Cushion Fort",
+   "Stack cushions into a fort before the parents return.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Stacking skin."
+  ],
+  [
+   "Ice Cube Tray",
+   "Fill ice trays so cubes freeze into the right shapes.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Slow; weak."
+  ],
+  [
+   "Fan Duel",
+   "Two desk fans blow a paper ball across a table hockey pitch.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Air Hockey Planets and Blob Bump cover duels."
+  ],
+  [
+   "Starfish Stick",
+   "Stick starfish to rocks so the tide can't take them.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Weak."
+  ],
+  [
+   "Garden Sprinkler",
+   "Aim sprinklers so every bed gets wet and the cat stays dry.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Douse covers water aiming."
+  ],
+  [
+   "Pencil Sharpener",
+   "Sharpen pencils to exact lengths for an exam.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. A toy."
+  ],
+  [
+   "Bubble Gum Bubble",
+   "Blow a gum bubble as big as you can without popping on the wind.",
+   [
+    3,
+    2,
+    1,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "16/30. Bubble Gum Float came before; one-note."
+  ],
+  [
+   "Spinning Plates",
+   "Keep plates spinning on poles as more are added.",
+   [
+    3,
+    1,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "16/30. A classic circus game; Kettle Rush did the same loop."
+  ],
+  [
+   "Toast Pop",
+   "Catch toast as it pops from three toasters at once.",
+   [
+    3,
+    2,
+    1,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "16/30. Catcher; thin."
+  ],
+  [
+   "Sushi Chef Knife",
+   "Slice fish rolls into exactly equal pieces.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Pizza Slice and fruit slicers came before."
+  ],
+  [
+   "Mitten Match",
+   "Pair mittens on a washing line as the wind spins them.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Sock Match came before."
+  ],
+  [
+   "Whack the Wasp",
+   "Swat wasps away from a picnic jam jar.",
+   [
+    3,
+    1,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "16/30. Whack-a-mole."
+  ],
+  [
+   "Squeaky Floorboards",
+   "Sneak to the fridge at night by stepping only on quiet floorboards.",
+   [
+    4,
+    4,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "21/30. A clean memory-and-stealth hook with a great cover, but it is a hidden-tile maze, close to minesweeper; past 10 minutes it needs systems we can't show yet."
+  ],
+  [
+   "Candle Blow",
+   "Blow out birthday candles in one breath by aiming a puff.",
+   [
+    3,
+    3,
+    1,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. One-shot toy."
+  ],
+  [
+   "Backpack Pack",
+   "Pack a school bag so it closes and isn't too heavy.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Packing puzzles flood portals."
+  ],
+  [
+   "Pogo Penguin",
+   "A penguin pogos across ice floes.",
+   [
+    3,
+    1,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Pogo games and penguins both repeat."
+  ],
+  [
+   "Snow Globe Shake",
+   "Shake a snow globe so flakes settle into the picture on the card.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Globetown (queued) already uses snow globes."
+  ],
+  [
+   "Drawer Jam",
+   "Pull a jammed drawer open by wiggling it the right way.",
+   [
+    2,
+    3,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "14/30. A toy."
+  ],
+  [
+   "Ladder Rescue",
+   "Extend a ladder to reach cats on rooftops in a gale.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Douse covers cat rescue."
+  ],
+  [
+   "Wind Sock",
+   "Read the wind sock to land paper planes.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Paper planes repeat."
+  ],
+  [
+   "Curtain Call",
+   "Open and close stage curtains to hide actors' mistakes.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Original, but thin."
+  ],
+  [
+   "Stilt Village",
+   "Build stilts under houses before the flood rises.",
+   [
+    2,
+    3,
+    3,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "14/30. Slow."
+  ],
+  [
+   "Tumble Dryer",
+   "Rotate a dryer drum to drop socks into their pairs.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Rotation puzzle; sock themes repeat."
+  ],
+  [
+   "Gumball Machine",
+   "Turn a gumball machine crank to drop colours in order.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Thin."
+  ],
+  [
+   "Paint Drip",
+   "Tilt a canvas so paint drips into a picture.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Paint Spill came before."
+  ],
+  [
+   "Rubber Band Shot",
+   "Stretch rubber bands between pegs to flick a ball home.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Slingshot-like; repeats."
+  ],
+  [
+   "Train Ticket Punch",
+   "Punch tickets fast as passengers board.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. A reflex toy."
+  ],
+  [
+   "Hammock Nap",
+   "Rock a hammock just right to put a baby to sleep.",
+   [
+    2,
+    3,
+    1,
+    3,
+    5,
+    1
+   ],
+   "cut",
+   "15/30. Hammock Swing came before."
+  ],
+  [
+   "Flag Signal",
+   "Wave semaphore flags to guide ships.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Slow to read."
+  ],
+  [
+   "Pond Skim Net",
+   "Net leaves off a pond before the fish suffocate.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Chore."
+  ],
+  [
+   "Jet Pack Janitor",
+   "Clean skyscraper windows with a jet pack.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Window Washer came before."
+  ],
+  [
+   "Teddy Repair",
+   "Stitch a torn teddy before the child wakes.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Weak loop."
+  ],
+  [
+   "Snail Mail Race",
+   "Race snails carrying letters.",
+   [
+    2,
+    2,
+    1,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Snail Racer came before."
+  ],
+  [
+   "Mug Stack Caf\u00e9",
+   "Stack mugs on a tray as orders pile up.",
+   [
+    3,
+    1,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "16/30. Coffee Stack came before."
+  ],
+  [
+   "Glow Fish Tank",
+   "Arrange glowing fish so the tank lights a pattern.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Weak."
+  ],
+  [
+   "Bike Pump",
+   "Pump tyres to the right pressure before the race.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. A toy."
+  ]
+ ],
+ "apps": [
+  [
+   "Home gym workout planner",
+   "Plans for dumbbells and a bench.",
+   "cut",
+   "Free apps (Hevy, Strong) dominate."
+  ],
+  [
+   "School run carpool",
+   "Rotate driving duty between parents.",
+   "cut",
+   "Free group chats and GoKid; low payers."
+  ],
+  [
+   "Tiny house build planner",
+   "Costs and materials for tiny homes.",
+   "cut",
+   "Forums and spreadsheets; tiny payers."
+  ],
+  [
+   "Choir attendance tracker",
+   "Attendance and dues for amateur choirs.",
+   "cut",
+   "Spreadsheets and Choir Genius; tiny market."
+  ],
+  [
+   "Gig poster maker",
+   "Templates for band posters.",
+   "cut",
+   "Canva does it free."
+  ],
+  [
+   "Fermentation timer",
+   "Track kombucha and kimchi batches.",
+   "cut",
+   "Notes apps; tiny payers."
+  ],
+  [
+   "Dog park finder",
+   "Find off-lead parks nearby.",
+   "cut",
+   "Free maps and BringFido."
+  ],
+  [
+   "Wedding vendor tracker",
+   "Quotes and contracts per vendor.",
+   "cut",
+   "Zola and The Knot do it free."
+  ],
+  [
+   "Nanny timesheet",
+   "Hours and pay for nannies.",
+   "cut",
+   "Free trackers and HomePay (sales-led payroll)."
+  ],
+  [
+   "Apartment viewing checklist",
+   "Checklist for flat hunting.",
+   "cut",
+   "Free checklists; one-time."
+  ],
+  [
+   "Sports team fee collector",
+   "Collect fees from parents.",
+   "cut",
+   "TeamSnap and Spond do it free."
+  ],
+  [
+   "Freelance contract generator",
+   "Contracts from templates.",
+   "cut",
+   "Bonsai and free templates; legal risk."
+  ],
+  [
+   "Seed library catalogue",
+   "Track seeds in a community library.",
+   "cut",
+   "Tiny market; spreadsheets."
+  ],
+  [
+   "Ski trip planner",
+   "Group ski trip costs and rooms.",
+   "cut",
+   "Splitwise and group chats do it free."
+  ],
+  [
+   "Phonics flashcards",
+   "Early reading cards for kids.",
+   "cut",
+   "Free printables and Teach Your Monster to Read."
+  ],
+  [
+   "Craft fair stall planner",
+   "Stock and pricing for stalls.",
+   "cut",
+   "Spreadsheets; tiny payers."
+  ],
+  [
+   "Bird nest box log",
+   "Track birds in garden nest boxes.",
+   "cut",
+   "NestWatch is free."
+  ],
+  [
+   "Hiking permit reminder",
+   "Reminders for permit lotteries.",
+   "cut",
+   "Recreation.gov alerts are free."
+  ],
+  [
+   "Tool rental for neighbours",
+   "Lend tools nearby.",
+   "cut",
+   "Facebook and Nextdoor free; liquidity problem."
+  ],
+  [
+   "Meeting cost calculator",
+   "Live cost of a meeting.",
+   "cut",
+   "A free toy."
+  ]
+ ]
+}
