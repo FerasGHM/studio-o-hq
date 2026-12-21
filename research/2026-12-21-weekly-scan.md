@@ -34,13 +34,13 @@ Two parallel read-only workers covered (1) platform changes since 14 Dec and the
   - 15 Feb 2027: memory/DEX optimisation for large apps.
   - Neither affects us (no store apps). Source: https://support.google.com/googleplay/android-developer/table/12921780
 - **Lemon Squeezy:** migration to Stripe Managed Payments; start by mid-January; shutdown 31 Mar 2027. We don't use it.
-- **itch.io's first festival:** submissions close 15 Feb 2027. It is for unreleased games or major updates, requires an AI disclosure, and bans bulk-AI pages. Whether HTML5 games qualify is unverified (https://www.gamingonlinux.com/2026/12/after-steam-next-fest-cancellation-indie-store-itch-io-is-going-to-run-their-own/). This is a possible free second channel after Full Launch; the decision is due by early Feb.
+- **itch.io's first festival:** festival late Feb 2027; the submission close date is unverified (the cited article gives none). It is for unreleased games or major updates, requires an AI disclosure, and bans bulk-AI pages. Whether HTML5 games qualify is unverified (https://www.gamingonlinux.com/2026/12/after-steam-next-fest-cancellation-indie-store-itch-io-is-going-to-run-their-own/). This is a possible free second channel after Full Launch; the decision is due by early Feb.
 
 ## Seasonal calendar to 15 Feb 2027
 - **Lunar New Year: Sat 6 Feb** (https://www.hko.gov.hk/en/gts/time/calendar/text/files/T2027e.txt). No evidence was found of portals featuring it.
 - **Ramadan: about Mon 8 Feb**, with Eid about 10 Mar (https://gulfnews.com/uae/ramadan/when-is-ramadan-2027-the-expected-date-moon-sighting-and-eid-explained-1.500630523). O Digital's Ramadan pack is paused behind Gumroad.
 - **Valentine's Day and Super Bowl LXI are both on Sun 14 Feb**, the first time they coincide (https://www.aol.com/articles/super-bowl-lxi-feb-14-170600490.html).
-  - US Valentine's spending was a record $29.1B in 2026, and online was the top channel at 38%.
-  - Gift buying peaks between 26 Jan and 4 Feb (https://www.customily.com/post/valentines-day-personalized-gifts-to-sell-prep-guide).
-  - So a Valentine's game variant (task 26) must be live by about 26 Jan, not 14 Feb. Task 26's decision date of 25 Jan is too late for a build. It moves to 10 Jan.
+  - US Valentine's spending was a record planned $29.1B in 2026 (NRF, via Customily), and online was the top channel at 38%.
+  - Gift buying peaks between 26 Jan and 4 Feb (the 10 busiest days of Q1 2026; Customily's 2027 forecast is 25 Jan–7 Feb, busiest on 31 Jan) (https://www.customily.com/post/valentines-day-personalized-gifts-to-sell-prep-guide).
+  - So a Valentine's game variant (task 26) must be live by about 25 Jan, not 14 Feb. Task 26's decision date of 25 Jan is too late for a build. It moves to 10 Jan.
 - **January back-to-school:** no new evidence beyond the 18 Dec CrazyGames data, which shows January as a peak month.
