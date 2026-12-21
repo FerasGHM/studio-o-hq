@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-21",
+ "trend_note": "The 21 Dec weekly deep scan found no platform change for CrazyGames, Poki or Gumroad. Seasonal notes: Valentine's Day and the Super Bowl fall on the same day (14 Feb), with gift buying peaking 26 Jan to 4 Feb; Lunar New Year is 6 Feb. itch.io's first festival closes to entries on 15 Feb. Seasonal games still count only as reskins of a winner, so they are not scored as new ideas. New ideas were checked against all earlier names, pitches and the queue's mechanics.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3.",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Peg Line",
+   "Peg clothes on a sagging line so it balances between two poles in the wind.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Balance puzzle; Peg It (15 Dec) and Washing Line Wind covered laundry lines."
+  ],
+  [
+   "Shadow Boxer",
+   "Box your own shadow, which copies your last three punches a beat late.",
+   [
+    4,
+    4,
+    3,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "20/30. A clever echo rule, but a fighting game in portrait with one finger is a weak fit, and the delay idea is close to Duckling Line (18 Dec)."
+  ],
+  [
+   "Sumo Wrestle Push",
+   "Push-and-lean sumo with a hold-to-brace button.",
+   [
+    3,
+    1,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Blob Bump (queued) is our sumo game."
+  ],
+  [
+   "Ballet Balance",
+   "Hold a ballerina's pose on a moving music box.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Balance toy; thin."
+  ],
+  [
+   "Rope Swing River",
+   "Swing kids from a rope into the river at the deepest spot.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Swing-and-release; repeats."
+  ],
+  [
+   "Merry Go Fling",
+   "Spin a playground roundabout and let go to fling kids into sandpits.",
+   [
+    4,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Funny once; one loop."
+  ],
+  [
+   "Canoe Duo",
+   "Paddle a two-person canoe with left and right taps that must alternate.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Kayak themes repeat; rhythm-steering is fiddly."
+  ],
+  [
+   "Sled Train",
+   "Link sleds behind a husky as you pass kids on a hill.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Snake on snow."
+  ],
+  [
+   "Lava Lamp Pilot",
+   "Steer a blob inside a lava lamp by heating zones.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Lava Lamp (10 Dec) came before."
+  ],
+  [
+   "Snail Garden Guard",
+   "Salt-free: move beer traps to catch snails before the lettuces go.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Chore; weak."
+  ],
+  [
+   "Pillow Fight Tower",
+   "Bash pillows at kids on stacked bunk beds.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Thin brawler."
+  ],
+  [
+   "Bouncer Ball",
+   "A bouncy ball must touch every wall tile, but each bounce loses height.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Bounce puzzles common."
+  ],
+  [
+   "Magic Hat Rabbit",
+   "Pull rabbits out of hats in the right order to finish a trick.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Order toy."
+  ],
+  [
+   "Melt Path",
+   "A snowman slides down a hill; each sunny patch shrinks him and you steer to stay big.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Close to Snowball Bully and Melting Snowman."
+  ],
+  [
+   "Stampede Gate",
+   "Open and shut gates to sort a stampede of mixed animals into pens.",
+   [
+    4,
+    3,
+    3,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "20/30. Readable chaos, but gate-switch sorting repeats Train Switch and Herd (queued) covers the animals."
+  ],
+  [
+   "Bucket Brigade",
+   "Pass buckets down a line by tapping each person in time.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Rhythm chain; Douse owns fire."
+  ],
+  [
+   "Rocket Mail Cat",
+   "A cat rides a firework to deliver mail across rooftops.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Thin; cat themes overlap Douse."
+  ],
+  [
+   "Stork Drop",
+   "A stork drops bundles into chimneys from a gusty sky.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Drop-into-target; thin."
+  ],
+  [
+   "Gravy Boat",
+   "Steer a gravy boat across a dinner plate without spilling onto peas.",
+   [
+    3,
+    3,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Toy; thin."
+  ],
+  [
+   "Crow Collector",
+   "A crow steals shiny things from windowsills before people notice.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Stealth-steal; Goose Chase came before."
+  ],
+  [
+   "Fountain Coins",
+   "Toss coins into fountain targets for wishes with wind gusts.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Toss toy."
+  ],
+  [
+   "Ski Lift Seats",
+   "Seat skiers on a lift so chairs balance.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Gondola Line came before."
+  ],
+  [
+   "Elevator Music",
+   "Keep elevator passengers calm by choosing the right song per floor.",
+   [
+    2,
+    4,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Original, but no clip."
+  ],
+  [
+   "Rooftop Satellite",
+   "Turn dishes to catch the football match signal before kickoff.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Satellite Dish (12 Dec) came before."
+  ],
+  [
+   "Puddle Mirror",
+   "Jump between puddles that show a mirrored world you can step into.",
+   [
+    3,
+    4,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. Neat idea, but two-world platformers are a big build."
+  ],
+  [
+   "Pie Throw Duel",
+   "Throw pies at a rival clown across a stage.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Throw duel; repeats."
+  ],
+  [
+   "Ant Weightlift",
+   "Lift crumbs with an ant by rhythm taps.",
+   [
+    2,
+    3,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "14/30. Toy."
+  ],
+  [
+   "Fog Horn",
+   "Sound a fog horn at the right moments so boats avoid each other.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Lighthouse themes repeat."
+  ],
+  [
+   "Glider Seeds",
+   "Release sycamore seeds to spin down onto open soil.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Calm, short."
+  ],
+  [
+   "Bubble Barrier",
+   "Blow bubbles to shield ducklings from rain.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Thin; duckling theme used."
+  ],
+  [
+   "Card Castle",
+   "Lean playing cards into a castle as a fan oscillates.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Stacking; repeats."
+  ],
+  [
+   "Picture Frame Hang",
+   "Hang frames straight on a wobbly wall.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. Toy."
+  ],
+  [
+   "Cheese Grater",
+   "Grate cheese onto pizzas to the exact amount.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. Toy."
+  ],
+  [
+   "Hot Spring Monkeys",
+   "Seat snow monkeys in a hot spring so none gets cold.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Calm sorting."
+  ],
+  [
+   "Tightrope Waiter",
+   "Carry drinks across a tightrope between buildings.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Tightrope and Wobble Waiter came before."
+  ],
+  [
+   "Rain Barrel",
+   "Move barrels under gutters to catch the most rain in a storm.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Gutter Run came before."
+  ],
+  [
+   "Pinecone Pals",
+   "Roll pinecones to knock acorns into a squirrel's stash.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Squirrel themes repeat."
+  ],
+  [
+   "Wishbone Pull",
+   "Pull a wishbone with the right force to win the bigger half.",
+   [
+    2,
+    3,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "14/30. One-shot."
+  ],
+  [
+   "Crayon Melt",
+   "Melt crayons into moulds for a rainbow.",
+   [
+    2,
+    3,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Toy."
+  ],
+  [
+   "Bellhop Balance",
+   "Push a luggage cart through a hotel lobby without bags falling.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Balance-cart repeats Bell Hop."
+  ],
+  [
+   "Pumpkin Roll",
+   "Roll pumpkins down a hill into a cart.",
+   [
+    2,
+    2,
+    1,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Seasonally wrong and thin."
+  ],
+  [
+   "Cloud Painter",
+   "Shape clouds into animals before the wind changes them.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Art toy."
+  ],
+  [
+   "Bridge Toll Robot",
+   "Program a toll robot to wave the right cars through.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Toll Troll came before."
+  ],
+  [
+   "Fire Hydrant Fun",
+   "Open hydrants to cool a heatwave street party.",
+   [
+    2,
+    2,
+    1,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Water theme repeats."
+  ],
+  [
+   "Mouse Maze Cheese",
+   "Move cheese to lure mice through a lab maze in the fewest moves.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Lure-maze puzzles common; Herd-like steering."
+  ],
+  [
+   "Snow Shoe Trek",
+   "Pick snowshoes to cross deep snow before a blizzard.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Thin."
+  ],
+  [
+   "Lawn Bowls Rush",
+   "Roll bowls close to the jack across a sloping green.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Curling Duel came before."
+  ],
+  [
+   "Pigeon Post Pigeons",
+   "Train homing pigeons to find routes over a city.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Pigeon and mail themes repeat."
+  ],
+  [
+   "Shell Necklace",
+   "Thread shells onto a string in colour order as waves bring them.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Order toy."
+  ],
+  [
+   "Rickshaw Rush",
+   "Pedal a rickshaw through traffic to deliver tourists.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Traffic runner; repeats."
+  ]
+ ],
+ "apps": [
+  [
+   "Murder-mystery party kit (web)",
+   "A printable party game; the weekly scan's top digital idea.",
+   "cut",
+   "Already queued by the GM as the first O Digital build once Gumroad and Pinterest exist, so it is not a new app here."
+  ],
+  [
+   "Etsy alternative storefront for Jordan sellers",
+   "A shop builder for sellers blocked from Etsy.",
+   "cut",
+   "Shopify, Gumroad and Payhip already serve it; no wedge."
+  ],
+  [
+   "Game asset licence tracker",
+   "Track which assets and licences each game uses.",
+   "cut",
+   "A spreadsheet does it; tiny payers."
+  ],
+  [
+   "Pinterest pin scheduler",
+   "Schedule pins for small shops.",
+   "cut",
+   "Tailwind and Pinterest's own scheduler (free) cover it."
+  ],
+  [
+   "Super Bowl party planner",
+   "Food, bets and squares for parties.",
+   "cut",
+   "Free templates; betting is regulated."
+  ],
+  [
+   "Lunar New Year red envelope tracker",
+   "Track hongbao given and received.",
+   "cut",
+   "Tiny paying market; WeChat does it."
+  ],
+  [
+   "Itch.io page builder",
+   "Templates for indie game pages.",
+   "cut",
+   "itch.io's own editor is free."
+  ],
+  [
+   "Small cafe loyalty stamps",
+   "Digital stamp cards.",
+   "cut",
+   "Square Loyalty and Stamp Me; local sales."
+  ],
+  [
+   "Landlord rent reminder",
+   "Automated rent reminders.",
+   "cut",
+   "Avail and TurboTenant free."
+  ],
+  [
+   "Kids' screen-time contract",
+   "Family screen-time agreements.",
+   "cut",
+   "Free printables; one-time."
+  ],
+  [
+   "Gratitude journal",
+   "Daily gratitude prompts.",
+   "cut",
+   "Saturated store category; free apps."
+  ],
+  [
+   "Quiz maker for teachers",
+   "Make quizzes with auto marking.",
+   "cut",
+   "Google Forms, Kahoot and Quizizz are free."
+  ],
+  [
+   "Wedding hashtag generator",
+   "Hashtags from couple names.",
+   "cut",
+   "Free toys and AI chat."
+  ],
+  [
+   "Yoga class sequence builder",
+   "Plan class sequences.",
+   "cut",
+   "Tummee and free tools."
+  ],
+  [
+   "Dog food portion calculator",
+   "Portions by weight and age.",
+   "cut",
+   "Free calculators by brands."
+  ],
+  [
+   "Event ticket QR checker",
+   "Scan tickets at small events.",
+   "cut",
+   "Eventbrite and Tito include it."
+  ],
+  [
+   "Room paint calculator",
+   "Litres of paint per room.",
+   "cut",
+   "Free calculators by paint brands."
+  ],
+  [
+   "Band merch pre-order page",
+   "Fans pre-order shirts before a print run.",
+   "cut",
+   "Bandcamp and Shopify cover it."
+  ],
+  [
+   "Fantasy league trophy designer",
+   "Printable trophies for leagues.",
+   "cut",
+   "Tiny market; one-time."
+  ],
+  [
+   "Holiday gift budget tracker",
+   "Track spend per person.",
+   "cut",
+   "Free spreadsheets; seasonal one-time use."
+  ]
+ ]
+}
