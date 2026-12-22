@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-22",
+ "trend_note": "No new scan since the 21 Dec weekly deep scan, which found no platform changes. Scoring still follows the 18 Dec data (hypercasual and puzzle lead, mostly adult players) and the 16 Dec cover study (one expressive focal point). New ideas were checked against all earlier names, pitches and the queue's mechanics.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3.",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Slide Line",
+   "Slide track tiles while a train is already moving so it never runs off the rails.",
+   [
+    4,
+    2,
+    4,
+    3,
+    4,
+    4
+   ],
+   "cut",
+   "21/30. Real-time sliding tiles is a strong puzzle hook, but Rail Maze-style train tile puzzles already exist; Originality 2."
+  ],
+  [
+   "Tangram Pets",
+   "Fit tangram pieces into animal silhouettes that wake up and walk when complete.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    4
+   ],
+   "cut",
+   "19/30. Tangram apps are common; the wake-up gag is decoration."
+  ],
+  [
+   "Nonogram Garden",
+   "Solve picture-logic grids that plant a garden as you go.",
+   [
+    2,
+    1,
+    4,
+    2,
+    4,
+    3
+   ],
+   "cut",
+   "16/30. Nonograms are a classic puzzle type; Originality 1."
+  ],
+  [
+   "Crossword Detective",
+   "Each crossword answer reveals a clue to a mystery.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Word games are weak on portals and need English skill."
+  ],
+  [
+   "Gem Swap Mine",
+   "Swap gems so a miner's cart falls through a matched hole.",
+   [
+    3,
+    1,
+    3,
+    3,
+    4,
+    4
+   ],
+   "cut",
+   "18/30. Match-3 with a skin; Originality 1."
+  ],
+  [
+   "Sudoku Sprint",
+   "Timed sudoku with power-ups.",
+   [
+    2,
+    1,
+    3,
+    2,
+    5,
+    3
+   ],
+   "cut",
+   "16/30. Sudoku look-alike."
+  ],
+  [
+   "Number Snake",
+   "Grow a snake by eating numbers that must sum to the target.",
+   [
+    3,
+    3,
+    3,
+    2,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Maths-snake; weak cover."
+  ],
+  [
+   "Colour Drop Funnel",
+   "Drop paint balls through funnels so colours mix into the target shade.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "19/30. Colour-mix puzzles exist; close to Sandflow (queued)."
+  ],
+  [
+   "Hex Spin",
+   "Spin hex tiles so all the paths form one loop.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    3
+   ],
+   "cut",
+   "16/30. Loop puzzles (Infinity Loop) look-alike."
+  ],
+  [
+   "Fold Map Maze",
+   "Fold a paper maze so the exit lines up with the start.",
+   [
+    2,
+    4,
+    3,
+    2,
+    3,
+    2
+   ],
+   "cut",
+   "16/30. Fold puzzles cut before (Fold Daily, Treasure Map Fold)."
+  ],
+  [
+   "Gear Drop",
+   "Drop gears into a machine so every wheel turns the right way.",
+   [
+    3,
+    2,
+    3,
+    2,
+    4,
+    3
+   ],
+   "cut",
+   "17/30. Gear puzzles cut three times before."
+  ],
+  [
+   "Light Bulb Grid",
+   "Toggle bulbs where each press flips its neighbours.",
+   [
+    2,
+    1,
+    3,
+    2,
+    5,
+    3
+   ],
+   "cut",
+   "16/30. Lights Out clone."
+  ],
+  [
+   "Balance Scale Shop",
+   "Weigh sweets on a scale with odd weights to fill orders.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Maths puzzle; weak cover."
+  ],
+  [
+   "Path of Pebbles",
+   "Place stepping stones so a frog crosses using exact hop lengths.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Lily Pad Hop came before."
+  ],
+  [
+   "Shadow Sculptor",
+   "Rotate a 3D wire sculpture until its shadow shows the target word.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cut",
+   "18/30. Shadow Match (12 Dec) came before; 3D rotation is costly on touch."
+  ],
+  [
+   "Pipe Pour Puzzle",
+   "Rotate pipe pieces while water is already flowing.",
+   [
+    3,
+    1,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "17/30. Pipe Mania look-alike."
+  ],
+  [
+   "Domino Math",
+   "Place dominoes so each row adds to its target.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Maths puzzle with a weak hook."
+  ],
+  [
+   "Bubble Sort Birds",
+   "Sort birds onto wires so each wire holds one colour.",
+   [
+    3,
+    1,
+    3,
+    3,
+    5,
+    4
+   ],
+   "cut",
+   "19/30. Bird-sort games flood stores and portals."
+  ],
+  [
+   "Ice Block Push",
+   "Push ice blocks on a slippery grid so they stop on targets.",
+   [
+    2,
+    1,
+    3,
+    2,
+    4,
+    3
+   ],
+   "cut",
+   "15/30. Sokoban-on-ice is a classic; Originality 1."
+  ],
+  [
+   "Cat Box Fit",
+   "Fit stretchy cats into boxes of odd shapes.",
+   [
+    4,
+    3,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "21/30. A charming packing puzzle with a strong cover, but packing puzzles are crowded and cats-in-boxes games exist."
+  ],
+  [
+   "Clock Hands",
+   "Set clock hands so their shadows point to treasure.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Slow to read."
+  ],
+  [
+   "Light Beam Garden",
+   "Grow plants that bend light to reach seeds.",
+   [
+    2,
+    3,
+    3,
+    2,
+    3,
+    2
+   ],
+   "cut",
+   "15/30. Laser puzzles repeat."
+  ],
+  [
+   "Kitchen Order Logic",
+   "Deduce who ordered what from a waiter's muddled notes.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Logic grid; weak cover."
+  ],
+  [
+   "Chain Reaction Pop",
+   "Place one spark so a chain of balloons pops all the targets.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Chain-reaction puzzles are common."
+  ],
+  [
+   "Rope Untie",
+   "Untie a knotted rope by dragging loops in the right order.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Untangle puzzles are crowded."
+  ],
+  [
+   "Magnet Letters",
+   "Slide fridge-style magnet letters so each row spells a word down and across.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Word grid; weak cover."
+  ],
+  [
+   "Water Jug Puzzle",
+   "Measure exact litres with odd jugs.",
+   [
+    2,
+    1,
+    3,
+    2,
+    5,
+    2
+   ],
+   "cut",
+   "15/30. Classic riddle."
+  ],
+  [
+   "Mirror Draw",
+   "Draw a shape whose mirror image fits the target.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Mirror themes repeat."
+  ],
+  [
+   "Cube Roll",
+   "Roll a painted cube across a grid so each face prints the right colour.",
+   [
+    3,
+    3,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Dice-roll puzzles exist; weak cover."
+  ],
+  [
+   "Spot the Ghost",
+   "Find what changed between two haunted rooms.",
+   [
+    2,
+    1,
+    3,
+    2,
+    5,
+    3
+   ],
+   "cut",
+   "16/30. Spot-the-difference genre."
+  ],
+  [
+   "Ant Tunnel Logic",
+   "Dig tunnels so each ant colour reaches its own chamber without crossing.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Flow-style puzzle."
+  ],
+  [
+   "Stack Sort Plates",
+   "Sort plates by size across three poles.",
+   [
+    2,
+    1,
+    2,
+    2,
+    5,
+    2
+   ],
+   "cut",
+   "14/30. Tower of Hanoi."
+  ],
+  [
+   "Paper Cut Window",
+   "Cut paper so its light pattern matches the stencil.",
+   [
+    2,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Paper Snowflake came before."
+  ],
+  [
+   "Rotating Room",
+   "Rotate a whole room so the furniture slides into place.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Rotate-room puzzles exist."
+  ],
+  [
+   "Train of Thought",
+   "Link words into a chain where each shares a letter.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Word game."
+  ],
+  [
+   "Fish Tank Fit",
+   "Fit fish into a tank so none touch their enemy.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Logic placement; weak cover."
+  ],
+  [
+   "Blob Divide",
+   "Split a blob into exact sizes to fill cups.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "18/30. Slime Split came before."
+  ],
+  [
+   "Lantern Logic",
+   "Light lanterns so every street is lit and none glare into windows.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Lantern themes repeat (8 times)."
+  ],
+  [
+   "Shuffle Dancers",
+   "Swap dancers on a stage to match a formation.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Swap puzzle; weak cover."
+  ],
+  [
+   "Garden Path Tiles",
+   "Lay tiles so a path visits every flowerbed once.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Bee Line came before."
+  ],
+  [
+   "Glass Stack",
+   "Stack glass panes so colours overlap into the target picture.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "19/30. Overlap-colour puzzles exist (e.g. stained-glass stackers)."
+  ],
+  [
+   "Weight Lift Lever",
+   "Place weights on a lever to launch a ball into a cup.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Physics puzzle; repeats."
+  ],
+  [
+   "Grid Painter Robot",
+   "Program a robot's moves to paint the floor pattern.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Lightbot-style."
+  ],
+  [
+   "Melting Number",
+   "Numbers on ice melt each turn; solve before they change.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Maths puzzle with a twist; weak cover."
+  ],
+  [
+   "Bookshelf Order",
+   "Reorder books with the fewest swaps.",
+   [
+    2,
+    2,
+    2,
+    2,
+    5,
+    2
+   ],
+   "cut",
+   "15/30. Sorting puzzle."
+  ],
+  [
+   "Wind Pinball",
+   "Place fans so a ball passes every pin.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Placement puzzle; repeats."
+  ],
+  [
+   "Map Colour",
+   "Colour a map with four colours before the timer ends.",
+   [
+    2,
+    1,
+    3,
+    2,
+    5,
+    2
+   ],
+   "cut",
+   "15/30. Four-colour classic."
+  ],
+  [
+   "Teleport Tiles",
+   "Step on paired portals to reach the exit in one move set.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Portal puzzles common."
+  ],
+  [
+   "Puzzle Box Lock",
+   "Open a wooden puzzle box by sliding panels in order.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Puzzle-box games (The Room) look-alike risk; 3D cost."
+  ],
+  [
+   "Spinning Wheel Words",
+   "Spin letter wheels to form words.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Word game."
+  ]
+ ],
+ "apps": [
+  [
+   "Puzzle printables shop",
+   "Printable logic puzzles for adults.",
+   "cut",
+   "Etsy-led demand, and Etsy is closed to us from Jordan; free puzzle sites."
+  ],
+  [
+   "Escape room at home kit",
+   "Printable escape game for families.",
+   "cut",
+   "Same category as murder-mystery kits, which are already queued for O Digital."
+  ],
+  [
+   "Daily puzzle newsletter",
+   "A paid email with one puzzle a day.",
+   "cut",
+   "Free daily puzzles everywhere; tiny conversion."
+  ],
+  [
+   "Teacher puzzle maker",
+   "Teachers build word searches from vocab lists.",
+   "cut",
+   "Free makers (Discovery Education) exist."
+  ],
+  [
+   "Jigsaw subscription",
+   "Monthly printable jigsaws.",
+   "cut",
+   "Physical product; not printable."
+  ],
+  [
+   "Brain training for seniors",
+   "Daily exercises for older adults.",
+   "cut",
+   "Lumosity and free apps; health claims risk."
+  ],
+  [
+   "Cryptic crossword trainer",
+   "Learn cryptic clue types.",
+   "cut",
+   "Free guides and The Guardian's site; tiny payers."
+  ],
+  [
+   "Chess puzzle rush clone",
+   "Timed tactics puzzles.",
+   "cut",
+   "Lichess is free; look-alike."
+  ],
+  [
+   "Riddle of the day app",
+   "A riddle daily with streaks.",
+   "cut",
+   "Free and saturated."
+  ],
+  [
+   "Logic puzzle for interviews",
+   "Practice logic puzzles for job tests.",
+   "cut",
+   "Free test prep sites; Paddle fine but no wedge."
+  ],
+  [
+   "Typing speed race",
+   "Race friends typing.",
+   "cut",
+   "TypeRacer and Monkeytype are free."
+  ],
+  [
+   "Board game cafe booking",
+   "Table booking for game cafes.",
+   "cut",
+   "Local sales; general booking tools."
+  ],
+  [
+   "Quiz league manager",
+   "Fixtures and scores for pub quiz leagues.",
+   "cut",
+   "Spreadsheets; tiny market."
+  ],
+  [
+   "Rubik's cube timer",
+   "Solve timer with stats.",
+   "cut",
+   "csTimer is free."
+  ],
+  [
+   "Sudoku generator for print",
+   "Print sudoku books.",
+   "cut",
+   "Free generators; KDP payouts unconfirmed."
+  ],
+  [
+   "Wordle archive",
+   "Play past daily words.",
+   "cut",
+   "The NYT owns Wordle; archives are takedown risks."
+  ],
+  [
+   "Trivia question bank API",
+   "Sell trivia questions to developers.",
+   "cut",
+   "Open Trivia DB is free."
+  ],
+  [
+   "Puzzle book print-on-demand",
+   "Sell puzzle books via print on demand.",
+   "cut",
+   "KDP payouts from Jordan unconfirmed; saturated low-content books."
+  ],
+  [
+   "Memory palace trainer",
+   "Learn memory techniques.",
+   "cut",
+   "Free guides; tiny payers."
+  ],
+  [
+   "Logic puzzle API for apps",
+   "License a puzzle generator to app makers.",
+   "cut",
+   "Open-source generators exist; enterprise sales we can't run."
+  ]
+ ]
+}
