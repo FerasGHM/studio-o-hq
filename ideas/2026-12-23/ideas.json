@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-23",
+ "trend_note": "No new scan since the 21 Dec weekly deep scan, which found no platform changes. Scoring still follows the 18 Dec data (hypercasual and puzzle lead, mostly adult players) and the 16 Dec cover study (one expressive focal point). New ideas were checked against all earlier names, pitches and the queue's mechanics.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3.",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Rewind Heist",
+   "Each 10-second loop, your earlier runs replay as ghosts; cooperate with your past selves to open a vault.",
+   [
+    4,
+    3,
+    4,
+    3,
+    3,
+    3
+   ],
+   "cut",
+   "20/30. Deep and clever, but time-loop co-op puzzles are an established indie genre, and the cover (ghost copies) reads poorly at thumbnail size."
+  ],
+  [
+   "Rub Out",
+   "Rub out pencil lines in a sketched world so the ball rolls into the cup; the eraser wears down.",
+   [
+    4,
+    2,
+    3,
+    3,
+    4,
+    4
+   ],
+   "cut",
+   "20/30. Erase-one-part puzzles already flood hypercasual charts; Originality 2."
+  ],
+  [
+   "Scale Shift",
+   "Tap any object to swap it between tiny and huge so a mouse can reach the cheese.",
+   [
+    4,
+    4,
+    3,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "21/30. A fresh verb on portals, but each level is a one-solution riddle; past 10 minutes it needs systems we can't show yet, and readable scale changes in portrait are hard."
+  ],
+  [
+   "Dough Knead",
+   "Knead dough to the right stretch before it tears.",
+   [
+    2,
+    3,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "14/30. A toy."
+  ],
+  [
+   "Harp Pluck",
+   "Pluck harp strings to bounce a bird between clouds.",
+   [
+    2,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Music-physics mash-up; unclear."
+  ],
+  [
+   "Patchwork Quilt",
+   "Sew fabric patches so the quilt covers a sleeping giant.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Coverage puzzle; slow."
+  ],
+  [
+   "Pinch Bridge",
+   "Pinch the screen to stretch a bridge across chasms.",
+   [
+    3,
+    3,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "15/30. Pinch-only on desktop fails."
+  ],
+  [
+   "Photo Bomb",
+   "Jump into tourists' photos at the exact shutter moment.",
+   [
+    4,
+    4,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "20/30. Funny cover; one timing gag."
+  ],
+  [
+   "Sticky Tape",
+   "Tape a torn map back together before the wind takes the pieces.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Jigsaw-like; weak."
+  ],
+  [
+   "Bounce Echo",
+   "Your jumps echo as delayed platforms.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Abstract; delay rules repeat."
+  ],
+  [
+   "Bucket Hat Drop",
+   "Drop hats onto heads walking past in a parade.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. Drop toy."
+  ],
+  [
+   "Snowdrift Sculpt",
+   "Push snow into drifts so sledders jump over the fence.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Snow themes repeat; seasonal past."
+  ],
+  [
+   "Battery Swap",
+   "Swap batteries between toys so all keep running in a toy shop.",
+   [
+    2,
+    4,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Resource juggling; weak cover."
+  ],
+  [
+   "Toaster Launch",
+   "Pop toast from a spring-loaded toaster to land on plates across a kitchen.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Launch toy; Toast Pop (20 Dec) used the same toaster joke."
+  ],
+  [
+   "Parcel Tape Gun",
+   "Seal boxes on a belt with one swipe each.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. Reflex toy."
+  ],
+  [
+   "Bubble Level",
+   "Level shelves by watching a spirit bubble as the room shakes.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. A toy."
+  ],
+  [
+   "Ink Spill Detective",
+   "Follow ink splotches to find who knocked the pot.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Weak."
+  ],
+  [
+   "Kettlebell Swing",
+   "Swing a kettlebell to smash targets on the gym wall.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Thin."
+  ],
+  [
+   "Lily Lantern Float",
+   "Float candles down a river past rocks.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Lantern Drift came before."
+  ],
+  [
+   "Rubber Stamp Courier",
+   "Stamp letters before the post van leaves.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. Stamp themes repeat."
+  ],
+  [
+   "Alley Cat Choir",
+   "Wake neighbours by making cats yowl in harmony.",
+   [
+    2,
+    3,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Music toy."
+  ],
+  [
+   "Fruit Stall Pyramid",
+   "Stack oranges into pyramids as a cart bumps by.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Stacking skin."
+  ],
+  [
+   "Gas Giant Gardener",
+   "Float seeds into a gas giant's storm bands.",
+   [
+    2,
+    3,
+    2,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "13/30. Abstract."
+  ],
+  [
+   "Mailroom Chute",
+   "Route parcels down chutes by flipping flaps.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    2
+   ],
+   "cut",
+   "15/30. Switch routing repeats."
+  ],
+  [
+   "Camping Fire Starter",
+   "Arrange kindling and blow to start a fire before dark.",
+   [
+    2,
+    3,
+    1,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. A toy."
+  ],
+  [
+   "Banner Plane",
+   "Fly a banner plane spelling messages over a beach.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Thin."
+  ],
+  [
+   "Fizzy Drink Rocket",
+   "Shake soda bottles and cap them as rockets to reach the roof.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Close to Cork Shot (20 Dec)."
+  ],
+  [
+   "Hamster Ball Derby",
+   "Race hamster balls through a plastic tube maze.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Hamster themes repeat."
+  ],
+  [
+   "Mosquito Night",
+   "Swat mosquitoes in the dark by sound only.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Audio-led; weak on portals."
+  ],
+  [
+   "Shopping Trolley Train",
+   "Push a long trolley train through a car park.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Snake-like."
+  ],
+  [
+   "Ferris Gondola Feed",
+   "Hand snacks to riders as a wheel turns.",
+   [
+    2,
+    2,
+    1,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Thin."
+  ],
+  [
+   "Spider Abseil",
+   "A spider lowers on silk to grab flies between fans.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Rope-lower games repeat."
+  ],
+  [
+   "Pond Dam Beaver",
+   "Stack logs against a rising river.",
+   [
+    2,
+    1,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Beaver Dam came before."
+  ],
+  [
+   "Snake Charmer",
+   "Play notes so the snake rises to grab coins.",
+   [
+    2,
+    3,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Music toy."
+  ],
+  [
+   "Hovercraft Hop",
+   "Glide a hovercraft over land and water with momentum.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Driving; generic."
+  ],
+  [
+   "Comb Over",
+   "Comb a bald man's last hairs into place as wind gusts.",
+   [
+    3,
+    3,
+    1,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Funny cover; one gag."
+  ],
+  [
+   "Lighthouse Stairs",
+   "Run up a spiral staircase as the lamp swings.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Lighthouse themes repeat."
+  ],
+  [
+   "Pizza Oven Peel",
+   "Slide pizzas into the oven slots before they burn.",
+   [
+    2,
+    1,
+    2,
+    2,
+    5,
+    2
+   ],
+   "cut",
+   "14/30. Cooking timers flood portals."
+  ],
+  [
+   "Gondola Lift Swap",
+   "Swap skiers between cabins mid-air.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Gondola themes repeat."
+  ],
+  [
+   "Mole Whistle",
+   "Whistle moles back into holes before the gardener sees.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. Whack-a-mole reversed."
+  ],
+  [
+   "Pancake Art",
+   "Pour batter to draw shapes that must cook evenly.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Art toy; Pancake games repeat."
+  ],
+  [
+   "Rubber Duck Rescue",
+   "Scoop rubber ducks from a stormy bath.",
+   [
+    2,
+    2,
+    1,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Duck themes repeat."
+  ],
+  [
+   "Giant Footprints",
+   "Step a giant through a village without squashing houses.",
+   [
+    3,
+    4,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "18/30. Funny, but a careful-walk toy."
+  ],
+  [
+   "Balloon Pop Archer",
+   "Shoot balloons tied to falling gifts.",
+   [
+    3,
+    1,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "16/30. Archery-balloon look-alike."
+  ],
+  [
+   "Cloud Bus",
+   "Steer a bus through the sky stopping at cloud stops.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Bus themes repeat."
+  ],
+  [
+   "Garden Snail Mail",
+   "Carry letters on a snail's shell between flowers.",
+   [
+    2,
+    1,
+    1,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "11/30. Snail mail repeats."
+  ],
+  [
+   "Pocket Watch Repair",
+   "Fix a pocket watch by placing gears.",
+   [
+    2,
+    1,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Gear puzzles repeat."
+  ],
+  [
+   "Magnet Train Hover",
+   "Hover a maglev train by toggling magnets.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Magnet themes repeat."
+  ],
+  [
+   "Sand Dune Surf",
+   "Surf a sand board down dunes.",
+   [
+    2,
+    1,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Surf themes repeat."
+  ],
+  [
+   "Beach Ball Bounce",
+   "Keep a beach ball up with a crowd's hands.",
+   [
+    3,
+    2,
+    1,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "16/30. Keep-up toy."
+  ]
+ ],
+ "apps": [
+  [
+   "Gym equipment maintenance log",
+   "Service log for gym machines.",
+   "cut",
+   "Sales-led and tiny."
+  ],
+  [
+   "Choir song key finder",
+   "Find the best key for a group.",
+   "cut",
+   "Free tools and apps."
+  ],
+  [
+   "Bike repair cost estimator",
+   "Estimate repair costs by part.",
+   "cut",
+   "Shops quote free."
+  ],
+  [
+   "Holiday rental cleaning checklist",
+   "Turnover checklists for hosts.",
+   "cut",
+   "Turno and Breezeway lead."
+  ],
+  [
+   "Club membership card",
+   "Digital membership cards for clubs.",
+   "cut",
+   "Free wallet-pass tools."
+  ],
+  [
+   "Lab equipment booking",
+   "Book shared lab equipment.",
+   "cut",
+   "University systems and free calendars."
+  ],
+  [
+   "Cat feeding schedule",
+   "Shared feeding log for households.",
+   "cut",
+   "Free family apps; trivial."
+  ],
+  [
+   "Recipe nutrition label maker",
+   "Nutrition labels for small food brands.",
+   "cut",
+   "Regulated, and free FDA-style tools exist."
+  ],
+  [
+   "Wedding seating QR",
+   "Guests scan to find their table.",
+   "cut",
+   "Wedding sites include it."
+  ],
+  [
+   "Ski rental fitting form",
+   "Pre-fill ski rental forms.",
+   "cut",
+   "Rental shops' own systems."
+  ],
+  [
+   "Translation of menus",
+   "Translate restaurant menus.",
+   "cut",
+   "AI output risk; free translators."
+  ],
+  [
+   "Tutoring progress report",
+   "Monthly reports for tutors.",
+   "cut",
+   "TutorBird includes it."
+  ],
+  [
+   "DIY project cost tracker",
+   "Costs per home project.",
+   "cut",
+   "Spreadsheets."
+  ],
+  [
+   "Exchange student host guide",
+   "Guides for host families.",
+   "cut",
+   "Agencies provide them free."
+  ],
+  [
+   "Car sharing between neighbours",
+   "Share one car with neighbours.",
+   "cut",
+   "Getaround and insurance complexity."
+  ],
+  [
+   "Video game backlog tracker",
+   "Track games to play.",
+   "cut",
+   "Backloggd and HowLongToBeat are free."
+  ],
+  [
+   "Language level placement test",
+   "Find your CEFR level.",
+   "cut",
+   "Free tests from EF and Cambridge."
+  ],
+  [
+   "Concert setlist predictor",
+   "Predict tour setlists.",
+   "cut",
+   "setlist.fm is free."
+  ],
+  [
+   "Personal library lending",
+   "Track books lent to friends.",
+   "cut",
+   "Free apps (Libib)."
+  ],
+  [
+   "Raffle draw tool",
+   "Run raffles for clubs.",
+   "cut",
+   "Raffle rules are regulated per country; free pickers exist."
+  ]
+ ]
+}
