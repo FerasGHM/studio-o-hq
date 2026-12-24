@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-24",
+ "trend_note": "No new scan since the 21 Dec weekly deep scan, which found no platform changes. Scoring still follows the 18 Dec data (hypercasual and puzzle lead, mostly adult players) and the 16 Dec cover study (one expressive focal point). New ideas were checked against all earlier names, pitches and the queue's mechanics.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3.",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Tickle Tower",
+   "Tickle acrobats stacked in a tower so the right one laughs and drops without toppling the rest.",
+   [
+    4,
+    4,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "20/30. Funny and fresh, but it is a pull-one-out stacking game with a joke; depth fails."
+  ],
+  [
+   "Yawn Chain",
+   "Yawns spread between commuters on a train; set one off so the whole carriage falls asleep before the inspector.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Original contagion rule, but chain-reaction placement puzzles exist and the cover is a sleepy carriage."
+  ],
+  [
+   "Clap Bridge",
+   "Clap in rhythm to make bridge planks pop up for a running cat.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Rhythm toy; Drum Bridge came before."
+  ],
+  [
+   "Shout Avalanche",
+   "Shout to trigger avalanches that bury rival snowboarders but not yourself.",
+   [
+    3,
+    3,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "15/30. Mic input fails on portals."
+  ],
+  [
+   "Hug Chain",
+   "Link huggers in a crowd so everyone is hugged before the song ends.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Weak tension."
+  ],
+  [
+   "Catapult Chef",
+   "Fling ingredients from a kitchen catapult into pots across a canyon.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Catapult themes repeat."
+  ],
+  [
+   "Juggle Chores",
+   "Juggle three chores as plates: dishes, laundry and a crying baby.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Spinning-plates repeat."
+  ],
+  [
+   "Balance Beam Bot",
+   "Program a robot's steps across a balance beam.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Programming puzzle; weak."
+  ],
+  [
+   "Push Pull Magnet Ball",
+   "Switch a ball's charge to be pushed or pulled by magnets along a track.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "19/30. Clean polarity verb, but polarity-switch games exist and the cover is a ball."
+  ],
+  [
+   "Release the Doves",
+   "Release doves so they fly through hoops at a wedding.",
+   [
+    2,
+    2,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Thin."
+  ],
+  [
+   "Swipe Sweep Curling",
+   "Sweep the ice ahead of a stone to curve it into the house.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Curling Duel came before."
+  ],
+  [
+   "Grab Bag",
+   "Reach into a mystery bag by touch to find the item the shop asks for.",
+   [
+    2,
+    4,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Hard to show by touch on a screen."
+  ],
+  [
+   "Push Pin Map",
+   "Push pins into a map to trace the shortest tour for a band.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Travelling-salesman puzzle; weak."
+  ],
+  [
+   "Pull Cord Parachute",
+   "Pull the cord at the last moment to land on a tiny raft.",
+   [
+    3,
+    2,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. Skydiver Formation came before; one-note."
+  ],
+  [
+   "Throw Rope Rescue",
+   "Throw a rope to swimmers in a rip current.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Rope themes repeat."
+  ],
+  [
+   "Catch the Bus",
+   "Run for buses that leave just as you arrive, using shortcuts.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Bus themes repeat."
+  ],
+  [
+   "Blow Dart Garden",
+   "Blow darts at weeds without hitting flowers.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Aim toy."
+  ],
+  [
+   "Breath Holder",
+   "Hold your breath underwater while a crab steals your shoes.",
+   [
+    2,
+    3,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. A toy."
+  ],
+  [
+   "Wave Pool",
+   "Make waves in a pool to wash toys into the right corners.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Water sim cost; Tidy Tide came before."
+  ],
+  [
+   "Hiccup Choir",
+   "Hiccups make singers jump; time them for harmony.",
+   [
+    2,
+    3,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Hiccup and choir themes repeat."
+  ],
+  [
+   "Whistle Dogs",
+   "Use dog whistle pitches to direct three dogs at once.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Herd (queued) covers dog herding."
+  ],
+  [
+   "Hum Bee",
+   "Hum a note to make bees follow your pitch to flowers.",
+   [
+    2,
+    3,
+    2,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "13/30. Mic input."
+  ],
+  [
+   "Lever Lift",
+   "Pull levers in a tower so the lift reaches each floor.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Lift themes repeat."
+  ],
+  [
+   "Swing Door Diner",
+   "Time swing doors so waiters don't collide.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Timing toy."
+  ],
+  [
+   "Stretch Neck Turtle",
+   "Stretch a turtle's neck to eat strawberries without touching wasps.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Giraffe Graze came before."
+  ],
+  [
+   "Spin the Bottle Kitchen",
+   "Spin bottles to choose the next ingredient roulette.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. Random toy."
+  ],
+  [
+   "Lift the Rug",
+   "Sweep dust under rugs before guests notice the bumps.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Chore toy."
+  ],
+  [
+   "Turn the Page",
+   "Turn a pop-up book's pages so the characters complete the story.",
+   [
+    3,
+    4,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. Lovely, but pop-up animation is costly to the bar."
+  ],
+  [
+   "Pinch Salt",
+   "Pinch the right amount of salt as dishes fly past.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. Toy."
+  ],
+  [
+   "Drag Race Snails",
+   "Drag a snail's trail to boost it.",
+   [
+    2,
+    1,
+    1,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "11/30. Snail racing repeats."
+  ],
+  [
+   "Knock Knock",
+   "Knock on doors in a pattern to wake the right neighbour.",
+   [
+    2,
+    3,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "14/30. Toy."
+  ],
+  [
+   "Wind Up Toys",
+   "Wind clockwork toys so they collide exactly on targets.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Wind-up Knight (17 Dec) came before."
+  ],
+  [
+   "Shake Snow Off",
+   "Shake trees so snow falls on the right kids in a snowball fight.",
+   [
+    2,
+    3,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Seasonally past."
+  ],
+  [
+   "Tap Dance Floor",
+   "Tap floor tiles so a dancer's path lights up the pattern.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Tile toy."
+  ],
+  [
+   "Fan the Flames",
+   "Fan a barbecue so every steak cooks evenly.",
+   [
+    2,
+    2,
+    1,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Cooking toy."
+  ],
+  [
+   "Ring the Bell",
+   "Hit a strongman bell with timed swings at a fair.",
+   [
+    3,
+    1,
+    1,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "15/30. Strongman fair games are common."
+  ],
+  [
+   "Hold the Door",
+   "Hold a door for a stream of people without the cat escaping.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Funny but thin."
+  ],
+  [
+   "Flick Football",
+   "Flick a paper football through finger goalposts.",
+   [
+    3,
+    1,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "16/30. Paper football flick is a known game."
+  ],
+  [
+   "Shake to Mix",
+   "Shake cocktail shakers in rhythm to fill orders.",
+   [
+    2,
+    2,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. Rhythm toy."
+  ],
+  [
+   "Stamp the Grapes",
+   "Stomp grapes in a vat to hit the juice target.",
+   [
+    2,
+    3,
+    1,
+    3,
+    5,
+    1
+   ],
+   "cut",
+   "15/30. A toy."
+  ],
+  [
+   "Drag the Cloud",
+   "Drag rain clouds to put out a spreading wildfire.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Douse and Rain Maker came before."
+  ],
+  [
+   "Toss the Pancake",
+   "Toss pancakes higher each time to land them on the ceiling fan.",
+   [
+    3,
+    2,
+    1,
+    3,
+    5,
+    1
+   ],
+   "cut",
+   "15/30. Pancake themes repeat."
+  ],
+  [
+   "Kick the Can",
+   "Kick a can through a street without hitting windows.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Thin."
+  ],
+  [
+   "Bounce the Baby",
+   "Bounce a baby on your knee to stop it crying in rhythm.",
+   [
+    2,
+    3,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Thin; sensitive theme."
+  ],
+  [
+   "Scrape the Ice",
+   "Scrape a car's windscreen clear before the boss passes.",
+   [
+    2,
+    3,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "14/30. Chore toy."
+  ],
+  [
+   "Peel the Orange",
+   "Peel an orange in one spiral strip.",
+   [
+    3,
+    3,
+    1,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "17/30. Satisfying toy; one level."
+  ],
+  [
+   "Snap the Twig",
+   "Step through a forest without snapping twigs near deer.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Stealth toy; close to Squeaky Floorboards."
+  ],
+  [
+   "Roll the Dough Ball",
+   "Roll a dough ball across flour to gather toppings.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Katamari-like."
+  ],
+  [
+   "Stack the Chairs",
+   "Stack caf\u00e9 chairs at closing time before the owner locks up.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Stacking skin."
+  ],
+  [
+   "Tap the Keg",
+   "Tap kegs so every glass fills just right at a festival.",
+   [
+    2,
+    1,
+    1,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "12/30. Pour toy."
+  ]
+ ],
+ "apps": [
+  [
+   "Sleep sounds mixer",
+   "Mix rain, fan and noise sounds.",
+   "cut",
+   "Saturated; free apps."
+  ],
+  [
+   "Shared shopping list",
+   "Lists shared between housemates.",
+   "cut",
+   "AnyList, Bring! and free notes."
+  ],
+  [
+   "Pet insurance comparison",
+   "Compare pet policies.",
+   "cut",
+   "Regulated; comparison sites dominate."
+  ],
+  [
+   "Freelancer tax estimator",
+   "Quarterly tax estimates.",
+   "cut",
+   "Country-specific and liability; free calculators."
+  ],
+  [
+   "Event photo sharing QR",
+   "Guests upload photos to one album.",
+   "cut",
+   "The Guest and free shared albums."
+  ],
+  [
+   "Kids' bedtime story generator",
+   "Personalised bedtime stories.",
+   "cut",
+   "AI output; Paddle risk; free rivals."
+  ],
+  [
+   "Hotel minibar inventory",
+   "Track minibar stock for small hotels.",
+   "cut",
+   "Hotel PMS includes it; sales-led."
+  ],
+  [
+   "Dog sitter handover notes",
+   "Care notes for pet sitters.",
+   "cut",
+   "Free notes and Rover's tools."
+  ],
+  [
+   "Garden pest identifier",
+   "Identify pests by photo.",
+   "cut",
+   "Free apps; AI-ID risk."
+  ],
+  [
+   "Online course certificate maker",
+   "Certificates for course creators.",
+   "cut",
+   "Free generators and Canva."
+  ],
+  [
+   "Volunteer shift sign-up",
+   "Sign-up sheets for volunteers.",
+   "cut",
+   "SignUpGenius is free."
+  ],
+  [
+   "New Year resolution tracker",
+   "Track resolutions with check-ins.",
+   "cut",
+   "Seasonal; habit apps cover it."
+  ],
+  [
+   "Boat maintenance log",
+   "Service log for small boats.",
+   "cut",
+   "Tiny market; spreadsheets."
+  ],
+  [
+   "Expat document checklist",
+   "Document lists per country move.",
+   "cut",
+   "Free government guides; liability."
+  ],
+  [
+   "Speedrun timer",
+   "Split timer for speedrunners.",
+   "cut",
+   "LiveSplit is free."
+  ],
+  [
+   "Coffee subscription tracker",
+   "Track bean subscriptions and ratings.",
+   "cut",
+   "Tiny problem."
+  ],
+  [
+   "Model railway inventory",
+   "Catalogue model trains.",
+   "cut",
+   "Tiny market; spreadsheets."
+  ],
+  [
+   "Karaoke queue manager",
+   "Queue singers at karaoke nights.",
+   "cut",
+   "Free apps; venue tools."
+  ],
+  [
+   "Classroom seating chart",
+   "Seating plans for teachers.",
+   "cut",
+   "Free tools (Class Charts free tier)."
+  ],
+  [
+   "Moving cost estimator",
+   "Estimate move costs.",
+   "cut",
+   "Free calculators from movers."
+  ]
+ ]
+}
