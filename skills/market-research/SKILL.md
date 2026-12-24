@@ -25,3 +25,6 @@ Market trends, seasonal calendar windows, app store and web game charts, TikTok 
 - Build experience: start every product from the relevant playbooks and record concrete lessons (numbers, what worked, mistakes) after every launch, win or failure.
 
 - Recompute any money arithmetic by code before committing, and label each market figure as sourced or as an assumption (2026-12-08 audit: two Gumroad figures wrong).
+
+## Daily portal status check (added 2026-12-24)
+Every daily scan opens the CrazyGames developer docs and announcements, and any page the developer dashboard links to. It looks for submission pauses, limits on submission counts, or cooldowns, and records the result even when nothing has changed. On 24 Dec we missed a holiday pause that ran from 21 Dec to 10 Jan. We learned about it only when the owner opened the dashboard. Do the same check for every portal where a submission is pending.
