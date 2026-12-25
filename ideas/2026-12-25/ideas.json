@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-25",
+ "trend_note": "No new scan since the 21 Dec weekly deep scan, which found no platform changes. Since 24 Dec, Feras's taste is the bar: Echo Pip is the only built game he likes, so ideas were also judged on whether they are as catchy as Echo Pip. Scoring still follows the 18 Dec data (hypercasual and puzzle lead, mostly adult players) and the 16 Dec cover study (one expressive focal point). New ideas were checked against all earlier names, pitches and the queue's mechanics.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3.",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Pounce",
+   "A fox hunts mice hidden under snow. You never see them: each squeak sends a ripple across the surface. Tap where the mouse will be, and a longer leap dives deeper.",
+   [
+    4,
+    4,
+    3,
+    4,
+    4,
+    3
+   ],
+   "pass",
+   "22/30. Passes. The hook is the famous clip of a fox diving head-first into snow, and the rule is new: the target is hidden, so you read signals (ripples) and lead the mouse. It has the same 'act on what you can't see' feel as Echo Pip. Deep mice need longer leaps, and an owl takes the noisiest mouse, so position and order matter. Preview tested over 60 runs a level: idle never wins and random leaping wins at most 13%. A bot that sees only ripples wins 95%, 65% and 70% of runs when sharp, and 85%, 25% and 42% when slow and sloppy. Depth is only 3, so a real build needs more variety in later fields (mouse types, wind, ice crust)."
+  ],
+  [
+   "Ink Squid Escape",
+   "A squid squirts ink clouds to hide from a hunter's eye; the cloud thins over time.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Hide-in-cover loop is familiar stealth."
+  ],
+  [
+   "Cookie Cutter Rush",
+   "Cut cookies from rolled dough with the least waste before it dries.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Packing puzzle; Originality 2."
+  ],
+  [
+   "Avalanche Surfer",
+   "Surf the front of an avalanche, staying just ahead of the snow.",
+   [
+    3,
+    2,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Endless-runner skin; Originality 2."
+  ],
+  [
+   "Whisker Width",
+   "A cat checks gaps with its whiskers; widen or narrow your cat to slip through.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Size-to-fit overlaps queued Puff."
+  ],
+  [
+   "Woodpecker Drum",
+   "Peck a tree at the right spots to make a hole for your nest without hitting knots.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Thin loop."
+  ],
+  [
+   "Bat Swarm",
+   "Lead a swarm of bats out of a cave at dusk.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Overlaps Echo Pip's cave and bat."
+  ],
+  [
+   "Glacier Calving",
+   "Chip a glacier so the falling chunk makes a wave that carries a seal home.",
+   [
+    3,
+    3,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "15/30. Wave physics is heavy; weak trend."
+  ],
+  [
+   "Fridge Tetris",
+   "Fit the week's shopping into a tiny fridge before the door closes.",
+   [
+    3,
+    1,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Packing puzzle (Tetris-like); Originality 1."
+  ],
+  [
+   "Lighthouse Moth",
+   "A moth must reach the light but each lamp it passes pulls it off course.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Moth is Echo Pip's food; gravity-well steering repeats."
+  ],
+  [
+   "Seal Ball Balance",
+   "A seal balances a growing stack of balls on its nose.",
+   [
+    3,
+    2,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Stack balancer; Originality 2."
+  ],
+  [
+   "Sloth Crossing",
+   "A sloth crosses a jungle road one slow grip at a time; plan grips between trucks.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Slow by design; Frogger-like timing."
+  ],
+  [
+   "Armadillo Roll",
+   "Curl into a ball to roll downhill, uncurl to stop and grip.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Roll/stop toggle overlaps queued Puff's hold/release idea."
+  ],
+  [
+   "Narwhal Joust",
+   "Narwhals joust under the ice; tusk-length trades speed for reach.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Arena brawl overlaps queued Spin Rumble."
+  ],
+  [
+   "Walrus Haul",
+   "Walruses climb onto a floe; crowd it without tipping it.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Overlaps queued Floe (floe balance)."
+  ],
+  [
+   "Toucan Toss",
+   "A toucan flicks fruit with its beak into chicks' mouths.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Toss-into-target; Originality 2."
+  ],
+  [
+   "Axolotl Regrow",
+   "Lose limbs to escape and regrow them over time to reach new places.",
+   [
+    3,
+    4,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. Original idea, but limb rules are hard to read in portrait and slow."
+  ],
+  [
+   "Capybara Hot Spring",
+   "Stack animals on a calm capybara in a hot spring before it dozes off.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "19/30. Strong trend and cover, but it is a stacking game; depth fails."
+  ],
+  [
+   "Meerkat Lookout",
+   "Pop meerkats up from holes to spot eagles; too many up scares off food.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Whack-a-mole in reverse; thin."
+  ],
+  [
+   "Pelican Scoop",
+   "Dive to scoop fish, but a full pouch makes you heavy.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Dive-and-collect; Originality 2."
+  ],
+  [
+   "Ostrich Head Hide",
+   "Bury your head at the right moment; stay up too long and the lion sees you.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Red-light-green-light timing; depth fails."
+  ],
+  [
+   "Pangolin Bowl",
+   "A pangolin curls up and is bowled down an alley by kids.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Bowling skin."
+  ],
+  [
+   "Puffin Fish Stack",
+   "Carry as many fish as possible in a puffin's beak before gulls steal them.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Carry-limit runner; thin."
+  ],
+  [
+   "Koala Hop",
+   "Koalas hop between swaying trees; wait for sway to line up.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Timing hopper; Originality 2."
+  ],
+  [
+   "Wombat Cube",
+   "Wombats make cube-shaped droppings; stack them into a wall to mark territory.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Original fact, but it is a stacker and the joke risks portal review."
+  ],
+  [
+   "Seahorse Dad",
+   "A seahorse dad carries eggs; protect the pouch from crabs while drifting.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Escort-and-dodge; thin."
+  ],
+  [
+   "Mantis Strike",
+   "A mantis waits motionless, then strikes the fly in a single frame.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Reaction-time test; depth fails."
+  ],
+  [
+   "Dragonfly Hover",
+   "Hover a dragonfly over a pond eating midges while frogs leap.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Dodge-and-collect flyer."
+  ],
+  [
+   "Scarab Dung Ball",
+   "Roll a dung ball uphill; it grows as you collect and gets harder to push.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Katamari-like growth; weak trend."
+  ],
+  [
+   "Termite Mound",
+   "Build a mound so wind cools the queen's chamber.",
+   [
+    2,
+    4,
+    2,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "14/30. Original but slow and abstract."
+  ],
+  [
+   "Accordion Bridge",
+   "Stretch and squeeze an accordion bridge for walkers.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Extend/retract timing; overlaps old bridge ideas."
+  ],
+  [
+   "Kazoo Band",
+   "Hum into a kazoo to herd geese.",
+   [
+    2,
+    3,
+    1,
+    3,
+    2,
+    1
+   ],
+   "cut",
+   "12/30. Mic input fails on portals."
+  ],
+  [
+   "Typewriter Race",
+   "Type the letters that fall before the page fills.",
+   [
+    3,
+    1,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Typing game genre; Originality 1."
+  ],
+  [
+   "Metronome Walk",
+   "Cross a bridge in time with a metronome that keeps changing tempo.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Rhythm-runner; Originality 2."
+  ],
+  [
+   "Abacus Bandit",
+   "Slide abacus beads to make change before a shopkeeper notices.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Math drill with a skin."
+  ],
+  [
+   "Sundial Shadow",
+   "Move a sundial's gnomon so the shadow points to the right hour.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Slow, thin loop."
+  ],
+  [
+   "Kaleidoscope Match",
+   "Twist a kaleidoscope until the pattern matches the target.",
+   [
+    2,
+    3,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Pretty, but a rotate-to-match puzzle."
+  ],
+  [
+   "Periscope Spy",
+   "Raise a periscope to spot ships and dive before they see you.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Peek-and-hide timing; thin."
+  ],
+  [
+   "Anvil Drop",
+   "Drop anvils from a cliff on cartoon villains' carts.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Drop-on-target; Originality 2."
+  ],
+  [
+   "Umbrella Drift",
+   "Open and close an umbrella to drift down from a roof in rain and wind.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Overlaps Hot Air Post's wind bands and Puff's hold/release."
+  ],
+  [
+   "Yak Caravan",
+   "Lead a line of yaks over a mountain pass; each yak follows the one ahead a beat late.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Follow-the-leader snake variant."
+  ],
+  [
+   "Manatee Mower",
+   "A manatee grazes seagrass while boats pass; surface for air between them.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Breath-meter dodge; thin."
+  ],
+  [
+   "Tapir Tag",
+   "Tag game in a rainforest where the tapir hides by standing still in shadows.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Hide-and-seek AI is costly; weak hook."
+  ],
+  [
+   "Okapi Stripe",
+   "Line up an okapi's stripes with reeds to hide from a leopard.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Alignment hide; thin."
+  ],
+  [
+   "Lemur Leap Chain",
+   "Lemurs leap tree to tree holding tails; the chain swings as one.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Chain physics is costly; weak trend."
+  ],
+  [
+   "Tarsier Stare",
+   "Huge-eyed tarsier at night: stare at insects to freeze them, but blink to rest.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Original stare verb, but a thin loop; dark-night look overlaps Echo Pip."
+  ],
+  [
+   "Iguana Sunbathe",
+   "Shuffle iguanas between sun and shade to keep each at the right heat.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Slow management toy."
+  ],
+  [
+   "Starfish Cling",
+   "A starfish clings with five arms; release arms one by one to crawl up a tide pool wall.",
+   [
+    3,
+    4,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Original limb verb, but fiddly on touch and slow."
+  ],
+  [
+   "Harmonica Wind",
+   "Breathe in and out (hold/release) to blow and suck leaves along a path.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Hold/release overlaps Puff."
+  ],
+  [
+   "Bellows Forge",
+   "Pump bellows to keep a forge at the right heat while hammering a sword.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Two-meter juggling; weak trend."
+  ]
+ ],
+ "apps": [
+  [
+   "Gift Return Tracker",
+   "Tracks post-holiday return windows and refunds across shops.",
+   "cut",
+   "Free in every email app and shopping app; no payers."
+  ],
+  [
+   "New Year Habit Bet",
+   "Stake money on a habit; lose it if you miss.",
+   "cut",
+   "Real-money stakes need licences; Paddle won't take it."
+  ],
+  [
+   "Invoice for Tutors",
+   "Simple invoices and session logs for private tutors.",
+   "cut",
+   "Crowded with free invoicing tools (Wave, Zoho)."
+  ],
+  [
+   "Resume Gap Explainer",
+   "Writes how to explain CV gaps.",
+   "cut",
+   "Content generation is on Paddle's prohibited list; free chat assistants do it."
+  ],
+  [
+   "Garage Sale Pricer",
+   "Price items for a yard sale from photos.",
+   "cut",
+   "AI output product; free marketplace estimates; no proven payers."
+  ],
+  [
+   "Jet Lag Planner",
+   "Light and sleep schedule for long flights.",
+   "cut",
+   "Timeshifter charges, but free alternatives and we lack the science edge."
+  ],
+  [
+   "Allergy Menu Cards",
+   "Printable allergy cards in many languages for travel.",
+   "cut",
+   "Cheap one-off; paid demand thin; free templates exist."
+  ],
+  [
+   "Board Game Score Pad",
+   "Score sheets for many board games.",
+   "cut",
+   "Free score apps; no payers."
+  ],
+  [
+   "Rent Split Calculator",
+   "Fair rent split by room size.",
+   "cut",
+   "Free web calculators do it."
+  ],
+  [
+   "Recital Practice Timer",
+   "Practice timer and log for music students.",
+   "cut",
+   "Free apps exist; teachers rarely pay."
+  ],
+  [
+   "Freelancer Rate Card",
+   "Builds a rate card PDF for freelancers.",
+   "cut",
+   "One-off, free templates; weak demand proof."
+  ],
+  [
+   "Car Seat Expiry",
+   "Tracks child car-seat expiry dates.",
+   "cut",
+   "Too niche to pay; free reminders."
+  ],
+  [
+   "Running Route Maker",
+   "Plans loops of a given length.",
+   "cut",
+   "Free in Strava and on-the-go maps."
+  ],
+  [
+   "Language Flash Stories",
+   "Short stories at your level for language learners.",
+   "cut",
+   "Crowded (LingQ, Readlang, Duolingo Stories free); content generation risk."
+  ],
+  [
+   "Tip Pool Splitter",
+   "Splits shared tips among restaurant staff by hours.",
+   "cut",
+   "Built into payroll tools (7shifts, Square); free calculators."
+  ],
+  [
+   "Visa Day Counter",
+   "Counts Schengen 90/180 days.",
+   "cut",
+   "Free official calculator from the EU and free apps."
+  ],
+  [
+   "Sub Cancel Reminder",
+   "Reminds you to cancel free trials.",
+   "cut",
+   "Free in banking apps (Revolut, Rocket Money free tier)."
+  ],
+  [
+   "Pantry Expiry Scan",
+   "Scan items and get expiry alerts.",
+   "cut",
+   "Free apps exist; low payers."
+  ],
+  [
+   "Golf Score Card",
+   "Simple golf scoring with handicaps.",
+   "cut",
+   "Free incumbents (18Birdies, GHIN)."
+  ],
+  [
+   "Wedding Gift Ledger",
+   "Tracks gifts and thank-you notes after a wedding.",
+   "cut",
+   "Free in registry sites and spreadsheets."
+  ]
+ ]
+}

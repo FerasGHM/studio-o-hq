@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pounce: preview</title>
+<style>html,body{margin:0;height:100%;background:#0b1530;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;position:absolute;inset:0;margin:auto}</style></head><body><canvas id="c"></canvas>
+<script>
+{
+const VH=960;let VW=540;const cv=document.getElementById('c'),g=cv.getContext('2d');
+let sc=1;function fit(){const d=devicePixelRatio||1;VW=Math.round(Math.max(440,Math.min(1500,innerWidth/innerHeight*VH)));sc=Math.min(innerWidth/VW,innerHeight/VH);cv.style.width=VW*sc+'px';cv.style.height=VH*sc+'px';cv.width=VW*sc*d;cv.height=VH*sc*d;g.setTransform(sc*d,0,0,sc*d,0,0)}
+addEventListener('resize',fit);fit();
+let ac=null;function au(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function tone(f,t,type='sine',v=.07,f2,pan=0){if(!ac||window.__silent)return;const o=ac.createOscillator(),gn=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+t);gn.gain.setValueAtTime(v,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);if(p){p.pan.value=pan;o.connect(gn).connect(p).connect(ac.destination)}else o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
+// world: a 440-wide snowfield seen from the side. Mice move hidden under the snow; only their squeaks show as glowing ripples.
+const CW=440,SURF=620,X0=()=>(VW-CW)/2;
+const LV=[
+{name:'First snow',time:45,pounces:8,goal:3,mice:[[90,32,30,1.1],[260,-28,30,1.3],[360,24,30,1.2]],owl:0},
+{name:'Deep crust',time:45,pounces:7,goal:4,mice:[[70,34,30,1.2],[200,-30,75,1.4],[330,30,75,1.3],[400,-36,30,1.1],[150,26,75,1.5]],owl:0},
+{name:'Owl hour',time:50,pounces:8,goal:4,mice:[[60,38,30,1.1],[180,-34,75,1.3],[300,32,30,1.2],[380,-40,75,1.4],[120,30,30,1.3],[250,-28,75,1.2]],owl:8}];
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mk(li,seed){const L=LV[li],R=rng(seed||1);return{t:0,R,fox:{x:CW/2,st:'stand',t0:0,T:0,fx:CW/2,tx:CW/2,h:0,D:0,rec:0},mice:L.mice.map((m,i)=>({id:i,x:m[0],vx:m[1],d:m[2],p:m[3],k:R()*m[3],alive:1,flee:0})),ripples:[],caught:0,pounces:L.pounces,owlT:L.owl,ev:[],res:''}}
+function leap(S,tx){const F=S.fox;if(F.st!=='stand'||S.pounces<=0||S.res)return false;tx=Math.max(20,Math.min(CW-20,tx));const d=Math.max(40,Math.abs(tx-F.x));F.st='air';F.fx=F.x;F.tx=tx;F.t0=S.t;F.T=.35+d/450;F.h=50+d*.55;F.D=20+d*.28;S.pounces--;S.ev.push('leap');return true}
+function sim(S,L,dt){if(S.res)return;S.t+=dt;S.ev.length=0;const R=S.R;
+ for(const m of S.mice){if(!m.alive)continue;if(m.flee>0)m.flee-=dt;if(R()<.18*dt)m.vx=-m.vx;m.x+=m.vx*(m.flee>0?2:1)*dt;if(m.x<20){m.x=20;m.vx=Math.abs(m.vx)}if(m.x>CW-20){m.x=CW-20;m.vx=-Math.abs(m.vx)}
+  m.k-=dt;if(m.k<=0){m.k=m.p*(.8+.4*R());S.ripples.push({x:m.x,d:m.d,t:S.t,id:m.id});S.ev.push('sq:'+m.x.toFixed(0)+':'+m.d)}}
+ S.ripples=S.ripples.filter(r=>S.t-r.t<1.6);
+ const F=S.fox;if(F.st==='air'){const u=(S.t-F.t0)/F.T;F.x=F.fx+(F.tx-F.fx)*Math.min(1,u);if(u>=1){F.st='dive';F.rec=.55;let hit=null;for(const m of S.mice)if(m.alive&&Math.abs(m.x-F.tx)<26&&m.d<=F.D){hit=m;break}
+   if(hit){hit.alive=0;S.caught++;S.ev.push('catch')}else{for(const m of S.mice)if(m.alive&&Math.abs(m.x-F.tx)<90){m.flee=1.5;m.vx=Math.sign(m.x-F.tx||1)*Math.abs(m.vx)}S.ev.push(Math.min(...S.mice.filter(m=>m.alive).map(m=>Math.abs(m.x-F.tx)))<26?'shallow':'miss')}}}
+ else if(F.st==='dive'){F.rec-=dt;if(F.rec<=0)F.st='stand'}
+ if(L.owl){S.owlT-=dt;if(S.owlT<=0){S.owlT=L.owl;const rs=S.ripples.filter(r=>S.mice[r.id].alive).sort((a,b)=>b.t-a.t);if(rs.length){S.mice[rs[0].id].alive=0;S.ev.push('owl:'+S.mice[rs[0].id].x.toFixed(0))}}}
+ const left=S.mice.filter(m=>m.alive).length;
+ if(S.caught>=L.goal)S.res='win';else if(S.t>=L.time)S.res='lose:time';else if(S.pounces<=0&&F.st==='stand')S.res='lose:pounces';else if(S.caught+left<L.goal)S.res='lose:owl'}
+let lv=0,L=LV[0],S=null,state='title',parts=[],owlFx=null,hint=1,stars=0,seed=1,tt=0;
+function load(i){lv=i;L=LV[i];seed=(seed*7919+13)%100000+1;S=mk(i,seed);state='play';parts=[];owlFx=null;hint=i===0?1:0}
+window.__pounce={LV,mk,sim,leap,load,get S(){return S},get L(){return L},get state(){return state},CW,SURF};
+const WHY={'lose:time':'Out of time. Catch them faster','lose:pounces':'Out of leaps. Wait for two squeaks before you jump','lose:owl':'The owl took too many. Catch the noisy ones first'};
+function step(dt){if(state!=='play')return;sim(S,L,dt);for(const e of S.ev){if(e.startsWith('sq:')){const [,x,d]=e.split(':');tone(+d>50?1250:1700,.08,'triangle',.05,+d>50?1050:1500,(x/CW)*2-1)}
+ if(e==='leap')tone(300,.25,'sine',.05,600);if(e==='catch'){tone(660,.12,'triangle',.08);setTimeout(()=>tone(990,.18,'triangle',.07),90);burst(S.fox.tx,SURF,'#fff')}
+ if(e==='miss'||e==='shallow'){tone(180,.2,'sine',.06,120);burst(S.fox.tx,SURF,'#cfe3ff')}if(e.startsWith('owl:')){owlFx={x:+e.split(':')[1],t:1.2};tone(420,.4,'sine',.06,280)}}
+ if(S.res){state='done';const l=L;stars=S.res==='win'?1+(S.pounces>=2?1:0)+(S.t<l.time*.6?1:0):0;if(S.res==='win')[523,659,784,1046].forEach((f,k)=>setTimeout(()=>tone(f,.22,'triangle',.07),k*100));else tone(200,.5,'triangle',.07,90)}}
+function burst(x,y,c){for(let i=0;i<22;i++){const a=-Math.PI*Math.random();parts.push({x,y,vx:Math.cos(a)*160*Math.random(),vy:Math.sin(a)*220*Math.random()-40,l:.9,c})}}
+function down(){au();if(state==='title'){load(0);return true}if(state==='done'){load(S.res==='win'?(lv+1)%LV.length:lv);return true}return false}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/sc,y=(e.clientY-r.top)/sc;if(state==='play'&&x>VW-120&&y<60){load(lv);return}if(down())return;if(leap(S,x-X0()))hint=0});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){down()}if(e.code==='KeyR'&&state!=='title')load(lv)});
+function text(s,x,y,sz,col='#fff',al='center'){g.lineJoin='round';g.font=`800 ${sz}px system-ui,sans-serif`;g.textAlign=al;g.lineWidth=sz/5;g.strokeStyle='rgba(5,10,30,.8)';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
+const STARS=[...Array(70)].map((_,i)=>[(i*.6180339)%1,((i*.7548777)%1)*.55,(i%3)+1]);
+function sky(){const gr=g.createLinearGradient(0,0,0,SURF);gr.addColorStop(0,'#060b22');gr.addColorStop(1,'#1c2d5e');g.fillStyle=gr;g.fillRect(0,0,VW,SURF);
+ g.globalAlpha=.25+.1*Math.sin(tt*.5);const ag=g.createLinearGradient(0,120,0,380);ag.addColorStop(0,'rgba(80,255,190,0)');ag.addColorStop(.5,'rgba(80,255,190,.5)');ag.addColorStop(1,'rgba(80,255,190,0)');g.fillStyle=ag;g.beginPath();g.moveTo(0,260);for(let x=0;x<=VW;x+=40)g.lineTo(x,200+Math.sin(x*.01+tt*.4)*50);g.lineTo(VW,330);for(let x=VW;x>=0;x-=40)g.lineTo(x,300+Math.sin(x*.013+tt*.3)*40);g.fill();g.globalAlpha=1;
+ g.fillStyle='#fff';for(const s of STARS){g.globalAlpha=.4+.4*Math.sin(tt*2+s[0]*20);g.fillRect(s[0]*VW,s[1]*SURF,s[2],s[2])}g.globalAlpha=1;
+ g.fillStyle='#e9f0ff';g.beginPath();g.arc(VW*.8,110,34,0,7);g.fill();g.fillStyle='#1b2a57';g.beginPath();g.arc(VW*.8+14,102,30,0,7);g.fill();
+ g.fillStyle='#0f1a3d';for(let i=0;i<9;i++){const x=(i/8)*VW;g.beginPath();g.moveTo(x-40,SURF);g.lineTo(x,SURF-90-(i%3)*30);g.lineTo(x+40,SURF);g.fill()}
+ const sg=g.createLinearGradient(0,SURF,0,VH);sg.addColorStop(0,'#aebde8');sg.addColorStop(.25,'#7d8fc4');sg.addColorStop(1,'#3a4a80');g.fillStyle=sg;g.fillRect(0,SURF,VW,VH-SURF)}
+function fox(x,y,ang,pose){g.save();g.translate(x,y);g.rotate(ang);
+ g.fillStyle='#ef7d3c';g.beginPath();g.ellipse(0,0,30,15,0,0,7);g.fill();
+ g.beginPath();g.moveTo(-26,-2);g.quadraticCurveTo(-60,-20,-64,6);g.quadraticCurveTo(-50,14,-26,6);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(-60,4,7,5,0,0,7);g.fill();
+ g.fillStyle='#ef7d3c';g.beginPath();g.ellipse(30,-8,15,12,0,0,7);g.fill();g.beginPath();g.moveTo(38,-8);g.lineTo(52,-2);g.lineTo(38,2);g.fill();
+ g.beginPath();g.moveTo(24,-16);g.lineTo(28,-32);g.lineTo(34,-17);g.fill();g.beginPath();g.moveTo(32,-16);g.lineTo(38,-30);g.lineTo(41,-14);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.ellipse(36,-2,9,5,0,0,7);g.fill();g.fillStyle='#1a1a2e';g.beginPath();g.arc(52,-2,2.5,0,7);g.fill();g.beginPath();g.arc(35,-11,2.2,0,7);g.fill();
+ if(pose!=='air'){g.strokeStyle='#3a2416';g.lineWidth=5;g.lineCap='round';for(const lx of[-16,-6,12,20]){g.beginPath();g.moveTo(lx,8);g.lineTo(lx+(lx>0?2:-2),24);g.stroke()}}
+ g.restore()}
+function ripple(r){const a=(S.t-r.t)/1.6,deep=r.d>50,al=Math.max(0,1-a);g.save();g.shadowColor='#bff8ff';g.shadowBlur=18;g.strokeStyle=`rgba(225,252,255,${al})`;
+ const n=deep?3:1;for(let k=0;k<n;k++){const rad=10+a*90-k*16;if(rad<4)continue;g.lineWidth=deep?4:5;g.beginPath();g.ellipse(r.x,SURF+14,rad,rad*.3,0,0,7);g.stroke()}
+ if(a<.35){g.fillStyle=`rgba(255,255,255,${1-a/.35})`;g.beginPath();g.ellipse(r.x,SURF+14,7,3,0,0,7);g.fill();g.font='800 22px system-ui,sans-serif';g.textAlign='center';g.fillText(deep?'squeak':'eek!',r.x,SURF+60)}
+ g.restore()}
+function star(x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.fill()}
+function draw(){tt+=1/60;sky();
+ if(state==='title'){text('POUNCE',VW/2,230,92,'#ffb36b');text('A fox hunting by ear',VW/2,284,26);text('for mice under the snow',VW/2,318,26);fox(VW/2,SURF-60+Math.sin(tt*3)*8,1.1,'air');
+  const r={x:VW/2+60,d:30,t:-((tt%1.6))};const S0=S;S={t:0};g.save();ripple(r);g.restore();S=S0;
+  text('Mice hide under the snow.',VW/2,700,24,'#fff');text('Their squeaks ripple the surface.',VW/2,734,24,'#fff');text('Tap where the mouse WILL be.',VW/2,768,24,'#fff');text(Math.sin(tt*4)>0?'Tap or press Space':'',VW/2,840,26,'#ffb36b');return}
+ g.save();g.translate(X0(),0);
+ for(const r of S.ripples)ripple(r);
+ const F=S.fox;let fy=SURF-22,ang=0,pose='stand';if(F.st==='air'){const u=Math.min(1,(S.t-F.t0)/F.T);fy=SURF-22-F.h*4*u*(1-u);const dir=Math.sign(F.tx-F.fx)||1;ang=dir*(-.6+1.9*u);if(dir<0)ang=Math.PI-ang;pose='air'}else if(F.st==='dive'){fy=SURF+8;ang=Math.PI/2*.9;pose='air'}
+ if(F.st==='dive'){g.save();g.beginPath();g.rect(-50,0,CW+100,SURF+2);g.clip();fox(F.x,fy-6,1.4,'air');g.restore()}else{const flip=F.st==='air'&&Math.abs(ang)>Math.PI/2;g.save();if(flip){g.translate(F.x,fy);g.scale(-1,1);fox(0,0,Math.PI-ang,pose)}else fox(F.x,fy,ang,pose);g.restore()}
+ if(state==='done'){for(const m of S.mice)if(m.alive){g.fillStyle='rgba(60,40,40,.5)';g.beginPath();g.ellipse(m.x,SURF+m.d,10,6,0,0,7);g.fill()}}
+ for(const p of parts){p.x+=p.vx/60;p.y+=p.vy/60;p.vy+=500/60;p.l-=1/60;g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;parts=parts.filter(p=>p.l>0);
+ if(owlFx){owlFx.t-=1/60;const u=1-owlFx.t/1.2;const ox=owlFx.x+(u-.5)*300,oy=SURF-260+Math.abs(u-.5)*2*-200+200*(1-Math.abs(u-.5)*2);g.fillStyle='#5b4a6b';g.beginPath();g.ellipse(ox,oy,22,16,0,0,7);g.fill();g.beginPath();g.moveTo(ox-20,oy);g.lineTo(ox-60,oy-18);g.lineTo(ox-18,oy+8);g.fill();g.beginPath();g.moveTo(ox+20,oy);g.lineTo(ox+60,oy-18);g.lineTo(ox+18,oy+8);g.fill();g.fillStyle='#ffd166';g.beginPath();g.arc(ox-7,oy-4,4,0,7);g.arc(ox+7,oy-4,4,0,7);g.fill();if(owlFx.t<=0)owlFx=null}
+ g.restore();
+ g.fillStyle='rgba(5,10,30,.6)';g.fillRect(0,0,VW,60);text(`${lv+1}. ${L.name}`,16,40,24,'#fff','left');g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.roundRect(VW-116,10,106,40,10);g.fill();text('Restart',VW-63,38,20);
+ text(`Mice ${S.caught}/${L.goal}`,16,92,22,'#ffb36b','left');text(`Leaps ${S.pounces}`,16,122,20,'#cfe3ff','left');
+ g.fillStyle='rgba(255,255,255,.2)';g.fillRect(20,VH-40,VW-40,8);g.fillStyle='#ffb36b';g.fillRect(20,VH-40,(VW-40)*Math.max(0,1-S.t/L.time),8);
+ if(hint&&state==='play'){text('Watch the ripples.',VW/2,420,26);text('Tap where the mouse will be.',VW/2,456,24);text('Long leaps dive deeper.',VW/2,490,22,'#bfe3ff')}
+ if(lv===1&&state==='play'&&S.t<4){text('Triple rings mean a deep mouse.',VW/2,440,24,'#bfe3ff');text('Leap from farther away to reach it.',VW/2,474,22)}
+ if(lv===2&&state==='play'&&S.t<4){text('The owl hunts by ear too.',VW/2,440,24,'#ffd166');text('Catch the noisy mice first.',VW/2,474,22)}
+ if(state==='done'){g.fillStyle='rgba(5,10,30,.6)';g.fillRect(0,0,VW,VH);if(S.res==='win'){text('GOT THEM!',VW/2,380,70,'#80ed99');for(let i=0;i<3;i++){g.fillStyle=i<stars?'#ffd166':'rgba(255,255,255,.25)';star(VW/2-60+i*60,450,22)}text('Stars: catch them, 2 spare leaps, fast',VW/2,500,20);text(lv<LV.length-1?'Tap for the next field':'Tap to play again',VW/2,550,26,'#ffb36b')}
+  else{text('HUNGRY',VW/2,380,70,'#ef476f');text(WHY[S.res],VW/2,430,20);text('Tap to try again',VW/2,490,26,'#ffb36b')}}}
+let last=performance.now(),acc=0;function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;acc+=dt;while(acc>=1/60){acc-=1/60;step(1/60)}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+}
+</script></body></html>
