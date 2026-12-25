@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage.Shared
 local Brain = require(Shared.Brain)
+local Lesson = require(Shared.Lesson)
 local Moves = require(Shared.Moves)
 local Net = require(Shared.Net)
 local Progress = require(Shared.Progress)
@@ -127,7 +128,19 @@ local function begin(a: Player, b: Player?)
 		else
 			local level, elements, loadout = botFor(da, a)
 			local model, name = Match.makeBot(level, elements, rng)
-			match:add({ brain = Brain.new(level, function() return rng:NextNumber() end), model = model, name = name }, elements, loadout, level >= 2)
+			local brain = Brain.new(level, function() return rng:NextNumber() end)
+			match:add({ brain = brain, model = model, name = name }, elements, loadout, level >= 2)
+			local due = Lesson.due(da)
+			if due then
+				if due == "fight" then brain.p = Brain.Gentle end
+				brain.drill = "stand"
+				match.lesson = Lesson.new(due, 1, brain)
+				match.onLearned = function(kind: string)
+					da.learned = da.learned or {}
+					;(da.learned :: any)[kind] = true
+					task.spawn(Data.save, a)
+				end
+			end
 		end
 	end)
 	if not good then

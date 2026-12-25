@@ -162,6 +162,19 @@ function Hud.snapshot(me: any, foe: any)
 	cover(ref.ult.shade, 1 - math.clamp(me.ult / 100, 0, 1))
 	ref.combo.Text = if foe.combo >= 2 then foe.combo .. " HITS" else ""
 end
+-- A pulsing ring on the control a lesson is talking about.
+local ring: Instance? = nil
+function Hud.point(name: string?, element: string?)
+	if ring then ring:Destroy(); ring = nil end
+	local r = if not gui then nil elseif element then ref.elements[element] elseif name then ref[name] else nil
+	if not r then return end
+	local f = Ui.make("Frame", r.button, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 14, 1, 14), BackgroundTransparency = 1, ZIndex = 4 })
+	Ui.make("UICorner", f, { CornerRadius = if element then UDim.new(0, 20) else UDim.new(0.5, 0) })
+	local line = Ui.line(f, Ui.GOLD, 6)
+	TweenService:Create(f, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Size = UDim2.new(1, 34, 1, 34) }):Play()
+	TweenService:Create(line, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.45 }):Play()
+	ring = f
+end
 function Hud.banner(text: string, color: Color3?, time: number)
 	if not gui then return end
 	local b = ref.banner

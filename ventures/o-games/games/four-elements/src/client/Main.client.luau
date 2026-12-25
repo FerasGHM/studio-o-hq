@@ -14,6 +14,7 @@ local Anim = require(script.Parent.Anim)
 local Fx = require(script.Parent.Fx)
 local MoveFx = require(script.Parent.MoveFx)
 local Ground = require(script.Parent.Ground)
+local Coach = require(script.Parent.Coach)
 local Hud = require(script.Parent.Hud)
 local Menu = require(script.Parent.Menu)
 local Sfx = require(script.Parent.Sfx)
@@ -41,6 +42,7 @@ local function press(kind: string, value: any)
 	if guess then guess:press(kind, value, os.clock()) end
 end
 Hud.connect(press)
+Coach.connect(function() press("skip", true) end)
 
 -- Keyboard, mouse and gamepad. 1 to 4 pick an element directly.
 local KEY: { [Enum.KeyCode]: { any } } = {
@@ -52,6 +54,7 @@ UserInputService.InputBegan:Connect(function(i, handled)
 	if handled or not match then return end
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then press("strike", true); return end
 	if i.KeyCode == Enum.KeyCode.F or i.KeyCode == Enum.KeyCode.ButtonL2 then press("guard", true); return end
+	if i.KeyCode == Enum.KeyCode.X or i.KeyCode == Enum.KeyCode.ButtonSelect then Coach.skip(); return end
 	local k = KEY[i.KeyCode]
 	if k then press(k[1], k[2]); return end
 	local n = DIGIT[i.KeyCode]
@@ -315,7 +318,10 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 			Sfx.play("fight")
 			Sfx.music("fight")
 		end)
+	elseif kind == "lesson" and match then
+		Coach.say(info)
 	elseif kind == "end" and match then
+		Coach.close()
 		match.over = true
 		local mine = match
 		task.wait(2.6)

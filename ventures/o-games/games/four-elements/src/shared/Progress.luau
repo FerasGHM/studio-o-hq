@@ -3,7 +3,7 @@
 local Moves = require("./Moves")
 local Progress = {}
 
-export type Data = { v: number, level: number, xp: number, start: string, elements: { string }, skills: { [string]: boolean }, loadout: { [string]: { string } }, mute: { [string]: boolean }? }
+export type Data = { v: number, level: number, xp: number, start: string, elements: { string }, skills: { [string]: boolean }, loadout: { [string]: { string } }, mute: { [string]: boolean }?, learned: { [string]: boolean }? }
 
 -- What each level grants. New tools arrive often early, then slow down.
 Progress.Grants = {

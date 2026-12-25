@@ -8,6 +8,7 @@ local Arena = require(Shared.Arena)
 local Brain = require(Shared.Brain)
 local Fight = require(Shared.Fight)
 local Net = require(Shared.Net)
+local Lesson = require(Shared.Lesson)
 local Map = require(Shared.Map)
 local Push = require(Shared.Push)
 
@@ -22,7 +23,7 @@ function Match.new(origin: Vector3, onEnd: (any, number) -> ())
 	local arena = Arena.new(Map.SIZE, Map.SIZE, Map.baseAt)
 	return setmetatable({
 		origin = origin, arena = arena, fight = Fight.new(arena, function() return rng:NextNumber() end),
-		entries = {} :: { Entry }, inputs = {} :: { [number]: any }, walls = {} :: { [number]: BasePart }, acc = 0, snap = 0, ground = 0, countdown = 3, ready = false, over = false, onEnd = onEnd, rng = rng,
+		entries = {} :: { Entry }, inputs = {} :: { [number]: any }, walls = {} :: { [number]: BasePart }, acc = 0, snap = 0, ground = 0, countdown = 3, ready = false, over = false, onEnd = onEnd, rng = rng, lesson = nil :: any, onLearned = nil :: any,
 	}, Match)
 end
 
@@ -68,8 +69,18 @@ function Match.press(self: any, player: Player, kind: any, value: any)
 			if kind == "strike" or kind == "dash" or kind == "ult" then q[kind] = true
 			elseif kind == "guard" then q.guard = value == true
 			elseif kind == "skill" and (value == 1 or value == 2 or value == 3) then q.skill = value
+			elseif kind == "skip" and self.lesson then self:teach(self.lesson:skip(self.fight))
 			elseif kind == "swap" and type(value) == "string" and ELEMENTS[value] then q.swap = value end
 		end
+	end
+end
+-- One lesson at a time, always for the first fighter.
+function Match.teach(self: any, said: any)
+	if not said then return end
+	Net.Match:FireClient(self.entries[1].player, "lesson", said)
+	if said.step == "end" then
+		if self.onLearned then self.onLearned(self.lesson.kind) end
+		self.lesson = nil
 	end
 end
 local function finite(n: any): boolean return type(n) == "number" and n == n and math.abs(n) <= 1.5 end
@@ -141,6 +152,7 @@ function Match.step(self: any, dt: number)
 			end
 		end
 		local ev = self.fight:step(STEP, self.inputs)
+		if self.lesson then self:teach(self.lesson:step(self.fight, ev, self.inputs[1], STEP)) end
 		for _, q in self.inputs do q.strike, q.dash, q.ult, q.skill, q.swap = nil, nil, nil, nil, nil end
 		for _, e in ev do
 			if e.type == "impulse" then self:shove(e) end

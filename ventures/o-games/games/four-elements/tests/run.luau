@@ -7,6 +7,7 @@ local Progress = require("../src/shared/Progress")
 local Brain = require("../src/shared/Brain")
 local Guess = require("../src/shared/Guess")
 local H = require("./harness")
+local Lesson = require("../src/shared/Lesson")
 
 local fails, passes = 0, 0
 local function check(name: string, ok: boolean, detail: any?)
@@ -66,6 +67,75 @@ do
 	check("level 18 owns all 16 skills and 4 elements", n == 16 and #d.elements == 4, n)
 	check("second element within 8 fights", atElement2 <= 8, atElement2)
 	check("all elements within 60 fights", atAll <= 60, atAll)
+end
+
+-- The first-fight lesson, played by a pretend beginner with each element
+do
+	local function learner(e: string, act: boolean, seed: number)
+		local rng = H.rng(seed)
+		local teacher = Brain.new(1, rng)
+		teacher.p, teacher.drill = Brain.Gentle, "stand"
+		local lesson = Lesson.new("fight", 1, teacher)
+		local log, now, clock, lastPress, low, ended = {}, "", 0, 0, 120, nil
+		-- Does only what the prompt says, slowly. Afterwards taps strike and never guards.
+		local hands = { input = function(_, _, me: any, foe: any, dt: number)
+			clock += dt
+			local dx, dz = foe.x - me.x, foe.z - me.z
+			local d = math.max(0.1, math.sqrt(dx * dx + dz * dz))
+			local out: any = { moveX = 0, moveZ = 0, faceX = dx / d, faceZ = dz / d }
+			if not act and now ~= "end" then return out end
+			if d > 6 and now ~= "guard" and now ~= "" then out.moveX, out.moveZ = dx / d, dz / d end
+			if now == "guard" then out.guard = true end
+			if clock - lastPress > 0.4 and d < 8 then
+				lastPress = clock
+				if now == "strike" or now == "end" then out.strike = true
+				elseif now == "dash" then out.dash = true
+				elseif now == "skill" then out.skill = 1
+				elseif now == "react" then out.skill = 2 end
+			end
+			return out
+		end }
+		local s = Moves.Skills[e]
+		local r = H.duel({ level = 1, elements = { e }, slots = 2, brain = hands }, { level = 1, elements = { "Earth" }, slots = 2, brain = teacher }, seed, function(fight, ev, t)
+			fight.fighters[1].loadout[e] = { s[1].id, s[2].id }
+			local said = lesson:step(fight, ev, { moveX = if act then 1 else 0, moveZ = 0 }, 1 / 60)
+			if said and said.step ~= "done" and said.step ~= now then now = said.step; table.insert(log, now); if now == "end" then ended = t end end
+			if not lesson.over then low = math.min(low, fight.fighters[1].hp) end
+		end)
+		return r, table.concat(log, " "), ended, low
+	end
+	local wins, played, slow = 0, 0, 0
+	for _, e in ALL do
+		local good, worst = true, ""
+		for seed = 1, 25 do
+			local r, log, ended = learner(e, true, seed * 77)
+			if log ~= "move strike guard dash skill react end" then good, worst = false, log end
+			played += 1
+			if r.winner == 1 then wins += 1 end
+			slow = math.max(slow, ended or 999)
+		end
+		check("lesson finishes with " .. e, good, worst)
+	end
+	check("lesson takes under a minute", slow < 60, string.format("%.0f s", slow))
+	check("a beginner who only strikes usually wins the first fight", wins / played > 0.7, wins .. "/" .. played)
+	local idle, log, _, low = learner("Fire", false, 5)
+	check("an idle player is never knocked out in a lesson", log == "move" and low >= 45 and idle.b.hp > 0, log)
+	local d = Progress.new("Fire")
+	check("lesson due on the first fight only", Lesson.due(d) == "fight" and Lesson.due({ level = 1, elements = { "Fire" }, learned = { fight = true } }) == nil and Lesson.due({ level = 3, elements = { "Fire" } }) == nil)
+	check("switch lesson due with a second element", Lesson.due({ level = 5, elements = { "Fire", "Air" } }) == "swap" and Lesson.due({ level = 5, elements = { "Fire", "Air" }, learned = { swap = true } }) == nil)
+	local f = H.world(H.rng(3))
+	f:add(1, { "Fire", "Air" }, H.loadout({ "Fire", "Air" }, 2)); f:add(2, { "Earth" }, H.loadout({ "Earth" }, 2))
+	f.fighters[2].x = 10
+	local b = Brain.new(1, H.rng(4))
+	local l = Lesson.new("swap", 1, b)
+	local last
+	for i = 1, 240 do
+		local ev = f:step(1 / 60, { [1] = { moveX = 0, moveZ = 0, faceX = 1, faceZ = 0, swap = if i == 100 then "Air" else nil } })
+		last = l:step(f, ev, { moveX = 0, moveZ = 0 }, 1 / 60) or last
+	end
+	check("switch lesson clears on a switch", l.over and b.drill == nil and last.step == "end")
+	local k = Lesson.new("fight", 1, b)
+	check("a lesson can be skipped at once", k:skip(f).skipped and k.over and k:step(f, {}, { moveX = 0, moveZ = 0 }, 1 / 60) == nil)
 end
 
 local N = tonumber(process.args[1]) or 120

@@ -14,12 +14,15 @@ Brain.Levels = {
 	{ name = "Master", react = 0.25, guard = 0.62, combo = 0.95, swap = 0.9, escape = 0.85, rest = 0.08, arena = 1 },
 }
 
+-- The first opponent anyone meets: slow, rarely guards, leaves long pauses.
+Brain.Gentle = { name = "Novice", react = 0.7, guard = 0.03, combo = 0.08, swap = 0, escape = 0, rest = 2, arena = 0 }
+
 type Seen = { t: number, x: number, y: number, z: number, state: string, move: any, invuln: number }
 
 function Brain.new(level: number, rng: () -> number)
 	return setmetatable({
 		p = Brain.Levels[level], level = level, rng = rng, seen = {} :: { Seen }, time = 0, think = 0, rest = 0.6,
-		plan = "approach", side = 1, guardUntil = 0, judged = nil :: any, escapeFor = 0, escapeSaid = false, press = 0,
+		plan = "approach", side = 1, guardUntil = 0, judged = nil :: any, escapeFor = 0, escapeSaid = false, press = 0, drill = nil :: string?,
 	}, Brain)
 end
 export type Brain = typeof(Brain.new(1, math.random))
@@ -34,6 +37,21 @@ function Brain.input(self: Brain, fight: Fight.Fight, me: Fight.Fighter, foe: Fi
 	local d = math.max(0.01, math.sqrt(dx * dx + dz * dz))
 	local ux, uz = dx / d, dz / d
 	local out: Fight.Input = { moveX = 0, moveZ = 0, faceX = ux, faceZ = uz }
+
+	if self.drill then
+		-- Lesson partner: waits near the middle, or walks up and throws one slow, regular strike.
+		if me.state ~= "idle" then return out end
+		if self.drill == "jab" then
+			self.press -= dt
+			if d > 5.5 then out.moveX, out.moveZ = ux * 0.7, uz * 0.7
+			elseif self.press <= 0 then self.press = 1.8; out.strike = true end
+		else
+			self.press = 1
+			local far = math.sqrt(me.x ^ 2 + me.z ^ 2)
+			if far > 20 then out.moveX, out.moveZ = -me.x / far * 0.7, -me.z / far * 0.7 end
+		end
+		return out
+	end
 
 	if me.state == "stun" or me.state == "knocked" then
 		-- One decision per combo, once it is clearly a combo.
