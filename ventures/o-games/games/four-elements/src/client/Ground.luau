@@ -86,6 +86,7 @@ local function raise(t: Tile, at: number)
 	t.rock = rock
 end
 local function sinkRock(t: Tile)
+	Sfx.play("crumble", t.at)
 	for _, p in t.rock or {} do
 		TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = p.CFrame - Vector3.new(0, 9, 0) }):Play()
 		task.delay(0.4, function() p:Destroy() end)

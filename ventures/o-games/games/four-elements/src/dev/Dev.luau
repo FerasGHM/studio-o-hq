@@ -34,6 +34,27 @@ return function(host: { Data: any, matchOf: { [Player]: any } })
 			end
 			return true
 		end,
+		-- The bot walks up and strikes every `value` seconds. Guard is raised for you just in time, or never.
+		spar = function(value, p, m)
+			local every, parry = value[1], value[2]
+			local last, up = os.clock(), false
+			for i, e in m.entries do
+				if e.brain then
+					e.brain.input = function(_, _, f, o)
+						local dx, dz = o.x - f.x, o.z - f.z
+						local d = math.max(0.1, math.sqrt(dx * dx + dz * dz))
+						if parry then
+							local want = f.state == "startup" and f.t > 0.02
+							if want ~= up then up = want; m:press(p, "guard", want) end
+						end
+						local hit = os.clock() - last > every
+						if hit then last = os.clock() end
+						return { moveX = if d > 5 then dx / d else 0, moveZ = if d > 5 then dz / d else 0, faceX = dx / d, faceZ = dz / d, strike = hit }
+					end
+				end
+			end
+			return true
+		end,
 		-- Full bars, neutral states, clean ground.
 		fill = function(_, _, m)
 			for _, f in m.fight.fighters do

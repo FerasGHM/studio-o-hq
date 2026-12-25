@@ -201,7 +201,6 @@ local handlers: { [string]: (any) -> () } = {
 		if el == "Earth" then MoveFx.chips(at, Color3.fromRGB(120, 104, 88), 8, 26) else MoveFx.jet(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 12, 2.6, 22, 120, 0.4) end
 	end,
 	wall = function(e) local root = rootOf(e.id); Fx.kick(0.4); if root then Sfx.play("wall", root.Position) end end,
-	wallbreak = function() Sfx.play("crumble") end,
 	ko = function(e)
 		local f = match.fighters[e.id]
 		Anim.play(f.model, "fly", 0.08, 0.3, 1, true)
