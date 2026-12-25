@@ -13,3 +13,7 @@
      - Marble Works
    - **Taste check first.** Feras rejected 3 of the 4 finished games, so we ask him once which queued concept he would play, using their existing preview pages. This goes through the coordinator. If he hasn't answered by 27 Dec, start Puff.
 3. **Idea-filter review** is due 26 Dec. Use "would Feras pick it over Echo Pip?" as the bar, alongside the 30-point score.
+
+## Update (coordinator note, 04:15Z)
+- **Pounce added to the taste check.** It is today's pass: a fox hunting mice hidden under snow, 22/30, preview at ideas/2026-12-25/previews/pounce.html. Its "act on what you can't see" feel is closer to Echo Pip than Puff's, so Pounce is now the default for 27 Dec, with Puff next. Pounce's known gap is depth: the later fields need more variety (mouse types, wind, ice crust). This goes into its build scope.
+- **Roblox comes first.** Feras asked for it himself, so if it ever competes with game #2 for his attention, Roblox wins. Game #2 doesn't compete with it: it needs nothing from Feras until submission (late January), and it builds in its own thread. If the Roblox work needs the same build slot on 27 Dec, game #2 waits.
