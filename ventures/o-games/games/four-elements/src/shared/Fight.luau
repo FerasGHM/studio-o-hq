@@ -192,7 +192,7 @@ local function hurt(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, fromX: n
 	end
 	if spent then o.invuln = 1.8 end
 	impulse(self, o, dx * m.push, m.lift * math.max(0.5, 1 - 0.05 * (o.comboHits - 1)), dz * m.push, true)
-	emit(self, { type = "hit", id = o.id, from = f.id, move = m.id, element = m.element, damage = dmg, combo = o.comboHits, heavy = m.damage >= 9 or m.knockdown == true, stun = o.stunLeft, down = o.state == "knocked" })
+	emit(self, { type = "hit", id = o.id, from = f.id, move = m.id, element = m.element, damage = dmg, combo = o.comboHits, heavy = m.damage >= 9 or m.knockdown == true, stun = o.stunLeft, lift = m.lift, down = o.state == "knocked" })
 	if m.react and m.react.at == "hit" and m.shape.kind ~= "proj" then react(self, f, m, o.x, o.z) end
 	if o.hp <= 0 then
 		o.hp = 0

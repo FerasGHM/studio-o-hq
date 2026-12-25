@@ -96,8 +96,14 @@ local handlers: { [string]: (any) -> () } = {
 		if not root then return end
 		local stop = if e.heavy then 0.11 else 0.055
 		-- A knockdown stays airborne until the "down" event lays the body on the floor.
-		if e.down then Anim.play(f.model, "fly", 0.05, 0.4, 0.4, true) else Anim.play(f.model, if e.heavy then "fly" else "hurt", 0.05, 0.1, math.max(0.3, e.stun or 0.35)) end
-		Anim.freeze(f.model, stop)
+		if e.down then
+			Anim.play(f.model, "fly", 0.06, 0.4, 0.4, true)
+		elseif e.lift > 24 then
+			Anim.play(f.model, "launch", 0.07, 0.35, math.max(0.3, e.stun))
+		else
+			Anim.play(f.model, if e.heavy then "gut" elseif e.combo % 2 == 1 then "hurtR" else "hurtL", 0.05, 0.1, math.max(0.25, e.stun - 0.15))
+		end
+		Anim.freeze(f.model, stop, if e.heavy then 0.35 else 0.18)
 		Anim.freeze(from.model, stop)
 		Fx.flash(f.model, Color3.new(1, 1, 1), 0.14)
 		Fx.burst(root.Position, e.element, if e.heavy then 4 else 2.4, if e.heavy then 22 else 11)
@@ -111,6 +117,7 @@ local handlers: { [string]: (any) -> () } = {
 	perfect = function(e)
 		local root = rootOf(e.id)
 		if not root then return end
+		Anim.play(match.fighters[e.id].model, "parry", 0.04, 0.1, 0.25)
 		Fx.ring(root.Position, "Air", 9, 0.3)
 		Fx.sound("ping", root.Position, 1.4)
 		Fx.punch(6)
@@ -122,7 +129,7 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	guardbreak = function(e)
 		local root = rootOf(e.id)
-		if root then Anim.play(match.fighters[e.id].model, "hurt", 0.05, 0.6, 0.4); Fx.ring(root.Position, "Fire", 10, 0.35); Fx.kick(0.8) end
+		if root then Anim.play(match.fighters[e.id].model, "broken", 0.08, 0.5, 0.5); Fx.ring(root.Position, "Fire", 10, 0.35); Fx.kick(0.8) end
 	end,
 	swap = function(e)
 		local f, root = match.fighters[e.id], rootOf(e.id)
@@ -137,7 +144,7 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	dash = function(e)
 		local f = match.fighters[e.id]
-		Anim.play(f.model, "rush", 0.03, 0.12, 0.12)
+		Anim.play(f.model, "dash", 0.05, 0.14, 0.14)
 		Fx.trails(f.model, e.element, 0.22)
 	end,
 	escape = function(e)
