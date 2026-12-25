@@ -8,16 +8,21 @@ local Moves = require(ReplicatedStorage.Shared.Moves)
 local Map = require(ReplicatedStorage.Shared.Map)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Push = require(ReplicatedStorage.Shared.Push)
+local Fight = require(ReplicatedStorage.Shared.Fight)
+local Guess = require(ReplicatedStorage.Shared.Guess)
 local Anim = require(script.Parent.Anim)
 local Fx = require(script.Parent.Fx)
 local MoveFx = require(script.Parent.MoveFx)
 local Ground = require(script.Parent.Ground)
 local Hud = require(script.Parent.Hud)
 local Menu = require(script.Parent.Menu)
+local Sfx = require(script.Parent.Sfx)
 local Ui = require(script.Parent.Ui)
 
 local player = Players.LocalPlayer
 local match: any = nil
+local guess: Guess.Guess? = nil -- shows your own moves before the server answers
+local guarding = 0 -- when the guard button went down; 0 while it is up
 
 local function rootOf(id: number): BasePart?
 	local f = match and match.fighters[id]
@@ -32,6 +37,8 @@ local function press(kind: string, value: any)
 		return
 	end
 	Net.Press:FireServer(kind, value)
+	if kind == "guard" then guarding = if value then os.clock() else 0 end
+	if guess then guess:press(kind, value, os.clock()) end
 end
 Hud.connect(press)
 
@@ -76,7 +83,14 @@ local handlers: { [string]: (any) -> () } = {
 		Anim.move(f.model, e.move, e.air, e.startup, e.active, e.recovery)
 		Fx.trails(f.model, e.element, e.startup + e.active + 0.08)
 		local ultimate = Moves.Ultimates[e.element].id == e.move
-		Fx.sound(if ultimate or Moves.ById[e.move] then "heavy" else "swing", root.Position, if e.element == "Earth" then 0.8 elseif e.element == "Air" then 1.25 else 1)
+		local strike = not ultimate and not Moves.ById[e.move]
+		local finisher = strike and string.sub(e.move, -1) == "4"
+		if ultimate then
+			Sfx.play(e.element .. "Gather", root.Position)
+		else
+			Sfx.play(if strike and not finisher then "swing" else "heavy", root.Position, if e.element == "Earth" then 0.82 elseif e.element == "Air" then 1.2 else 1)
+			if strike then Sfx.play(e.element .. "Swing", root.Position) end
+		end
 		if Moves.ById[e.move] and e.id == match.you then Hud.moveName(e.name, Ui.TINT[e.element]) end
 		if ultimate then
 			Fx.flash(f.model, Ui.TINT[e.element], e.startup)
@@ -87,13 +101,15 @@ local handlers: { [string]: (any) -> () } = {
 		local token = {}
 		acting[e.id] = token
 		task.delay(e.startup, function()
-			if acting[e.id] == token and root.Parent then MoveFx.contact(e.move, e.air, root) end
+			if acting[e.id] ~= token or not root.Parent then return end
+			MoveFx.contact(e.move, e.air, root)
+			if ultimate then Sfx.play(e.element .. "Ult", root.Position) elseif not strike then Sfx.play(e.element .. "Heavy", root.Position) end
 		end)
 	end,
 	reaction = function(e)
 		local at = match.origin + Vector3.new(e.x, 0.6, e.z)
 		MoveFx.wave(CFrame.new(at), e.element, 0.5, e.radius * 0.8, 0.7, 0.3)
-		if e.element == "Water" then Fx.sound("water", at, 1) end
+		if e.counts.Douse or e.counts.Steam then Sfx.play("steam", at) end
 		if e.radius >= 14 then Fx.kick(1) end
 	end,
 	hit = function(e)
@@ -118,7 +134,9 @@ local handlers: { [string]: (any) -> () } = {
 		local away = if source then (root.Position - source.Position) * Vector3.new(1, 0, 1) else Vector3.zero
 		MoveFx.impact(root.Position + Vector3.new(0, 0.6, 0) - (if away.Magnitude > 0.1 then away.Unit else Vector3.zero), away + Vector3.new(0, e.lift * 0.06, 0), e.element, e.heavy)
 		Fx.number(root.Position, tostring(math.max(1, math.floor(e.damage + 0.5))), if e.id == match.you then Color3.fromRGB(255, 120, 110) else Ui.PAPER, e.heavy)
-		Fx.sound("hit", root.Position, math.min(1.5, 0.8 + e.combo * 0.04))
+		-- Combos climb in pitch, so a long string can be heard building.
+		Sfx.play(if e.heavy then "slam" else "punch", root.Position, math.min(1.3, 0.92 + e.combo * 0.03))
+		if e.heavy then Sfx.play("thump", root.Position) end
 		if e.id == match.you or e.from == match.you then
 			Fx.kick(if e.heavy then 0.7 else 0.25)
 			Fx.punch(if e.heavy then 5 else 1.5)
@@ -129,17 +147,17 @@ local handlers: { [string]: (any) -> () } = {
 		if not root then return end
 		Anim.play(match.fighters[e.id].model, "parry", 0.04, 0.1, 0.25)
 		MoveFx.wave(root.CFrame * CFrame.new(0, 0.5, -1.5) * CFrame.Angles(math.pi / 2, 0, 0), "Air", 1, 6, 1, 0.3)
-		Fx.sound("ping", root.Position, 1.4)
+		Sfx.play("parry", root.Position)
 		Fx.punch(6)
 		if e.id == match.you then Hud.moveName("PERFECT GUARD", Ui.GOLD) end
 	end,
 	blocked = function(e)
 		local root = rootOf(e.id)
-		if root then MoveFx.sparks(root.CFrame * CFrame.new(0, 0.6, -1.6) * CFrame.Angles(0, math.pi, 0), "Air", 10, 40, 50); Fx.sound("hit", root.Position, 0.6) end
+		if root then MoveFx.sparks(root.CFrame * CFrame.new(0, 0.6, -1.6) * CFrame.Angles(0, math.pi, 0), "Air", 10, 40, 50); Sfx.play("block", root.Position) end
 	end,
 	guardbreak = function(e)
 		local root = rootOf(e.id)
-		if root then Anim.play(match.fighters[e.id].model, "broken", 0.08, 0.5, 0.5); acting[e.id] = nil; MoveFx.impact(root.Position, root.CFrame.LookVector, "Air", true); Fx.kick(0.8) end
+		if root then Anim.play(match.fighters[e.id].model, "broken", 0.08, 0.5, 0.5); acting[e.id] = nil; MoveFx.impact(root.Position, root.CFrame.LookVector, "Air", true); Fx.kick(0.8); Sfx.play("shatter", root.Position) end
 	end,
 	swap = function(e)
 		local f, root = match.fighters[e.id], rootOf(e.id)
@@ -148,7 +166,7 @@ local handlers: { [string]: (any) -> () } = {
 		if root then
 			Fx.flash(f.model, Ui.TINT[e.element], if e.cancel then 0.35 else 0.2)
 			MoveFx.wave(CFrame.new(root.Position - Vector3.new(0, 2.6, 0)), e.element, 1, if e.cancel then 7 else 4, 0.7, 0.25)
-			Fx.sound("swap", root.Position, 1.2)
+			Sfx.play("swap", root.Position)
 		end
 		if e.id == match.you then Hud.element(e.element) end
 	end,
@@ -158,17 +176,17 @@ local handlers: { [string]: (any) -> () } = {
 		Fx.trails(f.model, e.element, 0.22)
 		acting[e.id] = nil
 		local root = rootOf(e.id)
-		if root then MoveFx.jet(CFrame.lookAt(root.Position - Vector3.new(0, 2.4, 0), root.Position - Vector3.new(e.x, 2, e.z)), "Air", 4, 1.4, 16, 20, 0.3) end
+		if root then Sfx.play("dash", root.Position); MoveFx.jet(CFrame.lookAt(root.Position - Vector3.new(0, 2.4, 0), root.Position - Vector3.new(e.x, 2, e.z)), "Air", 4, 1.4, 16, 20, 0.3) end
 	end,
 	escape = function(e)
 		local root = rootOf(e.id)
 		Anim.stop(match.fighters[e.id].model)
-		if root then MoveFx.wave(CFrame.new(root.Position), "Air", 1, 9, 1, 0.35); Fx.flash(match.fighters[e.id].model, Ui.PAPER, 0.4) end
+		if root then MoveFx.wave(CFrame.new(root.Position), "Air", 1, 9, 1, 0.35); Fx.flash(match.fighters[e.id].model, Ui.PAPER, 0.4); Sfx.play("AirHeavy", root.Position, 1.2) end
 	end,
 	down = function(e)
 		local root = rootOf(e.id)
 		Anim.play(match.fighters[e.id].model, "lie", 0.06, 0.6, 0.3, true)
-		if root then MoveFx.land(root.Position, true); Fx.kick(0.35) end
+		if root then MoveFx.land(root.Position, true); Fx.kick(0.35); Sfx.play("fall", root.Position) end
 	end,
 	rise = function(e) Anim.play(match.fighters[e.id].model, "rise", 0.16, 0.06, 0.2) end,
 	shot = function(e) Fx.shot(e.shot, match.origin + Vector3.new(e.x, e.y + 3, e.z), Vector3.new(e.dx, 0, e.dz), e.speed, e.element) end,
@@ -176,10 +194,12 @@ local handlers: { [string]: (any) -> () } = {
 		local at = match.origin + Vector3.new(e.x, 2.6, e.z)
 		local el = Fx.endShot(e.shot)
 		if not el then return end
+		Sfx.play(el .. "Heavy", at, 1.1)
 		MoveFx.sparks(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 16, 60, 80)
 		if el == "Earth" then MoveFx.chips(at, Color3.fromRGB(120, 104, 88), 8, 26) else MoveFx.jet(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 12, 2.6, 22, 120, 0.4) end
 	end,
-	wall = function() Fx.kick(0.4) end,
+	wall = function(e) local root = rootOf(e.id); Fx.kick(0.4); if root then Sfx.play("wall", root.Position) end end,
+	wallbreak = function() Sfx.play("crumble") end,
 	ko = function(e)
 		local f = match.fighters[e.id]
 		Anim.play(f.model, "fly", 0.08, 0.3, 1, true)
@@ -188,16 +208,38 @@ local handlers: { [string]: (any) -> () } = {
 		Fx.kick(1.4)
 		Fx.punch(14)
 		Hud.banner("K.O.", Ui.GOLD, 2.4)
+		Sfx.play("ko")
 	end,
 }
+local function show(e: any)
+	local h = handlers[e.type]
+	if not h then return end
+	local good, err = pcall(h, e)
+	if not good then warn("event", e.type, err) end
+end
 Net.Events.OnClientEvent:Connect(function(batch)
 	if not match then return end
 	for _, e in batch do
-		local h = handlers[e.type]
-		if h then
-			local good, err = pcall(h, e)
-			if not good then warn("event", e.type, err) end
-		end
+		if not (guess and guess:event(e, os.clock())) then show(e) end
+	end
+end)
+RunService.PreAnimation:Connect(function()
+	if not match or match.over or not guess then return end
+	local model = match.fighters[match.you].model
+	local hum = model and model:FindFirstChildOfClass("Humanoid")
+	local root = rootOf(match.you)
+	if not hum or not root then return end
+	local go = if hum.MoveDirection.Magnitude > 0.1 then hum.MoveDirection else root.CFrame.LookVector
+	go = (go * Vector3.new(1, 0, 1)).Unit
+	local e = guess:step(os.clock(), hum.FloorMaterial ~= Enum.Material.Air, go.X, go.Z)
+	if e then
+		show(e)
+		-- Your own client moves your body, so a dash can also leave at once.
+		if e.type == "dash" then Push.hit(model, go.X * Fight.K.DASH_SPEED, 0, go.Z * Fight.K.DASH_SPEED) end
+	end
+	if guess:refused(os.clock(), player:GetNetworkPing() * 2 + 0.25) then
+		acting[match.you] = nil
+		Anim.stop(model)
 	end
 end)
 Net.Ground.OnClientEvent:Connect(function(b) if match then Ground.update(b) end end)
@@ -205,13 +247,21 @@ Net.Snapshot.OnClientEvent:Connect(function(s)
 	if not match or not s[match.you] then return end
 	local me, foe = s[match.you], s[3 - match.you]
 	match.state = me.state
+	if guess then
+		guess:snapshot(me, os.clock())
+		if guess.pending[1] then me.element = guess.element end -- a swap the server has not answered yet
+	end
 	Hud.snapshot(me, foe)
-	for i, x in s do Anim.guard(match.fighters[i].model, x.state == "guard") end
+	-- Your own guard rises with the button; the server confirms within a few snapshots.
+	local raised = guarding > 0 and me.state == "idle" and me.guard > 5 and os.clock() - guarding < 0.3
+	for i, x in s do Anim.guard(match.fighters[i].model, x.state == "guard" or (i == match.you and raised)) end
 end)
 
 Net.Match.OnClientEvent:Connect(function(kind, info)
 	if kind == "start" then
 		match = info
+		guarding = 0
+		guess = Guess.new(info.you, info.fighters[info.you].elements[1], info.fighters[info.you].loadout)
 		Menu.hide()
 		coreGui(false)
 		Ground.build(info.origin, Map.baseAt)
@@ -232,16 +282,18 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 			for n = info.countdown, 1, -1 do
 				if match ~= mine then return end
 				Hud.banner(tostring(n), Ui.PAPER, 0.8)
+				Sfx.play("count")
 				task.wait(1)
 			end
 			Hud.banner("FIGHT!", Ui.GOLD, 0.8)
+			Sfx.play("fight")
 		end)
 	elseif kind == "end" and match then
 		match.over = true
 		local mine = match
 		task.wait(2.6)
 		if match ~= mine then return end
-		match = nil
+		match, guess = nil, nil
 		Hud.close()
 		for _, f in mine.fighters do if f.model then Anim.detach(f.model); Fx.unline(f.model); Push.detach(f.model) end end
 		coreGui(true)
@@ -289,4 +341,5 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	end
 end)
 Ground.build(Vector3.zero, Map.baseAt) -- the arena behind the menu
+task.spawn(Sfx.load)
 Menu.boot()

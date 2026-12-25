@@ -6,6 +6,7 @@ local Moves = require(ReplicatedStorage.Shared.Moves)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Progress = require(ReplicatedStorage.Shared.Progress)
 local Ui = require(script.Parent.Ui)
+local Sfx = require(script.Parent.Sfx)
 local Menu = {}
 local gui = Ui.make("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "Menu", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets })
 local ABOUT: { [string]: string } = { Fire = "Fast pressure. Sets the ground alight.", Water = "Pulls and control. Douses fire into steam.", Earth = "Slow, heavy hits. Raises walls, makes mud.", Air = "Launches and chases. Fans flames, clears steam." }
@@ -31,7 +32,7 @@ local function card(parent: Instance, w: number, h: number, title: string, body:
 	Ui.line(b, tint, if lit then 3 else 1)
 	Ui.text(b, title, 18, { TextColor3 = tint, Position = UDim2.fromOffset(0, 12) })
 	Ui.text(b, body, 13, { Font = Enum.Font.GothamMedium, TextColor3 = Ui.MUTE, Position = UDim2.fromOffset(10, 40), Size = UDim2.new(1, -20, 1, -48), TextYAlignment = Enum.TextYAlignment.Top })
-	if click then b.Activated:Connect(click) end
+	if click then b.Activated:Connect(function() Sfx.play("click"); click() end) end
 	return b
 end
 local function call(name: string, a: any, b: any?): any

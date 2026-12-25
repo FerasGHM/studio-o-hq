@@ -5,6 +5,7 @@ local Arena = require("../src/shared/Arena")
 local Fight = require("../src/shared/Fight")
 local Progress = require("../src/shared/Progress")
 local Brain = require("../src/shared/Brain")
+local Guess = require("../src/shared/Guess")
 local H = require("./harness")
 
 local fails, passes = 0, 0
@@ -68,7 +69,7 @@ do
 end
 
 local N = tonumber(process.args[1]) or 120
-local part = process.args[2] or "all" -- rules | ladder | balance | all
+local part = process.args[2] or "all" -- rules | guess | ladder | balance | all
 
 -- Fight invariants over many random duels
 if part == "rules" or part == "all" then
@@ -101,6 +102,65 @@ if part == "rules" or part == "all" then
 		end)
 	end
 	check("even a motionless victim gets released", worst < 9, string.format("%.1fs", worst))
+end
+
+-- Instant response: a frantic player behind a slow, uneven connection. Every swing the
+-- client starts early must be one the server then really makes.
+if part == "rules" or part == "guess" or part == "all" then
+	for _, delay in { 0.03, 0.08, 0.15 } do
+		local early, late, wrong, waited = 0, 0, 0, 0
+		for seed = 1, math.max(10, N // 4) do
+			local rng = H.rng(seed + 4000)
+			local now, nextPress, nextSnap = 0, 0, 0
+			local up: { any }, down: { any } = {}, {}
+			local loadout: any, guess: any = nil, nil
+			local client = { input = function(_, _, f, o, dt)
+				now += dt
+				if not guess then loadout = f.loadout; guess = Guess.new(f.id, f.element, loadout) end
+				while down[1] and down[1].t <= now do
+					local d = table.remove(down, 1) :: any
+					if d.snap then
+						guess:snapshot(d.snap, now)
+					else
+						local stunned = guess.state ~= "idle" and guess.state ~= "guard" and guess.busy == 0
+						if guess:event(d.e, now) then
+							if d.e.type ~= "impulse" then early += 1 end
+						elseif d.e.id == f.id and (d.e.type == "move" or d.e.type == "dash" or d.e.type == "swap") then if stunned then waited += 1 else late += 1 end end
+					end
+				end
+				if now >= nextPress then
+					nextPress = now + 0.07 + rng() * 0.3
+					local roll = rng()
+					local kind, value: any = "strike", true
+					if roll > 0.92 then kind, value = "swap", f.elements[math.floor(rng() * #f.elements) + 1]
+					elseif roll > 0.85 then kind = "dash"
+					elseif roll > 0.82 then kind = "ult"
+					elseif roll > 0.62 then kind, value = "skill", math.floor(rng() * 3) + 1 end
+					guess:press(kind, value, now)
+					table.insert(up, { t = math.max(if up[#up] then up[#up].t else 0, now + delay / 2 + rng() * 0.02), kind = kind, value = value })
+				end
+				guess:step(now, f.grounded, f.fx, f.fz)
+				if guess:refused(now, delay + 0.25) then wrong += 1 end
+				local dx, dz = o.x - f.x, o.z - f.z
+				local d = math.max(0.1, math.sqrt(dx * dx + dz * dz))
+				local i: any = { moveX = if d > 6 then dx / d else 0, moveZ = if d > 6 then dz / d else 0, faceX = dx / d, faceZ = dz / d }
+				while up[1] and up[1].t <= now do local p = table.remove(up, 1) :: any; i[p.kind] = p.value end
+				return i
+			end }
+			H.duel({ level = 1, elements = ALL, slots = 3, brain = client }, { level = 2, elements = ALL, slots = 3 }, seed, function(fight)
+				local at = now + delay / 2 + rng() * 0.02
+				if down[#down] then at = math.max(at, down[#down].t) end
+				for _, e in fight.events do table.insert(down, { t = at, e = table.clone(e) }) end
+				if now >= nextSnap then
+					nextSnap = now + 0.05
+					local f = fight.fighters[1]
+					table.insert(down, { t = at, snap = { state = f.state, energy = f.energy, ult = f.ult, element = f.element, cds = table.clone(f.cds), dash = f.dashCd } })
+				end
+			end)
+		end
+		local total = early + late
+		check(string.format("swings answer at once with %d ms delay", delay * 1000), early / total > 0.8 and wrong / total < 0.05, string.format("%.0f%% instant, %.1f%% taken back, of %d; %d more were tapped while stunned", early / total * 100, wrong / total * 100, total, waited))
+	end
 end
 
 local function rate(a: H.Side, b: H.Side, n: number): (number, number, number)

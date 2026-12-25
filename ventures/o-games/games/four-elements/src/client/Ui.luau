@@ -1,5 +1,6 @@
 --!strict
 -- Small helpers and the shared look for every screen.
+local Sfx = require(script.Parent.Sfx)
 local Ui = {}
 Ui.INK, Ui.PANEL, Ui.PAPER, Ui.MUTE = Color3.fromRGB(20, 18, 28), Color3.fromRGB(34, 31, 46), Color3.fromRGB(246, 241, 230), Color3.fromRGB(168, 162, 182)
 Ui.GOLD = Color3.fromRGB(255, 205, 96)
@@ -24,7 +25,7 @@ end
 function Ui.button(parent: Instance, text: string, color: Color3, onClick: () -> ()): TextButton
 	local b = Ui.make("TextButton", parent, { Text = text, Font = Enum.Font.GothamBlack, TextSize = 18, TextColor3 = Ui.INK, BackgroundColor3 = color, Size = UDim2.new(1, 0, 0, 48), AutoButtonColor = true })
 	Ui.round(b, 12)
-	b.Activated:Connect(onClick)
+	b.Activated:Connect(function() Sfx.play("click"); onClick() end)
 	return b
 end
 -- Scales a design made for 760 px of height, never below readable on phones.

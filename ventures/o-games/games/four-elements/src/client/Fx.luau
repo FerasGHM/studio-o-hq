@@ -125,21 +125,4 @@ RunService:BindToRenderStep("FxCamera", Enum.RenderPriority.Camera.Value + 5, fu
 	end
 end)
 
--- Placeholder sounds that ship with Roblox. To be replaced in Studio with chosen
--- Creator Store effects, matched for loudness.
-local SOUND = {
-	swing = { "rbxasset://sounds/swordslash.wav", 0.35 }, heavy = { "rbxasset://sounds/swordlunge.wav", 0.5 },
-	hit = { "rbxasset://sounds/snap.mp3", 0.6 }, water = { "rbxasset://sounds/impact_water.mp3", 0.5 }, swap = { "rbxasset://sounds/unsheath.wav", 0.4 },
-	ping = { "rbxasset://sounds/electronicpingshort.wav", 0.5 },
-}
-function Fx.sound(name: string, at: Vector3?, pitch: number?)
-	local def = (SOUND :: any)[name]
-	if not def then return end
-	local s = Instance.new("Sound")
-	s.SoundId, s.Volume, s.PlaybackSpeed = def[1], def[2], (pitch or 1) * (0.93 + math.random() * 0.14)
-	s.RollOffMaxDistance = 140
-	s.Parent = if at then spot(at) else game:GetService("SoundService")
-	s:Play()
-	Debris:AddItem(s, 2)
-end
 return Fx
