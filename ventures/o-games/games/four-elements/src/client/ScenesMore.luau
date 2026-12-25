@@ -27,6 +27,7 @@ local function dust(at: Vector3, r: number) Grand.smoke(CFrame.new(at) * UPWARD,
 ---------------------------------------------------------------- WATER: Great Wave
 -- One wave lifts them, a second takes them sideways, and the third is as tall as the cliffs.
 Cine.add("GreatWave", {
+	stand = 32, -- how far back the still camera of "reduced motion" stands
 	length = 2.4, beats = { 0.7, 1.4, 2.1 },
 	rise = { { 0, 0 }, { 0.5, 8 }, { 1.4, 12 }, { 2.1, 14 }, { 2.4, 8 } },
 	lift = { { 0, 0 }, { 0.6, 0 }, { 0.95, 8 }, { 1.4, 7 }, { 1.75, 9 }, { 2.08, 1 }, { 2.4, 0 } },
@@ -81,6 +82,7 @@ Cine.add("GreatWave", {
 ---------------------------------------------------------------- WATER: Leviathan
 -- Something old lives under the floor. It comes when called.
 Cine.add("Leviathan", {
+	stand = 34, -- how far back the still camera of "reduced motion" stands
 	length = 2.9, beats = { 0.8, 1.7, 2.6 },
 	rise = { { 0, 0 }, { 2.9, 0 } },
 	lift = { { 0, 0 }, { 0.76, 0 }, { 0.95, 5 }, { 1.4, 18 }, { 2.2, 21 }, { 2.35, 21 }, { 2.58, 0 }, { 2.9, 0 } },
@@ -206,6 +208,7 @@ Cine.add("Abyss", {
 ---------------------------------------------------------------- EARTH: Upheaval
 -- The ground itself does the fighting: up, up again, and shut.
 Cine.add("Upheaval", {
+	stand = 50, -- how far back the still camera of "reduced motion" stands
 	length = 2.4, beats = { 0.6, 1.3, 2.1 },
 	rise = { { 0, 0 }, { 2.4, 0 } },
 	lift = { { 0, 0 }, { 0.57, 0 }, { 0.7, 13 }, { 0.9, 15 }, { 1.27, 12.2 }, { 1.4, 23 }, { 1.65, 26 }, { 1.98, 23 }, { 2.12, 22 }, { 2.4, 10 } },
@@ -269,6 +272,7 @@ Cine.add("Upheaval", {
 ---------------------------------------------------------------- EARTH: Colossus
 -- He stands up, and something behind him stands up too.
 Cine.add("Colossus", {
+	stand = 46, -- how far back the still camera of "reduced motion" stands
 	length = 2.8, beats = { 0.8, 1.4, 2.4 },
 	rise = { { 0, 0 }, { 2.8, 0 } },
 	lift = { { 0, 0 }, { 0.78, 0 }, { 1.0, 5 }, { 1.38, 4 }, { 1.65, 10 }, { 2.1, 9 }, { 2.39, 0 }, { 2.8, 0 } },
@@ -338,6 +342,7 @@ Cine.add("Colossus", {
 ---------------------------------------------------------------- EARTH: Mountainfall
 -- One long breath, one mountain, one blow.
 Cine.add("Mountainfall", {
+	stand = 52, -- how far back the still camera of "reduced motion" stands
 	length = 3, beats = { 2.4 },
 	rise = { { 0, 0 }, { 3, 0 } },
 	lift = { { 0, 0 }, { 0.9, 0 }, { 1.4, 3 }, { 2.2, 3.4 }, { 2.36, 0 }, { 3, 0 } },

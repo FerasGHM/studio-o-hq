@@ -14,6 +14,7 @@ local Anim = require(script.Parent.Anim)
 local Aura = require(script.Parent.Aura)
 local Cine = require(script.Parent.Cine)
 local Director = require(script.Parent.Director)
+local Quality = require(script.Parent.Quality)
 local Epic = require(script.Parent.Epic)
 local Grand = require(script.Parent.Grand)
 local Sky = require(script.Parent.Sky)
@@ -489,7 +490,7 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	if not match then
 		-- Behind the menus the camera circles the arena.
 		camPos = nil
-		local a = os.clock() * 0.06
+		local a = if Quality.calm then 2.4 else os.clock() * 0.06
 		workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
 		workspace.CurrentCamera.CFrame = CFrame.lookAt(Vector3.new(math.cos(a) * 50, 15, math.sin(a) * 50), Vector3.new(0, 13, 0))
 		return
@@ -511,6 +512,8 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	camPos = if camPos then camPos:Lerp(want, 1 - math.exp(-dt * 7)) else want
 	cam.CFrame = CFrame.lookAt(camPos :: Vector3, me.Position:Lerp(foe.Position, 0.45) + Vector3.new(0, 1, 0) + side * 2) -- a little left of centre, clear of the buttons
 	cam.CFrame = Director.frame(cam.CFrame, { me = me.Position, foe = foe.Position, dir = dir, side = side, gap = flat.Magnitude, origin = match.origin }, dt)
+	local right, top, shown = Hud.clear()
+	cam.CFrame = Director.fit(cam.CFrame, { me.Position, foe.Position }, right, top, match.origin, dt, shown)
 	Ground.see(cam.CFrame.Position, me.Position, foe.Position)
 	hum.AutoRotate = false
 	if match.state ~= "stun" and match.state ~= "knocked" and match.state ~= "down" and match.state ~= "held" and not match.over then

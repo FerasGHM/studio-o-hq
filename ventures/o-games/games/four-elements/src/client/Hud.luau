@@ -166,6 +166,20 @@ function Hud.snapshot(me: any, foe: any)
 end
 -- The dash button calls out after a launch: press it now to follow them up.
 local callout = 0
+-- Where the open part of the screen ends: right edge before the buttons, top edge under the
+-- bars (0 to 1), and whether they are showing at all.
+function Hud.clear(): (number, number, boolean)
+	local g = ref.energy and ref.energy:FindFirstAncestorWhichIsA("ScreenGui") :: ScreenGui?
+	if not g or not g.Enabled then return 1, 0, false end
+	local view = workspace.CurrentCamera.ViewportSize
+	local x = view.X
+	for _, name in { "skill1", "skill3", "jump", "ult" } do
+		local r = ref[name]
+		if r and r.button and r.button.Visible then x = math.min(x, r.button.AbsolutePosition.X) end
+	end
+	local bar = ref.energy.Parent :: Frame
+	return math.clamp(x / math.max(1, view.X) - 0.01, 0.4, 1), math.clamp((bar.AbsolutePosition.Y + bar.AbsoluteSize.Y) / math.max(1, view.Y), 0, 0.35), true
+end
 function Hud.follow(time: number)
 	local r = ref.dash
 	if not gui or not r then return end

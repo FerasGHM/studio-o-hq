@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Anim = require(script.Parent.Anim)
 local Aura = require(script.Parent.Aura)
+local Quality = require(script.Parent.Quality)
 local Director = require(script.Parent.Director)
 local Grand = require(script.Parent.Grand)
 local Scene = require(script.Parent.Scene)
@@ -147,13 +148,24 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 	band(true)
 	Sky.mood(element, 0.35, time - 0.4, 0.9)
 	Aura.surge(caster, time)
+	-- Reduced camera motion: one still picture from the side, wide enough for the whole scene.
+	local high = 0
+	for _, list in { scene.rise, scene.lift } do for _, x in list do high = math.max(high, x[2]) end end
+	local far = math.max(19 + set.gap * 0.4, (high + 10) * 1.05, (scene :: any).stand or 0)
+	-- Big shapes need air above them too.
+	high = math.max(high, far * 0.8 - 10)
+	local still = Quality.calm
 	Director.play(function()
+		if still then
+			local mid = (a + b) / 2
+			return mid + side * far - dir * far * 0.25 + Vector3.new(0, 3 + high * 0.3, 0), mid + Vector3.new(0, 2 + high * 0.5, 0)
+		end
 		local shot, till = scene.shots[1], scene.length
 		for i, x in scene.shots do
 			if s >= x.t then shot = x; till = if scene.shots[i + 1] then scene.shots[i + 1].t else scene.length end
 		end
 		return shot.cam(math.clamp((s - shot.t) / (till - shot.t), 0, 1), set)
-	end, 99, 10, 0.1, 0.3)
+	end, 99, 10, if still then 0.01 else 0.1, if still then 0.01 else 0.3, true)
 
 	local queue: { { at: number, fn: () -> () } } = {}
 	for _, x in scene.acts do table.insert(queue, { at = x[1], fn = function() x[2](set) end }) end

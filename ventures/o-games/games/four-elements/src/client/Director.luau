@@ -15,8 +15,8 @@ local lastFov, lastRoll = 0, 0
 local UP = Vector3.yAxis
 
 local function ease(k: number): number return k * k * (3 - 2 * k) end
-function Director.play(path: Path, time: number, rank: number, fade: number?, back: number?)
-	if Quality.calm then return end
+function Director.play(path: Path, time: number, rank: number, fade: number?, back: number?, always: boolean?)
+	if Quality.calm and not always then return end
 	if shot and shot.rank > rank then return end
 	shot = { path = path, time = time, t = 0, fade = fade or 0.12, back = back or 0.26, rank = rank }
 end
@@ -49,6 +49,49 @@ function Director.frame(base: CFrame, s: Stage, dt: number): CFrame
 	Director.fov, Director.roll = lastFov * w, lastRoll * w
 	if w <= 0 or not last then return base end
 	return base:Lerp(last, w) * CFrame.Angles(0, 0, math.rad(Director.roll))
+end
+
+---------------------------------------------------------------- Keeping both in the clear
+local turn, tilt, pull = 0, 0, 0
+-- While the buttons are up: turn, tilt and back away just enough that both bodies stand whole
+-- in the open part of the screen. `right` and `top` are where that part ends, 0 to 1.
+function Director.fit(cf: CFrame, bodies: { Vector3 }, right: number, top: number, origin: Vector3, dt: number, on: boolean): CFrame
+	local cam = workspace.CurrentCamera
+	local th = math.tan(math.rad(cam.FieldOfView) / 2)
+	local tw = th * cam.ViewportSize.X / math.max(1, cam.ViewportSize.Y)
+	local L, R, U, D = -tw * 0.9, tw * (right * 2 - 1), th * (1 - 2 * top), -th * 0.93
+	local yaw, pitch, away = 0, 0, 0
+	if on then
+		for _ = 1, 6 do
+			local now = cf * CFrame.new(0, 0, away) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
+			local x0, x1, y0, y1, near = math.huge, -math.huge, math.huge, -math.huge, math.huge
+			for _, b in bodies do
+				for _, y in { -3.3, 2.8 } do
+					local p = now:PointToObjectSpace(b + UP * y)
+					local z = math.max(1.5, -p.Z)
+					near = math.min(near, -p.Z)
+					x0, x1 = math.min(x0, (p.X - 2.9) / z), math.max(x1, (p.X + 2.9) / z)
+					y0, y1 = math.min(y0, p.Y / z), math.max(y1, p.Y / z)
+				end
+			end
+			-- Too wide for the gap at this distance: step back until it is not.
+			local over = math.max((x1 - x0) / (R - L), (y1 - y0) / (U - D))
+			if over > 1 then away = math.min(20, away + math.max(3, near) * math.min(1.2, over - 1) * 0.9 + 0.3) end
+			local dx = if x1 - x0 > R - L then (x0 + x1 - L - R) / 2 elseif x1 > R then x1 - R elseif x0 < L then x0 - L else 0
+			local dy = if y1 - y0 > U - D then (y0 + y1 - U - D) / 2 elseif y0 < D then y0 - D elseif y1 > U then y1 - U else 0
+			yaw = math.clamp(yaw - math.atan(dx) * 0.9, -0.9, 0.9)
+			pitch = math.clamp(pitch + math.atan(dy) * 0.9, -0.5, 0.5)
+		end
+	end
+	local a = 1 - math.exp(-dt * (if on then 34 else 30))
+	turn, tilt, pull = turn + (yaw - turn) * a, tilt + (pitch - tilt) * a, pull + (away - pull) * a
+	local new = cf * CFrame.new(0, 0, pull)
+	local flat = (new.Position - origin) * Vector3.new(1, 0, 1)
+	if flat.Magnitude > 78 then flat = flat.Unit * 78 end
+	local at = Vector3.new(origin.X + flat.X, math.max(new.Position.Y, origin.Y + 0.9), origin.Z + flat.Z)
+	-- Turning about the world's up keeps the horizon level.
+	local face = CFrame.fromAxisAngle(UP, turn) * cf.Rotation * CFrame.Angles(tilt, 0, 0)
+	return CFrame.new(at) * face
 end
 
 ---------------------------------------------------------------- The vocabulary
