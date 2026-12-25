@@ -1,109 +1,132 @@
 --!strict
--- Draws the reactive ground from the server's cell updates. Parts are made only
--- for cells that need them, and particle emitters are pooled for phones.
+-- The reactive floor. Each 4-stud cell is one terrain voxel, so edges blend by themselves:
+-- grass burns to lava-bright cracks, then scorched earth; water makes it lush, then mud.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
-local Arena = require(ReplicatedStorage.Shared.Arena)
+local Scene = require(script.Parent.Scene)
 local Ground = {}
 local SIZE = require(ReplicatedStorage.Shared.Map).SIZE
-type Tile = { top: BasePart, base: string, fire: number, steam: number, dust: number, wall: number, flame: any?, mist: any?, rock: BasePart? }
+local Terrain = workspace.Terrain
+local M = Enum.Material
+type Tile = { at: Vector3, base: string, now: Enum.Material, host: Attachment?, flame: Fire?, embers: ParticleEmitter?, mist: ParticleEmitter?, rock: { BasePart }?, deck: BasePart? }
 local tiles: { Tile } = {}
 local folder: Folder? = nil
-local origin = Vector3.zero
+local BASE = { Grass = M.Grass, Stone = M.Limestone, Sand = M.Sand, Wood = M.Grass, Pool = M.Water }
 
-local BASE = {
-	Grass = { Color3.fromRGB(98, 142, 74), Enum.Material.Grass }, Stone = { Color3.fromRGB(116, 110, 122), Enum.Material.Slate },
-	Sand = { Color3.fromRGB(214, 186, 134), Enum.Material.Sand }, Wood = { Color3.fromRGB(134, 94, 62), Enum.Material.WoodPlanks },
-	Pool = { Color3.fromRGB(54, 140, 196), Enum.Material.Glass },
-}
-local MUD, CHAR, WET = Color3.fromRGB(88, 64, 44), Color3.fromRGB(44, 40, 40), Color3.fromRGB(52, 88, 74)
-
-local function emitter(parent: Instance, texture: string, a: Color3, b: Color3, rate: number, size: number, life: number, rise: number, glow: number, clear: number): ParticleEmitter
-	local e = Instance.new("ParticleEmitter")
-	e.Texture = texture
-	e.Color = ColorSequence.new(a, b)
-	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.6), NumberSequenceKeypoint.new(0.3, size), NumberSequenceKeypoint.new(1, size * 0.3) })
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, clear), NumberSequenceKeypoint.new(1, 1) })
-	e.Lifetime = NumberRange.new(life * 0.7, life)
-	e.Speed = NumberRange.new(rise * 0.6, rise)
-	e.SpreadAngle = Vector2.new(14, 14)
-	e.Rotation = NumberRange.new(0, 360)
-	e.RotSpeed = NumberRange.new(-40, 40)
-	e.Rate, e.LightEmission, e.EmissionDirection = rate, glow, Enum.NormalId.Top
-	e.Parent = parent
-	return e
+local function paint(t: Tile, m: Enum.Material)
+	if t.now == m then return end
+	t.now = m
+	Terrain:FillBlock(CFrame.new(t.at - Vector3.new(0, 2, 0)), Vector3.new(4, 4, 4), m)
+end
+local function host(t: Tile): Attachment
+	local a = t.host
+	if a then return a end
+	local n = Instance.new("Attachment")
+	n.Position = t.at + Vector3.new(0, 0.1, 0)
+	n.Parent = Terrain
+	t.host = n
+	return n
 end
 
 function Ground.clear()
 	if folder then folder:Destroy(); folder = nil end
+	for _, t in tiles do if t.host then t.host:Destroy() end end
 	table.clear(tiles)
 end
 function Ground.build(at: Vector3, baseAt: (number, number) -> string)
 	Ground.clear()
-	origin = at
 	local f = Instance.new("Folder")
 	f.Name = "ReactiveGround"
 	folder = f
+	f.Parent = workspace
+	Scene.build(at, f)
+	-- Solid bed first, then the surface layer.
+	Terrain:FillBlock(CFrame.new(at - Vector3.new(0, 6, 0)), Vector3.new(SIZE * 4, 4, SIZE * 4), M.Sand)
 	for i = 1, SIZE * SIZE do
 		local x, z = (i - 1) % SIZE, (i - 1) // SIZE
 		local base = baseAt(x + 1, z + 1)
-		local look = (BASE :: any)[base]
-		local p = Instance.new("Part")
-		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
-		p.Size = Vector3.new(4, 0.3, 4)
-		p.Position = at + Vector3.new((x + 0.5 - SIZE / 2) * 4, if base == "Pool" then -0.02 else 0.05, (z + 0.5 - SIZE / 2) * 4)
-		local shade = 0.94 + 0.12 * math.noise(x * 0.37, z * 0.37, 3.1)
-		p.Color = Color3.new(look[1].R * shade, look[1].G * shade, look[1].B * shade)
-		p.Material = look[2]
-		p:SetAttribute("Home", p.Color)
-		p.Parent = f
-		tiles[i] = { top = p, base = base, fire = 0, steam = 0, dust = 0, wall = 0 }
+		local t: Tile = { at = at + Vector3.new((x + 0.5 - SIZE / 2) * 4, 0, (z + 0.5 - SIZE / 2) * 4), base = base, now = M.Air }
+		tiles[i] = t
+		if base == "Wood" then
+			local p = Instance.new("Part")
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+			p.Size, p.Position, p.Material, p.Color = Vector3.new(3.9, 0.3, 3.9), t.at, M.WoodPlanks, Color3.fromRGB(176, 128, 84)
+			p.Parent = f
+			t.deck = p
+		end
+		if (t.at - at).Magnitude < 66 then paint(t, (BASE :: any)[base]) end
 	end
-	f.Parent = workspace
+end
+
+local function raise(t: Tile, at: number)
+	-- Three leaning slabs instead of one box, low enough to see the fight over.
+	local rock = {}
+	for k = 1, 3 do
+		local seed = math.noise(at * 0.7, k * 1.3)
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CastShadow = true, false, false, false
+		p.Material, p.Color = M.Slate, Color3.fromRGB(150, 128, 102):Lerp(Color3.fromRGB(112, 94, 78), k / 3)
+		local h = 7.5 - k * 1.1 + seed * 2
+		p.Size = Vector3.new(2.9 - k * 0.2, h, 2.7)
+		local up = CFrame.new(t.at + Vector3.new((k - 2) * 1.4, h * 0.4, seed)) * CFrame.Angles(seed * 0.4, seed * 3, (k - 2) * -0.14)
+		p.CFrame, p.Parent = up - Vector3.new(0, h, 0), folder
+		TweenService:Create(p, TweenInfo.new(0.12 + k * 0.03, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = up }):Play()
+		table.insert(rock, p)
+	end
+	t.rock = rock
+end
+local function sinkRock(t: Tile)
+	for _, p in t.rock or {} do
+		TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = p.CFrame - Vector3.new(0, 9, 0) }):Play()
+		task.delay(0.4, function() p:Destroy() end)
+	end
+	t.rock = nil
 end
 
 function Ground.update(b: buffer)
 	for at = 0, buffer.len(b) - 6, 6 do
-		local t = tiles[buffer.readu16(b, at)]
+		local index = buffer.readu16(b, at)
+		local t = tiles[index]
 		if not t then continue end
 		local a1, a2, a3, wall = buffer.readu8(b, at + 2), buffer.readu8(b, at + 3), buffer.readu8(b, at + 4), buffer.readu8(b, at + 5)
 		local fire, fuel, wet, mud, steam, dust = (a1 // 16) / 15, (a1 % 16) / 15, (a2 // 16) / 15, (a2 % 16) / 15, (a3 // 16) / 15, (a3 % 16) / 15
+		local burnt = (t.base == "Grass" or t.base == "Wood") and fuel < 0.6
 		if t.base ~= "Pool" then
-			local home = t.top:GetAttribute("Home") :: Color3
-			local c = home
-			if t.base == "Grass" or t.base == "Wood" then c = c:Lerp(CHAR, 0.85 * (1 - fuel)) end
-			c = c:Lerp(WET, wet * 0.5):Lerp(MUD, mud)
-			t.top.Color = c
-			t.top.Reflectance = math.max(wet, mud * 0.6) * 0.18
+			paint(t, if fire > 0.05 then M.CrackedLava elseif mud > 0.25 then M.Mud elseif burnt then M.Ground elseif wet > 0.45 and t.base == "Grass" then M.LeafyGrass else (BASE :: any)[t.base])
 		end
-		if fire > 0.05 and not t.flame then
-			t.flame = emitter(t.top, "rbxasset://textures/particles/fire_main.dds", Color3.fromRGB(255, 196, 84), Color3.fromRGB(255, 70, 24), 6, 2.3, 0.6, 9, 0.9, 0.15)
+		if t.deck then t.deck.Color = Color3.fromRGB(52, 42, 38):Lerp(Color3.fromRGB(176, 128, 84), fuel) end
+		-- One flame for every second cell keeps a full blaze cheap on phones.
+		local x, z = (index - 1) % SIZE, (index - 1) // SIZE
+		if fire > 0.05 and not t.flame and (x + z) % 2 == 0 then
+			local flame = Instance.new("Fire")
+			flame.Size, flame.Heat = 6 + math.noise(x * 0.9, z * 0.9) * 3, 8
+			flame.Color, flame.SecondaryColor = Color3.fromRGB(255, 176, 66), Color3.fromRGB(236, 62, 20)
+			flame.Parent = host(t)
+			t.flame = flame
+			local e = Instance.new("ParticleEmitter")
+			e.Texture, e.Color = "rbxasset://textures/particles/SquareParticle.png", ColorSequence.new(Color3.fromRGB(255, 214, 120), Color3.fromRGB(255, 90, 30))
+			e.Size, e.LightEmission, e.Rate = NumberSequence.new(0.18, 0), 1, 3
+			e.Lifetime, e.Speed, e.SpreadAngle, e.Acceleration = NumberRange.new(0.6, 1.2), NumberRange.new(5, 10), Vector2.new(30, 30), Vector3.new(2, 3, 0)
+			e.Parent = host(t)
+			t.embers = e
 		end
 		if t.flame then t.flame.Enabled = fire > 0.05 end
+		if t.embers then t.embers.Enabled = fire > 0.05 end
 		local cloud = math.max(steam, dust)
-		if cloud > 0.1 and not t.mist then
-			t.mist = emitter(t.top, "rbxasset://textures/particles/smoke_main.dds", Color3.new(1, 1, 1), Color3.new(1, 1, 1), 2, 7, 1.6, 2.5, 0.1, 0.78)
+		if cloud > 0.1 and not t.mist and (x + z) % 2 == 0 then
+			local e = Instance.new("ParticleEmitter")
+			e.Texture, e.Rate, e.LightEmission = "rbxasset://textures/particles/smoke_main.dds", 2, 0.1
+			e.Size = NumberSequence.new(3, 7)
+			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.78), NumberSequenceKeypoint.new(1, 1) })
+			e.Lifetime, e.Speed, e.Rotation = NumberRange.new(1, 1.6), NumberRange.new(1.5, 3), NumberRange.new(0, 360)
+			e.Parent = host(t)
+			t.mist = e
 		end
 		if t.mist then
 			t.mist.Enabled = cloud > 0.1
-			t.mist.Color = ColorSequence.new(if dust > steam then Color3.fromRGB(196, 172, 138) else Color3.fromRGB(232, 240, 246))
+			t.mist.Color = ColorSequence.new(if dust > steam then Color3.fromRGB(214, 190, 154) else Color3.fromRGB(240, 246, 250))
 		end
-		if wall > 0 and not t.rock then
-			local r = Instance.new("Part")
-			r.Anchored, r.CanCollide, r.Material, r.Color = true, false, Enum.Material.Slate, Color3.fromRGB(126, 112, 98)
-			r.Size = Vector3.new(4.3, 10, 4.3)
-			local seed = math.noise(at * 0.7, 1.3)
-			local up = CFrame.new(t.top.Position + Vector3.new(0, 4.4 + seed, 0)) * CFrame.Angles(seed * 0.3, seed * 2, seed * 0.25)
-			r.CFrame = up - Vector3.new(0, 11, 0)
-			r.Parent = folder
-			t.rock = r
-			TweenService:Create(r, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = up }):Play()
-		elseif wall == 0 and t.rock then
-			local r = t.rock
-			t.rock = nil
-			TweenService:Create(r, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = r.CFrame - Vector3.new(0, 12, 0) }):Play()
-			task.delay(0.4, function() r:Destroy() end)
-		end
+		if wall > 0 and not t.rock then raise(t, at) elseif wall == 0 and t.rock then sinkRock(t) end
 	end
 end
 return Ground

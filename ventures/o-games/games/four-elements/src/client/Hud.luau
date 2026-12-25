@@ -26,6 +26,14 @@ local function bar(parent: Instance, pos: UDim2, size: UDim2, color: Color3, rig
 	return fill, ghost
 end
 
+-- Condensed letters, sized so the longest word always fits the circle on one line.
+local CONDENSED = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+local function fit(l: TextLabel, name: string, d: number)
+	local longest = 1
+	for word in name:gmatch("%S+") do longest = math.max(longest, #word) end
+	l.Text, l.TextSize = name:gsub(" ", "\n"), math.min(d * 0.23, (d - 12) / (longest * 0.5))
+end
+
 -- Darkens the bottom share `k` of a round button.
 local function cover(g: UIGradient, k: number)
 	local at = math.clamp(1 - k, 0.002, 0.997)
@@ -41,7 +49,8 @@ local function action(root: Instance, name: string, x: number, y: number, d: num
 	Ui.round(shade, 0.5)
 	local fade = Ui.make("UIGradient", shade, { Rotation = 90 })
 	cover(fade, 0)
-	local text = Ui.text(b, label, if d > 80 then 16 else 13, { Size = UDim2.new(1, -10, 1, 0), Position = UDim2.fromOffset(5, 0), ZIndex = 3 })
+	local text = Ui.text(b, label, 16, { Size = UDim2.fromScale(1, 1), ZIndex = 3, TextWrapped = false, FontFace = CONDENSED })
+	fit(text, label, d)
 	if not touch then Ui.text(b, KEYS[name] or "", 11, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 0.95), TextColor3 = Ui.MUTE, ZIndex = 3 }) end
 	b.InputBegan:Connect(function(i)
 		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -57,7 +66,7 @@ local function action(root: Instance, name: string, x: number, y: number, d: num
 			onPress(kind, if value == nil then true else value)
 		end
 	end)
-	ref[name] = { button = b, stroke = stroke, shade = fade, text = text }
+	ref[name] = { button = b, stroke = stroke, shade = fade, text = text, d = d }
 end
 
 function Hud.open(info: any)
@@ -69,7 +78,7 @@ function Hud.open(info: any)
 	for i, f in { you, foe } do
 		local right = i == 2
 		local side = Ui.make("Frame", top, { BackgroundTransparency = 1, AnchorPoint = Vector2.new(if right then 0 else 1, 0), Position = UDim2.new(0.5, if right then 34 else -34, 0, 0), Size = UDim2.new(0.36, 0, 1, 0) })
-		Ui.text(side, f.name, 16, { TextXAlignment = if right then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left })
+		Ui.text(side, f.name, 16, { TextStrokeTransparency = 0.6, TextXAlignment = if right then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left })
 		local hp, ghost = bar(side, UDim2.fromOffset(0, 24), UDim2.new(1, 0, 0, 20), Ui.PAPER, right)
 		local guard, guardGhost = bar(side, UDim2.new(if right then 0.5 else 0, 0, 0, 49), UDim2.new(0.5, 0, 0, 6), Color3.fromRGB(196, 178, 255), right)
 		guardGhost.Visible = false
@@ -79,21 +88,22 @@ function Hud.open(info: any)
 	ref.banner = Ui.text(g, "", 74, { Font = Enum.Font.GothamBlack, Position = UDim2.fromScale(0, 0.32), Size = UDim2.new(1, 0, 0, 90), TextStrokeTransparency = 0.4 })
 	ref.move = Ui.text(g, "", 22, { Position = UDim2.new(0, 0, 0.72, 0), TextStrokeTransparency = 0.5 })
 
-	local pad = Ui.make("Frame", g, { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(460, 420) })
+	-- Strike under the thumb, movement beside it, skills in an arc above. Sizes hold 44 points or more on a phone.
+	local pad = Ui.make("Frame", g, { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(440, 420) })
 	Ui.scale(pad, 0.74)
-	action(pad, "strike", 92, 96, 112, "STRIKE", "strike", nil)
-	action(pad, "jump", 208, 62, 72, "JUMP", "jump", nil)
-	action(pad, "dash", 206, 146, 72, "DASH", "dash", nil)
-	action(pad, "guard", 290, 98, 72, "GUARD", "guard", nil)
-	action(pad, "skill1", 166, 226, 82, "", "skill", 1)
-	action(pad, "skill2", 70, 210, 82, "", "skill", 2)
-	action(pad, "skill3", 258, 190, 82, "", "skill", 3)
-	action(pad, "ult", 80, 304, 74, "ULT", "ult", nil)
-	-- Element switch sits under the thumb path from skills to strike.
+	action(pad, "strike", 98, 98, 124, "STRIKE", "strike", nil)
+	action(pad, "guard", 232, 60, 80, "GUARD", "guard", nil)
+	action(pad, "jump", 322, 60, 76, "JUMP", "jump", nil)
+	action(pad, "dash", 226, 150, 80, "DASH", "dash", nil)
+	action(pad, "skill1", 172, 242, 94, "", "skill", 1)
+	action(pad, "skill2", 68, 228, 94, "", "skill", 2)
+	action(pad, "skill3", 276, 236, 94, "", "skill", 3)
+	action(pad, "ult", 320, 148, 80, "ULT", "ult", nil)
+	-- Elements are a separate row of tabs, clear of the round skill buttons.
 	ref.elements = {}
 	for n, e in you.elements do
-		local b = Ui.make("TextButton", pad, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -160 - (n - 1) * 68, 1, -312 + (n - 1) * 14), Size = UDim2.fromOffset(60, 60), BackgroundColor3 = Ui.TINT[e], Text = e, TextSize = 14, Font = Enum.Font.GothamBlack, TextColor3 = Ui.INK, Visible = #you.elements > 1 })
-		Ui.round(b, 0.5)
+		local b = Ui.make("TextButton", pad, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -60 - (#you.elements - n) * 88, 1, -346), Size = UDim2.fromOffset(80, 60), BackgroundColor3 = Ui.TINT[e], Text = e, TextSize = 21, FontFace = CONDENSED, TextColor3 = Ui.INK, Visible = #you.elements > 1 })
+		Ui.round(b, 14)
 		local s = Ui.line(b, Ui.PAPER, 0)
 		b.InputBegan:Connect(function(i)
 			if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then onPress("swap", e) end
@@ -101,7 +111,7 @@ function Hud.open(info: any)
 		ref.elements[e] = { button = b, stroke = s }
 	end
 	ref.ult.button.Visible = false -- shown once the server says it is unlocked
-	local energy, energyGhost = bar(g, UDim2.new(0.5, -130, 1, -30), UDim2.fromOffset(260, 10), Ui.GOLD, false)
+	local energy, energyGhost = bar(top, UDim2.new(0.14, -34, 0, 61), UDim2.new(0.27, 0, 0, 9), Ui.GOLD, false) -- under your own health
 	energyGhost.Visible = false
 	ref.energy = energy
 	ref.loadout = you.loadout
@@ -124,7 +134,7 @@ function Hud.element(e: string)
 		local id = ref.loadout[e][i]
 		local s = ref["skill" .. i]
 		s.button.Visible = id ~= nil
-		if id then s.text.Text = Moves.ById[id].name; s.stroke.Color = Ui.TINT[e] end
+		if id then fit(s.text, Moves.ById[id].name, s.d); s.stroke.Color = Ui.TINT[e] end
 	end
 	ref.ult.stroke.Color = Ui.TINT[e]
 end
@@ -146,7 +156,7 @@ function Hud.snapshot(me: any, foe: any)
 		if id then cover(ref["skill" .. i].shade, (me.cds[id] or 0) / Moves.ById[id].cooldown) end
 	end
 	local stunned = me.state == "stun" or me.state == "knocked"
-	ref.dash.text.Text = if stunned and me.escape <= 0 then "ESCAPE" else "DASH"
+	fit(ref.dash.text, if stunned and me.escape <= 0 then "ESCAPE" else "DASH", ref.dash.d)
 	cover(ref.dash.shade, if stunned then me.escape / 16 else me.dash / 1.6)
 	ref.ult.button.Visible = me.ult >= 0
 	cover(ref.ult.shade, 1 - math.clamp(me.ult / 100, 0, 1))

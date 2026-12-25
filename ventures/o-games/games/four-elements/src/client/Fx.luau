@@ -5,7 +5,6 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Fx = {}
 Fx.COLOR = { Fire = Color3.fromRGB(255, 116, 44), Water = Color3.fromRGB(64, 172, 255), Earth = Color3.fromRGB(176, 150, 92), Air = Color3.fromRGB(222, 244, 255) }
-local TEX = { Fire = "fire_main", Water = "sparkles_main", Earth = "smoke_main", Air = "smoke_main" }
 
 local folder = Instance.new("Folder")
 folder.Name = "Fx"
@@ -19,60 +18,7 @@ local function spot(at: Vector3): Attachment
 	return a
 end
 
-function Fx.burst(at: Vector3, element: string, size: number, count: number)
-	local a = spot(at)
-	local c = (Fx.COLOR :: any)[element]
-	local e = Instance.new("ParticleEmitter")
-	e.Texture = "rbxasset://textures/particles/" .. (TEX :: any)[element] .. ".dds"
-	e.Color = ColorSequence.new(c:Lerp(Color3.new(1, 1, 1), 0.5), c)
-	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.5), NumberSequenceKeypoint.new(0.2, size), NumberSequenceKeypoint.new(1, 0) })
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
-	e.Lifetime = NumberRange.new(0.25, 0.6)
-	e.Speed = NumberRange.new(size * 5, size * 11)
-	e.Drag, e.SpreadAngle, e.Rotation, e.RotSpeed = 5, Vector2.new(180, 180), NumberRange.new(0, 360), NumberRange.new(-200, 200)
-	e.LightEmission = if element == "Earth" then 0 else 0.8
-	e.Enabled = false
-	e.Parent = a
-	e:Emit(count)
-end
-
-function Fx.ring(at: Vector3, element: string, radius: number, time: number)
-	local p = Instance.new("Part")
-	p.Shape = Enum.PartType.Cylinder
-	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
-	p.Material, p.Color, p.Transparency = Enum.Material.Neon, (Fx.COLOR :: any)[element], 0.35
-	p.Size = Vector3.new(0.25, 2, 2)
-	p.CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.pi / 2)
-	p.Parent = folder
-	TweenService:Create(p, TweenInfo.new(time, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Size = Vector3.new(0.1, radius * 2, radius * 2), Transparency = 1 }):Play()
-	Debris:AddItem(p, time + 0.1)
-end
-
--- Rocks thrown from the ground, for Earth and heavy landings.
-function Fx.rubble(at: Vector3, radius: number, n: number)
-	for i = 1, n do
-		local a = i / n * math.pi * 2 + math.random()
-		local s = 0.7 + math.random() * 1.7
-		local p = Instance.new("Part")
-		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
-		p.Material, p.Color, p.Size = Enum.Material.Slate, Color3.fromRGB(112, 100, 88), Vector3.new(s, s * 1.4, s)
-		local from = at + Vector3.new(math.cos(a), 0, math.sin(a)) * radius * 0.35
-		local to = at + Vector3.new(math.cos(a), 0, math.sin(a)) * radius * (0.8 + math.random() * 0.4)
-		p.Parent = folder
-		task.spawn(function()
-			local t, life, h = 0, 0.5 + math.random() * 0.3, 4 + math.random() * 6
-			local rx, rz = math.random() * 12, math.random() * 12
-			while t < life do
-				t += RunService.RenderStepped:Wait()
-				local k = t / life
-				p.CFrame = CFrame.new(from:Lerp(to, k) + Vector3.new(0, h * 4 * k * (1 - k), 0)) * CFrame.Angles(rx * k, 0, rz * k)
-			end
-			p:Destroy()
-		end)
-	end
-end
-
-local shots: { [number]: { part: BasePart, dir: Vector3, speed: number } } = {}
+local shots: { [number]: { part: BasePart, dir: Vector3, speed: number, element: string } } = {}
 function Fx.shot(id: number, at: Vector3, dir: Vector3, speed: number, element: string)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
@@ -94,14 +40,16 @@ function Fx.shot(id: number, at: Vector3, dir: Vector3, speed: number, element: 
 	t.Transparency, t.WidthScale = NumberSequence.new(0.2, 1), NumberSequence.new(1, 0)
 	t.Parent = p
 	p.Parent = folder
-	shots[id] = { part = p, dir = dir, speed = speed }
+	shots[id] = { part = p, dir = dir, speed = speed, element = element }
 	Debris:AddItem(p, 3)
 end
-function Fx.endShot(id: number, at: Vector3, hit: boolean)
+-- Returns the shot's element so the caller can draw the burst.
+function Fx.endShot(id: number): string?
 	local s = shots[id]
-	if not s then return end
+	if not s then return nil end
 	shots[id] = nil
 	s.part:Destroy()
+	return s.element
 end
 
 local LIMBS = { "RightHand", "LeftHand", "RightFoot", "LeftFoot" }
@@ -123,12 +71,35 @@ function Fx.trails(model: Model, element: string, time: number)
 	end
 end
 
-function Fx.flash(model: Model, color: Color3, time: number)
+-- One Highlight per fighter: a thin bright edge all the time, a brief tint when flashed.
+local edges: { [Model]: Highlight } = {}
+function Fx.outline(model: Model, color: Color3)
+	Fx.unline(model)
 	local h = Instance.new("Highlight")
-	h.FillColor, h.FillTransparency, h.OutlineTransparency, h.DepthMode = color, 0.25, 1, Enum.HighlightDepthMode.Occluded
+	h.OutlineColor, h.OutlineTransparency, h.FillTransparency, h.DepthMode = color, 0.15, 1, Enum.HighlightDepthMode.Occluded
 	h.Parent = model
+	edges[model] = h
+	-- A soft lamp that travels along, so dark outfits never sink into the ground.
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if root then
+		local lamp = Instance.new("PointLight")
+		lamp.Name, lamp.Range, lamp.Brightness, lamp.Color = "Rim", 11, 0.7, Color3.fromRGB(255, 244, 226)
+		lamp.Parent = root
+	end
+end
+function Fx.unline(model: Model)
+	local h = edges[model]
+	edges[model] = nil
+	if h then h:Destroy() end
+	local root = model:FindFirstChild("HumanoidRootPart")
+	local lamp = root and root:FindFirstChild("Rim")
+	if lamp then lamp:Destroy() end
+end
+function Fx.flash(model: Model, color: Color3, time: number)
+	local h = edges[model]
+	if not h then return end
+	h.FillColor, h.FillTransparency = color, 0.45
 	TweenService:Create(h, TweenInfo.new(time), { FillTransparency = 1 }):Play()
-	Debris:AddItem(h, time)
 end
 
 function Fx.number(at: Vector3, text: string, color: Color3, big: boolean)
@@ -158,7 +129,7 @@ RunService:BindToRenderStep("FxCamera", Enum.RenderPriority.Camera.Value + 5, fu
 	end
 	kick *= math.exp(-dt * 9)
 	punch *= math.exp(-dt * 8)
-	cam.FieldOfView = 70 - punch
+	cam.FieldOfView = 60 - punch
 	for _, s in shots do
 		if s.part.Parent then s.part.CFrame += s.dir * s.speed * dt end
 	end

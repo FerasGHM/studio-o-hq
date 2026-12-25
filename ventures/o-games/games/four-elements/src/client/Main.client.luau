@@ -10,6 +10,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Push = require(ReplicatedStorage.Shared.Push)
 local Anim = require(script.Parent.Anim)
 local Fx = require(script.Parent.Fx)
+local MoveFx = require(script.Parent.MoveFx)
 local Ground = require(script.Parent.Ground)
 local Hud = require(script.Parent.Hud)
 local Menu = require(script.Parent.Menu)
@@ -63,6 +64,7 @@ end
 pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false) end)
 pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end)
 
+local acting: { [number]: any } = {} -- the move each fighter is in the middle of
 local handlers: { [string]: (any) -> () } = {
 	impulse = function(e)
 		if e.id ~= match.you then return end
@@ -78,15 +80,19 @@ local handlers: { [string]: (any) -> () } = {
 		if Moves.ById[e.move] and e.id == match.you then Hud.moveName(e.name, Ui.TINT[e.element]) end
 		if ultimate then
 			Fx.flash(f.model, Ui.TINT[e.element], e.startup)
-			Fx.ring(root.Position - Vector3.new(0, 2.6, 0), e.element, 14, e.startup)
+			MoveFx.gather(root, e.element, e.startup)
 			Fx.punch(12)
 		end
+		-- The effect lands with the blow, unless the move was interrupted first.
+		local token = {}
+		acting[e.id] = token
+		task.delay(e.startup, function()
+			if acting[e.id] == token and root.Parent then MoveFx.contact(e.move, e.air, root) end
+		end)
 	end,
 	reaction = function(e)
 		local at = match.origin + Vector3.new(e.x, 0.6, e.z)
-		Fx.ring(at, e.element, e.radius, 0.35)
-		Fx.burst(at + Vector3.new(0, 1.5, 0), e.element, math.clamp(e.radius * 0.45, 2, 7), math.clamp(e.radius * 2, 8, 34))
-		if e.element == "Earth" then Fx.rubble(at, e.radius, math.clamp(math.floor(e.radius), 5, 16)) end
+		MoveFx.wave(CFrame.new(at), e.element, 0.5, e.radius * 0.8, 0.7, 0.3)
 		if e.element == "Water" then Fx.sound("water", at, 1) end
 		if e.radius >= 14 then Fx.kick(1) end
 	end,
@@ -94,7 +100,9 @@ local handlers: { [string]: (any) -> () } = {
 		local f, from = match.fighters[e.id], match.fighters[e.from]
 		local root = rootOf(e.id)
 		if not root then return end
-		local stop = if e.heavy then 0.11 else 0.055
+		acting[e.id] = nil
+		local ultimate = Moves.Ultimates[e.element].id == e.move
+		local stop = if ultimate then 0.09 elseif e.heavy then 0.13 else 0.06
 		-- A knockdown stays airborne until the "down" event lays the body on the floor.
 		if e.down then
 			Anim.play(f.model, "fly", 0.06, 0.4, 0.4, true)
@@ -105,8 +113,10 @@ local handlers: { [string]: (any) -> () } = {
 		end
 		Anim.freeze(f.model, stop, if e.heavy then 0.35 else 0.18, 0.045)
 		Anim.freeze(from.model, stop)
-		Fx.flash(f.model, Color3.new(1, 1, 1), 0.14)
-		Fx.burst(root.Position, e.element, if e.heavy then 4 else 2.4, if e.heavy then 22 else 11)
+		Fx.flash(f.model, Color3.new(1, 1, 1), 0.09)
+		local source = rootOf(e.from)
+		local away = if source then (root.Position - source.Position) * Vector3.new(1, 0, 1) else Vector3.zero
+		MoveFx.impact(root.Position + Vector3.new(0, 0.6, 0) - (if away.Magnitude > 0.1 then away.Unit else Vector3.zero), away + Vector3.new(0, e.lift * 0.06, 0), e.element, e.heavy)
 		Fx.number(root.Position, tostring(math.max(1, math.floor(e.damage + 0.5))), if e.id == match.you then Color3.fromRGB(255, 120, 110) else Ui.PAPER, e.heavy)
 		Fx.sound("hit", root.Position, math.min(1.5, 0.8 + e.combo * 0.04))
 		if e.id == match.you or e.from == match.you then
@@ -118,26 +128,26 @@ local handlers: { [string]: (any) -> () } = {
 		local root = rootOf(e.id)
 		if not root then return end
 		Anim.play(match.fighters[e.id].model, "parry", 0.04, 0.1, 0.25)
-		Fx.ring(root.Position, "Air", 9, 0.3)
+		MoveFx.wave(root.CFrame * CFrame.new(0, 0.5, -1.5) * CFrame.Angles(math.pi / 2, 0, 0), "Air", 1, 6, 1, 0.3)
 		Fx.sound("ping", root.Position, 1.4)
 		Fx.punch(6)
 		if e.id == match.you then Hud.moveName("PERFECT GUARD", Ui.GOLD) end
 	end,
 	blocked = function(e)
 		local root = rootOf(e.id)
-		if root then Fx.burst(root.Position + root.CFrame.LookVector * 2, "Earth", 1.4, 8); Fx.sound("hit", root.Position, 0.6) end
+		if root then MoveFx.sparks(root.CFrame * CFrame.new(0, 0.6, -1.6) * CFrame.Angles(0, math.pi, 0), "Air", 10, 40, 50); Fx.sound("hit", root.Position, 0.6) end
 	end,
 	guardbreak = function(e)
 		local root = rootOf(e.id)
-		if root then Anim.play(match.fighters[e.id].model, "broken", 0.08, 0.5, 0.5); Fx.ring(root.Position, "Fire", 10, 0.35); Fx.kick(0.8) end
+		if root then Anim.play(match.fighters[e.id].model, "broken", 0.08, 0.5, 0.5); acting[e.id] = nil; MoveFx.impact(root.Position, root.CFrame.LookVector, "Air", true); Fx.kick(0.8) end
 	end,
 	swap = function(e)
 		local f, root = match.fighters[e.id], rootOf(e.id)
 		Anim.element(f.model, e.element)
-		if e.cancel then Anim.stop(f.model) end
+		if e.cancel then Anim.stop(f.model); acting[e.id] = nil end
 		if root then
 			Fx.flash(f.model, Ui.TINT[e.element], if e.cancel then 0.35 else 0.2)
-			Fx.ring(root.Position - Vector3.new(0, 2.6, 0), e.element, if e.cancel then 8 else 5, 0.25)
+			MoveFx.wave(CFrame.new(root.Position - Vector3.new(0, 2.6, 0)), e.element, 1, if e.cancel then 7 else 4, 0.7, 0.25)
 			Fx.sound("swap", root.Position, 1.2)
 		end
 		if e.id == match.you then Hud.element(e.element) end
@@ -146,20 +156,29 @@ local handlers: { [string]: (any) -> () } = {
 		local f = match.fighters[e.id]
 		Anim.play(f.model, "dash", 0.05, 0.14, 0.14)
 		Fx.trails(f.model, e.element, 0.22)
+		acting[e.id] = nil
+		local root = rootOf(e.id)
+		if root then MoveFx.jet(CFrame.lookAt(root.Position - Vector3.new(0, 2.4, 0), root.Position - Vector3.new(e.x, 2, e.z)), "Air", 4, 1.4, 16, 20, 0.3) end
 	end,
 	escape = function(e)
 		local root = rootOf(e.id)
 		Anim.stop(match.fighters[e.id].model)
-		if root then Fx.ring(root.Position, "Air", 12, 0.35); Fx.flash(match.fighters[e.id].model, Ui.PAPER, 0.4) end
+		if root then MoveFx.wave(CFrame.new(root.Position), "Air", 1, 9, 1, 0.35); Fx.flash(match.fighters[e.id].model, Ui.PAPER, 0.4) end
 	end,
 	down = function(e)
 		local root = rootOf(e.id)
 		Anim.play(match.fighters[e.id].model, "lie", 0.06, 0.6, 0.3, true)
-		if root then Fx.rubble(root.Position - Vector3.new(0, 2.5, 0), 6, 7); Fx.kick(0.3) end
+		if root then MoveFx.land(root.Position, true); Fx.kick(0.35) end
 	end,
 	rise = function(e) Anim.play(match.fighters[e.id].model, "rise", 0.16, 0.06, 0.2) end,
 	shot = function(e) Fx.shot(e.shot, match.origin + Vector3.new(e.x, e.y + 3, e.z), Vector3.new(e.dx, 0, e.dz), e.speed, e.element) end,
-	shotend = function(e) Fx.endShot(e.shot, match.origin + Vector3.new(e.x, 3, e.z), e.hit) end,
+	shotend = function(e)
+		local at = match.origin + Vector3.new(e.x, 2.6, e.z)
+		local el = Fx.endShot(e.shot)
+		if not el then return end
+		MoveFx.sparks(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 16, 60, 80)
+		if el == "Earth" then MoveFx.chips(at, Color3.fromRGB(120, 104, 88), 8, 26) else MoveFx.jet(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 12, 2.6, 22, 120, 0.4) end
+	end,
 	wall = function() Fx.kick(0.4) end,
 	ko = function(e)
 		local f = match.fighters[e.id]
@@ -197,8 +216,11 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 		coreGui(false)
 		Ground.build(info.origin, Map.baseAt)
 		Hud.open(info)
-		for _, f in info.fighters do
-			if f.model then Anim.attach(f.model, f.elements[1]) end
+		for i, f in info.fighters do
+			if f.model then
+				Anim.attach(f.model, f.elements[1])
+				Fx.outline(f.model, if i == info.you then Color3.new(1, 1, 1) else Color3.fromRGB(255, 96, 80))
+			end
 		end
 		local mine = info.fighters[info.you].model
 		if mine then Push.attach(mine, info.fighters[3 - info.you].model) end
@@ -221,7 +243,7 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 		if match ~= mine then return end
 		match = nil
 		Hud.close()
-		for _, f in mine.fighters do if f.model then Anim.detach(f.model); Push.detach(f.model) end end
+		for _, f in mine.fighters do if f.model then Anim.detach(f.model); Fx.unline(f.model); Push.detach(f.model) end end
 		coreGui(true)
 		Menu.result(info)
 	end
@@ -236,7 +258,7 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 		camPos = nil
 		local a = os.clock() * 0.06
 		workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
-		workspace.CurrentCamera.CFrame = CFrame.lookAt(Vector3.new(math.cos(a) * 46, 24, math.sin(a) * 46), Vector3.new(0, 7, 0))
+		workspace.CurrentCamera.CFrame = CFrame.lookAt(Vector3.new(math.cos(a) * 50, 15, math.sin(a) * 50), Vector3.new(0, 13, 0))
 		return
 	end
 	local me, foe = rootOf(match.you), rootOf(3 - match.you)
@@ -247,14 +269,14 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	local cam = workspace.CurrentCamera
 	cam.CameraType = Enum.CameraType.Scriptable
 	local side = dir:Cross(Vector3.yAxis)
-	local back = math.clamp(6.5 + flat.Magnitude * 0.45, 8.5, 24)
+	local back = math.clamp(5 + flat.Magnitude * 0.55, 7.5, 26)
 	-- Up close it swings out to the side, so your own back never hides the opponent.
-	local out = 3.5 + 4.5 * math.clamp(1 - (flat.Magnitude - 4) / 14, 0, 1)
-	local want = me.Position - dir * back + side * out + Vector3.new(0, 3.8 + flat.Magnitude * 0.13, 0)
+	local out = 7 + 2 * math.clamp(1 - (flat.Magnitude - 4) / 14, 0, 1)
+	local want = me.Position - dir * back + side * out + Vector3.new(0, 2.6 + flat.Magnitude * 0.14, 0)
 	want -= match.origin
 	want = Vector3.new(math.clamp(want.X, -72, 72), want.Y, math.clamp(want.Z, -72, 72)) + match.origin
 	camPos = if camPos then camPos:Lerp(want, 1 - math.exp(-dt * 7)) else want
-	cam.CFrame = CFrame.lookAt(camPos :: Vector3, me.Position:Lerp(foe.Position, 0.45) + Vector3.new(0, 1.2, 0))
+	cam.CFrame = CFrame.lookAt(camPos :: Vector3, me.Position:Lerp(foe.Position, 0.45) + Vector3.new(0, 1, 0) + side * 1.4) -- a little left of centre, clear of the buttons
 	hum.AutoRotate = false
 	if match.state ~= "stun" and match.state ~= "knocked" and match.state ~= "down" and not match.over then
 		me.CFrame = me.CFrame:Lerp(CFrame.lookAt(me.Position, me.Position + dir), 1 - math.exp(-dt * 16))

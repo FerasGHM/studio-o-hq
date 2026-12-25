@@ -6,7 +6,7 @@
 local PhysicsService = game:GetService("PhysicsService")
 local RunService = game:GetService("RunService")
 local Push = {}
-Push.HOLD, Push.NEAR = 0.22, 3.2
+Push.HOLD, Push.NEAR, Push.APART = 0.22, 4, 3.6
 
 type Body = { root: BasePart, hum: Humanoid, drive: LinearVelocity, t: number, on: boolean, foe: BasePart? }
 local bodies: { [Model]: Body } = {}
@@ -69,9 +69,9 @@ RunService.PreSimulation:Connect(function(dt)
 				b.on, b.drive.Enabled = false, false
 				b.root.AssemblyLinearVelocity = Vector3.new(0, b.root.AssemblyLinearVelocity.Y, 0)
 			end
-		elseif gap and d < 2.6 and math.abs((b.foe :: BasePart).Position.Y - b.root.Position.Y) < 5 then
+		elseif gap and d < Push.APART and math.abs((b.foe :: BasePart).Position.Y - b.root.Position.Y) < 5 then
 			local away = if d > 0.05 then -gap.Unit else Vector3.xAxis
-			b.root.CFrame += away * math.min(2.6 - d, dt * 14)
+			b.root.CFrame += away * math.min(Push.APART - d, dt * 18)
 		end
 	end
 end)
