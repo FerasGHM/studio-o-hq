@@ -96,6 +96,9 @@ local handlers: { [string]: (any) -> () } = {
 		Push.hit(match.fighters[e.id].model, e.x, e.y, e.z)
 	end,
 	move = function(e)
+		-- Every move names its element, so the aura can never lag a swap.
+		local mover = match.fighters[e.id]
+		if mover then Aura.element(mover.model, e.element); Anim.element(mover.model, e.element) end
 		local f, root = match.fighters[e.id], rootOf(e.id)
 		if not root then return end
 		Anim.move(f.model, e.move, e.air, e.startup, e.active, e.recovery)

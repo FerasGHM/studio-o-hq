@@ -19,7 +19,7 @@ local TEX = {
 	wisp = P .. "fire_main.dds", smoke = P .. "smoke_main.dds", star = P .. "sparkles_main.dds", dot = P .. "SquareParticle.png",
 }
 Grand.TEX = TEX
-local GLOWS = { Fire = 1, Water = 0.6, Earth = 0.15, Air = 0.5 }
+local GLOWS = { Fire = 1, Water = 0.6, Earth = 0.15, Air = 0.25 }
 local UPWARD = CFrame.Angles(math.pi / 2, 0, 0) -- turns "forward" into "up"
 Grand.UPWARD = UPWARD
 
@@ -105,6 +105,7 @@ local function covers(at: Vector3, wide: number): boolean
 	end
 	return false
 end
+Grand.covers = covers
 local spent, spentAt = 0, 0
 -- Throw `count` particles once.
 function Grand.burst(cf: CFrame, count: number, o: Spray)
@@ -267,7 +268,7 @@ local function ribbon(host: Instance, a: Attachment, b: Attachment, tex: string,
 	x.Texture = if tex == "solid" then "" else (TEX :: any)[tex]
 	x.TextureMode = if tex == "glow" then Enum.TextureMode.Stretch else Enum.TextureMode.Wrap
 	x.TextureLength, x.TextureSpeed = if tex == "glow" then 1 else long, scroll
-	x.Color, x.Transparency, x.LightEmission, x.LightInfluence, x.Brightness = colors(color), curve(clear), if tex == "flame" then 0.5 elseif tex == "solid" then 0.35 else 0.8, 0, bright * (if tex == "flame" then 0.6 else 0.8)
+	x.Color, x.Transparency, x.LightEmission, x.LightInfluence, x.Brightness = colors(color), curve(clear), if tex == "flame" then 0.5 elseif tex == "solid" then 0.35 elseif tex == "smoke" then 0.12 else 0.8, 0, if tex == "smoke" then math.min(1.1, bright * 0.5) else bright * (if tex == "flame" then 0.6 else 0.8)
 	x.FaceCamera, x.Segments = true, 8
 	x.Parent = host
 	return x
@@ -372,6 +373,9 @@ end
 -- `path(k)` gives the head's place in the world for k from 0 to 1.
 function Grand.serpent(el: string, path: (number) -> Vector3, time: number, scale: number, done: (() -> ())?)
 	local ink = Grand.INK[el]
+	-- Fire burns from within; anything else is lit like a body, one shade deeper, or it whites out.
+	local fiery = el == "Fire"
+	local tint = if fiery then ink else { ink[2], ink[3], ink[3]:Lerp(ink[4], 0.6), ink[4], ink[5] }
 	local s = scale
 	local host = Grand.holder(CFrame.new(path(0)))
 	local bits: { { p: BasePart, at: CFrame, jaw: boolean? } } = {}
@@ -419,7 +423,7 @@ function Grand.serpent(el: string, path: (number) -> Vector3, time: number, scal
 	end
 	for i = 0, 3 do bit(Vector3.new(0.18, 0.9 - i * 0.05, 0.9), CFrame.new(0, 1 - i * 0.05, 0.2 + i * 0.75) * CFrame.Angles(0.5, 0, 0) * flip, heat, "wedge", false, NEON) end -- crest
 	local mane = spot(host, CFrame.new(0, 0.2 * s, 2.2 * s))
-	Grand.emitter(mane, { tex = if el == "Fire" then "flame" else "smoke", color = { ink[1], ink[2], ink[3] }, size = { 1.2 * s, 2.4 * s, 0.6 * s }, clear = { 0.1, 0.15, 1 }, life = { 0.25, 0.5 }, speed = { 2, 7 }, spread = 40, rate = 46 * (Quality.level / 3), turn = 160, bright = 2, front = -2.5 * s })
+	Grand.emitter(mane, { tex = if el == "Fire" then "flame" else "smoke", color = { tint[1], tint[2], tint[3] }, glow = if fiery then 1 else 0.1, size = { 1.2 * s, 2.4 * s, 0.6 * s }, clear = { 0.1, 0.15, 1 }, life = { 0.25, 0.5 }, speed = { 2, 7 }, spread = 40, rate = 46 * (Quality.level / 3), turn = 160, bright = if fiery then 2 else 0.9, front = -2.5 * s })
 	Grand.emitter(mane, { tex = "dot", color = { ink[1], ink[3] }, size = { 0.26, 0 }, life = { 0.4, 0.9 }, speed = { 4, 14 }, spread = 70, rate = 40 * (Quality.level / 3), fall = Vector3.new(0, 6, 0), squash = 1.4, facing = "along" })
 	local halo = Grand.emitter(mane, { tex = "glow", color = { ink[2], ink[3] }, size = 8 * s, clear = { 1, 0.75, 1 }, life = { 0.3 }, rate = 10, lock = true, front = -4 * s })
 	halo.LockedToPart = true
@@ -433,14 +437,14 @@ function Grand.serpent(el: string, path: (number) -> Vector3, time: number, scal
 		nodes[i] = spot(workspace.Terrain)
 		local f = 1 - (i - 1) / NODES
 		if i % 2 == 0 then -- the hide burns
-			Grand.emitter(nodes[i], { tex = if el == "Fire" then "flame" else "smoke", color = { ink[1], ink[2], ink[4] }, size = { 1.1 * s * f + 0.4, 2.1 * s * f + 0.4, 0.3 }, clear = { 0.15, 0.2, 1 }, life = { 0.2, 0.42 }, speed = { 1, 4 }, spread = 180, rate = 34 * (Quality.level / 3), turn = 160, fall = Vector3.new(0, 9, 0), bright = 1.8, glow = GLOWS[el] })
+			Grand.emitter(nodes[i], { tex = if el == "Fire" then "flame" else "smoke", color = { tint[1], tint[2], tint[4] }, size = { 1.1 * s * f + 0.4, 2.1 * s * f + 0.4, 0.3 }, clear = { 0.15, 0.2, 1 }, life = { 0.2, 0.42 }, speed = { 1, 4 }, spread = 180, rate = 34 * (Quality.level / 3), turn = 160, fall = Vector3.new(0, 9, 0), bright = if fiery then 1.8 else 0.9, glow = if fiery then 1 else 0.05 })
 		end
 	end
 	for i = 1, NODES - 1 do
 		local u, v = 1 - (i - 1) / (NODES - 1), 1 - i / (NODES - 1)
 		local fat = function(x: number): number return s * (0.5 + 2.3 * x ^ 0.7) end
-		table.insert(strips, ribbon(host, nodes[i], nodes[i + 1], if el == "Fire" then "flame" else "smoke", { ink[2], ink[3] }, fat(u) * 2, fat(v) * 2, 0, 2.4, 1.7 * s, 2.8))
-		for _, x in soft(host, nodes[i], nodes[i + 1], ink[2], ink[3], ink[4], fat(u) * 1.1, fat(v) * 1.1, 0.8) do
+		table.insert(strips, ribbon(host, nodes[i], nodes[i + 1], if el == "Fire" then "flame" else "smoke", { tint[2], tint[3] }, fat(u) * 2, fat(v) * 2, 0, 2.4, 1.7 * s, 2.8))
+		for _, x in soft(host, nodes[i], nodes[i + 1], tint[2], tint[3], tint[4], fat(u) * 1.1, fat(v) * 1.1, 0.8) do
 			-- Even along its length, so the joints between pieces do not show.
 			x.Transparency = NumberSequence.new(x.Transparency.Keypoints[1].Value)
 			table.insert(strips, x)

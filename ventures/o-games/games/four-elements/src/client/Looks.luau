@@ -51,7 +51,7 @@ L.TideWhip = function(c)
 	Grand.serpent("Water", function(k)
 		local reach = if k < 0.4 then (k / 0.4) else 1 - 0.8 * ((k - 0.4) / 0.6)
 		return (c.cf * CFrame.new(math.sin(k * 9) * 2.4, 0.6 + math.cos(k * 8) * 1.2, -2 - 23 * reach)).Position
-	end, 0.62, 0.8)
+	end, 0.62, 1.05)
 	Epic.pierce(c.cf * CFrame.new(0, 0.3, -3), "Water", 6, 3.8, 7)
 	Tempo.after(0.14, function() splash(ahead(c, 22), 4) end)
 end
@@ -152,10 +152,8 @@ end
 -- A tower drives up out of the floor under them.
 L.Pillar = function(c)
 	local at = ahead(c, 9)
-	Forms.spike(at, V(0, 0, 0), 24, 5, "Earth", 1.3)
-	Forms.spike(at + c.foot.RightVector * 2.6, c.foot.RightVector * 0.12, 16, 4, "Earth", 1.2)
-	Forms.spike(at - c.foot.RightVector * 2.6, c.foot.RightVector * -0.14, 13, 4, "Earth", 1.1)
-	Forms.ring(at, "Earth", 8, 5.5, 5, 0.8, 1.1)
+	Forms.tower(at, 4.6, 17, 0.75)
+			Forms.ring(at, "Earth", 8, 5.5, 5, 0.8, 1.1)
 	Grand.crater(at, "Earth", 6, 1.5)
 	Grand.debris(at, 16, 3, 44)
 	Grand.smoke(CFrame.new(at) * UPWARD, 10, 3.6, 22, 70, 1.2, Color3.fromRGB(160, 138, 112))

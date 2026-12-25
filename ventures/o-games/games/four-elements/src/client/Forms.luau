@@ -31,19 +31,19 @@ end
 function Forms.tide(foot: CFrame, wide: number, high: number, far: number, time: number, hold: number?)
 	local ink = INK.Water
 	local host = Grand.holder(foot)
-	local n = if Quality.at(3) then 11 elseif Quality.at(2) then 8 else 6
+	local n = if Quality.at(3) then 15 elseif Quality.at(2) then 10 else 7
 	local cols = {}
 	for i = 0, n - 1 do
 		local u = i / (n - 1) * 2 - 1
 		local a, b, c = Grand.spot(host), Grand.spot(host), Grand.spot(host)
 		local w = wide / n
-		local body = strip(host, a, b, "solid", { ink[4], ink[3] }, w * 1.5, w * 1.5, 0.3, 0.05, 1, 0)
-		local shine = strip(host, a, b, "smoke", { ink[3], ink[2] }, w * 2.2, w * 2.6, 0.25, 0.3, high * 0.7, -1.2)
-		local lip = strip(host, b, c, "smoke", { ink[2], ink[1] }, w * 2.6, w * 1.6, 0.1, 0.45, high * 0.4, -1.6)
+		local body = strip(host, a, b, "solid", { ink[4], ink[3] }, w * 2, w * 2, 0, 0, 1, 0)
+		local shine = strip(host, a, b, "smoke", { ink[3], ink[2] }, w * 2.6, w * 3, 0.3, 0.1, high * 0.7, -1.2)
+		local lip = strip(host, b, c, "smoke", { ink[2], ink[1] }, w * 3, w * 2, 0.1, 0.15, high * 0.4, -1.6)
 		body.CurveSize0, shine.CurveSize0 = 0, 0
-		local foam = Grand.emitter(b, { tex = "smoke", color = { ink[1], ink[2] }, size = { high * 0.12, high * 0.3, high * 0.36 }, clear = { 0.25, 0.4, 1 }, life = { 0.3, 0.6 }, speed = { 3, 9 }, spread = 60, rate = 26 * Quality.level / 3, turn = 90, fall = V(0, -22, 0), glow = 0.3 })
+		local foam = Grand.emitter(b, { tex = "smoke", color = { ink[1], ink[2] }, size = { high * 0.2, high * 0.42, high * 0.46 }, clear = { 0.15, 0.35, 1 }, life = { 0.3, 0.6 }, speed = { 3, 9 }, spread = 60, rate = 22 * Quality.level / 3, turn = 90, fall = V(0, -22, 0), glow = 0.1 })
 		local drops = Grand.emitter(b, { tex = "dot", color = { ink[1], ink[3] }, size = { 0.3, 0 }, life = { 0.4, 0.9 }, speed = { 6, 20 }, spread = 70, rate = 16 * Quality.level / 3, fall = V(0, -60, 0), squash = 1.6, facing = "along", glow = 0.5 })
-		cols[i + 1] = { u = u, a = a, b = b, c = c, beams = { body, shine, lip }, sprays = { foam, drops }, lag = math.random() }
+		cols[i + 1] = { u = u, a = a, b = b, c = c, beams = { body, shine, lip }, sprays = { foam, drops }, lag = math.random(), thin = 0 }
 	end
 	hold = hold or 0
 	Tempo.run(time, function(k)
@@ -58,7 +58,14 @@ function Forms.tide(foot: CFrame, wide: number, high: number, far: number, time:
 			x.a.CFrame = CFrame.new(px, -1, back + 1.5)
 			x.b.Position = V(px, h, back - bend * 0.45)
 			x.c.Position = V(px, h * 0.78, back - bend)
-			for _, y in x.beams do y.Transparency = NumberSequence.new(math.max(if y == x.beams[1] then 0.3 else 0.15, fall)) end
+			-- One solid body of water; it thins only where a fighter stands behind it.
+			local thin = if Grand.covers(x.b.WorldPosition:Lerp(x.a.WorldPosition, 0.5), h * 0.9) then 0.72 else 0
+			x.thin += (thin - x.thin) * 0.25
+			for i, y in x.beams do
+				local c = math.max(if i == 1 then x.thin else 0.25 + x.thin * 0.6, fall)
+				-- The water thins out into its own foam at the top, so no strip shows an edge.
+				y.Transparency = if i == 1 then NumberSequence.new({ NumberSequenceKeypoint.new(0, c), NumberSequenceKeypoint.new(0.62, c), NumberSequenceKeypoint.new(1, 1) }) else NumberSequence.new(c)
+			end
 		end
 	end, function()
 		for _, x in cols do for _, e in x.sprays do e.Enabled = false end; for _, y in x.beams do y.Enabled = false end end
@@ -82,7 +89,7 @@ function Forms.twist(at: Vector3, el: string, r: number, high: number, time: num
 			local w = high / rows * (if j == 0 then 1.7 else 0.32)
 			local x = strip(host, a, b, if j == 0 then tex else "solid", color, w, w, 0, if el == "Earth" then 0 else 0.3, r * 2, 2.2)
 			x.Segments = 14
-			table.insert(arcs, { a = a, b = b, x = x, u = u, j = j, spin = 11 - 5 * u + j * 2, phase = i * 2.1 + j * 2.6, clear = if j == 0 then 0.3 else 0.25 })
+			table.insert(arcs, { a = a, b = b, x = x, u = u, j = j, spin = 11 - 5 * u + j * 2, phase = i * 2.1 + j * 2.6, clear = if el == "Air" then (if j == 0 then 0.62 else 0.4) elseif j == 0 then 0.3 else 0.25 })
 		end
 	end
 	local dust = Grand.emitter(Grand.spot(host, UPWARD), { tex = "smoke", color = { ink[2], ink[3] }, size = { r * 0.3, r * 0.7, r * 0.9 }, clear = { 0.5, 0.6, 1 }, life = { 0.5, 0.9 }, speed = { high * 0.4, high * 1.1 }, spread = 24, rate = 22 * Quality.level / 3, turn = 180, glow = 0.1 })
@@ -113,6 +120,7 @@ function Forms.twist(at: Vector3, el: string, r: number, high: number, time: num
 			s.a.CFrame, s.b.CFrame = on(w), on(w + 2.2)
 			s.x.CurveSize0, s.x.CurveSize1 = rr * 1.35, rr * 1.35
 			local c = s.clear + (1 - s.clear) * (1 - open)
+			if Grand.covers(s.a.WorldPosition:Lerp(s.b.WorldPosition, 0.5), high / rows * 2) then c = math.max(c, 0.85) end
 			s.x.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, c), NumberSequenceKeypoint.new(0.75, c), NumberSequenceKeypoint.new(1, 1) })
 		end
 	end, shut)
@@ -125,13 +133,16 @@ function Forms.spike(at: Vector3, lean: Vector3, long: number, thick: number, el
 	local up = (V(0, 1, 0) + lean).Unit
 	local face = CFrame.lookAt(at, at + up) * UPWARD:Inverse()
 	local set = {}
-	for i = 0, if Quality.at(2) then 1 else 0 do
-		local l, w = long * (1 - i * 0.4), thick * (1 - i * 0.25)
-		-- Two wedges back to back make a blade with a ridge.
-		for _, side in { 0, math.pi } do
-			local p = Grand.part(V(w, l, w * 0.55), if ice then C(170, 226, 255):Lerp(C(90, 170, 240), math.random()) else C(122, 104, 86):Lerp(C(78, 66, 58), math.random()), if ice then Enum.Material.Ice else Enum.Material.Slate, Enum.PartType.Wedge)
+	for i = 0, if Quality.at(3) then 1 else 0 do
+		local l, w = long * (1 - i * 0.45), thick * (1 - i * 0.3)
+		-- Four corner wedges round one axis make a true point.
+		local color = if ice then C(170, 226, 255):Lerp(C(90, 170, 240), math.random()) else C(150, 128, 104):Lerp(C(104, 88, 74), math.random())
+		for q = 0, 3 do
+			local p = Instance.new("CornerWedgePart")
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+			p.Size, p.Color, p.Material = V(w * 0.5, l, w * 0.5), color:Lerp(Color3.new(), q * 0.05), if ice then Enum.Material.Ice else Enum.Material.Slate
 			if ice then p.Transparency = 0.12; p.Reflectance = 0.12 end
-			local cf = face * CFrame.Angles(0, side, i * 0.5) * CFrame.new(i * w * 0.5, 0, -w * 0.27)
+			local cf = face * CFrame.new(i * w * 0.5, 0, i * w * 0.3) * CFrame.Angles(i * 0.25, q * math.pi / 2 + 0.5, 0) * CFrame.new(-w * 0.25, 0, w * 0.25)
 			p.Parent = folder
 			table.insert(set, { p = p, cf = cf, l = l })
 		end
@@ -146,6 +157,23 @@ function Forms.spike(at: Vector3, lean: Vector3, long: number, thick: number, el
 		else
 			Tempo.run(0.45, function(k) for _, s in set do s.p.CFrame = s.cf * CFrame.new(0, s.l * (0.45 - k * k), 0) end end, function() for _, s in set do s.p:Destroy() end end)
 		end
+	end)
+end
+-- A square tower of rock that shoves whoever stands on it into the sky, and stands `stay` seconds.
+function Forms.tower(at: Vector3, wide: number, high: number, stay: number)
+	local set = {}
+	for i = 0, if Quality.at(2) then 6 else 3 do
+		local h = if i == 0 then high else high * (0.35 + math.random() * 0.5)
+		local w = if i == 0 then wide else wide * (0.35 + math.random() * 0.25)
+		local p = Grand.part(V(w, h + 4, w), C(150, 128, 104):Lerp(C(100, 84, 72), math.random()), if i % 3 == 1 then Enum.Material.Basalt else Enum.Material.Slate)
+		local a = i * 1.05
+		local cf = CFrame.new(at + (if i == 0 then Vector3.zero else V(math.cos(a), 0, math.sin(a)) * wide * 0.55) + V(0, h / 2 - 2, 0)) * CFrame.Angles((math.random() - 0.5) * 0.08, a, (math.random() - 0.5) * 0.08)
+		p.Parent = folder
+		table.insert(set, { p = p, cf = cf, h = h + 4 })
+	end
+	Tempo.run(0.12, function(k) for _, s in set do s.p.CFrame = s.cf * CFrame.new(0, -s.h * (1 - out(k)), 0) end end)
+	Tempo.run(stay, function() for _, s in set do shy(s.p, 5) end end, function()
+		Tempo.run(0.5, function(k) for _, s in set do s.p.CFrame = s.cf * CFrame.new(0, -s.h * k * k, 0) end end, function() for _, s in set do s.p:Destroy() end end)
 	end)
 end
 -- Spikes that run away along a line, or stand in a ring.
@@ -164,6 +192,8 @@ function Forms.ring(at: Vector3, el: string, n: number, r: number, long: number,
 	for i = 1, Quality.n(n) do
 		local a = i / Quality.n(n) * TAU + math.random() * 0.2
 		local d = V(math.cos(a), 0, math.sin(a))
+		-- Leave a gap wherever a spike would stand between the lens and a fighter.
+		if Grand.covers(at + d * r + V(0, long * 0.5, 0), long) then continue end
 		Forms.spike(at + d * r, d * lean, long * (0.75 + math.random() * 0.5), long * 0.26, el, stay)
 	end
 end
@@ -177,7 +207,7 @@ function Forms.rock(size: number, green: boolean?, bits: number?): Rock
 	local n = bits or (if Quality.at(2) then 7 else 4)
 	for i = 1, n do
 		local s = size * (if i == 1 then 0.86 else 0.45 + rng:NextNumber() * 0.32)
-		local p = Grand.part(V(s, s * (0.72 + rng:NextNumber() * 0.3), s * (0.8 + rng:NextNumber() * 0.3)), C(124, 106, 88):Lerp(C(76, 66, 60), rng:NextNumber()), if i % 3 == 0 then Enum.Material.Basalt else Enum.Material.Slate)
+		local p = Grand.part(V(s, s * (0.72 + rng:NextNumber() * 0.3), s * (0.8 + rng:NextNumber() * 0.3)), C(156, 134, 110):Lerp(C(106, 92, 80), rng:NextNumber()), if i % 3 == 0 then Enum.Material.Basalt else Enum.Material.Slate)
 		p.CastShadow = true
 		local cf = CFrame.Angles(rng:NextNumber() * 6, rng:NextNumber() * 6, rng:NextNumber() * 6)
 		local d = if i == 1 then V(0, 0, 0) else rng:NextUnitVector() * size * 0.32
@@ -190,6 +220,23 @@ function Forms.rock(size: number, green: boolean?, bits: number?): Rock
 			local p = Grand.part(V(s, size * 0.12, s), C(96, 132, 62):Lerp(C(70, 104, 50), rng:NextNumber()), Enum.Material.Grass)
 			p.Parent = host
 			table.insert(set, { p = p, cf = CFrame.new((rng:NextNumber() - 0.5) * size * 0.5, size * 0.46, (rng:NextNumber() - 0.5) * size * 0.5) * CFrame.Angles(0, i * 2, 0.1), size = p.Size })
+		end
+	end
+	if green and size > 15 then -- the root of the hill still hangs under it, and trees stand on top
+		for q = 0, 3 do
+			local p = Instance.new("CornerWedgePart")
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+			p.Size, p.Color, p.Material = V(size * 0.46, size * 0.9, size * 0.46), C(120, 98, 78), Enum.Material.Ground
+			p.Parent = host
+			table.insert(set, { p = p, cf = CFrame.Angles(math.pi, 0, 0) * CFrame.new(0, size * 0.66, 0) * CFrame.Angles(0, q * math.pi / 2, 0) * CFrame.new(-size * 0.23, 0, size * 0.23), size = p.Size })
+		end
+		for i = 1, 5 do
+			local x, z = (rng:NextNumber() - 0.5) * size * 0.6, (rng:NextNumber() - 0.5) * size * 0.6
+			local trunk = Grand.part(V(0.7, size * 0.2, 0.7), C(92, 66, 48), Enum.Material.Wood)
+			local crown = Grand.part(Vector3.one * size * 0.17, C(74, 118, 52), Enum.Material.Grass, Enum.PartType.Ball)
+			trunk.Parent, crown.Parent = host, host
+			table.insert(set, { p = trunk, cf = CFrame.new(x, size * 0.58, z), size = trunk.Size })
+			table.insert(set, { p = crown, cf = CFrame.new(x, size * 0.7, z), size = crown.Size })
 		end
 	end
 	host.Parent = folder
@@ -320,8 +367,8 @@ end
 -- A ball of deep water. Set its place and size; bodies inside show through.
 export type Orb = { set: (Vector3, number) -> (), stop: () -> () }
 function Forms.orb(): Orb
-	local p = Grand.part(Vector3.one, C(24, 92, 190), Enum.Material.Glass, Enum.PartType.Ball)
-	p.Transparency, p.Reflectance, p.Parent = 0.45, 0.08, folder
+	local p = Grand.part(Vector3.one, C(36, 128, 226), Enum.Material.Neon, Enum.PartType.Ball)
+	p.Transparency, p.Parent = 0.74, folder
 	local skin = Grand.emitter(p, { tex = "smoke", color = { INK.Water[2], INK.Water[3] }, size = { 1.5, 4, 2 }, clear = { 1, 0.6, 1 }, life = { 0.5, 0.9 }, speed = { 0, 1 }, rate = 40 * Quality.level / 3, turn = 160, glow = 0.3 })
 	skin.Shape, skin.ShapeStyle = Enum.ParticleEmitterShape.Sphere, Enum.ParticleEmitterShapeStyle.Surface
 	local bubbles = Grand.emitter(p, { tex = "glow", color = { INK.Water[1] }, size = { 0.2, 0.5, 0.2 }, clear = { 0.4, 0.4, 1 }, life = { 0.5, 1.1 }, speed = { 0, 2 }, rate = 40 * Quality.level / 3, fall = V(0, 9, 0), glow = 0.5 })

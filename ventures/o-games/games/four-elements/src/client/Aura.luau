@@ -92,13 +92,16 @@ end
 -- A burning copy of the body, left behind in the pose it had.
 function Aura.ghost(model: Model, element: string, time: number, clear0: number?)
 	local ink = INK[element]
+	-- Air's ink is nearly white, and neon white hides the fighter in front of it.
+	local pale = element == "Air"
+	clear0 = math.max(clear0 or 0.35, if pale then 0.62 else 0)
 	local set: { BasePart } = {}
 	for _, p in model:GetChildren() do
 		if p:IsA("BasePart") and LIMB[p.Name] then
 			local g = p:Clone()
 			g:ClearAllChildren()
 			g.Anchored, g.CanCollide, g.CanQuery, g.CanTouch, g.CastShadow = true, false, false, false, false
-			g.Material, g.Color = Enum.Material.Neon, ink[3]
+			g.Material, g.Color = if pale then Enum.Material.SmoothPlastic else Enum.Material.Neon, ink[3]
 			if g:IsA("MeshPart") then g.TextureID = "" end
 			g.Transparency, g.CFrame, g.Parent = clear0 or 0.35, p.CFrame, holder
 			table.insert(set, g)

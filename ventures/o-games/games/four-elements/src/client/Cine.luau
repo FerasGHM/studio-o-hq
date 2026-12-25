@@ -120,7 +120,7 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 	for i = 1, 2 do
 		local host = Grand.holder(CFrame.new(a))
 		local l = Instance.new("PointLight")
-		l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = Color3.fromRGB(255, 246, 236), 12, 0.34, false, host
+		l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = Color3.fromRGB(255, 246, 236), 12, 0.32, false, host
 		keys[i] = host
 	end
 	Scene.lamps(Grand.INK[element][3], 0.3)
