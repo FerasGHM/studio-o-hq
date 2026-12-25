@@ -65,6 +65,7 @@ return function(host: { Data: any, matchOf: { [Player]: any } })
 		end,
 		element = function(value, _, m) m.fight.fighters[1].element = value; return true end,
 		loadout = function(value, _, m) m.fight.fighters[1].loadout[value[1]] = { value[2] }; return true end,
+		ult = function(value, _, m) m.fight.fighters[value[1]].ults[m.fight.fighters[value[1]].element] = value[2]; return true end,
 		place = function(value, _, m)
 			for _, e in m.entries do
 				if e.brain then

@@ -90,13 +90,17 @@ function Brain.input(self: Brain, fight: Fight.Fight, me: Fight.Fighter, foe: Fi
 		-- Combo decisions, at human pressing speed.
 		self.press = 0.12 + rng() * 0.08
 		if rng() < p.combo then
-			if me.ult >= Fight.K.ULT_MAX and me.state == "idle" then out.ult = true; return out end
+			-- Follow a launched enemy into the air.
+			if s.state == "stun" and s.y > 2 and me.dashCd <= 0 and foe.launchT > 0 and not foe.chased and rng() < p.combo then out.dash = true; return out end
+			if me.ult >= Fight.K.ULT_MAX and me.state == "idle" and me.grounded then out.ult = true; return out end
 			if me.state == "recovery" and me.chain >= 3 and rng() < p.swap and me.energy > 40 and #me.elements > 1 then
 				local e = me.elements[math.floor(rng() * #me.elements) + 1]
 				if e ~= me.element then out.swap = e; return out end
 			end
 			if me.chain >= 3 then
 				local slots = me.loadout[me.element]
+				-- The last strike in the air is a slam; keep it more often than not.
+				if not me.grounded and rng() < 0.7 then out.strike = true; return out end
 				local k = math.floor(rng() * #slots) + 1
 				if not me.cds[slots[k]] then out.skill = k; return out end
 			end

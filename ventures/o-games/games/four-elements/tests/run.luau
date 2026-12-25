@@ -51,22 +51,91 @@ do
 	check("cannot unlock early", not Progress.unlockElement(d, "Water") and not Progress.unlockSkill(d, "CinderKick"))
 	check("bad loadouts rejected", not Progress.setLoadout(d, "Fire", { "Firebomb" }) and not Progress.setLoadout(d, "Fire", { "EmberRush", "EmberRush" }) and not Progress.setLoadout(d, "Water", { "Geyser" }))
 	local fights, atElement2, atAll = 0, 0, 0
-	while d.level < 18 do
+	while d.level < 30 do
 		Progress.addXp(d, 85)
 		fights += 1
 		while Progress.pending(d).element > 0 do
 			local e = ALL[math.floor(rng() * 4) + 1]
 			Progress.unlockElement(d, e)
 		end
-		for id in Moves.ById do Progress.unlockSkill(d, id) end
+		for id in Moves.ById do Progress.unlockSkill(d, id); Progress.unlockUltimate(d, id) end
 		if #d.elements == 2 and atElement2 == 0 then atElement2 = fights end
 		if #d.elements == 4 and atAll == 0 then atAll = fights end
 	end
 	local n = 0
 	for _ in d.skills do n += 1 end
-	check("level 18 owns all 16 skills and 4 elements", n == 16 and #d.elements == 4, n)
+	local u = 0
+	for _ in d.ults do u += 1 end
+	check("level 30 owns all 24 skills, 12 ultimates and 4 elements", n == 24 and u == 12 and #d.elements == 4, n .. "/" .. u)
+	local left = Progress.pending(d)
+	check("no choice is ever left unspendable", left.skill == 0 and left.element == 0 and left.ultimate == 0)
+	local old: any = { v = 1, level = 13, xp = 5, start = "Air", elements = { "Air", "Fire", "Earth" }, skills = { GustPalm = true, Cyclone = true, Skystep = true, Crescent = true, EmberRush = true, FlareBurst = true, CinderKick = true, Firebomb = true, StoneShot = true, Pillar = true, Bulwark = true, Quake = true }, loadout = { Air = { "GustPalm" }, Fire = { "EmberRush" }, Earth = { "Quake" } } }
+	Progress.migrate(old)
+	check("an older save keeps everything and gains its ultimates", old.level == 13 and old.xp == 5 and old.skills.Quake and old.ult.Air == "Tempest" and old.ult.Fire == "Inferno" and Progress.pending(old).skill == 1 and Progress.pending(old).ultimate == 2)
+	check("ultimates must be owned to be equipped", not Progress.setUltimate(old, "Sunfall") and Progress.unlockUltimate(old, "Sunfall") and old.ult.Fire == "Sunfall" and Progress.setUltimate(old, "Inferno") and not Progress.unlockSkill(old, "Colossus") and not Progress.setUltimate(old, "EmberRush"))
 	check("second element within 8 fights", atElement2 <= 8, atElement2)
 	check("all elements within 60 fights", atAll <= 60, atAll)
+end
+
+-- Launch, chase, slam, edge splat and ultimate scenes
+do
+	local function stage(gap: number, element: string, x: number?)
+		local f = H.world(H.rng(7))
+		f:add(1, { element }, H.loadout({ element }, 3), {}); f:add(2, { "Earth" }, H.loadout({ "Earth" }, 3), {})
+		f.fighters[1].x, f.fighters[2].x = x or 0, (x or 0) + gap
+		local vel, seen = {}, {}
+		return f, seen, function(press: any, seconds: number)
+			for n = 1, math.floor(seconds * 60) do
+				local i: any = { moveX = 0, moveZ = 0, faceX = 1, faceZ = 0 }
+				if n == 1 then for k, v in press do i[k] = v end end
+				local inputs = { i, { moveX = 0, moveZ = 0, faceX = -1, faceZ = 0, guard = press.foeGuard } }
+				local ev = f:step(1 / 60, inputs)
+				H.physics(f, vel, inputs, ev, 1 / 60)
+				for _, e in ev do seen[e.type] = seen[e.type] or {}; table.insert(seen[e.type], e) end
+			end
+		end
+	end
+	for _, e in ALL do
+		local f, seen, run = stage(5, e)
+		f.fighters[1].loadout[e] = { "Pillar" } -- the same launcher for all four
+		run({ skill = 1 }, 0.5)
+		run({ dash = true }, 0.24)
+		local dy = math.abs(f.fighters[1].y - f.fighters[2].y)
+		local high = f.fighters[1].y
+		for _ = 1, 3 do for _ = 1, 6 do run({ strike = true }, 0.09) end end
+		run({}, 1)
+		local hits = if seen.hit then #seen.hit else 0
+		check("launch, chase, air strikes and slam with " .. e, seen.chase ~= nil and #seen.chase == 1 and high > 5 and dy < 5 and hits >= 4 and seen.slam ~= nil, string.format("%d hits, height %.0f, apart %.1f", hits, high, dy))
+	end
+	local f, seen, run = stage(6, "Fire", 43)
+	f.fighters[1].loadout.Fire = { "FlareBurst" }
+	run({ skill = 1 }, 1.5)
+	check("thrown at the arena edge", seen.splat ~= nil and #seen.splat == 1)
+	for _, e in ALL do
+		for _, m in Moves.Ultimates[e] do
+			local g, saw, go = stage(m.shape.range, e)
+			g.fighters[1].ults[e], g.fighters[1].ult = m.id, 100
+			go({ ult = true }, m.startup + (m.cine :: any).time + 1.2)
+			local c = saw.cine and saw.cine[1]
+			local lost = 120 - g.fighters[2].hp
+			check(m.name .. " plays its whole scene", c ~= nil and c.move == m.id and #saw.cine == 1 and #saw.beat == #c.beats and saw.cineend ~= nil and math.abs(lost - m.damage) < 6, string.format("%.0f damage", lost))
+		end
+	end
+	local g, saw, go = stage(8, "Fire")
+	g.fighters[1].ult, g.fighters[2].hp = 100, 10
+	go({ ult = true }, 2)
+	local early = saw.ko
+	go({}, 3)
+	check("a knockout waits for the end of the scene", early == nil and saw.ko ~= nil and g:result() == 1)
+	local h, sawh, goh = stage(8, "Fire")
+	h.fighters[1].ult = 100
+	goh({ ult = true, foeGuard = true }, 2)
+	check("guarding an ultimate breaks the guard but stops the scene", sawh.cine == nil and sawh.guardbreak ~= nil)
+	local k = Guess.new(1, "Fire", { Fire = { "EmberRush" } }, { Fire = "Sunfall" })
+	k:snapshot({ state = "idle", energy = 100, ult = 100, cds = {}, dash = 0, element = "Fire" }, 1)
+	k:press("ult", true, 1)
+	local first = k:step(1, true, 0, 1)
+	check("the equipped ultimate answers at once", first ~= nil and first.move == "Sunfall")
 end
 
 -- The first-fight lesson, played by a pretend beginner with each element
@@ -180,6 +249,7 @@ end
 -- Instant response: a frantic player behind a slow, uneven connection. Every swing the
 -- client starts early must be one the server then really makes.
 if part == "rules" or part == "guess" or part == "all" then
+	-- A cancel needs the server's word that the hit landed, so a very slow connection answers fewer at once.
 	for _, delay in { 0.03, 0.08, 0.15 } do
 		local early, late, wrong, waited = 0, 0, 0, 0
 		for seed = 1, math.max(10, N // 4) do
@@ -189,7 +259,7 @@ if part == "rules" or part == "guess" or part == "all" then
 			local loadout: any, guess: any = nil, nil
 			local client = { input = function(_, _, f, o, dt)
 				now += dt
-				if not guess then loadout = f.loadout; guess = Guess.new(f.id, f.element, loadout) end
+				if not guess then loadout = f.loadout; guess = Guess.new(f.id, f.element, loadout, f.ults) end
 				while down[1] and down[1].t <= now do
 					local d = table.remove(down, 1) :: any
 					if d.snap then
@@ -232,7 +302,7 @@ if part == "rules" or part == "guess" or part == "all" then
 			end)
 		end
 		local total = early + late
-		check(string.format("swings answer at once with %d ms delay", delay * 1000), early / total > 0.8 and wrong / total < 0.05, string.format("%.0f%% instant, %.1f%% taken back, of %d; %d more were tapped while stunned", early / total * 100, wrong / total * 100, total, waited))
+		check(string.format("swings answer at once with %d ms delay", delay * 1000), early / total > (if delay > 0.1 then 0.75 else 0.8) and wrong / total < 0.05, string.format("%.0f%% instant, %.1f%% taken back, of %d; %d more were tapped while stunned", early / total * 100, wrong / total * 100, total, waited))
 	end
 end
 

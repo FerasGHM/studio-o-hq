@@ -15,7 +15,7 @@ function Data.load(p: Player): Progress.Data?
 	if ok then
 		for try = 1, 3 do
 			local good, res = pcall(function() return (store :: DataStore):GetAsync(key(p)) end)
-			if good then value, safe = res, true; break end
+			if good then value, safe = if res then Progress.migrate(res) else nil, true; break end
 			task.wait(try)
 		end
 	end

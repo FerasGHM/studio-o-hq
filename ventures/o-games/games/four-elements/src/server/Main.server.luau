@@ -64,12 +64,12 @@ local function spawnPlayer(p: Player): Model?
 end
 
 -- The bot matches the player's kit size, and its skill follows their results.
-local function botFor(d: Progress.Data, p: Player): (number, { string }, any)
+local function botFor(d: Progress.Data, p: Player): (number, { string }, any, any)
 	local base = if d.level < 4 then 1 elseif d.level < 10 then 2 elseif d.level < 20 then 3 else 4
 	local level = math.clamp(base + math.clamp(streak[p] or 0, -1, 1), 1, 4)
 	local pool = table.clone(Moves.ELEMENTS)
 	rng:Shuffle(pool)
-	local elements, loadout = {}, {}
+	local elements, loadout, ults = {}, {}, {}
 	for i = 1, #d.elements do
 		local e = pool[i]
 		elements[i] = e
@@ -77,8 +77,9 @@ local function botFor(d: Progress.Data, p: Player): (number, { string }, any)
 		for _, m in Moves.Skills[e] do table.insert(ids, m.id) end
 		rng:Shuffle(ids)
 		loadout[e] = { ids[1], ids[2], if d.level >= 3 then ids[3] else nil }
+		ults[e] = Moves.Ultimates[e][if d.level >= 6 then rng:NextInteger(1, 3) else 1].id
 	end
-	return level, elements, loadout
+	return level, elements, loadout, ults
 end
 
 local function finish(slot: number)
@@ -121,16 +122,16 @@ local function begin(a: Player, b: Player?)
 	local good, err = pcall(function()
 		local ca = spawnPlayer(a)
 		assert(ca, "no character")
-		match:add({ player = a, model = ca, name = a.DisplayName }, da.elements, da.loadout, Progress.hasUltimate(da))
+		match:add({ player = a, model = ca, name = a.DisplayName }, da.elements, da.loadout, da.ult, Progress.hasUltimate(da))
 		if b then
 			local db, cb = Data.get(b) :: Progress.Data, spawnPlayer(b)
 			assert(cb, "no character")
-			match:add({ player = b, model = cb, name = b.DisplayName }, db.elements, db.loadout, Progress.hasUltimate(db))
+			match:add({ player = b, model = cb, name = b.DisplayName }, db.elements, db.loadout, db.ult, Progress.hasUltimate(db))
 		else
-			local level, elements, loadout = botFor(da, a)
+			local level, elements, loadout, ults = botFor(da, a)
 			local model, name = Match.makeBot(level, elements, rng)
 			local brain = Brain.new(level, function() return rng:NextNumber() end)
-			match:add({ brain = brain, model = model, name = name }, elements, loadout, level >= 2)
+			match:add({ brain = brain, model = model, name = name }, elements, loadout, ults, level >= 2)
 			local due = Lesson.due(da)
 			if due then
 				if due == "fight" then brain.p = Brain.Gentle; match.practice = true end
@@ -186,15 +187,25 @@ local actions: { [string]: (Player, any, any) -> any } = {
 		if d and not matchOf[p] and type(id) == "string" then Progress.unlockSkill(d, id) end
 		return view(p)
 	end,
+	ultimate = function(p, id)
+		local d = Data.get(p)
+		if d and not matchOf[p] and type(id) == "string" then Progress.unlockUltimate(d, id) end
+		return view(p)
+	end,
+	equip = function(p, id)
+		local d = Data.get(p)
+		if d and not matchOf[p] and type(id) == "string" then Progress.setUltimate(d, id) end
+		return view(p)
+	end,
 	loadout = function(p, e, ids)
 		local d = Data.get(p)
 		if d and not matchOf[p] and type(e) == "string" and type(ids) == "table" and #ids <= 3 then Progress.setLoadout(d, e, ids) end
 		return view(p)
 	end,
-	-- Sound choices travel with the player from phone to tablet.
+	-- Sound and camera motion choices travel with the player from phone to tablet.
 	mute = function(p, kind, on)
 		local d = Data.get(p)
-		if not d or (kind ~= "music" and kind ~= "sound") then return false end
+		if not d or (kind ~= "music" and kind ~= "sound" and kind ~= "motion") then return false end
 		d.mute = d.mute or {}
 		;(d.mute :: any)[kind] = if on == true then true else nil
 		return true

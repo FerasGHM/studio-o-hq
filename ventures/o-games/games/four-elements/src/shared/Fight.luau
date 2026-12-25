@@ -14,6 +14,8 @@ Fight.K = {
 	ESCAPE_CD = 16, PERFECT = 0.18, CHAIN_WINDOW = 0.55, BUFFER = 0.18,
 	COMBO_MAX_TIME = 6.5, COMBO_DROP = 0.55, DOWN_TIME = 0.7, WAKE_IFRAMES = 0.5,
 	ULT_MAX = 100, SKILL_SLOTS = 3,
+	LAUNCH = 44, CHASE_RANGE = 34, CHASE_TIME = 0.2, CHASE_STUN = 0.85, FALL = 196,
+	EDGE = 55.5, SPLAT_SPEED = 30, SPLAT_DAMAGE = 5,
 }
 local K = Fight.K
 
@@ -26,26 +28,29 @@ export type Fighter = {
 	id: number, team: number,
 	x: number, y: number, z: number, fx: number, fz: number, grounded: boolean,
 	hp: number, energy: number, guard: number, ult: number,
-	element: string, elements: { string }, loadout: { [string]: { string } },
+	element: string, elements: { string }, loadout: { [string]: { string } }, ults: { [string]: string },
 	state: string, t: number, stunLeft: number, invuln: number,
 	move: Moves.Move?, hitsDone: number, struck: { [number]: boolean }, landed: boolean,
 	chain: number, chainT: number, cds: { [string]: number },
 	dashCd: number, swapCd: number, escapeCd: number,
 	comboHits: number, comboTime: number, comboBy: number, comboIdle: number,
 	buffer: { kind: string, value: any, t: number }?, guardT: number, burnT: number,
+	launchT: number, chased: boolean, chase: number?, slamBy: Moves.Move?, slamFrom: number, flung: number, splatted: boolean,
+	cine: { move: Moves.Move, foe: number, n: number, scale: number }?,
 	stats: { [string]: number },
 }
 
-local function newFighter(id: number, team: number, elements: { string }, loadout: { [string]: { string } }): Fighter
+local function newFighter(id: number, team: number, elements: { string }, loadout: { [string]: { string } }, ults: { [string]: string }?): Fighter
 	return {
 		id = id, team = team, x = 0, y = 0, z = 0, fx = 0, fz = 1, grounded = true,
 		hp = K.HP, energy = K.ENERGY, guard = K.GUARD, ult = 0,
-		element = elements[1], elements = elements, loadout = loadout,
+		element = elements[1], elements = elements, loadout = loadout, ults = ults or {},
 		state = "idle", t = 0, stunLeft = 0, invuln = 0,
 		move = nil, hitsDone = 0, struck = {}, landed = false,
 		chain = 0, chainT = 0, cds = {}, dashCd = 0, swapCd = 0, escapeCd = 0,
 		comboHits = 0, comboTime = 0, comboBy = 0, comboIdle = 0,
 		buffer = nil, guardT = 0, burnT = 0,
+		launchT = 0, chased = false, chase = nil, slamBy = nil, slamFrom = 0, flung = 0, splatted = false, cine = nil,
 		stats = { damage = 0, reactions = 0, swaps = 0, maxCombo = 0, perfect = 0 },
 	}
 end
@@ -59,8 +64,8 @@ function Fight.new(arena: Arena.Arena, rng: () -> number)
 end
 export type Fight = typeof(Fight.new(Arena.new(1, 1), math.random))
 
-function Fight.add(self: Fight, team: number, elements: { string }, loadout: { [string]: { string } }): Fighter
-	local f = newFighter(#self.fighters + 1, team, elements, loadout)
+function Fight.add(self: Fight, team: number, elements: { string }, loadout: { [string]: { string } }, ults: { [string]: string }?): Fighter
+	local f = newFighter(#self.fighters + 1, team, elements, loadout, ults)
 	table.insert(self.fighters, f)
 	return f
 end
@@ -134,6 +139,63 @@ end
 
 local function endCombo(o: Fighter)
 	o.comboHits, o.comboTime, o.comboBy, o.comboIdle = 0, 0, 0, 0
+	o.chased, o.splatted, o.launchT = false, false, 0
+end
+
+-- Damage shrinks as a combo grows, so nothing loops forever.
+local function comboScale(o: Fighter): number return math.max(0.3, 1 - 0.06 * (o.comboHits - 1)) end
+
+local function wound(f: Fighter, o: Fighter, dmg: number)
+	o.hp -= dmg
+	f.stats.damage += dmg
+	f.stats.maxCombo = math.max(f.stats.maxCombo, o.comboHits)
+end
+
+local function knockOut(self: Fight, f: Fighter, o: Fighter, move: string)
+	o.hp = 0
+	setState(o, "dead")
+	emit(self, { type = "ko", id = o.id, from = f.id, move = move })
+end
+
+-- A landed ultimate: both fighters are held for the scene and nothing else can touch them.
+local function startCine(self: Fight, f: Fighter, o: Fighter, m: Moves.Move)
+	local c = m.cine :: any
+	f.cine = { move = m, foe = o.id, n = 0, scale = comboScale(o) }
+	f.move, f.buffer, o.move, o.buffer = nil, nil, nil, nil
+	f.invuln, o.invuln = c.time + 0.4, c.time + 0.4
+	o.slamBy, o.flung = nil, 0
+	setState(f, "cine")
+	setState(o, "held")
+	impulse(self, f, 0, 0, 0, true)
+	impulse(self, o, 0, -40, 0, true) -- an airborne victim drops to the floor, then stays put
+	emit(self, { type = "cine", id = o.id, from = f.id, move = m.id, element = m.element, time = c.time, beats = c.beats })
+end
+
+local function runCine(self: Fight, f: Fighter)
+	local s = f.cine
+	if not s then setState(f, "idle"); return end
+	local m, o = s.move, self.fighters[s.foe]
+	local c = m.cine :: any
+	while c.beats[s.n + 1] and f.t >= c.beats[s.n + 1] do
+		s.n += 1
+		local dmg = m.damage / #c.beats * s.scale
+		o.comboHits += 1
+		wound(f, o, math.min(dmg, o.hp - 0.01)) -- the knockout waits for the end of the scene
+		emit(self, { type = "beat", id = o.id, from = f.id, move = m.id, n = s.n, of = #c.beats, damage = dmg, combo = o.comboHits })
+	end
+	if f.t < c.time then return end
+	f.cine = nil
+	f.invuln, o.invuln = 0.4, 0
+	setState(f, "idle")
+	local dx, dz = norm(o.x - f.x, o.z - f.z)
+	if dx == 0 and dz == 0 then dx, dz = f.fx, f.fz end
+	emit(self, { type = "cineend", id = o.id, from = f.id, move = m.id })
+	impulse(self, o, dx * m.push, m.lift, dz * m.push, true)
+	react(self, f, m, o.x, o.z)
+	if o.hp <= 0.02 then knockOut(self, f, o, m.id); return end
+	o.stunLeft = 0.45
+	o.flung = m.push
+	setState(o, "knocked")
 end
 
 local function hurt(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, fromX: number, fromZ: number)
@@ -169,15 +231,12 @@ local function hurt(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, fromX: n
 		return
 	end
 	if o.comboBy ~= f.id then endCombo(o); o.comboBy = f.id end
+	if m.cine then startCine(self, f, o, m); return end
 	o.comboHits += 1
 	o.comboIdle = 0
-	-- Damage and stun shrink as a combo grows, so nothing loops forever.
-	local scale = math.max(0.3, 1 - 0.06 * (o.comboHits - 1))
-	local dmg = m.damage * scale
-	o.hp -= dmg
+	local dmg = m.damage * comboScale(o)
+	wound(f, o, dmg)
 	f.landed = true
-	f.stats.damage += dmg
-	f.stats.maxCombo = math.max(f.stats.maxCombo, o.comboHits)
 	f.ult = math.min(K.ULT_MAX, f.ult + dmg * 0.75)
 	o.ult = math.min(K.ULT_MAX, o.ult + dmg * 0.45)
 	o.move = nil
@@ -191,13 +250,22 @@ local function hurt(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, fromX: n
 		setState(o, "stun")
 	end
 	if spent then o.invuln = 1.8 end
-	impulse(self, o, dx * m.push, m.lift * math.max(0.5, 1 - 0.05 * (o.comboHits - 1)), dz * m.push, true)
-	emit(self, { type = "hit", id = o.id, from = f.id, move = m.id, element = m.element, damage = dmg, combo = o.comboHits, heavy = m.damage >= 9 or m.knockdown == true, stun = o.stunLeft, lift = m.lift, down = o.state == "knocked" })
+	local up = o.y > 2 or not o.grounded
+	local slam = m.slam == true and up
+	local lift = if m.lift < 0 then m.lift else m.lift * math.max(0.5, 1 - 0.05 * (o.comboHits - 1))
+	if m.float and up and not f.grounded then
+		lift = m.float
+		impulse(self, f, 0, m.float, 0, true)
+	end
+	o.slamBy, o.slamFrom = if slam then m else nil, f.id
+	o.flung = math.abs(m.push)
+	local launch = m.lift >= K.LAUNCH and o.state == "stun"
+	if launch then o.launchT = 0.9 end
+	impulse(self, o, dx * m.push, lift, dz * m.push, true)
+	emit(self, { type = "hit", id = o.id, from = f.id, move = m.id, element = m.element, damage = dmg, combo = o.comboHits, heavy = m.damage >= 9 or m.knockdown == true, stun = o.stunLeft, lift = lift, down = o.state == "knocked", launch = launch, slam = slam, air = up })
 	if m.react and m.react.at == "hit" and m.shape.kind ~= "proj" then react(self, f, m, o.x, o.z) end
 	if o.hp <= 0 then
-		o.hp = 0
-		setState(o, "dead")
-		emit(self, { type = "ko", id = o.id, from = f.id, move = m.id })
+		knockOut(self, f, o, m.id)
 	end
 end
 
@@ -231,7 +299,7 @@ local function trySkill(self: Fight, f: Fighter, slot: number): boolean
 	local base = id and Moves.ById[id]
 	if not base or f.cds[id] or f.energy < base.energy then return false end
 	-- A landed strike may cancel into a skill.
-	if not (canAct(f) or (f.state == "recovery" and f.landed and f.move and f.move.cooldown == 0)) then return false end
+	if not (canAct(f) or (f.state == "recovery" and f.landed and f.move and f.move.cooldown == 0 and not f.move.ultimate)) then return false end
 	f.energy -= base.energy
 	f.cds[id] = base.cooldown
 	f.chain = 0
@@ -242,18 +310,51 @@ end
 local function tryStrike(self: Fight, f: Fighter): boolean
 	if not canAct(f) then return false end
 	f.chain = if f.chainT > 0 and f.chain < 4 then f.chain + 1 else 1
-	startMove(self, f, Moves.Strikes[f.element][f.chain])
+	startMove(self, f, Moves.resolve(Moves.Strikes[f.element][f.chain], not f.grounded))
 	return true
 end
 
 local function tryUlt(self: Fight, f: Fighter): boolean
-	if f.ult < K.ULT_MAX or not canAct(f) then return false end
+	if f.ult < K.ULT_MAX or not f.grounded or not canAct(f) then return false end
 	f.ult = 0
-	startMove(self, f, Moves.Ultimates[f.element])
+	startMove(self, f, Moves.ultimate(f.element, f.ults))
 	return true
 end
 
+-- Dash after launching an enemy: fly up to them and keep the combo going in the air.
+-- Once per combo, so it can never loop.
+local function chaseTarget(self: Fight, f: Fighter): Fighter?
+	if f.dashCd > 0 or not (canAct(f) or (f.state == "recovery" and f.landed)) then return nil end
+	for _, o in self.fighters do
+		if o.team ~= f.team and o.state == "stun" and o.comboBy == f.id and o.launchT > 0 and not o.chased
+			and (o.x - f.x) ^ 2 + (o.z - f.z) ^ 2 <= K.CHASE_RANGE ^ 2 then return o end
+	end
+	return nil
+end
+
+local function startChase(self: Fight, f: Fighter, o: Fighter)
+	local dx, dz = o.x - f.x, o.z - f.z
+	local d = math.sqrt(dx * dx + dz * dz)
+	local ux, uz = norm(dx, dz)
+	local T, hang = K.CHASE_TIME, 42
+	local gap = math.max(0, d - 3.5) / T
+	-- Meet the enemy at the same height after T seconds.
+	local rise = math.clamp((o.y - f.y) / T + hang, 30, 110)
+	f.dashCd = K.DASH_CD
+	f.invuln = math.max(f.invuln, K.DASH_IFRAMES)
+	f.move, f.chase = nil, o.id
+	f.chain, f.chainT = 1, K.CHAIN_WINDOW + T
+	o.chased = true
+	o.stunLeft = math.max(o.stunLeft, K.CHASE_STUN)
+	setState(f, "dash")
+	emit(self, { type = "chase", id = f.id, target = o.id, element = f.element, x = ux, z = uz, time = T })
+	impulse(self, f, ux * gap, rise, uz * gap, true)
+	impulse(self, o, 0, hang, 0, true)
+end
+
 local function tryDash(self: Fight, f: Fighter, i: Input): boolean
+	local prey = chaseTarget(self, f)
+	if prey then startChase(self, f, prey); return true end
 	local dx, dz = norm(i.moveX, i.moveZ)
 	if dx == 0 and dz == 0 then dx, dz = f.fx, f.fz end
 	if f.state == "stun" or f.state == "knocked" then
@@ -374,7 +475,7 @@ local function runMove(self: Fight, f: Fighter, dt: number)
 		end
 	elseif f.state == "recovery" and f.t >= m.recovery then
 		f.move = nil
-		f.chainT = if m.cooldown == 0 and f.chain < 4 then K.CHAIN_WINDOW else 0
+		f.chainT = if m.cooldown == 0 and not m.ultimate and f.chain < 4 then K.CHAIN_WINDOW else 0
 		setState(f, "idle")
 	end
 end
@@ -419,6 +520,26 @@ local function runShots(self: Fight, dt: number)
 	end
 end
 
+-- Hard landings: slams crater the ground, and a fighter thrown at the arena edge smacks into it.
+local function runCrash(self: Fight, f: Fighter)
+	if f.state ~= "knocked" and f.state ~= "stun" then f.slamBy, f.flung = nil, 0; return end
+	local by = self.fighters[f.slamFrom]
+	if f.slamBy and f.grounded and f.t > 0.04 then
+		local m = f.slamBy
+		f.slamBy, f.stunLeft = nil, 0
+		local counts = self.arena:apply(m.element, f.x, f.z, 7, 1, by.fx, by.fz)
+		emit(self, { type = "slam", id = f.id, from = by.id, element = m.element, x = f.x, z = f.z, radius = 7, counts = counts })
+	end
+	local ax, az = math.abs(f.x), math.abs(f.z)
+	if f.flung >= K.SPLAT_SPEED and not f.splatted and f.t > 0.04 and math.max(ax, az, (ax + az) * 0.7071) >= K.EDGE then
+		f.flung, f.splatted = 0, true
+		local ux, uz = norm(-f.x, -f.z)
+		f.hp = math.max(1, f.hp - K.SPLAT_DAMAGE)
+		impulse(self, f, ux * 14, 22, uz * 14, true)
+		emit(self, { type = "splat", id = f.id, x = f.x, z = f.z, damage = K.SPLAT_DAMAGE })
+	end
+end
+
 local function cool(v: number, dt: number): number return math.max(0, v - dt) end
 
 function Fight.step(self: Fight, dt: number, inputs: { [number]: Input }): { Event }
@@ -433,6 +554,7 @@ function Fight.step(self: Fight, dt: number, inputs: { [number]: Input }): { Eve
 		f.swapCd = cool(f.swapCd, dt)
 		f.escapeCd = cool(f.escapeCd, dt)
 		f.chainT = cool(f.chainT, dt)
+		f.launchT = cool(f.launchT, dt)
 		for id, v in f.cds do
 			f.cds[id] = if v > dt then v - dt else nil
 		end
@@ -442,7 +564,8 @@ function Fight.step(self: Fight, dt: number, inputs: { [number]: Input }): { Eve
 			f.guard = math.min(K.GUARD, f.guard + K.GUARD_REGEN * dt)
 			f.energy = math.min(K.ENERGY, f.energy + K.ENERGY_REGEN * dt)
 		end
-		if f.comboHits > 0 then
+		runCrash(self, f)
+		if f.comboHits > 0 and f.state ~= "held" then
 			f.comboTime += dt
 			if f.state == "stun" or f.state == "knocked" or f.state == "down" then f.comboIdle = 0 else f.comboIdle += dt end
 			if f.comboIdle > K.COMBO_DROP then endCombo(f) end
@@ -460,6 +583,12 @@ function Fight.step(self: Fight, dt: number, inputs: { [number]: Input }): { Eve
 			setState(f, "idle")
 			emit(self, { type = "rise", id = f.id })
 		elseif f.state == "dash" and f.t >= K.DASH_TIME then
+			local o = f.chase and self.fighters[f.chase]
+			if o and o.state == "stun" then -- both hang for a moment, face to face
+				impulse(self, f, 0, 26, 0, true)
+				impulse(self, o, 0, 26, 0, true)
+			end
+			f.chase = nil
 			setState(f, "idle")
 		end
 		if f.grounded then
@@ -476,6 +605,7 @@ function Fight.step(self: Fight, dt: number, inputs: { [number]: Input }): { Eve
 	for _, f in self.fighters do
 		if f.state == "startup" or f.state == "active" or f.state == "recovery" then runMove(self, f, dt) end
 	end
+	for _, f in self.fighters do if f.state == "cine" then runCine(self, f) end end
 	runShots(self, dt)
 	return self.events
 end

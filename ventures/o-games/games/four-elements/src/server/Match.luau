@@ -27,8 +27,8 @@ function Match.new(origin: Vector3, onEnd: (any, number) -> ())
 	}, Match)
 end
 
-function Match.add(self: any, entry: Entry, elements: { string }, loadout: any, ultimate: boolean)
-	local f = self.fight:add(#self.entries + 1, elements, loadout)
+function Match.add(self: any, entry: Entry, elements: { string }, loadout: any, ults: any, ultimate: boolean)
+	local f = self.fight:add(#self.entries + 1, elements, loadout, ults)
 	if not ultimate then f.ult = -1e6 end -- meter never fills until it is unlocked
 	table.insert(self.entries, entry)
 	self.inputs[f.id] = { moveX = 0, moveZ = 0, faceX = 0, faceZ = 1 }
@@ -55,7 +55,7 @@ function Match.start(self: any)
 		if e.brain then Push.attach(e.model, self.entries[3 - i].model) end
 	end
 	local info = {}
-	for i, e in self.entries do table.insert(info, { id = i, name = e.name, model = e.model, bot = e.brain ~= nil, elements = self.fight.fighters[i].elements, loadout = self.fight.fighters[i].loadout }) end
+	for i, e in self.entries do table.insert(info, { id = i, name = e.name, model = e.model, bot = e.brain ~= nil, elements = self.fight.fighters[i].elements, loadout = self.fight.fighters[i].loadout, ults = self.fight.fighters[i].ults }) end
 	for i, e in self.entries do
 		if e.player then Net.Match:FireClient(e.player, "start", { you = i, fighters = info, origin = self.origin, countdown = self.countdown }) end
 	end

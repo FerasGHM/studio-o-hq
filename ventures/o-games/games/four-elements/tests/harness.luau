@@ -35,6 +35,12 @@ function H.loadout(elements: { string }, n: number, rng: (() -> number)?): { [st
 	return out
 end
 
+function H.ults(elements: { string }, rng: () -> number): { [string]: string }
+	local out = {}
+	for _, e in elements do out[e] = Moves.Ultimates[e][math.floor(rng() * 3) + 1].id end
+	return out
+end
+
 function H.world(rng: () -> number)
 	local arena = Arena.new(Map.SIZE, Map.SIZE, Map.baseAt)
 	return Fight.new(arena, rng)
@@ -42,7 +48,7 @@ end
 
 function H.physics(fight: any, vel: { any }, inputs: any, events: any, dt: number)
 	for _, e in events do
-		if e.type == "impulse" then vel[e.id] = { x = e.x, y = e.y, z = e.z, t = 0.22 } end
+		if e.type == "impulse" then vel[e.id] = { x = e.x, y = if e.y ~= 0 or not vel[e.id] then e.y else vel[e.id].y, z = e.z, t = 0.22 } end
 	end
 	for _, f in fight.fighters do
 		local v = vel[f.id] or { x = 0, y = 0, z = 0, t = 0 }
@@ -78,7 +84,7 @@ function H.duel(a: Side, b: Side, seed: number, watch: ((any, any, number) -> ()
 	local sides = { a, b }
 	local brains = {}
 	for i, s in sides do
-		local f = fight:add(i, s.elements, H.loadout(s.elements, s.slots, rng))
+		local f = fight:add(i, s.elements, H.loadout(s.elements, s.slots, rng), H.ults(s.elements, rng))
 		f.x, f.z = (if i == 1 then -14 else 14), 0
 		brains[i] = s.brain or Brain.new(s.level, rng)
 	end
