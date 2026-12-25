@@ -54,6 +54,12 @@ function H.physics(fight: any, vel: { any }, inputs: any, events: any, dt: numbe
 			v.x = if i then i.moveX / l * sp else 0
 			v.z = if i then i.moveZ / l * sp else 0
 		end
+		-- Lunges and pulls stop in front of the other fighter, as in Push.luau.
+		local o = fight.fighters[3 - f.id]
+		if o and v.t > 0 then
+			local gx, gz = o.x - f.x, o.z - f.z
+			if gx * gx + gz * gz < 3.2 ^ 2 and v.x * gx + v.z * gz > 0 then v.x, v.z = 0, 0 end
+		end
 		v.y -= H.GRAVITY * dt
 		local nx, nz = f.x + v.x * dt, f.z + v.z * dt
 		if not fight.arena:wallBetween(f.x, f.z, nx, nz) then f.x, f.z = nx, nz end

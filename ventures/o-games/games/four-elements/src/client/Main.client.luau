@@ -7,6 +7,7 @@ local UserInputService = game:GetService("UserInputService")
 local Moves = require(ReplicatedStorage.Shared.Moves)
 local Map = require(ReplicatedStorage.Shared.Map)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Push = require(ReplicatedStorage.Shared.Push)
 local Anim = require(script.Parent.Anim)
 local Fx = require(script.Parent.Fx)
 local Ground = require(script.Parent.Ground)
@@ -16,7 +17,6 @@ local Ui = require(script.Parent.Ui)
 
 local player = Players.LocalPlayer
 local match: any = nil
-local shovedUntil = 0
 
 local function rootOf(id: number): BasePart?
 	local f = match and match.fighters[id]
@@ -66,10 +66,7 @@ pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) 
 local handlers: { [string]: (any) -> () } = {
 	impulse = function(e)
 		if e.id ~= match.you then return end
-		local root = rootOf(e.id)
-		if not root then return end
-		shovedUntil = os.clock() + 0.22
-		root.AssemblyLinearVelocity = Vector3.new(e.x, if e.y ~= 0 then e.y else root.AssemblyLinearVelocity.Y, e.z)
+		Push.hit(match.fighters[e.id].model, e.x, e.y, e.z)
 	end,
 	move = function(e)
 		local f, root = match.fighters[e.id], rootOf(e.id)
@@ -196,6 +193,8 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 		for _, f in info.fighters do
 			if f.model then Anim.attach(f.model, f.elements[1]) end
 		end
+		local mine = info.fighters[info.you].model
+		if mine then Push.attach(mine, info.fighters[3 - info.you].model) end
 		local touch = player.PlayerGui:FindFirstChild("TouchGui")
 		local jump = touch and touch:FindFirstChild("JumpButton", true)
 		if jump then (jump :: any).Visible = false end
@@ -215,7 +214,7 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 		if match ~= mine then return end
 		match = nil
 		Hud.close()
-		for _, f in mine.fighters do if f.model then Anim.detach(f.model) end end
+		for _, f in mine.fighters do if f.model then Anim.detach(f.model); Push.detach(f.model) end end
 		coreGui(true)
 		Menu.result(info)
 	end
@@ -251,8 +250,6 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	if match.state ~= "stun" and match.state ~= "knocked" and match.state ~= "down" and not match.over then
 		me.CFrame = me.CFrame:Lerp(CFrame.lookAt(me.Position, me.Position + dir), 1 - math.exp(-dt * 16))
 	end
-	-- While shoved, the walk controller must not cancel the knockback.
-	hum.PlatformStand = os.clock() < shovedUntil and match.state ~= "idle"
 	sent += dt
 	if sent > 1 / 30 then
 		sent = 0

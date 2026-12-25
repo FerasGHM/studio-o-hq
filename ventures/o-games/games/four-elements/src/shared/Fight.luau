@@ -356,7 +356,7 @@ local function runMove(self: Fight, f: Fighter, dt: number)
 			end
 			for _, o in self.fighters do
 				if o.team ~= f.team and not f.struck[o.id] and inShape(f, m, o) then
-					local wall = self.arena:wallBetween(f.x, f.z, o.x, o.z)
+					local wall = if m.wall then nil else self.arena:wallBetween(f.x, f.z, o.x, o.z) -- a rising wall hits, it does not block itself
 					f.struck[o.id] = true
 					if wall and not m.breaksGuard then
 						if self.arena:damageWall(wall, m.damage * 2) then emit(self, { type = "wallbreak", cell = wall }) end
@@ -397,7 +397,7 @@ local function runShots(self: Fight, dt: number)
 					local ax, az = o.x - s.x, o.z - s.z
 					local along = math.clamp(ax * s.dx + az * s.dz, 0, dist)
 					local ex, ez = ax - s.dx * along, az - s.dz * along
-					if math.sqrt(ex * ex + ez * ez) <= (s.move.shape.radius or 3) + 1.2 and math.abs(o.y - s.y) < 7 then
+					if math.sqrt(ex * ex + ez * ez) <= (s.move.shape.radius or 3) + 1.2 and math.abs(o.y - s.y) < 10.5 then
 						hurt(self, f, o, s.move, s.x - s.dx, s.z - s.dz)
 						nx, nz = o.x, o.z
 						done = true

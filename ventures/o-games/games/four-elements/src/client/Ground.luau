@@ -90,7 +90,7 @@ function Ground.update(b: buffer)
 		end
 		if wall > 0 and not t.rock then
 			local r = Instance.new("Part")
-			r.Anchored, r.Material, r.Color = true, Enum.Material.Slate, Color3.fromRGB(126, 112, 98)
+			r.Anchored, r.CanCollide, r.Material, r.Color = true, false, Enum.Material.Slate, Color3.fromRGB(126, 112, 98)
 			r.Size = Vector3.new(4.3, 10, 4.3)
 			local seed = math.noise(at * 0.7, 1.3)
 			local up = CFrame.new(t.top.Position + Vector3.new(0, 4.4 + seed, 0)) * CFrame.Angles(seed * 0.3, seed * 2, seed * 0.25)
@@ -101,7 +101,6 @@ function Ground.update(b: buffer)
 		elseif wall == 0 and t.rock then
 			local r = t.rock
 			t.rock = nil
-			r.CanCollide = false
 			TweenService:Create(r, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = r.CFrame - Vector3.new(0, 12, 0) }):Play()
 			task.delay(0.4, function() r:Destroy() end)
 		end

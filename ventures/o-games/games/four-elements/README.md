@@ -11,15 +11,16 @@ Owner's brief (Feras, 25 Dec 2026): four elements only; unlock several and mix t
 - **Bots.** `Brain.luau` presses the same inputs as a player, on delayed information (0.55 s Novice to 0.25 s Master).
 
 ## Code
-`src/shared` rules with no Roblox APIs (except `Net`), `src/server` hosting and saves, `src/client` animation, effects, HUD, menus.
+`src/shared` rules with no Roblox APIs (except `Net` and `Push`), `src/server` hosting and saves, `src/client` animation, effects, HUD, menus.
 
-- Build: `rojo build -o build/FourElements.rbxl`
+- Release build: `rojo build -o build/FourElements.rbxl`
+- Test build with the `Dev` controls: `rojo build test.project.json -o build/Test.rbxl`. The release build does not contain `src/dev`.
 - Syntax: `lune run tests/syntax`
 - Rules and balance: `lune run tests/run 200 rules`, `... ladder`, `... balance` (run in parallel, about 25 s)
 
 ## State
 - 25 Dec: rules, bots and progression tested headlessly. First Studio run: a full round (menu, fight, result, menu) works on desktop and on an emulated iPhone 16, with a clean console. R15 joints are `AnimationConstraint`s and bend the right way.
-- Studio-only test controls: `ServerStorage.Dev` (BindableFunction: max, state, dummy, fill, hp). It is not created in live servers.
+- `Dev` `try` measures any move on a still target in Studio: damage, height, push, ground changes.
 - Close the place in Studio before `rojo build`, or Studio overwrites the build when it closes.
 - Known gaps: placeholder sounds that ship with Roblox; animations are hand-posed in code and unseen; no tutorial; no shop; player attacks wait for the server (no prediction); PvP latency untested.
 - Next: judge animation against the reference, compare with `generate_animation`, real-device phone check, then the Auditor gate.

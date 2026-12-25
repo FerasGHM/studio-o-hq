@@ -9,6 +9,7 @@ local Brain = require(Shared.Brain)
 local Fight = require(Shared.Fight)
 local Net = require(Shared.Net)
 local Map = require(Shared.Map)
+local Push = require(Shared.Push)
 
 local Match = {}
 Match.__index = Match
@@ -21,7 +22,7 @@ function Match.new(origin: Vector3, onEnd: (any, number) -> ())
 	local arena = Arena.new(Map.SIZE, Map.SIZE, Map.baseAt)
 	return setmetatable({
 		origin = origin, arena = arena, fight = Fight.new(arena, function() return rng:NextNumber() end),
-		entries = {} :: { Entry }, inputs = {} :: { [number]: any }, acc = 0, snap = 0, ground = 0, countdown = 3, ready = false, over = false, onEnd = onEnd, rng = rng,
+		entries = {} :: { Entry }, inputs = {} :: { [number]: any }, walls = {} :: { [number]: BasePart }, acc = 0, snap = 0, ground = 0, countdown = 3, ready = false, over = false, onEnd = onEnd, rng = rng,
 	}, Match)
 end
 
@@ -48,6 +49,10 @@ end
 
 function Match.start(self: any)
 	self.ready = true
+	for i, e in self.entries do
+		Push.group(e.model)
+		if e.brain then Push.attach(e.model, self.entries[3 - i].model) end
+	end
 	local info = {}
 	for i, e in self.entries do table.insert(info, { id = i, name = e.name, model = e.model, bot = e.brain ~= nil, elements = self.fight.fighters[i].elements, loadout = self.fight.fighters[i].loadout }) end
 	for i, e in self.entries do
@@ -78,6 +83,25 @@ function Match.steer(self: any, player: Player, mx: any, mz: any, fx: any, fz: a
 	end
 end
 
+-- Raised walls need a real body on the server, or bots would walk through them.
+function Match.wallAt(self: any, i: number, up: boolean)
+	local part = self.walls[i]
+	if up and not part then
+		local x, z = self.arena:centre(i)
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.Transparency, p.CastShadow = "WallBody", true, 1, false
+		p.Size, p.Position = Vector3.new(4.3, 10, 4.3), self.origin + Vector3.new(x, 5, z)
+		p.Parent = workspace
+		self.walls[i] = p
+	elseif part and not up then
+		part:Destroy()
+		self.walls[i] = nil
+	end
+end
+function Match.clean(self: any)
+	for i in self.walls do self:wallAt(i, false) end
+end
+
 function Match.pull(self: any)
 	for i, e in self.entries do
 		local root = e.model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -96,8 +120,7 @@ function Match.shove(self: any, e: any)
 	if entry.player then return end -- the owning client applies its own velocity
 	local root = entry.model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then return end
-	root.AssemblyLinearVelocity = Vector3.new(e.x, if e.y ~= 0 then e.y else root.AssemblyLinearVelocity.Y, e.z)
-	entry.model:SetAttribute("ShovedUntil", os.clock() + 0.22)
+	Push.hit(entry.model, e.x, e.y, e.z)
 end
 
 function Match.step(self: any, dt: number)
@@ -132,7 +155,7 @@ function Match.step(self: any, dt: number)
 			hum.WalkSpeed = 22 * self.fight:speed(f)
 			if e.brain then
 				local q = self.inputs[i]
-				if os.clock() > (e.model:GetAttribute("ShovedUntil") or 0) then hum:Move(Vector3.new(q.moveX, 0, q.moveZ)) end
+				if not Push.active(e.model) then hum:Move(Vector3.new(q.moveX, 0, q.moveZ)) end
 				if f.state == "idle" or f.state == "guard" or f.state == "startup" then
 					root.CFrame = root.CFrame:Lerp(CFrame.lookAt(root.Position, root.Position + Vector3.new(f.fx, 0, f.fz)), 0.35)
 				end
@@ -160,6 +183,7 @@ function Match.step(self: any, dt: number)
 		local function q4(v: number): number return math.clamp(math.floor(v * 15 + 0.5), 0, 15) end
 		for i in self.arena.dirty do
 			local c = self.arena.cells[i]
+			self:wallAt(i, c.wall > 0)
 			buffer.writeu16(b, at, i)
 			buffer.writeu8(b, at + 2, q4(c.fire) * 16 + q4(math.min(1, c.fuel)))
 			buffer.writeu8(b, at + 3, q4(c.wet) * 16 + q4(c.mud))
