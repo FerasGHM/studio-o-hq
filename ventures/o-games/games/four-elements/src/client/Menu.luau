@@ -1,0 +1,116 @@
+--!strict
+-- Home, first element choice, unlocks, skill loadout and results.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Moves = require(ReplicatedStorage.Shared.Moves)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Progress = require(ReplicatedStorage.Shared.Progress)
+local Ui = require(script.Parent.Ui)
+local Menu = {}
+local gui = Ui.make("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "Menu", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets })
+local ABOUT: { [string]: string } = { Fire = "Fast pressure. Sets the ground alight.", Water = "Pulls and control. Douses fire into steam.", Earth = "Slow, heavy hits. Raises walls, makes mud.", Air = "Launches and chases. Fans flames, clears steam." }
+local view: any = nil
+
+local function sheet(width: number): Frame
+	gui:ClearAllChildren()
+	local f = Ui.make("Frame", gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(width, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.06 })
+	Ui.round(f, 18)
+	Ui.scale(f)
+	Ui.make("UIPadding", f, { PaddingTop = UDim.new(0, 22), PaddingBottom = UDim.new(0, 22), PaddingLeft = UDim.new(0, 24), PaddingRight = UDim.new(0, 24) })
+	Ui.make("UIListLayout", f, { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center })
+	return f
+end
+local function row(parent: Instance, height: number): Frame
+	local r = Ui.make("Frame", parent, { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, height) })
+	Ui.make("UIListLayout", r, { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder })
+	return r
+end
+local function card(parent: Instance, w: number, h: number, title: string, body: string, tint: Color3, lit: boolean, click: (() -> ())?): TextButton
+	local b = Ui.make("TextButton", parent, { Text = "", Size = UDim2.fromOffset(w, h), BackgroundColor3 = Ui.INK, AutoButtonColor = click ~= nil })
+	Ui.round(b, 14)
+	Ui.line(b, tint, if lit then 3 else 1)
+	Ui.text(b, title, 18, { TextColor3 = tint, Position = UDim2.fromOffset(0, 12) })
+	Ui.text(b, body, 13, { Font = Enum.Font.GothamMedium, TextColor3 = Ui.MUTE, Position = UDim2.fromOffset(10, 40), Size = UDim2.new(1, -20, 1, -48), TextYAlignment = Enum.TextYAlignment.Top })
+	if click then b.Activated:Connect(click) end
+	return b
+end
+local function call(name: string, a: any, b: any?): any
+	local good, res = pcall(function() return Net.Action:InvokeServer(name, a, b) end)
+	return if good then res else false
+end
+local function refresh(v: any, show: () -> ()) if type(v) == "table" then view = v end show() end
+
+function Menu.hide() gui.Enabled = false end
+
+local function pickElement(title: string, owned: { string }, action: string)
+	local f = sheet(760)
+	Ui.text(f, title, 28, { Font = Enum.Font.GothamBlack })
+	local r = row(f, 190)
+	for _, e in Moves.ELEMENTS do
+		if not table.find(owned, e) then card(r, 166, 186, e, ABOUT[e], Ui.TINT[e], true, function() refresh(call(action, e), Menu.home) end) end
+	end
+end
+local function skillText(m: any): string
+	return string.format("%d damage · %ds cooldown%s%s", m.damage * (m.hits or 1), m.cooldown, if m.breaksGuard then " · breaks guard" else "", if m.air then "\nIn the air: " .. (m.air.name or m.name) else "")
+end
+
+function Menu.skills()
+	local d = view.data
+	local f = sheet(860)
+	local left = view.pending.skill
+	Ui.text(f, if left > 0 then "Pick a new skill (" .. left .. " left)" else "Choose up to 3 skills for each element", 24, { Font = Enum.Font.GothamBlack })
+	for _, e in d.elements do
+		local r = row(f, 92)
+		for _, m in Moves.Skills[e] do
+			local owned, slot = d.skills[m.id], table.find(d.loadout[e], m.id)
+			local b = card(r, 192, 88, m.name, if owned or left > 0 then skillText(m) else "Locked", if owned or left > 0 then Ui.TINT[e] else Ui.MUTE, slot ~= nil, function()
+				if not owned then
+					if left > 0 then refresh(call("skill", m.id), Menu.skills) end
+					return
+				end
+				local ids = table.clone(d.loadout[e])
+				if slot then table.remove(ids, slot) elseif #ids < 3 then table.insert(ids, m.id) else ids[3] = m.id end
+				if #ids > 0 then refresh(call("loadout", e, ids), Menu.skills) end
+			end)
+			b.BackgroundTransparency = if owned then 0 else 0.5
+		end
+	end
+	Ui.button(f, "BACK", Ui.PAPER, Menu.home)
+end
+
+function Menu.home()
+	gui.Enabled = true
+	if view.choose then return pickElement("Choose your first element", {}, "choose") end
+	if view.pending.element > 0 then return pickElement("A new element is yours", view.data.elements, "element") end
+	local d = view.data
+	local f = sheet(420)
+	Ui.text(f, "FOUR ELEMENTS", 36, { Font = Enum.Font.GothamBlack })
+	Ui.text(f, "Level " .. d.level .. "  ·  " .. d.xp .. " / " .. Progress.need(d.level) .. " XP", 16, { TextColor3 = Ui.GOLD })
+	local status
+	Ui.button(f, "FIGHT", Ui.TINT[d.elements[1]], function()
+		if call("bot") ~= true then status.Text = "Every arena is busy. Try again in a moment." end
+	end)
+	Ui.button(f, "DUEL A PLAYER", Ui.PAPER, function()
+		if call("duel") == "waiting" then status.Text = "Waiting for another player. You can still press Fight." end
+	end)
+	Ui.button(f, if view.pending.skill > 0 then "NEW SKILL READY" else "SKILLS", if view.pending.skill > 0 then Ui.GOLD else Ui.MUTE, Menu.skills)
+	status = Ui.text(f, "", 13, { TextColor3 = Ui.MUTE, Font = Enum.Font.GothamMedium })
+end
+
+function Menu.result(r: any)
+	view = { data = r.data, pending = r.pending }
+	gui.Enabled = true
+	local f = sheet(420)
+	Ui.text(f, if r.won then "VICTORY" else "DEFEATED", 40, { Font = Enum.Font.GothamBlack, TextColor3 = if r.won then Ui.GOLD else Ui.PAPER })
+	Ui.text(f, string.format("Best combo %d  ·  Reactions %d  ·  Perfect guards %d", r.stats.maxCombo, r.stats.reactions, r.stats.perfect), 14, { TextColor3 = Ui.MUTE })
+	Ui.text(f, "+" .. math.floor(r.xp) .. " XP" .. (if r.levels > 0 then "   LEVEL " .. r.data.level .. "!" else ""), 22, { TextColor3 = Ui.GOLD })
+	Ui.button(f, "CONTINUE", Ui.TINT[r.data.elements[1]], Menu.home)
+end
+function Menu.boot()
+	local f = sheet(320)
+	Ui.text(f, "Loading", 24)
+	view = call("hello")
+	while type(view) ~= "table" do task.wait(1); view = call("hello") end
+	Menu.home()
+end
+return Menu
