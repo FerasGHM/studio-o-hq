@@ -202,7 +202,7 @@ function Grand.debris(at: Vector3, n: number, spread: number, speed: number, han
 			local d = (workspace.CurrentCamera.CFrame.Position - p.Position).Magnitude
 			p.LocalTransparencyModifier = math.clamp((13 - d) / 4, 0, 1)
 		end
-		if hot and math.random() < 0.4 then p.Material, p.Color = Enum.Material.Neon, Grand.INK[hot][3] end
+		if hot and math.random() < 0.4 then p.Material, p.Color = if hot == "Fire" then Enum.Material.CrackedLava else Enum.Material.Slate, if hot == "Fire" then Grand.INK.Fire[3] else Grand.INK[hot][4] end
 		if hang then
 			local high = 2 + math.random() * speed * 0.3
 			Tempo.run(hang + 0.35, function(k)
@@ -357,8 +357,9 @@ function Grand.serpent(el: string, path: (number) -> Vector3, time: number, scal
 	local s = scale
 	local host = Grand.holder(CFrame.new(path(0)))
 	local bits: { { p: BasePart, at: CFrame, jaw: boolean? } } = {}
+	local skin = if el == "Fire" then Enum.Material.CrackedLava elseif el == "Earth" then Enum.Material.Slate else Enum.Material.SmoothPlastic
 	local function bit(size: Vector3, at: CFrame, color: Color3, shape: Enum.PartType?, clear: number?, jaw: boolean?, dull: boolean?)
-		local p = part(size * s, color, if dull then Enum.Material.SmoothPlastic else Enum.Material.Neon, shape)
+		local p = part(size * s, color, if dull then skin else Enum.Material.Neon, shape)
 		p.Transparency, p.Parent = clear or 0, host
 		table.insert(bits, { p = p, at = CFrame.new(at.Position * s) * at.Rotation, jaw = jaw })
 	end
@@ -366,13 +367,13 @@ function Grand.serpent(el: string, path: (number) -> Vector3, time: number, scal
 	local flip = CFrame.Angles(0, math.pi, 0)
 	-- A wedge slopes down towards its front (-Z), so the muzzle narrows by itself.
 	-- Hide is dark and matt, so the shape reads against its own fire; light comes from inside.
-	local hide, bone = ink[4]:Lerp(ink[5], 0.82), ink[5]:Lerp(Color3.new(), 0.35)
+	local hide, bone = ink[4]:Lerp(ink[5], if el == "Fire" then 0.35 else 0.82), ink[5]:Lerp(Color3.new(), 0.35)
 	bit(Vector3.new(1.7, 1.15, 1.7), CFrame.new(0, 0.15, 0.6), hide, nil, 0, false, true) -- skull
 	bit(Vector3.new(1.35, 0.95, 2.6), CFrame.new(0, 0.12, -1.5), hide, W, 0, false, true) -- muzzle
 	bit(Vector3.new(1.5, 0.3, 1.2), CFrame.new(0, 0.76, -0.1) * CFrame.Angles(0.18, 0, 0), bone, W, 0, false, true) -- brow
-	bit(Vector3.new(0.3, 0.5, 2.6), CFrame.new(0, 0.72, -1.2) * CFrame.Angles(-0.2, 0, 0), ink[3], W) -- burning ridge
+	bit(Vector3.new(0.3, 0.5, 2.6), CFrame.new(0, 0.72, -1.2) * CFrame.Angles(-0.2, 0, 0), ink[3]:Lerp(ink[4], 0.6), W) -- burning ridge
 	bit(Vector3.new(1.1, 0.34, 2.4), CFrame.new(0, -0.66, -1), hide, nil, 0, true, true) -- jaw
-	bit(Vector3.new(0.85, 0.26, 2.1), CFrame.new(0, -0.36, -0.95), ink[2]) -- the furnace in its mouth
+	bit(Vector3.new(0.85, 0.26, 2.1), CFrame.new(0, -0.36, -0.95), ink[3]:Lerp(ink[4], 0.5)) -- the furnace in its mouth
 	for _, side in { -1, 1 } do
 		bit(Vector3.new(0.14, 0.2, 0.62), CFrame.new(0.72 * side, 0.42, -0.5) * CFrame.Angles(0.2, 0.3 * side, 0.3 * side), ink[1]) -- eyes
 		bit(Vector3.new(0.3, 0.9, 1.6), CFrame.new(0.95 * side, 0, 1.3) * CFrame.Angles(0, -0.6 * side, 0) * flip, hide, W, 0, false, true) -- cheek fins
@@ -476,13 +477,13 @@ function Grand.bird(el: string, path: (number) -> Vector3, time: number, scale: 
 	local host = Grand.holder(CFrame.new(path(0)))
 	local tex = if el == "Fire" then "flame" else "smoke"
 	local body: { { p: BasePart, at: CFrame } } = {}
+	local coal = ink[4]:Lerp(ink[5], 0.35)
 	local function bit(size: Vector3, at: CFrame, color: Color3, shape: Enum.PartType?)
-		local p = part(size * s, color, if color == ink[1] then Enum.Material.Neon else Enum.Material.SmoothPlastic, shape)
+		local p = part(size * s, color, if color == ink[1] then Enum.Material.Neon elseif el == "Fire" then Enum.Material.CrackedLava else Enum.Material.SmoothPlastic, shape)
 		p.Parent = host
 		table.insert(body, { p = p, at = CFrame.new(at.Position * s) * at.Rotation })
 	end
 	local W = Enum.PartType.Wedge
-	local coal = ink[4]:Lerp(ink[5], 0.7)
 	bit(Vector3.new(0.9, 0.9, 3), CFrame.new(0, 0, 0), coal)
 	bit(Vector3.new(0.55, 0.6, 2.2), CFrame.new(0, 0.5, -2.4) * CFrame.Angles(0.3, 0, 0), coal)
 	bit(Vector3.new(0.95, 0.9, 1.2), CFrame.new(0, 0.95, -3.7), coal)
