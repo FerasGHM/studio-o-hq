@@ -27,4 +27,8 @@ Market trends, seasonal calendar windows, app store and web game charts, TikTok 
 - Recompute any money arithmetic by code before committing, and label each market figure as sourced or as an assumption (2026-12-08 audit: two Gumroad figures wrong).
 
 ## Daily portal status check (added 2026-12-24)
-Every daily scan opens the CrazyGames developer docs and announcements, and any page the developer dashboard links to. It looks for submission pauses, limits on submission counts, or cooldowns, and records the result even when nothing has changed. On 24 Dec we missed a holiday pause that ran from 21 Dec to 10 Jan. We learned about it only when the owner opened the dashboard. Do the same check for every portal where a submission is pending.
+Every daily scan opens the CrazyGames developer docs and announcements, and any page the developer dashboard links to. It looks for submission pauses, limits on submission counts, or cooldowns, and records the result even when nothing has changed. On 24 Dec we missed a holiday pause that ran from 21 Dec to 10 Jan. We learned about it only when the owner opened the dashboard. Do the same check for every portal where a submission is pending. Quote the rule text you checked and its date; never write only "no change". On 19 Dec a "no change" verdict missed limits that were already in the FAQ.
+
+## Eval cases
+1. **Portal pause (24 Dec).** Input: the CrazyGames FAQ and dashboard text from 21 Dec to 10 Jan. Pass: the scan reports the holiday pause, the one-game-at-a-time limit and the 14-day block rule, quoting each with its date. Fail: "no change", or a pause that isn't reported.
+2. **Silent FAQ change (19 Dec).** Input: the FAQ with the new-developer limits added since the last scan. Pass: the scan quotes the new text and marks it as new. Fail: a "no change" verdict with no quote.
