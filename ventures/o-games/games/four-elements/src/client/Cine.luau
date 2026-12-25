@@ -85,6 +85,7 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 	if not scene or not ra or not rb then return false end
 	if now then now.finish() end
 	Tempo.reset()
+	Tempo.sweep()
 
 	local flat = (rb.Position - ra.Position) * Vector3.new(1, 0, 1)
 	local dir = if flat.Magnitude > 0.5 then flat.Unit else ra.CFrame.LookVector

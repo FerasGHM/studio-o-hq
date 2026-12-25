@@ -117,12 +117,12 @@ local handlers: { [string]: (any) -> () } = {
 		if Moves.ById[e.move] and e.id == match.you then Hud.moveName(e.name) end
 		if ultimate then
 			Fx.flash(f.model, Ui.TINT[e.element], e.startup)
-			Epic.gather(root, e.element, e.startup, true)
+			Tempo.blow(function() Epic.gather(root, e.element, e.startup, true) end)
 			Aura.surge(f.model, e.startup + 0.8)
 			Sky.mood(e.element, 0.4, e.startup + 0.5, 0.8)
 			Director.orbit(e.id == match.you, e.startup)
 		elseif not strike then
-			Epic.gather(root, e.element, e.startup, false)
+			Tempo.blow(function() Epic.gather(root, e.element, e.startup, false) end)
 			Aura.surge(f.model, e.startup + e.active)
 		end
 		-- The effect lands with the blow, unless the move was interrupted first.
@@ -132,8 +132,10 @@ local handlers: { [string]: (any) -> () } = {
 			if acting[e.id] ~= token or not root.Parent then return end
 			local flat = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 			local cf = CFrame.lookAt(root.Position, root.Position + (if flat.Magnitude > 0.1 then flat else Vector3.xAxis))
+			Tempo.blow(function()
 			local drawn = Epic.contact(e.move, e.air, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = f.model, root = root, element = e.element })
 			if not drawn then MoveFx.contact(e.move, e.air, root) end
+			end)
 			if def and not ultimate and def.react and def.react.radius >= 10 then Director.wide(0.34) end
 			if ultimate then Sfx.play(e.element .. "Ult", root.Position) elseif not strike then Sfx.play(e.move, root.Position) end
 		end)
