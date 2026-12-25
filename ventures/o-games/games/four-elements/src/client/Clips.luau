@@ -14,7 +14,7 @@
 -- The head keeps looking at the opponent by itself; neck adds to that.
 local Clips = {}
 export type Key = { t: number, ease: string, g: { { number } } }
-export type Clip = { keys: { Key }, out: number, floor: boolean?, spin: boolean? }
+export type Clip = { keys: { Key }, out: number, floor: boolean?, spin: boolean?, land: string? }
 
 local function fill(v: { number }?, n: number): { number }
 	local o = table.create(n, 0)
@@ -30,7 +30,9 @@ local function K(t: number, ease: string, root: { number }, waist: { number }, r
 		end
 		return o
 	end
-	return { t = t, ease = ease, g = { fill(root, 7), fill(waist, 3), fill(neck, 3), fill(ra, 5), fill(la, 5), leg(rl), leg(ll) } }
+	local body = fill(root, 7)
+	if body[6] < 0 then body[6] *= 0.55 end -- the lunge itself comes from the move, not the pose
+	return { t = t, ease = ease, g = { body, fill(waist, 3), fill(neck, 3), fill(ra, 5), fill(la, 5), leg(rl), leg(ll) } }
 end
 -- out: phase at which the clip starts melting back into the stance.
 local function C(out: number, ...: Key): Clip return { keys = { ... }, out = out } end
@@ -274,6 +276,10 @@ shared("gut", C(2.2, -- folded over a body shot
 shared("launch", C(2.9, -- thrown upward, limbs trailing below
 	K(1, "out", { 40, 0, 6, 0, 0, 0, 1 }, { 34, 0 }, { -30, 50, 10 }, { -30, 60, 16 }, { -20, 10, 30, 0, -40 }, { -34, 12, 14, 0, -40 }, { 40, 0 }),
 	K(2.6, "io", { 62, 20, -10, 0, 0, 0, 1 }, { 10, 8 }, { 70, 60, 20 }, { 90, 50, 30 }, { 40, 12, 50, 0, -40 }, { 14, 14, 30, 0, -40 }, { 10, 0 })))
+M.launch.land = "land"
+shared("land", C(2.2, -- drops to a knee and catches the ground with one hand
+	K(1, "out", { -26, 0, 0 }, { -34, 0 }, { 60, 10, 8 }, { -40, 50, 20 }, { 20, 14, 112, 0, -40 }, { 100, 14, 112 }, { 10, 0 }),
+	K(2, "io", { -20, 0, 0 }, { -28, 0 }, { 56, 10, 14 }, { -30, 44, 30 }, { 24, 14, 100, 0, -40 }, { 90, 14, 102 }, { 6, 0 })), true)
 shared("fly", C(3, -- knocked off the feet
 	K(1, "out", { 34, 0, 8 }, { -34, 0 }, { 100, 20, 10 }, { 100, 30, 14 }, { 78, 8, 16, 0, -40 }, { 66, 10, 24, 0, -40 }, { -30, 0 }),
 	K(2.2, "io", { 72, 14, -8 }, { 0, 0 }, { 130, 60, 20 }, { 110, 70, 30 }, { 40, 12, 40, 0, -40 }, { 20, 14, 24, 0, -40 }, { 10, 0 })))

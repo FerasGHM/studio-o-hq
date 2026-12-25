@@ -18,12 +18,12 @@ local BASE = {
 }
 local MUD, CHAR, WET = Color3.fromRGB(88, 64, 44), Color3.fromRGB(44, 40, 40), Color3.fromRGB(52, 88, 74)
 
-local function emitter(parent: Instance, texture: string, a: Color3, b: Color3, rate: number, size: number, life: number, rise: number, glow: number): ParticleEmitter
+local function emitter(parent: Instance, texture: string, a: Color3, b: Color3, rate: number, size: number, life: number, rise: number, glow: number, clear: number): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
 	e.Texture = texture
 	e.Color = ColorSequence.new(a, b)
 	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.6), NumberSequenceKeypoint.new(0.3, size), NumberSequenceKeypoint.new(1, size * 0.3) })
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.3), NumberSequenceKeypoint.new(1, 1) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, clear), NumberSequenceKeypoint.new(1, 1) })
 	e.Lifetime = NumberRange.new(life * 0.7, life)
 	e.Speed = NumberRange.new(rise * 0.6, rise)
 	e.SpreadAngle = Vector2.new(14, 14)
@@ -77,12 +77,12 @@ function Ground.update(b: buffer)
 			t.top.Reflectance = math.max(wet, mud * 0.6) * 0.18
 		end
 		if fire > 0.05 and not t.flame then
-			t.flame = emitter(t.top, "rbxasset://textures/particles/fire_main.dds", Color3.fromRGB(255, 196, 84), Color3.fromRGB(255, 70, 24), 9, 4.2, 0.7, 7, 0.85)
+			t.flame = emitter(t.top, "rbxasset://textures/particles/fire_main.dds", Color3.fromRGB(255, 196, 84), Color3.fromRGB(255, 70, 24), 6, 2.3, 0.6, 9, 0.9, 0.15)
 		end
 		if t.flame then t.flame.Enabled = fire > 0.05 end
 		local cloud = math.max(steam, dust)
 		if cloud > 0.1 and not t.mist then
-			t.mist = emitter(t.top, "rbxasset://textures/particles/smoke_main.dds", Color3.new(1, 1, 1), Color3.new(1, 1, 1), 5, 9, 1.6, 3, 0.1)
+			t.mist = emitter(t.top, "rbxasset://textures/particles/smoke_main.dds", Color3.new(1, 1, 1), Color3.new(1, 1, 1), 2, 7, 1.6, 2.5, 0.1, 0.78)
 		end
 		if t.mist then
 			t.mist.Enabled = cloud > 0.1

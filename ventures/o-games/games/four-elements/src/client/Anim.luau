@@ -13,27 +13,32 @@ local ANKLE = 5
 
 type Rig = {
 	model: Model, joints: { [string]: any }, element: string, stance: number, guard: boolean,
-	clip: Clips.Clip?, t: number, a: number, b: number, c: number, hold: boolean, freeze: number, shake: number,
-	drop: number, cur: { [string]: CFrame }, from: { [string]: CFrame }, seed: number, paused: boolean?,
+	clip: Clips.Clip?, t: number, a: number, b: number, c: number, hold: boolean, freeze: number, shake: number, wait: number,
+	drop: number, cur: { [string]: CFrame }, wrote: { [string]: CFrame }, from: { [string]: CFrame }, seed: number, paused: boolean?,
 }
 local rigs: { [Model]: Rig } = {}
 
-function Anim.attach(model: Model, element: string)
+local function jointsOf(model: Model): { [string]: any }
 	local joints: { [string]: any } = {}
 	for key, name in JOINT do
 		for _, d in model:GetDescendants() do
 			if d.Name == name and (d:IsA("Motor6D") or d:IsA("AnimationConstraint")) then joints[key] = d end
 		end
 	end
-	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, drop = 0, cur = {}, from = {}, seed = math.random() * 10 }
+	return joints
+end
+function Anim.attach(model: Model, element: string)
+	local joints = jointsOf(model)
+	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10 }
 end
 function Anim.detach(model: Model) rigs[model] = nil end
 function Anim.element(model: Model, e: string) if rigs[model] then rigs[model].element = e end end
 function Anim.guard(model: Model, on: boolean) if rigs[model] then rigs[model].guard = on end end
 -- Hit-stop: hold the pose for a moment so contact has weight. The victim also trembles.
-function Anim.freeze(model: Model, t: number, shake: number?)
+-- `wait` lets the victim start to recoil before the pose is held.
+function Anim.freeze(model: Model, t: number, shake: number?, wait: number?)
 	local r = rigs[model]
-	if r then r.freeze, r.shake = math.max(r.freeze, t), shake or 0 end
+	if r then r.freeze, r.shake, r.wait = math.max(r.freeze, t), shake or 0, wait or 0 end
 end
 function Anim.play(model: Model, name: string, startup: number, active: number, recovery: number, hold: boolean?)
 	local r = rigs[model]
@@ -139,7 +144,13 @@ RunService.PreSimulation:Connect(function(dt)
 		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local hum = model:FindFirstChildOfClass("Humanoid")
 		if not root or not hum then continue end
-		if r.freeze > 0 then
+		r.wait -= dt
+		-- An avatar that finishes loading late swaps its body parts, joints included.
+		for _, key in { "Rt", "W", "RS", "LS", "RH", "LH" } do
+			local j = r.joints[key]
+			if not j or not j:IsDescendantOf(model) then r.joints = jointsOf(model); break end
+		end
+		if r.freeze > 0 and r.wait <= 0 then
 			r.freeze -= dt
 			for key, j in r.joints do if r.cur[key] then j.Transform = r.cur[key] end end
 			if r.joints.Rt and r.cur.Rt then
@@ -151,6 +162,9 @@ RunService.PreSimulation:Connect(function(dt)
 		local speed = Vector3.new(v.X, 0, v.Z).Magnitude
 		-- Stance shows when nearly still; running keeps the legs on the walk cycle.
 		r.stance += ((if speed < 3 then 1 else 0.35) - r.stance) * math.min(1, dt * 10)
+		if r.clip and r.clip.land and r.t > 0.3 and v.Y < 2 and hum.FloorMaterial ~= Enum.Material.Air then
+			Anim.play(model, r.clip.land, 0.06, 0.14, 0.26)
+		end
 		local clip = r.clip
 		local pose: { [string]: CFrame }? = nil
 		local intro, melt, off = 1, 0, 0
@@ -173,7 +187,10 @@ RunService.PreSimulation:Connect(function(dt)
 		local beat = (os.clock() + r.seed) * idle[3]
 		local bob = (math.sin(beat) * 0.5 - 0.5) * idle[1]
 		for key, j in r.joints do
-			local base: CFrame = j.Transform -- what the walk cycle wants
+			-- What the walk cycle wants. If it wrote nothing this frame, the joint still holds
+			-- our own last pose, and building on that would sink the body into the floor.
+			local base: CFrame = j.Transform
+			if base == r.wrote[key] then base = CFrame.identity end
 			local leg = LEG[key]
 			local k = if r.guard and not leg then 1 elseif leg then math.clamp((r.stance - 0.35) / 0.65, 0, 1) else r.stance
 			local rest = stance[key]
@@ -197,6 +214,7 @@ RunService.PreSimulation:Connect(function(dt)
 		if grounded and not clip and r.stance > 0.9 then want -= bob end
 		r.drop += (want - r.drop) * math.min(1, dt * (if clip then 45 else 16))
 		if r.joints.Rt then r.joints.Rt.Transform = CFrame.new(0, -r.drop, 0) * r.cur.Rt end
+		for key, j in r.joints do r.wrote[key] = j.Transform end
 	end
 end)
 return Anim

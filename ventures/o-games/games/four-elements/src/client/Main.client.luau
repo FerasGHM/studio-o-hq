@@ -103,7 +103,7 @@ local handlers: { [string]: (any) -> () } = {
 		else
 			Anim.play(f.model, if e.heavy then "gut" elseif e.combo % 2 == 1 then "hurtR" else "hurtL", 0.05, 0.1, math.max(0.25, e.stun - 0.15))
 		end
-		Anim.freeze(f.model, stop, if e.heavy then 0.35 else 0.18)
+		Anim.freeze(f.model, stop, if e.heavy then 0.35 else 0.18, 0.045)
 		Anim.freeze(from.model, stop)
 		Fx.flash(f.model, Color3.new(1, 1, 1), 0.14)
 		Fx.burst(root.Position, e.element, if e.heavy then 4 else 2.4, if e.heavy then 22 else 11)
@@ -247,8 +247,10 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	local cam = workspace.CurrentCamera
 	cam.CameraType = Enum.CameraType.Scriptable
 	local side = dir:Cross(Vector3.yAxis)
-	local back = math.clamp(12 + flat.Magnitude * 0.22, 13, 24)
-	local want = me.Position - dir * back + side * 3.5 + Vector3.new(0, 6.5 + flat.Magnitude * 0.05, 0)
+	local back = math.clamp(6.5 + flat.Magnitude * 0.45, 8.5, 24)
+	-- Up close it swings out to the side, so your own back never hides the opponent.
+	local out = 3.5 + 4.5 * math.clamp(1 - (flat.Magnitude - 4) / 14, 0, 1)
+	local want = me.Position - dir * back + side * out + Vector3.new(0, 3.8 + flat.Magnitude * 0.13, 0)
 	want -= match.origin
 	want = Vector3.new(math.clamp(want.X, -72, 72), want.Y, math.clamp(want.Z, -72, 72)) + match.origin
 	camPos = if camPos then camPos:Lerp(want, 1 - math.exp(-dt * 7)) else want
