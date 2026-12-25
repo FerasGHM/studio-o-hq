@@ -28,12 +28,12 @@ function Ui.button(parent: Instance, text: string, color: Color3, onClick: () ->
 	return b
 end
 -- Scales a design made for 760 px of height, never below readable on phones.
-function Ui.scale(o: Instance): UIScale
+function Ui.scale(o: Instance, least: number?): UIScale
 	local s = Ui.make("UIScale", o, {})
 	local cam = workspace.CurrentCamera
 	local function fit()
 		local v = cam.ViewportSize
-		s.Scale = math.clamp(math.min(v.Y / 760, v.X / 1000), 0.62, 1.5)
+		s.Scale = math.clamp(math.min(v.Y / 760, v.X / 1000), least or 0.62, 1.5)
 	end
 	fit()
 	cam:GetPropertyChangedSignal("ViewportSize"):Connect(fit)

@@ -212,6 +212,41 @@ game:BindToClose(function()
 	task.wait(if RunService:IsStudio() then 0.5 else 4)
 end)
 
+-- Studio-only test controls, called from the command bar or test tools. Never exists in a live game.
+if RunService:IsStudio() then
+	local dev = Instance.new("BindableFunction")
+	dev.Name = "Dev"
+	dev.OnInvoke = function(what: string, value: any)
+		local p = Players:GetPlayers()[1]
+		local d, m = Data.get(p), matchOf[p]
+		if what == "max" then -- everything unlocked; value = { element = { three skill ids } }
+			local full = Progress.new("Fire")
+			full.level = 18
+			for _, e in Moves.ELEMENTS do Progress.unlockElement(full, e) end
+			for _, e in Moves.ELEMENTS do for _, s in Moves.Skills[e] do Progress.unlockSkill(full, s.id) end end
+			for e, ids in value or {} do Progress.setLoadout(full, e, ids) end
+			Data.set(p, full)
+			return true
+		elseif what == "state" then
+			if not m then return nil end
+			local out = {}
+			for i, f in m.fight.fighters do out[i] = { hp = f.hp, state = f.state, energy = f.energy, ult = f.ult, element = f.element, x = f.x, y = f.y, z = f.z, combo = f.comboHits } end
+			return out
+		elseif what == "dummy" and m then -- the bot stands still
+			for _, e in m.entries do if e.brain then e.brain.input = function() return { moveX = 0, moveZ = 0, faceX = 0, faceZ = 0, guard = value == "guard" } end end end
+			return true
+		elseif what == "fill" and m then
+			for _, f in m.fight.fighters do f.hp, f.energy, f.ult = 120, 100, 100; table.clear(f.cds) end
+			return true
+		elseif what == "hp" and m then
+			for i, v in value do m.fight.fighters[i].hp = v end
+			return true
+		end
+		return d
+	end
+	dev.Parent = game:GetService("ServerStorage")
+end
+
 originOf(1)
 RunService.Heartbeat:Connect(function(dt)
 	for _, m in slots do

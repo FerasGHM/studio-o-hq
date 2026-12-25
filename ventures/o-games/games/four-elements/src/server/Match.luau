@@ -21,7 +21,7 @@ function Match.new(origin: Vector3, onEnd: (any, number) -> ())
 	local arena = Arena.new(Map.SIZE, Map.SIZE, Map.baseAt)
 	return setmetatable({
 		origin = origin, arena = arena, fight = Fight.new(arena, function() return rng:NextNumber() end),
-		entries = {} :: { Entry }, inputs = {} :: { [number]: any }, acc = 0, snap = 0, ground = 0, countdown = 3, over = false, onEnd = onEnd, rng = rng,
+		entries = {} :: { Entry }, inputs = {} :: { [number]: any }, acc = 0, snap = 0, ground = 0, countdown = 3, ready = false, over = false, onEnd = onEnd, rng = rng,
 	}, Match)
 end
 
@@ -47,6 +47,7 @@ function Match.send(self: any, remote: any, ...)
 end
 
 function Match.start(self: any)
+	self.ready = true
 	local info = {}
 	for i, e in self.entries do table.insert(info, { id = i, name = e.name, model = e.model, bot = e.brain ~= nil, elements = self.fight.fighters[i].elements, loadout = self.fight.fighters[i].loadout }) end
 	for i, e in self.entries do
@@ -100,7 +101,7 @@ function Match.shove(self: any, e: any)
 end
 
 function Match.step(self: any, dt: number)
-	if self.over then return end
+	if self.over or not self.ready then return end -- the clock waits for both fighters to load
 	if self.countdown > 0 then
 		self.countdown -= dt
 		return

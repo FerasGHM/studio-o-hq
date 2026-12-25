@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local Moves = require(ReplicatedStorage.Shared.Moves)
 local Map = require(ReplicatedStorage.Shared.Map)
@@ -26,7 +27,7 @@ local function press(kind: string, value: any)
 	if not match or match.over then return end
 	if kind == "jump" then
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-		if hum and (match.state == "idle" or match.state == nil) then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+		if hum and hum.FloorMaterial ~= Enum.Material.Air and (match.state == "idle" or match.state == nil) then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
 		return
 	end
 	Net.Press:FireServer(kind, value)
@@ -52,6 +53,15 @@ end)
 UserInputService.InputEnded:Connect(function(i)
 	if match and (i.KeyCode == Enum.KeyCode.F or i.KeyCode == Enum.KeyCode.ButtonL2) then press("guard", false) end
 end)
+
+-- Roblox's own chat, player list and health bar would sit on top of the fight HUD.
+local function coreGui(on: boolean)
+	for _, kind in { Enum.CoreGuiType.Chat, Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.EmotesMenu } do
+		pcall(function() StarterGui:SetCoreGuiEnabled(kind, on) end)
+	end
+end
+pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false) end)
+pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end)
 
 local handlers: { [string]: (any) -> () } = {
 	impulse = function(e)
@@ -88,7 +98,8 @@ local handlers: { [string]: (any) -> () } = {
 		local root = rootOf(e.id)
 		if not root then return end
 		local stop = if e.heavy then 0.11 else 0.055
-		Anim.play(f.model, if e.heavy then "fly" else "hurt", 0.05, 0.1, 0.35)
+		-- A knockdown stays airborne until the "down" event lays the body on the floor.
+		if e.down then Anim.play(f.model, "fly", 0.05, 0.4, 0.4, true) else Anim.play(f.model, if e.heavy then "fly" else "hurt", 0.05, 0.1, math.max(0.3, e.stun or 0.35)) end
 		Anim.freeze(f.model, stop)
 		Anim.freeze(from.model, stop)
 		Fx.flash(f.model, Color3.new(1, 1, 1), 0.14)
@@ -134,18 +145,22 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	escape = function(e)
 		local root = rootOf(e.id)
+		Anim.stop(match.fighters[e.id].model)
 		if root then Fx.ring(root.Position, "Air", 12, 0.35); Fx.flash(match.fighters[e.id].model, Ui.PAPER, 0.4) end
 	end,
 	down = function(e)
 		local root = rootOf(e.id)
+		Anim.play(match.fighters[e.id].model, "lie", 0.06, 0.6, 0.3, true)
 		if root then Fx.rubble(root.Position - Vector3.new(0, 2.5, 0), 6, 7); Fx.kick(0.3) end
 	end,
+	rise = function(e) Anim.play(match.fighters[e.id].model, "rise", 0.16, 0.06, 0.2) end,
 	shot = function(e) Fx.shot(e.shot, match.origin + Vector3.new(e.x, e.y + 3, e.z), Vector3.new(e.dx, 0, e.dz), e.speed, e.element) end,
 	shotend = function(e) Fx.endShot(e.shot, match.origin + Vector3.new(e.x, 3, e.z), e.hit) end,
 	wall = function() Fx.kick(0.4) end,
 	ko = function(e)
 		local f = match.fighters[e.id]
 		Anim.play(f.model, "fly", 0.08, 0.3, 1, true)
+		task.delay(0.55, function() Anim.play(f.model, "lie", 0.06, 0.6, 0.3, true) end)
 		Anim.play(match.fighters[e.from].model, "win", 0.5, 0.4, 1, true)
 		Fx.kick(1.4)
 		Fx.punch(14)
@@ -175,6 +190,7 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 	if kind == "start" then
 		match = info
 		Menu.hide()
+		coreGui(false)
 		Ground.build(info.origin, Map.baseAt)
 		Hud.open(info)
 		for _, f in info.fighters do
@@ -200,7 +216,7 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 		match = nil
 		Hud.close()
 		for _, f in mine.fighters do if f.model then Anim.detach(f.model) end end
-		workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+		coreGui(true)
 		Menu.result(info)
 	end
 end)
@@ -209,7 +225,14 @@ end)
 local camPos: Vector3? = nil
 local sent = 0
 RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, function(dt)
-	if not match then camPos = nil; return end
+	if not match then
+		-- Behind the menus the camera circles the arena.
+		camPos = nil
+		local a = os.clock() * 0.06
+		workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
+		workspace.CurrentCamera.CFrame = CFrame.lookAt(Vector3.new(math.cos(a) * 46, 24, math.sin(a) * 46), Vector3.new(0, 7, 0))
+		return
+	end
 	local me, foe = rootOf(match.you), rootOf(3 - match.you)
 	if not me or not foe then return end
 	local hum = (me.Parent :: Instance):FindFirstChildOfClass("Humanoid") :: Humanoid
@@ -236,4 +259,5 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 		Net.Steer:FireServer(hum.MoveDirection.X, hum.MoveDirection.Z, dir.X, dir.Z)
 	end
 end)
+Ground.build(Vector3.zero, Map.baseAt) -- the arena behind the menu
 Menu.boot()

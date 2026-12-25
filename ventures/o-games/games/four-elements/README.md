@@ -18,6 +18,8 @@ Owner's brief (Feras, 25 Dec 2026): four elements only; unlock several and mix t
 - Rules and balance: `lune run tests/run 200 rules`, `... ladder`, `... balance` (run in parallel, about 25 s)
 
 ## State
-- 25 Dec: rules, bots and progression tested headlessly. **Server and client code has only been syntax-checked. It has never run in Studio.**
+- 25 Dec: rules, bots and progression tested headlessly. First Studio run: a full round (menu, fight, result, menu) works on desktop and on an emulated iPhone 16, with a clean console. R15 joints are `AnimationConstraint`s and bend the right way.
+- Studio-only test controls: `ServerStorage.Dev` (BindableFunction: max, state, dummy, fill, hp). It is not created in live servers.
+- Close the place in Studio before `rojo build`, or Studio overwrites the build when it closes.
 - Known gaps: placeholder sounds that ship with Roblox; animations are hand-posed in code and unseen; no tutorial; no shop; player attacks wait for the server (no prediction); PvP latency untested.
-- Next: run in Studio, judge animation against the reference, compare with `generate_animation`, real-device phone check, then the Auditor gate.
+- Next: judge animation against the reference, compare with `generate_animation`, real-device phone check, then the Auditor gate.

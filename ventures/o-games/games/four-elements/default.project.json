@@ -4,6 +4,7 @@
     "$className": "DataModel",
     "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
     "StarterPlayer": {
       "$properties": { "CharacterWalkSpeed": 22, "CharacterUseJumpPower": true, "CharacterJumpPower": 58, "AutoJumpEnabled": false },
       "StarterPlayerScripts": { "Client": { "$path": "src/client" } }

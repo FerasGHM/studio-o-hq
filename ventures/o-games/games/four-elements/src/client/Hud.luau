@@ -26,28 +26,38 @@ local function bar(parent: Instance, pos: UDim2, size: UDim2, color: Color3, rig
 	return fill, ghost
 end
 
+-- Darkens the bottom share `k` of a round button.
+local function cover(g: UIGradient, k: number)
+	local at = math.clamp(1 - k, 0.002, 0.997)
+	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, if k >= 0.997 then 0.4 else 1), NumberSequenceKeypoint.new(at, if k >= 0.997 then 0.4 else 1), NumberSequenceKeypoint.new(at + 0.002, if k <= 0.003 then 1 else 0.4), NumberSequenceKeypoint.new(1, if k <= 0.003 then 1 else 0.4) })
+end
+
 local function action(root: Instance, name: string, x: number, y: number, d: number, label: string, kind: string, value: any)
 	local touch = UserInputService.TouchEnabled
 	local b = Ui.make("TextButton", root, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -x, 1, -y), Size = UDim2.fromOffset(d, d), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.15, Text = "", AutoButtonColor = true })
 	Ui.round(b, 0.5)
 	local stroke = Ui.line(b, Ui.PAPER, 2.5)
-	local shade = Ui.make("Frame", b, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.35, ZIndex = 2 })
+	local shade = Ui.make("Frame", b, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), ZIndex = 2 })
 	Ui.round(shade, 0.5)
+	local fade = Ui.make("UIGradient", shade, { Rotation = 90 })
+	cover(fade, 0)
 	local text = Ui.text(b, label, if d > 80 then 16 else 13, { Size = UDim2.new(1, -10, 1, 0), Position = UDim2.fromOffset(5, 0), ZIndex = 3 })
-	if not touch then Ui.text(b, KEYS[name] or "", 11, { Position = UDim2.new(0, 0, 1, 2), TextColor3 = Ui.MUTE }) end
+	if not touch then Ui.text(b, KEYS[name] or "", 11, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 0.95), TextColor3 = Ui.MUTE, ZIndex = 3 }) end
 	b.InputBegan:Connect(function(i)
 		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
 			b.Size = UDim2.fromOffset(d * 0.9, d * 0.9)
+			-- Follow this exact finger, so sliding off or using a second finger never sticks a hold.
+			local done: RBXScriptConnection
+			done = i:GetPropertyChangedSignal("UserInputState"):Connect(function()
+				if i.UserInputState ~= Enum.UserInputState.End and i.UserInputState ~= Enum.UserInputState.Cancel then return end
+				done:Disconnect()
+				b.Size = UDim2.fromOffset(d, d)
+				if kind == "guard" then onPress("guard", false) end
+			end)
 			onPress(kind, if value == nil then true else value)
 		end
 	end)
-	b.InputEnded:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
-			b.Size = UDim2.fromOffset(d, d)
-			if kind == "guard" then onPress("guard", false) end
-		end
-	end)
-	ref[name] = { button = b, stroke = stroke, shade = shade, text = text }
+	ref[name] = { button = b, stroke = stroke, shade = fade, text = text }
 end
 
 function Hud.open(info: any)
@@ -61,7 +71,8 @@ function Hud.open(info: any)
 		local side = Ui.make("Frame", top, { BackgroundTransparency = 1, AnchorPoint = Vector2.new(if right then 0 else 1, 0), Position = UDim2.new(0.5, if right then 34 else -34, 0, 0), Size = UDim2.new(0.36, 0, 1, 0) })
 		Ui.text(side, f.name, 16, { TextXAlignment = if right then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left })
 		local hp, ghost = bar(side, UDim2.fromOffset(0, 24), UDim2.new(1, 0, 0, 20), Ui.PAPER, right)
-		local guard = bar(side, UDim2.new(if right then 0.5 else 0, 0, 0, 49), UDim2.new(0.5, 0, 0, 6), Color3.fromRGB(196, 178, 255), right)
+		local guard, guardGhost = bar(side, UDim2.new(if right then 0.5 else 0, 0, 0, 49), UDim2.new(0.5, 0, 0, 6), Color3.fromRGB(196, 178, 255), right)
+		guardGhost.Visible = false
 		ref[if right then "foe" else "me"] = { hp = hp, ghost = ghost, guard = guard }
 	end
 	ref.combo = Ui.text(g, "", 44, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 34, 0.3, 0), Size = UDim2.fromOffset(300, 60), TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 0.5 })
@@ -69,7 +80,7 @@ function Hud.open(info: any)
 	ref.move = Ui.text(g, "", 22, { Position = UDim2.new(0, 0, 0.72, 0), TextStrokeTransparency = 0.5 })
 
 	local pad = Ui.make("Frame", g, { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(460, 420) })
-	Ui.scale(pad)
+	Ui.scale(pad, 0.74)
 	action(pad, "strike", 92, 96, 112, "STRIKE", "strike", nil)
 	action(pad, "jump", 208, 62, 72, "JUMP", "jump", nil)
 	action(pad, "dash", 206, 146, 72, "DASH", "dash", nil)
@@ -89,7 +100,9 @@ function Hud.open(info: any)
 		end)
 		ref.elements[e] = { button = b, stroke = s }
 	end
-	local energy = bar(g, UDim2.new(0.5, -130, 1, -30), UDim2.fromOffset(260, 10), Ui.GOLD, false)
+	ref.ult.button.Visible = false -- shown once the server says it is unlocked
+	local energy, energyGhost = bar(g, UDim2.new(0.5, -130, 1, -30), UDim2.fromOffset(260, 10), Ui.GOLD, false)
+	energyGhost.Visible = false
 	ref.energy = energy
 	ref.loadout = you.loadout
 	Hud.element(you.elements[1])
@@ -130,13 +143,13 @@ function Hud.snapshot(me: any, foe: any)
 	if me.element ~= ref.element then Hud.element(me.element) end
 	for i = 1, 3 do
 		local id = ref.loadout[me.element][i]
-		if id then ref["skill" .. i].shade.Size = UDim2.fromScale(1, (me.cds[id] or 0) / Moves.ById[id].cooldown) end
+		if id then cover(ref["skill" .. i].shade, (me.cds[id] or 0) / Moves.ById[id].cooldown) end
 	end
 	local stunned = me.state == "stun" or me.state == "knocked"
 	ref.dash.text.Text = if stunned and me.escape <= 0 then "ESCAPE" else "DASH"
-	ref.dash.shade.Size = UDim2.fromScale(1, if stunned then me.escape / 16 else me.dash / 1.6)
+	cover(ref.dash.shade, if stunned then me.escape / 16 else me.dash / 1.6)
 	ref.ult.button.Visible = me.ult >= 0
-	ref.ult.shade.Size = UDim2.fromScale(1, 1 - math.clamp(me.ult / 100, 0, 1))
+	cover(ref.ult.shade, 1 - math.clamp(me.ult / 100, 0, 1))
 	ref.combo.Text = if foe.combo >= 2 then foe.combo .. " HITS" else ""
 end
 function Hud.banner(text: string, color: Color3?, time: number)

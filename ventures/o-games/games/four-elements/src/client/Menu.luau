@@ -45,9 +45,9 @@ function Menu.hide() gui.Enabled = false end
 local function pickElement(title: string, owned: { string }, action: string)
 	local f = sheet(760)
 	Ui.text(f, title, 28, { Font = Enum.Font.GothamBlack })
-	local r = row(f, 190)
+	local r = row(f, 108)
 	for _, e in Moves.ELEMENTS do
-		if not table.find(owned, e) then card(r, 166, 186, e, ABOUT[e], Ui.TINT[e], true, function() refresh(call(action, e), Menu.home) end) end
+		if not table.find(owned, e) then card(r, 166, 104, e, ABOUT[e], Ui.TINT[e], true, function() refresh(call(action, e), Menu.home) end) end
 	end
 end
 local function skillText(m: any): string

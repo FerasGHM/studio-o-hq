@@ -8,7 +8,7 @@ local Anim = {}
 -- Joint keys, degrees as {x, y, z}. Arms: +x raises forward. Hips: +x lifts the leg.
 local JOINT = { Rt = "Root", W = "Waist", N = "Neck", RS = "RightShoulder", RE = "RightElbow", RW = "RightWrist", LS = "LeftShoulder", LE = "LeftElbow", LW = "LeftWrist", RH = "RightHip", RK = "RightKnee", RA = "RightAnkle", LH = "LeftHip", LK = "LeftKnee", LA = "LeftAnkle" }
 type Pose = { [string]: { number } }
-type Clip = { wind: Pose, hit: Pose, follow: Pose?, spin: number? }
+type Clip = { wind: Pose, hit: Pose, follow: Pose?, spin: number?, floor: boolean? }
 
 local STANCE: { [string]: Pose } = {
 	Fire = { Rt = { 0, 24, 0 }, W = { -6, -10, 0 }, RS = { 48, 0, 12 }, RE = { 88, 0, 0 }, LS = { 66, 0, -8 }, LE = { 74, 0, 0 }, RH = { -14, 0, 8 }, RK = { -18, 0, 0 }, LH = { 24, 0, -6 }, LK = { -26, 0, 0 } },
@@ -43,6 +43,11 @@ local CLIPS: { [string]: Clip } = {
 		hit = { Rt = { 10, 8, 0 }, W = { 12, 8, 0 }, N = { -10, 0, 0 }, RS = { 20, 0, 24 }, RE = { 54, 0, 0 }, LS = { 24, 0, -24 }, LE = { 60, 0, 0 }, RH = { 14, 0, 0 }, RK = { -30, 0, 0 }, LH = { 4, 0, 0 }, LK = { -26, 0, 0 } } },
 	fly = { wind = { Rt = { 74, 0, 10 }, W = { -14, 0, 0 }, N = { -24, 0, 0 }, RS = { 96, 0, 40 }, RE = { 18, 0, 0 }, LS = { 96, 0, -40 }, LE = { 18, 0, 0 }, RH = { 62, 0, 8 }, RK = { -34, 0, 0 }, LH = { 44, 0, -8 }, LK = { -56, 0, 0 } },
 		hit = { Rt = { 88, 0, 0 }, W = { 0, 0, 0 }, RS = { 60, 0, 70 }, RE = { 20, 0, 0 }, LS = { 60, 0, -70 }, LE = { 20, 0, 0 }, RH = { 18, 0, 12 }, RK = { -22, 0, 0 }, LH = { 10, 0, -12 }, LK = { -30, 0, 0 } } },
+	-- Flat on the back, then rolling up to the feet.
+	lie = { floor = true, wind = { Rt = { 88, 0, 0 }, RS = { 40, 0, 66 }, RE = { 24, 0, 0 }, LS = { 40, 0, -66 }, LE = { 24, 0, 0 }, RH = { 14, 0, 12 }, RK = { -20, 0, 0 }, LH = { 8, 0, -12 }, LK = { -14, 0, 0 } },
+		hit = { Rt = { 90, 0, 0 }, N = { -6, 0, 0 }, RS = { 24, 0, 74 }, RE = { 14, 0, 0 }, LS = { 24, 0, -74 }, LE = { 14, 0, 0 }, RH = { 6, 0, 12 }, RK = { -12, 0, 0 }, LH = { 28, 0, -10 }, LK = { -52, 0, 0 } } },
+	rise = { wind = { Rt = { 34, 0, 0 }, W = { -30, 0, 0 }, N = { -14, 0, 0 }, RS = { -34, 0, 26 }, RE = { 16, 0, 0 }, LS = { 40, 0, -20 }, LE = { 60, 0, 0 }, RH = { 96, 0, 10 }, RK = { -120, 0, 0 }, LH = { 74, 0, -10 }, LK = { -116, 0, 0 } },
+		hit = { Rt = { -20, 0, 0 }, W = { -14, 0, 0 }, N = { 20, 0, 0 }, RS = { 30, 0, 16 }, RE = { 70, 0, 0 }, LS = { 30, 0, -16 }, LE = { 70, 0, 0 }, RH = { 78, 0, 10 }, RK = { -96, 0, 0 }, LH = { 60, 0, -10 }, LK = { -84, 0, 0 } } },
 	guard = { wind = { W = { -8, 0, 0 }, RS = { 92, 0, -18 }, RE = { 104, 0, 0 }, LS = { 92, 0, 18 }, LE = { 104, 0, 0 } }, hit = { Rt = { -6, 0, 0 }, W = { -12, 0, 0 }, N = { -8, 0, 0 }, RS = { 96, 0, -26 }, RE = { 112, 0, 0 }, LS = { 96, 0, 26 }, LE = { 112, 0, 0 }, RH = { 24, 0, 10 }, RK = { -44, 0, 0 }, LH = { 34, 0, -10 }, LK = { -50, 0, 0 } } },
 	win = { wind = { Rt = { -10, 0, 0 }, W = { -14, 0, 0 }, RS = { 30, 0, 20 }, RE = { 110, 0, 0 }, LS = { 30, 0, -20 }, LE = { 110, 0, 0 } }, hit = { W = { 14, 0, 0 }, N = { 16, 0, 0 }, RS = { 176, 0, 16 }, RE = { 10, 0, 0 }, LS = { 10, 0, -30 }, LE = { 96, 0, 0 } } },
 }
@@ -60,7 +65,7 @@ local AIR_USE: { [string]: string } = { EmberRush = "heel", CinderKick = "spin",
 
 type Rig = {
 	model: Model, joints: { [string]: any }, element: string, stance: number, guard: boolean,
-	clip: Clip?, t: number, a: number, b: number, c: number, hold: boolean, freeze: number, cur: { [string]: CFrame },
+	clip: Clip?, t: number, a: number, b: number, c: number, hold: boolean, freeze: number, drop: number, cur: { [string]: CFrame },
 }
 local rigs: { [Model]: Rig } = {}
 
@@ -71,7 +76,7 @@ function Anim.attach(model: Model, element: string)
 			if d.Name == name and (d:IsA("Motor6D") or d:IsA("AnimationConstraint")) then joints[key] = d end
 		end
 	end
-	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, cur = {} }
+	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, drop = 0, cur = {} }
 end
 function Anim.detach(model: Model) rigs[model] = nil end
 function Anim.element(model: Model, e: string) if rigs[model] then rigs[model].element = e end end
@@ -97,6 +102,24 @@ local function outBack(x: number): number
 	return 1 + 2.4 * k ^ 3 + 1.4 * k ^ 2
 end
 
+-- How far the hips must sink so the feet, or a body lying down, touch the ground.
+local THIGH, SHIN, FOOT = 1.18, 1.0, 0.55
+local function sink(cur: { [string]: CFrame }): number
+	local root = cur.Rt
+	if not root then return 0 end
+	local low = 0.75 * math.abs(root.LookVector.Y) -- back or chest thickness when lying
+	for _, side in { "R", "L" } do
+		local hip, knee, ankle = cur[side .. "H"], cur[side .. "K"], cur[side .. "A"]
+		if hip and knee then
+			local thigh = root * hip
+			local shin = thigh * knee
+			local foot = shin * (ankle or CFrame.identity)
+			low = math.max(low, THIGH * thigh.UpVector.Y + SHIN * shin.UpVector.Y + FOOT * foot.UpVector.Y)
+		end
+	end
+	return math.max(0, THIGH + SHIN + FOOT - low)
+end
+
 RunService.PreSimulation:Connect(function(dt)
 	for model, r in rigs do
 		if not model.Parent then rigs[model] = nil; continue end
@@ -104,7 +127,7 @@ RunService.PreSimulation:Connect(function(dt)
 		if not root then continue end
 		if r.freeze > 0 then
 			r.freeze -= dt
-			for key, j in r.joints do if r.cur[key] then j.Transform = r.cur[key] end end
+			for key, j in r.joints do if r.cur[key] then j.Transform = if key == "Rt" then CFrame.new(0, -r.drop, 0) * r.cur[key] else r.cur[key] end end
 			continue
 		end
 		local v = root.AssemblyLinearVelocity
@@ -153,6 +176,11 @@ RunService.PreSimulation:Connect(function(dt)
 			r.cur[key] = target
 			j.Transform = target
 		end
+		-- Only while the feet should be planted, not in the air or running.
+		local hum = model:FindFirstChildOfClass("Humanoid")
+		local planted = hum ~= nil and (root.Anchored or hum.FloorMaterial ~= Enum.Material.Air or (clip ~= nil and clip.floor == true)) and (clip ~= nil or r.stance > 0.9)
+		r.drop += ((if planted then sink(r.cur) else 0) - r.drop) * math.min(1, dt * 22)
+		if r.joints.Rt and r.cur.Rt then r.joints.Rt.Transform = CFrame.new(0, -r.drop, 0) * r.cur.Rt end
 	end
 end)
 return Anim
