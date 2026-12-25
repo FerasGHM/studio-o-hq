@@ -22,5 +22,7 @@ Owner's brief (Feras, 25 Dec 2026): four elements only; unlock several and mix t
 - 25 Dec: rules, bots and progression tested headlessly. First Studio run: a full round (menu, fight, result, menu) works on desktop and on an emulated iPhone 16, with a clean console. R15 joints are `AnimationConstraint`s and bend the right way.
 - `Dev` `try` measures any move on a still target in Studio: damage, height, push, ground changes.
 - Close the place in Studio before `rojo build`, or Studio overwrites the build when it closes.
-- Known gaps: placeholder sounds that ship with Roblox; animations are hand-posed in code and unseen; no tutorial; no shop; player attacks wait for the server (no prediction); PvP latency untested.
+- Known gaps: sounds were balanced by measurement, not by ear; no tutorial; no shop; other players' attacks still arrive with network delay; PvP latency untested.
 - Next: judge animation against the reference, compare with `generate_animation`, real-device phone check, then the Auditor gate.
+- Sound: every clip is listed in CREDITS.md. `src/client/Sfx.luau` trims, balances and preloads them.
+- Response: `src/shared/Guess.luau` shows your own moves before the server answers; `tests/run guess` checks it against delay.

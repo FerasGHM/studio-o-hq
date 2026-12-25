@@ -296,6 +296,8 @@ local function air(f: Instance, origin: Vector3, rng: Random)
 	end
 end
 
+-- Where the waterfalls are heard from.
+function Scene.falls(origin: Vector3): Vector3 return around(2, 0, 108, origin) + Vector3.new(0, 8, 0) end
 function Scene.build(origin: Vector3, parent: Instance)
 	light()
 	table.clear(moving)

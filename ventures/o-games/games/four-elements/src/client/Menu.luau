@@ -79,8 +79,14 @@ function Menu.skills()
 	Ui.button(f, "BACK", Ui.PAPER, Menu.home)
 end
 
+local function muted(kind: string): boolean
+	local m = view.data and view.data.mute
+	return m ~= nil and m[kind] == true
+end
 function Menu.home()
 	gui.Enabled = true
+	Sfx.music("menu")
+	for _, kind in { "music", "sound" } do Sfx.set(kind, not muted(kind)) end
 	if view.choose then return pickElement("Choose your first element", {}, "choose") end
 	if view.pending.element > 0 then return pickElement("A new element is yours", view.data.elements, "element") end
 	local d = view.data
@@ -95,12 +101,29 @@ function Menu.home()
 		if call("duel") == "waiting" then status.Text = "Waiting for another player. You can still press Fight." end
 	end)
 	Ui.button(f, if view.pending.skill > 0 then "NEW SKILL READY" else "SKILLS", if view.pending.skill > 0 then Ui.GOLD else Ui.MUTE, Menu.skills)
+	local sounds = row(f, 44)
+	for _, kind in { "music", "sound" } do
+		local b
+		local function label() b.Text = string.upper(kind) .. (if muted(kind) then ": OFF" else ": ON") end
+		b = Ui.button(sounds, "", Ui.INK, function()
+			local on = muted(kind)
+			d.mute = d.mute or {}
+			d.mute[kind] = if on then nil else true
+			Sfx.set(kind, on)
+			label()
+			task.spawn(call, "mute", kind, not on)
+		end)
+		b.Size, b.TextColor3, b.TextSize = UDim2.new(0.5, -6, 1, 0), Ui.PAPER, 15
+		label()
+	end
 	status = Ui.text(f, "", 13, { TextColor3 = Ui.MUTE, Font = Enum.Font.GothamMedium })
 end
 
 function Menu.result(r: any)
 	view = { data = r.data, pending = r.pending }
 	gui.Enabled = true
+	Sfx.play(if r.won then "win" else "lose")
+	if r.levels > 0 then task.delay(2.6, Sfx.play, "level") end
 	local f = sheet(420)
 	Ui.text(f, if r.won then "VICTORY" else "DEFEATED", 40, { Font = Enum.Font.GothamBlack, TextColor3 = if r.won then Ui.GOLD else Ui.PAPER })
 	Ui.text(f, string.format("Best combo %d  ·  Reactions %d  ·  Perfect guards %d", r.stats.maxCombo, r.stats.reactions, r.stats.perfect), 14, { TextColor3 = Ui.MUTE })

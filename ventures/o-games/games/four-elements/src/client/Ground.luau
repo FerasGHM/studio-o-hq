@@ -4,12 +4,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Scene = require(script.Parent.Scene)
+local Sfx = require(script.Parent.Sfx)
 local Ground = {}
 local SIZE = require(ReplicatedStorage.Shared.Map).SIZE
 local Terrain = workspace.Terrain
 local M = Enum.Material
 type Tile = { at: Vector3, base: string, now: Enum.Material, host: Attachment?, flame: Fire?, embers: ParticleEmitter?, mist: ParticleEmitter?, rock: { BasePart }?, deck: BasePart? }
 local tiles: { Tile } = {}
+local burning: { [number]: boolean }, steaming: { [number]: boolean } = {}, {}
 local folder: Folder? = nil
 local BASE = { Grass = M.Grass, Stone = M.Limestone, Sand = M.Sand, Wood = M.Grass, Pool = M.Water }
 
@@ -35,6 +37,10 @@ function Ground.clear()
 	if folder then folder:Destroy(); folder = nil end
 	for _, t in tiles do if t.host then t.host:Destroy() end end
 	table.clear(tiles)
+	table.clear(burning)
+	table.clear(steaming)
+	Sfx.ground("fire", nil, 0)
+	Sfx.ground("steam", nil, 0)
 end
 function Ground.build(at: Vector3, baseAt: (number, number) -> string)
 	Ground.clear()
@@ -43,6 +49,7 @@ function Ground.build(at: Vector3, baseAt: (number, number) -> string)
 	folder = f
 	f.Parent = workspace
 	Scene.build(at, f)
+	Sfx.ambience(Scene.falls(at))
 	-- Solid bed first, then the surface layer.
 	Terrain:FillBlock(CFrame.new(at - Vector3.new(0, 6, 0)), Vector3.new(SIZE * 4, 4, SIZE * 4), M.Sand)
 	for i = 1, SIZE * SIZE do
@@ -146,6 +153,12 @@ function Ground.update(b: buffer)
 			t.mist.Color = ColorSequence.new(if dust > steam then Color3.fromRGB(214, 190, 154) else Color3.fromRGB(240, 246, 250))
 		end
 		if wall > 0 and not t.rock then raise(t, at) elseif wall == 0 and t.rock then sinkRock(t) end
+		burning[index], steaming[index] = if fire > 0.05 then true else nil, if steam > 0.2 then true else nil
+	end
+	for name, cells in { fire = burning, steam = steaming } do
+		local sum, n = Vector3.zero, 0
+		for index in cells do sum += tiles[index].at; n += 1 end
+		Sfx.ground(name, if n > 0 then sum / n else nil, n)
 	end
 end
 return Ground

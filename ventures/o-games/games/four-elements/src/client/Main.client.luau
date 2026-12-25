@@ -87,6 +87,7 @@ local handlers: { [string]: (any) -> () } = {
 		local finisher = strike and string.sub(e.move, -1) == "4"
 		if ultimate then
 			Sfx.play(e.element .. "Gather", root.Position)
+			Sfx.duck(e.startup + e.active + 0.6)
 		else
 			Sfx.play(if strike and not finisher then "swing" else "heavy", root.Position, if e.element == "Earth" then 0.82 elseif e.element == "Air" then 1.2 else 1)
 			if strike then Sfx.play(e.element .. "Swing", root.Position) end
@@ -103,7 +104,7 @@ local handlers: { [string]: (any) -> () } = {
 		task.delay(e.startup, function()
 			if acting[e.id] ~= token or not root.Parent then return end
 			MoveFx.contact(e.move, e.air, root)
-			if ultimate then Sfx.play(e.element .. "Ult", root.Position) elseif not strike then Sfx.play(e.element .. "Heavy", root.Position) end
+			if ultimate then Sfx.play(e.element .. "Ult", root.Position) elseif not strike then Sfx.play(e.move, root.Position) end
 		end)
 	end,
 	reaction = function(e)
@@ -136,7 +137,8 @@ local handlers: { [string]: (any) -> () } = {
 		Fx.number(root.Position, tostring(math.max(1, math.floor(e.damage + 0.5))), if e.id == match.you then Color3.fromRGB(255, 120, 110) else Ui.PAPER, e.heavy)
 		-- Combos climb in pitch, so a long string can be heard building.
 		Sfx.play(if e.heavy then "slam" else "punch", root.Position, math.min(1.3, 0.92 + e.combo * 0.03))
-		if e.heavy then Sfx.play("thump", root.Position) end
+		-- The element that hit: a crackle, a splash, a crack or a slice.
+		if not Moves.ById[e.move] then Sfx.play(e.element .. (if string.sub(e.move, -1) == "4" then "Heavy" else "Swing"), root.Position, 0.9) end
 		if e.id == match.you or e.from == match.you then
 			Fx.kick(if e.heavy then 0.7 else 0.25)
 			Fx.punch(if e.heavy then 5 else 1.5)
@@ -194,7 +196,7 @@ local handlers: { [string]: (any) -> () } = {
 		local at = match.origin + Vector3.new(e.x, 2.6, e.z)
 		local el = Fx.endShot(e.shot)
 		if not el then return end
-		Sfx.play(el .. "Heavy", at, 1.1)
+		Sfx.play(if el == "Fire" then "FirebombEnd" elseif el == "Earth" then "StoneShotEnd" else el .. "Heavy", at)
 		MoveFx.sparks(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 16, 60, 80)
 		if el == "Earth" then MoveFx.chips(at, Color3.fromRGB(120, 104, 88), 8, 26) else MoveFx.jet(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 12, 2.6, 22, 120, 0.4) end
 	end,
@@ -209,6 +211,7 @@ local handlers: { [string]: (any) -> () } = {
 		Fx.punch(14)
 		Hud.banner("K.O.", Ui.GOLD, 2.4)
 		Sfx.play("ko")
+		Sfx.music(nil)
 	end,
 }
 local function show(e: any)
@@ -257,6 +260,28 @@ Net.Snapshot.OnClientEvent:Connect(function(s)
 	for i, x in s do Anim.guard(match.fighters[i].model, x.state == "guard" or (i == match.you and raised)) end
 end)
 
+-- Jumps and landings, read from the body itself because a jump never reaches the rules.
+local function footfall(model: Model, you: boolean)
+	local hum, root = model:WaitForChild("Humanoid") :: Humanoid, model:WaitForChild("HumanoidRootPart") :: BasePart
+	if you then
+		hum.Jumping:Connect(function(on) if on then Sfx.play("jump", root.Position) end end)
+	end
+	-- Roblox plays its own jump and landing on top; footsteps stay.
+	for _, name in { "Jumping", "Landing" } do
+		task.spawn(function()
+			local s = root:WaitForChild(name, 5)
+			if s and s:IsA("Sound") then s.Volume = 0 end
+		end)
+	end
+	local up = false
+	local con: RBXScriptConnection
+	con = RunService.Heartbeat:Connect(function()
+		if not match or not root:IsDescendantOf(workspace) then con:Disconnect(); return end
+		local y = root.Position.Y - match.origin.Y
+		if y > 5 then up = true elseif up and y < 3.6 then up = false; Sfx.play("land", root.Position) end
+	end)
+end
+
 Net.Match.OnClientEvent:Connect(function(kind, info)
 	if kind == "start" then
 		match = info
@@ -265,10 +290,12 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 		Menu.hide()
 		coreGui(false)
 		Ground.build(info.origin, Map.baseAt)
+		Sfx.music(nil)
 		Hud.open(info)
 		for i, f in info.fighters do
 			if f.model then
 				Anim.attach(f.model, f.elements[1])
+				footfall(f.model, i == info.you)
 				Fx.outline(f.model, if i == info.you then Color3.new(1, 1, 1) else Color3.fromRGB(255, 96, 80))
 			end
 		end
@@ -287,6 +314,7 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 			end
 			Hud.banner("FIGHT!", Ui.GOLD, 0.8)
 			Sfx.play("fight")
+			Sfx.music("fight")
 		end)
 	elseif kind == "end" and match then
 		match.over = true

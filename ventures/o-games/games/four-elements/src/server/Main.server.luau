@@ -177,6 +177,14 @@ local actions: { [string]: (Player, any, any) -> any } = {
 		if d and not matchOf[p] and type(e) == "string" and type(ids) == "table" and #ids <= 3 then Progress.setLoadout(d, e, ids) end
 		return view(p)
 	end,
+	-- Sound choices travel with the player from phone to tablet.
+	mute = function(p, kind, on)
+		local d = Data.get(p)
+		if not d or (kind ~= "music" and kind ~= "sound") then return false end
+		d.mute = d.mute or {}
+		;(d.mute :: any)[kind] = if on == true then true else nil
+		return true
+	end,
 	bot = function(p)
 		if matchOf[p] then return false end
 		if waiting == p then waiting = nil end
