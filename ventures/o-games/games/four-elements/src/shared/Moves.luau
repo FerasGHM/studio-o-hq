@@ -68,10 +68,10 @@ local function chain(element: string, startup: number, damage: number, range: nu
 end
 
 Moves.Strikes = {
-	Fire = chain("Fire", 0.12, 4.4, 7, 0.17, { push = 38, lift = 16, knockdown = true, react = { radius = 4, power = 0.5, at = "front" } }),
-	Water = chain("Water", 0.14, 3.45, 10, 0.17, { push = -18, lift = 14, react = { radius = 5, power = 0.6, at = "front" } }),
+	Fire = chain("Fire", 0.12, 4.6, 7, 0.17, { push = 38, lift = 16, knockdown = true, react = { radius = 4, power = 0.5, at = "front" } }),
+	Water = chain("Water", 0.14, 3.3, 10, 0.17, { push = -18, lift = 14, react = { radius = 5, power = 0.6, at = "front" } }),
 	Earth = chain("Earth", 0.18, 6.0, 7, 0.22, { push = 20, lift = 44, react = { radius = 4, power = 0.5, at = "front" } }),
-	Air = chain("Air", 0.10, 3.1, 8, 0.14, { push = 12, lift = 52, react = { radius = 6, power = 0.5, at = "front" } }),
+	Air = chain("Air", 0.10, 2.95, 8, 0.14, { push = 12, lift = 52, react = { radius = 6, power = 0.5, at = "front" } }),
 }
 
 Moves.Skills = {
