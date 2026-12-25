@@ -24,6 +24,8 @@ function Data.load(p: Player): Progress.Data?
 	return value
 end
 function Data.get(p: Player): Progress.Data? return if cache[p] then cache[p].data else nil end
+-- False when the save could not be loaded: this visit is playable but not kept.
+function Data.safe(p: Player): boolean return cache[p] ~= nil and cache[p].safe end
 function Data.set(p: Player, d: Progress.Data) if cache[p] then cache[p].data = d end end
 function Data.save(p: Player)
 	local c = cache[p]

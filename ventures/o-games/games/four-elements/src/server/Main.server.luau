@@ -168,7 +168,7 @@ end)
 
 local function view(p: Player): any
 	local d = Data.get(p)
-	return if d then { data = d, pending = Progress.pending(d) } else { choose = true }
+	return if d then { data = d, pending = Progress.pending(d), unsaved = not Data.safe(p) } else { choose = true, unsaved = not Data.safe(p) }
 end
 local actions: { [string]: (Player, any, any) -> any } = {
 	hello = function(p) return view(p) end,
