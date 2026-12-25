@@ -67,7 +67,8 @@ local function finish(self: Lesson, fight: any): any
 	if self.kind == "fight" then
 		-- The rest is a real fight against a gentle opponent, fresh and a little shorter.
 		local me, foe = fight.fighters[self.me], fight.fighters[3 - self.me]
-		if me.state ~= "dead" and foe.state ~= "dead" then me.hp, foe.hp = 120, math.min(foe.hp, 80) end
+		if me.state ~= "dead" and foe.state ~= "dead" then me.hp, foe.hp = 120, math.min(foe.hp, 70) end
+		for i, c in fight.arena.cells do if c.fire > 0 then c.fire = 0; fight.arena.dirty[i] = true end end
 	end
 	return { step = "end", skipped = self.skipped }
 end

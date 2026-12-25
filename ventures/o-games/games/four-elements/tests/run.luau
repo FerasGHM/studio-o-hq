@@ -71,7 +71,7 @@ end
 
 -- The first-fight lesson, played by a pretend beginner with each element
 do
-	local function learner(e: string, act: boolean, seed: number)
+	local function learner(e: string, act: boolean, seed: number, timid: boolean?)
 		local rng = H.rng(seed)
 		local teacher = Brain.new(1, rng)
 		teacher.p, teacher.drill = Brain.Gentle, "stand"
@@ -84,9 +84,9 @@ do
 			local d = math.max(0.1, math.sqrt(dx * dx + dz * dz))
 			local out: any = { moveX = 0, moveZ = 0, faceX = dx / d, faceZ = dz / d }
 			if not act and now ~= "end" then return out end
-			if d > 6 and now ~= "guard" and now ~= "" then out.moveX, out.moveZ = dx / d, dz / d end
+			if d > 6 and now ~= "guard" and now ~= "" and not (timid and now == "end") then out.moveX, out.moveZ = dx / d, dz / d end
 			if now == "guard" then out.guard = true end
-			if clock - lastPress > 0.4 and d < 8 then
+			if clock - lastPress > (if timid then 1 else 0.4) and (d < 8 or timid) then
 				lastPress = clock
 				if now == "strike" or now == "end" then out.strike = true
 				elseif now == "dash" then out.dash = true
@@ -118,6 +118,9 @@ do
 	end
 	check("lesson takes under a minute", slow < 60, string.format("%.0f s", slow))
 	check("a beginner who only strikes usually wins the first fight", wins / played > 0.7, wins .. "/" .. played)
+	local stood = 0
+	for _, e in ALL do for seed = 1, 25 do if learner(e, true, seed * 91, true).winner == 1 then stood += 1 end end end
+	check("someone who stands still and taps once a second wins at least half", stood >= 50, stood .. "/100")
 	local idle, log, _, low = learner("Fire", false, 5)
 	check("an idle player is never knocked out in a lesson", log == "move" and low >= 45 and idle.b.hp > 0, log)
 	local d = Progress.new("Fire")

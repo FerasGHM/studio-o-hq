@@ -13,12 +13,12 @@ local REACT = { Fire = "%s your opponent to set the grass alight", Water = "%s t
 -- Words per step: touch, keyboard and mouse, gamepad. %s is the control.
 local SAY: { [string]: { text: string, keys: { string }, point: string? } } = {
 	move = { text = "%s to move", keys = { "Drag on the left", "Use W A S D", "Use the left stick" } },
-	strike = { text = "%s to land 3 hits in a row", keys = { "Tap STRIKE", "Click", "Press X" }, point = "strike" },
+	strike = { text = "Get close and %s for 3 hits in a row", keys = { "tap STRIKE", "click", "press X" }, point = "strike" },
 	guard = { text = "%s to block a hit", keys = { "Hold GUARD", "Hold F", "Hold LT" }, point = "guard" },
 	dash = { text = "%s to dodge", keys = { "Tap DASH", "Press Q", "Press B" }, point = "dash" },
 	swap = { text = "%s to switch element", keys = { "Tap %s", "Press 2", "Press right on the D-pad" } },
 }
-local SKILL = { { "Tap %s", "Press E for %s", "Press Y for %s" }, { "Tap %s", "Press R for %s", "Press RB for %s" } }
+local SKILL = { { "Tap %s to use a skill", "Press E to use %s", "Press Y to use %s" }, { "Tap %s to use a skill", "Press R to use %s", "Press RB to use %s" } }
 local SKILL_ON = { { "Tap %s on", "Press E near", "Press Y near" }, { "Tap %s on", "Press R near", "Press RB near" } }
 
 local gui: ScreenGui? = nil
@@ -96,8 +96,9 @@ function Coach.say(m: any)
 	dots.Text = if m.need > 1 then m.got .. " / " .. m.need elseif m.of > 1 then "Step " .. m.n .. " of " .. m.of else ""
 	write()
 	if fresh then
-		card.Position = UDim2.new(0.5, 0, 0, 84)
-		TweenService:Create(card, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 0, 104) }):Play()
+		local x = if m.step == "swap" then 0.34 else 0.5 -- clear of the element buttons it points at
+		card.Position = UDim2.new(x, 0, 0, 84)
+		TweenService:Create(card, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(x, 0, 0, 104) }):Play()
 	end
 end
 return Coach

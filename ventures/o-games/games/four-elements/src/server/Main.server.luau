@@ -92,7 +92,8 @@ local function finish(slot: number)
 					local foe = match.entries[3 - i]
 					local xp = Progress.reward(won, match.fight.fighters[i].stats, if foe.brain then foe.brain.level else 3)
 					local levels = Progress.addXp(d, xp)
-					streak[p] = if won then math.max(1, (streak[p] or 0) + 1) else math.min(-1, (streak[p] or 0) - 1)
+					-- The lesson fight is meant to be won, so it says nothing about skill.
+					if not match.practice then streak[p] = if won then math.max(1, (streak[p] or 0) + 1) else math.min(-1, (streak[p] or 0) - 1) end
 					Net.Match:FireClient(p, "end", { won = won, xp = xp, levels = levels, stats = match.fight.fighters[i].stats, data = d, pending = Progress.pending(d) })
 					task.spawn(Data.save, p)
 				end
@@ -132,7 +133,7 @@ local function begin(a: Player, b: Player?)
 			match:add({ brain = brain, model = model, name = name }, elements, loadout, level >= 2)
 			local due = Lesson.due(da)
 			if due then
-				if due == "fight" then brain.p = Brain.Gentle end
+				if due == "fight" then brain.p = Brain.Gentle; match.practice = true end
 				brain.drill = "stand"
 				match.lesson = Lesson.new(due, 1, brain)
 				match.onLearned = function(kind: string)

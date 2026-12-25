@@ -23,7 +23,7 @@ function Match.new(origin: Vector3, onEnd: (any, number) -> ())
 	local arena = Arena.new(Map.SIZE, Map.SIZE, Map.baseAt)
 	return setmetatable({
 		origin = origin, arena = arena, fight = Fight.new(arena, function() return rng:NextNumber() end),
-		entries = {} :: { Entry }, inputs = {} :: { [number]: any }, walls = {} :: { [number]: BasePart }, acc = 0, snap = 0, ground = 0, countdown = 3, ready = false, over = false, onEnd = onEnd, rng = rng, lesson = nil :: any, onLearned = nil :: any,
+		entries = {} :: { Entry }, inputs = {} :: { [number]: any }, walls = {} :: { [number]: BasePart }, acc = 0, snap = 0, ground = 0, countdown = 3, ready = false, over = false, onEnd = onEnd, rng = rng, lesson = nil :: any, practice = false, onLearned = nil :: any,
 	}, Match)
 end
 

@@ -15,7 +15,7 @@ Brain.Levels = {
 }
 
 -- The first opponent anyone meets: slow, rarely guards, leaves long pauses.
-Brain.Gentle = { name = "Novice", react = 0.7, guard = 0.03, combo = 0.08, swap = 0, escape = 0, rest = 2, arena = 0 }
+Brain.Gentle = { name = "Novice", react = 0.7, guard = 0.03, combo = 0.08, swap = 0, escape = 0, rest = 3, arena = 0, plain = true }
 
 type Seen = { t: number, x: number, y: number, z: number, state: string, move: any, invuln: number }
 
@@ -123,7 +123,7 @@ function Brain.input(self: Brain, fight: Fight.Fight, me: Fight.Fighter, foe: Fi
 			if e and e ~= me.element and me.energy > 60 and table.find(me.elements, e) then out.swap = e; return out end
 		end
 	end
-	local want = if self.plan == "approach" then 5 else 16
+	local want = if self.plan == "approach" or (p :: any).plain then 5 else 16 -- a sparring partner stays within reach
 	local toward = if d > want + 2 then 1 elseif d < want - 2 then -1 else 0
 	local strafe = if self.plan == "approach" then 0.15 else 0.8
 	out.moveX = ux * toward - uz * self.side * strafe
@@ -140,7 +140,7 @@ function Brain.input(self: Brain, fight: Fight.Fight, me: Fight.Fighter, foe: Fi
 		if d < 7.5 then
 			self.rest = p.rest * (0.6 + rng())
 			if me.ult >= Fight.K.ULT_MAX and s.state ~= "guard" and rng() < 0.4 then out.ult = true
-			elseif s.state == "guard" or rng() < 0.2 then
+			elseif not (p :: any).plain and (s.state == "guard" or rng() < 0.2) then
 				for k, id in me.loadout[me.element] do
 					local m = Moves.ById[id]
 					if not me.cds[id] and (m.breaksGuard or s.state ~= "guard") and m.shape.range + (m.shape.radius or 0) >= d then out.skill = k; return out end
@@ -149,7 +149,7 @@ function Brain.input(self: Brain, fight: Fight.Fight, me: Fight.Fighter, foe: Fi
 			else
 				out.strike = true
 			end
-		elseif rng() < 0.45 then
+		elseif not (p :: any).plain and rng() < 0.45 then
 			for k, id in me.loadout[me.element] do
 				local m = Moves.ById[id]
 				local reach = m.shape.range + (m.shape.radius or 0) + (m.travel or 0) * m.active
