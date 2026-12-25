@@ -269,14 +269,15 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	local cam = workspace.CurrentCamera
 	cam.CameraType = Enum.CameraType.Scriptable
 	local side = dir:Cross(Vector3.yAxis)
-	local back = math.clamp(5 + flat.Magnitude * 0.55, 7.5, 26)
+	local back = math.clamp(3 + flat.Magnitude * 0.7, 5.5, 26)
 	-- Up close it swings out to the side, so your own back never hides the opponent.
-	local out = 7 + 2 * math.clamp(1 - (flat.Magnitude - 4) / 14, 0, 1)
+	local out = 7 + 3.5 * math.clamp(1 - (flat.Magnitude - 4) / 14, 0, 1)
 	local want = me.Position - dir * back + side * out + Vector3.new(0, 2.6 + flat.Magnitude * 0.14, 0)
 	want -= match.origin
 	want = Vector3.new(math.clamp(want.X, -72, 72), want.Y, math.clamp(want.Z, -72, 72)) + match.origin
 	camPos = if camPos then camPos:Lerp(want, 1 - math.exp(-dt * 7)) else want
-	cam.CFrame = CFrame.lookAt(camPos :: Vector3, me.Position:Lerp(foe.Position, 0.45) + Vector3.new(0, 1, 0) + side * 1.4) -- a little left of centre, clear of the buttons
+	cam.CFrame = CFrame.lookAt(camPos :: Vector3, me.Position:Lerp(foe.Position, 0.45) + Vector3.new(0, 1, 0) + side * 2) -- a little left of centre, clear of the buttons
+	Ground.see(cam.CFrame.Position, me.Position, foe.Position)
 	hum.AutoRotate = false
 	if match.state ~= "stun" and match.state ~= "knocked" and match.state ~= "down" and not match.over then
 		me.CFrame = me.CFrame:Lerp(CFrame.lookAt(me.Position, me.Position + dir), 1 - math.exp(-dt * 16))

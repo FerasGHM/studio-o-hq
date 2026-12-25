@@ -202,7 +202,27 @@ function Match.step(self: any, dt: number)
 end
 
 local NAMES = { "Ash", "Marlow", "Tarn", "Wren", "Sorrel", "Flint", "Isla", "Juno", "Koa", "Brisk" }
-local TINT = { Fire = Color3.fromRGB(196, 62, 40), Water = Color3.fromRGB(40, 104, 178), Earth = Color3.fromRGB(110, 118, 58), Air = Color3.fromRGB(196, 212, 220) }
+local TINT = { Fire = Color3.fromRGB(196, 62, 40), Water = Color3.fromRGB(40, 104, 178), Earth = Color3.fromRGB(110, 118, 58), Air = Color3.fromRGB(72, 158, 164) }
+-- Headband and sash in the element's colour, so a bot reads as a trained fighter.
+local function dress(m: Model, tint: Color3)
+	local function piece(on: string, size: Vector3, at: CFrame, color: Color3)
+		local limb = m:FindFirstChild(on) :: BasePart?
+		if not limb then return end
+		local p = Instance.new("Part")
+		p.Size, p.Color, p.Material = size, color, Enum.Material.Fabric
+		p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, true
+		p.CFrame = limb.CFrame * at
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1, w.Parent = limb, p, p
+		p.Parent = m
+	end
+	local bright, dark = tint:Lerp(Color3.new(1, 1, 1), 0.25), tint:Lerp(Color3.new(), 0.6)
+	piece("Head", Vector3.new(1.28, 0.26, 1.28), CFrame.new(0, 0.26, 0), dark)
+	piece("Head", Vector3.new(0.2, 0.9, 0.08), CFrame.new(0.16, -0.05, 0.7) * CFrame.Angles(0.35, 0, 0.2), dark)
+	piece("Head", Vector3.new(0.2, 0.7, 0.08), CFrame.new(-0.12, 0.02, 0.7) * CFrame.Angles(0.45, 0, -0.25), dark)
+	piece("LowerTorso", Vector3.new(2.08, 0.36, 1.08), CFrame.new(0, 0.12, 0), bright)
+	piece("LowerTorso", Vector3.new(0.4, 1.1, 0.1), CFrame.new(0.4, -0.45, -0.58), bright)
+end
 function Match.makeBot(level: number, elements: { string }, rng: Random): (Model, string)
 	local d = Instance.new("HumanoidDescription")
 	local skins = { Color3.fromRGB(241, 194, 158), Color3.fromRGB(198, 134, 94), Color3.fromRGB(141, 85, 54), Color3.fromRGB(92, 56, 40) }
@@ -212,6 +232,7 @@ function Match.makeBot(level: number, elements: { string }, rng: Random): (Model
 	d.TorsoColor = tint
 	d.LeftLegColor, d.RightLegColor = tint:Lerp(Color3.new(), 0.55), tint:Lerp(Color3.new(), 0.55)
 	local m = Players:CreateHumanoidModelFromDescriptionAsync(d, Enum.HumanoidRigType.R15)
+	dress(m, tint)
 	local name = NAMES[rng:NextInteger(1, #NAMES)]
 	m.Name = name
 	local hum = m:FindFirstChildOfClass("Humanoid") :: Humanoid

@@ -191,14 +191,15 @@ function MoveFx.whirl(at: Vector3, el: string, radius: number, height: number, t
 		spin.Parent = host
 		local a = anchor(spin, CFrame.fromMatrix(Vector3.new(-r, 0, 0), Vector3.zAxis, Vector3.xAxis))
 		local b = anchor(spin, CFrame.fromMatrix(Vector3.new(r, 0, 0), Vector3.zAxis, Vector3.xAxis))
-		local x = beam(spin, a, b, r * 4 / 3, -r * 4 / 3, 0.1, 0.5 + u * 0.7, ColorSequence.new(ink[2], ink[1]), 0.3, true)
+		local x = beam(spin, a, b, r * 4 / 3, -r * 4 / 3, 0.1, 0.3 + u * 0.35, ColorSequence.new(ink[2], ink[1]), 0.3, true)
 		table.insert(arcs, { spin = spin, beam = x, y = height * u, a = i * 2.4 })
 	end
 	run(time, function(k)
 		for _, s in arcs do
 			s.spin.CFrame = CFrame.new(at + Vector3.new(0, s.y * out(math.min(1, k * 3)), 0)) * CFrame.Angles(0.12, -s.a - k * time * 15, 0)
 			local fade = math.max(1 - k * 8, (k - 0.7) / 0.3, 0.45)
-			s.beam.Transparency = NumberSequence.new(1, math.min(1, fade))
+			local mid = math.min(1, fade)
+			s.beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.65, mid), NumberSequenceKeypoint.new(1, 1) })
 		end
 	end, function() host:Destroy() end)
 end
@@ -346,7 +347,7 @@ local LOOK: { [string]: Look } = {
 	StoneShot = function(cf) x.sparks(cf * CFrame.new(0.4, 0, -2.4), "Earth", 14, 40, 40); ringForward(cf, "Earth", 2.4, 2.6, 0.6, 0.22) end,
 	Pillar = function(_, foot)
 		local at = (foot * CFrame.new(0, 0, -9)).Position
-		x.spike(at, foot.Rotation, Vector3.new(4.2, 12, 4.2), "Earth", 0.55)
+		x.spike(at, foot.Rotation, Vector3.new(3, 8, 3), "Earth", 0.55)
 		for i = 1, 5 do local a = i * 1.26; x.spike(at + Vector3.new(math.cos(a), 0, math.sin(a)) * 3, CFrame.Angles(math.sin(a) * 0.5, 0, -math.cos(a) * 0.5), Vector3.new(1.1, 3.4, 1.1), "Earth", 0.45) end
 		x.chips(at, ROCK, 8, 26)
 	end,
@@ -359,7 +360,7 @@ local LOOK: { [string]: Look } = {
 				for i = 1, n do
 					local a = i / n * math.pi * 2 + ring
 					local dir = Vector3.new(math.cos(a), 0, math.sin(a))
-					x.spike(foot.Position + dir * (1.5 + ring * 4), CFrame.lookAt(Vector3.zero, dir) * CFrame.Angles(-0.55, 0, 0), Vector3.new(1.3, 2.2 + ring * 0.9, 1.1), "Earth", 0.4)
+					x.spike(foot.Position + dir * (1.5 + ring * 4), CFrame.lookAt(Vector3.zero, dir) * CFrame.Angles(-0.55, 0, 0), Vector3.new(1.1, 1.8 + ring * 0.6, 1), "Earth", 0.4)
 				end
 			end)
 		end
@@ -379,7 +380,7 @@ local LOOK: { [string]: Look } = {
 				for i = 1, n do
 					local a = i / n * math.pi * 2 + ring * 0.5
 					local dir = Vector3.new(math.cos(a), 0, math.sin(a))
-					x.spike(foot.Position + dir * (ring * 4.4), CFrame.lookAt(Vector3.zero, dir) * CFrame.Angles(-0.4, 0, 0), Vector3.new(1.8, 3 + ring * 1.1, 1.6), "Earth", 0.75)
+					x.spike(foot.Position + dir * (ring * 4.4), CFrame.lookAt(Vector3.zero, dir) * CFrame.Angles(-0.4, 0, 0), Vector3.new(1.5, 2.2 + ring * 0.6, 1.3), "Earth", 0.75)
 				end
 			end)
 		end
@@ -400,7 +401,7 @@ local LOOK: { [string]: Look } = {
 	Crescent = function(cf) x.slash(cf * CFrame.new(0, 0, -1), "Air", 4.4, 1.2, 0.26, 5) end,
 	Tempest = function(cf, foot)
 		local at = (foot * CFrame.new(0, 0, -8)).Position
-		x.whirl(at, "Air", 15, 24, 1.3, 14)
+		x.whirl(at, "Air", 9.5, 22, 1.3, 14)
 		x.whirl(at, "Air", 6, 28, 1.3, 8)
 		for i = 0, 3 do task.delay(i * 0.2, function() x.wave(CFrame.new(at + Vector3.new(0, 0.5, 0)), "Air", 17, 3, 0.8, 0.4) end) end
 	end,

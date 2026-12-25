@@ -16,13 +16,16 @@ local BASE = { Grass = M.Grass, Stone = M.Limestone, Sand = M.Sand, Wood = M.Gra
 local function paint(t: Tile, m: Enum.Material)
 	if t.now == m then return end
 	t.now = m
-	Terrain:FillBlock(CFrame.new(t.at - Vector3.new(0, 2, 0)), Vector3.new(4, 4, 4), m)
+	-- Solid terrain draws its surface 2 studs above what is filled, water draws it exactly there.
+	local h = if m == M.Water then 3.8 else 2
+	Terrain:FillBlock(CFrame.new(t.at - Vector3.new(0, 4 - h / 2, 0)), Vector3.new(4, h, 4), m)
 end
 local function host(t: Tile): Attachment
 	local a = t.host
 	if a then return a end
 	local n = Instance.new("Attachment")
-	n.Position = t.at + Vector3.new(0, 0.1, 0)
+	-- Scattered inside the cell, so a blaze never looks like a grid.
+	n.Position = t.at + Vector3.new(math.random() * 5 - 2.5, 0.1, math.random() * 5 - 2.5)
 	n.Parent = Terrain
 	t.host = n
 	return n
@@ -83,6 +86,22 @@ local function sinkRock(t: Tile)
 	t.rock = nil
 end
 
+-- Rock between the camera and a fighter turns to glass, so a wall never hides the fight.
+function Ground.see(eye: Vector3, ...: Vector3)
+	local ends = { ... }
+	for _, t in tiles do
+		local rock = t.rock
+		if not rock then continue end
+		local blocks = false
+		for _, to in ends do
+			local line = (to - eye) * Vector3.new(1, 0, 1)
+			local k = (t.at - eye):Dot(line) / math.max(line:Dot(line), 1)
+			if k > -0.1 and k < 0.92 and ((t.at - eye) * Vector3.new(1, 0, 1) - line * k).Magnitude < 4 then blocks = true end
+		end
+		for _, p in rock do p.LocalTransparencyModifier += ((if blocks then 0.8 else 0) - p.LocalTransparencyModifier) * 0.2 end
+	end
+end
+
 function Ground.update(b: buffer)
 	for at = 0, buffer.len(b) - 6, 6 do
 		local index = buffer.readu16(b, at)
@@ -99,7 +118,7 @@ function Ground.update(b: buffer)
 		local x, z = (index - 1) % SIZE, (index - 1) // SIZE
 		if fire > 0.05 and not t.flame and (x + z) % 2 == 0 then
 			local flame = Instance.new("Fire")
-			flame.Size, flame.Heat = 6 + math.noise(x * 0.9, z * 0.9) * 3, 8
+			flame.Size, flame.Heat = 2.4 + math.random() * 3.4, 6
 			flame.Color, flame.SecondaryColor = Color3.fromRGB(255, 176, 66), Color3.fromRGB(236, 62, 20)
 			flame.Parent = host(t)
 			t.flame = flame

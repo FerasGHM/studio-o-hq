@@ -14,6 +14,8 @@ local bodies: { [Model]: Body } = {}
 if RunService:IsServer() then
 	PhysicsService:RegisterCollisionGroup("Fighters")
 	PhysicsService:CollisionGroupSetCollidable("Fighters", "Fighters", false)
+	PhysicsService:RegisterCollisionGroup("Scenery")
+	PhysicsService:CollisionGroupSetCollidable("Fighters", "Scenery", false)
 end
 -- Fighters never block or climb each other; they are kept apart by step() instead.
 function Push.group(model: Model)

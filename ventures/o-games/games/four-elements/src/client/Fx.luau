@@ -79,26 +79,16 @@ function Fx.outline(model: Model, color: Color3)
 	h.OutlineColor, h.OutlineTransparency, h.FillTransparency, h.DepthMode = color, 0.15, 1, Enum.HighlightDepthMode.Occluded
 	h.Parent = model
 	edges[model] = h
-	-- A soft lamp that travels along, so dark outfits never sink into the ground.
-	local root = model:FindFirstChild("HumanoidRootPart")
-	if root then
-		local lamp = Instance.new("PointLight")
-		lamp.Name, lamp.Range, lamp.Brightness, lamp.Color = "Rim", 11, 0.7, Color3.fromRGB(255, 244, 226)
-		lamp.Parent = root
-	end
 end
 function Fx.unline(model: Model)
 	local h = edges[model]
 	edges[model] = nil
 	if h then h:Destroy() end
-	local root = model:FindFirstChild("HumanoidRootPart")
-	local lamp = root and root:FindFirstChild("Rim")
-	if lamp then lamp:Destroy() end
 end
 function Fx.flash(model: Model, color: Color3, time: number)
 	local h = edges[model]
 	if not h then return end
-	h.FillColor, h.FillTransparency = color, 0.45
+	h.FillColor, h.FillTransparency = color, 0.62
 	TweenService:Create(h, TweenInfo.new(time), { FillTransparency = 1 }):Play()
 end
 

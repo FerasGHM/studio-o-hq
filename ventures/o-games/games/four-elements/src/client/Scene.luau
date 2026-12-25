@@ -109,7 +109,7 @@ local function hills(origin: Vector3)
 				if r < 72 then top = if n > 0.1 then top else M.Grass end
 				for y = 1, DEPTH do
 					local cell = (y - 1) * 4 - 16 -- bottom of this voxel
-					local fill = math.clamp((h - cell) / 4, 0, 1)
+					local fill = math.clamp((h - 2 - cell) / 4, 0, 1) -- see Ground.paint for the 2
 					if fill > 0.02 then
 						mats[i][y][zi], occ[i][y][zi] = top, fill
 					elseif which == 2 and r > 70 and cell < -1 then
@@ -300,6 +300,7 @@ function Scene.build(origin: Vector3, parent: Instance)
 	light()
 	table.clear(moving)
 	Terrain:Clear()
+	Terrain.CollisionGroup = "Scenery" -- fighters stand on the server's flat floor, never on terrain
 	local rng = Random.new(12)
 	local f = Instance.new("Folder")
 	f.Name = "Scene"

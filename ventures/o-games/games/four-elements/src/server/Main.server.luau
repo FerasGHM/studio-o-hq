@@ -31,8 +31,27 @@ local function originOf(i: number): Vector3
 	return arenas[i][2] :: Vector3
 end
 
+-- Roblox's avatar service can stall. Wait a few seconds for the player's look, then fight in a plain one.
+local looks: { [Player]: HumanoidDescription } = {}
+local function lookOf(p: Player): HumanoidDescription
+	if looks[p] then return looks[p] end
+	task.spawn(function()
+		local good, d = pcall(Players.GetHumanoidDescriptionFromUserIdAsync, Players, math.max(1, p.UserId))
+		if good and d and p.Parent then looks[p] = d end
+	end)
+	local t = os.clock()
+	while not looks[p] and os.clock() - t < 4 do task.wait(0.05) end
+	if looks[p] then return looks[p] end
+	local plain = Instance.new("HumanoidDescription")
+	local skin = Color3.fromRGB(226, 176, 140)
+	plain.HeadColor, plain.LeftArmColor, plain.RightArmColor = skin, skin, skin
+	plain.TorsoColor = Color3.fromRGB(38, 120, 150)
+	plain.LeftLegColor, plain.RightLegColor = Color3.fromRGB(44, 42, 54), Color3.fromRGB(44, 42, 54)
+	return plain
+end
+
 local function spawnPlayer(p: Player): Model?
-	p:LoadCharacterAsync()
+	p:LoadCharacterWithHumanoidDescriptionAsync(lookOf(p))
 	local c = p.Character
 	if not c then return nil end
 	local hum = c:WaitForChild("Humanoid", 10) :: Humanoid?
@@ -201,6 +220,7 @@ Players.PlayerRemoving:Connect(function(p)
 	if waiting == p then waiting = nil end
 	local m = matchOf[p]
 	matchOf[p], busy[p], loaded[p], streak[p] = nil, nil, nil, nil
+	looks[p] = nil
 	if m and not m.over then
 		for i, e in m.entries do
 			if e.player == p then m.over = true; m.onEnd(m, 3 - i) end
