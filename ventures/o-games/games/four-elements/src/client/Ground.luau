@@ -4,12 +4,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Scene = require(script.Parent.Scene)
+local Grand = require(script.Parent.Grand)
+local Quality = require(script.Parent.Quality)
 local Sfx = require(script.Parent.Sfx)
 local Ground = {}
 local SIZE = require(ReplicatedStorage.Shared.Map).SIZE
 local Terrain = workspace.Terrain
 local M = Enum.Material
-type Tile = { at: Vector3, base: string, now: Enum.Material, host: Attachment?, flame: Fire?, embers: ParticleEmitter?, mist: ParticleEmitter?, rock: { BasePart }?, deck: BasePart? }
+type Tile = { at: Vector3, base: string, now: Enum.Material, host: Attachment?, flame: ParticleEmitter?, embers: ParticleEmitter?, mist: ParticleEmitter?, rock: { BasePart }?, deck: BasePart? }
 local tiles: { Tile } = {}
 local burning: { [number]: boolean }, steaming: { [number]: boolean } = {}, {}
 local folder: Folder? = nil
@@ -125,10 +127,9 @@ function Ground.update(b: buffer)
 		-- One flame for every second cell keeps a full blaze cheap on phones.
 		local x, z = (index - 1) % SIZE, (index - 1) // SIZE
 		if fire > 0.05 and not t.flame and (x + z) % 2 == 0 then
-			local flame = Instance.new("Fire")
-			flame.Size, flame.Heat = 2.4 + math.random() * 3.4, 6
-			flame.Color, flame.SecondaryColor = Color3.fromRGB(255, 176, 66), Color3.fromRGB(236, 62, 20)
-			flame.Parent = host(t)
+			local big = 0.8 + math.random() * 0.6
+			local flame = Grand.emitter(host(t), { tex = "flame", color = { Color3.fromRGB(255, 226, 140), Color3.fromRGB(255, 150, 50), Color3.fromRGB(150, 24, 8) }, size = { 1.2 * big, 2.7 * big, 0.3 }, clear = { 0.5, 0.15, 1 }, life = { 0.35, 0.75 }, speed = { 3, 7 }, spread = 14, rate = 10 * (Quality.level / 3), turn = 90, fall = Vector3.new(0, 6, 0), bright = 2 })
+			flame.EmissionDirection = Enum.NormalId.Top
 			t.flame = flame
 			local e = Instance.new("ParticleEmitter")
 			e.Texture, e.Color = "rbxasset://textures/particles/SquareParticle.png", ColorSequence.new(Color3.fromRGB(255, 214, 120), Color3.fromRGB(255, 90, 30))

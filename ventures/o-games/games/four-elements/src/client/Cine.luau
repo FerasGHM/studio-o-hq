@@ -1,0 +1,167 @@
+--!strict
+-- Plays an ultimate as a short film: a list of camera shots, poses for both fighters,
+-- how high each floats, and effects, all on one clock. The clock is bent so that the
+-- film's own blows always fall on the beats the server deals damage on.
+-- Scenes live in Scenes.luau; add an ultimate there, not here.
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Anim = require(script.Parent.Anim)
+local Aura = require(script.Parent.Aura)
+local Director = require(script.Parent.Director)
+local Sky = require(script.Parent.Sky)
+local Tempo = require(script.Parent.Tempo)
+local Cine = {}
+
+export type Set = {
+	-- fixed for the whole scene
+	a: Vector3, b: Vector3, dir: Vector3, side: Vector3, gap: number, el: string, -- floor under caster and victim
+	caster: Model, victim: Model,
+	-- live: chest of each body as it is drawn, wherever it floats
+	from: () -> Vector3, to: () -> Vector3,
+	bag: { any }, -- anything a scene wants to keep between events
+}
+export type Scene = {
+	length: number, beats: { number },
+	shots: { { t: number, cam: (k: number, s: Set) -> (Vector3, Vector3, number?, number?) } }, -- each runs until the next
+	caster: { { any } }, victim: { { any } }, -- { time, clip, startup, active, recovery, hold? }
+	rise: { { number } }, lift: { { number } }, -- { time, height } for caster and victim
+	acts: { { any } }, -- { time, function(set) }
+	stop: ((s: Set) -> ())?,
+	beat: ((s: Set, n: number, of: number) -> ())?, -- each blow the server deals
+}
+local scenes: { [string]: Scene } = {}
+function Cine.add(id: string, s: Scene) scenes[id] = s end
+function Cine.has(id: string): boolean return scenes[id] ~= nil end
+
+local now: { victim: number, from: number, set: Set, scene: Scene, finish: () -> () }? = nil
+function Cine.active(): boolean return now ~= nil end
+function Cine.holds(id: number): boolean return now ~= nil and (now.victim == id or now.from == id) end
+
+local function curve(keys: { { number } }, t: number): number
+	for i = 2, #keys do
+		if t < keys[i][1] then
+			local a, b = keys[i - 1], keys[i]
+			local k = (t - a[1]) / (b[1] - a[1])
+			return a[2] + (b[2] - a[2]) * k * k * (3 - 2 * k)
+		end
+	end
+	return keys[#keys][2]
+end
+
+-- Two dark bands slide in and the fight HUD steps aside.
+local bars: ScreenGui? = nil
+local function band(on: boolean)
+	local pg = Players.LocalPlayer:FindFirstChild("PlayerGui")
+	if not pg then return end
+	local hud = pg:FindFirstChild("FightHud") :: ScreenGui?
+	if hud then hud.Enabled = not on end
+	for _, name in { "TouchGui", "Coach" } do
+		local g = pg:FindFirstChild(name) :: ScreenGui?
+		if g then g.Enabled = not on end
+	end
+	if not bars then
+		local g = Instance.new("ScreenGui")
+		g.Name, g.IgnoreGuiInset, g.ResetOnSpawn, g.DisplayOrder, g.ScreenInsets = "CineBars", true, false, 20, Enum.ScreenInsets.None
+		for i = 0, 1 do
+			local f = Instance.new("Frame")
+			f.Name, f.BackgroundColor3, f.BorderSizePixel = tostring(i), Color3.new(), 0
+			f.AnchorPoint, f.Position, f.Size = Vector2.new(0, i), UDim2.fromScale(0, i), UDim2.fromScale(1, 0)
+			f.Parent = g
+		end
+		g.Parent = pg
+		bars = g
+	end
+	for _, f in (bars :: ScreenGui):GetChildren() do
+		TweenService:Create(f, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(1, if on then 0.1 else 0) }):Play()
+	end
+end
+
+function Cine.play(id: string, fighters: { any }, victimId: number, fromId: number, element: string, time: number, beats: { number }, floorY: number, origin: Vector3): boolean
+	local scene = scenes[id] or scenes.Any
+	local caster, victim = fighters[fromId].model :: Model, fighters[victimId].model :: Model
+	local ra, rb = caster and caster:FindFirstChild("HumanoidRootPart") :: BasePart?, victim and victim:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not scene or not ra or not rb then return false end
+	if now then now.finish() end
+	Tempo.reset()
+
+	local flat = (rb.Position - ra.Position) * Vector3.new(1, 0, 1)
+	local dir = if flat.Magnitude > 0.5 then flat.Unit else ra.CFrame.LookVector
+	local a, b = Vector3.new(ra.Position.X, floorY, ra.Position.Z), Vector3.new(rb.Position.X, floorY, rb.Position.Z)
+	local side = dir:Cross(Vector3.yAxis)
+	-- Film from the side with more arena in it.
+	if ((a + b) / 2 + side * 20 - origin).Magnitude > ((a + b) / 2 - side * 20 - origin).Magnitude then side = -side end
+	local function chest(m: Model, root: BasePart): () -> Vector3
+		local torso = m:FindFirstChild("UpperTorso") :: BasePart?
+		return function() return (torso or root).Position end
+	end
+	local set: Set = { a = a, b = b, dir = dir, side = side, gap = flat.Magnitude, el = element, caster = caster, victim = victim, from = chest(caster, ra), to = chest(victim, rb), bag = {} }
+
+	-- Scene time for a real time: straight lines between matching beats.
+	local real, film = { 0 }, { 0 }
+	if #beats == #scene.beats then
+		for i, x in beats do table.insert(real, x); table.insert(film, scene.beats[i]) end
+	elseif #beats > 0 then
+		table.insert(real, beats[#beats]); table.insert(film, scene.beats[#scene.beats])
+	end
+	table.insert(real, math.max(time, real[#real] + 0.1)); table.insert(film, scene.length)
+	local function clock(t: number): number
+		for i = 2, #real do
+			if t <= real[i] then return film[i - 1] + (film[i] - film[i - 1]) * (t - real[i - 1]) / math.max(1e-3, real[i] - real[i - 1]) end
+		end
+		return scene.length
+	end
+
+	local s, over = 0, false
+	local function finish()
+		if over then return end
+		over = true
+		if now and now.finish == finish then now = nil end
+		-- The last picture stays a moment longer, then the camera comes home.
+		Tempo.after(0.3, function() if not now then Director.stop() end end)
+		local ha, hb = curve(scene.rise, s), curve(scene.lift, s)
+		Tempo.run(0.28, function(k)
+			if now then return end
+			local left = (1 - k) * (1 - k)
+			Anim.offset(caster, Vector3.new(0, ha * left, 0))
+			Anim.offset(victim, Vector3.new(0, hb * left, 0))
+		end)
+		if scene.stop then pcall(scene.stop, set) end
+		band(false)
+	end
+	now = { victim = victimId, from = fromId, set = set, scene = scene, finish = finish }
+	band(true)
+	Sky.mood(element, 0.35, time - 0.4, 0.9)
+	Aura.surge(caster, time)
+	Director.play(function()
+		local shot, till = scene.shots[1], scene.length
+		for i, x in scene.shots do
+			if s >= x.t then shot = x; till = if scene.shots[i + 1] then scene.shots[i + 1].t else scene.length end
+		end
+		return shot.cam(math.clamp((s - shot.t) / (till - shot.t), 0, 1), set)
+	end, 99, 10, 0.1, 0.3)
+
+	local queue: { { at: number, fn: () -> () } } = {}
+	for _, x in scene.acts do table.insert(queue, { at = x[1], fn = function() x[2](set) end }) end
+	for who, list in { [caster] = scene.caster, [victim] = scene.victim } do
+		for _, x in list do table.insert(queue, { at = x[1], fn = function() Anim.play(who, x[2], x[3], x[4], x[5], x[6]) end }) end
+	end
+	table.sort(queue, function(x, y) return x.at < y.at end)
+	local t, at = 0, 1
+	Tempo.run(time, function(_, dt)
+		if over then return end
+		t += dt
+		s = clock(t)
+		while queue[at] and queue[at].at <= s do
+			local good, err = pcall(queue[at].fn)
+			if not good then warn("scene", id, err) end
+			at += 1
+		end
+		Anim.offset(caster, Vector3.new(0, curve(scene.rise, s), 0))
+		Anim.offset(victim, Vector3.new(0, curve(scene.lift, s), 0))
+	end, finish)
+	return true
+end
+-- The server says it is over (or cut short).
+function Cine.finish() if now then now.finish() end end
+function Cine.beat(n: number, of: number) if now and now.scene.beat then now.scene.beat(now.set, n, of) end end
+return Cine

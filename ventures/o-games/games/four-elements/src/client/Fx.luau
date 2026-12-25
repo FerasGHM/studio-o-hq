@@ -3,6 +3,10 @@
 local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local Grand = require(script.Parent.Grand)
+local Quality = require(script.Parent.Quality)
+local Director = require(script.Parent.Director)
+local Tempo = require(script.Parent.Tempo)
 local Fx = {}
 Fx.COLOR = { Fire = Color3.fromRGB(255, 116, 44), Water = Color3.fromRGB(64, 172, 255), Earth = Color3.fromRGB(176, 150, 92), Air = Color3.fromRGB(222, 244, 255) }
 
@@ -18,7 +22,7 @@ local function spot(at: Vector3): Attachment
 	return a
 end
 
-local shots: { [number]: { part: BasePart, dir: Vector3, speed: number, element: string } } = {}
+local shots: { [number]: { part: BasePart, dir: Vector3, speed: number, element: string, sun: Grand.Sun?, at: Vector3 } } = {}
 function Fx.shot(id: number, at: Vector3, dir: Vector3, speed: number, element: string)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
@@ -40,7 +44,13 @@ function Fx.shot(id: number, at: Vector3, dir: Vector3, speed: number, element: 
 	t.Transparency, t.WidthScale = NumberSequence.new(0.2, 1), NumberSequence.new(1, 0)
 	t.Parent = p
 	p.Parent = folder
-	shots[id] = { part = p, dir = dir, speed = speed, element = element }
+	local sun = nil
+	if element == "Fire" then -- a small sun, not a ball
+		p.Transparency = 1
+		sun = Grand.sun("Fire", 1.9)
+		task.delay(3, sun.stop)
+	end
+	shots[id] = { part = p, dir = dir, speed = speed, element = element, sun = sun, at = at }
 	Debris:AddItem(p, 3)
 end
 -- Returns the shot's element so the caller can draw the burst.
@@ -48,6 +58,7 @@ function Fx.endShot(id: number): string?
 	local s = shots[id]
 	if not s then return nil end
 	shots[id] = nil
+	if s.sun then s.sun.stop() end
 	s.part:Destroy()
 	return s.element
 end
@@ -108,8 +119,8 @@ end
 
 -- Camera: a decaying kick added on top of whatever the camera is doing.
 local kick, punch = 0, 0
-function Fx.kick(amount: number) kick = math.min(1.6, kick + amount) end
-function Fx.punch(amount: number) punch = math.min(14, punch + amount) end
+function Fx.kick(amount: number) if Quality.calm then amount *= 0.2 end kick = math.min(1.6, kick + amount) end
+function Fx.punch(amount: number) if Quality.calm then return end punch = math.min(14, punch + amount) end
 RunService:BindToRenderStep("FxCamera", Enum.RenderPriority.Camera.Value + 5, function(dt)
 	local cam = workspace.CurrentCamera
 	if not cam then return end
@@ -119,9 +130,10 @@ RunService:BindToRenderStep("FxCamera", Enum.RenderPriority.Camera.Value + 5, fu
 	end
 	kick *= math.exp(-dt * 9)
 	punch *= math.exp(-dt * 8)
-	cam.FieldOfView = 60 - punch
+	cam.FieldOfView = math.clamp(61 - punch + Director.fov, 35, 86)
 	for _, s in shots do
-		if s.part.Parent then s.part.CFrame += s.dir * s.speed * dt end
+		if s.part.Parent then s.part.CFrame += s.dir * s.speed * dt * Tempo.rate end
+		if s.sun then s.sun.set(s.part.Position, 1) end
 	end
 end)
 

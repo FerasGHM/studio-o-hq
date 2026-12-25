@@ -7,6 +7,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Progress = require(ReplicatedStorage.Shared.Progress)
 local Ui = require(script.Parent.Ui)
 local Sfx = require(script.Parent.Sfx)
+local Quality = require(script.Parent.Quality)
 local Menu = {}
 local gui = Ui.make("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "Menu", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets })
 local ABOUT: { [string]: string } = { Fire = "Fast pressure. Sets the ground alight.", Water = "Pulls and control. Douses fire into steam.", Earth = "Slow, heavy hits. Raises walls, makes mud.", Air = "Launches and chases. Fans flames, clears steam." }
@@ -55,16 +56,28 @@ local function skillText(m: any): string
 	return string.format("%d damage · %ds cooldown%s%s", m.damage * (m.hits or 1), m.cooldown, if m.breaksGuard then " · breaks guard" else "", if m.air then "\nIn the air: " .. (m.air.name or m.name) else "")
 end
 
+-- One element at a time: six skills (three equipped) above three ultimates (one equipped).
+local tab: string? = nil
 function Menu.skills()
 	local d = view.data
-	local f = sheet(860)
-	local left = view.pending.skill
-	Ui.text(f, if left > 0 then "Pick a new skill (" .. left .. " left)" else "Choose up to 3 skills for each element", 24, { Font = Enum.Font.GothamBlack })
-	for _, e in d.elements do
-		local r = row(f, 92)
-		for _, m in Moves.Skills[e] do
+	local e: string = if tab and table.find(d.elements, tab) then tab else d.elements[1]
+	local f = sheet(700)
+	local left, great = view.pending.skill, view.pending.ultimate or 0
+	if #d.elements > 1 then
+		local tabs = row(f, 44)
+		for _, x in d.elements do
+			local b = Ui.button(tabs, string.upper(x), if x == e then Ui.TINT[x] else Ui.INK, function() tab = x; Menu.skills() end)
+			b.Size, b.TextSize = UDim2.new(1 / #d.elements, -12, 1, 0), 16
+			if x ~= e then b.TextColor3 = Ui.TINT[x] end
+		end
+	end
+	Ui.text(f, if left > 0 then "Pick a new skill (" .. left .. " left)" else "Skills: take 3 into the fight  (" .. #d.loadout[e] .. " / 3)", 20, { Font = Enum.Font.GothamBlack, TextColor3 = if left > 0 then Ui.GOLD else Ui.PAPER })
+	for line = 0, 1 do
+		local r = row(f, 84)
+		for n = 1, 3 do
+			local m = Moves.Skills[e][line * 3 + n]
 			local owned, slot = d.skills[m.id], table.find(d.loadout[e], m.id)
-			local b = card(r, 192, 88, m.name, if owned or left > 0 then skillText(m) else "Locked", if owned or left > 0 then Ui.TINT[e] else Ui.MUTE, slot ~= nil, function()
+			local b = card(r, 208, 82, m.name, if owned or left > 0 then skillText(m) else "Locked", if owned or left > 0 then Ui.TINT[e] else Ui.MUTE, slot ~= nil, function()
 				if not owned then
 					if left > 0 then refresh(call("skill", m.id), Menu.skills) end
 					return
@@ -75,6 +88,16 @@ function Menu.skills()
 			end)
 			b.BackgroundTransparency = if owned then 0 else 0.5
 		end
+	end
+	local open = Progress.hasUltimate(d)
+	Ui.text(f, if great > 0 then "Pick a new ultimate (" .. great .. " left)" elseif open then "Ultimate: take 1" else "Ultimates open at level 4", 20, { Font = Enum.Font.GothamBlack, TextColor3 = if great > 0 then Ui.GOLD else Ui.PAPER })
+	local r = row(f, 74)
+	for _, m in Moves.Ultimates[e] do
+		local owned, on = d.ults[m.id] and open, d.ult[e] == m.id and open
+		local b = card(r, 208, 72, m.name, if on then "Equipped" elseif owned then "Tap to equip" elseif great > 0 then "Tap to unlock" else "Locked", if owned or great > 0 then Ui.TINT[e] else Ui.MUTE, on, function()
+			if owned and not on then refresh(call("equip", m.id), Menu.skills) elseif not owned and great > 0 then refresh(call("ultimate", m.id), Menu.skills) end
+		end)
+		b.BackgroundTransparency = if owned then 0 else 0.5
 	end
 	Ui.button(f, "BACK", Ui.PAPER, Menu.home)
 end
@@ -87,6 +110,7 @@ function Menu.home()
 	gui.Enabled = true
 	Sfx.music("menu")
 	for _, kind in { "music", "sound" } do Sfx.set(kind, not muted(kind)) end
+	Quality.calm = muted("motion")
 	if view.choose then return pickElement("Choose your first element", {}, "choose") end
 	if view.pending.element > 0 then return pickElement("A new element is yours", view.data.elements, "element") end
 	local d = view.data
@@ -100,20 +124,21 @@ function Menu.home()
 	Ui.button(f, "DUEL A PLAYER", Ui.PAPER, function()
 		if call("duel") == "waiting" then status.Text = "Waiting for another player. You can still press Fight." end
 	end)
-	Ui.button(f, if view.pending.skill > 0 then "NEW SKILL READY" else "SKILLS", if view.pending.skill > 0 then Ui.GOLD else Ui.MUTE, Menu.skills)
+	local fresh = if (view.pending.ultimate or 0) > 0 then "NEW ULTIMATE READY" elseif view.pending.skill > 0 then "NEW SKILL READY" else nil
+	Ui.button(f, fresh or "SKILLS", if fresh then Ui.GOLD else Ui.MUTE, Menu.skills)
 	local sounds = row(f, 44)
-	for _, kind in { "music", "sound" } do
+	for _, kind in { "music", "sound", "motion" } do
 		local b
-		local function label() b.Text = string.upper(kind) .. (if muted(kind) then ": OFF" else ": ON") end
+		local function label() b.Text = (if kind == "motion" then "CAMERA MOTION" else string.upper(kind)) .. (if muted(kind) then ": OFF" else ": ON") end
 		b = Ui.button(sounds, "", Ui.INK, function()
 			local on = muted(kind)
 			d.mute = d.mute or {}
 			d.mute[kind] = if on then nil else true
-			Sfx.set(kind, on)
+			if kind == "motion" then Quality.calm = not on else Sfx.set(kind, on) end
 			label()
 			task.spawn(call, "mute", kind, not on)
 		end)
-		b.Size, b.TextColor3, b.TextSize = UDim2.new(0.5, -6, 1, 0), Ui.PAPER, 15
+		b.Size, b.TextColor3, b.TextSize = UDim2.new(if kind == "motion" then 0.46 else 0.27, -8, 1, 0), Ui.PAPER, 13
 		label()
 	end
 	status = Ui.text(f, "", 13, { TextColor3 = Ui.MUTE, Font = Enum.Font.GothamMedium })

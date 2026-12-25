@@ -114,7 +114,7 @@ function Hud.open(info: any)
 	local energy, energyGhost = bar(top, UDim2.new(0.14, -34, 0, 61), UDim2.new(0.27, 0, 0, 9), Ui.GOLD, false) -- under your own health
 	energyGhost.Visible = false
 	ref.energy = energy
-	ref.loadout = you.loadout
+	ref.loadout, ref.ults = you.loadout, you.ults
 	Hud.element(you.elements[1])
 end
 function Hud.close()
@@ -137,6 +137,7 @@ function Hud.element(e: string)
 		if id then fit(s.text, Moves.ById[id].name, s.d); s.stroke.Color = Ui.TINT[e] end
 	end
 	ref.ult.stroke.Color = Ui.TINT[e]
+	fit(ref.ult.text, Moves.ultimate(e, ref.ults).name, ref.ult.d)
 end
 
 function Hud.snapshot(me: any, foe: any)
@@ -161,6 +162,21 @@ function Hud.snapshot(me: any, foe: any)
 	ref.ult.button.Visible = me.ult >= 0
 	cover(ref.ult.shade, 1 - math.clamp(me.ult / 100, 0, 1))
 	ref.combo.Text = if foe.combo >= 2 then foe.combo .. " HITS" else ""
+end
+-- The dash button calls out after a launch: press it now to follow them up.
+local callout = 0
+function Hud.follow(time: number)
+	local r = ref.dash
+	if not gui or not r then return end
+	callout += 1
+	local mine = callout
+	local s = r.button:FindFirstChildOfClass("UIStroke") :: UIStroke?
+	local grow = r.button:FindFirstChild("Follow") :: UIScale? or Ui.make("UIScale", r.button, { Name = "Follow" })
+	if s then s.Color = Ui.GOLD end
+	TweenService:Create(grow, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 1, true), { Scale = 1.22 }):Play()
+	task.delay(time, function()
+		if s and callout == mine then s.Color = Ui.PAPER end
+	end)
 end
 -- A pulsing ring on the control a lesson is talking about.
 local ring: Instance? = nil

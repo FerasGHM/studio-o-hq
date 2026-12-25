@@ -3,6 +3,7 @@
 -- The hips lead and the hands arrive last, so a hit travels through the body.
 local RunService = game:GetService("RunService")
 local Clips = require(script.Parent.Clips)
+local Tempo = require(script.Parent.Tempo)
 local Anim = {}
 
 local JOINT = { Rt = "Root", W = "Waist", N = "Neck", RS = "RightShoulder", RE = "RightElbow", RW = "RightWrist", LS = "LeftShoulder", LE = "LeftElbow", LW = "LeftWrist", RH = "RightHip", RK = "RightKnee", RA = "RightAnkle", LH = "LeftHip", LK = "LeftKnee", LA = "LeftAnkle" }
@@ -15,6 +16,7 @@ type Rig = {
 	model: Model, joints: { [string]: any }, element: string, stance: number, guard: boolean,
 	clip: Clips.Clip?, t: number, a: number, b: number, c: number, hold: boolean, freeze: number, shake: number, wait: number,
 	drop: number, cur: { [string]: CFrame }, wrote: { [string]: CFrame }, from: { [string]: CFrame }, seed: number, paused: boolean?,
+	offset: Vector3, lean: Vector3, air: number, -- drawn away from the real body; tilt into the run; how airborne
 }
 local rigs: { [Model]: Rig } = {}
 
@@ -29,11 +31,13 @@ local function jointsOf(model: Model): { [string]: any }
 end
 function Anim.attach(model: Model, element: string)
 	local joints = jointsOf(model)
-	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10 }
+	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, offset = Vector3.zero, lean = Vector3.zero, air = 0 }
 end
 function Anim.detach(model: Model) rigs[model] = nil end
 function Anim.element(model: Model, e: string) if rigs[model] then rigs[model].element = e end end
 function Anim.guard(model: Model, on: boolean) if rigs[model] then rigs[model].guard = on end end
+-- Draw the body away from where it really is (cinematics lift fighters this way).
+function Anim.offset(model: Model, by: Vector3) if rigs[model] then rigs[model].offset = by end end
 -- Hit-stop: hold the pose for a moment so contact has weight. The victim also trembles.
 -- `wait` lets the victim start to recoil before the pose is held.
 function Anim.freeze(model: Model, t: number, shake: number?, wait: number?)
@@ -122,6 +126,9 @@ end
 local STANCE: { [string]: { [string]: CFrame } } = {}
 for e, key in Clips.Stance do STANCE[e] = still(key) end
 local GUARD = still(Clips.Guard)
+local RISING: { [string]: { [string]: CFrame } }, FALLING: { [string]: { [string]: CFrame } } = {}, {}
+for e, pair in Clips.Air do RISING[e], FALLING[e] = still(pair[1]), still(pair[2]) end
+local function clip0(r: Rig): boolean return r.clip ~= nil end
 
 -- How far the hips must sink so the feet, or a body lying down, touch the ground.
 local THIGH, SHIN, FOOT = 1.18, 1.0, 0.55
@@ -139,6 +146,7 @@ local function sink(cur: { [string]: CFrame }): number
 end
 
 RunService.PreSimulation:Connect(function(dt)
+	dt *= Tempo.rate
 	for model, r in rigs do
 		if not model.Parent then rigs[model] = nil; continue end
 		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -150,16 +158,23 @@ RunService.PreSimulation:Connect(function(dt)
 			local j = r.joints[key]
 			if not j or not j:IsDescendantOf(model) then r.joints = jointsOf(model); break end
 		end
+		local away = root.CFrame:VectorToObjectSpace(r.offset)
 		if r.freeze > 0 and r.wait <= 0 then
 			r.freeze -= dt
 			for key, j in r.joints do if r.cur[key] then j.Transform = r.cur[key] end end
 			if r.joints.Rt and r.cur.Rt then
-				r.joints.Rt.Transform = CFrame.new((math.random() - 0.5) * r.shake, -r.drop, (math.random() - 0.5) * r.shake) * r.cur.Rt
+				r.joints.Rt.Transform = CFrame.new(away) * CFrame.new((math.random() - 0.5) * r.shake, -r.drop, (math.random() - 0.5) * r.shake) * r.cur.Rt
 			end
 			continue
 		end
 		local v = root.AssemblyLinearVelocity
 		local speed = Vector3.new(v.X, 0, v.Z).Magnitude
+		-- Throw the weight into the run: forward and sideways, more with speed.
+		local go = root.CFrame:VectorToObjectSpace(Vector3.new(v.X, 0, v.Z))
+		local lean = if clip0(r) or r.guard then Vector3.zero else Vector3.new(math.clamp(go.Z * 1.25, -24, 14), 0, math.clamp(-go.X * 0.95, -17, 17))
+		r.lean = r.lean:Lerp(lean, math.min(1, dt * 9))
+		local flying = hum.FloorMaterial == Enum.Material.Air and not root.Anchored
+		r.air += ((if flying and not clip0(r) then 1 else 0) - r.air) * math.min(1, dt * (if flying then 9 else 16))
 		-- Stance shows when nearly still; running keeps the legs on the walk cycle.
 		r.stance += ((if speed < 3 then 1 else 0.35) - r.stance) * math.min(1, dt * 10)
 		if r.clip and r.clip.land and r.t > 0.3 and v.Y < 2 and hum.FloorMaterial ~= Enum.Material.Air then
@@ -197,6 +212,8 @@ RunService.PreSimulation:Connect(function(dt)
 			if key == "W" then rest *= CFrame.Angles(rad(math.sin(beat) * 1.6), rad(math.sin(beat * 0.5) * idle[2]), 0)
 			elseif key == "RS" or key == "LS" then rest *= CFrame.Angles(rad(math.sin(beat - 0.7) * (1.5 + idle[2] * 0.8)), 0, 0) end
 			local target = base:Lerp(rest, k)
+			if r.air > 0.02 and not r.guard then target = target:Lerp((if v.Y > 4 then RISING else FALLING)[r.element][key], r.air) end
+			if key == "Rt" then target *= CFrame.Angles(rad(r.lean.X), 0, rad(r.lean.Z)) elseif key == "W" then target *= CFrame.Angles(rad(r.lean.X * 0.4), 0, rad(r.lean.Z * 0.3)) elseif key == "N" then target *= CFrame.Angles(rad(-r.lean.X * 0.9), 0, 0) end
 			local prev = r.cur[key]
 			if pose then
 				local to = pose[key]
@@ -213,7 +230,7 @@ RunService.PreSimulation:Connect(function(dt)
 		local want = if grounded and (clip ~= nil or r.stance > 0.9) and r.cur.RH and r.cur.LH then sink(r.cur) * (1 - off * (1 - melt)) else 0
 		if grounded and not clip and r.stance > 0.9 then want -= bob end
 		r.drop += (want - r.drop) * math.min(1, dt * (if clip then 45 else 16))
-		if r.joints.Rt then r.joints.Rt.Transform = CFrame.new(0, -r.drop, 0) * r.cur.Rt end
+		if r.joints.Rt then r.joints.Rt.Transform = CFrame.new(away) * CFrame.new(0, -r.drop, 0) * r.cur.Rt end
 		for key, j in r.joints do r.wrote[key] = j.Transform end
 	end
 end)
