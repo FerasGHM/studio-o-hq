@@ -32,16 +32,16 @@ local function dress(o: One)
 		local s = head.Size
 		for _, side in { -1, 1 } do
 			local at = CFrame.new(side * s.X * 0.17, s.Y * 0.09, -s.Z * 0.52)
-			table.insert(o.eyes, on(head, at, { tex = "glow", color = { ink[1], ink[2] }, size = 0.5, clear = { 1, 0, 1 }, life = { 0.16 }, rate = 30, lock = true, front = 0.35, bright = 1.6 }))
+			table.insert(o.eyes, on(head, at, { tex = "glow", color = { ink[1], ink[2] }, size = 0.3, clear = { 1, 0.45, 1 }, life = { 0.16 }, rate = 22, lock = true, front = 0.3, bright = 1, glow = 0.4 }))
 			-- Streaks left in the air by the eyes when the head moves.
-			table.insert(o.eyes, on(head, at, { tex = "glow", color = { ink[2], ink[3] }, size = { 0.34, 0 }, clear = { 0.3, 1 }, life = { 0.22 }, rate = 50 * Quality.level / 3, front = 0.2, bright = 2 }))
+			table.insert(o.eyes, on(head, at, { tex = "glow", color = { ink[2], ink[3] }, size = { 0.2, 0 }, clear = { 0.5, 1 }, life = { 0.2 }, rate = 40 * Quality.level / 3, front = 0.1, bright = 1.1, glow = 0.5 }))
 		end
 	end
 	for _, n in { "RightHand", "LeftHand" } do
 		local hand = o.model:FindFirstChild(n) :: BasePart?
 		if hand then
-			table.insert(o.hands, on(hand, CFrame.new(0, -0.2, 0) * UPWARD, { tex = if fire then "flame" else "smoke", color = { ink[1], ink[2], ink[3] }, size = { 0.7, 1.3, 0.3 }, clear = { 0.2, 0.25, 1 }, life = { 0.18, 0.36 }, speed = { 1, 4 }, spread = 30, rate = 34 * Quality.level / 3, turn = 200, fall = Vector3.new(0, 14, 0), bright = if fire then 2.2 else 1, glow = SHINE[o.element] }))
-			table.insert(o.hands, on(hand, CFrame.new(0, -0.2, 0), { tex = "glow", color = { ink[2], ink[3] }, size = 2, clear = { 1, 0.78, 1 }, life = { 0.2 }, rate = 14, lock = true, front = 0.2, glow = 0.6 }))
+			table.insert(o.hands, on(hand, CFrame.new(0, -0.2, 0) * UPWARD, { tex = if fire then "flame" else "smoke", color = { ink[2], ink[3], ink[4] }, size = { 0.6, 1.1, 0.3 }, clear = { 0.3, 0.4, 1 }, life = { 0.18, 0.36 }, speed = { 1, 4 }, spread = 30, rate = 34 * Quality.level / 3, turn = 200, fall = Vector3.new(0, 14, 0), bright = if fire then 1.7 else 1, glow = SHINE[o.element] * 0.6, front = -0.4 }))
+			table.insert(o.hands, on(hand, CFrame.new(0, -0.2, 0), { tex = "glow", color = { ink[2], ink[3] }, size = 1.5, clear = { 1, 0.9, 1 }, life = { 0.2 }, rate = 12, lock = true, front = -0.2, glow = 0.4 }))
 		end
 	end
 	local root = o.model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -144,8 +144,8 @@ RunService.RenderStepped:Connect(function(dt)
 		local want = if o.surge > 0 then 1 else o.power
 		o.shown += (want - o.shown) * math.min(1, dt * (if want > o.shown then 10 else 3))
 		local k = o.shown
-		for _, e in o.eyes do e.Enabled = k > 0.3 end
-		for _, e in o.hands do e.Enabled = k > 0.12; e.TimeScale = Tempo.rate end
+		for _, e in o.eyes do e.Enabled = k > 0.9 end
+		for _, e in o.hands do e.Enabled = k > 0.35; e.TimeScale = Tempo.rate end
 		local v = root.AssemblyLinearVelocity
 		local speed = (v * FLAT).Magnitude
 		if o.feet then o.feet.Enabled = speed > 13 and math.abs(v.Y) < 8 end

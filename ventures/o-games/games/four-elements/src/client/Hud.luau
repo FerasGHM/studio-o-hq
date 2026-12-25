@@ -86,7 +86,8 @@ function Hud.open(info: any)
 	end
 	ref.combo = Ui.text(g, "", 44, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 34, 0.3, 0), Size = UDim2.fromOffset(300, 60), TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 0.5 })
 	ref.banner = Ui.text(g, "", 74, { Font = Enum.Font.GothamBlack, Position = UDim2.fromScale(0, 0.32), Size = UDim2.new(1, 0, 0, 90), TextStrokeTransparency = 0.4 })
-	ref.move = Ui.text(g, "", 22, { Position = UDim2.new(0, 0, 0.72, 0), TextStrokeTransparency = 0.5 })
+	ref.move = Ui.text(g, "", 26, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 0, 0.72, 0) })
+	Ui.make("UIStroke", ref.move, { Color = Color3.fromRGB(18, 14, 20), Thickness = 3, LineJoinMode = Enum.LineJoinMode.Round })
 
 	-- Strike under the thumb, movement beside it, skills in an arc above. Sizes hold 44 points or more on a phone.
 	local pad = Ui.make("Frame", g, { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(440, 420) })
@@ -197,10 +198,10 @@ function Hud.banner(text: string, color: Color3?, time: number)
 	b.Text, b.TextColor3, b.TextTransparency = text, color or Ui.PAPER, 0
 	task.delay(time, function() if b.Text == text then b.Text = "" end end)
 end
-function Hud.moveName(text: string, color: Color3)
+function Hud.moveName(text: string)
 	if not gui then return end
 	local m = ref.move
-	m.Text, m.TextColor3 = text, color
+	m.Text, m.TextColor3 = text, Color3.new(1, 1, 1)
 	task.delay(0.8, function() if m.Text == text then m.Text = "" end end)
 end
 return Hud

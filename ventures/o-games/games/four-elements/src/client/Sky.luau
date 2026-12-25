@@ -7,8 +7,8 @@ local Sky = {}
 type Mood = { clock: number, bright: number, expose: number, ambient: Color3, outdoor: Color3, air: Color3, decay: Color3, density: number, haze: number, glare: number, tint: Color3, sat: number, contrast: number, bloom: number }
 local C = Color3.fromRGB
 local MOOD: { [string]: Mood } = {
-	Fire = { clock = 18.05, bright = 1.1, expose = -0.3, ambient = C(120, 52, 40), outdoor = C(128, 58, 44), air = C(214, 70, 34), decay = C(92, 14, 16), density = 0.44, haze = 3.4, glare = 1.6, tint = C(255, 228, 214), sat = 0.16, contrast = 0.2, bloom = 0.7 },
-	Water = { clock = 18.2, bright = 0.9, expose = -0.25, ambient = C(44, 70, 112), outdoor = C(52, 84, 132), air = C(90, 150, 210), decay = C(20, 44, 92), density = 0.45, haze = 2.4, glare = 0.4, tint = C(212, 232, 255), sat = 0.06, contrast = 0.18, bloom = 0.55 },
+	Fire = { clock = 18.05, bright = 1.1, expose = -0.3, ambient = C(112, 84, 80), outdoor = C(118, 88, 82), air = C(214, 70, 34), decay = C(92, 14, 16), density = 0.44, haze = 3.4, glare = 1.6, tint = C(255, 228, 214), sat = 0.16, contrast = 0.2, bloom = 0.7 },
+	Water = { clock = 18.2, bright = 0.9, expose = -0.25, ambient = C(78, 90, 114), outdoor = C(84, 100, 130), air = C(90, 150, 210), decay = C(20, 44, 92), density = 0.45, haze = 2.4, glare = 0.4, tint = C(212, 232, 255), sat = 0.06, contrast = 0.18, bloom = 0.55 },
 	Earth = { clock = 16.9, bright = 1.2, expose = -0.28, ambient = C(92, 80, 60), outdoor = C(110, 94, 70), air = C(190, 160, 110), decay = C(80, 62, 40), density = 0.5, haze = 3, glare = 0.4, tint = C(255, 240, 214), sat = -0.06, contrast = 0.2, bloom = 0.4 },
 	Air = { clock = 6.4, bright = 1.5, expose = -0.16, ambient = C(110, 124, 146), outdoor = C(140, 158, 184), air = C(220, 236, 250), decay = C(120, 146, 186), density = 0.44, haze = 2.4, glare = 0.8, tint = C(236, 246, 255), sat = -0.04, contrast = 0.16, bloom = 0.55 },
 }

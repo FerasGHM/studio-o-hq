@@ -3,6 +3,7 @@
 local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local Forms = require(script.Parent.Forms)
 local Grand = require(script.Parent.Grand)
 local Quality = require(script.Parent.Quality)
 local Director = require(script.Parent.Director)
@@ -22,7 +23,7 @@ local function spot(at: Vector3): Attachment
 	return a
 end
 
-local shots: { [number]: { part: BasePart, dir: Vector3, speed: number, element: string, sun: Grand.Sun?, at: Vector3 } } = {}
+local shots: { [number]: { part: BasePart, dir: Vector3, speed: number, element: string, sun: Grand.Sun?, rock: Forms.Rock?, at: Vector3 } } = {}
 function Fx.shot(id: number, at: Vector3, dir: Vector3, speed: number, element: string)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
@@ -50,7 +51,15 @@ function Fx.shot(id: number, at: Vector3, dir: Vector3, speed: number, element: 
 		sun = Grand.sun("Fire", 1.9)
 		task.delay(3, sun.stop)
 	end
-	shots[id] = { part = p, dir = dir, speed = speed, element = element, sun = sun, at = at }
+	local rock = nil
+	if element == "Earth" then
+		p.Transparency = 1
+		rock = Forms.rock(3.6)
+		task.delay(3, rock.stop)
+	elseif element == "Water" then -- a lance of ice
+		p.Shape, p.Material, p.Size, p.Color, p.Transparency = Enum.PartType.Block, Enum.Material.Ice, Vector3.new(0.7, 0.7, 8), Color3.fromRGB(176, 230, 255), 0.1
+	end
+	shots[id] = { rock = rock, part = p, dir = dir, speed = speed, element = element, sun = sun, at = at }
 	Debris:AddItem(p, 3)
 end
 -- Returns the shot's element so the caller can draw the burst.
@@ -59,6 +68,7 @@ function Fx.endShot(id: number): string?
 	if not s then return nil end
 	shots[id] = nil
 	if s.sun then s.sun.stop() end
+	if s.rock then s.rock.burst() end
 	s.part:Destroy()
 	return s.element
 end
@@ -87,7 +97,7 @@ local edges: { [Model]: Highlight } = {}
 function Fx.outline(model: Model, color: Color3)
 	Fx.unline(model)
 	local h = Instance.new("Highlight")
-	h.OutlineColor, h.OutlineTransparency, h.FillTransparency, h.DepthMode = color, 0.15, 1, Enum.HighlightDepthMode.Occluded
+	h.OutlineColor, h.OutlineTransparency, h.FillTransparency, h.DepthMode = color, 0, 1, Enum.HighlightDepthMode.AlwaysOnTop
 	h.Parent = model
 	edges[model] = h
 end
@@ -99,7 +109,7 @@ end
 function Fx.flash(model: Model, color: Color3, time: number)
 	local h = edges[model]
 	if not h then return end
-	h.FillColor, h.FillTransparency = color, 0.62
+	h.FillColor, h.FillTransparency = color, 0.76
 	TweenService:Create(h, TweenInfo.new(time), { FillTransparency = 1 }):Play()
 end
 
@@ -134,6 +144,7 @@ RunService:BindToRenderStep("FxCamera", Enum.RenderPriority.Camera.Value + 5, fu
 	for _, s in shots do
 		if s.part.Parent then s.part.CFrame += s.dir * s.speed * dt * Tempo.rate end
 		if s.sun then s.sun.set(s.part.Position, 1) end
+		if s.rock then s.rock.set(s.part.CFrame * CFrame.Angles(-os.clock() * 14, 0, 0.3)) end
 	end
 end)
 

@@ -8,6 +8,8 @@ local TweenService = game:GetService("TweenService")
 local Anim = require(script.Parent.Anim)
 local Aura = require(script.Parent.Aura)
 local Director = require(script.Parent.Director)
+local Grand = require(script.Parent.Grand)
+local Scene = require(script.Parent.Scene)
 local Sky = require(script.Parent.Sky)
 local Tempo = require(script.Parent.Tempo)
 local Cine = {}
@@ -112,6 +114,16 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 	end
 
 	local s, over = 0, false
+	-- Each fighter gets a small clean light from the camera's side, so faces and clothes
+	-- keep their own colours whatever the sky and the effects are doing.
+	local keys: { Part } = {}
+	for i = 1, 2 do
+		local host = Grand.holder(CFrame.new(a))
+		local l = Instance.new("PointLight")
+		l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = Color3.fromRGB(255, 246, 236), 12, 0.34, false, host
+		keys[i] = host
+	end
+	Scene.lamps(Grand.INK[element][3], 0.3)
 	local function finish()
 		if over then return end
 		over = true
@@ -126,6 +138,8 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 			Anim.offset(victim, Vector3.new(0, hb * left, 0))
 		end)
 		if scene.stop then pcall(scene.stop, set) end
+		for _, l in keys do l:Destroy() end
+		Scene.lamps(nil, 0.7)
 		band(false)
 	end
 	now = { victim = victimId, from = fromId, set = set, scene = scene, finish = finish }
@@ -155,6 +169,11 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 			local good, err = pcall(queue[at].fn)
 			if not good then warn("scene", id, err) end
 			at += 1
+		end
+		local eye = workspace.CurrentCamera.CFrame.Position
+		for i, at in { set.from(), set.to() } do
+			local to = eye - at
+			keys[i].CFrame = CFrame.new(at + (if to.Magnitude > 0.1 then to.Unit * 4.5 else Vector3.zero) + Vector3.new(0, 2.5, 0))
 		end
 		Anim.offset(caster, Vector3.new(0, curve(scene.rise, s), 0))
 		Anim.offset(victim, Vector3.new(0, curve(scene.lift, s), 0))

@@ -6,39 +6,14 @@ local Cine = require(script.Parent.Cine)
 local Epic = require(script.Parent.Epic)
 local Fx = require(script.Parent.Fx)
 local Grand = require(script.Parent.Grand)
+local Paths = require(script.Parent.Paths)
 local Sfx = require(script.Parent.Sfx)
 local Tempo = require(script.Parent.Tempo)
 type Set = Cine.Set
 local V = Vector3.new
 local UPWARD = Grand.UPWARD
-local function out(k: number): number return 1 - (1 - k) ^ 3 end
-local function mix(a: Vector3, b: Vector3, k: number): Vector3 return a:Lerp(b, k) end
--- A smooth path through points.
-local function through(p: { Vector3 }): (number) -> Vector3
-	return function(k)
-		local n = #p - 1
-		local i = math.clamp(math.floor(k * n) + 1, 1, n)
-		local t = k * n - (i - 1)
-		local a, b, c, d = p[math.max(1, i - 1)], p[i], p[i + 1], p[math.min(#p, i + 2)]
-		return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
-	end
-end
-
--- Points that wind round a centre line from `a` to `b`.
-local function coil(a: Vector3, b: Vector3, s: Set, turns: number, r0: number, r1: number, n: number, phase: number?): { Vector3 }
-	local p = {}
-	for i = 0, n do
-		local k = i / n
-		local w, r = (phase or 0) + k * turns * math.pi * 2, r0 + (r1 - r0) * k
-		table.insert(p, mix(a, b, k) + s.dir * (math.cos(w) * r) + s.side * (math.sin(w) * r))
-	end
-	return p
-end
-local function join(...: { Vector3 }): { Vector3 }
-	local all = {}
-	for _, list in { ... } do for _, x in list do table.insert(all, x) end end
-	return all
-end
+local out, mix, through, join = Paths.out, Paths.mix, Paths.through, Paths.join
+local function coil(a: Vector3, b: Vector3, s: Set, turns: number, r0: number, r1: number, n: number, phase: number?): { Vector3 } return Paths.coil(a, b, s.dir, s.side, turns, r0, r1, n, phase) end
 local function root(m: Model): BasePart return m:FindFirstChild("HumanoidRootPart") :: BasePart end
 
 ---------------------------------------------------------------- FIRE: Inferno
@@ -57,9 +32,8 @@ Cine.add("Inferno", {
 		{ t = 0.62, cam = function(k, s) -- at the victim's feet
 			return s.b + s.side * (11 - 1.5 * k) - s.dir * (5 - 6 * k) + V(0, 1, 0), s.to() + V(0, 1.5 + 2 * k, 0), 8, 6 - 9 * k
 		end },
-		{ t = 1.22, cam = function(k, s) -- a circle round them in the air
-			local a = -0.5 + 1.5 * k
-			return s.to() + (s.side * math.cos(a) + s.dir * math.sin(a)) * 15 + V(0, -5 + 2 * k, 0), s.to() + V(0, 1, 0), 10, 5
+		{ t = 1.16, cam = function(k, s) -- side on, against the sky: the great serpent looks its prey in the eye
+			return s.b - s.dir * (19 - 2 * k) + s.side * 5 + V(0, 11 + k, 0), s.b + s.side * 5 + V(0, 14.5, 0), 4, -4 + 3 * k
 		end },
 		{ t = 1.78, cam = function(k, s) -- his face as he closes his hand
 			return s.from() + s.dir * (6 - 0.8 * k) + s.side * 2 + V(0, 0.2, 0), s.from() + V(0, 1.7, 0), -16, 7
@@ -89,10 +63,14 @@ Cine.add("Inferno", {
 			Grand.pillar(s.b, s.el, 2.8, 40, 0.6)
 			Sfx.play("EmberRush", s.b, 0.85)
 			Fx.kick(0.8)
-			for _, w in { -1, 1 } do
-				local o, h = s.b + V(0, 14, 0), s.side * (w * 24)
-				Grand.serpent(s.el, through({ o + h - V(0, 9, 0), o + h * 0.6 - V(0, 3, 0) + s.dir * 6 * w, o, o - h * 0.6 + V(0, 5, 0) - s.dir * 6 * w, o - h * 0.7 + V(0, 14, 0), o - h * 0.2 + V(0, 20, 0) }), 0.95, 1.5)
-			end
+			-- Up out of the floor, over in a great arch, a slow stare, and then the strike.
+			local up = through({ s.b + s.side * 14 - V(0, 9, 0), s.b + s.side * 16 + V(0, 6, 0), s.b + s.side * 15 + V(0, 16, 0), s.b + s.side * 11.5 + V(0, 17.5, 0) })
+			local on = through({ s.b + s.side * 11.5 + V(0, 17.5, 0), s.b + s.side * 8.5 + V(0, 15.5, 0), s.b - s.side * 6 + V(0, 14, 0), s.b - s.side * 15 + V(0, 4, 0) })
+			Grand.serpent(s.el, function(k)
+				if k < 0.26 then return up(out(k / 0.26)) end
+				if k < 0.6 then return on(0.3 * (k - 0.26) / 0.34) end
+				return on(0.3 + 0.7 * ((k - 0.6) / 0.4) ^ 1.4)
+			end, 0.78, 2)
 		end },
 		{ 1.6, function(s: Set)
 			Grand.blast(s.to(), s.el, 10)
@@ -207,10 +185,10 @@ Cine.add("Firebird", {
 			local a = -0.9 + 2.0 * k
 			return s.to() + (s.side * math.cos(a) + s.dir * math.sin(a)) * 19 + V(0, -5 - 2 * k, 0), s.to() + V(0, 1.5, 0), 12, 6 - 6 * k
 		end },
-		{ t = 1.5, cam = function(k, s) -- straight up after it
-			return s.b + s.side * 9 - s.dir * 7 + V(0, 1.2, 0), s.b + V(0, 14 + 22 * out(k), 0), 18, 8 * k
+		{ t = 1.56, cam = function(k, s) -- face to face with it, both wings open across the sky
+			return s.b - s.dir * (15 - 3 * k) + V(0, 30, 0), s.b + s.dir * 7 + V(0, 33.5, 0), 8, 0
 		end },
-		{ t = 2.0, cam = function(k, s)
+		{ t = 2.05, cam = function(k, s)
 			return s.b + s.side * (26 + 8 * out(k)) - s.dir * 5 + V(0, 2.5 + 4 * k, 0), s.b + V(0, 13 - 5 * k, 0), 14, 0
 		end },
 	},
@@ -224,7 +202,7 @@ Cine.add("Firebird", {
 			local keys = {
 				{ 0, s.a + V(0, 3, 0) }, { 0.2, s.a + V(0, 5, 0) - s.dir * 3 }, { 0.4, c + V(0, 3, 0) }, { 0.54, c + s.dir * 15 + V(0, 7, 0) }, { 0.72, c + s.dir * 13 + s.side * 15 + V(0, 10, 0) },
 				{ 0.9, c + V(0, 7, 0) }, { 1.04, c - s.dir * 13 - s.side * 13 + V(0, 9, 0) }, { 1.22, c - s.dir * 15 + s.side * 6 + V(0, 5, 0) }, { 1.4, c + V(0, 12, 0) },
-				{ 1.62, c + s.dir * 7 + V(0, 28, 0) }, { 1.86, c + V(0, 46, 0) }, { 2.06, c - s.dir * 1 + V(0, 43, 0) }, { 2.3, c + V(0, 2, 0) },
+				{ 1.58, c + s.dir * 11 + V(0, 29, 0) }, { 1.7, c + s.dir * 9 + V(0, 33, 0) }, { 2.04, c + s.dir * 4 + V(0, 33.6, 0) }, { 2.3, c + V(0, 2, 0) },
 			}
 			Grand.bird(s.el, function(k)
 				local t = k * 2.3

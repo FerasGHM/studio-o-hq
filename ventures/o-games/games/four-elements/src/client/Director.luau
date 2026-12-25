@@ -60,14 +60,14 @@ function Director.launch(mine: boolean)
 	Director.play(function(k, s)
 		local up, low = if mine then s.foe else s.me, if mine then s.me else s.foe
 		local mid = (up + low) / 2
-		return Vector3.new(low.X, s.origin.Y + 1.2, low.Z) - s.dir * (if mine then 6 else -6) + s.side * (5 + k * 2), mid + UP * 2.5, 8, 4
+		return Vector3.new(low.X, s.origin.Y + 1.2, low.Z) - s.dir * (if mine then 6 else -6) + s.side * (8 + k * 2), mid + UP * 2.5, 8, 4
 	end, 0.5, 3, 0.1, 0.28)
 end
 -- Close and tight on the blow itself.
 function Director.contact()
 	Director.play(function(k, s)
 		local mid = s.me:Lerp(s.foe, 0.6)
-		return mid + s.side * (7.5 - k * 1.2) - s.dir * 3 + UP * 0.6, mid + UP * 0.4, -10, -3
+		return mid + s.side * (10 - k * 1.2) - s.dir * 3 + UP * 0.6, mid + UP * 0.4, -10, -3
 	end, 0.2, 2, 0.07, 0.24)
 end
 -- Far back and low, so a blast fills the frame.

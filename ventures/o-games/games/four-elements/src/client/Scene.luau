@@ -5,6 +5,7 @@
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local Terrain = workspace.Terrain
+local TweenService = game:GetService("TweenService")
 local Scene = {}
 local M = Enum.Material
 
@@ -43,6 +44,7 @@ local function light()
 	Terrain.WaterWaveSize, Terrain.WaterWaveSpeed = 0.06, 8
 end
 
+local lamps: { [Part]: Color3 } = {}
 local function part(parent: Instance, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material, shape: Enum.PartType?): Part
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
@@ -51,6 +53,7 @@ local function part(parent: Instance, size: Vector3, cf: CFrame, color: Color3, 
 	p.Size, p.CFrame, p.Color, p.Material = size, cf, color, material
 	p.CastShadow = false
 	p.Parent = parent
+	if material == Enum.Material.Neon then lamps[p] = color end
 	return p
 end
 local function smoke(parent: Instance, texture: string, a: Color3, b: Color3, size: number, rate: number, life: number, rise: number, glow: number, clear: number): ParticleEmitter
@@ -298,6 +301,12 @@ end
 
 -- Where the waterfalls are heard from.
 function Scene.falls(origin: Vector3): Vector3 return around(2, 0, 108, origin) + Vector3.new(0, 8, 0) end
+-- During an ultimate every lamp in the arena sinks to a dark ember of its colour; nil relights them.
+function Scene.lamps(tint: Color3?, time: number)
+	for p, own in lamps do
+		if p.Parent then TweenService:Create(p, TweenInfo.new(time), { Color = if tint then tint:Lerp(Color3.new(), 0.72) else own }):Play() else lamps[p] = nil end
+	end
+end
 function Scene.build(origin: Vector3, parent: Instance)
 	light()
 	table.clear(moving)

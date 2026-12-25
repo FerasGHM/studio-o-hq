@@ -16,6 +16,7 @@ type Rig = {
 	model: Model, joints: { [string]: any }, element: string, stance: number, guard: boolean,
 	clip: Clips.Clip?, t: number, a: number, b: number, c: number, hold: boolean, freeze: number, shake: number, wait: number,
 	drop: number, cur: { [string]: CFrame }, wrote: { [string]: CFrame }, from: { [string]: CFrame }, seed: number, paused: boolean?,
+	name: string?, snap: boolean, wide: number, -- clip playing; an attack, played with a sharp wind-up and a held hit; hip turn
 	offset: Vector3, lean: Vector3, air: number, -- drawn away from the real body; tilt into the run; how airborne
 }
 local rigs: { [Model]: Rig } = {}
@@ -31,7 +32,7 @@ local function jointsOf(model: Model): { [string]: any }
 end
 function Anim.attach(model: Model, element: string)
 	local joints = jointsOf(model)
-	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, offset = Vector3.zero, lean = Vector3.zero, air = 0 }
+	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, name = nil, snap = false, wide = 1, offset = Vector3.zero, lean = Vector3.zero, air = 0 }
 end
 function Anim.detach(model: Model) rigs[model] = nil end
 function Anim.element(model: Model, e: string) if rigs[model] then rigs[model].element = e end end
@@ -49,10 +50,21 @@ function Anim.play(model: Model, name: string, startup: number, active: number, 
 	local clip = Clips.Moves[name]
 	if not r or not clip then return end
 	r.clip, r.t, r.a, r.b, r.c, r.hold = clip, 0, math.max(0.01, startup), math.max(0.01, active), math.max(0.01, recovery), hold == true
-	r.from = table.clone(r.cur)
+	r.from, r.name, r.snap = table.clone(r.cur), name, false
+end
+-- The clip being played and how far it is (0 to 3), or nil.
+function Anim.doing(model: Model): (string?, number)
+	local r = rigs[model]
+	if not r or not r.clip then return nil, 0 end
+	return r.name, if r.t < r.a then r.t / r.a elseif r.t < r.a + r.b then 1 + (r.t - r.a) / r.b else 2 + (r.t - r.a - r.b) / r.c
 end
 function Anim.move(model: Model, id: string, air: boolean, startup: number, active: number, recovery: number)
 	Anim.play(model, Clips.name(id, air), startup, active, recovery)
+	local r = rigs[model]
+	if r and r.clip and not r.clip.spin then
+		r.snap, r.wide = true, 1.15
+		for _, key in r.clip.keys do if math.abs(key.g[1][2]) > 95 then r.wide = 1 end end
+	end
 end
 -- Show one frozen moment of a clip (0 to 3), for looking at poses.
 function Anim.still(model: Model, name: string, p: number)
@@ -65,8 +77,19 @@ function Anim.stop(model: Model) if rigs[model] then rigs[model].clip = nil end 
 -- Clip time (0 to 3) at `t` seconds.
 local function phase(r: Rig, t: number): number
 	if t <= 0 then return 0 end
-	if t < r.a then return t / r.a end
-	if t < r.a + r.b then return 1 + (t - r.a) / r.b end
+	if t < r.a then
+		local x = t / r.a
+		if not r.snap then return x end
+		-- Swing back at once, hang there, then let go all in the last quarter.
+		if x < 0.34 then return 0.5 * (1 - (1 - x / 0.34) ^ 2) end
+		if x < 0.74 then return 0.5 + 0.34 * (x - 0.34) / 0.4 end
+		return 0.84 + 0.16 * (x - 0.74) / 0.26
+	end
+	if t < r.a + r.b then
+		local x = (t - r.a) / r.b
+		if r.snap and r.b < 0.34 then x = if x < 0.45 then x * 0.1 else 0.045 + 0.955 * (x - 0.45) / 0.55 end -- the hit is held
+		return 1 + x
+	end
 	return math.min(3, 2 + (t - r.a - r.b) / r.c)
 end
 local EASE: { [string]: (number) -> number } = {
@@ -85,6 +108,13 @@ local function at(keys: { Clips.Key }, p: number, g: number, n: number): number
 	return a.g[g][n] + (b.g[g][n] - a.g[g][n]) * EASE[b.ease]((p - a.t) / (b.t - a.t))
 end
 
+-- Past the mark and back: how far a body part carries on after the blow, by its own swing.
+local function carry(keys: { Clips.Key }, g: number, n: number): number
+	for i, key in keys do
+		if key.t >= 1 then return if i > 1 then math.clamp(key.g[g][n] - keys[i - 1].g[g][n], -120, 120) else 0 end
+	end
+	return 0
+end
 local rad = math.rad
 local function limb(raise: number, out: number, twist: number, side: number): CFrame
 	return CFrame.Angles(rad(raise), 0, 0) * CFrame.Angles(0, 0, rad(out * side)) * CFrame.Angles(0, rad(twist * side), 0)
@@ -189,7 +219,13 @@ RunService.PreSimulation:Connect(function(dt)
 			local p = phase(r, t)
 			if r.hold then p = math.min(p, keys[#keys].t) end
 			pose = build(function(g, n, lead)
-				return at(keys, if r.hold and p >= keys[#keys].t then p else phase(r, t + lead), g, n)
+				local v = at(keys, if r.hold and p >= keys[#keys].t then p else phase(r, t + lead), g, n)
+				if r.snap and n <= 2 then
+					local s = (t + lead - r.a) / 0.1
+					if s > 0 and s < 2.4 then v += carry(keys, g, n) * 0.13 * math.sin(s * math.pi / 1.2) * math.exp(-s) * 1.8 end
+					if n == 2 then v *= if g == 1 then r.wide elseif g == 2 then 1.25 else 1 end
+				end
+				return v
 			end, clip.spin)
 			off = at(keys, p, 1, 7)
 			-- Arrive at the first key from wherever the body was.

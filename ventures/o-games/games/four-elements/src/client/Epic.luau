@@ -19,7 +19,7 @@ function Epic.burn(at: Vector3, el: string, r: number, time: number)
 	local p = Grand.part(V(r * 1.5, 0.1, r * 1.5), Color3.new(), Enum.Material.Plastic)
 	p.Transparency, p.CFrame, p.Parent = 1, CFrame.new(at), folder
 	local ink = Grand.INK[el]
-	local e = Grand.emitter(p, { tex = if el == "Fire" then "flame" else "smoke", color = { ink[1], ink[2], ink[4] }, size = { 0.6, 2.1, 0.3 }, clear = { 0.4, 0.15, 1 }, life = { 0.35, 0.75 }, speed = { 2, 6 }, spread = 8, rate = math.min(60, 7 * r), turn = 90, fall = V(0, 7, 0), bright = 2.2, glow = if el == "Earth" then 0 else 1 })
+	local e = Grand.emitter(p, { tex = if el == "Fire" then "flame" else "smoke", color = { ink[1], ink[2], ink[4] }, size = { 0.6, 2.1, 0.3 }, clear = { 0.4, 0.15, 1 }, life = { 0.35, 0.75 }, speed = { 2, 6 }, spread = 8, rate = math.min(60, 7 * r), turn = 90, fall = V(0, 7, 0), bright = 2.2, front = -1.5, glow = if el == "Earth" then 0 else 1 })
 	e.EmissionDirection = Enum.NormalId.Top
 	Tempo.after(time, function() e.Enabled = false; Tempo.clean(p, 0.9) end)
 end
@@ -243,7 +243,7 @@ local LOOK: { [string]: (Ctx) -> () } = {
 	end,
 }
 local AIR: { [string]: string } = { EmberRush = "EmberRushAir", FlareBurst = "FlareBurstAir", CinderKick = "CinderKickAir", CometDrive = "CometDriveAir" }
-Epic.LOOK = LOOK
+Epic.LOOK, Epic.AIR = LOOK, AIR
 
 -- Heat, dust or spray drawn in while an attack gathers, so the wind-up reads from afar.
 function Epic.gather(root: BasePart, el: string, time: number, great: boolean)

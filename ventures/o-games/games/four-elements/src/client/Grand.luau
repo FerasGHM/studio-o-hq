@@ -11,7 +11,7 @@ Grand.INK = {
 	Fire = { C(255, 246, 206), C(255, 196, 84), C(255, 112, 30), C(206, 36, 12), C(52, 30, 28) },
 	Water = { C(236, 252, 255), C(150, 226, 255), C(52, 156, 250), C(16, 70, 186), C(30, 60, 96) },
 	Earth = { C(255, 238, 190), C(226, 186, 112), C(158, 128, 88), C(92, 72, 54), C(70, 60, 50) },
-	Air = { C(255, 255, 255), C(226, 250, 248), C(176, 226, 226), C(112, 168, 178), C(150, 170, 180) },
+	Air = { C(232, 250, 246), C(204, 242, 238), C(176, 226, 226), C(112, 168, 178), C(150, 170, 180) },
 } :: { [string]: { Color3 } }
 local P = "rbxasset://textures/particles/"
 local TEX = {
@@ -88,6 +88,23 @@ function Grand.emitter(parent: Instance, o: Spray): ParticleEmitter
 	Tempo.track(e)
 	return e
 end
+-- Fighters must be readable through everything: a layer that would hang between the lens
+-- and one of them is drawn at a third of its strength.
+local kept: { [Model]: boolean } = {}
+function Grand.keep(model: Model, on: boolean?) kept[model] = if on == false then nil else true end
+local function covers(at: Vector3, wide: number): boolean
+	local eye = workspace.CurrentCamera.CFrame.Position
+	for m in kept do
+		local torso = m:FindFirstChild("UpperTorso") :: BasePart?
+		if torso then
+			local line = torso.Position - eye
+			local far = line.Magnitude
+			local along = (at - eye):Dot(line.Unit)
+			if along > 0 and along < far - 1 and (at - eye - line.Unit * along).Magnitude < 1.5 + wide * 0.45 then return true end
+		end
+	end
+	return false
+end
 local spent, spentAt = 0, 0
 -- Throw `count` particles once.
 function Grand.burst(cf: CFrame, count: number, o: Spray)
@@ -105,6 +122,7 @@ function Grand.burst(cf: CFrame, count: number, o: Spray)
 		spent = spent * math.exp((spentAt - now) / 0.33)
 		spentAt = now
 		local ease = 1 / (1 + spent * 1.4)
+		if covers(cf.Position, wide) then ease = math.min(ease, 0.15) end
 		spent += count * math.min(1, (wide / far) ^ 2 * 0.35) * ease
 		if ease < 0.95 then
 			local keys = {}
@@ -141,7 +159,7 @@ end
 function Grand.flare(at: Vector3, el: string, size: number, time: number)
 	size = near(at, size)
 	local ink = Grand.INK[el]
-	burst(CFrame.new(at), 1, { tex = "star", color = { ink[1], ink[2] }, size = { size * 0.2, size, 0 }, clear = { 0, 0.1, 1 }, life = { time }, turn = 40, front = 2 })
+	burst(CFrame.new(at), 1, { tex = "star", color = { ink[2], ink[3] }, size = { size * 0.2, size * 0.8, 0 }, clear = { 0.1, 0.25, 1 }, life = { time }, turn = 40, front = 2 })
 end
 -- A shock ring lying in the plane whose normal is the look direction of `cf`.
 function Grand.shock(cf: CFrame, el: string, size: number, time: number, clear: number?)
@@ -157,7 +175,7 @@ function Grand.body(cf: CFrame, el: string, count: number, size: number, speed: 
 	local ink = Grand.INK[el]
 	local fire = el == "Fire"
 	size = math.max(0.8, near(cf.Position, size * 2.2) / 2.2)
-	burst(cf, count, { tex = if fire then "flame" else "smoke", color = if fire then { C(255, 222, 140), C(255, 156, 66), C(196, 48, 18) } else { ink[1], ink[2], ink[3] }, size = { size * 0.3, size * 0.9, size * 0.5 }, clear = { { 0, if fire then 0 else 0.3 }, { 0.5, if fire then 0.1 else 0.5 }, { 1, 1 } }, life = { life * 0.55, life }, speed = { speed * 0.35, speed }, spread = spread, drag = 3.4, fall = Vector3.new(0, rise or 8, 0), turn = 120, glow = GLOWS[el], bright = if fire then 2.4 else 1 })
+	burst(cf, count, { tex = if fire then "flame" else "smoke", color = if fire then { C(255, 222, 140), C(255, 156, 66), C(196, 48, 18) } else { ink[1], ink[2], ink[3] }, size = { size * 0.3, size * 0.9, size * 0.5 }, clear = { { 0, if fire then 0 else 0.3 }, { 0.5, if fire then 0.1 else 0.5 }, { 1, 1 } }, life = { life * 0.55, life }, speed = { speed * 0.35, speed }, spread = spread, drag = 3.4, fall = Vector3.new(0, rise or 8, 0), turn = 120, glow = GLOWS[el], bright = if fire then 2.4 else 1, front = -1.5 })
 end
 function Grand.smoke(cf: CFrame, count: number, size: number, speed: number, spread: number, life: number, color: Color3?)
 	if not Quality.at(2) then count *= 0.5 end
@@ -358,35 +376,52 @@ function Grand.serpent(el: string, path: (number) -> Vector3, time: number, scal
 	local host = Grand.holder(CFrame.new(path(0)))
 	local bits: { { p: BasePart, at: CFrame, jaw: boolean? } } = {}
 	local skin = if el == "Fire" then Enum.Material.CrackedLava elseif el == "Earth" then Enum.Material.Slate else Enum.Material.SmoothPlastic
-	local function bit(size: Vector3, at: CFrame, color: Color3, shape: Enum.PartType?, clear: number?, jaw: boolean?, dull: boolean?)
-		local p = part(size * s, color, if dull then skin else Enum.Material.Neon, shape)
-		p.Transparency, p.Parent = clear or 0, host
+	-- Rounded pieces that overlap, so the head reads as one smooth shape.
+	local function bit(size: Vector3, at: CFrame, color: Color3, kind: string?, jaw: boolean?, material: Enum.Material?)
+		local p = part(size * s, color, material or skin, if kind == "wedge" then Enum.PartType.Wedge else nil)
+		if kind ~= "wedge" then
+			local m = Instance.new("SpecialMesh")
+			m.MeshType, m.Parent = Enum.MeshType.Sphere, p
+		end
+		p.Parent = host
 		table.insert(bits, { p = p, at = CFrame.new(at.Position * s) * at.Rotation, jaw = jaw })
 	end
-	local W = Enum.PartType.Wedge
 	local flip = CFrame.Angles(0, math.pi, 0)
-	-- A wedge slopes down towards its front (-Z), so the muzzle narrows by itself.
-	-- Hide is dark and matt, so the shape reads against its own fire; light comes from inside.
-	local hide, bone = ink[4]:Lerp(ink[5], if el == "Fire" then 0.35 else 0.82), ink[5]:Lerp(Color3.new(), 0.35)
-	bit(Vector3.new(1.7, 1.15, 1.7), CFrame.new(0, 0.15, 0.6), hide, nil, 0, false, true) -- skull
-	bit(Vector3.new(1.35, 0.95, 2.6), CFrame.new(0, 0.12, -1.5), hide, W, 0, false, true) -- muzzle
-	bit(Vector3.new(1.5, 0.3, 1.2), CFrame.new(0, 0.76, -0.1) * CFrame.Angles(0.18, 0, 0), bone, W, 0, false, true) -- brow
-	bit(Vector3.new(0.3, 0.5, 2.6), CFrame.new(0, 0.72, -1.2) * CFrame.Angles(-0.2, 0, 0), ink[3]:Lerp(ink[4], 0.6), W) -- burning ridge
-	bit(Vector3.new(1.1, 0.34, 2.4), CFrame.new(0, -0.66, -1), hide, nil, 0, true, true) -- jaw
-	bit(Vector3.new(0.85, 0.26, 2.1), CFrame.new(0, -0.36, -0.95), ink[3]:Lerp(ink[4], 0.5)) -- the furnace in its mouth
+	local NEON = Enum.Material.Neon
+	-- Hide is dark, so the outline reads against its own fire; the light comes from inside.
+	local hide, bone = ink[4]:Lerp(ink[5], if el == "Fire" then 0.5 else 0.45), ink[5]:Lerp(Color3.new(), 0.45)
+	local heat, fang = ink[3]:Lerp(ink[4], 0.35), C(168, 148, 126)
+	bit(Vector3.new(2, 1.6, 2.7), CFrame.new(0, 0.2, 0.7), hide) -- skull
+	bit(Vector3.new(1.5, 1.05, 3.1), CFrame.new(0, 0.12, -1.15) * CFrame.Angles(-0.1, 0, 0), hide) -- muzzle
+	bit(Vector3.new(0.95, 0.72, 1.3), CFrame.new(0, 0.1, -2.45), hide) -- snout
+	bit(Vector3.new(1.3, 0.55, 3), CFrame.new(0, -0.62, -0.9), hide, nil, true) -- jaw
+	bit(Vector3.new(0.7, 0.5, 0.9), CFrame.new(0, -0.62, -2.15), hide, nil, true) -- chin
+	bit(Vector3.new(0.95, 0.36, 2.7), CFrame.new(0, -0.38, -0.9), heat, nil, true, NEON) -- the furnace in its mouth
 	for _, side in { -1, 1 } do
-		bit(Vector3.new(0.14, 0.2, 0.62), CFrame.new(0.72 * side, 0.42, -0.5) * CFrame.Angles(0.2, 0.3 * side, 0.3 * side), ink[1]) -- eyes
-		bit(Vector3.new(0.3, 0.9, 1.6), CFrame.new(0.95 * side, 0, 1.3) * CFrame.Angles(0, -0.6 * side, 0) * flip, hide, W, 0, false, true) -- cheek fins
-		-- Horns sweep back in three narrowing pieces.
-		bit(Vector3.new(0.42, 0.42, 1.2), CFrame.new(0.52 * side, 0.95, 1.1) * CFrame.Angles(0.55, -0.25 * side, 0), bone, nil, 0, false, true)
-		bit(Vector3.new(0.3, 0.3, 1.1), CFrame.new(0.78 * side, 1.52, 1.95) * CFrame.Angles(0.35, -0.3 * side, 0), bone, nil, 0, false, true)
-		bit(Vector3.new(0.17, 0.2, 1.2), CFrame.new(1.05 * side, 1.78, 2.9) * CFrame.Angles(-0.02, -0.25 * side, 0), ink[2])
-		for t = 1, 3 do bit(Vector3.new(0.14, 0.5, 0.18), CFrame.new(0.5 * side, -0.42, -2.35 + t * 0.55), ink[1], nil, 0, false, true) end -- teeth
+		bit(Vector3.new(0.5, 0.42, 1.7), CFrame.new(0.62 * side, 0.72, -0.45) * CFrame.Angles(-0.22, 0.16 * side, 0.3 * side), bone) -- heavy brow
+		bit(Vector3.new(0.3, 0.26, 0.62), CFrame.new(0.78 * side, 0.42, -0.62) * CFrame.Angles(-0.25, 0.22 * side, 0), ink[3]:Lerp(ink[2], 0.3), nil, false, NEON) -- eye
+		bit(Vector3.new(0.2, 0.14, 0.26), CFrame.new(0.3 * side, 0.32, -2.9), heat, nil, false, NEON) -- nostril
+		for i = 0, 2 do -- swept cheek spines
+			bit(Vector3.new(0.3, 0.5 - i * 0.08, 2 - i * 0.3), CFrame.new((1 + i * 0.12) * side, 0.35 - i * 0.5, 1.7 + i * 0.1) * CFrame.Angles(0.25 - i * 0.25, -0.5 * side, 0) * flip, hide, "wedge")
+		end
+		-- Horns: one long curve of narrowing pieces.
+		local h = CFrame.new(0.6 * side, 0.85, 0.9) * CFrame.Angles(0.75, 0.3 * side, 0)
+		for i = 0, 5 do
+			local w = 0.6 * (1 - i / 6.4)
+			bit(Vector3.new(w, w, 1.15), h * CFrame.new(0, 0, 0.4), if i < 4 then bone else bone:Lerp(ink[2], (i - 3) / 2.2), nil, false, if i == 5 then NEON else nil)
+			h = h * CFrame.new(0, 0, 0.72) * CFrame.Angles(-0.2, 0.05 * side, 0)
+		end
+		for i = 0, 3 do
+			local long = if i == 0 then 0.85 else 0.5 - i * 0.05
+			bit(Vector3.new(0.17, long, 0.2), CFrame.new((0.34 + i * 0.07) * side, -0.32 - long * 0.15, -2.45 + i * 0.55) * CFrame.Angles(0.15, 0, 0), fang, nil, false, Enum.Material.SmoothPlastic) -- fangs
+			if i > 0 then bit(Vector3.new(0.14, 0.42, 0.16), CFrame.new((0.3 + i * 0.06) * side, -0.32, -2.5 + i * 0.5), fang, nil, true, Enum.Material.SmoothPlastic) end
+		end
 	end
-	local mane = spot(host)
-	Grand.emitter(mane, { tex = if el == "Fire" then "flame" else "smoke", color = { ink[1], ink[2], ink[3] }, size = { 1.2 * s, 2.4 * s, 0.6 * s }, clear = { 0.1, 0.15, 1 }, life = { 0.25, 0.5 }, speed = { 2, 7 }, spread = 40, rate = 60 * (Quality.level / 3), turn = 160, bright = 2.4, front = -0.5 })
+	for i = 0, 3 do bit(Vector3.new(0.18, 0.9 - i * 0.05, 0.9), CFrame.new(0, 1 - i * 0.05, 0.2 + i * 0.75) * CFrame.Angles(0.5, 0, 0) * flip, heat, "wedge", false, NEON) end -- crest
+	local mane = spot(host, CFrame.new(0, 0.2 * s, 2.2 * s))
+	Grand.emitter(mane, { tex = if el == "Fire" then "flame" else "smoke", color = { ink[1], ink[2], ink[3] }, size = { 1.2 * s, 2.4 * s, 0.6 * s }, clear = { 0.1, 0.15, 1 }, life = { 0.25, 0.5 }, speed = { 2, 7 }, spread = 40, rate = 46 * (Quality.level / 3), turn = 160, bright = 2, front = -2.5 * s })
 	Grand.emitter(mane, { tex = "dot", color = { ink[1], ink[3] }, size = { 0.26, 0 }, life = { 0.4, 0.9 }, speed = { 4, 14 }, spread = 70, rate = 40 * (Quality.level / 3), fall = Vector3.new(0, 6, 0), squash = 1.4, facing = "along" })
-	local halo = Grand.emitter(mane, { tex = "glow", color = { ink[2], ink[3] }, size = 7 * s, clear = { 1, 0.6, 1 }, life = { 0.3 }, rate = 10, lock = true, front = -1.5 })
+	local halo = Grand.emitter(mane, { tex = "glow", color = { ink[2], ink[3] }, size = 8 * s, clear = { 1, 0.75, 1 }, life = { 0.3 }, rate = 10, lock = true, front = -4 * s })
 	halo.LockedToPart = true
 	local l = Instance.new("PointLight")
 	l.Color, l.Range, l.Brightness, l.Parent = ink[3], math.min(60, 26 * s), 1.1, host
@@ -452,7 +487,7 @@ function Grand.serpent(el: string, path: (number) -> Vector3, time: number, scal
 		local grow = math.min(1, k * 8)
 		local head = CFrame.lookAt(p, p + (if dir.Magnitude > 0.05 then dir else Vector3.zAxis))
 		host.CFrame = head
-		local jaw = CFrame.new(0, -0.2 * s, 0.2 * s) * CFrame.Angles(-0.28 - 0.4 * math.sin(k * math.pi) ^ 2, 0, 0) * CFrame.new(0, 0.2 * s, -0.2 * s)
+		local jaw = CFrame.new(0, -0.2 * s, 0.2 * s) * CFrame.Angles(-0.42 - 0.35 * math.sin(k * math.pi) ^ 2, 0, 0) * CFrame.new(0, 0.2 * s, -0.2 * s)
 		for _, b in bits do b.p.CFrame = head * (if b.jaw then jaw else CFrame.identity) * CFrame.new(b.at.Position * grow) * b.at.Rotation end
 		lay()
 	end, function()
@@ -479,7 +514,7 @@ function Grand.bird(el: string, path: (number) -> Vector3, time: number, scale: 
 	local body: { { p: BasePart, at: CFrame } } = {}
 	local coal = ink[4]:Lerp(ink[5], 0.35)
 	local function bit(size: Vector3, at: CFrame, color: Color3, shape: Enum.PartType?)
-		local p = part(size * s, color, if color == ink[1] then Enum.Material.Neon elseif el == "Fire" then Enum.Material.CrackedLava else Enum.Material.SmoothPlastic, shape)
+		local p = part(size * s, color, if color == ink[2] or color == ink[3] then Enum.Material.Neon elseif el == "Fire" then Enum.Material.CrackedLava else Enum.Material.SmoothPlastic, shape)
 		p.Parent = host
 		table.insert(body, { p = p, at = CFrame.new(at.Position * s) * at.Rotation })
 	end
@@ -487,16 +522,16 @@ function Grand.bird(el: string, path: (number) -> Vector3, time: number, scale: 
 	bit(Vector3.new(0.9, 0.9, 3), CFrame.new(0, 0, 0), coal)
 	bit(Vector3.new(0.55, 0.6, 2.2), CFrame.new(0, 0.5, -2.4) * CFrame.Angles(0.3, 0, 0), coal)
 	bit(Vector3.new(0.95, 0.9, 1.2), CFrame.new(0, 0.95, -3.7), coal)
-	bit(Vector3.new(0.4, 0.5, 1.1), CFrame.new(0, 0.85, -4.7), ink[1], W)
-	for i = 0, 2 do bit(Vector3.new(0.16, 0.3, 1.5 - i * 0.2), CFrame.new(0, 1.55 + i * 0.2, -3.1 + i * 0.5) * CFrame.Angles(0.5 + i * 0.25, 0, 0), ink[1]) end -- crest
-	for _, side in { -1, 1 } do bit(Vector3.new(0.12, 0.2, 0.34), CFrame.new(0.46 * side, 1.1, -3.9), ink[1]) end
+	bit(Vector3.new(0.4, 0.5, 1.1), CFrame.new(0, 0.85, -4.7), ink[3], W)
+	for i = 0, 2 do bit(Vector3.new(0.16, 0.3, 1.5 - i * 0.2), CFrame.new(0, 1.55 + i * 0.2, -3.1 + i * 0.5) * CFrame.Angles(0.5 + i * 0.25, 0, 0), ink[3]) end -- crest
+	for _, side in { -1, 1 } do bit(Vector3.new(0.12, 0.2, 0.34), CFrame.new(0.46 * side, 1.1, -3.9), ink[2]) end
 	-- Feathers are ribbons from the arm to a tip that drags behind the beat.
 	local N = if Quality.at(3) then 7 elseif Quality.at(2) then 5 else 4
 	local feathers = {}
 	for _, side in { -1, 1 } do
 		for i = 1, N do
 			local a, b = spot(host), spot(host)
-			local w = s * (1.9 + i / N * 1.1)
+			local w = s * (3.1 + i / N * 1.5)
 			ribbon(host, a, b, tex, { ink[2], ink[3] }, w * 2.1, w * 1.1, { 0, 0.1, 0.9 }, 2.6, 2.4 * s, 3)
 			soft(host, a, b, ink[2], ink[3], ink[4], w * 0.95, w * 0.12, 1)
 			table.insert(feathers, { a = a, b = b, side = side, u = i / N })
@@ -506,7 +541,7 @@ function Grand.bird(el: string, path: (number) -> Vector3, time: number, scale: 
 	local shoulder = { [-1] = spot(host, CFrame.new(-0.6 * s, 0.3 * s, 0)), [1] = spot(host, CFrame.new(0.6 * s, 0.3 * s, 0)) }
 	local last: { [number]: Attachment } = { [-1] = shoulder[-1], [1] = shoulder[1] }
 	for _, f in feathers do
-		local w = s * 1.5 * (1.15 - f.u * 0.8)
+		local w = s * 2.3 * (1.15 - f.u * 0.75)
 		ribbon(host, last[f.side], f.a, tex, { ink[1], ink[2] }, w * 2.2, w * 2, 0, 3, 1.4 * s, 3)
 		for _, x in soft(host, last[f.side], f.a, ink[1], ink[2], ink[3], w, w * 0.85, 0.8) do x.Transparency = NumberSequence.new(x.Transparency.Keypoints[1].Value) end
 		last[f.side] = f.a

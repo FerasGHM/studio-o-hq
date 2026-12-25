@@ -18,7 +18,11 @@ local Epic = require(script.Parent.Epic)
 local Grand = require(script.Parent.Grand)
 local Sky = require(script.Parent.Sky)
 local Tempo = require(script.Parent.Tempo)
+local Forms = require(script.Parent.Forms)
+require(script.Parent.Looks)
+local Face = require(script.Parent.Face)
 require(script.Parent.Scenes)
+require(script.Parent.ScenesMore)
 local Fx = require(script.Parent.Fx)
 local MoveFx = require(script.Parent.MoveFx)
 local Ground = require(script.Parent.Ground)
@@ -107,7 +111,7 @@ local handlers: { [string]: (any) -> () } = {
 			Sfx.play(if strike and not finisher then "swing" else "heavy", root.Position, if e.element == "Earth" then 0.82 elseif e.element == "Air" then 1.2 else 1)
 			if strike then Sfx.play(e.element .. "Swing", root.Position) end
 		end
-		if Moves.ById[e.move] and e.id == match.you then Hud.moveName(e.name, Ui.TINT[e.element]) end
+		if Moves.ById[e.move] and e.id == match.you then Hud.moveName(e.name) end
 		if ultimate then
 			Fx.flash(f.model, Ui.TINT[e.element], e.startup)
 			Epic.gather(root, e.element, e.startup, true)
@@ -236,7 +240,7 @@ local handlers: { [string]: (any) -> () } = {
 	cine = function(e)
 		acting[e.id], acting[e.from] = nil, nil
 		Cine.play(e.move, match.fighters, e.id, e.from, e.element, e.time, e.beats, match.origin.Y + 0.15, match.origin)
-		Hud.moveName(Moves.ById[e.move].name, Ui.TINT[e.element])
+		Hud.moveName(Moves.ById[e.move].name)
 	end,
 	beat = function(e)
 		local root = rootOf(e.id)
@@ -305,6 +309,16 @@ local handlers: { [string]: (any) -> () } = {
 			Grand.pillar(foot, "Fire", 2.6, 26, 0.6)
 			Epic.burn(foot, "Fire", 8, 2)
 			Fx.kick(0.7)
+		end
+		if el == "Water" then
+			local foot = floorAt(at)
+			Forms.ring(foot, "Water", 9, 2.4, 7, 0.9, 1.4)
+			Grand.shock(CFrame.new(at), "Water", 20, 0.4)
+			Grand.smoke(CFrame.new(foot) * CFrame.Angles(math.pi / 2, 0, 0), 8, 3, 18, 80, 1, Color3.fromRGB(206, 236, 250))
+			Fx.kick(0.4)
+		elseif el == "Earth" then
+			Grand.blast(at, "Earth", 6, floorAt(at).Y)
+			Fx.kick(0.5)
 		end
 		Sfx.play(if el == "Fire" then "FirebombEnd" elseif el == "Earth" then "StoneShotEnd" else el .. "Heavy", at)
 		MoveFx.sparks(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 16, 60, 80)
@@ -420,6 +434,8 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 			if f.model then
 				Anim.attach(f.model, f.elements[1])
 				Aura.attach(f.model, f.elements[1])
+				Face.attach(f.model)
+				Grand.keep(f.model)
 				footfall(f.model, i == info.you)
 				Fx.outline(f.model, if i == info.you then Color3.new(1, 1, 1) else Color3.fromRGB(255, 96, 80))
 			end
@@ -455,7 +471,7 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 		Tempo.reset()
 		Sky.clear()
 		Hud.close()
-		for _, f in mine.fighters do if f.model then Anim.detach(f.model); Aura.detach(f.model); Fx.unline(f.model); Push.detach(f.model) end end
+		for _, f in mine.fighters do if f.model then Anim.detach(f.model); Aura.detach(f.model); Face.detach(f.model); Grand.keep(f.model, false); Fx.unline(f.model); Push.detach(f.model) end end
 		coreGui(true)
 		Menu.result(info)
 	end
@@ -481,9 +497,9 @@ RunService:BindToRenderStep("Duel", Enum.RenderPriority.Camera.Value + 1, functi
 	local cam = workspace.CurrentCamera
 	cam.CameraType = Enum.CameraType.Scriptable
 	local side = dir:Cross(Vector3.yAxis)
-	local back = math.clamp(3 + flat.Magnitude * 0.7, 5.5, 26)
+	local back = math.clamp(6 + flat.Magnitude * 0.7, 8.4, 27)
 	-- Up close it swings out to the side, so your own back never hides the opponent.
-	local out = 7 + 3.5 * math.clamp(1 - (flat.Magnitude - 4) / 14, 0, 1)
+	local out = 7.5 + 4.5 * math.clamp(1 - (flat.Magnitude - 4) / 14, 0, 1)
 	local want = me.Position - dir * back + side * out + Vector3.new(0, 2.6 + flat.Magnitude * 0.14, 0)
 	want -= match.origin
 	want = Vector3.new(math.clamp(want.X, -72, 72), want.Y, math.clamp(want.Z, -72, 72)) + match.origin
