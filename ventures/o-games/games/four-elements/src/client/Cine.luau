@@ -9,6 +9,7 @@ local Anim = require(script.Parent.Anim)
 local Aura = require(script.Parent.Aura)
 local Quality = require(script.Parent.Quality)
 local Director = require(script.Parent.Director)
+local Fx = require(script.Parent.Fx)
 local Grand = require(script.Parent.Grand)
 local Scene = require(script.Parent.Scene)
 local Sky = require(script.Parent.Sky)
@@ -126,6 +127,7 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 		keys[i] = host
 	end
 	Scene.lamps(Grand.INK[element][3], 0.3)
+	Fx.rim(true)
 	local function finish()
 		if over then return end
 		over = true
@@ -142,6 +144,7 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 		if scene.stop then pcall(scene.stop, set) end
 		for _, l in keys do l:Destroy() end
 		Scene.lamps(nil, 0.7)
+		Fx.rim(false)
 		band(false)
 	end
 	now = { victim = victimId, from = fromId, set = set, scene = scene, finish = finish }

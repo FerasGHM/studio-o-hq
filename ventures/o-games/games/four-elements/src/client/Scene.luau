@@ -31,9 +31,7 @@ local function light()
 	local bloom = Instance.new("BloomEffect")
 	bloom.Intensity, bloom.Size, bloom.Threshold = 0.25, 18, 2
 	bloom.Parent = Lighting
-	local clouds = Instance.new("Clouds")
-	clouds.Cover, clouds.Density, clouds.Color = 0.52, 0.6, Color3.new(1, 1, 1)
-	clouds.Parent = Terrain
+	-- No Clouds object: the sky already has painted ones, and it cost 9 ms a frame at 1080p.
 	for m, c in {
 		[M.Grass] = Color3.fromRGB(104, 142, 72), [M.LeafyGrass] = Color3.fromRGB(78, 134, 74), [M.Sand] = Color3.fromRGB(204, 178, 128),
 		[M.Limestone] = Color3.fromRGB(176, 164, 144), [M.Mud] = Color3.fromRGB(116, 82, 56), [M.Basalt] = Color3.fromRGB(62, 52, 54),

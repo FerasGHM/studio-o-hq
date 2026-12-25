@@ -12,6 +12,7 @@ local Menu = {}
 local gui = Ui.make("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "Menu", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets })
 local ABOUT: { [string]: string } = { Fire = "Fast pressure. Sets the ground alight.", Water = "Pulls and control. Douses fire into steam.", Earth = "Slow, heavy hits. Raises walls, makes mud.", Air = "Launches and chases. Fans flames, clears steam." }
 local view: any = nil
+local lost = false -- the server could not load this player's save
 
 local function sheet(width: number): Frame
 	gui:ClearAllChildren()
@@ -40,12 +41,28 @@ local function call(name: string, a: any, b: any?): any
 	local good, res = pcall(function() return Net.Action:InvokeServer(name, a, b) end)
 	return if good then res else false
 end
-local function refresh(v: any, show: () -> ()) if type(v) == "table" then view = v end show() end
+local function take(v: any)
+	view = v
+	if v.unsaved ~= nil then lost = v.unsaved == true end
+end
+local function refresh(v: any, show: () -> ()) if type(v) == "table" then take(v) end show() end
+-- Without this, a failed load looks exactly like losing everything.
+local function warnLost(f: Instance)
+	if not lost then return end
+	local box = Ui.make("Frame", f, { Name = "Unsaved", BackgroundColor3 = Ui.INK, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y })
+	Ui.round(box, 12)
+	Ui.line(box, Ui.GOLD, 2)
+	Ui.make("UIPadding", box, { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) })
+	Ui.make("UIListLayout", box, { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder })
+	Ui.text(box, "Roblox couldn't load your progress", 18, { TextColor3 = Ui.GOLD, AutomaticSize = Enum.AutomaticSize.Y })
+	Ui.text(box, "Anything you saved before is safe. Leave and rejoin to get it back. Nothing from this visit is saved.", 16, { Font = Enum.Font.GothamMedium, AutomaticSize = Enum.AutomaticSize.Y })
+end
 
 function Menu.hide() gui.Enabled = false end
 
 local function pickElement(title: string, owned: { string }, action: string)
 	local f = sheet(760)
+	warnLost(f)
 	Ui.text(f, title, 28, { Font = Enum.Font.GothamBlack })
 	local r = row(f, 108)
 	for _, e in Moves.ELEMENTS do
@@ -116,6 +133,7 @@ function Menu.home()
 	local d = view.data
 	local f = sheet(420)
 	Ui.text(f, "FOUR ELEMENTS", 36, { Font = Enum.Font.GothamBlack })
+	warnLost(f)
 	Ui.text(f, "Level " .. d.level .. "  ·  " .. d.xp .. " / " .. Progress.need(d.level) .. " XP", 16, { TextColor3 = Ui.GOLD })
 	local status
 	Ui.button(f, "FIGHT", Ui.TINT[d.elements[1]], function()
@@ -160,6 +178,7 @@ function Menu.boot()
 	Ui.text(f, "Loading", 24)
 	view = call("hello")
 	while type(view) ~= "table" do task.wait(1); view = call("hello") end
+	take(view)
 	Menu.home()
 end
 return Menu

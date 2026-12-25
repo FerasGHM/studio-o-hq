@@ -92,25 +92,43 @@ function Fx.trails(model: Model, element: string, time: number)
 	end
 end
 
--- One Highlight per fighter: a thin bright edge all the time, a brief tint when flashed.
-local edges: { [Model]: Highlight } = {}
+-- Each fighter's own two small lights: a brief tint when flashed, and a steady rim in dark scenes.
+-- (A Highlight looks similar but costs 11 ms a frame at 1080p, more than the whole arena.)
+type Rim = { color: Color3, lights: { PointLight }, base: number }
+local rims: { [Model]: Rim } = {}
+local REST = TweenInfo.new(0.3)
+local function rest(r: Rim, over: TweenInfo)
+	for _, l in r.lights do TweenService:Create(l, over, { Brightness = r.base, Color = r.color }):Play() end
+end
 function Fx.outline(model: Model, color: Color3)
 	Fx.unline(model)
-	local h = Instance.new("Highlight")
-	h.OutlineColor, h.OutlineTransparency, h.FillTransparency, h.DepthMode = color, 0, 1, Enum.HighlightDepthMode.AlwaysOnTop
-	h.Parent = model
-	edges[model] = h
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local r: Rim = { color = color, lights = {}, base = 0 }
+	for _, z in { -3.2, 3.2 } do
+		local a = Instance.new("Attachment")
+		a.Name, a.Position = "Rim", Vector3.new(0, 2.6, z)
+		local l = Instance.new("PointLight")
+		l.Color, l.Brightness, l.Range, l.Shadows = color, 0, 7, false
+		l.Parent, a.Parent = a, root
+		table.insert(r.lights, l)
+	end
+	rims[model] = r
 end
 function Fx.unline(model: Model)
-	local h = edges[model]
-	edges[model] = nil
-	if h then h:Destroy() end
+	local r = rims[model]
+	rims[model] = nil
+	if r then for _, l in r.lights do if l.Parent then l.Parent:Destroy() end end end
 end
 function Fx.flash(model: Model, color: Color3, time: number)
-	local h = edges[model]
-	if not h then return end
-	h.FillColor, h.FillTransparency = color, 0.76
-	TweenService:Create(h, TweenInfo.new(time), { FillTransparency = 1 }):Play()
+	local r = rims[model]
+	if not r then return end
+	for _, l in r.lights do l.Color, l.Brightness = color, 1.4 end
+	rest(r, TweenInfo.new(math.max(time, 0.12)))
+end
+-- Keeps the fighters readable while an ultimate darkens the arena.
+function Fx.rim(on: boolean)
+	for _, r in rims do r.base = if on then 0.3 else 0; rest(r, REST) end
 end
 
 function Fx.number(at: Vector3, text: string, color: Color3, big: boolean)
