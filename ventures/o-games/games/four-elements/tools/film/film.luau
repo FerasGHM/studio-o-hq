@@ -8,6 +8,7 @@
 --     air     studs both start above the floor; air=me only the attacker, air=foe only the victim
 --     guard   1 = the victim blocks;  miss = 1: nobody is in reach
 --     then    a second press, for a combo
+--     quality 1, 2 or 3: how much is drawn, as on slower devices (3)
 local fs, process, serde = require("@lune/fs"), require("@lune/process"), require("@lune/serde")
 local Room = require("../../tests/match/room")
 local World = require("../../tests/match/roblox")
@@ -134,6 +135,7 @@ local list = { if def and not def.ultimate then move else basic[1], basic[2], if
 if list[1] == list[2] then list[2] = basic[1] end
 arm(striker, list, if def and def.ultimate then move else Skills.of("ult", element, "basic")[1])
 arm(victim, Skills.of("skill", if element == "Fire" then "Earth" else "Fire", "basic"), if element == "Fire" then "Upheaval" else "Inferno")
+if o.quality then w.client.load("client/fx/Quality").level = tonumber(o.quality) end
 local Fx = { Anim = w.client.load("client/fx/Anim"), Aura = w.client.load("client/fx/Aura") }
 for _, id in { striker, victim } do
 	local f, m = s.fight.fighters[id], s.entries[id].model
