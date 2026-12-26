@@ -13,6 +13,8 @@ local Rules = require(Shared.content.Market)
 local Client = script.Parent.Parent
 local Save = require(Client.common.Save)
 local Ui = require(Client.common.Ui)
+local Dress = require(script.Parent.Looks)
+local Tryon = require(script.Parent.Tryon)
 local Screen = {}
 local TABS = { "essence", "vip", "limited", "theme", "finisher", "pose", "emote", "trail" }
 local PLAY = { essence500 = "15 minutes", essence1200 = "40 minutes", essence3000 = "1.5 hours", essence7000 = "4 hours" }
@@ -33,12 +35,14 @@ local function tabOf(i: Rules.Item): string
 end
 local function shown(name: string): { Rules.Item }
 	local out = {}
-	for _, i in Rules.Items do if tabOf(i) == name and Rules.onSale(i, now()) then table.insert(out, i) end end
+	-- Testers see everything that is drawn, also before it has a product number.
+	local all = Rules.testing(Save.data())
+	for _, i in Rules.Items do if tabOf(i) == name and (Rules.onSale(i, now()) or all and i.look and i.look.ready) then table.insert(out, i) end end
 	return out
 end
 local function learnPrices(list: { Rules.Item })
 	for _, i in list do
-		if prices[i.id] ~= nil then continue end
+		if prices[i.id] ~= nil or i.product == 0 then continue end
 		prices[i.id] = false
 		task.defer(function()
 			local good, info = pcall(function() return MarketplaceService:GetProductInfoAsync(i.product, if i.kind == "pass" then Enum.InfoType.GamePass else Enum.InfoType.Product) end)
@@ -59,6 +63,7 @@ local function ask(...: any)
 	if type(res) ~= "table" then wrong = "failed"
 	elseif res.ok == false then wrong = if res.why == "unsaved" or res.why == "closed" then res.why else "failed"
 	else picking = nil end
+	Tryon.refresh()
 	if isOpen() then Panel.tell(if wrong then say(wrong) else nil) end
 end
 
@@ -81,6 +86,37 @@ local function card(parent: Instance, title: string, body: string, tint: Color3,
 	b.Name, b.AnchorPoint, b.Position, b.Size = "Go", Vector2.new(0, 1), UDim2.new(0, 14, 1, -12), UDim2.new(1, -28, 0, 46)
 	return f
 end
+-- What the main button of a look or of VIP says and does, in the shop and while trying it on.
+local function act(i: Rules.Item): (string, (() -> ())?)
+	local d, l = Save.data(), i.look
+	if not l then
+		if d.passes.vip == true then return say("owned"), nil end
+		return robux(i.id), function() ask("order", i.id) end
+	end
+	if not Rules.owns(d, l.id) then
+		if i.product == 0 then return say("notYet"), nil end
+		return robux(l.id), function() ask("order", l.id) end
+	end
+	if l.place == "emote" then return say("wheel"), function() Tryon.close(); Bus.fire("open", "wheel") end end
+	local on = d.looks.worn[l.place] == l.id
+	return say(if on then "off" else "wear"), function() ask("wear", l.place, if on then nil else l.id) end
+end
+-- The small button beside it.
+local function try(c: any, list: { Rules.Item }, n: number)
+	if not Tryon.can(list[n]) then return end
+	local go = c:FindFirstChild("Go")
+	go.Position, go.Size = UDim2.new(0, 104, 1, -12), UDim2.new(1, -118, 0, 46)
+	local b = Panel.button(c, say("try"), Ui.PAPER, 82, 46, function()
+		local back, can, at = tab, {}, 1
+		for m, i in list do
+			if Tryon.can(i) then table.insert(can, i) end
+			if m == n then at = #can end
+		end
+		Panel.close()
+		Tryon.open(can, at, act, function() Bus.fire("open", "shop", back) end)
+	end, true)
+	b.Name, b.AnchorPoint, b.Position = "Try", Vector2.new(0, 1), UDim2.new(0, 14, 1, -12)
+end
 local function about(l: Looks.Look): string
 	local kind, element = string.match(l.place, "^(%w+):?(%w*)$")
 	return say(kind :: string .. "Says", { element = element })
@@ -90,12 +126,11 @@ local function lookCard(parent: Instance, i: Rules.Item, d: any): any
 	local element = string.match(l.place, ":(%w+)$")
 	local tint = if element then Ui.TINT[element] else GOLD
 	local body = about(l)
-	if not Rules.owns(d, l.id) then return card(parent, l.name, body, tint, false, robux(l.id), function() ask("order", l.id) end) end
-	if l.place == "emote" then return card(parent, l.name, body, tint, false, say("owned")) end
-	local on = d.looks.worn[l.place] == l.id
+	local on = l.place ~= "emote" and d.looks.worn[l.place] == l.id
 	local n = d.looks.numbers[l.id]
 	if n then body = say("number", { n = n }) .. "\n" .. body end
-	return card(parent, l.name, body, tint, on, say(if on then "off" else "wear"), function() ask("wear", l.place, if on then nil else l.id) end)
+	local text, click = act(i)
+	return card(parent, l.name, body, tint, on, text, click)
 end
 
 -- Choosing the emotes of the pack: before paying, or afterwards when some are still owed.
@@ -142,6 +177,7 @@ local function draw(body: Frame)
 	local owed = d.looks.owed or 0
 	if tab == "emote" and owed > 0 and not picking then picking = {} end
 	local line = if tab == "essence" then say("essenceSays")
+		elseif tab == "limited" and Looks.LIMITED_UNTIL == 0 then say("limitedSoon")
 		elseif tab == "limited" then say("limitedSays", { date = DateTime.fromUnixTimestamp(Looks.LIMITED_UNTIL):FormatLocalTime("LL", "en-us") })
 		elseif tab == "theme" then say("themesSays")
 		elseif tab == "emote" and owed > 0 then say("owedSays", { n = owed })
@@ -160,12 +196,15 @@ local function draw(body: Frame)
 		local has = d.passes.vip == true
 		local c = card(body, items[1].name, say("vipSays"), GOLD, has, if has then say("owned") else robux("vip"), if has then nil else function() ask("order", "vip") end)
 		c.Name, c.Position, c.Size = "Item_vip", UDim2.fromOffset(2, top), UDim2.new(1, -4, 0, 260)
+		try(c, items, 1)
 		return
 	end
 	local grid = Panel.scroll(body, UDim2.fromOffset(302, 172), 12, { Position = UDim2.fromOffset(0, top), Size = UDim2.new(1, 0, 1, -top) })
 	for n, i in items do
 		local c: any
-		if i.look then c = lookCard(grid, i, d)
+		if i.look then
+			c = lookCard(grid, i, d)
+			try(c, items, n)
 		elseif i.id == "emotes5" then
 			if #Rules.missing(d) < Rules.PACK then continue end
 			c = card(grid, i.name, say("fiveSays"), GOLD, false, robux(i.id), function() picking = {}; Panel.tell(nil) end)
@@ -177,9 +216,31 @@ local function draw(body: Frame)
 	end
 end
 
+-- Which emotes are on the wheel: everything the player may use, a tick on those that are.
+local function wheel(body: Frame)
+	local d = Save.data()
+	local on, most = Rules.wheel(d), Rules.wheelSize(d)
+	Panel.words(body, say("wheelSays", { n = #on, most = most }), 18, Ui.MUTE, { Size = UDim2.new(1, 0, 0, 30) })
+	local grid = Panel.scroll(body, UDim2.fromOffset(222, 74), 10, { Position = UDim2.fromOffset(0, 36), Size = UDim2.new(1, 0, 1, -36) })
+	for n, l in Looks.List do
+		if l.place ~= "emote" or not l.ready or not Rules.owns(d, l.id) then continue end
+		local at = table.find(on, l.id)
+		local c = Panel.card(grid, if at then GOLD else Ui.MUTE, at ~= nil, function()
+			local new = table.clone(on)
+			if at then table.remove(new, at) elseif #new >= most then Panel.tell(say("wheelFull")); return else table.insert(new, l.id) end
+			ask("emotes", new)
+			Panel.redraw()
+		end)
+		c.Name, c.LayoutOrder = "Wheel_" .. l.id, n
+		Panel.heading(c, l.name, 20, if at then GOLD else Ui.PAPER, { Size = UDim2.new(1, 0, 1, 0), TextXAlignment = Enum.TextXAlignment.Center })
+	end
+end
+
 function Screen.start(panel: any)
 	Panel = panel
+	Dress.start(true)
 	Panel.add("shop", draw)
+	Panel.add("wheel", wheel)
 	Bus.on("open", function(name, wanted)
 		if name ~= "shop" then return end
 		picking = nil
@@ -188,7 +249,9 @@ function Screen.start(panel: any)
 	end)
 	Bus.on("fight", function(what) if what == "start" and isOpen() then Panel.close() end end)
 	Net.Shop.OnClientEvent:Connect(function(kind, info)
-		if kind ~= "granted" or not isOpen() then return end
+		if kind ~= "granted" then return end
+		Tryon.refresh()
+		if not isOpen() then return end
 		local it: any = Rules.ById[info.item] or Looks.ById[info.item]
 		Panel.tell(say(if info.number then "numbered" elseif info.back then "paidback" else "granted", { item = if it then it.name else info.item, n = info.number }))
 	end)

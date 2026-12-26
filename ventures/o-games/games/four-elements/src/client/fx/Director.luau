@@ -10,6 +10,12 @@ export type Stage = { me: Vector3, foe: Vector3, dir: Vector3, side: Vector3, ga
 export type Path = (k: number, s: Stage) -> (Vector3, Vector3, number?, number?)
 type Shot = { path: Path, time: number, t: number, fade: number, back: number, rank: number }
 local shot: Shot? = nil
+-- A shot that takes over from another, or from one on its way home, starts from the picture on
+-- screen and crosses to its own over CROSS seconds. Shots that fade in at once are cuts and stay cuts.
+local CROSS, GAP = 0.2, 0.45
+local shown: CFrame? = nil -- what was on screen last
+local crossFrom: CFrame?, crossT = nil, 0
+local began = -10 -- when the last shot started
 local weight = 0
 local last: CFrame? = nil
 local lastFov, lastRoll = 0, 0
@@ -19,6 +25,11 @@ local function ease(k: number): number return k * k * (3 - 2 * k) end
 function Director.play(path: Path, time: number, rank: number, fade: number?, back: number?, always: boolean?)
 	if Quality.calm and not always then return end
 	if shot and shot.rank > rank then return end
+	-- The small shots of ordinary blows keep a breath between them; a stronger shot may always take over.
+	local now = os.clock()
+	if rank <= 4 and now - began < GAP and not (shot and rank > shot.rank) then return end
+	began = now
+	if weight > 0.02 and shown and (fade or 0.12) > 0.05 then crossFrom, crossT = shown, 0 end
 	shot = { path = path, time = time, t = 0, fade = fade or 0.12, back = back or 0.26, rank = rank }
 end
 function Director.stop() if shot then shot.t = math.max(shot.t, shot.time) end end
@@ -26,6 +37,7 @@ function Director.busy(): boolean return shot ~= nil end
 
 -- Called once a frame with the duel camera's own answer.
 function Director.frame(base: CFrame, s: Stage, dt: number): CFrame
+	(s :: any).base = base
 	local now = shot
 	if now then
 		now.t += dt
@@ -48,8 +60,14 @@ function Director.frame(base: CFrame, s: Stage, dt: number): CFrame
 	end
 	local w = ease(weight)
 	Director.fov, Director.roll = lastFov * w, lastRoll * w
-	if w <= 0 or not last then return base end
-	return base:Lerp(last, w) * CFrame.Angles(0, 0, math.rad(Director.roll))
+	local out = if w <= 0 or not last then base else base:Lerp(last, w) * CFrame.Angles(0, 0, math.rad(Director.roll))
+	if crossFrom then
+		crossT += dt
+		local c = ease(math.min(1, crossT / CROSS))
+		if c >= 1 or w <= 0 then crossFrom = nil else out = crossFrom:Lerp(out, c) end
+	end
+	shown = out
+	return out
 end
 
 ---------------------------------------------------------------- Keeping both in the clear
@@ -99,20 +117,23 @@ end
 -- `mine` is true when the local player is the one doing it: the camera then favours them.
 local function out(k: number): number return 1 - (1 - k) ^ 3 end
 
--- From the floor, looking up at a body that has just been thrown into the air.
+-- A body has just been thrown into the air: the view sinks and tips up after it, from where it stands.
+-- It does not leave the duel side, so nothing swings round and back.
 function Director.launch(mine: boolean)
 	Director.play(function(k, s)
-		local up, low = if mine then s.foe else s.me, if mine then s.me else s.foe
-		local mid = (up + low) / 2
-		return Vector3.new(low.X, s.origin.Y + 1.2, low.Z) - s.dir * (if mine then 6 else -6) + s.side * (8 + k * 2), mid + UP * 2.5, 8, 4
+		local base = (s :: any).base :: CFrame
+		local mid = (s.me + s.foe) / 2
+		local a = math.sin(math.min(1, k * 1.6) * math.pi / 2)
+		return base.Position - base.LookVector * (2.5 * a) - UP * (1.6 * a), mid + UP * (2 + 2.5 * a), 7 * a, 0
 	end, 0.5, 3, 0.1, 0.28)
 end
--- Close and tight on the blow itself.
+-- The blow itself: a short push in from where the view stands. No sideways move.
 function Director.contact()
 	Director.play(function(k, s)
-		local mid = s.me:Lerp(s.foe, 0.6)
-		return mid + s.side * (10 - k * 1.2) - s.dir * 3 + UP * 0.6, mid + UP * 0.4, -10, -3
-	end, 0.2, 2, 0.07, 0.24)
+		local base = (s :: any).base :: CFrame
+		local a = math.sin(k * math.pi)
+		return base.Position + base.LookVector * (1.8 * a), base.Position + base.LookVector * 20, -7 * a, 0
+	end, 0.2, 2, 0.05, 0.16)
 end
 -- Far back and low, so a blast fills the frame.
 function Director.wide(time: number?)
@@ -126,15 +147,18 @@ function Director.orbit(mine: boolean, time: number)
 	Director.play(function(k, s)
 		local who, face = if mine then s.me else s.foe, if mine then s.dir else -s.dir
 		-- Starts beside their face and swings round behind, on the side away from the opponent.
-		local a = CFrame.fromAxisAngle(UP, math.rad(-62 - 100 * ease(k)))
+		local a = CFrame.fromAxisAngle(UP, math.rad(-74 - 58 * ease(k)))
 		return who + a:VectorToWorldSpace(face) * (8.5 + 3 * k) + UP * (-1.6 + 2.4 * k), who + UP * (1.4 + 2 * k), 6, 5 * (1 - k)
 	end, time, 6, 0.14, 0.28)
 end
 -- A quick lash of the view to one side and back.
 function Director.whip()
 	Director.play(function(k, s)
-		local a = CFrame.fromAxisAngle(UP, math.rad(26 * math.sin(k * math.pi)))
-		return s.me - a:VectorToWorldSpace(s.dir) * 8.5 + s.side * 5 + UP * 2, s.me:Lerp(s.foe, 0.35) + UP, 5, 6 * math.sin(k * math.pi)
+		-- A swap happens often: the view only pushes in and tilts, it does not swing aside.
+		local base = (s :: any).base :: CFrame?
+		local w = math.sin(k * math.pi)
+		if base then return base.Position + base.LookVector * 2.2 * w, base.Position + base.LookVector * 30, 5 * w, 5 * w end
+		return s.me - s.dir * 8.5 + s.side * 5 + UP * 2, s.me:Lerp(s.foe, 0.35) + UP, 5, 6 * w
 	end, 0.24, 1, 0.08, 0.2)
 end
 -- The last blow: slow turn round the falling body.

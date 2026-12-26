@@ -21,6 +21,8 @@ export type Act = {
 	limp: number?, -- when that starts, if not at the release
 	spin: { number }?, -- from, to: limbs turn with the body instead of aiming; start and end on a whole turn
 	keep: boolean?, -- plays to its end even when the rules say the scene is over
+	far: number?, late: number?, -- a thrown thing: studs (20) and seconds after contact (0.3) within which a hit still counts as this act's
+	lies: boolean?, -- ends lying on the floor and stays there: the rules' own "lie" does not cut it short
 	loose: number?, -- 0 to 1: how much the limbs trail behind the body's own swing
 }
 local function fill(v: { number }?, n: number): { number }
@@ -39,6 +41,7 @@ local function T(t: number, ease: string, root: { number }, waist: { number }, r
 	end
 	return { t = t, ease = ease, g = { fill(root, 7), fill(waist, 3), fill(neck, 3), fill(ra, 5), fill(la, 5), leg(rl), leg(ll) } }
 end
+Acts.T = T
 local A: { [string]: Act } = {}
 Acts.All = A
 
@@ -134,4 +137,8 @@ A.TempestCaught = {
 		T(1.92, "out", { 808, 0, 0 }, { 14, 0, 0 }, { 146, 54, 10, 0, -30 }, { 130, 62, 20, 0, -30 }, { 10, 22, 14, 0, -40 }, { 34, 22, 40, 0, -40 }, { 24, 14 }),
 	},
 }
+-- Each element keeps its own acts in acts/<Element>.luau; an act there replaces one of the same name above.
+for _, own in { require("./acts/Fire"), require("./acts/Water"), require("./acts/Earth"), require("./acts/Air") } do
+	for name, act in own :: { [string]: Act } do A[name] = act end
+end
 return Acts

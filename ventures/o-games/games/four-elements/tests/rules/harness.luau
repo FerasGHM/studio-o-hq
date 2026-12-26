@@ -62,7 +62,7 @@ end
 function H.physics(fight: any, vel: { [number]: any }, inputs: any, events: { any })
 	local half, dt = fight.arena.w * 2, H.DT
 	for _, e in events do
-		if e.type == "impulse" then vel[e.id] = { x = e.x, y = if e.y ~= 0 or not vel[e.id] then e.y else vel[e.id].y, z = e.z, t = 0.22 } end
+		if e.type == "impulse" then vel[e.id] = { x = e.x, y = if e.y ~= 0 or not vel[e.id] then e.y else vel[e.id].y, z = e.z, t = 0.22, blow = e.from ~= nil and not e.pull } end
 	end
 	for _, f in fight.fighters do
 		if f.state == "dead" then continue end
@@ -75,8 +75,8 @@ function H.physics(fight: any, vel: { [number]: any }, inputs: any, events: { an
 			v.x = if i then i.moveX / l * sp else 0
 			v.z = if i then i.moveZ / l * sp else 0
 		end
-		-- Lunges and pulls stop in front of the other fighter, as in Push.luau.
-		if v.t > 0 then
+		-- Lunges and pulls stop in front of the other fighter, blows do not, as in Push.luau.
+		if v.t > 0 and not v.blow then
 			for _, o in fight.fighters do
 				if o ~= f and o.team ~= f.team and o.state ~= "dead" then
 					local gx, gz = o.x - f.x, o.z - f.z

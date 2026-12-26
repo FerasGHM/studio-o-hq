@@ -11,6 +11,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Moves = require(ReplicatedStorage.Shared.rules.Moves)
+local Acts = require(script.Parent.Acts)
 local Anim = require(script.Parent.Anim)
 local Aura = require(script.Parent.Aura)
 local Cine = require(script.Parent.Cine)
@@ -21,16 +22,26 @@ local Forms = require(script.Parent.Forms)
 local Fx = require(script.Parent.Fx)
 local Grand = require(script.Parent.Grand)
 local MoveFx = require(script.Parent.MoveFx)
+local Palette = require(script.Parent.Palette)
 local Sfx = require(script.Parent.Sfx)
 local Sky = require(script.Parent.Sky)
 local Tempo = require(script.Parent.Tempo)
 require(script.Parent.Looks)
 require(script.Parent.Scenes)
 require(script.Parent.ScenesMore)
+-- Each element's own ultimates.
+require(script.Parent.scenes.Fire)
+require(script.Parent.scenes.Water)
+require(script.Parent.scenes.Earth)
+require(script.Parent.scenes.Air)
 local Hud = require(script.Parent.Parent.common.Hud)
 local Ui = require(script.Parent.Parent.common.Ui)
 
 local Show = {}
+-- Plays the last knock-out in a look of its own (client/looks): the event, both bodies, the floor's height.
+-- True = it did, and the usual win pose, slow motion and camera stay out of its way.
+Show.finisher = nil :: ((any, Model, Model, number) -> boolean)?
+Show.dashed = nil :: ((Model) -> ())? -- a dash was drawn: the trail a fighter wears shows behind it
 local match: any = nil -- { you, fighters by id, origin }
 
 local function rootOf(id: number): BasePart?
@@ -160,7 +171,7 @@ local handlers: { [string]: (any) -> () } = {
 		local token = {}
 		acting[e.id] = token
 		local own = yours
-		task.delay(e.startup, function()
+		local function land()
 			yours = own
 			if acting[e.id] ~= token or not root.Parent then return end
 			local flat = root.CFrame.LookVector * Vector3.new(1, 0, 1)
@@ -168,10 +179,12 @@ local handlers: { [string]: (any) -> () } = {
 			Tempo.blow(function()
 			local drawn = Epic.contact(e.move, e.air, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = f.model, root = root, element = e.element })
 			if not drawn then MoveFx.contact(e.move, e.air, root) end
+			Grand.motes(cf * CFrame.new(0, 0.5, -3), e.element, if ultimate then 30 elseif strike then 5 else 14, 20, 60, 1.1)
 			end)
 			if def and not ultimate and def.react and def.react.radius >= 10 then shot.wide(0.34) end
 			if ultimate then Sfx.play(e.element .. "Ult", root.Position) elseif not strike then Sfx.play(e.move, root.Position) end
-		end)
+		end
+		task.delay(e.startup, function() Palette.with(f.model, e.element, land) end)
 	end,
 	reaction = function(e)
 		local at = match.origin + Vector3.new(e.x, 0.6, e.z)
@@ -185,6 +198,8 @@ local handlers: { [string]: (any) -> () } = {
 		if not root then return end
 		acting[e.id] = nil
 		local stop = if e.heavy then 0.13 else 0.06
+		Anim.by = from and from.model
+		local before = Anim.doing(f.model)
 		-- A knockdown stays airborne until the "down" event lays the body on the floor.
 		if e.down then
 			Anim.play(f.model, "fly", 0.06, 0.4, 0.4, true)
@@ -197,7 +212,11 @@ local handlers: { [string]: (any) -> () } = {
 		Anim.freeze(from.model, stop)
 		Fx.flash(f.model, WHITE, 0.16, if e.heavy then 5 else 3.5)
 		shove(e)
-		Anim.jolt(f.model, awayFrom(e.id, e.from) * (if e.heavy then 0.9 else 0.6))
+		-- Hit again in the same pose (launched while launched, thrown while flying): the pose alone would
+		-- show nothing new, so the body is knocked visibly harder and rocked.
+		local again = before ~= nil and before == Anim.doing(f.model)
+		if again then Anim.recoil(f.model, 1) end
+		Anim.jolt(f.model, awayFrom(e.id, e.from) * (if again then 1.7 elseif e.heavy then 0.9 else 0.6) + (if again then Vector3.new(0, 0.8, 0) else Vector3.zero))
 		local source = rootOf(e.from)
 		local away = if source then (root.Position - source.Position) * Vector3.new(1, 0, 1) else Vector3.zero
 		Epic.impact(root.Position + Vector3.new(0, 0.6, 0) - (if away.Magnitude > 0.1 then away.Unit else Vector3.zero), away + Vector3.new(0, e.lift * 0.06, 0), e.element, e.heavy)
@@ -220,6 +239,17 @@ local handlers: { [string]: (any) -> () } = {
 		local root = rootOf(e.id)
 		if not root then return end
 		Anim.play(match.fighters[e.id].model, "parry", 0.04, 0.1, 0.25)
+		-- The one whose blow was turned is thrown off it: the rules stun them, so the swing must not finish.
+		local a, from = match.fighters[e.from], rootOf(e.from)
+		if a and from and e.from ~= e.id then
+			acting[e.from] = nil
+			Anim.by = a.model -- nobody's act shapes this one
+			Anim.play(a.model, "gut", 0.04, 0.14, 0.55)
+			Anim.by = nil
+			Anim.recoil(a.model, 1)
+			Anim.jolt(a.model, awayFrom(e.from, e.id) * 0.9)
+			Fx.flash(a.model, Ui.PAPER, 0.25)
+		end
 		MoveFx.wave(root.CFrame * CFrame.new(0, 0.5, -1.5) * CFrame.Angles(math.pi / 2, 0, 0), "Air", 1, 6, 1, 0.3)
 		Sfx.play("parry", root.Position)
 		punch(6)
@@ -258,6 +288,10 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	slam = function(e)
 		local at = floorAt(match.origin + Vector3.new(e.x, 0, e.z))
+		-- A victim whose own act carries it to the floor has its own landing; the shared one stays out of it.
+		local victim = match.fighters[e.id] and match.fighters[e.id].model
+		local act = victim and Anim.acting(victim)
+		if act and Acts.All[act] and Acts.All[act].lies then return end
 		Grand.blast(at + Vector3.new(0, 1.5, 0), e.element, 9, at.Y)
 		Grand.pillar(at, e.element, 1.8, 20, 0.45)
 		Epic.burn(at, e.element, 6, 1.6)
@@ -340,9 +374,13 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	dash = function(e)
 		local f = match.fighters[e.id]
-		Anim.play(f.model, "dash", 0.05, 0.14, 0.14)
+		-- Another player's body sets off a trip later: hold the pose until it has gone, and draw it going now.
+		local late = e.id ~= match.you
+		Anim.play(f.model, "dash", 0.05, if late then 0.3 else 0.14, 0.14)
+		-- (drawing the dash ahead with a Lead made more faults than it cured in the bot fights: not used)
 		Fx.trails(f.model, e.element, 0.22)
 		Aura.ghosts(f.model, 5)
+		if Show.dashed then Show.dashed(f.model) end
 		if e.id == match.you then punch(-7) end
 		acting[e.id] = nil
 		local root = rootOf(e.id)
@@ -355,7 +393,10 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	escape = function(e)
 		local root = rootOf(e.id)
-		Anim.stop(match.fighters[e.id].model)
+		-- It breaks free and darts off: the dash pose, held while the body travels.
+		Anim.settle(match.fighters[e.id].model)
+		Anim.play(match.fighters[e.id].model, "dash", 0.03, 0.26, 0.14)
+		Fx.trails(match.fighters[e.id].model, "Air", 0.22)
 		if root then MoveFx.wave(CFrame.new(root.Position), "Air", 1, 9, 1, 0.35); Fx.flash(match.fighters[e.id].model, Ui.PAPER, 0.4); Sfx.play("AirHeavy", root.Position, 1.2) end
 	end,
 	down = function(e)
@@ -379,6 +420,19 @@ local handlers: { [string]: (any) -> () } = {
 	defend = function(e)
 		local root = rootOf(e.id)
 		if not root then return end
+		-- An element's own answer: an act and a look called <Move>Answer.
+		local own = e.move .. "Answer"
+		if Acts.All[own] then
+			local foe = rootOf(e.from)
+			local dir = awayFrom(e.from, e.id)
+			acting[e.id] = nil
+			Anim.act(match.fighters[e.id].model, own, 0.02, if foe then foe.Position else nil)
+			local cf = CFrame.lookAt(root.Position, root.Position + dir)
+			Tempo.blow(function() Epic.contact(own, false, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = match.fighters[e.id].model, root = root, element = Moves.ById[e.move].element }) end)
+			Sfx.play("parry", root.Position)
+			punch(5)
+			return
+		end
 		local el = if e.kind == "counter" then "Fire" elseif e.kind == "shell" then "Water" else "Air"
 		Anim.play(match.fighters[e.id].model, "parry", 0.04, 0.1, 0.25)
 		MoveFx.wave(CFrame.new(root.Position), el, 1, 9, 1, 0.3)
@@ -410,6 +464,7 @@ local handlers: { [string]: (any) -> () } = {
 		local at = match.origin + Vector3.new(e.x, 2.6, e.z)
 		local el = Fx.endShot(e.shot)
 		if not el then return end
+		if Palette.hand then Palette.hand.element = el end
 		if el == "Fire" then
 			local foot = floorAt(at)
 			Grand.blast(at, "Fire", 10, foot.Y)
@@ -435,7 +490,14 @@ local handlers: { [string]: (any) -> () } = {
 	ko = function(e)
 		local f = match.fighters[e.id]
 		Anim.play(f.model, "fly", 0.08, 0.3, 1, true)
-		task.delay(0.55, function() Anim.play(f.model, "lie", 0.06, 0.6, 0.3, true) end)
+		-- It lies down when it has come down, not in the air.
+		local fell = os.clock()
+		local function lie()
+			local hum = f.model and f.model:FindFirstChildOfClass("Humanoid")
+			if hum and hum.FloorMaterial == Enum.Material.Air and os.clock() - fell < 2.5 then task.delay(0.08, lie); return end
+			if f.model and f.model.Parent then Anim.play(f.model, "lie", 0.06, 0.6, 0.3, true) end
+		end
+		task.delay(0.55, lie)
 		-- Only the knockout that ends the round stops the world (the server marks it).
 		if not e.last then
 			kick(1)
@@ -443,6 +505,13 @@ local handlers: { [string]: (any) -> () } = {
 			return
 		end
 		yours = true
+		local floor = rootOf(e.id) and levelAt((rootOf(e.id) :: BasePart).Position) or match.origin.Y
+		if Show.finisher and Show.finisher(e, match.fighters[e.from].model, f.model, floor) then
+			Hud.banner("K.O.", Ui.GOLD, 2.4)
+			Sfx.play("ko")
+			Sfx.music(nil)
+			return
+		end
 		Anim.play(match.fighters[e.from].model, "win", 0.5, 0.4, 1, true)
 		kick(1.4)
 		Tempo.slow(0.22, 0.9)
@@ -459,7 +528,11 @@ local function play(e: any)
 	local fn = handlers[e.type]
 	if not fn then return end
 	yours = Show.mine(e)
+	-- Everything this event draws wears the theme of whoever did it.
+	local by = match.fighters[e.from or owners[e.shot] or e.id]
+	Palette.hand = if by and by.model then { model = by.model, element = e.element or Moves.ById[e.move or ""] and Moves.ById[e.move].element } else nil
 	local good, err = pcall(fn, e)
+	Palette.hand = nil
 	if not good then warn("event", e.type, err) end
 end
 function Show.hold(seconds: number) held = math.max(held, os.clock() + seconds) end
@@ -508,12 +581,12 @@ local function footfall(model: Model, you: boolean)
 		fall = math.min(fall, root.AssemblyLinearVelocity.Y)
 		if y > 5 and not up then
 			up, fall = true, 0
-			if not Cine.active() then Aura.jump(model) end
+			if not Cine.active() and not Anim.acting(model) then Aura.jump(model) end -- not for a body that was launched
 		elseif up and y < 3.6 then
 			up = false
 			local force = math.clamp((-fall - 40) / 70, 0, 1)
 			Sfx.play("land", root.Position)
-			Aura.land(model, force)
+			if not Anim.acting(model) then Aura.land(model, force) end
 			if force > 0.45 then Sfx.play("EarthSwing", root.Position, 0.9); if you or not match.many then Fx.kick(0.25 * force) end end
 		end
 	end)

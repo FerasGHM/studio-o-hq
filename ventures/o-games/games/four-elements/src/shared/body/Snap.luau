@@ -1,12 +1,13 @@
 --!strict
 -- Twenty times a second every player gets the state of the whole fight. An unreliable message over
 -- about 1,000 bytes is thrown away by Roblox, so it travels as a packed buffer: 14 bytes a fighter.
---   Snap.pack(fight, you, extra) -> buffer      Snap.open(buffer, sets) -> { [id]: state }, clock
+--   Snap.pack(fight, you, extra) -> buffer      Snap.open(buffer, sets) -> { [id]: state }, clock, time
+-- `time` = the fight's own time in seconds, to tell whether an event is newer than a snapshot.
 -- `sets` = the receiving player's own sets; the buffer lists cooldowns in that order.
 local Snap = {}
 Snap.STATES = { "idle", "startup", "active", "recovery", "guard", "dash", "stun", "knocked", "down", "dead", "held", "cine", "defend" }
 Snap.ELEMENTS = { "Fire", "Water", "Earth", "Air" }
-local EACH, OWN, HEAD = 14, 5, 5
+local EACH, OWN, HEAD = 14, 5, 9
 local NO_CLOCK = 65535
 
 export type State = {
@@ -34,6 +35,7 @@ function Snap.pack(fight: any, you: number, extra: Extra): buffer
 	buffer.writeu8(b, 0, #list)
 	buffer.writeu16(b, 1, if extra.clock then math.clamp(math.floor(extra.clock * 10), 0, NO_CLOCK - 1) else NO_CLOCK)
 	buffer.writeu16(b, 3, if mine then you else 0)
+	buffer.writef32(b, 5, fight.time)
 	local at = HEAD
 	for _, id in list do
 		local f = fight.fighters[id]
@@ -60,7 +62,7 @@ function Snap.pack(fight: any, you: number, extra: Extra): buffer
 	return b
 end
 
-function Snap.open(b: buffer, sets: { any }): ({ [number]: State }, number?)
+function Snap.open(b: buffer, sets: { any }): ({ [number]: State }, number?, number)
 	local n, clock, you = buffer.readu8(b, 0), buffer.readu16(b, 1), buffer.readu16(b, 3)
 	local out: { [number]: State } = {}
 	local at = HEAD
@@ -86,6 +88,6 @@ function Snap.open(b: buffer, sets: { any }): ({ [number]: State }, number?)
 		end
 		mine.cds = cds
 	end
-	return out, if clock == NO_CLOCK then nil else clock / 10
+	return out, if clock == NO_CLOCK then nil else clock / 10, buffer.readf32(b, 5)
 end
 return Snap

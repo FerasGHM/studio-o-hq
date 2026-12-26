@@ -318,7 +318,11 @@ function World.new(options)
 	function methods.GetAttribute(o, k) return raw(o).attributes[k] end
 	function methods.GetFullName(o) return tostring(o) end
 	function methods.PivotTo(o, cf) if raw(o).class.is.BasePart then o.CFrame = cf else local root = o:FindFirstChild("HumanoidRootPart"); assert(root, "PivotTo needs a root"); root.CFrame = cf end end
-	function methods.GetPivot(o) return (if raw(o).class.is.BasePart then o else o:FindFirstChild("HumanoidRootPart")).CFrame end
+	-- Roblox answers for an emptied model too: an effect may outlive the enemy it follows.
+	function methods.GetPivot(o)
+		local part = if raw(o).class.is.BasePart then o else o:FindFirstChild("HumanoidRootPart")
+		return if part then part.CFrame else roblox.CFrame.new()
+	end
 	function methods.SetNetworkOwner() end
 	function methods.Invoke(o, ...) return raw(o).own.OnInvoke(...) end
 	function methods.SetExperimentalFeatures() end
@@ -330,13 +334,20 @@ function World.new(options)
 	function methods.Clear(o) if raw(o).class.name == "Terrain" then table.clear(w.terrain) end end
 	-- Humanoids
 	function methods.Move(o, v) raw(o).props.MoveDirection = v end
-	function methods.ChangeState(o, s) raw(o).state = s; if s == roblox.Enum.HumanoidStateType.Jumping then raw(o).jump = true end end
+	function methods.SetStateEnabled(o, s, on) raw(o).barred = raw(o).barred or {}; raw(o).barred[s.Name] = not on end
+	function methods.GetStateEnabled(o, s) return not (raw(o).barred and raw(o).barred[s.Name]) end
+	function methods.ChangeState(o, s) if raw(o).barred and raw(o).barred[s.Name] then return end; raw(o).state = s; if s == roblox.Enum.HumanoidStateType.Jumping then raw(o).jump = true end end
 	function methods.GetState(o) return raw(o).state end
 	-- Terrain keeps what was drawn, so a scenery can be looked at outside Studio.
 	function methods.GetMaterialColor() return roblox.Color3.fromRGB(106, 127, 63) end
 	-- A ray that goes down meets the floor four studs below its start, a ray to the side meets nothing.
 	function methods.Blockcast() return nil end -- the walls here stop bodies by themselves
 	function methods.Raycast(o, from, way)
+		-- A test that knows where the floor is (w.floorY) gets the true height, whatever the ray starts from.
+		if w.floorY and way.Y < 0 and from.Y >= w.floorY and from.Y + way.Y <= w.floorY then
+			local k = (from.Y - w.floorY) / -way.Y
+			return { Instance = o.Terrain, Material = roblox.Enum.Material.Grass, Position = from + way * k, Normal = V3.new(0, 1, 0), Distance = way.Magnitude * k }
+		elseif w.floorY then return nil end
 		if way.Y > -4 then return nil end
 		return { Instance = o.Terrain, Material = roblox.Enum.Material.Grass, Position = from + way * (4 / -way.Y), Normal = V3.new(0, 1, 0), Distance = way.Magnitude * 4 / -way.Y }
 	end

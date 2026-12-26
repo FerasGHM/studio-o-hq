@@ -45,16 +45,21 @@ function Anim.guard(model: Model, on: boolean) if rigs[model] then rigs[model].g
 function Anim.offset(model: Model, by: Vector3) if rigs[model] then rigs[model].offset = by end end
 -- A blow pushes a body that another machine moves: draw it along the push now, ahead of the real one.
 -- `room`: studs it may travel; `drop`: studs down to the floor.
-function Anim.push(model: Model, v: Vector3, drop: number, room: number)
+-- `own`: the body's own dash rather than a blow; it is given up as soon as the body does something else.
+function Anim.push(model: Model, v: Vector3, drop: number, room: number, own: boolean?)
 	local r = rigs[model]
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not r or not root or root.Anchored then return end
-	r.lead = Lead.new(root.Position + r.led, v, drop, room, os.clock())
+	r.lead = Lead.new(root.Position + r.led, v, drop + r.led.Y, room, os.clock()) -- the floor is that much further below a body still drawn above itself
+	if own then r.lead.patience = 0.3 end
 end
 -- The body is where it is: nothing drawn ahead any more.
 function Anim.settle(model: Model)
 	local r = rigs[model]
-	if r then r.lead, r.led, r.jolt = nil, Vector3.zero, Vector3.zero end
+	if not r then return end
+	r.jolt = Vector3.zero
+	-- Let go quickly but not in one picture, or the body jumps.
+	if r.lead and not r.lead.let then r.lead.let, r.lead.quick = os.clock(), true end
 end
 -- A blow knocks the drawn body aside for an instant, whatever pose it is in.
 function Anim.jolt(model: Model, by: Vector3)
@@ -82,14 +87,14 @@ end
 ---------------------------------------------------------------- Acts
 local function free(r: Rig) r.act, r.pinAt, r.pin = nil, nil, 0 end
 -- Whose act is landing on `at` right now, if anyone's: its name and the body doing it.
-function Anim.striking(at: Vector3, not_: Model?): (string?, Model?)
-	local best, name, who = 20, nil, nil
+function Anim.striking(at: Vector3, not_: Model?, only: Model?): (string?, Model?)
+	local best, name, who = math.huge, nil, nil -- each act reaches 20 studs unless it says `far`
 	for model, r in rigs do
-		if model == not_ or not r.act or not r.act.foe or not r.name then continue end
+		if model == not_ or (only and model ~= only) or not r.act or not r.act.foe or not r.name then continue end
 		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not root or r.t < r.a - 0.1 or r.t > r.a + 0.3 then continue end
+		if not root or r.t < r.a - 0.1 or r.t > r.a + (r.act.late or 0.3) then continue end
 		local to = (at - root.Position) * Vector3.new(1, 0, 1)
-		if to.Magnitude < best and (to.Magnitude < 4 or to.Unit:Dot(root.CFrame.LookVector) > 0.2) then best, name, who = to.Magnitude, r.name, model end
+		if to.Magnitude < math.min(best, r.act.far or 20) and (to.Magnitude < 4 or to.Unit:Dot(root.CFrame.LookVector) > 0.2) then best, name, who = to.Magnitude, r.name, model end
 	end
 	return name, who
 end
@@ -97,6 +102,11 @@ function Anim.bodies(): { Model }
 	local list = {}
 	for m in rigs do table.insert(list, m) end
 	return list
+end
+-- How far from its real place a body is drawn just now (a push shown ahead of a late body).
+function Anim.ahead(model: Model?): Vector3
+	local r = model and rigs[model]
+	return if r then r.led else Vector3.zero
 end
 -- Where a body is seen, which is not always where the rules have it.
 function Anim.where(model: Model): Vector3
@@ -128,11 +138,13 @@ function Anim.act(model: Model, name: string, lead: number, to: Vector3?)
 end
 -- The body that was hit: turned to face the blow, and drawn stuck on it for `stop` seconds
 -- while the rules already move it, then let go so it catches up in one burst.
-local HURTS = { hurtR = true, hurtL = true, gut = true, launch = true }
+-- Who struck, when the caller knows (the hit event names them): only their act may shape the reaction.
+Anim.by = nil :: Model?
+local HURTS = { hurtR = true, hurtL = true, gut = true, launch = true, fly = true }
 local function react(model: Model, r: Rig): boolean
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then return false end
-	local by, who = Anim.striking(root.Position, model)
+	local by, who = Anim.striking(root.Position, model, Anim.by)
 	local act = if by then Acts.All[by] else nil
 	local from = who and who:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not act or not act.foe or not from then return false end
@@ -148,6 +160,7 @@ function Anim.play(model: Model, name: string, startup: number, active: number, 
 	local clip = Clips.Moves[name]
 	if not r or not clip then return end
 	if HURTS[name] and react(model, r) then return end
+	if name == "lie" and r.act and r.act.lies then return end -- it is on its way to the floor by itself
 	free(r)
 	r.clip, r.t, r.a, r.b, r.c, r.hold = clip, 0, math.max(0.01, startup), math.max(0.01, active), math.max(0.01, recovery), hold == true
 	r.from, r.name, r.snap = table.clone(r.cur), name, false
@@ -160,8 +173,12 @@ function Anim.doing(model: Model): (string?, number)
 	return r.name, if r.t < r.a then r.t / r.a elseif r.t < r.a + r.b then 1 + (r.t - r.a) / r.b else 2 + (r.t - r.a - r.b) / r.c
 end
 function Anim.move(model: Model, id: string, air: boolean, startup: number, active: number, recovery: number)
+	local was = rigs[model]
+	if was and was.lead and was.lead.patience then Anim.settle(model) end -- a dash cut short by a move
 	local r = rigs[model]
-	if r and Acts.All[id] and not air then perform(r, id, startup); return end
+	-- In the air a move plays the act called <Move>Air, if it has one; without it, its old clip.
+	local own = if air then id .. "Air" else id
+	if r and Acts.All[own] then perform(r, own, startup); return end
 	Anim.play(model, Clips.name(id, air), startup, active, recovery)
 	if r and r.clip and not r.clip.spin then
 		r.snap, r.wide = true, 1.15
@@ -265,6 +282,8 @@ for e, key in Clips.Stance do STANCE[e] = still(key) end
 local GUARD = still(Clips.Guard)
 local RISING: { [string]: { [string]: CFrame } }, FALLING: { [string]: { [string]: CFrame } } = {}, {}
 for e, pair in Clips.Air do RISING[e], FALLING[e] = still(pair[1]), still(pair[2]) end
+-- For whoever poses a body outside a fight (client/looks/Play).
+Anim.Tools = { joints = jointsOf, at = at, build = build }
 local function clip0(r: Rig): boolean return r.clip ~= nil or r.act ~= nil end
 
 -- How far the hips must sink so the feet, or a body lying down, touch the ground.
@@ -281,6 +300,7 @@ local function sink(cur: { [string]: CFrame }): number
 	end
 	return math.max(0, THIGH + SHIN + FOOT - low)
 end
+(Anim.Tools :: any).sink = sink
 
 RunService.PreSimulation:Connect(function(dt)
 	dt *= Tempo.rate
@@ -344,7 +364,7 @@ RunService.PreSimulation:Connect(function(dt)
 		r.air += ((if flying and not clip0(r) then 1 else 0) - r.air) * math.min(1, dt * (if flying then 9 else 16))
 		-- Stance shows when nearly still; running keeps the legs on the walk cycle.
 		r.stance += ((if speed < 3 then 1 else 0.35) - r.stance) * math.min(1, dt * 10)
-		if r.clip and r.clip.land and r.t > 0.3 and v.Y < 2 and hum.FloorMaterial ~= Enum.Material.Air then
+		if r.clip and r.clip.land and r.t > 0.3 and v.Y < 2 and hum.FloorMaterial ~= Enum.Material.Air and r.led.Y < 1 then -- not while it is still drawn in the air
 			Anim.play(model, r.clip.land, 0.06, 0.14, 0.26)
 		end
 		local clip = r.clip
@@ -397,8 +417,9 @@ RunService.PreSimulation:Connect(function(dt)
 			-- The first key is reached from wherever the body was, in the first third of the startup.
 			intro = EASE.out(math.clamp(r.t / math.max(0.02, r.a * 0.45), 0, 1))
 			-- Walking off ends the performance early.
-			if now > (if act.loose then 0.7 else 0.25) and speed > 6 then r.ran += dt end
-			melt = EASE.io(math.clamp(math.max((now - act.melt) / act.over, r.ran / 0.2), 0, 1))
+			if not act.lies and now > (if act.loose then 0.7 else 0.25) and speed > 6 then r.ran += dt end
+			-- An act that ends lying down holds its last pose until the body rises or is struck again.
+			melt = if act.lies then 0 else EASE.io(math.clamp(math.max((now - act.melt) / act.over, r.ran / 0.2), 0, 1))
 			if melt >= 1 then free(r) end
 		end
 		local stance = if r.guard then GUARD else STANCE[r.element]

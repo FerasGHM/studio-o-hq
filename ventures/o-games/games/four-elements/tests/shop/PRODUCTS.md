@@ -5,7 +5,7 @@ Create these in the game's Creator Hub page (Monetization), then put the number 
 - **Listed** items can also be bought on Roblox's own pages, outside the game. Looks and the emote pack are **Unlisted**: Roblox lets a product be bought again and again, and only our shop knows what a player already owns.
 - VIP is a pass, bought once. Leave free trials off.
 - Also needed: the Roblox group's number (`GROUP` in `content/Looks.luau`) and the date of the public launch (`LAUNCH`, same file). The limited items and the free Founder looks end 30 days after it; without that date the limited items are not sold.
-- Looks are created only when they are drawn (`READY` in `content/Looks.luau`).
+- All looks are drawn, so every item in this list can be created. In the private test version, testers can try and wear all of them before that.
 
 | Item | Worn as | Robux | Create as | Number goes in |
 |---|---|---|---|---|
