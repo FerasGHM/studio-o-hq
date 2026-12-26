@@ -157,6 +157,49 @@ do
 	C.that("each level opens the next", Rewards.guardianOpen(s, "EmberFox", "Champion") and not Rewards.guardianOpen(s, "EmberFox", "Legend") and not Rewards.guardianOpen(s, "SandWyrm", "Champion"))
 end
 
+-- The record of battles
+do
+	local Record = require("../../src/shared/economy/Record")
+	local Rewards = require("../../src/shared/economy/Rewards")
+	local p = Profile.new("Fire") :: any
+	local function play(change: any)
+		local r: any = { mode = "duel", source = "quick", won = false, left = false, seconds = 100, rivals = {}, friend = false, kos = 0, hitMinutes = 0, stats = {}, landed = {}, setsLanded = 0, used = {} }
+		for k, v in change do r[k] = v end
+		Rewards.match(p, r, 20000 * 86400)
+	end
+	play({ won = true }); play({}); play({ source = "pad", won = true, stats = { kos = 2 } }); play({ draw = true }); play({ left = true })
+	play({ mode = "2v2", won = true }); play({ mode = "3v3", source = "pad" })
+	play({ mode = "pc", source = "pc", botLevel = 2, won = true }); play({ mode = "pc", source = "pc", botLevel = 0, won = true }); play({ mode = "pc", source = "pc", botLevel = 2, left = true })
+	play({ mode = "brawl", won = true, place = 1, kos = 7 }); play({ mode = "brawl", place = 3 }); play({ mode = "brawl", place = 9 }); play({ mode = "brawl", place = 1, won = true, partial = true }); play({ mode = "brawl", left = true })
+	Rewards.guardian(p, "EmberFox", "Challenger", { cleared = false, seconds = 90 }); Rewards.guardian(p, "EmberFox", "Challenger", { cleared = true, seconds = 200 }); Rewards.guardian(p, "SandWyrm", "Legend", { cleared = false })
+	local s = Record.of(p)
+	local t, d, b, g = s.total, s.modes.duel, s.modes.brawl, s.modes.guardian
+	C.that("the total is the number that opens temples", t.played == 10 and t.played == p.fights and s.earlier == 0 and t.won == p.stats.wins, t.played)
+	C.that("won, lost and drawn add up to it", t.won == 5 and t.lost == 4 and t.drawn == 1)
+	C.that("each type is kept apart", d.played == 4 and d.won == 2 and d.lost == 1 and d.drawn == 1 and s.modes["2v2"].won == 1 and s.modes["3v3"].lost == 1 and s.modes.pc.played == 1)
+	C.that("and Quick Match apart from battle spots", s.ways.duel.quick.played == 3 and s.ways.duel.pad.won == 1 and s.ways.duel.pad.kos == 2 and s.ways["3v3"].quick == nil)
+	C.that("leaving early is counted by itself", d.left == 1 and s.modes.pc.left == 1 and t.left == 2 and b.left == 0)
+	C.that("a free for all is won by first place only; top three and late rounds are kept", b.played == 3 and b.won == 1 and b.lost == 2 and b.top3 == 2 and b.late == 1 and b.kos == 7)
+	C.that("Guardian Fights stay out of the total", g.played == 3 and g.won == 1 and g.lost == 2 and s.ways.guardian["EmberFox:Challenger"].played == 2)
+	C.that("the record can be stored and reaches the client", Profile.unstorable(p) == nil and Record.of(Profile.view(p)).total.played == 10)
+	-- A save from before the record
+	p.record = nil
+	p = Profile.migrate(p)
+	play({}); play({ won = true })
+	s = Record.of(p)
+	C.that("an existing save keeps its battles and wins", clean(p) and p.fights == 12 and s.total.played == 12 and s.earlier == 10 and s.total.won == 6 and s.total.lost == 1)
+	-- A long random life always adds up
+	local off = 0
+	math.randomseed(9)
+	for _ = 1, 3000 do
+		local m = Record.MODES[math.random(5)]
+		play({ mode = m, source = if m == "pc" then "pc" elseif math.random(2) == 1 then "quick" else "pad", botLevel = if m == "pc" then math.random(0, 8) else nil, won = math.random(2) == 1, draw = math.random(9) == 1 or nil, left = math.random(6) == 1, partial = if m == "brawl" and math.random(4) == 1 then true else nil })
+		s = Record.of(p)
+		if s.total.played ~= p.fights or s.earlier ~= 10 then off += 1 end
+	end
+	C.that("after 3,000 random battles the numbers still add up", off == 0, off)
+end
+
 -- Saves from the first test version
 do
 	local old: any = { v = 1, level = 13, xp = 5, start = "Air", elements = { "Air", "Fire", "Earth" }, skills = { GustPalm = true, Cyclone = true, Skystep = true, Crescent = true, EmberRush = true, FlareBurst = true, CinderKick = true, Firebomb = true, StoneShot = true, Pillar = true, Bulwark = true, Quake = true }, loadout = { Air = { "GustPalm", "Cyclone" }, Fire = { "EmberRush" }, Earth = { "Quake" } } }

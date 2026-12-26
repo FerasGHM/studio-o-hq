@@ -7,6 +7,7 @@ local Pay = require("../content/Pay")
 local Skills = require("../content/Skills")
 local Daily = require("./Daily")
 local Economy = require("./Economy")
+local Record = require("./Record")
 local Temples = require("./Temples")
 local Rewards = {}
 type P = Types.Profile
@@ -48,7 +49,9 @@ end
 -- A match in any battle mode. A Brawl round joined late (r.partial) pays, but is not a fight played.
 function Rewards.match(p: P, r: Types.Result, now: number): Types.Paid
 	local paid = blank(p)
-	if r.left or r.botLevel == 0 then return paid end -- 0 = the still dummy, which counts for nothing
+	if r.botLevel == 0 then return paid end -- the still dummy counts for nothing
+	Record.battle(p, r)
+	if r.left then return paid end
 	local day = Daily.day(now)
 	local whole = not r.partial
 	local versus = r.mode ~= "brawl" and r.mode ~= "pc"
@@ -125,6 +128,7 @@ end
 -- One attempt at a Guardian Fight. `look` = the look this Guardian and level give.
 function Rewards.guardian(p: P, id: string, level: string, e: Effort, look: string?): Types.Paid
 	local paid = blank(p)
+	Record.guardian(p, id, level, e.cleared, e.seconds or 0)
 	if e.cleared then
 		local key = id .. ":" .. level
 		local best = p.guardians[key]

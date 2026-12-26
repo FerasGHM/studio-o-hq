@@ -52,6 +52,7 @@ w = new(Saves.middle)
 w.pass(5); write(w, "home")
 for _, name in { "menu", "play", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" } do
 	w.load("shared/api/Bus").fire("open", name); w.pass(0.3); write(w, name)
+	if name == "profile" then w.tap("Tab_looks"); w.pass(0.2); write(w, "profile-looks") end
 	if name == "skills" then w.tap("Tab_Air"); w.pass(0.2); write(w, "skills-new-element") end
 end
 w.load("client/lobby/Panel").close()

@@ -19,6 +19,13 @@ function Saves.middle(p)
 	for i = 1, 9 do p.story.done["Fire" .. i] = 1 end
 	p.story.temples = { "Fire" }
 	p.guardians["EmberFox:Challenger"] = 151
+	-- 19 of the 22 battles are in the record; 3 are older.
+	p.stats.wins = 12
+	p.record = {
+		["duel:quick"] = { played = 5, won = 3, lost = 1, drawn = 1, left = 2 }, ["duel:pad"] = { played = 2, won = 1, lost = 1 }, ["2v2:quick"] = { played = 4, won = 3, lost = 1 },
+		["3v3:pad"] = { played = 2, won = 1, lost = 1 }, ["brawl:quick"] = { played = 3, won = 1, lost = 2, late = 1, places = { ["1"] = 1, ["3"] = 1, ["7"] = 1 } },
+		["pc:pc"] = { played = 3, won = 2, lost = 1 }, ["guardian:EmberFox:Challenger"] = { played = 5, won = 1, lost = 4 },
+	}
 	quests(p, { { id = "playMode", arg = "brawl", need = 3, got = 3, paid = true }, { id = "combo", need = 6, got = 4 }, { id = "guardian", need = 2, got = 1 } })
 end
 function Saves.all(p)
