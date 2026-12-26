@@ -9,6 +9,9 @@ local Scaling = require("../../src/shared/content/Guardians/Scaling")
 local Stage = require("../../src/server/story/guardians/Stage")
 local Party = {}
 local LIB = { Scaling = Scaling, Build = Build, Pattern = Pattern }
+local Skills = require("../../src/shared/content/Skills")
+-- One set: an element's three basic skills and a basic ultimate.
+local function kit(e: string): any return { sets = { { skills = Skills.of("skill", e, "basic"), ult = Skills.of("ult", e, "basic")[1], lead = e, name = "" } } } end
 local ELEMENTS = { "Fire", "Water", "Earth", "Air" }
 
 -- What a player knows of the attacks after some earlier attempts, as in the simulation: it grows from one attempt to
@@ -43,29 +46,31 @@ local function flank(self: any, stage: any, me: any, out: any): boolean
 	return true
 end
 
--- Help a teammate when nobody else is doing it; otherwise fight.
-local function goal(stage: any): any
-	return function(self: any, host: any, me: any, out: any, foe: any, gap: number, dt: number): any
-		if stage.run.revives > 0 then
-			for id, m in stage.run.team do
-				if m.state ~= "out" then continue end
-				local down = host.fight.fighters[id]
-				local helper, d0 = 0, math.huge
-				for other, mate in stage.run.team do
-					local o = host.fight.fighters[other]
-					local d = (o.x - down.x) ^ 2 + (o.z - down.z) ^ 2
-					if mate.state == "up" and d < d0 then helper, d0 = other, d end
-				end
-				if helper ~= me.id then continue end
-				local d = math.sqrt(d0)
-				if d > 4 then out.moveX, out.moveZ = (down.x - me.x) / d, (down.z - me.z) / d end
-				return out
+-- Before it attacks, a player here helps a teammate when nobody nearer can, leaves bad ground, and goes round shields.
+local function duty(self: any, me: any, out: any, dt: number): boolean
+	local stage = self.guardians
+	if stage.run.revives > 0 then
+		for id, m in stage.run.team do
+			if m.state ~= "out" then continue end
+			local down = self.host.fight.fighters[id]
+			local helper, d0 = 0, math.huge
+			for other, mate in stage.run.team do
+				local o = self.host.fight.fighters[other]
+				local d = (o.x - down.x) ^ 2 + (o.z - down.z) ^ 2
+				if mate.state == "up" and d < d0 then helper, d0 = other, d end
 			end
+			if helper ~= me.id then continue end
+			local d = math.sqrt(d0)
+			if d > 4 then out.moveX, out.moveZ = (down.x - me.x) / d, (down.z - me.z) / d end
+			return true
 		end
-		if step(self, stage, me, out, dt) or flank(self, stage, me, out) then return out end
-		if foe then Pupil.fight(self, me, foe, gap, out, dt) end
-		return out
 	end
+	return step(self, stage, me, out, dt) or flank(self, stage, me, out)
+end
+local attack = Pupil.fight
+function Pupil.fight(self: any, me: any, foe: any, gap: number, out: any, dt: number)
+	if self.guardians and duty(self, me, out, dt) then return end
+	attack(self, me, foe, gap, out, dt)
 end
 
 -- One attempt by players of these skill levels, after `tries` earlier attempts. `tap` sees every message.
@@ -74,13 +79,13 @@ function Party.fight(guardian: string, level: string, skills: { number }, tries:
 	local team = {}
 	for i, skill in skills do
 		local brain = Pupil.new(skill, h.rng, memory(tries))
-		local f = h:add(1, { ELEMENTS[(seed + i) % 4 + 1] }, brain, { -22, (i - (#skills + 1) / 2) * 9 })
+		local f = h:add(1, kit(ELEMENTS[(seed + i) % 4 + 1]), brain, { -22, (i - (#skills + 1) / 2) * 9 })
 		f.power = 1 + 0.25 * (1 - 0.8 ^ tries) -- knowing the openings: the simulation's number
 		table.insert(team, f.id)
 	end
-	local f = h:add(2, { Build.ById[guardian].element }, nil, { 20, 0 })
+	local f = h:add(2, kit(Build.ById[guardian].element), nil, { 20, 0 })
 	local stage = Stage.new(LIB, { fight = h.fight, rng = h.rng, id = f.id, team = team, level = level, guardian = guardian })
-	for _, id in team do h.brains[id].goal = goal(stage) end
+	for _, id in team do h.brains[id].guardians = stage end
 	table.insert(h.bosses, { f = f, marks = stage.boss.marks, step = function(_, dt)
 		local said = stage:step(h.events, dt)
 		if tap then for _, m in said do tap(m) end end
