@@ -39,10 +39,10 @@ Finished means: the test passes, an average player needs about 90 minutes for th
 - **Steps** run in order. One ends when everything it asks for is met: `waves`, `time`, `reach`, `hold`, `all` or `order` of devices, `solved(stage)`, `boss`, `rival`, or the end of a `ride`. Meanwhile it can have `stream` (enemies that keep coming), `hazards` (warned blows by the room, a boss phase without the boss), `flood`, `chase`, `wind`, `lifts`, `allies`, `lost(stage)`.
 - **Failing**: three knock-outs in a step group, or one against a boss or rival, and the attempt restarts at the last `checkpoint = true` step, in the boss phase reached. After three losses at one place the `hint` is shown. Give every boss phase and rival a hint.
 - **Text**: say the goal in one line (`objective`), at most three spoken lines before a step. `{ who = "ash", key = ... }` for another speaker; plain keys are the mentor.
-- **Your own code** in a step: `start(stage)`, `each(stage, dt)`, `done(stage)`, `used(stage, device, fighter)`. Useful: `stage.data` (yours; cleared by nobody, so set it in `start`), `stage.since`, `stage.t`, `stage:living()`, `stage:spawnFoe({ kind = "Wisp" }, { x, z })`, `stage:blast(x, z, radius, { delay, damage, element })`, `stage:set(id, on)`, `stage:on(id)`, `stage:solid(id, there)`, `stage:slip(f)` (small damage, back to the last safe spot), `stage:line(key)`, `stage:say(kind, info)` (to the screens), `stage.fight.arena:apply(element, x, z, radius, power)`.
+- **Your own code** in a step: `start(stage)`, `each(stage, dt)`, `done(stage)`, `used(stage, device, fighter)`. Useful: `stage.data` (yours; cleared by nobody, so set it in `start`), `stage.since`, `stage.t`, `stage:living()`, `stage:spawnFoe({ kind = "Wisp" }, { x, z })`, `stage:blast(x, z, radius, { delay, damage, element })`, `stage:set(id, on)`, `stage:on(id)`, `stage:solid(id, there)`, `stage:move(id, x, z)` (a rolling ball), `stage:thing(id, { body, x, y, z, fx, fz })` (a creature that only shows itself, five times a second; nil removes it), `stage:slip(f)` (small damage, back to the last safe spot), `stage:line(key)`, `stage:say(kind, info)` (to the screens), `stage.fight.arena:apply(element, x, z, radius, power)`.
 
 ### Devices
-Levers, plates, braziers: things a player works by striking (any strike or skill), standing on, or bringing something to. `opens` and `closes` name a solid. A step with devices needs `solve(stage, me)`: what the test player should do next.
+Levers, plates, braziers: things a player works by striking (any strike or skill), standing on, or bringing something to. `opens` and `closes` name a solid. A step with devices needs `solve(stage, me)`: what the test player should do next, `{ x, z, act = "strike" | "stand" | "fight" | "hit" }`; `hit` strikes in the direction `fx, fz` (a weak spot), `now = true` goes on even with an enemy close by.
 
 ```lua
 devices = { { id = "a", kind = "lever", x = 10, z = -8, opens = "door" },
@@ -53,13 +53,15 @@ Looks that exist: lever, wheel, plate, brazier, bell, mirror, post, trough, lant
 ### Platforms and runs
 `solids = { { x, y, z, w, d, h?, look?, turn?, id?, off?, move?, crumble? } }`: `x, y, z` is the middle of the TOP face. The server, the client and the test player all use this list, so everything a player must stand on or be stopped by belongs here, not in the map. A level jump carries 13 studs, a jump rises 8.
 
+`water = 0.4` makes a solid a body of water: nobody stands on it, and it takes that share of speed from whoever is in it. `flood` in a step is a rising surface that sends back whoever it covers; with `slow = 0.4` it only slows, and with `wave = { low, high, every }` it goes up and down. `wind(t, x, z, phase)` pushes everyone. A boss phase can have its own `flood` and `wind`. `bend = 0.5` turns every shot by that many radians a second.
+
 A run has a `route` (points from start to end; the test player follows it, `chase` moves along it) and `spots` (safe spots, in order). A course without arena ground needs `bottom`, 5 or more, and all its heights well above that: heights under 0 are not seen by the fight rules.
 
 ### Enemies
-Everywhere: Brawler, Thrower, Warden, Dancer. Fire: Hound, Wisp. Water: Crab, Eel (comes up only in wet ground or a Pool). Earth: Sentinel (weak from behind), Burrower. Air: Hawk, WindDancer (heal near each other). They get stronger with the number of temples the player has finished, by themselves. No more than two attack at once at first. Six alive at a time is plenty for a phone. `quarry = "deviceId"` sends an enemy (for example a Wisp) to a device instead of a player.
+Everywhere: Brawler, Thrower, Warden, Dancer. Fire: Hound, Wisp. Water: Crab, Eel (comes up only in wet ground or a Pool). Earth: Sentinel (weak from behind), Burrower. Air: Hawk, WindDancer (heal near each other). They get stronger with the number of temples the player has finished, by themselves. No more than two attack at once at first. Six alive at a time is plenty for a phone. They do not walk off an edge by themselves. In a ride, `boarders = { { kind = "Brawler", s = 60, side = 2 } }` jump onto the first player's cart; one blow throws them off. `quarry = "deviceId"` sends an enemy (for example a Wisp) to a device instead of a player.
 
 ## A boss
-In a chapter, a step's `boss = def` is enough: the runner adds it, scales it and restarts it. `def.id` names its body file.
+In a chapter, a step's `boss = def` is enough: the runner adds it, scales it and restarts it. `def.id` names its body file. Two or more at once: `bosses = { defA, defB }` instead. Each has its own bar and phases, the step ends when all are beaten, `stage.bosses[i]` reaches them, and a new attempt keeps each one's phase and leaves out the beaten ones. `spawns` says where they start.
 
 A boss is an ordinary fighter in the fight, on the enemy team, with a `Def` table:
 
@@ -72,6 +74,7 @@ for _, m in b:step(dt) do --[[ m.kind, m.info: send to the players ]] end
 
 - `players` switches on attacks with `minPlayers`. `speed = 1.25` shows every attack for less time (Champion), never under 0.35 s. `phase` restarts at the phase reached. Set `fighter.maxHp` before `Pattern.new` to scale health; otherwise `def.health` is used.
 - `size` is how far the body reaches from its centre. Player moves hit anywhere on it.
+- On a platform, `def.floor = 40` is the ground it fights on; the other heights in the table count from there.
 - A boss is never stunned or pushed. Damage it takes is multiplied by 0 between phases, by `phase.closed` outside openings, by `attack.open` in openings, and then by `def.take(boss, attacker, move, multiplier)` if there is one. Shields, weak spots and "only on wet ground" go in `take`.
 - No burst skips a phase, and changing phase clears everything on the ground.
 
@@ -101,7 +104,7 @@ Attacks come in the order written (`order = "cycle"`), so they can be learned; `
 `Pattern.check(def)` lists what breaks the rules of the plan: warnings under 0.35 s, a phase without a hint or an opening, more than half of the attacks threatening everyone. Call it in your tests.
 
 ### Messages
-`telegraph` { id, shape, x, z, fx, fz, delay, active, element, jump, guard, follow, lock, pair } · `land` { id } · `unmark` { id } · `boss` { mode = rest, show, open, shift, dead; attack, phase, time } · `zone` { id, x, z, radius, time, element, slow } · `sweep` (all zones gone).
+`telegraph` { id, shape, x, z, fx, fz, delay, active, element, jump, guard, follow, lock, pair } · `land` { id } · `unmark` { id } · `boss` { id, mode = rest, show, open, shift, dead; attack, phase, time } · `zone` { id, x, z, radius, time, element, slow } · `sweep` (all zones gone).
 
 ## A place
 ```lua
@@ -125,13 +128,13 @@ Green capsules are the starts, pink ones the devices.
 
 ## A boss's body and effects
 `client/story/bosses/<boss id>.luau` returns `{ creature = <body>, on = { <message> = function(info, scene) end }, frame = function(scene, dt) end }`; `on` and `frame` are optional. The body is data: bones, parts, poses, swaying, walking; the format is at the top of `client/story/Creature.luau` and `client/story/Bodies.luau` has seven examples. Warnings, landings, burning ground, the health bar and poses are drawn by the framework from the pattern's messages, so `on` is only for messages you send yourself with `boss:say(kind, info)` or `stage:say(kind, info)`.
-Poses are named after the attack's `pose` or `id`; otherwise after the mode: rest, show, open, shift, dead.
+Poses are named after the attack's `pose` or `id`; otherwise after the mode: rest, show, open, shift, dead. A pose with the phase behind its name comes first: `rest3`, `open2`. The body is drawn at the height of its fighter. The body of an ordinary enemy or of a `stage:thing` is looked for here too, by its `body` name.
 
 See all poses in a row (last number: studs between them):
 ```
 lune run tests/story/draw.luau body src/client/story/bosses/Firebird && THREE=... node tests/story/look.mjs body /tmp/b.png 0,20,70 0,8,0
 ```
-`scene`: `creature`, `at()` (the boss's position), `origin`, `prop(look, x, y, z, w, h, d, opts)` (a part only this client sees), `ring(x, z, radius, element)`, `burst(x, y, z, element, size)`, `shake(strength)`, `sound(name, x, z)`, `later(seconds, fn)`, `data`. Coordinates are the chapter's.
+`scene`: `creature`, `at()` (the boss's position), `origin`, `prop(look, x, y, z, w, h, d, opts)` (a part only this client sees), `ring(x, z, radius, element)`, `burst(x, y, z, element, size)`, `shake(strength)`, `sound(name, x, z)`, `later(seconds, fn)`, `t` (the chapter's clock), `data`. Coordinates are the chapter's.
 
 ## Testing without Studio
 `tests/story/host.luau` runs a chapter or a single boss with simple physics; `tests/story/pupil.luau` is a bot player who sees the warnings, sometimes fails to react, and learns each attack. Its chances are the simulation's: level 3 a beginner, 4.5 average, 6 good. `run_<temple>.luau` uses them for you. For one boss alone, as in `run_pattern.luau`: `Host.new`, `h:add`, `h:boss(def)`.

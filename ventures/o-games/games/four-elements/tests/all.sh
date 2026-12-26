@@ -9,11 +9,13 @@ if [ -z "$1" ]; then
 	rojo build places/match/test.project.json -o build/Test.rbxl >/dev/null || exit 1
 fi
 out=$(mktemp -d)
-for f in tests/${1:-*}/run*.luau; do
-	n=$(echo "$f" | tr / _)
-	(lune run "$f" >"$out/$n" 2>&1 || echo "$f" >>"$out/failed") &
-done
-wait
+# One test file per processor core at a time: some tests judge speed, and a crowded machine fails them.
+cores=$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 2)
+export out
+ls tests/${1:-*}/run*.luau | xargs -P "$cores" -I{} sh -c '
+	n=$(echo "$1" | tr / _)
+	lune run "$1" >"$out/$n" 2>&1 || echo "$1" >>"$out/failed"
+' sh {}
 for f in "$out"/tests_*; do echo "== $(basename "$f")"; cat "$f"; done
 if [ -f "$out/failed" ]; then echo "FAILED: $(tr '\n' ' ' <"$out/failed")"; rm -r "$out"; exit 1; fi
 rm -r "$out"
