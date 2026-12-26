@@ -33,7 +33,6 @@ local function fountain(stage: any)
 end
 local function basins(stage: any, dt: number)
 	fountain(stage)
-	Parts.fetch(stage, dt)
 	if not Parts.tick(stage, dt, 1) then return end
 	Parts.soak(stage, function(x, z)
 		for id, r in FULL do if stage:on(id) and Parts.within(r, x, z) then return true end end
@@ -47,6 +46,12 @@ local function toRaft(me: any, side: number): any
 	if me.y < 3 and math.abs(me.x) > 36 and me.z < 27 then return { x = if me.x > 0 then 33 else -33, z = me.z, act = "strike" } end
 	if me.y < 3 and not (x > 12.5 and x < 26 and me.z > 27 and me.z < 45) then return { x = 14 * side, z = 38, act = "strike" } end
 	return nil
+end
+-- For the test player: off the gallery, to where the enemies are.
+local function down(_: any, me: any): any
+	if me.y < 5 then return nil end
+	if math.abs(me.x) < 26 then return { x = me.x, z = -34, act = "stand", now = true } end
+	return { x = if me.x > 0 then 38 else -38, z = me.z, act = "stand", now = true }
 end
 local FOUNTAIN: { any } = {
 	{ id = "poolE", x = 37, y = 5, z = 14, w = 38, d = 60, h = 5, water = 0.4, off = true, look = "water" },
@@ -82,7 +87,16 @@ local function climb(k: number, more: any): any
 end
 local function landing(k: number, waves: any, more: any): any
 	local h = ways[k].hall
+	-- An enemy thrown down the shaft climbs back into the hall, or the fight would never end.
+	local function back(stage: any, dt: number)
+		for _, e in stage.foes do
+			local f = e.f
+			e.lost = if f.state ~= "dead" and f.y < h.y - 6 then (e.lost or 0) + dt else 0
+			if e.lost > 1.5 then e.lost = 0; stage.world.place(f.id, f.x * 0.5, h.y, h.z + 14) end
+		end
+	end
 	local step: any = {
+		each = back,
 		spots = ways[k].spots, objective = "story.Water3.hall", waves = waves, checkpoint = true, at = { { x = h.x, y = h.y, z = h.z + 12 }, { x = h.x + 6, y = h.y, z = h.z + 12 } },
 		spawns = { { x = -16, z = h.z - 8 }, { x = 16, z = h.z - 8 }, { x = 0, z = h.z - 15 }, { x = 16, z = h.z + 8 } }, flood = { from = h.y - 4, rate = 0 },
 	}
@@ -161,7 +175,6 @@ local function guide(room: number): any
 				d.met += 1
 				for i, kind in next.foes do stage:spawnFoe({ kind = kind }, { x = next.x + (i - 1) * 4 - 4, z = next.z }) end
 			end
-			Parts.fetch(stage, dt)
 			if Parts.tick(stage, dt, 0.2) then show(stage) end
 		end,
 		solved = function(stage) return stage.data.koi >= long - 0.1 and stage:enemies() == 0 end,
@@ -197,7 +210,7 @@ end
 -- Whoever steps off the ice climbs out where they were last safe.
 local function swim(stage: any, dt: number)
 	for _, f in stage:living() do
-		if f.grounded and f.y < 0.3 and Parts.deep(f.x, f.z) then stage:slip(f, 6) end
+		if f.grounded and f.y < 0.3 and Parts.deep(f.x, f.z) then stage:slip(f, if stage.step.waves then 2 else 6) end
 	end
 	-- So do enemies, except the eels, who live there.
 	for _, e in stage.foes do
@@ -243,7 +256,7 @@ local function crossing(plan: { any }): any
 		return nil
 	end
 end
-local BANKS = { { x = 0, y = 0, z = 44 }, { x = 0, y = 0, z = 14 }, { x = 0, y = 0, z = -21 }, { x = 0, y = 0, z = -36 }, { x = 0, y = 0, z = -53 } }
+local BANKS = { { x = 0, y = 0, z = 44 }, { x = 0, y = 0, z = 14 }, { x = 0, y = 0, z = -21 }, { x = 0, y = 0, z = -36 }, { x = 0, y = 0, z = -53, r = 3.5 } } -- the last one only counts beyond its icefall
 
 ---------------------------------------------------------------- 7 The Bell Diver
 local function bellTower(i: number): any
@@ -331,7 +344,7 @@ return {
 			{ id = "wheelC", kind = "wheel", x = 0, y = 20, z = -47, opens = "poolM" },
 		},
 		steps = {
-			{ objective = "story.Water2.1", say = { "story.Water2.a", "story.Water2.b" }, start = fountain, each = Parts.fetch, waves = { { { kind = "Brawler", count = 2 }, { kind = "Thrower", count = 1 } }, { { kind = "Warden", count = 1 }, { kind = "Crab", count = 1 } } } },
+			{ objective = "story.Water2.1", say = { "story.Water2.a", "story.Water2.b" }, start = fountain, waves = { { { kind = "Brawler", count = 2 }, { kind = "Thrower", count = 1 } }, { { kind = "Warden", count = 1 }, { kind = "Crab", count = 1 } } } },
 			{ objective = "story.Water2.2", say = { "story.Water2.c" }, all = { "wheelA" }, solve = function(stage) return Parts.next(stage, { "wheelA" }) end, each = basins, after = { "story.Water2.d" }, quiet = 2 },
 			{
 				objective = "story.Water2.3", hint = "story.Water2.hint1", checkpoint = true, at = { { x = 10, z = 40 }, { x = 4, z = 40 } }, all = { "wheelB" }, start = fountain, each = basins,
@@ -340,7 +353,7 @@ return {
 				solve = function(stage, me) return if me.y > 11 and me.z < -21 then Parts.next(stage, { "wheelB" }) else toRaft(me, 1) end,
 				after = { "story.Water2.e" }, quiet = 2,
 			},
-			{ objective = "story.Water2.4", checkpoint = true, at = { { x = 0, z = -30 }, { x = 6, z = -30 } }, start = fountain, each = basins, spawns = { { x = 0, z = 40 }, { x = 12, z = -20 }, { x = -12, z = -20 } }, waves = { { { kind = "Eel", count = 2 }, { kind = "Dancer", count = 1 } }, { { kind = "Eel", count = 1 }, { kind = "Brawler", count = 2 } } } },
+			{ objective = "story.Water2.4", checkpoint = true, at = { { x = 0, z = -30 }, { x = 6, z = -30 } }, start = fountain, each = basins, solve = down, spawns = { { x = 0, z = 40 }, { x = 12, z = -20 }, { x = -12, z = -20 } }, waves = { { { kind = "Eel", count = 2 }, { kind = "Dancer", count = 1 } }, { { kind = "Eel", count = 1 }, { kind = "Brawler", count = 2 } } } },
 			{
 				objective = "story.Water2.5", hint = "story.Water2.hint2", checkpoint = true, at = { { x = -10, z = 40 }, { x = -4, z = 40 } }, all = { "wheelC" }, start = fountain, each = basins,
 				route = { { x = -14, y = 0, z = 38 }, { x = -28, y = 6, z = 30 }, { x = -39, y = 10, z = 21 }, { x = -50, y = 14, z = 11 }, { x = -50, y = 15.5, z = -6 }, { x = -50, y = 17, z = -20 }, { x = -48, y = 18, z = -38 }, { x = -31, y = 18.5, z = -44 }, { x = -20, y = 20, z = -44 }, { x = 0, y = 20, z = -45 } },
@@ -348,7 +361,7 @@ return {
 				solve = function(stage, me) return if me.y > 18 and me.x > -13 then Parts.next(stage, { "wheelC" }) else toRaft(me, -1) end,
 				after = { "story.Water2.f" },
 			},
-			{ objective = "story.Water2.6", checkpoint = true, at = { { x = 0, z = 14 }, { x = 6, z = 14 } }, start = fountain, each = basins, spawns = { { x = -14, z = 30 }, { x = 14, z = 30 }, { x = 0, z = -30 } }, waves = { { { kind = "Eel", count = 2 }, { kind = "Crab", count = 1 } }, { { kind = "Warden", count = 1 }, { kind = "Dancer", count = 1 }, { kind = "Eel", count = 1 } } }, after = { "story.Water2.g" } },
+			{ objective = "story.Water2.6", checkpoint = true, at = { { x = 0, z = 14 }, { x = 6, z = 14 } }, start = fountain, each = basins, solve = down, spawns = { { x = -14, z = 30 }, { x = 14, z = 30 }, { x = 0, z = -30 } }, waves = { { { kind = "Eel", count = 2 }, { kind = "Crab", count = 1 } }, { { kind = "Warden", count = 1 }, { kind = "Dancer", count = 1 }, { kind = "Eel", count = 1 } } }, after = { "story.Water2.g" } },
 		},
 	},
 	{
@@ -399,7 +412,7 @@ return {
 				solve = crossing({ { beyond = -12.5, edge = 9, to = -21, strikes = { { "bell2", ice = { "b1", "b3" } }, { "mirror1", gone = { "fall1" } }, { "bell3", ice = { "b2" } } } }, { beyond = -30, edge = -30, to = -21, strikes = {} } }) },
 			{ objective = "story.Water6.2", checkpoint = true, at = { { x = 0, z = -21 }, { x = 5, z = -21 } }, spots = BANKS, used = cold, each = swim, spawns = { { x = -40, z = -20 }, { x = 40, z = -20 } }, waves = { { { kind = "Dancer", count = 1 }, { kind = "Eel", count = 1 } }, { { kind = "Eel", count = 1 }, { kind = "Thrower", count = 1 } } } },
 			{ objective = "story.Water6.4", hint = "story.Water6.hint3", say = { "story.Water6.d" }, checkpoint = true, at = { { x = 0, z = -21 }, { x = 5, z = -21 } }, spots = BANKS, used = cold, each = swim, hazards = eels({ "c1", "c2" }, 6), reach = { x = 0, z = -53, r = 5 },
-				solve = crossing({ { beyond = -31, edge = -27, to = -36, strikes = { { "bell4", ice = { "c1" } } } }, { beyond = -41, edge = -60, to = -53, strikes = { { "mirror2", gone = { "fall2" } }, { "bell5", ice = { "c2" } } } }, { beyond = -70, edge = -70, to = -53, strikes = {} } }),
+				solve = crossing({ { beyond = -31, edge = -27, to = -36, strikes = { { "bell4", ice = { "c1" } } } }, { beyond = -48, edge = -60, to = -53, strikes = { { "mirror2", gone = { "fall2" } }, { "bell5", ice = { "c2" } } } }, { beyond = -70, edge = -70, to = -53, strikes = {} } }),
 				after = { "story.Water6.e" } },
 		},
 	},

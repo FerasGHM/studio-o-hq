@@ -5,7 +5,7 @@ local args = require("@lune/process").args
 for _, c in require("../../src/shared/content/Chapters/Water") :: any do
 	if c.id ~= args[1] then continue end
 	local last, h = 0, nil :: any
-	h = Host.chapter(c, { seed = tonumber(args[3]) or 1, level = tonumber(args[2]) or 4.5, rank = 2, kit = Host.kit("Earth", "Fire"), memory = {}, watch = function(kind, info, host)
+	h = Host.chapter(c, { seed = tonumber(args[3]) or 1, level = tonumber(args[2]) or 4.5, rank = 2, kit = if args[5] then Host.kit("Earth") else Host.kit("Earth", "Fire"), memory = {}, watch = function(kind, info, host)
 		if kind == "step" or kind == "failed" or kind == "safe" or kind == "device" or kind == "bossbar" or kind == "fell" or kind == "hint" then
 			local t = host.stage and host.stage.t or 0
 			local me = host.players and host.players[1]

@@ -23,24 +23,6 @@ function Parts.soak(stage: any, deep: (number, number) -> boolean)
 	end)
 end
 function Parts.within(r: { number }, x: number, z: number): boolean return x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4] end
--- An enemy thrown up onto a ledge or a shelf hops down to the nearest player after a moment: enemies do not
--- walk off an edge by themselves, and nobody could reach it there.
-function Parts.fetch(stage: any, dt: number)
-	for _, e in stage.foes do
-		local f = e.f
-		local near, d0 = nil, math.huge
-		for _, o in stage:living() do
-			local d = (o.x - f.x) ^ 2 + (o.z - f.z) ^ 2
-			if d < d0 then near, d0 = o, d end
-		end
-		e.above = if near and f.state == "idle" and f.grounded and f.y > near.y + 6 then (e.above or 0) + dt else 0
-		if e.above > 2 and near then
-			local d = math.max(1, math.sqrt(d0))
-			stage.world.place(f.id, f.x + (near.x - f.x) / d * 1.5, f.y + 0.6, f.z + (near.z - f.z) / d * 1.5)
-			e.above = 1.8
-		end
-	end
-end
 -- What the test player does with a row of devices: the first one that is not on.
 function Parts.next(stage: any, ids: { string }): any
 	for _, id in ids do
