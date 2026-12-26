@@ -39,7 +39,7 @@ function Screens.new(o)
 	local made = 0
 
 	---------------------------------------------------------------- The server and its bodies
-	local session = Session.new(V3.zero, function() end, { countdown = 0, grid = o.grid, ring = o.ring, open = true })
+	local session = Session.new(V3.zero, function() end, { countdown = 0, grid = o.grid, ring = o.ring, open = true, info = { mode = o.mode or "duel" } })
 	s.session = session
 	local put = session.put
 	function session:put(id, at)

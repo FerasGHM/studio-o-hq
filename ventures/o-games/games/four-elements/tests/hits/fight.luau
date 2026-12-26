@@ -37,7 +37,7 @@ function Fight.play(seed, o)
 	-- Bots get their brain from the server's own copy of the rules; made below, because it needs that copy.
 	local slots = {}
 	for i, h in hands do slots[i] = { input = function(self, ...) return self.real:input(...) end }; if not seats[i].player then seats[i].brain = slots[i] end end
-	local s = Screens.new({ seed = seed, seats = seats, ring = ring, grid = if ring then 60 else 30 })
+	local s = Screens.new({ seed = seed, seats = seats, ring = ring, grid = if ring then 60 else 30, mode = if ring then "brawl" else kind })
 	Brain = s.server.server.load("shared/rules/Brain")
 	for i, h in hands do slots[i].real = Brain.new(h.level, roll, h.style) end
 	local fight = s.session.fight
