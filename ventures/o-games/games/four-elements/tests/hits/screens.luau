@@ -61,7 +61,9 @@ function Screens.new(o)
 		local cf = root.CFrame
 		local x, z = edge(cf.X, cf.Z, far)
 		local was = seat.at or cf.Position
-		if wallAt(x, z) and not wallAt(was.X, was.Z) then x, z = was.X, was.Z end
+		if wallAt(x, z) and not wallAt(was.X, was.Z) then -- slides along it, as a body does
+			if not wallAt(x, was.Z) then z = was.Z elseif not wallAt(was.X, z) then x = was.X else x, z = was.X, was.Z end
+		end
 		if x ~= cf.X or z ~= cf.Z then seat.stopped = s.t; root.CFrame = cf + V3.new(x - cf.X, 0, z - cf.Z) end
 		seat.at = root.Position
 	end

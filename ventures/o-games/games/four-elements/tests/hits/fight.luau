@@ -78,6 +78,7 @@ function Fight.play(seed, o)
 		end
 	end
 	local j = Judge.new(s)
+	if o.probe then o.probe(s) end
 	s.run(o.seconds or 30)
 	return j.verdict(), kind, s
 end

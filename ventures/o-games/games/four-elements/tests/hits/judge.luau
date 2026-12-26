@@ -11,7 +11,7 @@ local function flatten(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
 
 function Judge.new(s, placed)
 	local Moves = s.server.server.load("shared/rules/Moves")
-	local j = { faults = {}, counts = {}, screens = {}, truth = {}, blows = {}, losses = {} }
+	local j = { faults = {}, counts = {}, screens = {}, truth = {}, blows = {}, losses = {}, cover = {} }
 	local function count(k, n) j.counts[k] = (j.counts[k] or 0) + (n or 1) end
 	local function fault(code, key, t, detail) table.insert(j.faults, { code = code, key = key, t = t, detail = detail }) end
 	local function moveOf(id, air)
@@ -66,6 +66,16 @@ function Judge.new(s, placed)
 				e.near = a and flatten(f, a)
 			end
 		end
+		-- Blows that the rules let nobody feel: against a raised wall, or against someone who is safe just then.
+		for i, f in fight.fighters do
+			if f.state ~= "active" or not f.move or f.move.shape.kind == "proj" then continue end
+			for n, o in fight.fighters do
+				if o.team ~= f.team and (o.invuln > 0 or fight.arena:wallBetween(f.x, f.z, o.x, o.z)) then
+					j.cover[i * 100 + n] = j.cover[i * 100 + n] or {}
+					table.insert(j.cover[i * 100 + n], s.t)
+				end
+			end
+		end
 		for i, f in fight.fighters do
 			local lost = before[i].hp - f.hp
 			if lost > 0.001 and not told[i] then
@@ -109,6 +119,10 @@ function Judge.new(s, placed)
 	end
 
 	---------------------------------------------------------------- Comparing
+	local function covered(from, id, st)
+		for _, t in j.cover[from * 100 + id] or {} do if math.abs(t - st) < 0.6 then return true end end
+		return false
+	end
 	local function frameAtServer(frames, st)
 		local a, b = 1, #frames
 		while a < b do
@@ -192,6 +206,7 @@ function Judge.new(s, placed)
 					if e.id == seat.id then count("answer waits", wait); count("answers") end
 					if wait > 0.18 then fault("reaction long after the blow", whose, it.t, string.format("%s lands %.2f s before the victim reacts, screen of %d", e.move, wait, seat.id)) end
 					if gap > 3.5 then fault("hit without touching", whose, it.t, string.format("%s is drawn %.1f studs away from fighter %d, screen of %d", e.move, gap, i, seat.id)) end
+				elseif not x and covered(e.id, i, f.st) then count("blows against a wall or a safe fighter")
 				elseif not x and not cut and not (m.ultimate and next(met)) and not safe(scr, i, it.t + e.startup) and gap < -1 and math.abs(b.y - a.y) < 6 and b.state ~= "down" and b.state ~= "dead" and b.state ~= "knocked" and b.state ~= "held" and b.state ~= "cine" and b.state ~= "dash" and not quiet(f.st) then
 					fault("goes through without a hit", whose .. ", " .. tostring(b.state), it.t, string.format("%s, %.1f studs inside, fighter %d, clip %s, screen of %d", e.move, -gap, i, tostring(b.clip), seat.id))
 				end
