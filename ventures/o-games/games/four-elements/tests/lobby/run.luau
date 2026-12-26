@@ -56,9 +56,59 @@ for _, p in Layout.Pads do
 		local at = Layout.padAt(x, z)
 		if at ~= p then table.insert(bad, p.id) end
 	end end
-	if p.id ~= "quick" and p.id ~= "pc" and not Modes.ById[p.id] then table.insert(bad, p.id .. " is no mode") end
+	if p.mode ~= "quick" and p.mode ~= "pc" and not Modes.ById[p.mode] then table.insert(bad, p.id .. " is no mode") end
 end
 C.that("every corner of every battle spot belongs to it", #bad == 0, table.concat(bad, ", "))
+-- Every battle spot lies in open ground: nothing of the lobby stands on it or over it, nothing solid stands
+-- between it and the steps of the Bell, and no shop, gate or temple reaches it. Checked on what is really built.
+do
+	local w = R.new()
+	local k = w.load("client/lobby/world/Kit").new("Lobby", 3)
+	k.folder.Parent = w.workspace
+	w.load("client/lobby/world/Plaza").build(k)
+	for e in Layout.Temples do w.load("client/lobby/world/Temples").build(k, e, true) end
+	local V3 = w.env.Vector3
+	-- Is the point inside this part, with some room round it?
+	local function inside(p, at, room)
+		local q, half = p.CFrame:PointToObjectSpace(at), p.Size / 2
+		return math.abs(q.X) < half.X + room and math.abs(q.Y) < half.Y + room and math.abs(q.Z) < half.Z + room
+	end
+	local parts = {}
+	for _, p in k.folder:GetDescendants() do if p:IsA("BasePart") and p.Transparency < 1 and p.Position.Y + p.Size.Magnitude / 2 > 1.3 then table.insert(parts, p) end end
+	-- The first thing in the way, or nil.
+	local function clear(points, room, solid)
+		for _, at in points do for _, p in parts do
+			if (not solid or p.CanCollide) and (p.Position - at).Magnitude < p.Size.Magnitude / 2 + room + 1 and inside(p, at, room) then return string.format("%s %s at %.0f, %.0f, %.0f", p.ClassName, tostring(p.Material), at.X, at.Y, at.Z) end
+		end end
+		return nil
+	end
+	local WAY = Layout.Ways.battle
+	local over, hidden, close, shops = {}, {}, {}, {}
+	for _, p in Layout.Pads do
+		local column, sight = {}, {}
+		for s = -4, 4 do for o = -4, 4 do for y = 2, 18, 2 do
+			local x, z = Layout.at(WAY, p.side + s / 4 * (p.wide / 2 - 0.4), p.out + o / 4 * (p.deep / 2 - 0.4))
+			table.insert(column, V3.new(x, y, z))
+		end end end
+		local what = clear(column, 0.05, false)
+		if what then table.insert(over, p.id .. " (" .. what .. ")") end
+		local fx, fz = Layout.at(WAY, 0, 22)
+		for i = 0, 60 do table.insert(sight, V3.new(fx, 6, fz):Lerp(V3.new(p.x, 6, p.z), i / 60)) end
+		what = clear(sight, 0.05, true)
+		if what then table.insert(hidden, p.id .. " (" .. what .. ")") end
+		for _, q in Layout.Pads do
+			if p ~= q and math.abs(p.side - q.side) < (p.wide + q.wide) / 2 + 1.8 and math.abs(p.out - q.out) < (p.deep + q.deep) / 2 + 1.8 then table.insert(close, p.id .. " and " .. q.id) end
+		end
+		for _, s in Layout.Stations do if math.sqrt((s.x - p.x) ^ 2 + (s.z - p.z) ^ 2) < s.radius + p.wide / 2 + 6 then table.insert(shops, p.id .. " and " .. s.id) end end
+	end
+	C.that("nothing stands on or over a battle spot", #over == 0, table.concat(over, "; "))
+	C.that("every battle spot is in plain sight of the Bell", #hidden == 0, table.concat(hidden, "; "))
+	C.that("there is room to walk between the battle spots", #close == 0, table.concat(close, "; "))
+	C.that("no battle spot is near a shop or a gate's door", #shops == 0, table.concat(shops, "; "))
+	local n = {}
+	for _, p in Layout.Pads do n[p.mode] = (n[p.mode] or 0) + 1 end
+	C.that("more than one spot for every way to fight", n.duel >= 4 and n["2v2"] >= 2 and n["3v3"] >= 2 and n.brawl >= 2)
+end
 local most = 0
 for _, s in Layout.Stations do most = math.max(most, math.sqrt(s.x ^ 2 + s.z ^ 2)) end
 C.that("the furthest station is 10 seconds from the Bell", most / 22 <= 10, string.format("%.1f s", most / 22))

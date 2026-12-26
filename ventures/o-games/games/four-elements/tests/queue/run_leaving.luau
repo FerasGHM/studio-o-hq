@@ -10,7 +10,7 @@ local function traces(w: any, gone: any): string?
 		local d = lobby.desk
 		if d.spots[gone] or d.quick[gone] or d.pads.on[gone] or d.parties.of[gone] or d.parties.invites[gone] then return "remembered" end
 		for _, list in d.searching do if table.find(list, gone) then return "still searching" end end
-		for _, pad in d.pads.pads do if pad.since[gone] or pad.pressed[gone] or pad.offered[gone] then return "on a pad" end end
+		for _, pad in d.pads.pads do if pad.since[gone] or pad.pressed[gone] then return "on a pad" end end
 	end
 	for name, map in w.maps do if string.match(name, "^queue:") then for _, v in map do if v.dies > w.t then for _, p in v.value.people do if p.id == gone.UserId then return "in the shared queue" end end end end end end
 	return nil
@@ -100,12 +100,16 @@ every("Duel pad: quits, and a third player takes the place", 3, 1, 12, 0.1, 20, 
 	stand(w, p[1], "duel", 1, 0.9); stand(w, p[2], "duel", 2, 1)
 	for t = 1, 14 do w:at(t + 0.5, function() if p[3].lobby and not w.lobbies[1].desk.spots[p[3]] then p[3].lobby.desk:stand(p[3], "duel", 1) end end) end
 end, { 2 })
-every("2v2 pad with buttons: one of three quits", 3, 1, 26, 0.1, 65, function(w, p)
+every("2v2 pad: one of three quits", 3, 1, 24, 0.1, 25, function(w, p)
 	for i = 1, 3 do w:enter(p[i], w.lobbies[1]) end
 	stand(w, p[1], "2v2", 1, 1); stand(w, p[2], "2v2", 1, 1.5); stand(w, p[3], "2v2", 2, 2)
-	for i = 1, 3 do press(w, p[i], "fill", 23 + i * 0.4) end
 end, { 2, 3 })
-every("Brawl pad: one of five quits", 5, 2, 13, 0.1, 15, function(w, p)
+every("2v2 pad, all press START NOW: one of three quits", 3, 1, 8, 0.05, 25, function(w, p)
+	for i = 1, 3 do w:enter(p[i], w.lobbies[1]) end
+	stand(w, p[1], "2v2", 1, 1); stand(w, p[2], "2v2", 1, 1.5); stand(w, p[3], "2v2", 2, 2)
+	for i = 1, 3 do press(w, p[i], "fill", 4 + i * 0.4) end
+end, { 2, 3 })
+every("Brawl pad: one of five quits", 5, 2, 24, 0.1, 25, function(w, p)
 	for i = 1, 5 do w:enter(p[i], w.lobbies[1]); stand(w, p[i], "brawl", 1, 0.5 + i * 0.1) end
 end, { 1, 3, 4, 5 })
 do
@@ -119,7 +123,7 @@ do
 		w:at(step * 0.1, function() w:quit(b) end)
 		w:run(70)
 		-- Either the fight had begun (the match gives the missing player's seat to a Trainee) or a waits on, with the buttons.
-		if not a.server and not (lobby.desk.pads.on[a] and World.last(a, "pad").offer) then bad += 1 end
+		if not a.server and not (lobby.desk.pads.on[a] and World.last(a, "pad").offer and World.last(a, "pad").ends == nil) then bad += 1 end
 		if traces(w, b) and not b.server then bad += 1 end
 	end
 	C.that("Duel pad: the other one quits at any moment: fight, or keep waiting with the buttons", bad == 0)

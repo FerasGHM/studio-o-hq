@@ -5,7 +5,7 @@ local C = require("../lib/check")
 local R = require("./roblox")
 local World = require("./world")
 local Saves = require("./saves")
-local SCREENS = { "menu", "play", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" }
+local SCREENS = { "menu", "more", "play", "versus", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" }
 
 for _, who in { "new", "middle", "all" } do
 	local w = World.new(R, { touch = true, save = Saves[who] })
@@ -42,36 +42,37 @@ local function path(what, taps, good)
 end
 local function called(name, a, b) return function() return w.called[name] ~= nil and (a == nil or w.last[2] == a) and (b == nil or w.last[3] == b) end end
 local function seen(name) return function() local o = w.find(name); return o ~= nil and w.seen(o) end end
-for _, m in { "duel", "2v2", "3v3", "brawl" } do path("Quick Match " .. m, { "Door_play", "Mode_" .. m, "Find" }, called("play", m)) end
-for _, n in { 0, 1, 8 } do path("PC level " .. n, { "Door_play", "Level" .. n, "StartPc" }, called("pc", n)) end
-path("change a set", { "Door_sets", "TideShell" }, called("setSave"))
-path("see a skill's price", { "Door_skills", "Tab_Fire" }, seen("Buy"))
-path("buy another element", { "Door_skills", "Tab_Air" }, seen("BuyElement"))
+for _, m in { "duel", "2v2", "3v3", "brawl" } do path("Quick Match " .. m, { "Door_play", "Mode_" .. m }, called("play", m)) end
+for _, n in { 0, 1, 8 } do path("PC level " .. n, { "Door_play", "Open_versus", "Level" .. n }, called("pc", n)) end
+path("change a set", { "Door_sets", "Backdraft" }, called("setSave"))
+path("see a skill's price", { "Door_sets", "MoreSkills", "Tab_Fire" }, seen("Buy"))
+path("buy another element", { "Door_sets", "MoreSkills", "Tab_Air" }, seen("BuyElement"))
 path("the story", { "Door_story" }, function() local p = w.gui:FindFirstChild("Panel"); for _, o in p:GetDescendants() do if string.match(o.Name, "^Play_") then return true end end return false end)
-for i, lv in { "Challenger", "Champion", "Legend" } do path("Guardians, " .. lv, { "Door_guardians", "Tab_" .. lv }, seen("Fight")) end
-path("fight a Guardian", { "Door_guardians", "Tab_Challenger", "Fight" }, called("guardian"))
-path("the quests", { "Door_quests" }, function() return w.load("client/lobby/Panel").now() == "quests" end)
-path("the profile", { "Door_profile" }, function() return w.load("client/lobby/Panel").now() == "profile" end)
-path("the looks to wear", { "Door_profile", "Tab_looks" }, seen("ToShop"))
-path("the settings", { "Door_settings" }, function() return w.load("client/lobby/Panel").now() == "settings" end)
+for i, lv in { "Challenger", "Champion", "Legend" } do path("Guardians, " .. lv, { "Door_play", "Open_guardians", "Tab_" .. lv }, seen("Fight")) end
+path("fight a Guardian", { "Door_play", "Open_guardians", "Fight" }, called("guardian"))
+path("the quests", { "Door_more", "Door_quests" }, function() return w.load("client/lobby/Panel").now() == "quests" end)
+path("the profile", { "Door_more", "Door_profile" }, function() return w.load("client/lobby/Panel").now() == "profile" end)
+path("the looks to wear", { "Door_more", "Door_profile", "Tab_looks" }, seen("ToShop"))
+path("the settings", { "Door_more", "Door_settings" }, function() return w.load("client/lobby/Panel").now() == "settings" end)
+path("one step back", { "Door_play", "Open_versus", "PageBack" }, function() return w.load("client/lobby/Panel").now() == "play" end)
 path("the shop", { "Door_shop" }, function() return w.load("client/lobby/Panel").now() == "shop" end)
 C.that("no warnings on the way", #w.warnings == 0, w.warnings[1])
 
 -- The profile: totals, the split by type, and what is only shown when there is any.
 local function texts(o) local out = {}; for _, x in o:GetDescendants() do if x.ClassName == "TextLabel" then table.insert(out, x.Text) end end return table.concat(out, " ") end
-path("the profile's battles", { "Door_profile" }, seen("Row_duel"))
+path("the profile's battles", { "Door_more", "Door_profile" }, seen("Row_duel"))
 C.that("totals: 22 played, 12 won, 7 lost", texts(w.find("Total_battlesPlayed")) == "22 Battles played" and texts(w.find("Total_battlesWon")) == "12 Won" and texts(w.find("Total_battlesLost")) == "7 Lost")
 C.that("duels from both ways are one row", #w.find("Row_duel"):GetChildren() > 0 and string.find(texts(w.find("Row_duel")), "Duel") ~= nil and string.find(texts(w.find("Row_duel")), "7") ~= nil and string.find(texts(w.find("Row_duel")), "4") ~= nil, texts(w.find("Row_duel")))
 C.that("Guardian Fights have their own row", w.find("Row_guardian") ~= nil)
 C.that("draws, early exits and older battles are said", string.find(texts(w.gui.Panel), "Drawn 1 Left early 2 Older battles 3") ~= nil)
 local fresh = World.new(R, { touch = true, save = Saves.new })
-fresh.start(); fresh.pass(3); fresh.tap("Menu"); fresh.tap("Door_profile")
+fresh.start(); fresh.pass(3); fresh.tap("Menu"); fresh.tap("Door_more"); fresh.tap("Door_profile")
 C.that("a new player sees zeros and what to do", fresh.find("Row_duel") == nil and texts(fresh.find("Total_battlesPlayed")) == "0 Battles played" and not string.find(texts(fresh.gui.Panel), "Left early"))
 
 -- Versus PC starts at the level the server suggests.
 local w2 = World.new(R, { touch = true, save = Saves.middle, botLevel = 6 })
 w2.start(); w2.pass(3)
-w2.tap("Menu"); w2.tap("Door_play"); w2.tap("StartPc")
+w2.tap("Menu"); w2.tap("Door_play"); w2.tap("Open_versus"); w2.tap("StartPc")
 C.that("Versus PC offers the suggested level", w2.called.pc == 1 and w2.last[2] == 6)
 
 -- Won an element and left before choosing: the lobby asks, and the choice counts.
@@ -86,30 +87,37 @@ C.that("the choice is kept and the window goes", w4.called.claim == 1 and w4.sav
 C.that("no warnings from the choice", #w4.warnings == 0, w4.warnings[1])
 
 -- The private test version: one button, everything open, nothing owned by it.
-C.that("no test button in any other version", not w.seen(w.find("Test")) and w.load("client/common/Save").data().tester == nil)
+C.that("no test button in any other version", w.find("Powers").Text == "POWERS" and w.load("client/common/Save").data().tester == nil)
 local w5 = World.new(R, { touch = true, save = Saves.new, testing = true })
 w5.start(); w5.pass(3)
 local Free = require("../../src/shared/economy/Profile")
 local function plain() local p = Free.copy(w5.save); p.tester = nil; return p end
 local own, ownKit = plain(), Free.kit(w5.save)
-C.that("own set until the button is pressed", #ownKit.sets == 1 and w5.seen(w5.find("Test")))
-w5.tap("Test"); w5.pass(0.2)
+C.that("own set until the button is pressed", #ownKit.sets == 1 and w5.seen(w5.find("Powers")))
+w5.tap("Powers"); w5.pass(0.2)
 C.that("the button opens two sets", w5.load("client/lobby/Panel").now() == "test" and #Free.kit(w5.save).sets == 2 and Free.setCount(w5.save) == 2)
 local count = 0
-for _, e in { "Fire", "Water", "Earth", "Air" } do
-	w5.tap("Tab_" .. e); w5.pass(0.1)
-	for _, c in w5.find("Scroll"):GetChildren() do if c.ClassName == "TextButton" then count += 1 end end
+for _, place in { "Place1", "Place4" } do
+	w5.tap(place); w5.pass(0.1)
+	for _, e in { "Fire", "Water", "Earth", "Air" } do
+		w5.tap("Tab_" .. e); w5.pass(0.1)
+		for _, c in w5.find("Scroll"):GetChildren() do if c.ClassName == "TextButton" then count += 1 end end
+	end
 end
 C.that("all 20 skills and 12 ultimates are there", count == 32, tostring(count))
 w5.tap("Set2"); w5.pass(0.1)
-for _, id in table.clone(Free.kit(w5.save).sets[2].skills) do if #Free.kit(w5.save).sets[2].skills > 1 then w5.tap("Tab_" .. Free.kit(w5.save).sets[2].lead); w5.pass(0.1); w5.tap(id); w5.pass(0.1) end end
-w5.tap("Tab_Air"); w5.pass(0.1); w5.tap("Crescent"); w5.pass(0.1); w5.tap("Tempest"); w5.pass(0.1)
+w5.tap("Place2"); w5.pass(0.1); w5.tap("Tab_Air"); w5.pass(0.1); w5.tap("Crescent"); w5.pass(0.1)
+C.that("a tapped place takes the next skill, the others stay", Free.kit(w5.save).sets[2].skills[2] == "Crescent" and Free.kit(w5.save).sets[2].skills[1] ~= "Crescent" and #Free.kit(w5.save).sets[2].skills == 3)
+w5.tap("Place1"); w5.pass(0.1)
+w5.tap("Tab_Air"); w5.pass(0.1); w5.tap("Crescent"); w5.pass(0.1)
+C.that("a skill already taken is not taken twice", Free.kit(w5.save).sets[2].skills[1] ~= "Crescent")
+w5.tap("Place4"); w5.pass(0.1); w5.tap("Tab_Air"); w5.pass(0.1); w5.tap("Tempest"); w5.pass(0.1)
 local two = Free.kit(w5.save).sets[2]
 C.that("skills and ultimates nobody owns can be taken", table.find(two.skills, "Crescent") ~= nil and two.ult == "Tempest", table.concat(two.skills, " ") .. " " .. two.ult)
 C.that("what the player owns did not change", Free.same(plain(), own))
 w5.tap("TestOff"); w5.pass(0.2)
 C.that("back to the own sets", Free.same(Free.kit(w5.save), ownKit) and w5.load("client/lobby/Panel").now() == nil)
-w5.tap("Test"); w5.pass(0.2)
+w5.tap("Powers"); w5.pass(0.2)
 C.that("the free sets are remembered", Free.kit(w5.save).sets[2].ult == "Tempest")
 C.that("no warnings from the test version", #w5.warnings == 0, w5.warnings[1])
 
@@ -123,8 +131,11 @@ C.that("searching: PLAY is away, Cancel is there", not w3.seen(w3.find("Play")) 
 w3.tap("Cancel")
 queue:Fire("cancelled", { why = "player" }); w3.pass(0.5)
 C.that("cancelled: PLAY is back", w3.called.cancel == 1 and w3.seen(w3.find("Play")))
-queue:Fire("pad", { on = true, pad = "duel", places = 1, sides = { { "1" }, {} }, sets = {}, offer = true }); w3.pass(0.5)
-C.that("on a battle spot alone: fill with Trainees or Quick Match", w3.find("Fill") ~= nil and w3.find("Quick") ~= nil)
+queue:Fire("pad", { on = true, pad = "duel2", mode = "duel", places = 1, sides = { { "1" }, {} }, sets = {}, count = 1, most = 2, need = 1, ready = 0, offer = true }); w3.pass(0.5)
+C.that("on a battle spot alone: start or Quick Match", w3.find("Fill") ~= nil and w3.find("Quick") ~= nil)
+queue:Fire("pad", { on = true, pad = "brawl2", mode = "brawl", places = 12, sides = { { "1", "2", "3", "4" }, {} }, sets = {}, count = 4, most = 12, need = 0, ready = 0, ends = w3.now + 9, offer = true }); w3.pass(0.5)
+local function status() return w3.find("Status"):FindFirstChildOfClass("TextLabel").Text end
+C.that("four in a Brawl: how many, the countdown, and START", string.find(status(), "4 in%. Starts in %d") ~= nil and w3.find("Fill") ~= nil, status())
 w3.tap("Fill")
 C.that("the tap reaches the server", w3.called.pad == 1)
 queue:Fire("pad", { on = false }); w3.pass(0.5)

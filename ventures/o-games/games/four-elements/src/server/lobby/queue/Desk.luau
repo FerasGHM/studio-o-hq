@@ -37,10 +37,11 @@ local PARTY_BONUS = 0.25 -- skill added for each extra party member, who can pla
 local NOVICE = 15 -- fights; below this a pad shows the hint about Quick Match
 local STUCK = 50 -- seconds of travelling after which a player is free again
 
-function Desk.new(env: Env, modes: { [string]: any }, rules: Rules, content: any, rng: any)
+-- spots: { id, mode? }, the battle spots of this lobby (shared/lobby/Layout.Pads).
+function Desk.new(env: Env, modes: { [string]: any }, rules: Rules, content: any, rng: any, spots: { Pads.Spot })
 	local self = setmetatable({
 		env = env, modes = modes, rules = rules,
-		pads = Pads.new(modes, rules), parties = Parties.new(env.id), seats = Seats.new(content, rng, env.now),
+		pads = Pads.new(spots, modes), parties = Parties.new(env.id), seats = Seats.new(content, rng, env.now),
 		spots = {} :: { [Who]: Spot }, quick = {} :: { [Who]: boolean }, -- quick: standing on the Quick Match pad
 		searching = {} :: { [string]: { Who } }, search = nil :: any, watchers = {} :: { (any) -> () },
 	}, Desk)
@@ -52,7 +53,7 @@ function Desk.new(env: Env, modes: { [string]: any }, rules: Rules, content: any
 	}, rules, modes)
 	return self
 end
-export type Desk = typeof(Desk.new(nil :: any, nil :: any, nil, nil, nil))
+export type Desk = typeof(Desk.new(nil :: any, nil :: any, nil, nil, nil, {}))
 
 local function names(list: { Who }): { any }
 	local out = {}
@@ -278,9 +279,11 @@ function Desk.stand(self: Desk, p: Who, pad: string, side: number): boolean
 		if spot.kind == "search" then env.toast(p, "queue.searching") end
 		return false
 	end
-	if not env.open(pad) then env.toast(p, "queue.closed"); return false end
+	local known = self.pads.pads[pad]
+	if not known then return false end
+	if not env.open(known.mode) then env.toast(p, "queue.closed"); return false end
 	if not self.pads:stand(p, pad, side, env.now()) then env.toast(p, "queue.full"); return false end
-	self.spots[p] = { kind = "pad", mode = pad, at = env.now() }
+	self.spots[p] = { kind = "pad", mode = known.mode, at = env.now() }
 	if info.fights < NOVICE then env.toast(p, "queue.nomatching") end
 	self:_show()
 	return true
@@ -292,24 +295,30 @@ function Desk.step(self: Desk, p: Who)
 	if self.env.present(p) then self.env.tell(p, "pad", { on = false }) end
 	self:_show()
 end
--- The two buttons after 20 seconds.
+-- The two buttons: START NOW ("fill": empty places get Trainees) and Quick Match.
 function Desk.answer(self: Desk, p: Who, what: string): boolean
-	if not self.pads:offered(p) then return false end
+	local pad = self.pads.on[p] :: any
+	if not pad then return false end
 	if what == "quick" then
-		local good = self:play(p, (self.pads.on[p] :: any).id)
+		local good = self:play(p, pad.mode)
 		self:_show()
 		return good
 	end
-	local pad = self.pads.on[p] :: any
-	self.pads:fill(p)
-	if pad.places > 1 and pad.id ~= "brawl" and (#pad.sides[1] == 0 or #pad.sides[2] == 0) then self.env.toast(p, "queue.otherside") end
-	return true
+	return self.pads:press(p)
 end
 function Desk.state(self: Desk, id: string): any
 	local pad = self.pads.pads[id]
-	local sets = {}
-	for _, p in Pads.standing(pad) do sets[tostring(p.UserId)] = setsOf(self, p) end
-	return { pad = id, places = pad.places, sides = { ids(pad.sides[1]), ids(pad.sides[2]) }, sets = sets, ends = pad.ends }
+	local all, sets = Pads.standing(pad), {}
+	for _, p in all do sets[tostring(p.UserId)] = setsOf(self, p) end
+	return {
+		pad = id, mode = pad.mode, places = pad.places, sides = { ids(pad.sides[1]), ids(pad.sides[2]) }, sets = sets, ends = pad.ends,
+		count = #all, most = Pads.most(pad), need = self.pads:need(pad), ready = Pads.ready(pad),
+	}
+end
+function Desk.states(self: Desk): { any }
+	local out = {}
+	for id in self.pads.pads do table.insert(out, self:state(id)) end
+	return out
 end
 -- Tells the lobby and the people standing there about every pad that changed.
 function Desk._show(self: Desk)
@@ -318,28 +327,30 @@ function Desk._show(self: Desk)
 		local state = self:state(id)
 		for _, fn in self.watchers do self.env.spawn(function() fn(state) end) end
 		for _, p in Pads.standing(self.pads.pads[id]) do
-			self.env.tell(p, "pad", { on = true, pad = id, sides = state.sides, places = state.places, ends = state.ends, offer = self.pads:offered(p), pressed = self.pads.pads[id].pressed[p] == true })
+			local mine = table.clone(state)
+			mine.on, mine.offer, mine.pressed = true, true, self.pads.pads[id].pressed[p] == true
+			self.env.tell(p, "pad", mine)
 		end
 	end
 end
 function Desk._begin(self: Desk, s: Pads.Start)
 	local all = table.clone(s.sides[1])
 	table.move(s.sides[2], 1, #s.sides[2], #all + 1, all)
-	local level = math.clamp(math.round(mean(self, all, s.pad)), 1, 8)
+	local level = math.clamp(math.round(mean(self, all, s.mode)), 1, 8)
 	local ticket
-	if s.pad == "brawl" then
-		ticket = self.seats:brawl("pad", ids(all), if s.fill then math.max(0, self.modes.brawlBots - #all) else 0, most(self, all), level)
+	if s.mode == "brawl" then
+		ticket = self.seats:brawl("pad", ids(all), math.max(0, self.modes.brawlPadBots - #all), most(self, all), level)
 	else
 		local sums, bots = { 0, 0 }, { 0, 0 }
 		for side = 1, 2 do
 			for _, p in s.sides[side] do sums[side] += setsOf(self, p) end
-			bots[side] = self.modes[s.pad].size - #s.sides[side]
+			bots[side] = self.modes[s.mode].size - #s.sides[side]
 		end
-		ticket = self.seats:teams(s.pad, "pad", { ids(s.sides[1]), ids(s.sides[2]) }, Pairing.botSets(sums, bots, most(self, all) > 1), level)
+		ticket = self.seats:teams(s.mode, "pad", { ids(s.sides[1]), ids(s.sides[2]) }, Pairing.botSets(sums, bots, most(self, all) > 1), level)
 	end
 	parties(self, ticket, all)
 	for _, p in all do self.spots[p] = { kind = "travel", at = self.env.now() } end
-	self.env.spawn(function() self:_go(all, s.pad, ticket) end)
+	self.env.spawn(function() self:_go(all, s.mode, ticket) end)
 end
 
 ---------------------------------------------------------------- Parties
@@ -425,9 +436,7 @@ end
 -- Call a few times a second.
 function Desk.tick(self: Desk)
 	local now = self.env.now()
-	local starts, offers = self.pads:tick(now)
-	for _, p in offers do self.pads.changed[(self.pads.on[p] :: any).id] = true end
-	for _, s in starts do self:_begin(s) end
+	for _, s in self.pads:tick(now) do self:_begin(s) end
 	self:_show()
 	for p, spot in self.spots do if spot.kind == "travel" and now - spot.at > STUCK then self:_free({ p }, "travel") end end
 end

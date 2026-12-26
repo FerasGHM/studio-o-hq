@@ -6,6 +6,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Bus = require(Shared.api.Bus)
 local Net = require(Shared.api.Net)
 local Modes = require(Shared.content.Modes)
+local Text = require(Shared.api.Text)
 local Skills = require(Shared.content.Skills)
 local Temples = require(Shared.economy.Temples)
 local Layout = require(Shared.lobby.Layout)
@@ -32,6 +33,8 @@ local pads: { [string]: any } = {}
 local padSigns: { [string]: TextLabel } = {}
 local setSigns: { [number]: BillboardGui } = {}
 local ring: string? = nil -- the element whose practice ring the player is in
+local near: string? = nil -- the station the button is for
+local on: string? = nil -- the battle spot they stand on
 local asked: string? = nil -- the move to start with, when they came from "Try"
 
 local function root(): BasePart?
@@ -44,15 +47,19 @@ local function before(e: string, out: number): CFrame
 end
 
 ---------------------------------------------------------------- Practice rings
-local function enter(e: string)
+local function bench(e: string): boolean
 	if not dummies[e] then
 		local at = Plaza.frame(Layout.Temples[e].way, 0, Layout.RING.out + 5, Y + 3.2) * CFrame.Angles(0, math.pi, 0)
 		local m = Rigs.make("dummy", e, at, workspace)
-		if not m then return end
+		if not m then return false end
 		dummies[e] = { model = m, at = at }
 	end
 	local x, z = Layout.at(Layout.Temples[e].way, 0, Layout.RING.out)
 	Trial.open(Vector3.new(x, Y + 0.3, z), { dummies[e] })
+	return Trial.on()
+end
+local function enter(e: string)
+	if not bench(e) then return end
 	local skills, ult = Skills.of("skill", e, "basic"), Skills.of("ult", e, "basic")[1]
 	local want = asked
 	asked = nil
@@ -82,6 +89,33 @@ function Nav.try(id: string)
 	World.place(before(it.element, Layout.RING.out - 6))
 end
 
+-- The guide's lesson in a practice ring. Until Nav.leave the plaza's own prompts wait. `gone` runs when the
+-- player's body is lost. False when it cannot open.
+local lesson: { element: string, gone: () -> () }? = nil
+function Nav.practise(e: string, kit: any, drill: any, each: (any, { any }, any, number) -> (), gone: () -> ()): boolean
+	if ring then Trial.close(); ring = nil end
+	Home.prompt(nil)
+	near, on = nil, nil
+	World.place(before(e, Layout.RING.out - 6))
+	if not bench(e) then return false end
+	lesson = { element = e, gone = gone }
+	Trial.teach(kit, drill, each)
+	return true
+end
+function Nav.leave()
+	lesson = nil
+	Trial.close()
+	-- Back to the plaza, looking at the battle spots.
+	local x, z = Layout.at(Layout.Ways.battle, 0, 27)
+	World.place(CFrame.lookAt(Vector3.new(x, 3.4, z), Vector3.new(x * 2, 3.4, z * 2)))
+end
+local function watch(at: Vector3)
+	local l = lesson :: { element: string, gone: () -> () }
+	if not Trial.on() then l.gone(); return end
+	local x, z = Layout.at(Layout.Temples[l.element].way, 0, Layout.RING.out)
+	if (Vector3.new(x, at.Y, z) - at).Magnitude > 34 then World.place(before(l.element, Layout.RING.out - 6)) end
+end
+
 ---------------------------------------------------------------- Mentors
 function Nav.talk(e: string, n: number?)
 	local t, d, at = Layout.Temples[e], Save.data(), n or 1
@@ -109,7 +143,6 @@ local function use(s: Layout.Station): (string?, (() -> ())?)
 	if not screen then return nil, nil end
 	return say("use_" .. s.id), function() Bus.fire("open", screen, if s.id == "vip" or s.id == "limited" then s.id else nil) end
 end
-local near: string? = nil
 local function stations(at: Vector3)
 	local best, dist = nil :: Layout.Station?, math.huge
 	for _, s in Layout.Stations do
@@ -123,13 +156,12 @@ local function stations(at: Vector3)
 	near = key
 	if best and key then Home.prompt(use(best)) else Home.prompt(nil) end
 end
-local on: string? = nil
 local function spots(at: Vector3)
 	local p = Layout.padAt(at.X, at.Z)
 	local id = p and p.id
 	if id == on then return end
 	on = id
-	if id == "quick" then Bus.fire("open", "play") elseif id == "pc" then Bus.fire("open", "play", "pc") end
+	if id == "quick" then Bus.fire("open", "play") elseif id == "pc" then Bus.fire("open", "versus") end
 end
 
 ---------------------------------------------------------------- Signs and spots
@@ -141,12 +173,14 @@ local function sign(name: string, text: string, tint: Color3, size: number, far:
 	local at = find(name)
 	return if at then Kit.sign(World.kit :: any, at, text, tint, size, far) else nil
 end
-local function padText(id: string): string
-	local s = pads[id]
-	local name = if id == "quick" then say("quick") elseif id == "pc" then say("pc") else Modes.ById[id].name
-	if not s then return name end
-	if s.ends then return say("padSoon", { mode = name, n = math.max(0, math.ceil(s.ends - workspace:GetServerTimeNow())) }) end
-	return say("padCount", { mode = name, got = #s.sides[1] + #s.sides[2], n = if id == "brawl" then s.places else s.places * 2 })
+-- Two lines a child can read from the Bell: what it is, and how many are in or when it starts.
+local function padText(p: Layout.Pad): string
+	local s = pads[p.id]
+	local name = string.upper(if p.mode == "quick" then say("quick") elseif p.mode == "pc" then say("pc") else Modes.ById[p.mode].name)
+	if p.mode == "quick" or p.mode == "pc" then return name end
+	if not s or s.count == 0 then return name .. "\n" .. say("padEmpty") end
+	if s.ends then return name .. "\n" .. Text.get("queue.spotStarts", { got = s.count, n = math.max(0, math.ceil(s.ends - workspace:GetServerTimeNow())) }) end
+	return name .. "\n" .. Text.get("queue.spotWait", { n = math.max(1, s.need) })
 end
 -- On a challenge spot everyone sees how many sets each fighter brings.
 local function setCounts()
@@ -217,19 +251,26 @@ function Nav.open()
 		end)
 	end
 	for _, p in Layout.Pads do
-		local l = sign("Pad_" .. p.id, padText(p.id), if p.id == "quick" then Panel.GO else Ui.PAPER, 2.6, if p.id == "quick" then 110 else 64)
+		local l = sign("Pad_" .. p.id, padText(p), if p.id == "quick" then Panel.GO else Ui.PAPER, if p.sides > 1 or p.places > 1 then 3 else 2, 110)
 		if l then padSigns[p.id] = l end
 	end
 	local turn = 0
 	task.spawn(function()
 		while World.showing == "lobby" do
 			local r = root()
-			if r and not Panel.now() then
+			if r and lesson then
+				watch(r.Position)
+			elseif r and not Panel.now() then
 				rings(r.Position)
 				stations(r.Position)
 				spots(r.Position)
 			end
-			for id, l in padSigns do l.Text = padText(id) end
+			for _, p in Layout.Pads do
+				local l, s = padSigns[p.id], pads[p.id]
+				if not l then continue end
+				l.Text = padText(p)
+				l.TextColor3 = if s and s.ends then Ui.GOLD elseif p.id == "quick" or (s and s.count > 0) then Panel.GO else Ui.PAPER
+			end
 			turn += 1
 			if r and turn % 20 == 1 then
 				setCounts()

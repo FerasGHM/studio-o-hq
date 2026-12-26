@@ -4,15 +4,16 @@
 --
 -- For the lobby's server:
 --   Queue.stand(player, pad, side) -> false when there is no place; Queue.step(player)
---     pad: "duel" | "2v2" | "3v3" | "brawl", or "quick" for the Quick Match pad. side: 1 or 2.
---   Queue.onPad(fn), Queue.pads(): { pad, places, sides = { { userId }, { userId } }, sets = { ["userId"] = n }, ends? }
+--     pad: an id from shared/lobby/Layout.Pads, or "quick" for the Quick Match pad. side: 1 or 2.
+--   Queue.onPad(fn), Queue.pads(): { pad, mode, places, sides = { { userId }, { userId } }, sets = { ["userId"] = n }, ends?,
+--       count, most, need, ready }   people there, most that fit, how many more start the countdown, how many pressed START NOW
 --     ends: server time (workspace:GetServerTimeNow) at which the battle starts
 --   Queue.party(player): everyone in the party, the player included
 --   Boot.start({ joined = Queue.joined, leaving = Queue.leave })
 -- What the client gets on Net.Queue: kind, info
 --   "searching" { mode, since, players = { { id, name } } }    "found" { mode }
 --   "cancelled" { why = "player" | "party" | "travel" }
---   "pad" { on, pad, places, sides, ends?, offer, pressed }    offer: show "Fill with Trainees" and "Quick Match"
+--   "pad" { on, offer, pressed, and the state above }           offer: show START NOW (action pad "fill") and Quick Match
 --   "party" { members = { { id, name } }, from = { id, name }? }  empty = no party; from: who invites
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -22,6 +23,7 @@ local Arenas = require(Shared.content.Arenas)
 local Modes = require(Shared.content.Modes)
 local Skills = require(Shared.content.Skills)
 local Profile = require(Shared.economy.Profile)
+local Layout = require(Shared.lobby.Layout)
 local Moves = require(Shared.rules.Moves)
 local Server = script.Parent.Parent.Parent
 local Actions = require(Server.common.Actions)
@@ -39,7 +41,7 @@ local Queue = {}
 -- Numbers from content/Modes, or the live value when one is set.
 local rules = setmetatable({}, { __index = function(_, key) return Config.number("Modes.Queue." .. key, (Modes.Queue :: any)[key]) end }) :: any
 local modes = table.clone(Modes.ById) :: any
-modes.brawlBots = Modes.Brawl.bots
+modes.brawlBots, modes.brawlPadBots = Modes.Brawl.bots, Modes.Brawl.padBots
 
 local desk = Desk.new({
 	now = function() return workspace:GetServerTimeNow() end,
@@ -74,7 +76,7 @@ local desk = Desk.new({
 	toast = function(p, key, args) Net.Toast:FireClient(p, key, args) end,
 	log = function(p, info) Analytics.log(p, "queue_wait", info) end,
 	hold = Open.hold, taken = Open.taken, list = Open.list, keep = Open.KEEP,
-}, modes, rules, { Skills = Skills, Moves = Moves }, Random.new())
+}, modes, rules, { Skills = Skills, Moves = Moves }, Random.new(), Layout.Pads :: any)
 
 function Queue.start()
 	Actions.on("play", function(p, mode) return desk:play(p, mode) end)
@@ -103,11 +105,7 @@ end
 function Queue.stand(p: Player, pad: string, side: number): boolean return desk:stand(p, pad, side) end
 function Queue.step(p: Player) desk:step(p) end
 function Queue.onPad(fn: (any) -> ()) table.insert(desk.watchers, fn) end
-function Queue.pads(): { any }
-	local out = {}
-	for _, id in { "duel", "2v2", "3v3", "brawl" } do table.insert(out, desk:state(id)) end
-	return out
-end
+function Queue.pads(): { any } return desk:states() end
 function Queue.joined(p: Player) desk:joined(p) end
 function Queue.leave(p: Player) desk:leave(p) end
 function Queue.party(p: Player): { Player } return desk.parties:members(p) end

@@ -11,7 +11,9 @@ function Room.open(o)
 	local size = ({ duel = 1, ["2v2"] = 2, ["3v3"] = 3, brawl = 0 })[o.mode]
 	for i = 1, o.people do table.insert(seats, { userId = 100 + i, team = (i - 1) % 2 + 1, party = if i % 2 == 1 then 1 else 2 }) end
 	for i = o.people + 1, size * 2 do table.insert(seats, { team = (i - 1) % 2 + 1, botLevel = 3 }) end
-	local w = World.new({ seed = o.seed, ticket = { kind = "match", mode = o.mode, arena = o.arena, source = "quick", seats = seats, setCount = o.sets or 1 }, frame = o.frame, screen = o.screen })
+	for _ = 1, o.bots or 0 do table.insert(seats, { team = #seats + 1, botLevel = 3 }) end
+	if o.mode == "brawl" then for i, s in seats do s.team = i end end
+	local w = World.new({ seed = o.seed, ticket = { kind = "match", mode = o.mode, arena = o.arena, source = o.source or "quick", seats = seats, setCount = if o.source == "pad" then nil else o.sets or 1 }, frame = o.frame, screen = o.screen })
 	Hands.listen(w)
 	w.people = {}
 	function w.arrive(i)
