@@ -103,9 +103,12 @@ function Anim.striking(at: Vector3, not_: Model?, only: Model?): (string?, Model
 	for model, r in rigs do
 		if model == not_ or (only and model ~= only) or not r.act or not r.act.foe or not r.name then continue end
 		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not root or r.t < r.a - 0.1 or r.t > r.a + (r.act.late or 0.3) then continue end
+		-- When the blow's event names the striker, the server has already said it hit: allow a slow connection
+		-- its time, and do not ask again where the victim stands.
+		if not root or r.t < r.a - 0.1 or r.t > r.a + math.max(r.act.late or 0.3, if only then 0.6 else 0) then continue end
+		if only then return r.name, model end
 		local to = (at - root.Position) * Vector3.new(1, 0, 1)
-		if to.Magnitude < math.min(best, r.act.far or 20) and (to.Magnitude < 4 or to.Unit:Dot(root.CFrame.LookVector) > 0.2) then best, name, who = to.Magnitude, r.name, model end
+		if to.Magnitude < math.min(best, r.act.far or 20) and (to.Magnitude < 4 or r.act.round or to.Unit:Dot(root.CFrame.LookVector) > 0.2) then best, name, who = to.Magnitude, r.name, model end
 	end
 	return name, who
 end
@@ -162,7 +165,8 @@ local function react(model: Model, r: Rig): boolean
 	perform(r, act.foe, 0.02)
 	local to = root.CFrame:VectorToObjectSpace((from.Position - root.Position) * Vector3.new(1, 0, 1))
 	if to.Magnitude > 0.1 then r.turn = math.atan2(-to.X, -to.Z) end
-	r.pinAt, r.pin = root.Position + r.led, act.stop or 0.1
+	-- Held where it is drawn, which in the middle of another throw is not where that throw would end.
+	r.pinAt, r.pin = root.Position + r.led + r.slip, act.stop or 0.1
 	return true
 end
 
