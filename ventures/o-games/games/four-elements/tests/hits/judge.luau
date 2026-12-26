@@ -115,7 +115,7 @@ function Judge.new(s, placed)
 		local cf = cam.CFrame
 		local newest = nil
 		for n = #scr.shots, math.max(1, #scr.shots - 4), -1 do if scr.shots[n].seen and w.t - scr.shots[n].seen < 0.02 then newest = scr.shots[n]; break end end
-		row.cam = { foe = scr.foe, x = cf.X, y = cf.Y, z = cf.Z, lx = cf.LookVector.X, ly = cf.LookVector.Y, lz = cf.LookVector.Z, fov = cam.FieldOfView, shot = newest }
+		row.cam = { foe = scr.foe, at = table.find(seat.models, scr.foe), x = cf.X, y = cf.Y, z = cf.Z, lx = cf.LookVector.X, ly = cf.LookVector.Y, lz = cf.LookVector.Z, fov = cam.FieldOfView, shot = newest }
 		table.insert(scr.frames, row)
 	end
 
@@ -458,6 +458,22 @@ function Judge.new(s, placed)
 				end
 			end
 			return false
+		end
+		-- In the fight view the opponent has to stay in the picture.
+		local lost, gone = nil, 0
+		for _, f in frames do
+			local c, o = f.cam, f.bodies[f.cam.at]
+			local out = false
+			if o and not c.shot and o.state ~= "dead" and not quiet(f.st) then
+				local dx, dz, l = o.x - c.x, o.z - c.z, math.max(0.01, math.sqrt(c.lx ^ 2 + c.lz ^ 2))
+				local d = math.max(0.01, math.sqrt(dx * dx + dz * dz))
+				out = (dx * c.lx + dz * c.lz) / (d * l) < math.cos(math.rad(50))
+			end
+			if out then
+				count("frames without the opponent")
+				lost = lost or f.t
+				if f.t - lost > 0.35 and gone ~= lost then gone = lost; fault("opponent out of the picture", "fight view", lost, string.format("longer than 0.35 s, screen of %d", seat.id)) end
+			else lost = nil end
 		end
 		for k = 2, #frames do
 			local a, b = frames[k - 1].cam, frames[k].cam
