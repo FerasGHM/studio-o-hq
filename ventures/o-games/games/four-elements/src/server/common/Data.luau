@@ -183,26 +183,28 @@ function Data.confirmed(p: Player): any local s = cache[p]; return if s and s.se
 
 -- The end of a match, a chapter or a Guardian Fight. Call once per player; each pays, counts, moves
 -- the daily quests and saves. What they do is in shared/economy/Rewards.
-local function settle(p: Player, source: string, fn: (Types.Profile) -> Types.Paid): Types.Paid
+local function settle(p: Player, fn: (Types.Profile) -> Types.Paid): Types.Paid
 	local paid: Types.Paid = Data.change(p, function(d)
 		Daily.refresh(d, os.time(), world, roll)
 		return fn(d)
 	end) or { essence = 0, lines = {}, quests = {}, fights = 0 }
 	Data.saveSoon(p)
-	for _, l in paid.lines do if l.essence > 0 then Analytics.log(p, "essence_in", { source = source, line = l.label, essence = l.essence }) end end
 	return paid
 end
 -- Every battle mode ends here.
 function Data.finish(p: Player, r: Types.Result): Types.Paid
-	return settle(p, r.mode, function(d) return Rewards.match(d, r, os.time()) end)
+	local paid = settle(p, function(d) return Rewards.match(d, r, os.time()) end)
+	local d = Data.get(p)
+	if d and r.botLevel ~= 0 then Analytics.match(p, d, r) end -- 0 = the still dummy
+	return paid
 end
 -- A story chapter, cleared or not. Gives a temple's element, ultimate and second set by itself.
 function Data.chapter(p: Player, chapter: Types.Chapter, effort: Rewards.Effort): Types.Paid
-	return settle(p, "story", function(d) return Rewards.chapter(d, { id = chapter.id, kind = chapter.kind, items = chapter.reward.items }, effort) end)
+	return settle(p, function(d) return Rewards.chapter(d, { id = chapter.id, kind = chapter.kind, items = chapter.reward.items }, effort) end)
 end
 -- One attempt at a Guardian Fight, won or lost. `look` = the id of the look this Guardian and level give.
 function Data.guardian(p: Player, id: string, level: string, effort: Rewards.Effort, look: string?): Types.Paid
-	return settle(p, "guardian", function(d) return Rewards.guardian(d, id, level, effort, look) end)
+	return settle(p, function(d) return Rewards.guardian(d, id, level, effort, look) end)
 end
 
 -- New quests at 00:00 UTC for players who are online then.

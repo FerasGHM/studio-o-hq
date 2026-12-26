@@ -34,3 +34,5 @@ Collected from the streams; the integration owner keeps this list.
 - Fill in the place numbers for the live experience in `src/shared/content/Places.luau`.
 - Create the products in `tests/shop/PRODUCTS.md` and put their numbers in the files it names.
 - Set `LAUNCH` in `src/shared/content/Looks.luau` to the launch time. Limited items and the free Founder looks end 30 days later; while it is 0 they are not sold.
+- Run `lune run tests/platform/run-load.luau 60` with nothing else running; only then is the 8 ms server step judged strictly.
+- `removalMoving` in live settings stays off until honest players' `Guard.points(player)` (second value) has been read in real matches and stays under about 50.
