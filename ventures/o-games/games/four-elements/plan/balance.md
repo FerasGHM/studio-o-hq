@@ -31,7 +31,7 @@ Sources are listed at the end.
 | Ranged skills from far away | Projectiles cost energy and can be blocked | Guard, Bulwark, Deflect, Tide Shell, or closing in with a rush skill |
 | A team using several ultimates on one player | This is the one case with no answer for the victim, so it gets a rule: after being held in an ultimate, a fighter cannot be caught by another for 5 s | The ultimate itself is avoided like any other: it has the longest windup in the game |
 | Fire and other ground effects | Burning never lands the knock-out (existing rule) | Leave the ground, or change it: water douses, earth covers |
-| A player with more sets | Energy, cooldowns and the ultimate meter are shared across sets | In 1v1 both players use the same number of sets |
+| A player with more sets | Energy, cooldowns and the ultimate meter are shared across sets, and the second set is won from a hard boss, not bought | In 1v1 both players use the same number of sets |
 
 ## Limits that remain, and why
 Only where no natural answer exists, or where a wrong launch number could not be taken back.
