@@ -139,7 +139,7 @@ return {
 			-- A wind that turns.
 			{ objective = "story.Finale1.4", say = { "story.Finale1.d" }, checkpoint = true, spawns = SIDES,
 				wind = function(t) local a = math.floor(t / 12) * 1.9; return math.cos(a) * 6, math.sin(a) * 6 end,
-				waves = { { { kind = "Hawk", count = 2 } }, { { kind = "WindDancer", count = 2 } } },
+				waves = { { { kind = "Hawk", count = 2 } }, { { kind = "WindDancer", count = 1 }, { kind = "Hawk", count = 1 } } },
 				after = { { who = "ash", key = "story.Finale1.e" } } },
 			{ objective = "story.Finale1.5", hint = "story.Finale1.hint", spawns = { { x = 0, z = -14 } },
 				rival = { name = "story.ash", level = 3, hp = 250, power = 0.42, look = "Ash", kit = ashTwo, phases = 2, turn = function(stage, r, n)
@@ -156,7 +156,7 @@ return {
 				objective = "story.Finale2.1", hint = "story.Finale2.hint", say = { "story.Finale2.a", { who = "ash", key = "story.Finale2.b" } }, spawns = { { x = 0, z = -16 } },
 				allies = { { name = "story.ash", level = 4, hp = 120, look = "Ash", kit = ash } },
 				rival = {
-					name = "story.hush", level = 4, hp = 440, power = 0.4, look = "Hush", phases = 4, kit = function(stage) return stage.mine end,
+					name = "story.hush", level = 4, hp = 540, power = 0.4, look = "Hush", phases = 4, kit = function(stage) return stage.mine end,
 					turn = function(stage, r, n)
 						stage.nature.stage = stage
 						stage.nature.def.phases[1] = HUSH[n]

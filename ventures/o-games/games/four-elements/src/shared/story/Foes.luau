@@ -16,7 +16,6 @@ export type Kind = {
 	string: number?, -- strikes in one go
 	rest: number?, -- seconds between two attacks
 	special: ((any) -> Pattern.Phase)?, -- a warned attack of its own
-	wet: boolean?, -- never leaves wet ground
 	body: string?, -- creature to draw; nil = a grey fighter
 }
 local function circle(r: number): any return { kind = "circle", range = 0, radius = r } end
@@ -42,6 +41,27 @@ local function diver(id: string, radius: number, more: any): (any) -> any
 	end
 end
 
+-- A creature of the pools comes up in the wet ground nearest to its prey, so standing on dry ground helps.
+-- Where nothing is wet it goes for the prey itself.
+local function pools(b: any): { any }
+	local o, near = nil, math.huge
+	for _, p in b:living() do
+		local d = (p.x - b.f.x) ^ 2 + (p.z - b.f.z) ^ 2
+		if d < near then o, near = p, d end
+	end
+	if not o then return {} end
+	local arena = b.fight.arena
+	local at, best = { x = o.x, z = o.z }, math.huge
+	for i, c in arena.cells do
+		if c.wet > 0.2 or c.base == "Pool" then
+			local x, z = arena:centre(i)
+			local d = (x - o.x) ^ 2 + (z - o.z) ^ 2
+			if d < best then at, best = { x = x, z = z }, d end
+		end
+	end
+	return { at }
+end
+
 local Foes = {}
 Foes.__index = Foes
 Foes.KINDS = {
@@ -57,7 +77,7 @@ Foes.KINDS = {
 	-- Tidewatch
 	Crab = { name = "story.foe.Crab", hp = 50, power = 0.8, style = "melee", turn = 75, pace = 0.6, front = 0, string = 0, size = 1.5, body = "Crab", special = function() return phase(1.6, {
 		{ id = "Pinch", hit = { kind = "cone", range = 10, angle = 45 }, delay = 0.6, opening = 1.3, damage = 16, when = free(9) } }) end },
-	Eel = { name = "story.foe.Eel", hp = 30, power = 0.7, style = "dive", wet = true, body = "Eel", special = diver("Leap", 5, { element = "Water" }) },
+	Eel = { name = "story.foe.Eel", hp = 30, power = 0.7, style = "dive", body = "Eel", special = diver("Leap", 5, { element = "Water", aim = pools }) },
 	-- Stonereach
 	Sentinel = { name = "story.foe.Sentinel", hp = 85, power = 1, style = "melee", turn = 70, pace = 0.45, front = 0.25, size = 1.5, string = 0, body = "Sentinel", special = function() return phase(1.8, {
 		{ id = "Pound", hit = circle(9), delay = 1, opening = 1.8, damage = 24, guard = "perfect", knock = { down = true, lift = 24, push = 30 }, when = free(9) } }) end },
@@ -76,7 +96,7 @@ end
 function Foes.health(kind: string, level: number): number return Foes.KINDS[kind].hp * (1 + 0.12 * (level - 1)) end
 
 -- opts: rng, scale (health), power, tokens = { free = n } shared by everyone who fights together,
--- place(id, x, z), say(kind, info), wetAt(x, z)
+-- place(id, x, z), say(kind, info)
 function Foes.new(kind: string, level: number, fight: any, f: any, opts: any): any
 	local k = Foes.KINDS[kind]
 	local self = setmetatable({

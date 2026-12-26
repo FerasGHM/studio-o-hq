@@ -5,6 +5,8 @@ local Foes = require("../../src/shared/story/Foes")
 local Pattern = require("../../src/shared/story/Pattern")
 local Course = require("../../src/shared/story/Course")
 local Text = require("../../src/shared/api/Text")
+local C = require("../lib/check")
+local Place = require("./place")
 local Read = {}
 Read.PLAYERS = { { name = "beginner", level = 3 }, { name = "average", level = 4.5 }, { name = "good", level = 6 } }
 
@@ -49,6 +51,29 @@ function Read.problems(list: { any }): { string }
 		end
 	end
 	return bad
+end
+
+-- What run_fire.luau and the others do for a temple. Each chapter is played by a beginner in the first
+-- temple they play (one set of another element), an average player in the second and a good one in the
+-- third. With a chapter id as argument: that chapter only, 6 times each.
+function Read.temple(element: string, list: { any }, only: string?)
+	local other = if element == "Water" then "Earth" else "Water"
+	local bad = Read.problems(list)
+	C.that(element .. ": the chapters are well formed", #bad == 0, table.concat(bad, "\n"))
+	local minutes, fights = 0, 0
+	for _, c in list do
+		if only and c.id ~= only then continue end
+		local wrong = Place.check(c)
+		C.that(c.id .. ": the map", #wrong == 0, table.concat(wrong, "\n"))
+		for i, who in Read.PLAYERS do
+			local kit = if i == 1 then Host.kit(other) else Host.kit(other, if element == "Fire" then "Air" else "Fire")
+			local r = Read.play(c, { level = who.level, rank = i, kit = kit, runs = if only then 6 else 2, limit = 2400 })
+			C.that(c.id .. ": " .. who.name, r.won == r.runs, r.text)
+			if i == 2 then minutes += r.time / 60; if c.kind == "guardian" then fights = r.losses + 1 end end
+		end
+	end
+	if #list > 0 and not only then print(string.format("%s: %.0f minutes for an average player (aim: 90 in all nine), Guardian beaten at attempt %.1f (aim: 4 to 8)", element, minutes, fights)) end
+	C.done()
 end
 
 -- Plays a chapter `runs` times. opts: level, rank, kit, runs, limit (seconds of play, default 2400), players.

@@ -14,7 +14,7 @@ local Skills = require("../content/Skills")
 export type Spot = { x: number, z: number, y: number? }
 export type Line = string | { who: string?, key: string, args: any? } -- who: "mentor" (default) | "ash" | "guardian" | a Strings key
 export type Device = {
-	id: string, kind: string, -- what it looks like: lever | wheel | plate | brazier | bell | mirror | post | trough | lantern | scale | chime | crystal
+	id: string, kind: string, -- what it looks like: lever | wheel | plate | brazier | bell | mirror | post | trough | lantern | scale | chime | crystal | ball | none (drawn by the map)
 	x: number, z: number, y: number?, radius: number?, -- radius: its own size, added to reach
 	on: boolean?, -- how it starts
 	by: string?, -- "strike" (default) | "stand" (on while someone stands on it) | "none" (only code changes it)

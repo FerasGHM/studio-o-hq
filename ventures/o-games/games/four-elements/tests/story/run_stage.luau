@@ -25,6 +25,17 @@ for kind in Foes.KINDS do
 	C.that("two of the " .. kind .. " can be beaten", h.stage.over == "won", string.format("%.0f s, %d losses, damage taken %.0f", h.t, h.stage.losses, (function() local n = 0 for _, f in h.fight.fighters do if f.team == 2 then n += f.stats.damage end end return n end)()))
 end
 do
+	-- Eels come up only where it is wet: one dry player, pools on the far side.
+	local c = chapter({ ground = function(x) return if x > 22 then "Pool" else "Stone" end, steps = { { waves = { { { kind = "Eel", count = 2 } } } } } })
+	local dry, n = true, 0
+	local h = Host.chapter(c, { seed = 2, watch = function(kind, info, host)
+		if kind == "telegraph" then n += 1; if (host.fight.arena:at(info.x, info.z) :: any).base ~= "Pool" then dry = false end end
+	end })
+	h.brains[h.players[1].id] = nil
+	h:run(40, function() return false end)
+	C.that("eels stay in the wet", dry and n > 2, n)
+end
+do
 	local c = chapter({ steps = {
 		{ objective = "x", waves = { { { kind = "Brawler", count = 3 } }, { { kind = "Brawler", count = 2 }, { kind = "Thrower", count = 2 } } } },
 		{ checkpoint = true, time = 40, stream = { of = { { kind = "Hound" } }, alive = 2, every = 3 }, hazards = { untilHealth = 0, rest = 1, attacks = { { id = "Rock", aim = "target", hit = { kind = "circle", range = 0, radius = 5 }, delay = 1, opening = 0, damage = 15 } } } },
