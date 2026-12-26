@@ -37,7 +37,12 @@ local function rootOf(id: number): BasePart?
 	local f = match and match.fighters[id]
 	return if f and f.model and f.model.Parent then f.model:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
 end
-local function floorAt(at: Vector3): Vector3 return Vector3.new(at.X, match.origin.Y + 0.15, at.Z) end
+-- The story has ledges: there info.floor(x, z, y) gives the ground under a place.
+local function levelAt(at: Vector3): number
+	local p = at - match.origin
+	return match.origin.Y + (if match.floor then match.floor(p.X, p.Z, p.Y) else 0)
+end
+local function floorAt(at: Vector3): Vector3 return Vector3.new(at.X, levelAt(at) + 0.15, at.Z) end
 -- Whether an event is yours to feel: always in a duel; among more fighters only when you did it or it
 -- was done to you. Camera shots, shaking and hit stop belong to these events only.
 function Show.mine(e: any): boolean
@@ -271,7 +276,7 @@ local handlers: { [string]: (any) -> () } = {
 	down = function(e)
 		local root = rootOf(e.id)
 		Anim.play(match.fighters[e.id].model, "lie", 0.06, 0.6, 0.3, true)
-		if root then MoveFx.land(root.Position, true); kick(0.35); Sfx.play("fall", root.Position) end
+		if root then MoveFx.land(floorAt(root.Position), true); kick(0.35); Sfx.play("fall", root.Position) end
 	end,
 	rise = function(e) Anim.play(match.fighters[e.id].model, "rise", 0.16, 0.06, 0.2) end,
 	shot = function(e)
@@ -412,7 +417,7 @@ local function footfall(model: Model, you: boolean)
 	local con: RBXScriptConnection
 	con = RunService.Heartbeat:Connect(function()
 		if not match or not root:IsDescendantOf(workspace) then con:Disconnect(); return end
-		local y = root.Position.Y - match.origin.Y
+		local y = root.Position.Y - levelAt(root.Position)
 		fall = math.min(fall, root.AssemblyLinearVelocity.Y)
 		if y > 5 and not up then
 			up, fall = true, 0

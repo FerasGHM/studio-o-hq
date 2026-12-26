@@ -48,13 +48,13 @@ end
 local function title(text: string)
 	local old = gui:FindFirstChild("Title")
 	if old then old:Destroy() end
-	local f = Ui.make("Frame", gui, { Name = "Title", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(760, 52), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.2 })
+	local f = Ui.make("Frame", gui, { Name = "Title", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(780, 52), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.2 })
 	Panel.scale(f, 1000, 520, 1.2)
 	Ui.round(f, 26)
 	Ui.text(f, text, 25, { Font = Enum.Font.GothamBlack, Size = UDim2.fromScale(1, 1) })
 end
 local function walk()
-	title(say("chooseElement"))
+	title(if element then element .. ": " .. say("about_" .. element) else say("chooseElement"))
 	-- The four names on the left are also the quick way there.
 	local side = fresh("Elements", { BackgroundTransparency = 1, Position = UDim2.fromOffset(14, 74), Size = UDim2.fromOffset(250, 460) })
 	Panel.scale(side, 1000, 520, 1.2)
@@ -65,18 +65,13 @@ local function walk()
 	end
 	if not element then return end
 	local e = element :: string
-	local f = Ui.make("Frame", gui, { Name = "About", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.42, 0, 1, -14), Size = UDim2.fromOffset(430, 156), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.04 })
-	Panel.scale(f, 1000, 520, 1.2)
-	Ui.round(f, 18)
-	Ui.line(f, Ui.TINT[e], 2.5)
-	Panel.heading(f, e, 28, Ui.TINT[e], { Position = UDim2.fromOffset(20, 10) })
-	Panel.words(f, say("about_" .. e), 17, Ui.PAPER, { Position = UDim2.fromOffset(20, 46), Size = UDim2.new(1, -40, 0, 42) })
-	local b = Panel.button(f, say("chooseThis", { element = e }), Panel.GO, 390, 54, function()
+	-- One button and nothing more, so the player's own fighter stays in sight.
+	local f = Panel.button(gui, say("chooseThis", { element = e }), Panel.GO, 330, 58, function()
 		stage, picked, ult = "skills", {}, nil
 		draw()
 	end)
-	b.Name, b.AnchorPoint, b.Position, b.TextSize = "Choose", Vector2.new(0, 1), UDim2.new(0, 20, 1, -10), 23
-	f.Parent = gui
+	f.Name, f.AnchorPoint, f.Position, f.TextSize = "Choose", Vector2.new(0.5, 1), UDim2.new(0.42, 0, 1, -14), 23
+	Panel.scale(f, 1000, 520, 1.2)
 	-- It goes away with the next drawing.
 	local mine = side
 	mine.Destroying:Connect(function() f:Destroy() end)
@@ -88,10 +83,10 @@ local function camera(e: string)
 	local cam = workspace.CurrentCamera
 	cam.CameraType = Enum.CameraType.Scriptable
 	-- From the side, with the pair in the open left half of the screen.
-	local mid = (s.frame * CFrame.new(0, 3.4, -20)).Position
-	local eye = (s.frame * CFrame.new(21, 9, -9)).Position
+	local mid = (s.frame * CFrame.new(0, 3.4, -21)).Position
+	local eye = (s.frame * CFrame.new(12, 8, -3)).Position
 	local look = CFrame.lookAt(eye, mid)
-	cam.CFrame = look * CFrame.new(6.5, 0, 0)
+	cam.CFrame = look * CFrame.new(5.5, 0, 0)
 end
 local function watch(e: string, id: string)
 	local s = Room.Stands[e]
@@ -109,7 +104,7 @@ local function pick(list: { any }, chosen: (string) -> boolean, tap: (string) ->
 		local c = Panel.card(f, Ui.TINT[e], on, function() tap(it.id); draw(); watch(e, it.id) end)
 		c.Name, c.Position, c.Size = it.id, UDim2.fromOffset(12, 12 + (i - 1) * 122), UDim2.new(1, -24, 0, 114)
 		Face.face(c, it)
-		if on then Ui.text(c, "✓", 30, { TextColor3 = Panel.GO, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 8), Size = UDim2.fromOffset(36, 36) }) end
+		if on then Panel.tick(c, Panel.GO, 32, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 8) }) end
 	end
 	local b = Panel.button(f, say("back"), Ui.PAPER, 130, 56, back, true)
 	b.Name, b.AnchorPoint, b.Position = "Back", Vector2.new(0, 1), UDim2.new(0, 12, 1, -10)
@@ -185,7 +180,8 @@ function Choice.run()
 				local d = (Room.Stands[e].dummy.Position - r.Position).Magnitude
 				if d < dist - (if best and best ~= e then 5 else 0) then best, dist = e, d end
 			end
-			if best ~= shown and best then
+			-- A move that carries the player across the room does not change the element under their thumb.
+			if best ~= shown and best and not (shown and Trial.busy()) then
 				element, shown = best, best
 				Trial.hold(Skills.of("skill", best, "basic"), Skills.of("ult", best, "basic")[1], best)
 				draw()

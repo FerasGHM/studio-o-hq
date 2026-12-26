@@ -57,15 +57,27 @@ function Room.new(o: any): Room
 	local card = Session.card
 	self.session.card = function(session: any, id: number)
 		local c = card(session, id)
+		if self.looks[id] then c.bot = nil end -- somebody from the story, not a Trainee
 		for k, v in self.looks[id] or {} do c[k] = v end
 		return c
+	end
+	-- The session puts a lost body back at arena height, looking at the middle. On ledges it goes back to the
+	-- ground where the rules see it; and straight ahead of the middle there is no way to look.
+	local put = Session.put
+	self.session.put = function(session: any, id: number, at: Vector3)
+		local x, y = if math.abs(at.X) < 0.01 then 0.01 else at.X, at.Y
+		if not self.placing and self.stage then
+			local feet = self.fight.fighters[id].y
+			y = (self.stage:floor(x, at.Z, feet + 2) or feet) + 3
+		end
+		put(session, id, Vector3.new(x, y, at.Z))
 	end
 	self.fight.speed = function(fight: any, f: any): number
 		local k = Fight.speed(fight, f)
 		return if self.stage and self.stage.speed then k * self.stage:speed(f) else k
 	end
 	for _, m in o.players do
-		local f = self.session:add({ player = m.player, model = m.model, name = m.name }, 1, m.kit, Vector3.new(0.01, 3, 0))
+		local f = self.session:add({ player = m.player, model = m.model, name = m.name }, 1, m.kit, Vector3.new(0, 3, 0))
 		self.members[f.id] = m
 		table.insert(self.players, f)
 	end
@@ -137,8 +149,9 @@ function Room.place(self: Room, id: number, x: number, y: number, z: number, fx:
 		local ox, oz = fx or -x, fz or -z
 		local d = math.sqrt(ox * ox + oz * oz)
 		if d < 1 and not fx then ox, oz, d = 0, -1, 1 end
-		-- put() looks at the point (0, z), which does not exist for x = 0.
-		self.session:put(id, Vector3.new(if math.abs(x) < 0.01 then 0.01 else x, y + 3, z))
+		self.placing = true
+		self.session:put(id, Vector3.new(x, y + 3, z))
+		self.placing = false
 		f.fx, f.fz = ox / d, oz / d
 		local at = self.origin + Vector3.new(x, y + 3, z)
 		self.members[id].model:PivotTo(CFrame.lookAt(at, at + Vector3.new(ox, 0, oz)))

@@ -8,6 +8,9 @@ local Text = require("../../src/shared/api/Text")
 local C = require("../lib/check")
 local Place = require("./place")
 local Read = {}
+-- How much longer a person needs than the test player, which reads nothing and knows every answer. An estimate
+-- until the first real playtest; README, "Length".
+Read.FACTOR = 1.5
 Read.PLAYERS = { { name = "beginner", level = 3 }, { name = "average", level = 4.5 }, { name = "good", level = 6 } }
 
 function Read.problems(list: { any }): { string }
@@ -72,7 +75,7 @@ function Read.temple(element: string, list: { any }, only: string?)
 			if i == 2 then minutes += r.time / 60; if c.kind == "guardian" then fights = r.losses + 1 end end
 		end
 	end
-	if #list > 0 and not only then print(string.format("%s: %.0f minutes for an average player (aim: 90 in all nine), Guardian beaten at attempt %.1f (aim: 4 to 8)", element, minutes, fights)) end
+	if #list > 0 and not only then print(string.format("%s: %.0f minutes of test-player time (aim: 60 in all nine), about %.0f for a person, estimated; Guardian beaten at attempt %.1f (aim: 4 to 8)", element, minutes, minutes * Read.FACTOR, fights)) end
 	C.done()
 end
 

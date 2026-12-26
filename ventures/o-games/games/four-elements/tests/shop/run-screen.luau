@@ -1,5 +1,5 @@
 --!strict
--- The shop screen, drawn with real Roblox classes but no Roblox: every property must exist and fit, every
+-- The shop screen in the lobby's own window, drawn with real Roblox classes but no Roblox: every property must exist and fit, every
 -- text must be in the strings, and every button must ask the server for the right thing.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -26,6 +26,8 @@ local function wrap(real: Any): Any
 		if k == "Activated" then
 			assert(real:IsA("GuiButton"), "Activated on " .. real.ClassName)
 			return { Connect = function(_, fn) clicks[real] = fn end }
+		elseif k == "Destroying" then return { Connect = function() end }
+		elseif k == "PlayerGui" then return w
 		elseif k == "GetPropertyChangedSignal" then return function() return { Connect = function() end } end
 		elseif k == "CanvasPosition" then return roblox.Vector2.zero
 		elseif k == "ViewportSize" then return roblox.Vector2.new(1280, 720) end
@@ -57,19 +59,24 @@ for _, name in { "UDim", "UDim2", "Vector2", "Color3", "Enum" } do env[name] = (
 env.Instance = { new = function(class) return wrap(roblox.Instance.new(class)) end }
 env.workspace = { CurrentCamera = wrap(roblox.Instance.new("Camera")), GetServerTimeNow = function() return 1800000000 end }
 env.DateTime = { fromUnixTimestamp = function() return { FormatLocalTime = function() return "1 March 2027" end } end }
-env.task = { spawn = function(f, ...) coroutine.wrap(f)(...) end, defer = function() end }
+env.TweenInfo = { new = function() end }
+local later: { () -> () } = {}
+env.task = { defer = function(f) table.insert(later, f) end }
+local function settle() while #later > 0 do table.remove(later, 1)() end end
 env.game = { GetService = function(_, name)
-	if name == "Players" then return { LocalPlayer = { WaitForChild = function() return home end } } end
+	if name == "Players" then return { LocalPlayer = { PlayerGui = home } } end
+	if name == "TweenService" then return { Create = function() return { Play = function() end } end } end
 	if name == "MarketplaceService" then return { GetProductInfoAsync = function(_, id) return { PriceInRobux = id } end } end
 	return { Shared = { api = { Bus = "bus", Net = "net", Text = "text" }, content = { Looks = "looks", Market = "rules" } } }
 end }
 local function load(path: string, modules: { [string]: Any }): Any
 	local e = table.clone(env)
-	e.script = { Parent = { Parent = { common = { Save = "save", Ui = "ui" }, fx = { Sfx = "sfx" } } } }
+	e.script = { Parent = { Parent = { common = { Save = "save", Ui = "ui" }, fx = { Sfx = "sfx" }  } } }
 	e.require = function(want: string) return assert(modules[want], want) end
 	return (luau.load(fs.readFile(path), { debugName = path, environment = e }) :: any)()
 end
-local Ui = load("src/client/common/Ui.luau", { sfx = { play = function() end } })
+local sfx = { play = function() end }
+local Ui = load("src/client/common/Ui.luau", { sfx = sfx })
 local net = { Shop = { OnClientEvent = { Connect = function(_, fn) onShop = fn end } } }
 local lost: { string } = {}
 local Words = { get = function(key: string, args: Any): string
@@ -77,64 +84,64 @@ local Words = { get = function(key: string, args: Any): string
 	if s == key or string.find(s, "{%w+}") then table.insert(lost, key) end
 	return s
 end }
+local Panel = load("src/client/lobby/Panel.luau", { bus = Bus, text = Words, save = Save, ui = Ui, sfx = sfx })
 local Screen = load("src/client/looks/Market.luau", { bus = Bus, net = net, text = Words, looks = Looks, rules = Rules, save = Save, ui = Ui })
 
-local function gui(): Any return bare(home):FindFirstChild("Shop") end
-local function texts(): string
-	local out = {}
-	for _, o in gui():GetDescendants() do if o:IsA("TextLabel") or o:IsA("TextButton") then table.insert(out, o.Text) end end
-	return table.concat(out, " | ")
-end
--- Presses the button that says `label`, in the card called `title` when given.
-local function press(label: string, title: string?): boolean
-	for _, o in gui():GetDescendants() do
-		if o:IsA("TextButton") and clicks[o] and o.Text == label then
-			local named = false
-			if title then for _, s in o.Parent:GetChildren() do if s:IsA("TextLabel") and s.Text == title then named = true end end end
-			if named or not title then clicks[o](); return true end
-		end
-	end
+local function shop(name: string?) Bus.fire("open", "shop", name); settle() end
+local function window(): Any return bare(home):FindFirstChild("Panel") end
+local function find(name: string): Any return window() and window():FindFirstChild(name, true) end
+local function press(name: string) clicks[assert(find(name), name .. " is not on the screen")](); settle() end
+local function buy(id: string) clicks[find("Item_" .. id).Go](); settle() end
+local function has(s: string): boolean
+	for _, o in window():GetDescendants() do if (o:IsA("TextLabel") or o:IsA("TextButton")) and string.find(o.Text, s, 1, true) then return true end end
 	return false
 end
-local function has(s: string): boolean return string.find(texts(), s, 1, true) ~= nil end
+local ROBUX = utf8.char(0xE002) .. " "
 
-Screen.start()
+Panel.start()
+Screen.start(Panel)
 for _, i in Rules.Items do i.product = 0 end
-Bus.fire("open", "shop")
-C.that("before anything is on sale the shop says so", gui().Enabled and has("Nothing is on sale"))
+shop()
+C.that("before anything is on sale the shop says so", Panel.now() == "shop" and has("Nothing is on sale"))
 for n, i in Rules.Items do i.product = 1000 + n end
-Bus.fire("open", "shop")
-C.that("only what is drawn is on show", has("500 Essence") and not has("Trails") and not has("Eight emotes"))
-C.that("prices are the ones Roblox gives", has(tostring(Rules.ById.essence500.product)))
-C.that("a pack asks for itself", press(utf8.char(0xE002) .. " " .. Rules.ById.essence500.product, "500 Essence") and asked[#asked][1] == "order" and asked[#asked][2] == "essence500")
+shop()
+C.that("only what is drawn is on show", find("Item_essence500") ~= nil and not find("Tab_trail") and not find("Tab_vip"))
+C.that("prices are the ones Roblox gives", find("Item_essence500").Go.Text == ROBUX .. "1,002", find("Item_essence500").Go.Text)
+buy("essence500")
+C.that("a pack asks for itself", asked[#asked][1] == "order" and asked[#asked][2] == "essence500")
 
 for _, l in Looks.List do l.ready = true end
 (Looks :: any).LIMITED_UNTIL = 1900000000
-local before = #asked
-for _, t in { "essence", "vip", "limited", "theme", "finisher", "pose", "emote", "trail" } do Bus.fire("open", "shop", t) end
-C.that("every tab draws", gui().Enabled and has("Trails") and has("Embers") and #asked == before)
-Bus.fire("open", "shop", "limited")
+local before, empty = #asked, {}
+for _, t in { "essence", "vip", "limited", "theme", "finisher", "pose", "emote", "trail" } do
+	shop(t)
+	local n = 0
+	for _, i in Rules.Items do if find("Item_" .. i.id) then n += 1 end end
+	if n == 0 then table.insert(empty, t) end
+	press("Tab_" .. t)
+end
+C.that("every tab draws", #empty == 0 and #asked == before, table.concat(empty, " "))
+shop("limited")
 C.that("limited items show their real last day", has("1 March 2027"))
 save.looks.owned.Embers = true
-Bus.fire("open", "shop", "trail")
-C.that("an owned look can be worn", press("Wear", "Embers") and asked[#asked][2] == "trail" and asked[#asked][3] == "Embers")
+shop("trail"); buy("Embers")
+C.that("an owned look can be worn", asked[#asked][2] == "trail" and asked[#asked][3] == "Embers")
 save.looks.worn.trail = "Embers"
-Bus.fire("profile", save)
-C.that("and taken off", press("Take off", "Embers") and asked[#asked][3] == nil)
+Bus.fire("profile", save); buy("Embers")
+C.that("and taken off", asked[#asked][2] == "trail" and asked[#asked][3] == nil)
 
-Bus.fire("open", "shop", "emote")
-press(utf8.char(0xE002) .. " " .. Rules.ById.emotes5.product, "Any 5 emotes")
-for _, n in { "Bow", "Flex", "Spin", "Meditate" } do press("Choose", n) end
+shop("emote"); buy("emotes5")
+for _, n in { "Bow", "Flex", "Spin", "Meditate" } do press("Pick_" .. n) end
 local four = #asked
-press("4 / 5   " .. utf8.char(0xE002) .. " " .. Rules.ById.emotes5.product)
+press("TakePack")
 C.that("four emotes cannot be bought as five", #asked == four)
-press("Choose", "Tea Break")
-press("5 / 5   " .. utf8.char(0xE002) .. " " .. Rules.ById.emotes5.product)
+press("Pick_TeaBreak"); press("TakePack")
 C.that("five can", asked[#asked][2] == "emotes5" and #asked[#asked][3] == 5)
 save.looks.owed = 2
-Bus.fire("open", "shop", "emote")
-press("Choose", "Stretch")
-C.that("emotes already paid for can be taken", has("already paid for") and press("Take 1") and asked[#asked][2] == "emotes5" and asked[#asked][3][1] == "Stretch")
+shop("emote"); press("Pick_Stretch")
+C.that("emotes already paid for can be taken", has("already paid for") and has("Take 1"))
+press("TakePack")
+C.that("without paying again", asked[#asked][2] == "emotes5" and asked[#asked][3][1] == "Stretch")
 save.looks.owed = 0
 
 onShop("granted", { item = "Sunbeam", number = 12 })
@@ -143,7 +150,9 @@ onShop("granted", { item = "Embers", back = true })
 C.that("so is a paid-back purchase", has("so you got Essence instead"))
 C.that("every text exists", #lost == 0, table.concat(lost, " "))
 Bus.fire("fight", "start")
-C.that("a fight closes the shop", not gui().Enabled)
+C.that("a fight closes the shop", Panel.now() == nil)
+onShop("granted", { item = "vip" })
+C.that("a purchase arriving later does not open it", Panel.now() == nil)
 local pushy = {}
 for k, s in Text.TABLES.shop do for _, w in { "now!", "hurry", "last chance", "quick", "!", "gone" } do if string.find(string.lower(s), w, 1, true) then table.insert(pushy, k) end end end
 C.that("no words that hurry the player", #pushy == 0, table.concat(pushy, " "))

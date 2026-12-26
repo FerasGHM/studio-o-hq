@@ -21,7 +21,7 @@ local function court(k: Kit.Kit, f: CFrame, e: string, l: Look)
 	-- An invisible slope over the steps, so nobody trips on a phone.
 	Kit.bar(k, f, V(0, -0.1, 91.4), V(0, Y - 0.1, 100.4), 28, 0.2, l.stone, l.stoneM, { t = 1, shadow = false })
 	Kit.box(k, f, 0, -4, (F0 + F1) / 2, 72, Y + 4, F1 - F0, l.floor, l.floorM, { shadow = false })
-	Kit.box(k, f, 0, Y - 0.4, F0 + 0.3, 72.6, 0.7, 1.2, GOLD, M.Metal, { solid = false, shadow = false })
+	Kit.box(k, f, 0, Y - 0.3, F0 + 0.3, 72.6, 0.36, 0.5, GOLD, M.Metal, { solid = false, shadow = false })
 	Kit.box(k, f, 0, Y, 128, 13, 0.12, 56, l.tile, l.tileM, { solid = false, shadow = false })
 	-- Practice ring
 	local r = Layout.RING

@@ -6,8 +6,9 @@
 -- Changed numbers are written INTO the content tables, so any code that reads a table when it needs
 -- the number gets the live one. Code that builds something from a table rebuilds it in onChange.
 --   "Pay.win"  "Prices.elements.2"  "Modes.duel.seconds"  "Modes.Queue.botsAfter"
---   "FightRules.ESCAPE_CD"  "Skills.Quake.damage"  "Skills.Strikes.Fire.1"  "Scaling.Legend.player.3"
+--   "FightRules.ESCAPE_CD"  "Skills.Quake.damage"  "Skills.Strikes.Fire.1"  "Scaling.Legend.player.3"  "GuardianHealth.EmberFox.Legend.3"
 local FightRules = require("./FightRules")
+local GuardianHealth = require("./Guardians/Health")
 local Modes = require("./Modes")
 local Pay = require("./Pay")
 local Prices = require("./Prices")
@@ -24,9 +25,9 @@ local Flags = {
 type Numbers = { [string]: number }
 type Slot = { at: { [any]: any }, key: any, usual: number, whole: boolean }
 
-local ROOTS: { [string]: any } = { Pay = Pay, Prices = Prices, FightRules = FightRules, Scaling = Scaling, Modes = Modes, Skills = Skills }
+local ROOTS: { [string]: any } = { Pay = Pay, Prices = Prices, FightRules = FightRules, Scaling = Scaling, GuardianHealth = GuardianHealth, Modes = Modes, Skills = Skills }
 -- These wait until nobody on the server is fighting.
-Flags.FIGHT = { FightRules = true, Skills = true, Scaling = true, Modes = true }
+Flags.FIGHT = { FightRules = true, Skills = true, Scaling = true, GuardianHealth = true, Modes = true }
 -- Changing one of these needs new code or maps, not a new number.
 local FIXED = { teams = true, size = true, grid = true, SETS = true, SKILL_SLOTS = true }
 -- Shares of something: never above 1.
@@ -65,7 +66,7 @@ local function find(path: string): (Slot?, string?)
 	if FIXED[key] then return nil, "cannot change without a release" end
 	-- Essence, seconds and counts that are whole now stay whole.
 	local root = parts[1]
-	local whole = root == "Pay" or root == "Prices" or root == "Modes"
+	local whole = root == "Pay" or root == "Prices" or root == "Modes" or root == "GuardianHealth"
 	for _, part in parts do whole = whole or COUNTS[part] == true end
 	local slot = { at = at, key = key, usual = usual, whole = usual % 1 == 0 and whole }
 	slots[path] = slot

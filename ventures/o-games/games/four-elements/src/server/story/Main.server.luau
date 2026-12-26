@@ -14,11 +14,13 @@ local Runner = require(script.Parent.Runner)
 
 local ticket = Travel.ticket()
 if not ticket and RunService:IsStudio() then
-	-- Pressing Play in Studio: the chapter named in the workspace attribute "Chapter", or the prologue.
+	-- Pressing Play in Studio: the chapter named in the workspace attribute "Chapter", or the prologue; or the
+	-- Guardian Fight in the attribute "Guardian", such as "EmberFox:Challenger".
 	local seats = {}
 	if #Players:GetPlayers() == 0 then Players.PlayerAdded:Wait() end
 	for _, p in Players:GetPlayers() do table.insert(seats, { team = 1, userId = p.UserId }) end
-	ticket = { kind = "story", mode = workspace:GetAttribute("Chapter") or "Prologue", seats = seats, source = "story", made = os.time() } :: any
+	local guardian = workspace:GetAttribute("Guardian")
+	ticket = { kind = if guardian then "guardian" else "story", mode = guardian or workspace:GetAttribute("Chapter") or "Prologue", seats = seats, source = "story", made = os.time() } :: any
 end
 local host: any = nil
 if ticket then
