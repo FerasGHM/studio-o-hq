@@ -431,6 +431,10 @@ function Play.light()
 end
 
 local ELEMENTS = { "Fire", "Water", "Earth", "Air" }
+-- The way to a boss has been walked once it is in a later phase: nothing shines on top of it any more.
+local function past()
+	if now.phase > 1 and now.step and now.step.route and (now.step.boss or now.step.bosses) then drop("goal"); drop("spots") end
+end
 function Play.message(kind: string, m: any)
 	if not now then return end
 	if kind == "clock" then
@@ -450,8 +454,9 @@ function Play.message(kind: string, m: any)
 	elseif kind == "bossbar" then
 		if (m.i or 1) == 1 then now.phase = math.max(1, m.phase) end
 		now.boss = if (m.i or 1) == 1 then m.id else now.boss
+		past()
 	elseif kind == "boss" then
-		if m.id == now.boss and m.phase then now.phase = m.phase end
+		if m.id == now.boss and m.phase then now.phase = m.phase; past() end
 	elseif kind == "solid" then now.course:set(m.id, m.on)
 	elseif kind == "crumble" then now.course.broken[m.i] = m.t
 	elseif kind == "safe" then
