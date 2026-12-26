@@ -211,7 +211,7 @@ local function through(x: number, z: number): (any, any) -> any
 end
 local keeper = {
 	id = "Earth4", temple = "Earth", index = 4, kind = "midboss", name = "story.Earth4.name", map = "Earth/Maze", sky = "dusk", ground = function() return "Stone" end, goal = {}, lines = {},
-	start = { { x = Parts.mid(1), z = Parts.mid(6) }, { x = Parts.mid(1) + 4, z = Parts.mid(6) } }, reward = reward(600, "KeeperStance"),
+	start = { { x = Parts.mid(1), z = Parts.mid(6) }, { x = Parts.mid(1) + 4, z = Parts.mid(6) } }, reward = reward(600, "KeeperStand"),
 	solids = Parts.maze({ MAZE[1], MAZE[2], DEN[1], DEN[2] }),
 	devices = { { id = "gong1", kind = "bell", x = Parts.mid(6), z = Parts.mid(6) }, { id = "gong2", kind = "bell", x = Parts.mid(3), z = Parts.mid(3) }, { id = "gong3", kind = "bell", x = Parts.mid(6), z = Parts.mid(1) }, { id = "gong4", kind = "bell", x = Parts.mid(1), z = Parts.mid(2) } },
 	steps = {
@@ -365,7 +365,7 @@ local DUNES = { { x = 0, z = -30 }, { x = 24, z = 0 }, { x = -24, z = 0 } }
 local queen = {
 	id = "Earth7", temple = "Earth", index = 7, kind = "midboss", name = "story.Earth7.name", map = "Earth/Nest", sky = "evening", goal = {}, lines = {},
 	ground = function(): string return "Sand" end,
-	start = { { x = 0, z = 44 }, { x = 5, z = 44 } }, reward = reward(600, "QueenTrail"), solids = nest,
+	start = { { x = 0, z = 44 }, { x = 5, z = 44 } }, reward = reward(600, "BurrowTrail"), solids = nest,
 	steps = {
 		{ objective = "story.Earth7.1", say = { "story.Earth7.a", "story.Earth7.b" }, spawns = DUNES, waves = { { { kind = "Burrower", count = 2 } }, { { kind = "Burrower", count = 2 }, { kind = "Thrower", count = 1 } } }, after = { "story.Earth7.c" } },
 		{ objective = "story.Earth7.2", at = { { x = 0, z = 30 }, { x = 5, z = 30 } }, boss = Bosses.Queen, start = Bosses.nest, after = { "story.Earth7.d" } },
