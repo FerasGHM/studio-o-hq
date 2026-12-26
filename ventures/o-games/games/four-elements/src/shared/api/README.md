@@ -4,7 +4,7 @@ Read this before starting a stream. The rules of work are in `plan/build.md`; th
 
 ## Build branch and tests
 - Build branch: `claude/project-thread-bdtuva`. Cut your branch from it, push your own branch, and tell the integration owner when it passes. Nobody else merges.
-- `tests/all.sh` builds the three places and runs every `tests/<stream>/run*.luau`. `tests/all.sh economy` runs one stream. `selene src` finds misspelled names. Tools: `cargo install lune rojo`, and `cargo install selene --no-default-features`.
+- `tests/all.sh` builds the three places and runs every `tests/<stream>/run*.luau`. `tests/all.sh economy` runs one stream. `selene src` finds misspelled names. Tools: `cargo install lune rojo`, and `cargo install selene --no-default-features --features roblox` (without that feature it checks nothing and reports 0 errors).
 - `tests/foundation` fails when a require leads nowhere, when shared code uses Roblox, or when a remote, request or event is used without being listed here.
 
 ## Who owns what
