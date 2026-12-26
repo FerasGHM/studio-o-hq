@@ -5,9 +5,7 @@
 local Arena = require("../../src/shared/rules/Arena")
 local Fight = require("../../src/shared/rules/Fight")
 local Map = require("../../src/shared/rules/Map")
-local Moves = require("../../src/shared/rules/Moves")
 local Skills = require("../../src/shared/content/Skills")
-local Compat = require("../../src/shared/story/Compat")
 local Pattern = require("../../src/shared/story/Pattern")
 local Host = {}
 Host.__index = Host
@@ -28,32 +26,48 @@ function Host.new(opts: any): any
 	local rng = Host.rng(opts.seed or 1)
 	local grid = opts.grid or Map.SIZE
 	local fight: any = Fight.new(Arena.new(grid, grid, opts.ground or Map.baseAt), rng)
-	fight.edge = opts.edge
-	Compat.on(fight)
+	if opts.edge then fight.edge = opts.edge end
 	return setmetatable({ fight = fight, rng = rng, hook = opts.hook or {}, half = opts.half or grid * 2 - 4, brains = {}, vel = {}, inputs = {}, counts = {}, bosses = {}, t = 0, events = {} }, Host)
 end
 
--- brain: anything with :input(host, me, dt) -> Input (a jump field is allowed), or nil for a statue.
-function Host.add(self: any, team: number, elements: { string }, brain: any?, at: { number }?): any
-	local loadout, ults = {}, {}
-	for _, e in elements do
-		loadout[e] = {}
-		for _, id in Skills.of("skill", e, "basic") do if Moves.ById[id] then table.insert(loadout[e], id) end end
-		ults[e] = Skills.of("ult", e, "basic")[1]
+-- What a player owns early on: the first two or three basic skills of the element and a basic ultimate.
+function Host.kit(...: string): any
+	local sets = {}
+	for _, e in { ... } do
+		local skills = Skills.of("skill", e, "basic")
+		table.insert(sets, { skills = { skills[1], skills[2] }, ult = Skills.of("ult", e, "basic")[1], lead = e, name = "" })
 	end
-	local f = self.fight:add(team, elements, loadout, ults)
+	return { sets = sets }
+end
+-- brain: anything with :input(fight, me, foe, dt), as Session wants it; a Pupil also gets the host. nil = a statue.
+function Host.add(self: any, team: number, kit: any, brain: any?, at: { number }?): any
+	local f = self.fight:add(team, kit)
 	f.x, f.z = if at then at[1] else 0, if at then at[2] else 0
+	if at and at[3] then f.y = at[3] end
 	self.brains[f.id], self.vel[f.id] = brain, { x = 0, y = 0, z = 0, t = 0 }
+	if brain then brain.host = self end
 	return f
 end
 -- Adds a boss to the enemy team and runs its pattern after every step.
 function Host.boss(self: any, def: any, opts: any?, at: { number }?): any
-	local f = self:add(2, { def.element }, nil, at or { 0, 0 })
+	local f = self:add(2, Host.kit(def.element), nil, at or { 0, 0 })
 	local o = table.clone(opts or {} :: any)
 	o.rng = self.rng
 	local b = Pattern.new(self.fight, f, def, o)
 	table.insert(self.bosses, b)
 	return b
+end
+
+-- The nearest living opponent, as Session gives it to a brain.
+function Host.foe(self: any, f: any): any
+	local best, d0 = nil, math.huge
+	for _, o in self.fight.fighters do
+		if o.team ~= f.team and o.state ~= "dead" then
+			local d = (o.x - f.x) ^ 2 + (o.z - f.z) ^ 2
+			if d < d0 then best, d0 = o, d end
+		end
+	end
+	return best
 end
 
 function Host.physics(self: any, dt: number)
@@ -78,7 +92,7 @@ function Host.physics(self: any, dt: number)
 			local gx, gz = b.f.x - f.x, b.f.z - f.z
 			if v.t > 0 and math.abs(b.f.y - f.y) < 8 and gx * gx + gz * gz < (b.f.size + 3) ^ 2 and v.x * gx + v.z * gz > 0 then v.x, v.z = 0, 0 end
 		end
-		v.y -= Host.GRAVITY * dt
+		v.y -= Host.GRAVITY * fight:gravity(f) * dt
 		local dx, dz = 0, 0
 		if hook.drift then dx, dz = hook:drift(f) end
 		local nx, nz = f.x + (v.x + dx) * dt, f.z + (v.z + dz) * dt
@@ -98,14 +112,12 @@ function Host.step(self: any): { any }
 	table.clear(self.inputs)
 	for id, b in self.brains do
 		local f = self.fight.fighters[id]
-		if f.state ~= "dead" and not f.gone then self.inputs[id] = b:input(self, f, dt) end
+		if f.state ~= "dead" and not f.gone then self.inputs[id] = b:input(self.fight, f, self:foe(f), dt) end
 	end
 	if self.hook.before then self.hook:before(self.fight, self.inputs, dt) end
 	self.events = self.fight:step(dt, self.inputs)
 	self.said = {}
 	for _, b in self.bosses do for _, m in b:step(dt) do table.insert(self.said, m) end end
-	-- Blows struck by the patterns are appended to the same list of events.
-	if self.fight.events ~= self.events then for _, e in self.fight.events do table.insert(self.events, e) end end
 	if self.hook.after then self.hook:after(self.fight, self.events, dt) end
 	for _, e in self.events do self.counts[e.type] = (self.counts[e.type] or 0) + 1 end
 	self:physics(dt)

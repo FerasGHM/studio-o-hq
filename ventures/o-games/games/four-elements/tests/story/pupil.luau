@@ -25,7 +25,8 @@ local function danger(marks: { any }, me: any, x: number, z: number, margin: num
 	return false
 end
 
-function Pupil.input(self: any, host: any, me: any, dt: number): any
+function Pupil.input(self: any, _fight: any, me: any, _foe: any, dt: number): any
+	local host = self.host
 	local rng = self.rng
 	local out = { moveX = 0, moveZ = 0, faceX = me.fx, faceZ = me.fz } :: any
 	-- What it is hunting: the nearest enemy it can reach.
@@ -118,7 +119,7 @@ function Pupil.fight(self: any, me: any, foe: any, gap: number, out: any, dt: nu
 	self.press = 0.32 - 0.02 * self.level + self.rng() * 0.15
 	if me.ult >= 100 and me.grounded and gap < 8 then out.ult = true; return end
 	if self.rng() < 0.35 then
-		local list = me.loadout[me.element]
+		local list = me.sets[me.set].skills
 		local k = math.floor(self.rng() * #list) + 1
 		local m = Moves.ById[list[k]]
 		if m and not me.cds[list[k]] and me.energy >= m.energy and gap < m.shape.range + (m.shape.radius or 0) then out.skill = k; return end
