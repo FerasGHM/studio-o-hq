@@ -3,7 +3,7 @@
 local Seats = {}
 Seats.__index = Seats
 type Set = { skills: { string }, ult: string, lead: string, name: string }
-export type Seat = { team: number, userId: number?, botLevel: number?, kit: { sets: { Set } }? }
+export type Seat = { team: number, userId: number?, party: number?, botLevel: number?, kit: { sets: { Set } }? }
 type Content = { Skills: any, Moves: any }
 
 function Seats.new(content: Content, rng: Random | any, now: () -> number)
@@ -55,10 +55,25 @@ function Seats.brawl(self: Seats, source: string, people: { number }, bots: numb
 	for _ = 1, bots do table.insert(seats, self:bot(#seats + 1, sets, level)) end
 	return self:ticket("brawl", source, seats, nil, setCount)
 end
+-- Seats of people who came together carry the same number; the match pays the friend bonus from it.
+function Seats.mark(ticket: any, party: { [number]: number })
+	for _, seat in ticket.seats do if seat.userId then seat.party = party[seat.userId] end end
+end
 -- A match found by Pairing.
 function Seats.group(self: Seats, g: any): any
 	local people: { { number } } = { {}, {} }
 	for team = 1, 2 do for _, e in g.teams[team] do for _, p in e.people do table.insert(people[team], p.id) end end end
-	return self:teams(g.mode, "quick", people, g.bots, g.level)
+	local ticket = self:teams(g.mode, "quick", people, g.bots, g.level)
+	local party: { [number]: number }, n = {}, 0
+	for team = 1, 2 do
+		for _, e in g.teams[team] do
+			if #e.people > 1 then
+				n += 1
+				for _, p in e.people do party[p.id] = n end
+			end
+		end
+	end
+	Seats.mark(ticket, party)
+	return ticket
 end
 return Seats
