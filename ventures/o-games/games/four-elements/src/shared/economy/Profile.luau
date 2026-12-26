@@ -17,7 +17,7 @@ local function blank(start: string): P
 		story = { done = {}, temples = {} }, guardians = {},
 		looks = { owned = {}, worn = {}, emotes = { "Wave", "Clap", "Laugh", "Sit" }, numbers = {} },
 		passes = {}, boost = 0, receipts = {},
-		quests = { day = 0, list = {} }, played = {}, rivals = { day = 0, count = {} },
+		quests = { day = 0, list = {} }, played = {}, rivals = { day = 0, count = {} }, record = {},
 		skill = {}, quits = {}, stats = {}, learned = {}, settings = {},
 	}
 end
