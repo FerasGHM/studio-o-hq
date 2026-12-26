@@ -34,7 +34,7 @@ function Pupil.marks(self: any): { { any } }
 	local s = h.stage
 	if s then
 		table.insert(out, s.nature.marks); table.insert(out, s.nature.loose)
-		if s.boss then table.insert(out, s.boss.marks); table.insert(out, s.boss.loose) end
+		for _, b in s.bosses do table.insert(out, b.marks); table.insert(out, b.loose) end
 		for _, e in s.foes do if e.pattern then table.insert(out, e.pattern.marks) end end
 	end
 	return out
@@ -68,6 +68,11 @@ function Pupil.duty(self: any, stage: any, me: any, foe: any, gap: number, out: 
 	end
 	if st.ride then
 		local b = stage.riders[me.id]
+		self.press -= dt
+		if foe and foe.aboard and gap < 9 and self.press <= 0 then -- throw it off the cart
+			self.press = 0.9 - 0.08 * self.level
+			out.faceX, out.faceZ, out.strike = (foe.x - me.x) / math.max(0.1, gap), (foe.z - me.z) / math.max(0.1, gap), true
+		end
 		for _, o in st.ride.obstacles do
 			if o.s > b.s and o.s < b.s + st.ride.speed * 1.2 then
 				local plan = self.plans[o]
@@ -90,8 +95,16 @@ function Pupil.duty(self: any, stage: any, me: any, foe: any, gap: number, out: 
 		-- A person looks around before the next move.
 		self.pause -= dt
 		local want = st.solve(stage, me)
-		if want and want.act ~= "fight" and not (foe and gap < 9 and foe.y < 9) then
+		if want and want.act ~= "fight" and (want.now or not (foe and gap < 9 and foe.y - me.y < 9)) then
 			local d = walk(me, out, want.x, want.z)
+			if want.act == "hit" then
+				if d < 1.5 then
+					out.moveX, out.moveZ, out.faceX, out.faceZ = 0, 0, want.fx, want.fz
+					self.press -= dt
+					if self.press <= 0 then self.press = 0.4 - 0.02 * self.level; out.strike = true end
+				end
+				return true
+			end
 			if want.act == "stand" then if d < 0.8 then out.moveX, out.moveZ = 0, 0 end; return true end
 			if d < 5 then
 				out.moveX, out.moveZ = 0, 0
@@ -142,7 +155,7 @@ function Pupil.follow(self: any, stage: any, me: any, out: any, dt: number)
 		local land = nil
 		for i, sol in stage.course.solids do
 			local at, there = stage.course:at(i, stage.t + t)
-			if there and Course.over(sol, at, x, z, -0.6) and at.y <= y + 0.6 and at.y > me.y - 7 then land = at end
+			if there and not sol.water and Course.over(sol, at, x, z, -0.6) and at.y <= y + 0.6 and at.y > me.y - 7 then land = at end
 		end
 		if land then
 			-- Sometimes a person misjudges it.
@@ -163,7 +176,7 @@ function Pupil.input(self: any, _fight: any, me: any, _foe: any, dt: number): an
 	local foe, d0 = nil, math.huge
 	for _, o in host.fight.fighters do
 		if o.team ~= me.team and o.state ~= "dead" then
-			local d = math.sqrt((o.x - me.x) ^ 2 + (o.z - me.z) ^ 2) - (o.size or 0) + math.abs(o.y) * 0.5
+			local d = math.sqrt((o.x - me.x) ^ 2 + (o.z - me.z) ^ 2) - (o.size or 0) + math.abs(o.y - me.y) * 0.5
 			if d < d0 then foe, d0 = o, d end
 		end
 	end
@@ -225,7 +238,7 @@ function Pupil.input(self: any, _fight: any, me: any, _foe: any, dt: number): an
 	if host.stage and self:duty(host.stage, me, foe, d0, out, dt) then return out end
 	if not foe then return out end
 	-- Against fighters it is the bot the battles were balanced with; a boss needs no duelling.
-	if foe.take and not foe.solid and foe.y < 9 and foe.y > -4 then -- armoured in front: get behind it
+	if foe.take and not foe.solid and foe.y - me.y < 9 and foe.y - me.y > -4 then -- armoured in front: get behind it
 		local dx, dz = (me.x - foe.x) / math.max(0.1, d0), (me.z - foe.z) / math.max(0.1, d0)
 		if dx * foe.fx + dz * foe.fz > 0 and d0 < 12 then
 			local s = if dx * foe.fz - dz * foe.fx > 0 then 1 else -1
@@ -235,7 +248,7 @@ function Pupil.input(self: any, _fight: any, me: any, _foe: any, dt: number): an
 		Pupil.fight(self, me, foe, d0, out, dt)
 		return out
 	end
-	if not foe.solid and foe.y < 9 and foe.y > -4 and foe.invuln <= 0.6 then return self.brain:input(host.fight, me, foe, dt) end
+	if not foe.solid and foe.y - me.y < 9 and foe.y - me.y > -4 and foe.invuln <= 0.6 then return self.brain:input(host.fight, me, foe, dt) end
 	Pupil.fight(self, me, foe, d0, out, dt)
 	return out
 end
@@ -246,7 +259,7 @@ function Pupil.fight(self: any, me: any, foe: any, gap: number, out: any, dt: nu
 	local d = math.max(0.1, math.sqrt(dx * dx + dz * dz))
 	dx, dz = dx / d, dz / d
 	out.faceX, out.faceZ = dx, dz
-	if foe.y > 9 or foe.y < -4 then -- out of reach: stay ready nearby
+	if foe.y - me.y > 9 or foe.y - me.y < -4 then -- out of reach: stay ready nearby
 		if d > 14 then out.moveX, out.moveZ = dx, dz else out.moveX, out.moveZ = -dz * self.side * 0.5, dx * self.side * 0.5 end
 		return
 	end

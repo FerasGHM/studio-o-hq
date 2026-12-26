@@ -10,6 +10,7 @@ export type Solid = {
 	off: boolean?, -- starts switched off
 	move: { x: number?, y: number?, z: number?, time: number, at: number? }?, -- goes there and back in `time` seconds; at = 0 to 1, where it starts
 	crumble: number?, -- falls this many seconds after someone steps on it, and returns 4 s later
+	water: number?, -- a body of water: nobody stands on it or is stopped by it, and it takes this share of speed (0 to 1) from whoever is in it
 	look: string?, -- material and colour, see places/story/maps/common/Kit
 }
 export type Point = { x: number, y: number, z: number }
@@ -55,7 +56,7 @@ function Course.floor(self: Course, x: number, z: number, t: number, y: number):
 	if best and best > y + Course.STEP then best = nil end
 	for i, s in self.solids do
 		local at, there = self:at(i, t)
-		if there and at.y <= y + Course.STEP and (not best or at.y > best) and Course.over(s, at, x, z, 0.5) then best, which = at.y, i end
+		if there and not s.water and at.y <= y + Course.STEP and (not best or at.y > best) and Course.over(s, at, x, z, 0.5) then best, which = at.y, i end
 	end
 	return best, which
 end
@@ -63,9 +64,19 @@ end
 function Course.blocked(self: Course, x: number, z: number, t: number, y: number): boolean
 	for i, s in self.solids do
 		local at, there = self:at(i, t)
-		if there and at.y > y + Course.STEP and at.y - (s.h or 4) < y + 4 and Course.over(s, at, x, z, 0.8) then return true end
+		if there and not s.water and at.y > y + Course.STEP and at.y - (s.h or 4) < y + 4 and Course.over(s, at, x, z, 0.8) then return true end
 	end
 	return false
+end
+-- The share of speed the water takes from someone whose feet are at height y.
+function Course.wade(self: Course, x: number, z: number, t: number, y: number): number
+	local most = 0
+	for i, s in self.solids do
+		if not s.water then continue end
+		local at, there = self:at(i, t)
+		if there and y < at.y - 0.5 and y > at.y - (s.h or 4) - 1 and Course.over(s, at, x, z, 0) then most = math.max(most, s.water) end
+	end
+	return most
 end
 -- Someone stands on solid i.
 function Course.tread(self: Course, i: number, t: number)

@@ -10,10 +10,11 @@ local Skills = require("../../src/shared/content/Skills")
 local Pattern = require("../../src/shared/story/Pattern")
 local Ride = require("../../src/shared/story/Ride")
 local Stage = require("../../src/shared/story/Stage")
+local Walk = require("../../src/shared/story/Walk")
 local Pupil = require("./pupil")
 local Host = {}
 Host.__index = Host
-Host.DT, Host.WALK, Host.GRAVITY, Host.JUMP = 1 / 60, 22, 196, 58
+Host.DT = 1 / 60
 
 function Host.rng(seed: number): () -> number
 	local s = (seed * 7919 + 17) % 2147483647
@@ -47,7 +48,7 @@ function Host.add(self: any, team: number, kit: any, brain: any?, at: { number }
 	local f = self.fight:add(team, kit)
 	f.x, f.z = if at then at[1] else 0, if at then at[2] else 0
 	if at and at[3] then f.y = at[3] end
-	self.brains[f.id], self.vel[f.id] = brain, { x = 0, y = 0, z = 0, t = 0 }
+	self.brains[f.id], self.vel[f.id] = brain, Walk.new()
 	if brain then brain.host = self end
 	return f
 end
@@ -73,21 +74,12 @@ function Host.foe(self: any, f: any): any
 	return best
 end
 
-local function walls(self: any, f: any, x: number, z: number): boolean
-	if self.fight.arena:wallBetween(f.x, f.z, x, z) then return true end
-	return self.stage ~= nil and self.stage.course:blocked(x, z, self.stage.t, f.y)
-end
 function Host.physics(self: any, dt: number)
 	local fight, stage = self.fight, self.stage
-	for _, e in self.events do
-		if e.type == "impulse" then
-			local v = self.vel[e.id]
-			self.vel[e.id] = { x = e.x, y = if e.y ~= 0 then e.y else v.y, z = e.z, t = 0.22 }
-		end
-	end
+	for _, e in self.events do if e.type == "impulse" then Walk.push(self.vel[e.id], e.x, e.y, e.z) end end
 	for _, f in fight.fighters do
 		if f.solid or f.state == "dead" or f.gone then continue end
-		local v, i = self.vel[f.id], self.inputs[f.id]
+		local i = self.inputs[f.id]
 		local rider = stage and stage.step.ride and stage.riders[f.id]
 		if rider then
 			local r = stage.step.ride
@@ -97,40 +89,13 @@ function Host.physics(self: any, dt: number)
 			rider.now, rider.side, rider.up, rider.hop, rider.vy = b.s, b.side, b.up, b.hop, b.vy
 			local p = Ride.place(stage.step.route, b)
 			f.x, f.y, f.z, f.grounded = p.x, p.y, p.z, b.hop == 0
-			continue
-		end
-		v.t -= dt
-		if v.t <= 0 and (f.grounded or v.jumped) then
-			local sp = fight:speed(f) * Host.WALK * (if stage then stage:speed(f) else 1)
-			local l = if i then math.max(1, math.sqrt(i.moveX ^ 2 + i.moveZ ^ 2)) else 1
-			v.x, v.z = if i then i.moveX / l * sp else 0, if i then i.moveZ / l * sp else 0
-		end
-		if i and i.jump and f.grounded and f.state == "idle" then v.y, v.jumped = Host.JUMP, true end
-		for _, o in fight.fighters do -- lunges stop at a boss's body
-			if not o.solid or o.state == "dead" then continue end
-			local gx, gz = o.x - f.x, o.z - f.z
-			if v.t > 0 and math.abs(o.y - f.y) < 8 and gx * gx + gz * gz < ((o.size or 0) + 3) ^ 2 and v.x * gx + v.z * gz > 0 then v.x, v.z = 0, 0 end
-		end
-		v.y -= Host.GRAVITY * fight:gravity(f) * dt
-		local dx, dz = 0, 0
-		if stage then
-			dx, dz = stage:drift(f)
-			v.y = stage:lift(f) or v.y
-		end
-		local nx, nz = f.x + (v.x + dx) * dt, f.z + (v.z + dz) * dt
-		if not walls(self, f, nx, nz) then f.x, f.z = nx, nz end
-		if self.half then f.x, f.z = math.clamp(f.x, -self.half, self.half), math.clamp(f.z, -self.half, self.half) end
-		local y = f.y + v.y * dt
-		local floor = 0
-		if stage then floor = stage:floor(f.x, f.z, f.y) or -math.huge end
-		if y <= floor and v.y <= 0 then y, v.y, v.jumped = floor, 0, false end
-		f.y, f.grounded = y, y <= floor + 0.05
+		else Walk.step(self, f, self.vel[f.id], i, dt, getmetatable(self.brains[f.id]) ~= Pupil) end
 	end
 end
 
 -- Runs a chapter. opts: level of the player (default 4.5), kit, seed, rank, players, from, memory.
 function Host.chapter(chapter: any, opts: any): any
-	local h = Host.new({ seed = opts.seed, ground = chapter.ground, half = if chapter.ground then (chapter.reach or 52) + 4 else false, edge = if chapter.ground then nil else math.huge })
+	local h = Host.new({ seed = opts.seed, ground = Stage.ground(chapter), half = if chapter.ground then (chapter.reach or 52) + 4 else false, edge = if chapter.ground then nil else math.huge })
 	h.said, h.log = {}, {}
 	local world = {
 		fight = h.fight, rng = h.rng,
@@ -143,7 +108,7 @@ function Host.chapter(chapter: any, opts: any): any
 		remove = function(id: number) h.fight.fighters[id].state, h.fight.fighters[id].gone = "dead", true end,
 		place = function(id: number, x: number, y: number, z: number)
 			local f = h.fight.fighters[id]
-			f.x, f.y, f.z, h.vel[id] = x, y, z, { x = 0, y = 0, z = 0, t = 0 }
+			f.x, f.y, f.z, h.vel[id] = x, y, z, Walk.new()
 		end,
 		say = function(kind: string, info: any)
 			h.log[kind] = (h.log[kind] or 0) + 1
@@ -157,6 +122,8 @@ function Host.chapter(chapter: any, opts: any): any
 	end
 	h.stage = Stage.new(chapter, world, team, { rank = opts.rank, from = opts.from, phase = opts.phase, mine = opts.kit or Host.kit("Water") })
 	h.players = team
+	-- As on the server: sticky ground slows through the rules' own speed.
+	h.fight.speed = function(fight, f) return Fight.speed(fight, f) * h.stage:speed(f) end
 	return h
 end
 
