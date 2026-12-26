@@ -21,7 +21,7 @@ Target: first hit landed within 60 seconds of joining, lobby reached within 5 mi
 | First win of the day | +200 |
 | Daily quests (3 a day) | 150 each |
 | Weekly quests (3 a week) | 600 each |
-| Story chapter, first clear | 500 (prologue 150, Guardian chapters 1,000, last chapter 2,000); 14,650 in total |
+| Story chapter, first clear | Ordinary chapter 300; mid-boss and Ash duels 600; temple Guardian 1,500; prologue 150; the last chapter 2,000. About 17,000 across one play-through |
 | Story chapter, replay | 50 |
 | Guardian Fight, first clear of each Guardian at each level | Challenger 1,000, Champion 1,500, Legend 2,500 |
 | Guardian Fight, repeat clear | 120 |
@@ -41,7 +41,7 @@ Elements and the second set come from the story, so Essence is mainly for skills
 | Each basic ultimate of a later element | 2,500 | |
 | Advanced skills (8 at launch, 8 more in drops), priced by how many the player already owns | 1,500, 2,000, 2,500, 3,000, 3,500, then 4,000 each | |
 | An element without beating its temple Guardian | 3,000 for the second, 10,000 for the third, 20,000 for the fourth | Third: Mastery 5 in one element. Fourth: Mastery 5 in two |
-| A Guardian's ultimate without beating that Guardian | 6,000 | Owning that element |
+| A Guardian's ultimate without beating that Guardian. This is also how a player gets their own element's Guardian ultimate, on sale from the start | 6,000 | Owning that element |
 
 Every element arrives with its strike style and 2 of its basic skills (player's choice) and no basic ultimate. Won in the story, it also comes with its Guardian's ultimate. If a player already bought an element and then beats its temple, the Guardian pays back what they spent on it.
 
@@ -54,15 +54,14 @@ Checked by the headless economy run, then by live data. Hours are total time pla
 |---|---|
 | Third basic skill | 5 minutes |
 | Second ultimate | 30 minutes |
-| First temple Guardian beaten: its ultimate | About 1 hour |
-| Second temple beaten: second element and second set | About 2.5 hours (needs 5 fights played) |
-| Third temple beaten: third element | About 5 hours (needs 15 fights) |
-| Fourth temple beaten: fourth element | About 8 hours (needs 30 fights) |
-| Story finished | About 9 hours played in total, of which 3 to 4 are story |
+| First temple played: second element, its Guardian's ultimate and the second set | About 2 hours |
+| Second temple played: third element | About 4.5 hours (needs 15 fights) |
+| Third temple played: fourth element | About 7.5 hours (needs 30 fights) |
+| Story finished: Harmony aura and title | About 8 hours played in total, of which about 5 are story |
 | Everything on sale at launch | About 20 hours |
 | The eight dropped skills | About 2 hours each, one every two weeks |
 
-After that the reasons to play are mastery, rank, seasons, Guardian Fights, events and limited drops.
+After that the reasons to play are mastery, seasons, Guardian Fights, events and limited drops.
 
 ## Skill drops
 At launch 20 skills and all 12 ultimates are in the game. The other eight skills arrive one at a time, every second Friday, at that element's Altar of Skills, at the normal advanced-skill price. There is nothing else to spend Essence on in between, so nobody can buy far ahead of the game.
@@ -81,7 +80,7 @@ At launch 20 skills and all 12 ultimates are in the game. The other eight skills
 Each drop is switched on by a config value and can be held back a cycle if the balance numbers for the previous one are not settled. After drop 8 come set slots 3 and 4, and then new skills beyond the 28.
 
 ## Set slots
-Slot 1 at the start. Slot 2 on beating the second temple's Guardian in the story; this is the only way to get it. Slots 3 and 4 are not in the game at launch.
+Slot 1 at the start. Slot 2 on beating the Guardian of the first temple played in the story; this is the only way to get it. Slots 3 and 4 are not in the game at launch.
 
 ## Mastery
 One track per element. 10 points for each match or chapter in which that element's skills were used, plus 1 for each of its skills that landed.
@@ -114,12 +113,6 @@ Recalculated after every match from the player's last 50 fights. A title is earn
 | Untouchable | Rounds won without being hit |
 | Duelist | 1v1 win rate (at least 30 duels) |
 | Wingmate | Assists per Teams match |
-
-## Rank
-- Ranked Duel 1v1 only at launch. Opens at 20 fights played.
-- Rating is Glicko-2, shown as tiers: Initiate, Adept, Warden, Sage, Master, each with three divisions, then Legend (the top 500).
-- Seasons last 8 weeks, the same 8 weeks as the season pass. At season end ratings move halfway back toward the middle.
-- Season-end rewards: a name plate in the colour of the highest tier reached; Legend players get that season's Legend aura.
 
 ## Quests
 - **Daily, three drawn at 00:00 UTC, never two of the same kind:** win 2 matches; play 3 matches in any mode; land 15 skills of a named element; cause 20 arena reactions; perfect guard 5 times; land 3 ultimates; play 1 Teams match; play 1 story chapter or Guardian Fight; win a match using two sets; score 5 KOs in Brawl. One can be re-rolled each day for free.

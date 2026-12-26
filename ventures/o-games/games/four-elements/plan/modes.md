@@ -8,8 +8,7 @@ A finished match in any of these counts as one fight played.
 | Mode | Players | Rules | Ends |
 |---|---|---|---|
 | Versus PC | 1 | Pick the bot's level 1 to 8 and the arena. Starts at once. A still dummy with a damage readout is also available and counts for nothing | Best of 3 rounds, 99 s each |
-| Duel 1v1, casual | 2 | Set parity (fight.md). Random arena | Best of 3 rounds, 99 s each. On time-out the higher share of health wins the round |
-| Duel 1v1, ranked | 2 | Same, with rating (progression.md) | Same |
+| Duel 1v1 | 2 | Set parity (fight.md). Random arena | Best of 3 rounds, 99 s each. On time-out the higher share of health wins the round |
 | Teams 2v2 and 3v3 | 4 or 6 | A knocked-out player watches until the next round. No friendly fire | Best of 3 rounds, 120 s each; a round ends when one team is out |
 | Brawl (free for all) | 12 | A large arena that stays open; players join and leave at any time. Respawn after 3 s with 2 s of protection | Scoring rounds of 8 minutes. KO 2 points, assist 1, ending someone's streak of 3 or more +2. Podium for the top three, then the next round starts. Playing a full round counts as one fight |
 | Crown of Elements | 8 to 12 | One player holds the Crown: four fixed sets, the same for every holder, covering all four elements; 150% health; a beam of light marks them. Everyone else has strikes, guard and dash only. Whoever lands the last hit on the holder takes the Crown. The first holder is whoever reaches the Crown in the centre first | 3 minutes. One point per second held. Most points wins |
@@ -66,12 +65,12 @@ Each battle arena is a 30 by 30 grid of 4-stud cells (Brawl and Crown 60 by 60) 
 
 ## Matchmaking
 - **Servers:** Roblox runs and scales all servers. Every match runs in its own reserved server and returns players to a lobby afterwards. Parties stay together.
-- **Queues:** one per mode, shared across all lobby servers. A queue entry carries rating, party size and set count.
-- **Rating:** separate for Duel and for Teams. Casual and ranked share nothing. Brawl and Crown are unrated.
-- **Search:** starts at ±75 rating and widens by 50 every 5 s.
-- **Bots fill:** in casual Duel and Teams, empty seats are filled by bots after 20 s so a match always starts. Bots carry the tag "Trainee" and a bot icon. Ranked never uses bots; after 60 s it offers a casual match.
+- **Queues:** one per mode, shared across all lobby servers. A queue entry carries the player's skill number, party size and set count.
+- **Skill number:** a hidden estimate of how good a player is, kept separately for Duel and for Teams and used only to find fair opponents. It is never shown, and there is no ranked play, ladder or tier.
+- **Search:** starts close to the player's skill number and widens every 5 s.
+- **Bots fill:** in Duel and Teams, empty seats are filled by bots after 20 s so a match always starts. Bots carry the tag "Trainee" and a bot icon.
 - **Newcomers:** a player's first 3 public matches are against Trainees at a gentle level, and matches 4 to 10 prefer other players in their first 10 fights.
-- **Parties:** up to 3 in public queues, 5 in private servers, 4 in Guardian Fights. A party's rating is its average plus 30 per extra member.
+- **Parties:** up to 3 in public queues, 5 in private servers, 4 in Guardian Fights. A party is matched on its average skill number, raised slightly for each extra member.
 - **Leavers:** leaving a Duel or Teams match counts as a loss and pays nothing; three in an hour gives a 5-minute queue pause. A bot takes the leaver's seat in Teams.
 - **Bots:** the existing `Brain` with 8 levels, using real sets under the same rules as players.
 

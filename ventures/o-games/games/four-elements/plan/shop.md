@@ -2,7 +2,7 @@
 
 What the comparable games sell: The Strongest Battlegrounds sells private-server controls (499 Robux), early access (299), VIP (299), kill sounds (199), emote packs and cosmetics, and keeps its regular characters free. Forsaken sells its earnable currency in packs, boosts, VIP (599) and rotating skin packs. RIVALS unlocks weapons with keys and sells skins, wraps and bundles. Sources in build.md.
 
-What money can and cannot buy is defined in PLAN.md section 5. This file lists what is sold and what drops. Looks that are earned in play (story, Guardian Fights, events, mastery, rank) are listed in their own files. No random boxes. Every paid item shows exactly what it is before purchase and can be previewed at the Mirror in the lobby.
+What money can and cannot buy is defined in PLAN.md section 5. This file lists what is sold and what drops. Looks that are earned in play (story, Guardian Fights, events, mastery) are listed in their own files. No random boxes. Every paid item shows exactly what it is before purchase and can be previewed at the Mirror in the lobby.
 
 Roblox pays the developer 70% of each sale in Robux, and earned Robux cash out at $0.0038 each, so a 399 Robux sale is about $1.06.
 
@@ -62,7 +62,7 @@ Sold from day one. Buying is not capped (Feras, 26 Dec); what limits it is that 
 | 7,000 | 499 | 3.5 hours |
 
 Double Essence from matches: 1 hour 59 Robux, 3 hours 149, 24 hours 399. The timer only runs while in matches.
-If live data ever shows paying players winning more at the same rating, that is treated as a bug.
+If live data ever shows paying players winning more at the same skill, that is treated as a bug.
 
 ## Drops (limited and VIP items)
 | Drop | When | What | Who |

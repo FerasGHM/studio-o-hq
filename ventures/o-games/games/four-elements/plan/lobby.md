@@ -9,7 +9,7 @@ A round plaza about 200 studs across. The four temples stand on its edge: Emberh
 | Station | Where | What it does | Defined in |
 |---|---|---|---|
 | The Great Bell | Centre | Spawn point. Rings, showing the player's name, when someone in the server finishes the story | story.md |
-| Battle Gate | North-east | Six pads: Duel, Ranked, 2v2, 3v3, Brawl, Crown. Standing on a pad queues the player; friends on the same pad queue as a party. A sign over each pad shows the current wait. A seventh pad opens Versus PC | modes.md |
+| Battle Gate | North-east | Five pads: Duel, 2v2, 3v3, Brawl, Crown. Standing on a pad queues the player; friends on the same pad queue as a party. A sign over each pad shows the current wait. A sixth pad opens Versus PC | modes.md |
 | Story Gate | North-west | Opens the chapter map and shows the next act's gate as a progress bar | story.md |
 | Guardian Gate | South-east | Choose a Guardian and a level, alone or with the party; shows the clear-time boards | modes.md |
 | Event Ground | South-west, a wide open field outside the plaza wall | Empty grass with a ring of standing stones when nothing is on. During an event it holds the special Guardian or the festival, visible from the whole plaza, with a countdown banner | modes.md |
@@ -18,8 +18,8 @@ A round plaza about 200 studs across. The four temples stand on its edge: Emberh
 | Market | East | The shop. One pedestal shows this week's Temple Drop with its countdown, a second the rotating shelf | shop.md |
 | Mirror | In the Market | Try on any look, owned or not | shop.md |
 | Season Walk | A walkway from the Bell to the Market | The 40 season-pass tiers as lanterns that light as they are reached | shop.md |
-| Hall of Legends | North | Statues of the ten highest-rated Duel players, updated hourly, wearing their own avatars and auras | progression.md |
-| Sparring Ring | West | Step in to fight anyone else in the ring. No rewards, no rating, not counted as fights played | |
+| Hall of Legends | North | Statues of the players with the fastest Legend clear of each Guardian this week, wearing their own avatars and auras | modes.md |
+| Sparring Ring | West | Step in to fight anyone else in the ring. No rewards, not counted as fights played | |
 | VIP Terrace | Raised, above the Market | The VIP chest for the monthly drop, a second sparring ring, a second Mirror | shop.md |
 | Private Server Door | Beside the Battle Gate | Create or join a private server | shop.md |
 
@@ -34,7 +34,7 @@ A round plaza about 200 studs across. The four temples stand on its edge: Emberh
 | Theme Stall | That element's effect themes for sale | shop.md |
 
 ## Menu
-Everything above is also in a menu reachable from anywhere in the lobby, so walking is optional: Play (with a Quick Play button that repeats the last mode), Sets, Skills, Story, Guardians, Shop, Quests, Season, Profile (titles, mastery, rank, stats), Settings (controls layout, effects quality, reduce flashes, show standard effects on opponents, sound).
+Everything above is also in a menu reachable from anywhere in the lobby, so walking is optional: Play (with a Quick Play button that repeats the last mode), Sets, Skills, Story, Guardians, Shop, Quests, Season, Profile (titles, mastery, stats), Settings (controls layout, effects quality, reduce flashes, show standard effects on opponents, sound).
 
 ## Choice Room
 A small separate room, seen once by a new player before the lobby: four fighters demonstrating the elements and a dummy to try them on (progression.md, first five minutes).

@@ -20,25 +20,24 @@ Five kinds of thing. Only the first four matter in a fight.
 
 | Thing | How many exist | What it is | How it is obtained |
 |---|---|---|---|
-| Element | 4 | Opens that element's skills, ultimates and strike style for purchase. Owning an element does nothing by itself in a fight | First: chosen at the start. The other three: each is won by beating that element's temple Guardian in the story. A player who skips the story can buy them with Essence, the third and fourth also needing mastery (progression.md) |
+| Element | 4 | Opens that element's skills, ultimates and strike style for purchase. Owning an element does nothing by itself in a fight | First: chosen at the start. The other three: each is won by beating that element's temple Guardian in the story (the player's own temple is not played). A player who skips the story can buy them with Essence, the third and fourth also needing mastery (progression.md) |
 | Skill | 28 (7 per element: 3 basic, 4 advanced). 20 at launch, then one new skill every two weeks | A move with a cooldown and an energy cost | Essence |
-| Ultimate | 12 (3 per element: 2 basic, 1 Guardian's) | A cinematic move that needs a full ultimate meter | Basic: Essence. Guardian's: beat that temple's Guardian in the story, or 6,000 Essence |
-| Set slot | 2 at launch | A set is 3 skills + 1 ultimate, mixed from any owned elements. Sets are switched mid-fight | Slot 1 at the start, slot 2 on beating the second temple in the story. No other way. Slots 3 and 4 are added later |
-| Look | Many | Effect themes, finishers, win poses, emotes, KO sounds, trails, sashes, name plates, auras, titles. No effect on a fight | Robux, or earned (story, Guardian Fights, mastery, rank, season pass, events) |
+| Ultimate | 12 (3 per element: 2 basic, 1 Guardian's) | A cinematic move that needs a full ultimate meter | Basic: Essence. Guardian's: beat that temple's Guardian in the story, or 6,000 Essence (the only way for the player's own element, whose temple they do not play) |
+| Set slot | 2 at launch | A set is 3 skills + 1 ultimate, mixed from any owned elements. Sets are switched mid-fight | Slot 1 at the start, slot 2 on beating the first temple the player plays in the story. No other way. Slots 3 and 4 are added later |
+| Look | Many | Effect themes, finishers, win poses, emotes, KO sounds, trails, sashes, name plates, auras, titles. No effect on a fight | Robux, or earned (story, Guardian Fights, mastery, season pass, events) |
 
 ## 2. What a player earns
-Six counters. Each has one job.
+Five counters. Each has one job.
 
 | Counter | How it grows | What it is for | Can Robux buy it |
 |---|---|---|---|
 | **Essence** | Every match in every mode, quests, first clears | The only currency for skills, ultimates and elements | Yes, in packs |
-| **Fights played** | Finishing a match in any battle mode, including against the PC | Opens story acts II to IV (5, 15, 30) and ranked play (20) | No |
+| **Fights played** | Finishing a match in any battle mode, including against the PC | Opens the second and third story temples (15 and 30) | No |
 | **Mastery** (one per element) | Using that element in any mode | Earned colours, auras and a title for that element. Mastery 5 is also required to buy the third and fourth elements with Essence in place of winning them in the story | No |
-| **Rating** | Winning ranked duels | Rank tier and end-of-season looks | No |
 | **Stars** | Story chapter challenges | Story-only looks | No |
 | **Season points** | Matches and weekly quests during a season | Season pass tiers (looks and some Essence) | Tiers can be bought |
 
-How a player gets stronger: they do not. They get more options (skills, ultimates, sets), and they get better. What moves a player forward, in order of importance: the story opens the elements and the second set, Essence fills them with skills and ultimates, mastery shows commitment to an element, rating shows skill.
+How a player gets stronger: they do not. They get more options (skills, ultimates, sets), and they get better. What moves a player forward, in order of importance: the story opens the elements and the second set, Essence fills them with skills and ultimates, mastery shows commitment to an element.
 
 ## 3. What a fighter has during a fight
 Identical for every player, whatever they own. Numbers in plan/fight.md.
@@ -55,8 +54,8 @@ Identical for every player, whatever they own. Numbers in plan/fight.md.
 ## 4. What a player can do, and what each pays
 | Activity | What it is | Opens | Pays |
 |---|---|---|---|
-| **Story** | 23 chapters, 3 to 4 hours, tailored to the first element | Day one (later acts after 5, 15, 30 fights played) | Essence, the three other elements, the second set, the four Guardian ultimates, story-only looks |
-| **Battle** | Versus PC, Duel 1v1 (casual and ranked), Teams 2v2 and 3v3, Brawl (12-player free for all), Crown of Elements | Day one (ranked after 20 fights) | Essence, fights played, rating in ranked |
+| **Story** | Three temples of about 1.5 hours each and a finale, about 5 hours, tailored to the first element | Day one (the second and third temples after 15 and 30 fights played) | Essence, the three other elements, the second set, the four Guardian ultimates, story-only looks |
+| **Battle** | Versus PC, Duel 1v1, Teams 2v2 and 3v3, Brawl (12-player free for all), Crown of Elements | Day one | Essence, fights played |
 | **Guardian Fights** | Tough boss fights, solo or with up to 3 friends. Four Guardians at launch, more added regularly. Not connected to the story | Day one | Essence and looks that can only be won |
 | **Events** | Limited-time happenings on the Event Ground in the lobby, such as a special Guardian for ten days | When scheduled | A limited look that can only be earned |
 
@@ -65,7 +64,7 @@ Mastery, quests and season points grow in all of them.
 ## 5. What money buys
 | Robux buys | Robux never buys |
 |---|---|
-| Looks; VIP; Private Server Plus; the season pass; Essence packs and boosts | Set slots, mastery, rating, fights played, stars, story rewards, Guardian Fight rewards, event rewards, anything that changes a fight |
+| Looks; VIP; Private Server Plus; the season pass; Essence packs and boosts | Set slots, mastery, fights played, stars, story rewards, Guardian Fight rewards, event rewards, anything that changes a fight |
 
 Essence buys skills, ultimates and elements, so a pack skips time. Buying is not capped. Three things keep it fair: unlocks are options and not strength; there is only so much to buy, because skills are released in drops and not all at once; and the elements and the second set come from beating the temple Guardians, which are hard and cannot be paid past (the Essence route to an element needs mastery, which also cannot be bought).
 
@@ -76,7 +75,7 @@ Balance comes from the fight itself: everyone has the same defence, everything s
 | File | Subject |
 |---|---|
 | [plan/fight.md](plan/fight.md) | How a fight works: buttons, the six resources, sets and switching, strikes, defence, every skill and ultimate |
-| [plan/progression.md](plan/progression.md) | The first five minutes, every Essence payout and price, set slots, mastery, titles, rank, quests |
+| [plan/progression.md](plan/progression.md) | The first five minutes, every Essence payout and price, set slots, mastery, titles, quests |
 | [plan/story.md](plan/story.md) | Premise, characters, every chapter and Guardian, rewards, gates |
 | [plan/modes.md](plan/modes.md) | Every battle mode, Guardian Fights, events, arenas, matchmaking, bots |
 | [plan/lobby.md](plan/lobby.md) | The plaza, the temples, the Event Ground, the menu |
@@ -85,7 +84,7 @@ Balance comes from the fight itself: everyone has the same defence, everything s
 | [plan/build.md](plan/build.md) | Animation and feel, technical design, scale, all-ages, build streams, sources |
 
 ## Decisions by Feras (26 Dec)
-Sets are switched mid-fight. The story ships at launch, takes 3 to 4 hours, and each temple unlocks its element; the temple Guardians are really tough; the second set opens after the second temple. Later story acts open after 5, 15 and 30 fights. Guardian Fights is its own mode, not linked to the story, open from day one, tough, with a fixed starting roster and a reward per Guardian, and it gets new Guardians regularly. The lobby has an empty area where limited-time events take place. Animation is done in-house. Styles are for later. Balance comes from the fight design, with limits only for extreme cases and a way out of every combo and trap; players have 2 sets at launch with the third and fourth added later; there is no limit on elements; Essence is sold from day one with no cap on buying; fewer things are on sale at launch and more arrive in drops. There are VIP items and limited items that drop regularly. Every item is spelled out.
+Sets are switched mid-fight. The story ships at launch, is 1.5 hours per temple, and each temple unlocks its element; a player does not play their own element's temple; the temple Guardians are really tough; the second set opens after the first temple played. There is no ranked play. The second and third temples open after 15 and 30 fights. Guardian Fights is its own mode, not linked to the story, open from day one, tough, with a fixed starting roster and a reward per Guardian, and it gets new Guardians regularly. The lobby has an empty area where limited-time events take place. Animation is done in-house. Styles are for later. Balance comes from the fight design, with limits only for extreme cases and a way out of every combo and trap; players have 2 sets at launch with the third and fourth added later; there is no limit on elements; Essence is sold from day one with no cap on buying; fewer things are on sale at launch and more arrive in drops. There are VIP items and limited items that drop regularly. Every item is spelled out.
 
 ## Later, in this order
 Set slots 3 and 4, Hidden Elements (hide and seek mode), skill Forms (two side-grade versions of each skill), styles (one trade-off perk per player), public 4v4 and 5v5 queues, Elemental Storm (30 to 50 player event).

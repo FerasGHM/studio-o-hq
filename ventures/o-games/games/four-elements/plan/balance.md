@@ -46,10 +46,10 @@ Not limited: how many elements a player owns, and how many defensive, guard-brea
 
 ## Keeping it balanced after launch
 - **Before every release:** the headless rules run plays every pair of sets with bots and reports win rates. A second run searches for infinites by trying long random and guided sequences against a still target and against a target that escapes, and fails the build if any sequence runs longer than 6.5 s or does more than half a health bar.
-- **Live:** pick rate and win rate for every skill, ultimate and common set, split by rating band, read weekly. A skill in more than 35% of sets, or winning more than 55% at equal rating, is adjusted. A skill under 5% pick rate is strengthened.
+- **Live:** pick rate and win rate for every skill, ultimate and common set, split by skill band, read weekly. A skill in more than 35% of sets, or winning more than 55% at equal skill, is adjusted. A skill under 5% pick rate is strengthened.
 - **Order of fixes:** first numbers (startup, recovery, energy, cooldown), then behaviour, and only last a rule or a limit.
 - **Speed:** numbers live in the live config, so a discovered exploit is closed in hours without a new release. Balance notes are posted in the lobby so players see what changed.
-- **Cadence:** small adjustments every two weeks; nothing major in the last two weeks of a ranked season.
+- **Cadence:** small adjustments every two weeks.
 
 ## Sources
 - TSB evasive, block, dashes: rblxguide.com/games/the-strongest-battlegrounds/updates/ragdoll-cancel-and-evasive
