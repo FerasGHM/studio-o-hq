@@ -31,6 +31,8 @@ do
 	local _, good, why = F.check({ nope = true, duel = "off" }, junk)
 	C.that("typing mistakes are refused, each with a reason", next(good) == nil and #why == n + 2, #why .. " of " .. n + 2)
 	C.that("a heavy attack cannot be made too quick to read, however it is written", #select(3, F.check(nil, { ["Skills.CinderKick.damage"] = 5, ["Skills.Undertow.startup"] = 0.34 })) == 1)
+	local _, _, half = F.check(nil, { ["Scaling.Legend.revives.2"] = 2.5 })
+	C.that("revives stay whole", #half == 1)
 	local Scaling = g.load("src/shared/content/Guardians/Scaling")
 	local _, same = F.check(nil, { ["Scaling.Challenger.player.2"] = 0.8, ["Scaling.Champion.player.2"] = 0.9 })
 	C.that("two paths to one number cannot fight each other", Scaling.Challenger.player ~= Scaling.Champion.player or same["Scaling.Challenger.player.2"] == nil or same["Scaling.Champion.player.2"] == nil)
