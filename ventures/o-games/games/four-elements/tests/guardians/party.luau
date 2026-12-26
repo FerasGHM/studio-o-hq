@@ -70,7 +70,7 @@ end
 
 -- One attempt by players of these skill levels, after `tries` earlier attempts. `tap` sees every message.
 function Party.fight(guardian: string, level: string, skills: { number }, tries: number, seed: number, tap: ((any) -> ())?): (any, any)
-	local h = Host.new({ seed = seed })
+	local h = Host.new({ seed = seed, ground = Build.ById[guardian].ground })
 	local team = {}
 	for i, skill in skills do
 		local brain = Pupil.new(skill, h.rng, memory(tries))

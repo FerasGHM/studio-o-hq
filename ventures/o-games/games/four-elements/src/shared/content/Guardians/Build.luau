@@ -12,6 +12,7 @@ export type Guardian = {
 	id: string, name: string, element: string, size: number, walk: number?, near: number?, reach: number,
 	health: { [string]: { number } }, -- per level, against 1, 2, 3 and 4 players
 	phases: { Phase }, take: any?,
+	ground: (number, number) -> string, -- the arena, as in content/Arenas: what each cell of the 30 by 30 grid is
 }
 Build.ById = {
 	EmberFox = require("./EmberFox"), FrostStag = require("./FrostStag"), SandWyrm = require("./SandWyrm"), ThunderRoc = require("./ThunderRoc"),

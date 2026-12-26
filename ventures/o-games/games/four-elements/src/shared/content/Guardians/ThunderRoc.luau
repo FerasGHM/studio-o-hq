@@ -28,7 +28,12 @@ local hunt = with(dive, { id = "DiveTheFar", aim = "far", delay = 1.2 })
 
 return {
 	id = "ThunderRoc", name = "Thunder Roc", element = "Air", size = 5, walk = 12, near = 14, reach = 50, 
-	health = { Challenger = { 900, 1400, 1900, 2300 }, Champion = { 900, 1400, 1900, 2300 }, Legend = { 700, 900, 1300, 1600 } },
+	health = { Challenger = { 740, 920, 1330, 1620 }, Champion = { 620, 730, 1420, 1770 }, Legend = { 520, 560, 940, 1230 } },
+	-- A bare mountain top with a few patches of grass and one rain pool.
+	ground = function(x: number, z: number): string
+		if (x - 21) ^ 2 + (z - 10) ^ 2 < 5 then return "Pool" end
+		return if (x - 10) ^ 2 + (z - 12) ^ 2 < 12 or (x - 18) ^ 2 + (z - 22) ^ 2 < 10 then "Grass" else "Stone"
+	end,
 	phases = {
 		{ untilHealth = 0.66, hint = "guardians.ThunderRoc1", y = UP, attacks = { bolt, dive, gust, talon }, champion = { with(bolt, { id = "ChainLightning", count = 5, gap = 0.5, delay = 0.9 }) }, group = { part, hunt } },
 		{ untilHealth = 0.33, hint = "guardians.ThunderRoc2", y = UP, attacks = { storm, with(dive, { count = 2 }), bolt, clap }, champion = { with(talon, { id = "TwinTalons", count = 2, delay = 0.95 }) }, group = { hunt, sweep } },

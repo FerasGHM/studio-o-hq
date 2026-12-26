@@ -99,7 +99,9 @@ local chase = { id = "HuntTheFar", hit = { kind = "lane", range = 70, width = 4.
 
 return {
 	id = "EmberFox", name = "Ember Fox", element = "Fire", size = 3, walk = 15, near = 8, reach = 50, 
-	health = { Challenger = { 900, 1400, 1900, 2300 }, Champion = { 900, 1400, 1900, 2300 }, Legend = { 700, 900, 1300, 1600 } },
+	health = { Challenger = { 950, 1120, 1670, 2090 }, Champion = { 880, 1080, 1720, 1950 }, Legend = { 820, 920, 1230, 1400 } },
+	-- A dry meadow with a stone rim.
+	ground = function(x: number, z: number): string return if (x - 15.5) ^ 2 + (z - 15.5) ^ 2 > 169 then "Stone" else "Grass" end,
 	phases = {
 		{ untilHealth = 0.66, hint = "guardians.EmberFox1", attacks = { pounce, dash, spin, kindle, feast }, champion = { with(dash, { id = "DoubleBack", count = 2, gap = 0.75, delay = 0.7 }) }, group = { sweep, chase } },
 		{ untilHealth = 0.33, hint = "guardians.EmberFox2", attacks = { splitUp, pounce, kindle, feast, dash }, champion = { with(spin, { id = "EmberBurst", hit = { kind = "circle", range = 0, radius = 20, inner = 7 }, delay = 0.9 }) }, group = { part, sweep }, each = split },

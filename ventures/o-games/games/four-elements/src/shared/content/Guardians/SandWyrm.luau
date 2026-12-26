@@ -56,7 +56,13 @@ local hunt = with(furrow, { id = "FurrowTheFar", aim = "far", count = 1, delay =
 
 return {
 	id = "SandWyrm", name = "Sand Wyrm", element = "Earth", size = 5, walk = 0, reach = 50, 
-	health = { Challenger = { 900, 1400, 1900, 2300 }, Champion = { 900, 1400, 1900, 2300 }, Legend = { 700, 900, 1300, 1600 } },
+	health = { Challenger = { 920, 1360, 1960, 2270 }, Champion = { 1110, 1650, 2520, 3090 }, Legend = { 1000, 1230, 1810, 2150 } },
+	-- Dunes with four stone islands.
+	ground = function(x: number, z: number): string
+		local px, pz = (x - 15.5) * 4, (z - 15.5) * 4
+		for _, i in ISLANDS do if (px - i.x) ^ 2 + (pz - i.z) ^ 2 <= i.radius ^ 2 then return "Stone" end end
+		return "Sand"
+	end,
 	phases = {
 		{ untilHealth = 0.66, hint = "guardians.SandWyrm1", y = -20, attacks = { erupt, spit, swallow, lash }, champion = { with(erupt, { id = "FalseRipple", count = 3, delay = 0.95 }) }, group = { hunt, sweep } },
 		{ untilHealth = 0.33, hint = "guardians.SandWyrm2", y = -20, attacks = { furrow, tide, erupt, spit, swallow }, champion = { with(spit, { id = "SandRain", aim = "random", marks = 7, count = 2, follow = nil }) }, group = { part, hunt } },

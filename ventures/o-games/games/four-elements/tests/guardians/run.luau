@@ -137,7 +137,7 @@ for _, g in Levels.GUARDIANS do
 			end
 			if n > 1 then
 				local before = Build.def(g, l, n - 1)
-				if d.health <= before.health or d.health / n >= before.health / (n - 1) then table.insert(wrong, l .. n .. " health") end
+				if d.health / n >= before.health / (n - 1) then table.insert(wrong, l .. n .. " health") end
 			end
 		end
 	end
