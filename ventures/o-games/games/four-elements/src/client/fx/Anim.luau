@@ -20,7 +20,7 @@ type Rig = {
 	drop: number, cur: { [string]: CFrame }, wrote: { [string]: CFrame }, from: { [string]: CFrame }, seed: number, paused: boolean?,
 	name: string?, snap: boolean, wide: number, -- clip playing; an attack, played with a sharp wind-up and a held hit; hip turn
 	act: Acts.Act?, pinAt: Vector3?, pin: number, slip: Vector3, turn: number, swing: Vector3, ran: number, -- see Acts
-	lead: Lead.Lead?, led: Vector3, stood: { at: Vector3, away: Vector3 }?, moved: { real: CFrame, shown: CFrame }?, jolt: Vector3, recoil: number, -- see Anim.push, Anim.jolt, Anim.recoil
+	lead: Lead.Lead?, led: Vector3, jolt: Vector3, recoil: number, -- see Anim.push, Anim.jolt, Anim.recoil
 	offset: Vector3, lean: Vector3, air: number, -- drawn away from the real body; tilt into the run; how airborne
 }
 local rigs: { [Model]: Rig } = {}
@@ -36,7 +36,7 @@ local function jointsOf(model: Model): { [string]: any }
 end
 function Anim.attach(model: Model, element: string)
 	local joints = jointsOf(model)
-	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, name = nil, snap = false, wide = 1, offset = Vector3.zero, lean = Vector3.zero, air = 0, act = nil, pinAt = nil, pin = 0, slip = Vector3.zero, turn = 0, swing = Vector3.zero, ran = 0, lead = nil, led = Vector3.zero, stood = nil, moved = nil, jolt = Vector3.zero, recoil = 0 }
+	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, name = nil, snap = false, wide = 1, offset = Vector3.zero, lean = Vector3.zero, air = 0, act = nil, pinAt = nil, pin = 0, slip = Vector3.zero, turn = 0, swing = Vector3.zero, ran = 0, lead = nil, led = Vector3.zero, jolt = Vector3.zero, recoil = 0 }
 end
 function Anim.detach(model: Model) rigs[model] = nil end
 function Anim.element(model: Model, e: string) if rigs[model] then rigs[model].element = e end end
@@ -326,8 +326,10 @@ RunService.PreSimulation:Connect(function(dt)
 			r.slip *= math.exp(-dt * 17)
 			if r.slip.Magnitude < 0.05 then r.slip = Vector3.zero end
 		end
-		local away = root.CFrame:VectorToObjectSpace(r.offset + r.slip + r.led + r.jolt)
-		r.stood = if ahead then { at = root.Position + r.offset + r.slip + r.led + r.jolt, away = away } else nil
+		-- A body moved elsewhere takes its next step after the pose is set: allow for it, or the lead
+		-- would run ahead by that step. (Moving the root itself instead stops Roblox from updating it.)
+		local step = if ahead then root.AssemblyLinearVelocity * Vector3.new(1, 0, 1) * math.min(dt, 1 / 30) else Vector3.zero
+		local away = root.CFrame:VectorToObjectSpace(r.offset + r.slip + r.led + r.jolt - step)
 		if r.freeze > 0 and r.wait <= 0 then
 			r.freeze -= dt
 			for key, j in r.joints do if r.cur[key] then j.Transform = r.cur[key] end end
@@ -448,30 +450,4 @@ RunService.PreSimulation:Connect(function(dt)
 		for key, j in r.joints do r.wrote[key] = j.Transform end
 	end
 end)
--- A body moved elsewhere takes its newest place after the poses are set, sometimes many studs at
--- once. While it is drawn ahead or held, that step is taken out again before the picture is made.
--- A joint set this late shows a frame later, so the whole body is shifted, and put back at once.
-RunService.PreRender:Connect(function()
-	for model, r in rigs do
-		local spot = r.stood
-		local root = spot and model.Parent and model:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not root or not spot or root.Anchored then continue end
-		local real = root.CFrame
-		local step = spot.at - (real.Position + real:VectorToWorldSpace(spot.away))
-		if step.Magnitude > 0.02 and step.Magnitude < 30 then
-			root.CFrame = real + step
-			r.moved = { real = real, shown = root.CFrame }
-		end
-	end
-end)
-local function back()
-	for model, r in rigs do
-		local m = r.moved
-		if not m then continue end
-		r.moved = nil
-		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if root and (root.Position - m.shown.Position).Magnitude < 0.01 then root.CFrame = m.real end
-	end
-end
-RunService.PreAnimation:Connect(back)
 return Anim

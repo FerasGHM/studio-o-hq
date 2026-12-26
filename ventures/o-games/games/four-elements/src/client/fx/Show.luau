@@ -271,6 +271,10 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	slam = function(e)
 		local at = floorAt(match.origin + Vector3.new(e.x, 0, e.z))
+		-- A victim whose own act carries it to the floor has its own landing; the shared one stays out of it.
+		local victim = match.fighters[e.id] and match.fighters[e.id].model
+		local act = victim and Anim.acting(victim)
+		if act and Acts.All[act] and Acts.All[act].lies then return end
 		Grand.blast(at + Vector3.new(0, 1.5, 0), e.element, 9, at.Y)
 		Grand.pillar(at, e.element, 1.8, 20, 0.45)
 		Epic.burn(at, e.element, 6, 1.6)
@@ -547,12 +551,12 @@ local function footfall(model: Model, you: boolean)
 		fall = math.min(fall, root.AssemblyLinearVelocity.Y)
 		if y > 5 and not up then
 			up, fall = true, 0
-			if not Cine.active() then Aura.jump(model) end
+			if not Cine.active() and not Anim.acting(model) then Aura.jump(model) end -- not for a body that was launched
 		elseif up and y < 3.6 then
 			up = false
 			local force = math.clamp((-fall - 40) / 70, 0, 1)
 			Sfx.play("land", root.Position)
-			Aura.land(model, force)
+			if not Anim.acting(model) then Aura.land(model, force) end
 			if force > 0.45 then Sfx.play("EarthSwing", root.Position, 0.9); if you or not match.many then Fx.kick(0.25 * force) end end
 		end
 	end)
