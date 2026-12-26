@@ -16,16 +16,15 @@ A round plaza about 200 studs across. The four temples stand on its edge: Emberh
 | Market | East | Everything sold for Robux, with a mirror to try on any look, owned or not. One pedestal holds the limited items. The VIP chest stands here | shop.md |
 | Event Ground | South-west, a wide open field outside the plaza wall | Empty: grass and a ring of standing stones. Players can walk and emote there | |
 
-## Inside each temple (four)
+## Inside each temple (three)
 | Station | What it does | Defined in |
 |---|---|---|
 | Altar of Skills | Try any skill or ultimate of that element on a dummy, and buy it with Essence; buy the element itself if not owned | progression.md |
-| Mastery Hall | The player's mastery level for that element, the next reward, and the wall of Masters | progression.md |
 | Mentor | Stands by the door and gives that element's tips; for players whose first element this is, starts the next story chapter | story.md |
 | Guardian's Roost | Dark and still until the player wakes that temple's Guardian in the story, then alive with the Guardian resting there | story.md |
 
 ## Menu
-Everything above is also in a menu reachable from anywhere in the lobby, so walking is optional: Play (with a Quick Play button that repeats the last mode, and the private server button), Sets, Skills, Story, Guardians, Shop, Quests (today's three), Profile (titles, mastery, stats), Settings (controls layout, effects quality, reduce flashes, show standard effects on opponents, sound). Today's three quests also show as a small card on the lobby screen.
+Everything above is also in a menu reachable from anywhere in the lobby, so walking is optional: Play (with a Quick Play button that repeats the last mode, and the private server button), Sets, Skills, Story, Guardians, Shop, Quests (today's three), Profile (titles, stats), Settings (controls layout, effects quality, reduce flashes, show standard effects on opponents, sound). Today's three quests also show as a small card on the lobby screen.
 
 ## Choice Room
 A small separate room, seen once by a new player before the lobby: four fighters demonstrating the elements and a dummy to try them on (progression.md, first five minutes).

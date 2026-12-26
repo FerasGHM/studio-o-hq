@@ -20,22 +20,21 @@ Five kinds of thing. Only the first four matter in a fight.
 
 | Thing | How many exist | What it is | How it is obtained |
 |---|---|---|---|
-| Element | 4 | Opens that element's skills, ultimates and strike style for purchase. Owning an element does nothing by itself in a fight | First: chosen at the start. The other three: each is won by beating that element's temple Guardian in the story (the player's own temple is not played). A player who skips the story can buy them with Essence, the third and fourth also needing mastery (progression.md) |
+| Element | 4 | Opens that element's skills, ultimates and strike style for purchase. Owning an element does nothing by itself in a fight | First: chosen at the start. The other three: each is won by beating that element's temple Guardian in the story (the player's own temple is not played). A player who skips the story can buy them with Essence, the third and fourth also needing 15 and 30 fights played (progression.md) |
 | Skill | 20 (5 per element: 3 basic, 2 advanced) | A move with a cooldown and an energy cost | Essence |
 | Ultimate | 12 (3 per element: 2 basic, 1 Guardian's) | A cinematic move that needs a full ultimate meter | Basic: Essence. Guardian's: beat that temple's Guardian in the story, or 6,000 Essence (the only way for the player's own element, whose temple they do not play) |
 | Set slot | 2 | A set is 3 skills + 1 ultimate, mixed from any owned elements. Sets are switched mid-fight | Slot 1 at the start. Slot 2 free on beating the first temple the player plays in the story, or 5,000 Essence |
-| Look | Listed in shop.md, story.md, modes.md and progression.md | Effect themes, finishers, win poses, emotes, trails, auras, titles. No effect on a fight | Robux (the first five kinds), or earned in the story, Guardian Fights and mastery (all seven kinds) |
+| Look | Listed in shop.md, story.md, modes.md and progression.md | Effect themes, finishers, win poses, emotes, trails, auras, titles. No effect on a fight | Robux (the first five kinds), or earned in the story, in Guardian Fights and by how you play (all seven kinds) |
 
 ## 2. What a player earns
-Three counters. Each has one job.
+Two counters.
 
 | Counter | How it grows | What it is for | Can Robux buy it |
 |---|---|---|---|
 | **Essence** | Every match in every mode, daily quests, first clears | The only currency for skills, ultimates, elements and the second set | Yes, in packs |
-| **Fights played** | Finishing a match in any battle mode, including against the PC | Opens the second and third story temples (15 and 30) | No |
-| **Mastery** (one per element) | Using that element in any mode | Earned colours, auras and a title for that element. Mastery 5 is also required to buy the third and fourth elements with Essence in place of winning them in the story | No |
+| **Fights played** | Finishing a match in any battle mode, including against the PC | Opens the second and third story temples (15 and 30). The same counts are needed to buy the third and fourth elements with Essence in place of winning them in the story | No |
 
-How a player gets stronger: they do not. They get more options (skills, ultimates, the second set), and they get better. What moves a player forward, in order of importance: the story opens the elements and the second set, Essence fills them with skills and ultimates, mastery shows commitment to an element.
+How a player gets stronger: they do not. They get more options (skills, ultimates, the second set), and they get better. What moves a player forward, in order of importance: the story opens the elements and the second set, Essence fills them with skills and ultimates.
 
 ## 3. What a fighter has during a fight
 Identical for every player, whatever they own. Numbers in plan/fight.md.
@@ -56,14 +55,14 @@ Identical for every player, whatever they own. Numbers in plan/fight.md.
 | **Battle** | Versus PC, Duel 1v1, Teams 2v2 and 3v3, Brawl (12-player free for all) | From the start | Essence, fights played |
 | **Guardian Fights** | Tough boss fights against four Guardians, solo or with up to 3 friends. Not connected to the story | From the start | Essence and looks that can only be won |
 
-Mastery and daily quests grow in all of them.
+Daily quests can be done in all of them.
 
 ## 5. What money buys
 | Robux buys | Robux never buys |
 |---|---|
-| Looks; VIP; Private Server Plus; the Starter Pack; Essence packs and a one-hour boost | Mastery, fights played, story rewards, Guardian Fight rewards, anything that changes a fight |
+| Looks; VIP; Private Server Plus; the Starter Pack; Essence packs and a one-hour boost | Fights played, story rewards, Guardian Fight rewards, anything that changes a fight |
 
-Essence buys skills, ultimates and elements, so a pack skips time. Buying is not capped. Four things keep it fair: unlocks are options and not strength; the story is the free and faster way to the elements and the second set; the Essence route to the third and fourth elements also needs mastery, which cannot be bought; and matches are made between players with the same number of sets.
+Essence buys skills, ultimates and elements, so a pack skips time. Buying is not capped. Four things keep it fair: unlocks are options and not strength; the story is the free and faster way to the elements and the second set; the Essence route to the third and fourth elements also needs 15 and 30 fights played, which cannot be bought; and matches are made between players with the same number of sets.
 
 ## 6. How it stays balanced
 Balance comes from the fight itself: everyone has the same defence, everything strong can be seen coming and has an answer, every combo ends by itself, and strong choices cost something else. Limits exist only for extreme cases. The reasoning and the answer to each threat are in plan/balance.md.
@@ -72,7 +71,7 @@ Balance comes from the fight itself: everyone has the same defence, everything s
 | File | Subject |
 |---|---|
 | [plan/fight.md](plan/fight.md) | How a fight works: buttons, the six resources, sets and switching, strikes, defence, every skill and ultimate |
-| [plan/progression.md](plan/progression.md) | The first five minutes, every Essence payout and price, daily quests, mastery, titles |
+| [plan/progression.md](plan/progression.md) | The first five minutes, every Essence payout and price, daily quests, titles |
 | [plan/story.md](plan/story.md) | Premise, characters, every chapter and Guardian, rewards, gates |
 | [plan/modes.md](plan/modes.md) | Every battle mode, Guardian Fights, arenas, matchmaking, bots |
 | [plan/lobby.md](plan/lobby.md) | The plaza, the temples, the empty Event Ground, the menu |
@@ -81,4 +80,4 @@ Balance comes from the fight itself: everyone has the same defence, everything s
 | [plan/build.md](plan/build.md) | Animation and feel, technical design, scale, all-ages, build streams, sources |
 
 ## Decisions by Feras (26 Dec)
-This plan covers the first version only. Sets are switched mid-fight, and there are two. The story is 1.5 hours per temple and each temple unlocks its element; a player does not play their own element's temple; the temple Guardians are really tough; the second set comes with the first temple played. The second set and the elements can also be bought with Essence by players who skip the story. There is no ranked play, no special battle mode and no limited-time event; the lobby keeps an empty area for events. Guardian Fights is its own mode, not linked to the story, open from the start, tough, with four Guardians and a reward per Guardian, played alone or with friends and scaled to the number of players. Daily quests are in, tailored to each player's progress. Animation is done in-house. Balance comes from the fight design, with limits only for extreme cases and a way out of every combo and trap. There is no limit on elements. Essence is sold with no cap on buying. There are VIP items and limited items. Every item is spelled out.
+This plan covers the first version only. Sets are switched mid-fight, and there are two. The story is 1.5 hours per temple and each temple unlocks its element; a player does not play their own element's temple; the temple Guardians are really tough; the second set comes with the first temple played. The second set and the elements can also be bought with Essence by players who skip the story. There is no ranked play, no special battle mode and no limited-time event; the lobby keeps an empty area for events. Guardian Fights is its own mode, not linked to the story, open from the start, tough, with four Guardians and a reward per Guardian, played alone or with friends and scaled to the number of players. Daily quests are in, tailored to each player's progress. Animation is done in-house. Balance comes from the fight design, with limits only for extreme cases and a way out of every combo and trap. There is no limit on elements. There is no mastery system. Essence is sold with no cap on buying. There are VIP items and limited items. Every item is spelled out.

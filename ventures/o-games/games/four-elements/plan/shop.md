@@ -2,7 +2,7 @@
 
 What the comparable games sell: The Strongest Battlegrounds sells private-server controls (499 Robux), early access (299), VIP (299), kill sounds (199), emote packs and cosmetics, and keeps its regular characters free. Forsaken sells its earnable currency in packs, boosts, VIP (599) and rotating skin packs. RIVALS unlocks weapons with keys and sells skins, wraps and bundles. Sources in build.md.
 
-What money can and cannot buy is defined in PLAN.md section 5. This file lists everything that is sold. Looks that are earned in play (story, Guardian Fights, mastery) are listed in their own files. No random boxes. Every paid item shows exactly what it is before purchase and can be tried on in the Market.
+What money can and cannot buy is defined in PLAN.md section 5. This file lists everything that is sold. Looks that are earned in play (story, Guardian Fights, play-style titles) are listed in their own files. No random boxes. Every paid item shows exactly what it is before purchase and can be tried on in the Market.
 
 Roblox pays the developer 70% of each sale in Robux, and earned Robux cash out at $0.0038 each, so a 399 Robux sale is about $1.06.
 
@@ -18,7 +18,7 @@ Roblox pays the developer 70% of each sale in Robux, and earned Robux cash out a
 Roblox private servers themselves are free for this game. This pass gives the owner a control panel in their own private server:
 - Any mode with any team size from 1v1 to 5v5, and Brawl up to 20 players.
 - Choice of arena, number of rounds (1, 3, 5), round timer (60 to 180 s), bots on or off and their level.
-- Sandbox switch: everyone in the server can use every skill and ultimate while it is on. Sandbox matches pay no Essence or mastery and do not count for quests.
+- Sandbox switch: everyone in the server can use every skill and ultimate while it is on. Sandbox matches pay no Essence and do not count for quests.
 - Free camera and a hide-the-screen-controls switch for recording videos.
 - An 8-player knockout bracket that runs itself.
 

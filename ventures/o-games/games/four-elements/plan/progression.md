@@ -37,14 +37,14 @@ Elements and the second set come from the story, so Essence is mainly for skills
 | Each basic ultimate of a later element | 2,500 | |
 | Advanced skills (8), priced by how many the player already owns | 1,500, 2,000, 2,500, 3,000, 3,500, then 4,000 each | |
 | The second set slot without beating a temple Guardian | 5,000 | |
-| An element without beating its temple Guardian | 3,000 for the second, 10,000 for the third, 20,000 for the fourth | Third: Mastery 5 in one element. Fourth: Mastery 5 in two |
+| An element without beating its temple Guardian | 3,000 for the second, 10,000 for the third, 20,000 for the fourth | Third: 15 fights played. Fourth: 30 fights played |
 | A Guardian's ultimate without beating that Guardian. This is also how a player gets their own element's Guardian ultimate | 6,000 | Owning that element |
 
 Everything a story player needs to buy to own the whole game adds up to 49,050 Essence: 550 for the first element, 18,000 for the other three elements' third skills and basic ultimates, 24,500 for the eight advanced skills, 6,000 for their own Guardian's ultimate.
 
 Every element arrives with its strike style and 2 of its basic skills (player's choice) and no basic ultimate. Won in the story, it also comes with its Guardian's ultimate. If a player already bought an element or the second set and then wins it in the story, the Guardian pays back the Essence they spent on it.
 
-Why the mastery requirement on bought elements: Essence can be bought with Robux, so price alone would let a player skip the temples at once. Mastery 5 takes about 65 fights with one element and cannot be bought.
+Why the fights-played requirement on bought elements: Essence can be bought with Robux, so price alone would let a player own all four elements in their first minute. These are the same 15 and 30 fights that open the second and third temples, and they cannot be bought.
 
 Why 5,000 for the second set: it sits between the second element (3,000) and the third (10,000). A battle-only player reaches the second element after about 2 hours and the second set after about 4.5, by which time they own the five or six skills needed to fill two sets. The story gives both in about 2 hours, so the story stays the better route.
 
@@ -97,20 +97,6 @@ Experience, by fights played: **Newcomer** under 15, **Regular** 15 to 64, **Vet
 | Play one match in a battle mode you have not played in the last 7 days | Always |
 
 Progress counts in every mode unless the quest names one. Sandbox matches in private servers do not count. A quest not finished by the end of the day is replaced, with no penalty. There is no re-roll.
-
-## Mastery
-One track per element. 10 points for each match or chapter in which that element's skills were used, plus 1 for each of its skills that landed.
-
-| Level | Points | Reward |
-|---|---|---|
-| 2 | 100 | Element badge on the player card |
-| 3 | 300 | Aura stage 1: glow on the hands while attuned to that element |
-| 5 | 1,000 (about 65 fights) | Second colour for that element's effects, switchable: Fire gold, Water teal, Earth jade, Air violet. Counts toward buying the third and fourth elements with Essence |
-| 7 | 2,500 | Aura stage 2: full-body aura while attuned |
-| 9 | 5,000 | Entrance: a 2-second element flourish when a match starts |
-| 10 | 8,000 (about 30 hours with that element) | Title "Master of Fire" (or Water, Earth, Air); master colour: Fire white-blue, Water glowing indigo, Earth obsidian with gold veins, Air storm-grey with flickers; the player's name on that temple's Mastery Hall wall |
-
-Mastery colours are never sold, so they always mean time spent.
 
 ## Titles from how you play
 Recalculated after every match from the player's last 50 fights. A title is earned by being in the top 15% of all players on its measure. The player shows one earned title over their head and on result screens.
