@@ -113,7 +113,7 @@ local function watch(at: Vector3)
 	local l = lesson :: { element: string, gone: () -> () }
 	if not Trial.on() then l.gone(); return end
 	local x, z = Layout.at(Layout.Temples[l.element].way, 0, Layout.RING.out)
-	if (Vector3.new(x, at.Y, z) - at).Magnitude > 34 then World.place(before(l.element, Layout.RING.out - 6)) end
+	if (Vector3.new(x, at.Y, z) - at).Magnitude > 24 then World.place(before(l.element, Layout.RING.out - 6)) end
 end
 
 ---------------------------------------------------------------- Mentors

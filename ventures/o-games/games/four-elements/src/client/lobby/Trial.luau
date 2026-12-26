@@ -17,6 +17,7 @@ local Fight = require(Shared.rules.Fight)
 local Moves = require(Shared.rules.Moves)
 local Client = script.Parent.Parent
 local Cine = require(Client.fx.Cine)
+local Camera = require(Client.fx.Camera)
 local Director = require(Client.fx.Director)
 local Show = require(Client.fx.Show)
 local Text = require(Shared.api.Text)
@@ -25,6 +26,7 @@ local Hud = require(Client.common.Hud)
 local Trial = {}
 local STEP, CELLS = 1 / 60, 24
 local SHORT = 1.2 -- the longest cooldown while practising
+local NEAR, FAR = 22, 74 -- how far the lesson's camera may stand from the ring: clear of gate and altar; an ultimate's scene needs more
 local HOME = 2.2 -- seconds without a hit after which a dummy walks back
 local player = Players.LocalPlayer
 
@@ -154,7 +156,7 @@ local function step(b: Bench, dt: number)
 	if hum and root then
 		local busy = me.state ~= "idle"
 		hum.WalkSpeed = 22 * b.fight:speed(me)
-		hum.AutoRotate = not busy
+		hum.AutoRotate = not busy and not b.teach
 		if busy and me.state ~= "dash" then root.CFrame = root.CFrame:Lerp(CFrame.lookAt(root.Position, root.Position + Vector3.new(me.fx, 0, me.fz)), 0.5) end
 	end
 	for i, d in b.dummies do
@@ -181,11 +183,21 @@ local function step(b: Bench, dt: number)
 	end
 end
 
+-- The guide is seen as a battle is: always turned to the dummy, and the body with it.
+local function follow(b: Bench, dt: number)
+	local me, foe, hum = rootOf(b.body), rootOf(b.dummies[1].model), b.body:FindFirstChildOfClass("Humanoid")
+	if not me or not foe or not hum then return end
+	Director.reach = if Cine.active() then FAR else NEAR
+	local dir = Camera.fight(me, foe, b.origin, dt, Hud.clear())
+	hum.AutoRotate = false
+	if b.fight.fighters[1].state == "idle" then me.CFrame = me.CFrame:Lerp(CFrame.lookAt(me.Position, me.Position + dir), 1 - math.exp(-dt * 16)) end
+end
 -- An ultimate's scene films itself; the lobby's own camera waits.
 local before: { cf: CFrame, kind: Enum.CameraType }? = nil
 local function film(dt: number)
 	local cam = workspace.CurrentCamera
 	local b = now
+	if b and b.teach then follow(b, dt); return end
 	if b and (Cine.active() or (before and Director.busy())) then
 		if not before then before = { cf = cam.CFrame, kind = cam.CameraType } end
 		local home = before :: { cf: CFrame, kind: Enum.CameraType }
@@ -402,7 +414,11 @@ function Trial.close()
 	local b = now
 	if not b then return end
 	now = nil
-	if b.teach then Hud.close() end
+	if b.teach then
+		Hud.close()
+		Director.reach = FAR
+		workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+	end
 	if holding then holding = nil; draw() end
 	Show.close()
 	for c in table.clone(b.walls) do wallAt(b, c, false) end

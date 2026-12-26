@@ -98,7 +98,9 @@ function Coach.say(m: any)
 	dots.Text = if m.need > 1 then m.got .. " / " .. m.need elseif m.of > 1 then "Step " .. m.n .. " of " .. m.of else ""
 	write()
 	if fresh then
-		local x = if m.step == "swap" then 0.34 else 0.5 -- clear of the element buttons it points at
+		-- With two sets their buttons stand top right, and on a phone a card in the middle would cover the first.
+		local hud = Players.LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("FightHud")
+		local x = if m.step == "swap" or (hud and hud:FindFirstChild("Set1", true)) then 0.34 else 0.5
 		card.Position = UDim2.new(x, 0, 0, 84)
 		TweenService:Create(card, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(x, 0, 0, 104) }):Play()
 	end
