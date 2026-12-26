@@ -83,4 +83,50 @@ C.that("no warnings at the end", #w.warnings == 0, w.warnings[1])
 local again = World.new(R, { touch = true, save = function(p) Saves.new(p); p.settings.guided = true end })
 again.start(); again.pass(3)
 C.that("not offered a second time", not again.find("Reply1") or again.find("Reply1").Text ~= "SHOW ME")
+
+-- Wherever the player walks in a temple's ring: the picture turns to the dummy, both are in it, and no scenery
+-- of any temple stands between them and the camera. With the real camera.
+local r = World.new(R, { touch = true, view = w.env.Vector2.new(852, 393), save = function(p) Saves.new(p); p.settings.guided = true end })
+r.start(); r.pass(3)
+local V3, CF, Layout = r.env.Vector3, r.env.CFrame, r.load("shared/lobby/Layout")
+local parts = {}
+for _, p in r.workspace:GetDescendants() do
+	if p:IsA("BasePart") and p.Transparency < 0.9 and p.Name ~= "Floor" and not p:FindFirstAncestorWhichIsA("Model") then table.insert(parts, p) end
+end
+local function blocked(from, to)
+	for i = 0, 24 do
+		local at = from:Lerp(to, i / 25)
+		for _, p in parts do
+			if (p.Position - at).Magnitude > p.Size.Magnitude / 2 + 0.3 then continue end
+			local q = p.CFrame:PointToObjectSpace(at)
+			if math.abs(q.X) < p.Size.X / 2 + 0.2 and math.abs(q.Y) < p.Size.Y / 2 + 0.2 and math.abs(q.Z) < p.Size.Z / 2 + 0.2 then return true end
+		end
+	end
+	return false
+end
+local cam, away, hid, turned = r.workspace.CurrentCamera, {}, {}, 0
+for e, t in Layout.Temples do
+	assert(r.load("client/lobby/Nav").practise(e, { sets = { { skills = {}, ult = "", lead = e } } }, { drill = "stand" }, function() end, function() end))
+	local x, z = Layout.at(t.way, 0, Layout.RING.out)
+	local root, foe = r.body.HumanoidRootPart, r.trial.foe()
+	for _, out in { 3, 8, 13, 17 } do for a = 0, 7 do
+		root.CFrame = CF.new(x + math.cos(a * math.pi / 4) * out, foe.Position.Y, z + math.sin(a * math.pi / 4) * out)
+		r.pass(2)
+		local where = string.format("%s %d %d", e, out, a)
+		for _, b in { root, foe } do
+			local p = cam.CFrame:PointToObjectSpace(b.Position)
+			local up = math.tan(math.rad(cam.FieldOfView / 2))
+			if p.Z > -2 or math.abs(p.X / p.Z) > up * 852 / 393 or math.abs(p.Y / p.Z) > up then table.insert(away, where) end
+			if blocked(cam.CFrame.Position, b.Position) then table.insert(hid, where) end
+		end
+		local to = (foe.Position - root.Position) * V3.new(1, 0, 1)
+		if to.Magnitude > 1 and root.CFrame.LookVector:Dot(to.Unit) > 0.95 then turned += 1 end
+	end end
+	r.load("client/lobby/Nav").leave(); r.pass(0.2)
+end
+C.that("the scenery was really looked at", #parts > 500, tostring(#parts))
+C.that("player and dummy are always in the picture", #away == 0, table.concat(away, ", "))
+C.that("no scenery hides them", #hid == 0, table.concat(hid, ", "))
+C.that("the player always faces the dummy", turned == 128, turned .. " of 128")
+C.that("afterwards the usual camera is back", cam.CameraType == r.env.Enum.CameraType.Custom)
 C.done()

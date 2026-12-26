@@ -290,7 +290,7 @@ local function sky(k: Kit.Kit, f: CFrame, awake: boolean)
 	for s = -1, 1, 2 do
 		Kit.box(k, f, s * 26.6, Y, 146, 18, 0.9, 70, l.stone, M.Marble, { shadow = false })
 		Kit.box(k, f, s * 26.6, Y + 0.2, 146, 16.4, 1, 68.4, grass, M.Grass, { shadow = false })
-		for i = 0, 2 do Kit.tree(k, f, s * (27 + i % 2 * 3), Y + 1, 122 + i * 24, 13 + i * 1.6, pink, C(255, 232, 240), 40 + i * 2 + s) end
+		for i = 0, 2 do Kit.tree(k, f, s * (29 + i % 2 * 2), Y + 1, 122 + i * 24, 13 + i * 1.6, pink, C(255, 232, 240), 40 + i * 2 + s) end
 		for i = 0, 9 do Kit.ball(k, f, s * (20 + (i * 7) % 13), Y + 1.5, 115 + i * 6.6, 0.6, if i % 3 == 0 then C(150, 214, 240) elseif i % 3 == 1 then C(255, 255, 255) else C(255, 214, 120), M.SmoothPlastic, { d = 3 }) end
 		for i = 0, 5 do
 			Kit.box(k, f, s * 35.4, Y, 112 + i * 14, 1.4, 5, 1.4, l.stone, M.Marble)

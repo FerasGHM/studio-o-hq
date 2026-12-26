@@ -36,7 +36,7 @@ function R.new(options: { [string]: any }?)
 	local V3, V2, UD2 = rbx.Vector3, rbx.Vector2, rbx.UDim2
 	local DEFAULT: { [string]: { [string]: any } } = {
 		GuiObject = { Visible = true, BackgroundTransparency = 0, Size = UD2.new(), Position = UD2.new(), AnchorPoint = V2.new(), BackgroundColor3 = rbx.Color3.new(1, 1, 1), Rotation = 0, ZIndex = 1, LayoutOrder = 0, AbsoluteSize = V2.new(100, 100), AbsolutePosition = V2.new(), Text = "", TextTransparency = 0, TextSize = 14, ClipsDescendants = false, Active = false, Selectable = true },
-		LayerCollector = { Enabled = true, AbsoluteSize = V2.new(1280, 720), DisplayOrder = 0 },
+		LayerCollector = { Enabled = true, AbsoluteSize = V2.new(1280, 720), AbsolutePosition = V2.new(), DisplayOrder = 0 },
 		BasePart = { Transparency = 0, Reflectance = 0, Anchored = false, CanCollide = true, AssemblyLinearVelocity = V3.zero, CastShadow = true, LocalTransparencyModifier = 0 },
 		Humanoid = { WalkSpeed = 22, JumpPower = 58, MoveDirection = V3.zero, Health = 100, FloorMaterial = rbx.Enum.Material.Marble, AutoRotate = true },
 	}
