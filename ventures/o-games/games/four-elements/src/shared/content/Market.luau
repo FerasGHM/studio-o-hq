@@ -6,6 +6,7 @@ local Economy = require("../economy/Economy")
 local Looks = require("./Looks")
 local Pay = require("./Pay")
 local Shop = require("./Shop")
+local Testing = require("./Testing")
 local Market = {}
 type P = Types.Profile
 -- One thing on sale: an offer from Shop, or a look.
@@ -36,17 +37,24 @@ function Market.byProduct(product: number): Item?
 	return nil
 end
 
-function Market.owns(d: P, id: string): boolean
+-- What is really theirs: what buying and gifts go by.
+function Market.bought(d: P, id: string): boolean
 	local l = Looks.ById[id]
 	if not l then return false end
 	if l.from == "free" then return true end
 	if l.from == "vip" then return d.passes.vip == true end -- lasts as long as the pass does
 	return d.looks.owned[id] == true
 end
+-- What they may wear now. In the private test version that is every look, like every skill (content/Testing).
+-- A player's own copy of the save has no receipts, and carries `tester` only where testing is open.
+function Market.testing(d: P): boolean return d.tester ~= nil and d.tester.on == true and (Testing.open or d.receipts == nil) end
+function Market.owns(d: P, id: string): boolean
+	return Market.bought(d, id) or Looks.ById[id] ~= nil and Market.testing(d)
+end
 -- Emotes from the pack that the player does not have yet.
 function Market.missing(d: P): { string }
 	local out = {}
-	for _, id in packable do if not Market.owns(d, id) then table.insert(out, id) end end
+	for _, id in packable do if not Market.bought(d, id) then table.insert(out, id) end end
 	return out
 end
 
@@ -84,7 +92,7 @@ function Market.may(d: P, id: string, picks: { string }?, now: number): (boolean
 	if not i then return false, "unknown" end
 	if not Market.onSale(i, now) then return false, "closed" end
 	if i.look then
-		if Market.owns(d, id) then return false, "owned" end
+		if Market.bought(d, id) then return false, "owned" end
 		if i.look.place == "emote" and (d.looks.owed or 0) > 0 then return false, "owed" end
 	elseif id == "emotes5" then
 		if (d.looks.owed or 0) > 0 then return false, "owed" end

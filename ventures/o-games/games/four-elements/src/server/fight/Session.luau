@@ -449,7 +449,10 @@ function Session.step(self: any, dt: number)
 		for _, e in ev do
 			local entry = self.entries[e.id]
 			if e.type == "impulse" and entry and entry.player then Guard.push(entry.player, e.x, e.y, e.z)
-			elseif e.type == "impulse" and entry and entry.model and entry.hum then Push.hit(entry.model, e.x, e.y, e.z) end
+			elseif e.type == "impulse" and entry and entry.model and entry.hum then
+				local by = e.from and self.entries[e.from]
+				Push.hit(entry.model, e.x, e.y, e.z, by and (by.model or entry.model), e.pull)
+			end
 			if e.type == "ko" and winner then e.last = true end
 			table.insert(batch, e)
 		end
@@ -462,7 +465,7 @@ function Session.step(self: any, dt: number)
 			if not e.player or e.gone then continue end
 			local mine = {}
 			for _, x in batch do if x.type ~= "impulse" or x.id == i then table.insert(mine, x) end end
-			if #mine > 0 then Net.Events:FireClient(e.player, mine) end
+			if #mine > 0 then Net.Events:FireClient(e.player, mine, fight.time) end
 		end
 	end
 	self.snap += dt

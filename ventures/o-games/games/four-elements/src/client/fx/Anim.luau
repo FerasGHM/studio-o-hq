@@ -40,6 +40,7 @@ function Anim.attach(model: Model, element: string)
 end
 function Anim.detach(model: Model) rigs[model] = nil end
 function Anim.element(model: Model, e: string) if rigs[model] then rigs[model].element = e end end
+function Anim.elementOf(model: Model): string return if rigs[model] then rigs[model].element else "Air" end
 function Anim.guard(model: Model, on: boolean) if rigs[model] then rigs[model].guard = on end end
 -- Draw the body away from where it really is (cinematics lift fighters this way).
 function Anim.offset(model: Model, by: Vector3) if rigs[model] then rigs[model].offset = by end end
@@ -299,6 +300,8 @@ for e, key in Clips.Stance do STANCE[e] = still(key) end
 local GUARD = still(Clips.Guard)
 local RISING: { [string]: { [string]: CFrame } }, FALLING: { [string]: { [string]: CFrame } } = {}, {}
 for e, pair in Clips.Air do RISING[e], FALLING[e] = still(pair[1]), still(pair[2]) end
+-- For whoever poses a body outside a fight (client/looks/Play).
+Anim.Tools = { joints = jointsOf, at = at, build = build }
 local function clip0(r: Rig): boolean return r.clip ~= nil or r.act ~= nil end
 
 -- How far the hips must sink so the feet, or a body lying down, touch the ground.
@@ -315,6 +318,7 @@ local function sink(cur: { [string]: CFrame }): number
 	end
 	return math.max(0, THIGH + SHIN + FOOT - low)
 end
+(Anim.Tools :: any).sink = sink
 
 RunService.PreSimulation:Connect(function(dt)
 	dt *= Tempo.rate

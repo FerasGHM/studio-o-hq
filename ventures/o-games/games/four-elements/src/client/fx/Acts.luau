@@ -41,6 +41,7 @@ local function T(t: number, ease: string, root: { number }, waist: { number }, r
 	end
 	return { t = t, ease = ease, g = { fill(root, 7), fill(waist, 3), fill(neck, 3), fill(ra, 5), fill(la, 5), leg(rl), leg(ll) } }
 end
+Acts.T = T
 local A: { [string]: Act } = {}
 Acts.All = A
 

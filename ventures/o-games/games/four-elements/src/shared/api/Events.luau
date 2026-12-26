@@ -5,7 +5,7 @@ local Events = {}
 -- Events a Fight step returns; the server sends them on Net.Events and Show.luau plays them.
 -- id = the fighter it happens to, from = the fighter who caused it. Fields marked ? may be nil.
 Events.FIGHT = {
-	impulse = "id x y z set", -- velocity for a body; the client that owns the body applies it
+	impulse = "id x y z set from? pull?", -- velocity for a body; the client that owns the body applies it. from: whose blow it was, nil = its own movement; pull: it draws the body towards `from`
 	move = "id move name element startup active recovery air",
 	reaction = "id element x z radius counts",
 	hit = "id from move element damage combo heavy stun lift down launch slam air",
@@ -21,6 +21,8 @@ Events.FIGHT = {
 	shotback = "shot id dx dz", -- NEW, stream 1: Deflect turned a projectile round; id is its new owner
 	slam = "id from element x z radius counts", splat = "id x z damage",
 	wall = "id cells", wallbreak = "cell",
+	wallhit = "cell from move", -- NEW, stream 4: a blow or shot was stopped by a wall that still stands
+	safe = "id from move", -- NEW, stream 4: a blow reached someone who cannot be hurt right now; once per victim and use of a move
 	respawn = "id x z", -- NEW, stream 4: Brawl
 }
 -- Fields of Fighter.stats. Quests and results read these.

@@ -4,6 +4,7 @@
 -- effects and camera are the game's own.
 --   lune run tools/film/film.luau <move> <out.json> [who=me|foe|third] [gap=6] [air=0] [guard=0] [before=0.15] [time=2] [miss=0] [then=<move>,<seconds>]
 --     move    a skill or ultimate id, or strikes such as "AirStrikes" (all four)
+--     quality 1, 2 or 3: how much is drawn, as on slower devices (3)
 --     who     whose screen it is: the one who strikes (me) or the one who is struck (foe),
 --             or somebody else's, 24 studs to the side (third): bots 2 and 3 of a 2v2 fight, bot 4 waits far off
 --     air     studs both start above the floor; air=me only the attacker, air=foe only the victim
@@ -107,6 +108,7 @@ end
 local def = Moves.ById[move]
 local element = if def then def.element else string.match(move, "^(%a+)Strike")
 local w = Room.open({ mode = if third then "2v2" else "duel", arena = "PlazaRing", people = 1, sets = 1, seed = 3, still = { true }, screen = require("@lune/roblox").Vector2.new(1280, 720) })
+if o.quality then w.client.load("client/fx/Quality").level = tonumber(o.quality) end
 w.run(20, function() return film.session and film.session.ready end)
 local s = film.session
 local striker, victim = if third then 2 elseif mine then 1 else 2, if third then 3 elseif mine then 2 else 1

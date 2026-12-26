@@ -2,8 +2,9 @@
 -- One clock for everything drawn: poses, effects and particles slow down together.
 -- The rules on the server never slow; only what this player sees does.
 local RunService = game:GetService("RunService")
+local Palette = require(script.Parent.Palette)
 local Tempo = { rate = 1 }
-type Job = { t: number, time: number, step: ((number, number) -> ())?, done: (() -> ())?, group: Group? }
+type Job = { t: number, time: number, step: ((number, number) -> ())?, done: (() -> ())?, group: Group?, hand: Palette.Hand? }
 -- Effects of ordinary blows share a group, so a scene can hurry the old ones off the stage.
 type Group = { pace: number, quiet: boolean? }
 local blows: Group = { pace = 1 }
@@ -14,7 +15,7 @@ local slowTo, holdFor = 1, 0
 
 -- Run `step(k, dt)` with k going 0 to 1 over `time`, then `done`.
 function Tempo.run(time: number, step: ((number, number) -> ())?, done: (() -> ())?)
-	table.insert(jobs, { t = 0, time = math.max(0.001, time), step = step, done = done, group = inside })
+	table.insert(jobs, { t = 0, time = math.max(0.001, time), step = step, done = done, group = inside, hand = Palette.hand })
 end
 -- Everything `fn` starts, now or later, belongs to the ordinary blows.
 function Tempo.blow(fn: () -> ())
@@ -65,7 +66,7 @@ RunService:BindToRenderStep("Tempo", Enum.RenderPriority.First.Value, function(d
 	for i = #jobs, 1, -1 do
 		local j = jobs[i]
 		j.t += scaled * (if j.group then j.group.pace else 1)
-		inside = j.group
+		inside, Palette.hand = j.group, j.hand
 		local good, err = true, nil
 		if j.step then good, err = pcall(j.step, math.min(1, j.t / j.time), scaled) end
 		if not good then warn("effect", err) end
@@ -78,6 +79,6 @@ RunService:BindToRenderStep("Tempo", Enum.RenderPriority.First.Value, function(d
 			end
 		end
 	end
-	inside = nil
+	inside, Palette.hand = nil, nil
 end)
 return Tempo
