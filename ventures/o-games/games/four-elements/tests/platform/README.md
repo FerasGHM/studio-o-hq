@@ -6,7 +6,7 @@ Roblox's own config service holds the live settings (Creator Hub, the experience
 | Key | Example | Effect |
 |---|---|---|
 | `modes` | `{"brawl": false}` | `pc duel 2v2 3v3 brawl story guardian shop`, plus `removal` and `removalMoving` (below). What is not listed keeps its released state |
-| `numbers` | `{"Pay.win": 180, "Skills.Quake.damage": 16}` | A path into Pay, Prices, Modes, FightRules, Skills or Scaling |
+| `numbers` | `{"Pay.win": 180, "Skills.Quake.damage": 16}` | A path into Pay, Prices, Modes, FightRules, Skills, Scaling or GuardianHealth (`GuardianHealth.EmberFox.Legend.3`: Guardian, level, players) |
 
 - Publishing reaches every running server within about a minute. Modes and prices change at once; fight numbers wait until nobody on that server is fighting. Players' devices get the same numbers.
 - Removing an entry restores the released number. The Configs page keeps the history and can restore an earlier version.

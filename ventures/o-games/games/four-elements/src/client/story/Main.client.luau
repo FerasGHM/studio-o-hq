@@ -17,12 +17,14 @@ local Devices = require(script.Parent.Devices)
 local Draw = require(script.Parent.Draw)
 local Play = require(script.Parent.Play)
 local Talk = require(script.Parent.Talk)
+local Build = require(Shared.content.Guardians.Build)
+local Team = require(script.Parent.guardians.Team)
 Talk.cover(true)
 
 local chapter: any = nil
 FightClient.body = Cast.body
 FightClient.ground = function(info)
-	chapter = Book.ById[info.chapter]
+	chapter = if info.guardian then Build.place(info.guardian) else Book.ById[info.chapter]
 	if not chapter then return nil, nil, nil end
 	Play.open(info, chapter)
 	local function around() return nil end -- the server builds the surroundings
@@ -38,7 +40,10 @@ FightClient.leave = function() Save.call("home") end
 
 local early: { any } = {} -- what came before the fight had opened
 local function hear(kind: string, info: any)
-	if kind == "chapter" then
+	if kind == "guardian" then
+		Team.open(info)
+		Talk.cover(false)
+	elseif kind == "chapter" then
 		local i = FightClient.info()
 		if i then
 			i.many = true -- signs over every enemy's head
@@ -53,7 +58,8 @@ local function hear(kind: string, info: any)
 		local mine = chapter
 		task.wait(1.6)
 		FightClient.stop()
-		Talk.results(info, mine)
+		Cast.clear()
+		if info.guardian then Talk.clear(); Team.results(info) else Talk.results(info, mine) end
 		return
 	end
 	Play.message(kind, info)
@@ -61,6 +67,7 @@ local function hear(kind: string, info: any)
 	Draw.message(kind, info)
 	Devices.message(kind, info)
 	Talk.message(kind, info)
+	Team.message(kind, info)
 end
 Net.Story.OnClientEvent:Connect(function(kind, info)
 	if FightClient.info() then hear(kind, info or {}) else table.insert(early, { kind, info or {} }) end
@@ -72,6 +79,7 @@ RunService.RenderStepped:Connect(function(dt)
 		for _, m in list do hear(m[1], m[2]) end
 	end
 	Talk.step(dt)
+	Team.step(dt)
 end)
 FightClient.start(function() end)
 Save.load()

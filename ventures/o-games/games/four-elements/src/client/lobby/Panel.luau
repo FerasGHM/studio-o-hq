@@ -88,6 +88,15 @@ function Panel.card(parent: Instance, tint: Color3, lit: boolean, click: (() -> 
 	Ui.line(f, tint, if lit then 3 else 1).Transparency = if lit then 0 else 0.45
 	return f
 end
+-- A check mark, drawn, because the fonts have no such letter.
+function Panel.tick(parent: Instance, tint: Color3, size: number, props: { [string]: any }?): Frame
+	local f = Ui.make("Frame", parent, { Name = "Tick", BackgroundTransparency = 1, Size = UDim2.fromOffset(size, size) })
+	for _, b in { { 0.27, 0.63, 0.42, 45 }, { 0.62, 0.5, 0.78, -50 } } do
+		Ui.round(Ui.make("Frame", f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(b[1], b[2]), Size = UDim2.new(b[3], 0, 0, size * 0.16), Rotation = b[4], BackgroundColor3 = tint, ZIndex = 2 }), size * 0.08)
+	end
+	for k, v in props or {} do (f :: any)[k] = v end
+	return f
+end
 function Panel.click() require(Client.fx.Sfx).play("click") end
 -- A button of a chosen width; quiet ones are dark with coloured letters.
 function Panel.button(parent: Instance, text: string, tint: Color3, w: number, h: number, click: () -> (), quiet: boolean?): TextButton
@@ -164,7 +173,7 @@ function Panel.redraw()
 	Ui.round(purse, 22)
 	Ui.round(Ui.make("Frame", purse, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(24, 22), Size = UDim2.fromOffset(16, 16), Rotation = 45, BackgroundColor3 = Ui.GOLD }), 4)
 	Ui.text(purse, Panel.money(Save.data().essence), 21, { TextColor3 = Ui.GOLD, Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -52, 1, 0), TextXAlignment = Enum.TextXAlignment.Left })
-	local x = Ui.button(f, "✕", Ui.PAPER, Panel.close)
+	local x = Ui.button(f, "X", Ui.PAPER, Panel.close)
 	x.Name, x.AnchorPoint, x.Position, x.Size, x.TextSize = "Close", Vector2.new(1, 0), UDim2.new(1, -18, 0, 6), UDim2.fromOffset(58, 56), 26
 	local body = Ui.make("Frame", f, { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(26, 70), Size = UDim2.new(1, -52, 1, if note then -112 else -80) })
 	if note then Panel.words(f, note, 18, Ui.GOLD, { Position = UDim2.new(0, 26, 1, -34), Size = UDim2.new(1, -52, 0, 26) }) end
