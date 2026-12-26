@@ -122,8 +122,10 @@ function Ground.see(eye: Vector3, ...: Vector3)
 		local blocks = false
 		for _, to in ends do
 			local line = (to - eye) * Vector3.new(1, 0, 1)
-			local k = (t.at - eye):Dot(line) / math.max(line:Dot(line), 1)
-			if k > -0.1 and k < 0.92 and ((t.at - eye) * Vector3.new(1, 0, 1) - line * k).Magnitude < 4 then blocks = true end
+			local far = math.max(line.Magnitude, 1)
+			local k = (t.at - eye):Dot(line) / (far * far)
+			-- Up to the body itself, by distance: somebody right behind the wall is the one it hides most.
+			if k > -0.1 and k * far < far - 0.5 and ((t.at - eye) * Vector3.new(1, 0, 1) - line * k).Magnitude < 5.2 then blocks = true end
 		end
 		for _, p in rock do p.LocalTransparencyModifier += ((if blocks then 0.8 else 0) - p.LocalTransparencyModifier) * 0.2 end
 	end
