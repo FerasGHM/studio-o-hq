@@ -370,7 +370,7 @@ local handlers: { [string]: (any) -> () } = {
 		-- Another player's body sets off a trip later: hold the pose until it has gone, and draw it going now.
 		local late = e.id ~= match.you
 		Anim.play(f.model, "dash", 0.05, if late then 0.3 else 0.14, 0.14)
-		-- (drawing the dash ahead with a Lead made more faults than it cured in the bot fights: not used)
+		Anim.dashed(f.model)
 		Fx.trails(f.model, e.element, 0.22)
 		Aura.ghosts(f.model, 5)
 		if e.id == match.you then punch(-7) end
@@ -388,6 +388,7 @@ local handlers: { [string]: (any) -> () } = {
 		-- It breaks free and darts off: the dash pose, held while the body travels.
 		Anim.settle(match.fighters[e.id].model)
 		Anim.play(match.fighters[e.id].model, "dash", 0.03, 0.26, 0.14)
+		Anim.dashed(match.fighters[e.id].model)
 		Fx.trails(match.fighters[e.id].model, "Air", 0.22)
 		if root then MoveFx.wave(CFrame.new(root.Position), "Air", 1, 9, 1, 0.35); Fx.flash(match.fighters[e.id].model, Ui.PAPER, 0.4); Sfx.play("AirHeavy", root.Position, 1.2) end
 	end,

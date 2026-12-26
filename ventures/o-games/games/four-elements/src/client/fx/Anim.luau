@@ -20,7 +20,7 @@ type Rig = {
 	drop: number, cur: { [string]: CFrame }, wrote: { [string]: CFrame }, from: { [string]: CFrame }, seed: number, paused: boolean?,
 	name: string?, snap: boolean, wide: number, -- clip playing; an attack, played with a sharp wind-up and a held hit; hip turn
 	act: Acts.Act?, pinAt: Vector3?, pin: number, slip: Vector3, turn: number, swing: Vector3, ran: number, -- see Acts
-	lead: Lead.Lead?, led: Vector3, jolt: Vector3, recoil: number, -- see Anim.push, Anim.jolt, Anim.recoil
+	lead: Lead.Lead?, led: Vector3, jolt: Vector3, recoil: number, dashed: number, rush: number, -- see Anim.push, Anim.jolt, Anim.recoil
 	offset: Vector3, lean: Vector3, air: number, -- drawn away from the real body; tilt into the run; how airborne
 }
 local rigs: { [Model]: Rig } = {}
@@ -36,7 +36,7 @@ local function jointsOf(model: Model): { [string]: any }
 end
 function Anim.attach(model: Model, element: string)
 	local joints = jointsOf(model)
-	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, name = nil, snap = false, wide = 1, offset = Vector3.zero, lean = Vector3.zero, air = 0, act = nil, pinAt = nil, pin = 0, slip = Vector3.zero, turn = 0, swing = Vector3.zero, ran = 0, lead = nil, led = Vector3.zero, jolt = Vector3.zero, recoil = 0 }
+	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, name = nil, snap = false, wide = 1, offset = Vector3.zero, lean = Vector3.zero, air = 0, act = nil, pinAt = nil, pin = 0, slip = Vector3.zero, turn = 0, swing = Vector3.zero, ran = 0, lead = nil, led = Vector3.zero, jolt = Vector3.zero, recoil = 0, dashed = -9, rush = 0 }
 end
 function Anim.detach(model: Model) rigs[model] = nil end
 function Anim.element(model: Model, e: string) if rigs[model] then rigs[model].element = e end end
@@ -50,6 +50,10 @@ function Anim.push(model: Model, v: Vector3, drop: number, room: number, own: bo
 	local r = rigs[model]
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not r or not root or root.Anchored then return end
+	-- A second push before the body has answered the first (two blows a moment apart): the stronger one
+	-- stands, the body is not thrown twice on screen.
+	local old = r.lead
+	if old and not old.went and not old.let and os.clock() - old.from < 0.35 and v.Magnitude <= old.v.Magnitude * 1.15 then return end
 	r.lead = Lead.new(root.Position + r.led, v, drop + r.led.Y, room, os.clock()) -- the floor is that much further below a body still drawn above itself
 	if own then r.lead.patience = 0.3 end
 end
@@ -59,7 +63,13 @@ function Anim.settle(model: Model)
 	if not r then return end
 	r.jolt = Vector3.zero
 	-- Let go quickly but not in one picture, or the body jumps.
-	if r.lead and not r.lead.let then r.lead.let, r.lead.quick = os.clock(), true end
+	if r.lead and not r.lead.quick then r.lead.let, r.lead.quick = os.clock(), true end
+end
+-- The body has just dashed (told by the dash event). Another player's body sets off late, when the
+-- dash pose may already have given way to an attack: its legs then keep the dash while it travels.
+function Anim.dashed(model: Model)
+	local r = rigs[model]
+	if r then r.dashed = os.clock() end
 end
 -- A blow knocks the drawn body aside for an instant, whatever pose it is in.
 function Anim.jolt(model: Model, by: Vector3)
@@ -247,6 +257,7 @@ type Get = (number, number, number) -> number -- group, number, seconds of lead
 -- Everything is aimed from the opponent's point of view: the body leans towards them
 -- whichever way it is turned, and an arm raised to 90 points at them. In a spin the
 -- limbs ride along with the body instead.
+local dashLegs: () -> { [string]: CFrame }
 local function build(get: Get, spin: boolean?): { [string]: CFrame }
 	local yaw, wy = get(1, 2, LEAD_ROOT), get(2, 2, LEAD_WAIST)
 	local pitch, wp = get(1, 1, LEAD_ROOT), get(2, 1, LEAD_WAIST)
@@ -273,6 +284,12 @@ local function build(get: Get, spin: boolean?): { [string]: CFrame }
 		o[side .. "A"] = CFrame.Angles(rad(get(leg, ANKLE, 0)), 0, rad(-get(leg, 2, 0) * s * 0.6))
 	end
 	return o
+end
+local dashPose: { [string]: CFrame }? = nil
+function dashLegs(): { [string]: CFrame }
+	local made = dashPose or build(function(g, n) return at(Clips.Moves.dash.keys, 1.6, g, n) end, false)
+	dashPose = made
+	return made
 end
 local function still(key: Clips.Key): { [string]: CFrame }
 	return build(function(g, n) return key.g[g][n] end)
@@ -365,6 +382,8 @@ RunService.PreSimulation:Connect(function(dt)
 			Anim.play(model, r.clip.land, 0.06, 0.14, 0.26)
 		end
 		local clip = r.clip
+		local rushing = speed > 40 and os.clock() - r.dashed < 0.6 and r.name ~= "dash" and (r.clip ~= nil or r.act ~= nil) and not HURTS[r.name or ""]
+		r.rush += ((if rushing then 1 else 0) - r.rush) * math.min(1, dt * 22)
 		local pose: { [string]: CFrame }? = nil
 		local intro, melt, off = 1, 0, 0
 		if clip then
@@ -441,6 +460,7 @@ RunService.PreSimulation:Connect(function(dt)
 				local to = pose[key]
 				if intro < 1 then to = (r.from[key] or base):Lerp(to, intro) end
 				target = if melt > 0 then to:Lerp(target, melt) else to
+				if r.rush > 0.02 and leg and key ~= "Rt" then target = target:Lerp(dashLegs()[key] or target, r.rush * 0.85) end
 			elseif prev then
 				target = prev:Lerp(target, math.min(1, dt * 14)) -- stances ease, attacks snap
 			end
