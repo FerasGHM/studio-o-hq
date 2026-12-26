@@ -1,0 +1,57 @@
+--!nocheck
+-- People who leave, arrive late or do nothing, in the real server and client code (roblox.luau).
+local C = require("../lib/check")
+local Hands = require("./players")
+local Room = require("./room")
+local last, count, open, clean, over = Hands.last, Hands.count, Room.open, Room.clean, Room.over
+
+-- Someone leaves
+do
+	local w, P = open({ mode = "duel", people = 2, seed = 11 })
+	w.run(60, function() return last(w, P[1], "start") ~= nil end)
+	w.run(12)
+	w.leave(P[2])
+	w.run(2)
+	local r = last(w, P[1], "end")
+	C.that("a rival who leaves a Duel loses it at once", r and r.won and r.why == "left", r and r.why)
+	w.run(8)
+	clean("leaving a Duel", w)
+end
+do
+	local w, P = open({ mode = "2v2", people = 4, seed = 12 })
+	w.run(60, function() return last(w, P[1], "start") ~= nil end)
+	w.run(8)
+	w.leave(P[3])
+	w.run(3)
+	local seat = last(w, P[1], "seat")
+	C.that("in 2v2 a Trainee takes the empty seat", seat and seat.bot and seat.id ~= nil, seat and seat.name)
+	C.that("and the match still ends", w.run(500, over(w, P[1])))
+	C.that("the one who left is not paid", last(w, P[3], "end") == nil)
+	clean("leaving 2v2", w)
+end
+-- Someone arrives late, and someone never does
+do
+	local w, P = open({ mode = "2v2", people = 4, seed = 13, absent = { [2] = true, [4] = true } })
+	w.run(15)
+	C.that("the match waits for players on their way", last(w, P[1], "start") == nil)
+	w.run(12)
+	local start = last(w, P[1], "start")
+	C.that("after 20 s it starts with Trainees", start ~= nil)
+	local late = w.arrive(2)
+	w.run(4)
+	C.that("a late player waits for the next round", last(w, late, "start") == nil and late.Parent ~= nil)
+	w.run(400, function() return count(w, P[1], "start") >= 2 end)
+	w.run(1)
+	local s = last(w, late, "start")
+	C.that("and then has their own seat back", s ~= nil and s.fighters[tostring(s.you)].userId == 102 and s.fighters[tostring(s.you)].team == 2)
+	C.that("the match ends", w.run(500, over(w, late)))
+	clean("arriving late", w)
+end
+-- Someone does nothing
+do
+	local w, P = open({ mode = "2v2", people = 2, seed = 14, still = { [2] = true } })
+	w.run(60, function() return last(w, P[1], "start") ~= nil end)
+	C.that("a player who does nothing for 30 s is taken out", w.run(500, function() return table.find(w.trips, P[2]) ~= nil end))
+	clean("doing nothing", w)
+end
+C.done()

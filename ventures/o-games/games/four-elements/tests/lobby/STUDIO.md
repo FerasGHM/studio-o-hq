@@ -1,0 +1,29 @@
+# Lobby: what to check in Studio
+
+Build with `rojo build places/lobby/default.project.json -o build/lobby.rbxl`, open, Play. Saving is off in Studio, so every run starts as a new player.
+
+1. **Console**: no red lines from start to plaza.
+2. **Choice Room**: screenshot at the start; tap each element on the left, use every button once, choose Water, two skills, one ultimate. The story place does not exist yet, so after "BEGIN" the plaza opens within 12 seconds.
+3. **Plaza**: screenshots from the arrival point, from the top of the Bell's steps towards each temple, at each Guardian's Roost, at the Battle Gate, the Market and the Event Ground. Things to look for: signs readable and not overlapping, nothing flickering where two surfaces meet, trees and roofs in the right place, water and grass where the ground is.
+4. **Practice ring**: walk into the ring of any temple; buttons appear, the dummy reacts and heals. Walk out; they go.
+5. **Menu**: open all nine doors in the iPhone emulator (landscape). Nothing cut off, nothing under the notch.
+6. **30 players on the weakest setting**: Settings, Effects, Low. Then paste this into the command bar on the **server** side, stand at the Bell's steps, turn a full circle and write down the frame rate (Shift+F5). Needs 30 or more.
+
+```lua
+local body = game.ReplicatedStorage.Rigs.Body
+for i = 1, 29 do
+	local m = body:Clone()
+	m.Name = "Crowd" .. i
+	for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.Anchored = false end end
+	m.Parent = workspace
+	m:PivotTo(CFrame.new(math.cos(i) * 45, 6, math.sin(i) * 45))
+	task.spawn(function()
+		while m.Parent do
+			m.Humanoid:MoveTo(Vector3.new(math.random(-80, 80), 0, math.random(-80, 80)))
+			task.wait(math.random(2, 5))
+		end
+	end)
+end
+```
+
+7. **Load time**: seconds from Play to the Choice Room, and from BEGIN to the plaza, in the emulator.

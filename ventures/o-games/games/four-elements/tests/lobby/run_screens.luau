@@ -1,0 +1,83 @@
+--!nocheck
+-- Every screen of the lobby, for a new player, for one half way and for one who owns everything: it draws,
+-- draws again when the save changes, has all its words, and everything is at most three taps from the menu.
+local C = require("../lib/check")
+local R = require("./roblox")
+local World = require("./world")
+local Saves = require("./saves")
+local SCREENS = { "menu", "play", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" }
+
+for _, who in { "new", "middle", "all" } do
+	local w = World.new(R, { touch = true, save = Saves[who] })
+	w.start(); w.pass(3)
+	local Bus, Panel = w.load("shared/api/Bus"), w.load("client/lobby/Panel")
+	local empty, raw = {}, {}
+	for _, name in SCREENS do
+		Bus.fire("open", name)
+		w.pass(0.2)
+		Bus.fire("profile", w.load("client/common/Save").data())
+		w.pass(0.2)
+		local body = w.gui:FindFirstChild("Panel") and w.gui.Panel.Back.Window:FindFirstChild("Body")
+		if not body or #body:GetChildren() == 0 or Panel.now() ~= name then table.insert(empty, name) end
+		for _, o in w.gui:GetDescendants() do
+			local t = (o.ClassName == "TextLabel" or o.ClassName == "TextButton") and o.Text or ""
+			if string.match(t, "^%l+%.[%w_%.]+$") or string.find(t, "{%w+}") then table.insert(raw, name .. ": " .. t) end
+		end
+		Panel.close()
+	end
+	C.that(who .. ": every screen draws", #empty == 0, table.concat(empty, ", "))
+	C.that(who .. ": every word is there", #raw == 0, table.concat(raw, "; "))
+	C.that(who .. ": no warnings", #w.warnings == 0, w.warnings[1])
+end
+
+-- Three taps from the menu. Each line is the taps after MENU, then what must have happened.
+local w = World.new(R, { touch = true, save = Saves.middle })
+w.start(); w.pass(3)
+local function path(what, taps, good)
+	table.clear(w.called)
+	w.load("client/lobby/Panel").close()
+	w.tap("Menu")
+	local ok, err = pcall(function() for _, t in taps do w.tap(t); w.pass(0.1) end end)
+	C.that(what .. " in " .. #taps .. " taps", ok and #taps <= 3 and good(), if ok then nil else err)
+end
+local function called(name, a, b) return function() return w.called[name] ~= nil and (a == nil or w.last[2] == a) and (b == nil or w.last[3] == b) end end
+local function seen(name) return function() local o = w.find(name); return o ~= nil and w.seen(o) end end
+for _, m in { "duel", "2v2", "3v3", "brawl" } do path("Quick Match " .. m, { "Door_play", "Mode_" .. m, "Find" }, called("play", m)) end
+for _, n in { 0, 1, 8 } do path("PC level " .. n, { "Door_play", "Level" .. n, "StartPc" }, called("pc", n)) end
+path("change a set", { "Door_sets", "TideShell" }, called("setSave"))
+path("see a skill's price", { "Door_skills", "Tab_Fire" }, seen("Buy"))
+path("buy another element", { "Door_skills", "Tab_Air" }, seen("BuyElement"))
+path("the story", { "Door_story" }, function() local p = w.gui:FindFirstChild("Panel"); for _, o in p:GetDescendants() do if string.match(o.Name, "^Play_") then return true end end return false end)
+for i, lv in { "Challenger", "Champion", "Legend" } do path("Guardians, " .. lv, { "Door_guardians", "Tab_" .. lv }, seen("Fight")) end
+path("fight a Guardian", { "Door_guardians", "Tab_Challenger", "Fight" }, called("guardian"))
+path("the quests", { "Door_quests" }, function() return w.load("client/lobby/Panel").now() == "quests" end)
+path("the profile", { "Door_profile" }, function() return w.load("client/lobby/Panel").now() == "profile" end)
+path("the settings", { "Door_settings" }, function() return w.load("client/lobby/Panel").now() == "settings" end)
+path("the shop", { "Door_shop" }, function() local g = w.gui:FindFirstChild("Shop"); return g ~= nil and g.Enabled end)
+C.that("no warnings on the way", #w.warnings == 0, w.warnings[1])
+
+-- Versus PC starts at the level the server suggests.
+local w2 = World.new(R, { touch = true, save = Saves.middle, botLevel = 6 })
+w2.start(); w2.pass(3)
+w2.tap("Menu"); w2.tap("Door_play"); w2.tap("StartPc")
+C.that("Versus PC offers the suggested level", w2.called.pc == 1 and w2.last[2] == 6)
+
+-- What the queue says is on the screen, and can be left.
+local w3 = World.new(R, { touch = true, save = Saves.middle })
+w3.start(); w3.pass(3)
+local queue = w3.remotes.Queue.OnClientEvent
+queue:Fire("searching", { mode = "duel", since = w3.now }); w3.pass(5)
+C.that("searching: the mode and the time", w3.seen(w3.find("Status")) and string.find(w3.find("Status"):FindFirstChildOfClass("TextLabel").Text, "0:0[45]") ~= nil, w3.find("Status"):FindFirstChildOfClass("TextLabel").Text)
+C.that("searching: PLAY is away, Cancel is there", not w3.seen(w3.find("Play")) and w3.seen(w3.find("Cancel")))
+w3.tap("Cancel")
+queue:Fire("cancelled", { why = "player" }); w3.pass(0.5)
+C.that("cancelled: PLAY is back", w3.called.cancel == 1 and w3.seen(w3.find("Play")))
+queue:Fire("pad", { on = true, pad = "duel", places = 1, sides = { { "1" }, {} }, sets = {}, offer = true }); w3.pass(0.5)
+C.that("on a battle spot alone: fill with Trainees or Quick Match", w3.find("Fill") ~= nil and w3.find("Quick") ~= nil)
+w3.tap("Fill")
+C.that("the tap reaches the server", w3.called.pad == 1)
+queue:Fire("pad", { on = false }); w3.pass(0.5)
+queue:Fire("found", { mode = "duel" }); w3.pass(0.5)
+C.that("found: nothing left to press", not w3.seen(w3.find("Play")) and w3.seen(w3.find("Status")))
+C.that("no warnings from the queue", #w3.warnings == 0, w3.warnings[1])
+C.done()

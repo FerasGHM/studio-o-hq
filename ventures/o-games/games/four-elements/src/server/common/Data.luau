@@ -7,19 +7,32 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage.Shared
+local Daily = require(Shared.economy.Daily)
 local Economy = require(Shared.economy.Economy)
 local Net = require(Shared.api.Net)
 local Profile = require(Shared.economy.Profile)
+local Rewards = require(Shared.economy.Rewards)
 local Types = require(Shared.api.Types)
+local Analytics = require(script.Parent.Analytics)
+local Config = require(script.Parent.Config)
 local ProfileStore = require(script.Parent.Parent.vendor.ProfileStore)
 
 local Data = {}
 local LOAD_LIMIT = 50 -- seconds before the player goes in without their save; a crashed server's lock takes 40 to clear
 local store = ProfileStore.New("player_v3", {})
 if RunService:IsStudio() then store = store.Mock end -- tests in Studio never touch real saves
-type Slot = { session: any, data: Types.Profile?, safe: boolean }
+local SAVE_GAP = 10 -- seconds between two saves of one player outside the autosave; Roblox slows down anything under 6
+type Slot = { session: any, data: Types.Profile?, safe: boolean, saved: number, due: boolean }
 local cache: { [Player]: Slot } = {}
+-- Saves this server has let go of whose last write is not confirmed yet, by user id. ProfileStore keeps
+-- trying that write, but gives it up when the same player opens the save here again, so Data.load waits.
+local closing: { [number]: any } = {}
+local visits = 0
 local watchers: { (Player, Types.Profile) -> () } = {}
+
+-- What exists in this version, for the daily quests.
+local function roll(n: number): number return math.random(n) end
+local world: Daily.World = { on = Config.on, has = Daily.built }
 
 -- The first test version kept its saves here. Second value: false when it could not be read.
 local function oldSave(p: Player): (any, boolean)
@@ -31,36 +44,66 @@ local function oldSave(p: Player): (any, boolean)
 	return nil, false
 end
 
+-- What to do when this server's hold on a save ends.
+local function watch(p: Player, slot: Slot)
+	local session, id, last = slot.session, p.UserId, nil :: any
+	session.OnSessionEnd:Connect(function()
+		last = Profile.copy(session.Data)
+		closing[id] = session
+		if cache[p] == slot then
+			-- Another server took over: the player goes on with a copy, which is not kept.
+			slot.safe = false
+			if slot.data then slot.data = Profile.copy(slot.data) end
+			Data.push(p)
+		end
+	end)
+	session.OnAfterSave:Connect(function(saved: any)
+		if last and closing[id] == session and (saved.visit ~= last.visit or Profile.same(saved, last)) then closing[id] = nil end
+	end)
+end
+
 function Data.load(p: Player)
-	local slot: Slot = { session = nil, data = nil, safe = false }
+	local slot: Slot = { session = nil, data = nil, safe = false, saved = 0, due = false }
 	local from = os.clock()
-	local session = store:StartSessionAsync("p_" .. p.UserId, { Cancel = function() return p.Parent ~= Players or os.clock() - from > LOAD_LIMIT end })
+	local function over(): boolean return p.Parent ~= Players or os.clock() - from > LOAD_LIMIT end
+	while closing[p.UserId] and not over() do task.wait(0.1) end
+	local session: any = nil
+	if closing[p.UserId] then warn("last visit of", p.UserId, "is still not saved") end
+	repeat
+		if closing[p.UserId] then break end
+		-- It errors while this same server still holds the save, when a player rejoins very fast.
+		local fine, res = pcall(function() return store:StartSessionAsync("p_" .. p.UserId, { Cancel = over }) end)
+		if fine then session = res else warn("save of", p.UserId, "not opened yet:", res); task.wait(1) end
+	until fine or over()
 	if session then
 		session:AddUserId(p.UserId)
-		local saved = Profile.migrate(session.Data)
-		local good = true
-		if not saved and not RunService:IsStudio() then
+		-- A save that cannot be understood is left exactly as it is, and this visit is not kept.
+		local good, saved = pcall(function() return Profile.migrate(Profile.copy(session.Data)) end)
+		if not good then warn("save of", p.UserId, "cannot be read:", saved) end
+		if good and not saved and not RunService:IsStudio() then
 			local old, read = oldSave(p)
-			saved, good = Profile.migrate(old), read
+			good, saved = read, nil
+			if read then
+				good, saved = pcall(Profile.migrate, old)
+				if not good then warn("old save of", p.UserId, "cannot be read:", saved) end
+			end
 		end
 		if good then
 			slot.session, slot.safe = session, true
 			if saved then session.Data = saved; slot.data = saved end
+			visits += 1
+			session.Data.visit = game.JobId .. ":" .. visits -- tells this visit's writes from another server's
 		else
-			session:EndSession() -- still empty, so the next visit looks for the old save again
+			session:EndSession() -- unchanged, so the next visit tries again
 		end
 	end
+	if slot.session then watch(p, slot) end
 	if p.Parent ~= Players then
 		if slot.session then slot.session:EndSession() end
 		return
 	end
-	if slot.session then
-		slot.session.OnSessionEnd:Connect(function()
-			-- Another server took over, or saving broke down: what happens here from now on is not kept.
-			if cache[p] == slot then slot.safe = false; Data.push(p) end
-		end)
-	end
 	if slot.data then
+		Daily.refresh(slot.data, os.time(), world, roll)
 		local wrong = Profile.problems(slot.data)
 		if wrong[1] then warn("save of", p.UserId, "has problems:", table.concat(wrong, ", ")) end
 	end
@@ -75,26 +118,41 @@ function Data.safe(p: Player): boolean return cache[p] ~= nil and cache[p].safe 
 
 function Data.view(p: Player): Types.View
 	local d = Data.get(p)
-	return { data = if d then Profile.view(d) else nil, choose = d == nil, unsaved = not Data.safe(p) }
+	local v = if d then Profile.view(d) else nil
+	if v then v.botLevel = Economy.botLevel(d :: Types.Profile) end -- suggested in Versus PC
+	return { data = v, choose = d == nil, unsaved = not Data.safe(p) }
 end
 function Data.push(p: Player) if p.Parent then Net.Profile:FireClient(p, Data.view(p)) end end
 
 function Data.create(p: Player, new: Types.Profile): boolean
 	local slot = cache[p]
 	if not slot or slot.data then return false end
+	Daily.refresh(new, os.time(), world, roll)
 	slot.data = new
-	if slot.session then slot.session.Data = new end
+	if slot.session then
+		(new :: any).visit = slot.session.Data.visit
+		slot.session.Data = new
+	end
 	Data.changed(p)
+	Data.saveSoon(p)
 	return true
 end
 -- The one way to change a save: Data.change(player, function(save) ... end). `fn` must not yield.
--- Returns what `fn` returns; the client is told afterwards.
+-- Returns what `fn` returns; the client is told afterwards. All or nothing: when `fn` fails, or leaves
+-- something Roblox cannot store, the save goes back to what it was and the error is passed on.
 function Data.change(p: Player, fn: (Types.Profile) -> ...any): ...any
 	local d = Data.get(p)
 	if not d then return nil end
-	local out = table.pack(fn(d))
+	local before = Profile.copy(d)
+	local out = table.pack(pcall(fn, d))
+	local why = if out[1] then Profile.unstorable(d) else out[2]
+	if why then
+		table.clear(d :: any)
+		for k, v in before do (d :: any)[k] = v end
+		error("save not changed: " .. tostring(why), 2)
+	end
 	Data.changed(p)
-	return table.unpack(out, 1, out.n)
+	return table.unpack(out, 2, out.n)
 end
 function Data.changed(p: Player)
 	local d = Data.get(p)
@@ -102,26 +160,64 @@ function Data.changed(p: Player)
 	Data.push(p)
 end
 function Data.onChange(fn: (Player, Types.Profile) -> ()) table.insert(watchers, fn) end
--- Writes now instead of at the next autosave. For purchases and before a teleport.
-function Data.save(p: Player) local s = cache[p]; if s and s.session and s.session:IsActive() then s.session:Save() end end
+-- Writes now instead of at the next autosave. For purchases with Robux and before a teleport.
+function Data.save(p: Player)
+	local s = cache[p]
+	if s and s.session and s.session:IsActive() then
+		s.saved = os.clock()
+		s.session:Save()
+	end
+end
+-- Writes within SAVE_GAP seconds, so a server that crashes loses almost nothing. After anything earned or bought.
+function Data.saveSoon(p: Player)
+	local s = cache[p]
+	if not s or s.due then return end
+	s.due = true
+	task.delay(math.max(0, s.saved + SAVE_GAP - os.clock()), function()
+		s.due = false
+		if cache[p] == s then Data.save(p) end
+	end)
+end
 -- The saved copy last confirmed by Roblox, for receipts.
 function Data.confirmed(p: Player): any local s = cache[p]; return if s and s.session then s.session.LastSavedData else nil end
 
--- Pays one finished match and counts it. Every battle mode ends here.
--- Stream 2 adds quests, the same-person rule and the suggested bot level.
-function Data.finish(p: Player, r: Types.Result): Types.Paid
-	local paid: Types.Paid = { essence = 0, lines = {}, quests = {}, fights = 0 }
-	Data.change(p, function(d)
-		if r.left then return end
-		paid.essence = Economy.matchPay(d, r, {})
-		if paid.essence > 0 then table.insert(paid.lines, { label = "match.pay", essence = paid.essence }) end
-		d.essence += paid.essence
-		d.boost = math.max(0, d.boost - r.seconds)
-		d.fights += 1
-		paid.fights = d.fights
-	end)
+-- The end of a match, a chapter or a Guardian Fight. Call once per player; each pays, counts, moves
+-- the daily quests and saves. What they do is in shared/economy/Rewards.
+local function settle(p: Player, fn: (Types.Profile) -> Types.Paid): Types.Paid
+	local paid: Types.Paid = Data.change(p, function(d)
+		Daily.refresh(d, os.time(), world, roll)
+		return fn(d)
+	end) or { essence = 0, lines = {}, quests = {}, fights = 0 }
+	Data.saveSoon(p)
 	return paid
 end
+-- Every battle mode ends here.
+function Data.finish(p: Player, r: Types.Result): Types.Paid
+	local paid = settle(p, function(d) return Rewards.match(d, r, os.time()) end)
+	local d = Data.get(p)
+	if d and r.botLevel ~= 0 then Analytics.match(p, d, r) end -- 0 = the still dummy
+	return paid
+end
+-- A story chapter, cleared or not. Gives a temple's element, ultimate and second set by itself.
+function Data.chapter(p: Player, chapter: Types.Chapter, effort: Rewards.Effort): Types.Paid
+	return settle(p, function(d) return Rewards.chapter(d, { id = chapter.id, kind = chapter.kind, items = chapter.reward.items }, effort) end)
+end
+-- One attempt at a Guardian Fight, won or lost. `look` = the id of the look this Guardian and level give.
+function Data.guardian(p: Player, id: string, level: string, effort: Rewards.Effort, look: string?): Types.Paid
+	return settle(p, function(d) return Rewards.guardian(d, id, level, effort, look) end)
+end
+
+-- New quests at 00:00 UTC for players who are online then.
+task.spawn(function()
+	while true do
+		task.wait(15)
+		local now = os.time()
+		for p, slot in cache do
+			local d = slot.data
+			if d and Daily.day(now) > d.quests.day and Daily.refresh(d, now, world, roll) then Data.changed(p) end
+		end
+	end
+end)
 
 function Data.drop(p: Player)
 	local s = cache[p]

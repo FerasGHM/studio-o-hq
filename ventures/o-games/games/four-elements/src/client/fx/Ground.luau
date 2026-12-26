@@ -4,16 +4,18 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Scene = require(script.Parent.Scene)
+local Director = require(script.Parent.Director)
 local Grand = require(script.Parent.Grand)
 local Quality = require(script.Parent.Quality)
 local Sfx = require(script.Parent.Sfx)
 local Ground = {}
-local SIZE = require(ReplicatedStorage.Shared.rules.Map).SIZE
+local SIZE = require(ReplicatedStorage.Shared.rules.Map).SIZE -- cells per side of the arena that stands now
 local Terrain = workspace.Terrain
 local M = Enum.Material
 type Tile = { at: Vector3, base: string, now: Enum.Material, host: Attachment?, flame: ParticleEmitter?, embers: ParticleEmitter?, mist: ParticleEmitter?, rock: { BasePart }?, deck: BasePart? }
 local tiles: { Tile } = {}
 local burning: { [number]: boolean }, steaming: { [number]: boolean } = {}, {}
+local walls: { [number]: Tile } = {}
 local folder: Folder? = nil
 local BASE = { Grass = M.Grass, Stone = M.Limestone, Sand = M.Sand, Wood = M.Grass, Pool = M.Water }
 
@@ -41,17 +43,27 @@ function Ground.clear()
 	table.clear(tiles)
 	table.clear(burning)
 	table.clear(steaming)
+	table.clear(walls)
 	Sfx.ground("fire", nil, 0)
 	Sfx.ground("steam", nil, 0)
 end
-function Ground.build(at: Vector3, baseAt: (number, number) -> string)
+-- grid = cells per side. scene(origin, folder) draws the surroundings in place of Scene.build and
+-- returns where water is heard falling, or nil.
+function Ground.build(at: Vector3, baseAt: (number, number) -> string, grid: number?, scene: ((Vector3, Instance) -> Vector3?)?)
 	Ground.clear()
+	SIZE = grid or 30
+	Director.reach = SIZE * 2 + 14
 	local f = Instance.new("Folder")
 	f.Name = "ReactiveGround"
 	folder = f
 	f.Parent = workspace
-	Scene.build(at, f)
-	Sfx.ambience(Scene.falls(at))
+	Scene.begin()
+	if scene then
+		Sfx.ambience(scene(at, f) or at + Vector3.new(0, -500, 0)) -- far below: no water here
+	else
+		Scene.build(at, f)
+		Sfx.ambience(Scene.falls(at))
+	end
 	-- Solid bed first, then the surface layer.
 	Terrain:FillBlock(CFrame.new(at - Vector3.new(0, 6, 0)), Vector3.new(SIZE * 4, 4, SIZE * 4), M.Sand)
 	for i = 1, SIZE * SIZE do
@@ -66,7 +78,7 @@ function Ground.build(at: Vector3, baseAt: (number, number) -> string)
 			p.Parent = f
 			t.deck = p
 		end
-		if (t.at - at).Magnitude < 66 then paint(t, (BASE :: any)[base]) end
+		if (t.at - at).Magnitude < SIZE * 2 + 6 then paint(t, (BASE :: any)[base]) end
 	end
 end
 
@@ -99,7 +111,7 @@ end
 -- Rock between the camera and a fighter turns to glass, so a wall never hides the fight.
 function Ground.see(eye: Vector3, ...: Vector3)
 	local ends = { ... }
-	for _, t in tiles do
+	for _, t in walls do
 		local rock = t.rock
 		if not rock then continue end
 		local blocks = false
@@ -154,7 +166,7 @@ function Ground.update(b: buffer)
 			t.mist.Enabled = cloud > 0.1
 			t.mist.Color = ColorSequence.new(if dust > steam then Color3.fromRGB(214, 190, 154) else Color3.fromRGB(240, 246, 250))
 		end
-		if wall > 0 and not t.rock then raise(t, at) elseif wall == 0 and t.rock then sinkRock(t) end
+		if wall > 0 and not t.rock then raise(t, at); walls[index] = t elseif wall == 0 and t.rock then sinkRock(t); walls[index] = nil end
 		burning[index], steaming[index] = if fire > 0.05 then true else nil, if steam > 0.2 then true else nil
 	end
 	for name, cells in { fire = burning, steam = steaming } do

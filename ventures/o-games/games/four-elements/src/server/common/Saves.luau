@@ -22,7 +22,10 @@ function Saves.start(inFight: (Player) -> boolean)
 		return Data.view(p)
 	end)
 	Actions.on("buy", function(p, item, picks)
-		if not inFight(p) and Data.get(p) then Data.change(p, function(d) return Economy.buy(d, item, os.time(), picks) end) end
+		local d = Data.get(p)
+		if d and not inFight(p) then
+			if Data.change(p, function(save) return Economy.buy(save, item, os.time(), picks) end) then Data.saveSoon(p) end
+		end
 		return Data.view(p)
 	end)
 	Actions.on("setSave", function(p, slot, set)
