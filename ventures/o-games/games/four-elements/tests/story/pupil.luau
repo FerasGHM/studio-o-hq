@@ -139,6 +139,13 @@ function Pupil.follow(self: any, stage: any, me: any, out: any, dt: number)
 		if from > s + 1.2 then goal, nextAt = b, i; break end
 	end
 	self:go(stage, me, out, goal, nextAt)
+	-- Nobody walks into a mark they have already seen.
+	if out.moveX ~= 0 or out.moveZ ~= 0 then
+		local l = math.max(1, math.sqrt(out.moveX ^ 2 + out.moveZ ^ 2))
+		for ahead = 1, 3 do
+			if danger(self.seen or {}, me, me.x + out.moveX / l * ahead, me.z + out.moveZ / l * ahead, 0.5) then out.moveX, out.moveZ, out.jump = 0, 0, nil; break end
+		end
+	end
 end
 -- Towards one place, jumping where the ground ends. key: what a misjudged jump is remembered by.
 function Pupil.go(self: any, stage: any, me: any, out: any, goal: any, nextAt: any)
@@ -228,6 +235,7 @@ function Pupil.decide(self: any, _fight: any, me: any, _foe: any, dt: number): a
 			end
 		end
 	end
+	self.seen = seen
 	if #seen > 0 and danger(seen, me, me.x, me.z, 1) and (me.state == "idle" or me.state == "guard") then
 		-- The nearest safe place, looking all round.
 		local best, near = nil, math.huge

@@ -156,7 +156,8 @@ function Stage.spawnFoe(self: Stage_, s: FoeSpec, at: Spot?): any
 	local foe = Foes.new(s.kind, level, self.fight, f, {
 		rng = self.rng, hp = s.hp, scale = Stage.RANK.health[self.rank] * (if #self.players > 1 then Stage.FRIEND else 1), power = Stage.RANK.power[self.rank], tokens = self.tokens,
 		place = function(id, x, z)
-			local y = self.course:floor(x, z, self.t, 1e3) or 0
+			-- Its own storey first, where landings lie above each other.
+			local y = self.course:floor(x, z, self.t, f.y + 4) or self.course:floor(x, z, self.t, 1e3) or 0
 			self.world.place(id, x, y, z)
 		end,
 		say = function(kind, info) self:say(kind, info) end,
@@ -239,15 +240,16 @@ function Stage.spot(self: Stage_, list: { Spot }, i: number): any
 	local s = list[(i - 1) % #list + 1]
 	return { x = s.x, y = s.y or 0, z = s.z }
 end
--- A place to appear at, on the ground there.
-function Stage.stand(self: Stage_, p: Spot): any return { x = p.x, z = p.z, y = p.y or self.course:floor(p.x, p.z, self.t, 1e3) or 0 } end
+-- A place to appear at: on the ground at or under the spot's own y, or on the highest ground there.
+function Stage.stand(self: Stage_, p: Spot): any return { x = p.x, z = p.z, y = self.course:floor(p.x, p.z, self.t, p.y or 1e3) or p.y or 0 } end
 function Stage.around(self: Stage_): Spot
 	local reach, up = (self.chapter.reach or 52) - 4, self:living()
 	local c = up[1] or self.safe[self.players[1].id]
 	for _ = 1, 12 do
 		local a, d = self.rng() * math.pi * 2, 22 + self.rng() * 10
 		local x, z = c.x + math.cos(a) * d, c.z + math.sin(a) * d
-		if math.abs(x) < reach and math.abs(z) < reach and self.course:floor(x, z, self.t, 1e3) then return { x = x, z = z } end
+		local y = if math.abs(x) < reach and math.abs(z) < reach then self.course:floor(x, z, self.t, (c.y or 0) + 1) else nil -- on the player's own storey
+		if y and y > (c.y or 0) - 12 then return { x = x, y = y, z = z } end
 	end
 	return { x = math.clamp(c.x, -reach, reach), z = math.clamp(c.z + 20, -reach, reach) }
 end

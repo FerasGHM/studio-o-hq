@@ -354,6 +354,7 @@ function World.new(options)
 	end
 	local workspace = service("Workspace")
 	workspace.Gravity = 196.2
+	w.workspace = workspace
 	local terrain = make("Terrain", { Parent = workspace })
 	local camera = make("Camera", { Parent = workspace })
 	raw(workspace).own.Terrain, raw(workspace).props.CurrentCamera = terrain, camera
@@ -573,6 +574,7 @@ function World.new(options)
 	function methods.InvokeServer(o, ...)
 		local co, a = coroutine.running(), table.pack(...)
 		task.delay(0.04, function()
+			while not raw(o).own.OnServerInvoke do task.wait() end -- Roblox keeps the call until somebody answers
 			local res = raw(o).own.OnServerInvoke(w.me, table.unpack(a, 1, a.n))
 			res = parcel(res, "answer")
 			task.delay(0.04, function() resume(co, res) end)
