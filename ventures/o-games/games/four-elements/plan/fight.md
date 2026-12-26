@@ -100,7 +100,7 @@ From the simulation. Cooldown in seconds / damage. For skills with several hits 
 | Fire | Ember Rush 9 / 8, Flare Burst 7 / 12, Backdraft 5 / 13, Cinder Kick 12 / 5, Comet Drive 9 / 16 |
 | Water | Tide Whip 12 / 4.5, Geyser 6 / 11, Tide Shell 5 / none, Slipstream 12 / 3, Undertow 7 / 16 |
 | Earth | Stone Shot 9 / 6, Pillar 12 / 7.5, Bulwark 8 / 6.5, Quake 9 / 17, Fault Line 12 / 8.5 |
-| Air | Gust Palm 8 / 5.5, Skystep 11 / 4, Deflect 4 / none, Crescent 12 / 5, Downburst 6 / 15 |
+| Air | Gust Palm 8 / 7, Skystep 11 / 4, Deflect 4 / none, Crescent 12 / 5, Downburst 6 / 15 |
 
 - **Windups:** Ember Rush, Undertow, Downburst, Flare Burst and Geyser 0.35 s; Comet Drive 0.38; Quake 0.40; Slipstream 0.12.
 - **Recovery:** Slipstream and Skystep 0.25 s; Cinder Kick 0.42; Deflect 0.05.
