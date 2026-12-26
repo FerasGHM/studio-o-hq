@@ -9,6 +9,7 @@
 --     air     studs both start above the floor; air=me only the attacker, air=foe only the victim
 --     guard   1 = the victim blocks;  miss = 1: nobody is in reach
 --     then    a second press, for a combo
+--     foe     seconds after the press: the other one throws a strike then, on either screen (to see a defensive skill answer)
 local fs, process, serde = require("@lune/fs"), require("@lune/process"), require("@lune/serde")
 local Room = require("../../tests/match/room")
 local World = require("../../tests/match/roblox")
@@ -180,13 +181,17 @@ if o.air ~= "0" then
 	put(striker, -gap / 2, if o.air == "foe" then 0 else high); put(victim, gap / 2, if o.air == "me" then 0 else high)
 	w.run(0.06)
 end
+local function click() -- the player's own strike
+	local uis, E = w.services.UserInputService, w.roblox.Enum
+	uis.InputBegan:Fire({ UserInputType = E.UserInputType.MouseButton1, KeyCode = E.KeyCode.World0 }, false)
+end
 local function press(id)
 	local d = Moves.ById[id]
 	local what, value = "strike", true
 	if d and d.ultimate then what = "ult" elseif d then what, value = "skill", table.find(s.fight.fighters[striker].sets[1].skills, id) end
 	if mine then
 		local uis, E = w.services.UserInputService, w.roblox.Enum
-		if what == "strike" then uis.InputBegan:Fire({ UserInputType = E.UserInputType.MouseButton1, KeyCode = E.KeyCode.World0 }, false)
+		if what == "strike" then click()
 		else uis.InputBegan:Fire({ UserInputType = E.UserInputType.Keyboard, KeyCode = E.KeyCode[if what == "ult" then "G" else ({ "E", "R", "C" })[value]] }, false) end
 	else ask[what] = value end
 end
@@ -273,7 +278,11 @@ if string.find(move, "Strikes") then
 	w.each(function() if w.t - last > 0.1 and w.t - start < 1.6 then last = w.t; press(move) end end)
 else press(move) end
 -- foe=<seconds after the key>: the other one throws a strike then (to see a defensive skill answer)
-if o.foe and mine then w.task.delay(tonumber(o.foe), function() ask.strike = true end) end
+if o.foe then
+	w.task.delay(tonumber(o.foe), function()
+		if mine then ask.strike = true else click() end
+	end)
+end
 if second then w.task.delay(tonumber(second[2]), function() press(second[1]) end) end
 w.run(tonumber(o.time) + contact)
 rec = false
