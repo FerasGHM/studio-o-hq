@@ -178,9 +178,10 @@ for _, i in Rules.Items do if i.look then i.product = 0 end end
 save.receipts = nil
 shop("theme")
 local hidden = not find("Item_KoiStream")
-save.tester = { on = true, sets = {} }
+save.tester = { on = false, sets = {} } -- as the server sends it before ALL POWERS is pressed
 shop("theme")
 C.that("testers see every look, others only what is on sale", hidden and find("Item_KoiStream") ~= nil and find("Item_KoiStream").Go.Text == "Wear")
+C.that("from the start, and are told it is free", has("free to try and wear"))
 C.that("and still have bought nothing", not Rules.bought(save, "KoiStream") and #Rules.missing(save) > 5)
 save.receipts = {}
 C.that("on a server that is not a test one they own nothing", not Rules.owns(save, "KoiStream"))

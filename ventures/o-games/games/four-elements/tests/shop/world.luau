@@ -92,7 +92,7 @@ function World.new(seed: number): Any
 
 	---------------------------------------------------------------- One server
 	function w.server(place: number): Any
-		local server: Any = { dead = false, players = {}, sent = {}, closing = {} }
+		local server: Any = { dead = false, players = {}, sent = {}, told = {}, closing = {} }
 		w.asks += 1
 		server.job = "job" .. w.asks
 		table.insert(w.servers, server)
@@ -141,7 +141,7 @@ function World.new(seed: number): Any
 			wait = function(t) local from = w.now; pause(server, math.max(t or 0, 0.05)); return w.now - from end,
 			cancel = function() end,
 		}
-		local remote = function() return { FireClient = function(_, p, ...) table.insert(server.sent, { p.UserId, ... }) end, FireAllClients = function() end, OnServerEvent = signal() } end
+		local remote = function() return { FireClient = function(_, p, ...) table.insert(server.sent, { p.UserId, ... }) end, FireAllClients = function(_, ...) table.insert(server.told, { ... }) end, OnServerEvent = signal() } end
 		local loaded: { [string]: Any } = {}
 		local env: Any
 		local function load(path: string): Any

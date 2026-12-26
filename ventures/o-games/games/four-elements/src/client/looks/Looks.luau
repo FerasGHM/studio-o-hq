@@ -18,6 +18,7 @@ local Anim = require(Client.fx.Anim)
 local Aura = require(Client.fx.Aura)
 local Palette = require(Client.fx.Palette)
 local Show = require(Client.fx.Show)
+local After = require(script.Parent.After)
 local Auras = require(script.Parent.Auras)
 local Dances = require(script.Parent.Dances)
 local Finishers = require(script.Parent.Finishers)
@@ -123,7 +124,10 @@ end
 
 ---------------------------------------------------------------- The winner, beside the results
 local stage: { model: Model, from: number, gui: boolean }? = nil
+-- The battle just over. `winner` stands on the stage, or whoever plays an emote `till` it ends.
+local after: { fighters: any, you: number, top: { number }?, winner: any, on: any, till: number, bar: boolean }? = nil
 local function leave()
+	after = nil
 	if not stage then return end
 	local m = stage.model
 	stage = nil
@@ -152,6 +156,7 @@ local function ended(info: any)
 	local was, by = match, struck
 	match, struck = nil, nil
 	if not was then return end
+	if was.mode ~= nil and not was.dummy and info then after = { fighters = was.fighters, you = was.you, top = info.top, winner = nil, on = nil, till = 0, bar = false } end
 	for _, f in was.fighters do if f.model and f.model.Parent then dashes[f.model] = nil; bare(f.model) end end
 	if info and info.top then
 		for _, id in info.top do
@@ -172,6 +177,7 @@ local function ended(info: any)
 	end
 	if not f then return end
 	pose(f, true)
+	if after then after.winner = f end
 	stage = { model = f.model, from = os.clock(), gui = false }
 end
 -- The results panel fills the middle, so the winner stands in the open part to its left.
@@ -196,6 +202,55 @@ local function film()
 	cam.CFrame = cf * CFrame.new(half * view.X / math.max(1, view.Y) * 0.68, 0, 0)
 end
 
+-- An emote after the battle. Its owner takes the winner's place in the picture until it is over; at Brawl's
+-- podium those who stand on it play theirs where they are.
+local function settle(f: any)
+	if not f or not f.model or not f.model.Parent then return end
+	Play.stop(f.model)
+	Anim.detach(f.model)
+	bare(f.model)
+end
+local function emote(userId: number, id: string)
+	local a = after
+	if not a or not After.can(id) then return end
+	for i, f in a.fighters do
+		if f.userId ~= userId or not f.model or not f.model.Parent then continue end
+		if a.top and not table.find(a.top, i) or not a.top and not stage then return end
+		if a.on and a.on ~= f then settle(a.on); if a.top then pose(a.on, true) end end
+		if not a.top and a.winner ~= f then settle(a.winner) end
+		settle(f)
+		Finishers.back(f.model)
+		pose(f, false) -- the aura and the name
+		Play.stop(f.model)
+		if Dances[id] then Play.start(f.model, id, f.elements and f.elements[1] or "Fire")
+		elseif userId == Players.LocalPlayer.UserId then After.plain(f.model, id) end
+		a.on, a.till = f, os.clock() + (Dances[id] and Dances[id].time or 3)
+		if stage then stage.model = f.model end
+		return
+	end
+end
+local function afterwards()
+	local a = after
+	if not a then return end
+	if not a.bar then
+		local gui = Players.LocalPlayer:FindFirstChild("PlayerGui")
+		local results = gui and gui:FindFirstChild("Results")
+		if results and (stage or a.top and table.find(a.top, a.you)) then
+			a.bar = true
+			After.bar(results)
+		end
+	end
+	if a.on and (os.clock() > a.till or not a.on.model.Parent) then
+		local f = a.on
+		a.on = nil
+		settle(f)
+		local back = if a.top then f else a.winner
+		if not back or not back.model or not back.model.Parent then return end
+		pose(back, true)
+		if stage then stage.model = back.model end
+	end
+end
+
 ---------------------------------------------------------------- Every frame
 local lobby = false
 local function elementOf(p: Player): string
@@ -204,6 +259,7 @@ local function elementOf(p: Player): string
 end
 local due = 0
 local function step(dt: number)
+	afterwards()
 	local now, eye = os.clock(), workspace.CurrentCamera.CFrame.Position
 	if lobby and now > due then
 		due = now + 0.25
@@ -256,7 +312,9 @@ function Looks.start(inLobby: boolean?)
 		if kind == "seat" and match then task.defer(function() if match and f.model then enter(f) end end) end
 	end)
 	Net.Lobby.OnClientEvent:Connect(function(kind, info)
-		if kind ~= "emote" or not Dances[info.id] then return end
+		if kind ~= "emote" then return end
+		if not lobby then emote(info.userId, info.id); return end
+		if not Dances[info.id] then return end
 		local p = Players:GetPlayerByUserId(info.userId)
 		if p and p.Character then Play.start(p.Character, info.id, elementOf(p)) end
 	end)

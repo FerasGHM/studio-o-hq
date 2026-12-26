@@ -27,7 +27,7 @@ local Play = require(script.Parent.Play)
 local Tags = require(script.Parent.Tags)
 local Themes = require(script.Parent.Themes)
 local Trails = require(script.Parent.Trails)
-local Tryon = {}
+local Tryon = { WALL = 82 } -- studs from the middle of the stage to its wall
 local V, C, CF, M = Vector3.new, Color3.fromRGB, CFrame.new, Enum.Material
 local ORIGIN = V(0, 900, 0)
 local player = Players.LocalPlayer
@@ -50,16 +50,17 @@ local function build(): Folder
 		p.Size, p.CFrame, p.Color, p.Material, p.Parent = size, CF(ORIGIN) * cf, color, material, f
 	end
 	local flat = CFrame.Angles(0, 0, math.pi / 2)
-	put(V(2, 96, 96), CF(0, -1, 0) * flat, C(92, 86, 108), M.Slate, Enum.PartType.Cylinder)
+	put(V(2, 170, 170), CF(0, -1, 0) * flat, C(92, 86, 108), M.Slate, Enum.PartType.Cylinder)
 	put(V(2.04, 30, 30), CF(0, -1, 0) * flat, C(150, 140, 156), M.Marble, Enum.PartType.Cylinder)
 	put(V(2.02, 31.4, 31.4), CF(0, -1, 0) * flat, C(224, 178, 92), M.Metal, Enum.PartType.Cylinder)
-	-- A plain dark wall all round, so that every colour can be judged.
+	-- A plain dark wall all round, so that every colour can be judged. It stands beyond the farthest place the
+	-- camera (Director.reach) or a finisher goes to.
 	for i = 1, 20 do
 		local a = i / 20 * math.pi * 2
-		put(V(15.4, 40, 1), CFrame.Angles(0, a, 0) * CF(0, 18, 46), C(52, 48, 72), M.SmoothPlastic)
+		put(V(26.8, 84, 1), CFrame.Angles(0, a, 0) * CF(0, 40, Tryon.WALL), C(52, 48, 72), M.SmoothPlastic)
 		if i % 4 == 0 then
-			put(V(2.4, 16, 2.4), CFrame.Angles(0, a, 0) * CF(0, 8, 40), C(112, 104, 128), M.Marble)
-			put(V(1.8, 1.8, 1.8), CFrame.Angles(0, a, 0) * CF(0, 17, 40), C(255, 196, 112), M.Neon, Enum.PartType.Ball)
+			put(V(2.4, 16, 2.4), CFrame.Angles(0, a, 0) * CF(0, 8, Tryon.WALL - 5), C(112, 104, 128), M.Marble)
+			put(V(1.8, 1.8, 1.8), CFrame.Angles(0, a, 0) * CF(0, 17, Tryon.WALL - 5), C(255, 196, 112), M.Neon, Enum.PartType.Ball)
 		end
 	end
 	f.Parent = workspace
@@ -259,6 +260,7 @@ function Tryon.open(items: { Item }, at: number, act: Act, done: () -> ())
 		local other = (g.Parent :: Instance):FindFirstChild(x) :: ScreenGui?
 		if other and other.Enabled then other.Enabled = false; o.hid[other] = true end
 	end
+	Director.reach = Tryon.WALL - 8
 	now = o
 	wear(o)
 end

@@ -176,7 +176,8 @@ local function draw(body: Frame)
 
 	local owed = d.looks.owed or 0
 	if tab == "emote" and owed > 0 and not picking then picking = {} end
-	local line = if tab == "essence" then say("essenceSays")
+	local line = if Rules.testing(d) and items[1].look and items[1].product == 0 then say("testing")
+		elseif tab == "essence" then say("essenceSays")
 		elseif tab == "limited" and Looks.LIMITED_UNTIL == 0 then say("limitedSoon")
 		elseif tab == "limited" then say("limitedSays", { date = DateTime.fromUnixTimestamp(Looks.LIMITED_UNTIL):FormatLocalTime("LL", "en-us") })
 		elseif tab == "theme" then say("themesSays")
