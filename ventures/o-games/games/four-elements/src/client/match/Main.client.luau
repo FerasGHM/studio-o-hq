@@ -25,6 +25,7 @@ FightClient.ground = function(info)
 end
 FightClient.leave = leave
 Toast.start()
+require(Client.looks.Looks).start()
 FightClient.start(function(info) Results.show(info, leave) end)
 
 -- The server says which kind it is once it has read its ticket.

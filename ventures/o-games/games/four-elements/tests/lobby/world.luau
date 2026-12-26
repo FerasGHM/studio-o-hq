@@ -22,7 +22,7 @@ function World.new(R, o)
 	show.event = function(e) if e.type == "hit" or e.type == "beat" then w.hits += 1 end end
 	w.fake["client/fx/Show"] = show
 	w.fake["client/fx/Cine"] = { active = function() return false end }
-	w.fake["client/fx/Director"] = { busy = function() return false end, frame = function(cf) return cf end }
+	w.fake["client/fx/Director"] = { fov = 0, roll = 0, reach = 74, busy = function() return false end, frame = function(cf) return cf end }
 	w.quality = { level = o.detail or 2, calm = false, at = function(n) return (o.detail or 2) >= n end, n = function(n) return n end }
 	w.fake["client/fx/Quality"] = w.quality
 	-- Bodies move the way the rules push them, without real physics.
