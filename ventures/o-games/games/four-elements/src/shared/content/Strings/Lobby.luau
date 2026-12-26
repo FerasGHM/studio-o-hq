@@ -45,8 +45,8 @@ return {
 
 	-- Quests, profile, party
 	questsSays = "Each one pays {n} Essence. New ones in {h} h {m} min.", questPaid = "Paid", noQuests = "New quests come with your next battle.",
-	fights = "Fights played", wins = "Fights won", skillsOwned = "Skills", ultsOwned = "Ultimates", templesAwake = "Temples awake", guardiansBeaten = "Guardians beaten",
-	wearing = "Your looks", toShop = "SHOP", noLooks = "Nothing here yet. Guardians and the story give looks, and the shop sells some.", worn = "On", wear = "Put on",
+	battlesPlayed = "Battles played", battlesWon = "Won", battlesLost = "Lost", column_played = "Played", column_won = "Won", column_lost = "Lost", drawn = "Drawn", leftEarly = "Left early", earlier = "Older battles", guardianFights = "Guardian Fights", top3 = "Top 3: {n}", tab_battles = "BATTLES", tab_looks = "LOOKS", noBattles = "No battles yet. Press PLAY to fight your first one.", noTitle = "No title yet", skillsOwned = "Skills", ultsOwned = "Ultimates", templesAwake = "Temples awake", guardiansBeaten = "Guardians beaten",
+	toShop = "SHOP", noLooks = "Nothing here yet. Guardians and the story give looks, and the shop sells some.", worn = "On", wear = "Put on",
 	partySays = "Up to three people fight on your side in 2v2, 3v3 and Brawl, and up to four against a Guardian.", leaveParty = "LEAVE PARTY", invite = "INVITE", invited = "ASKED", inParty = "With you", alone = "Nobody else is here right now.",
 
 	-- Settings

@@ -52,6 +52,7 @@ for i, lv in { "Challenger", "Champion", "Legend" } do path("Guardians, " .. lv,
 path("fight a Guardian", { "Door_guardians", "Tab_Challenger", "Fight" }, called("guardian"))
 path("the quests", { "Door_quests" }, function() return w.load("client/lobby/Panel").now() == "quests" end)
 path("the profile", { "Door_profile" }, function() return w.load("client/lobby/Panel").now() == "profile" end)
+path("the looks to wear", { "Door_profile", "Tab_looks" }, seen("ToShop"))
 path("the settings", { "Door_settings" }, function() return w.load("client/lobby/Panel").now() == "settings" end)
 path("the shop", { "Door_shop" }, function() return w.load("client/lobby/Panel").now() == "shop" end)
 C.that("no warnings on the way", #w.warnings == 0, w.warnings[1])
