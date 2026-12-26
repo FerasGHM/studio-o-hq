@@ -27,6 +27,11 @@ local Tempo = require(script.Parent.Tempo)
 require(script.Parent.Looks)
 require(script.Parent.Scenes)
 require(script.Parent.ScenesMore)
+-- Each element's own ultimates.
+require(script.Parent.scenes.Fire)
+require(script.Parent.scenes.Water)
+require(script.Parent.scenes.Earth)
+require(script.Parent.scenes.Air)
 local Hud = require(script.Parent.Parent.common.Hud)
 local Ui = require(script.Parent.Parent.common.Ui)
 
