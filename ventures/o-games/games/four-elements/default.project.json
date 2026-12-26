@@ -10,7 +10,7 @@
       "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
     },
     "Players": { "$properties": { "CharacterAutoLoads": false } },
-    "Lighting": { "$properties": { "Ambient": [0.36, 0.34, 0.42], "OutdoorAmbient": [0.46, 0.46, 0.54], "Brightness": 2.6, "ClockTime": 16.6, "EnvironmentDiffuseScale": 0.7, "EnvironmentSpecularScale": 0.7, "GlobalShadows": true } },
+    "Lighting": {"$properties": {"Ambient": [0.36, 0.34, 0.42], "OutdoorAmbient": [0.46, 0.46, 0.54], "Brightness": 2.6, "ClockTime": 16.6, "EnvironmentDiffuseScale": 0.7, "EnvironmentSpecularScale": 0.7, "GlobalShadows": true, "Technology": "Voxel", "LightingStyle": "Soft", "PrioritizeLightingQuality": false}, "Tone": {"$className": "ColorGradingEffect", "$properties": {"TonemapperPreset": "Retro"}}},
     "Workspace": { "$properties": { "StreamingEnabled": false, "Gravity": 196.2 } }
   }
 }
