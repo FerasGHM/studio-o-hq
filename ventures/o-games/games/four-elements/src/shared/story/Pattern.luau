@@ -45,11 +45,13 @@ export type Phase = {
 	closed: number?, -- damage multiplier outside openings; default 1. 0 = only openings count
 	y: number?, -- height between attacks
 	enter: ((Boss_) -> ())?, each: ((Boss_, number) -> ())?,
+	flood: any?, wind: any?, -- in a chapter: replace the step's while this phase lasts
 }
 export type Def = {
 	id: string, name: string, element: string, health: number, phases: { Phase },
 	size: number?, -- how far its body reaches from its centre
 	walk: number?, -- speed between attacks; 0 = stays
+	floor: number?, -- the height of the ground it fights on, for a boss on a platform; every other height here counts from it
 	near: number?, -- it stops walking this far from its target
 	take: ((Boss_, any, any, number) -> number)?, -- (boss, attacker, move, multiplier) -> multiplier: shields and weak spots
 }
@@ -66,17 +68,17 @@ Pattern.DROP = 130 -- studs a second when it comes down for an opening or goes u
 -- opts: rng, players (how many the fight was started for), speed (telegraphs are this much faster),
 -- phase (start here, after a loss), reach (distance of the arena edge from the centre).
 -- light: for an ordinary enemy's special attack. It can be stunned and pushed, and a hit interrupts it.
-function Pattern.new(fight: any, f: any, def: Def, opts: { rng: () -> number, players: number?, speed: number?, phase: number?, reach: number?, light: boolean? }): Boss_
+function Pattern.new(fight: any, f: any, def: Def, opts: { rng: () -> number, players: number?, speed: number?, phase: number?, reach: number?, light: boolean?, stage: any? }): Boss_
 	local self = setmetatable({
 		fight = fight, f = f, def = def, rng = opts.rng, players = opts.players or 1, speed = opts.speed or 1, reach = opts.reach or 52,
 		phase = opts.phase or 1, mode = "rest", t = 0, last = 0, attack = nil :: Attack?, marks = {} :: { Mark }, loose = {} :: { Mark }, zones = {} :: { Zone },
-		placed = 0, hits = 0, openFor = 0, openK = 1, target = nil :: number?, bag = {} :: { number }, out = {} :: { any }, data = {} :: { [string]: any }, time = 0, light = opts.light == true,
+		placed = 0, hits = 0, openFor = 0, openK = 1, target = nil :: number?, bag = {} :: { number }, out = {} :: { any }, data = {} :: { [string]: any }, time = 0, light = opts.light == true, floor = def.floor or 0, stage = opts.stage,
 	}, Pattern)
 	if self.light then return self end
 	f.solid, f.size = true, def.size or 3
 	f.maxHp = f.maxHp or def.health
 	f.hp = f.maxHp * (if self.phase > 1 then def.phases[self.phase - 1].untilHealth else 1)
-	f.y = def.phases[self.phase].y or 0
+	f.y = self.floor + (def.phases[self.phase].y or 0)
 	f.take = function(from: any, move: any): number return Pattern.takes(self, from, move) end
 	local enter = def.phases[self.phase].enter
 	if enter then enter(self) end
@@ -132,7 +134,7 @@ end
 function Pattern.turn(self: Boss_, mode: string)
 	self.mode, self.t = mode, 0
 	local a = self.attack
-	self:say("boss", { mode = mode, attack = if a and mode ~= "rest" then a.pose or a.id else nil, phase = self.phase, time = if mode == "open" then self.openFor elseif mode == "show" and a then self:wait(a) elseif mode == "shift" then Pattern.SHIFT else nil })
+	self:say("boss", { id = self.f.id, mode = mode, attack = if a and mode ~= "rest" then a.pose or a.id else nil, phase = self.phase, time = if mode == "open" then self.openFor elseif mode == "show" and a then self:wait(a) elseif mode == "shift" then Pattern.SHIFT else nil })
 end
 -- How long an attack is really shown.
 function Pattern.wait(self: Boss_, a: Attack): number return math.max(Pattern.TELEGRAPH, a.delay / self.speed) end
@@ -196,7 +198,7 @@ function Pattern.put(self: Boss_, a: Attack, frames: { any }, list: { Mark }?, t
 	for _, at in frames do
 		serial += 1
 		local shape = at.shape or a.hit
-		local m: Mark = { attack = a, at = { x = at.x, z = at.z, fx = at.fx or tx or 0, fz = at.fz or tz or 1, y = at.y }, shape = shape, show = show, t = 0, active = a.active or 0.15, prey = at.prey, prey2 = at.prey2, struck = {}, landed = false, id = serial }
+		local m: Mark = { attack = a, at = { x = at.x, z = at.z, fx = at.fx or tx or 0, fz = at.fz or tz or 1, y = at.y or self.def.floor }, shape = shape, show = show, t = 0, active = a.active or 0.15, prey = at.prey, prey2 = at.prey2, struck = {}, landed = false, id = serial }
 		table.insert(into, m)
 		table.insert(new, m)
 		self:say("telegraph", { id = m.id, shape = a.telegraph or shape, x = m.at.x, z = m.at.z, y = m.at.y, fx = m.at.fx, fz = m.at.fz, delay = show, active = m.active, element = a.element or self.def.element, jump = a.jump, guard = a.guard, follow = if a.follow then m.prey else nil, lock = a.follow, pair = m.prey2 })
@@ -274,8 +276,8 @@ local function runMark(self: Boss_, m: Mark, dt: number): boolean
 		local limit = self.reach
 		f.x = math.clamp(m.at.x + m.at.fx * m.shape.range * k, -limit, limit)
 		f.z = math.clamp(m.at.z + m.at.fz * m.shape.range * k, -limit, limit)
-		f.y = 0
-	elseif a.travel == "mark" and not self.light then f.x, f.z, f.y = m.at.x, m.at.z, 0 end
+		f.y = self.floor
+	elseif a.travel == "mark" and not self.light then f.x, f.z, f.y = m.at.x, m.at.z, self.floor end
 	for _, o in self:living() do
 		if m.struck[o.id] then continue end
 		if m.at.y and math.abs(o.y - m.at.y) > 6 then continue end -- another level
@@ -404,8 +406,9 @@ function Pattern.step(self: Boss_, dt: number): { { kind: string, info: any } }
 	elseif self.mode == "shift" and self.t >= Pattern.SHIFT then self:turn("rest") end
 	if self.light then return self.out end -- its host moves an ordinary enemy
 	-- Marks that bring the boss down set its height themselves.
+	height += self.floor
 	if not (self.mode == "show" and a and a.travel and self.marks[1] and self.marks[1].landed) then f.y += math.clamp(height - f.y, -Pattern.DROP * dt, Pattern.DROP * dt) end
-	f.grounded = f.y <= 0.05 and f.y >= -0.05
+	f.grounded = math.abs(f.y - self.floor) <= 0.05
 	f.x, f.z = math.clamp(f.x, -self.reach, self.reach), math.clamp(f.z, -self.reach, self.reach)
 	return self.out
 end

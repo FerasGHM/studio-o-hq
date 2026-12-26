@@ -40,23 +40,30 @@ export type Step = {
 	waves: { { FoeSpec } }?, time: number?, reach: { x: number, y: number?, z: number, r: number }?, hold: { x: number, z: number, r: number, time: number }?,
 	all: { string }?, order: { string }?, -- devices that must be on; in this order, or they all go off
 	solved: ((Stage_) -> boolean)?, boss: Pattern.Def?, rival: Rival?,
+	bosses: { Pattern.Def }?, -- instead of boss: several at once, each with its own bar and phases; all must fall
 	-- What goes on meanwhile
 	stream: { of: { FoeSpec }, alive: number, every: number, first: number? }?, -- keeps coming while the step lasts
 	spawns: { Spot }?, -- where enemies come from; default: around the players
 	hazards: Pattern.Phase?, -- warned blows by the room itself, as in a boss's phase
 	allies: { Rival }?,
 	route: { Course.Point }?, spots: { { x: number, y: number, z: number, r: number? } }?, -- a run: the way, and the safe spots on it
-	flood: { from: number, rate: number, to: number?, damage: number? }?, -- a surface that rises
+	-- A surface that rises and sends back whoever it covers. slow: it takes this share of speed instead.
+	-- wave: it goes up and down by the clock alone; from and rate are not needed then.
+	flood: { from: number?, rate: number?, to: number?, damage: number?, slow: number?, wave: { low: number, high: number, every: number }? }?,
 	chase: { speed: number, lead: number, damage: number? }?, -- something that follows along the route
 	ride: Ride.Ride?,
-	wind: ((number, number, number) -> (number, number))?, -- (clock, x, z) -> drift in studs a second; only of the clock, the client computes it too
+	wind: ((number, number, number, number) -> (number, number))?, -- (clock, x, z, boss phase) -> drift in studs a second; only of the clock, the client computes it too
 	lifts: { { x: number, z: number, r: number, from: number, to: number, speed: number } }?, -- updrafts
+	bend: number?, -- every shot turns this many radians a second, as in a whirlwind
+	boarders: { { kind: string, s: number, side: number, level: number? } }?, -- enemies that jump onto the first player's cart at distance s of a ride; one blow throws them off
 	lesson: string?, -- a lesson from rules/Lesson, taught in the fight with this step's rival
 	quiet: number?, -- seconds before the next step; default: time to read `after`
 	lost: ((Stage_) -> boolean)?, -- true = this attempt has failed
 	start: ((Stage_) -> ())?, each: ((Stage_, number) -> ())?, done: ((Stage_) -> ())?,
 	used: ((Stage_, any, any) -> ())?, -- a device was worked: (stage, device, fighter)
-	solve: ((Stage_, any) -> any)?, -- for the test player: what to do next, { x, z, act = "strike" | "stand" | "fight" }
+	-- For the test player: what to do next. { x, z, act = "strike" | "stand" | "fight" | "hit", now? }
+	-- hit: strike from x, z in the direction fx, fz. now: even with an enemy or a boss close by.
+	solve: ((Stage_, any) -> any)?,
 }
 export type Chapter = Types.Chapter & {
 	ground: ((number, number) -> string)?, -- arena floor as in rules/Map, or nil when there are only solids
@@ -88,7 +95,7 @@ function Stage.new(chapter: Chapter, world: World, players: { any }, opts: any):
 		chapter = chapter, world = world, fight = world.fight, rng = world.rng, players = players, rank = rank, mine = o.mine,
 		course = Course.new(chapter.solids or {}, if chapter.ground then function(x, z) return if math.max(math.abs(x), math.abs(z)) <= (chapter.reach or 52) + 8 then 0 else nil end else nil),
 		t = 0, n = 0, step = nil :: any, since = 0, lives = 0, losses = 0, stuck = {} :: { [string]: number }, over = nil :: string?, checkpoint = 1, phase = o.phase or 1, pause = 0,
-		foes = {} :: { any }, gone = {} :: { any }, queue = {} :: { any }, wave = 0, nextFoe = 0, tokens = { free = 0 }, boss = nil :: any, rival = nil :: any, allies = {} :: { any },
+		foes = {} :: { any }, gone = {} :: { any }, queue = {} :: { any }, wave = 0, nextFoe = 0, tokens = { free = 0 }, boss = nil :: any, bosses = {} :: { any }, reached = {} :: { number }, surface = nil :: any, aboard = 0, rival = nil :: any, allies = {} :: { any },
 		devices = {} :: { any }, byId = {} :: { [string]: any }, carry = {} :: { [number]: string }, blows = {} :: { any }, held = 0, progress = 0,
 		safe = {} :: { [number]: any }, down = {} :: { [number]: number }, flood = -1e3, chase = -1e3, riders = {} :: { [number]: any }, data = {} :: { [string]: any }, snap = nil :: any, clock = 0, quiet = 0, leaving = false, lesson = nil :: any,
 	}, Stage)
@@ -105,6 +112,20 @@ function Stage.new(chapter: Chapter, world: World, players: { any }, opts: any):
 	for i, f in players do self.safe[f.id] = self:spot(chapter.start, i) end
 	self:begin(math.clamp(o.from or 1, 1, #chapter.steps), true)
 	return self
+end
+
+-- The arena floor under a chapter. Where there are only solids it is bare stone: nothing burns or slows up there.
+function Stage.ground(chapter: Chapter): (number, number) -> string return chapter.ground or function() return "Stone" end end
+
+-- What the air and the water do in a step, given the boss's phase. The screens ask the same question.
+function Stage.weather(st: Step, phase: number): (any, any)
+	local def: any = st.boss or (st.bosses and st.bosses[1])
+	local p: any = def and def.phases[phase]
+	return p and p.flood or st.flood, p and p.wind or st.wind
+end
+function Stage.tide(flood: any, risen: number, t: number): number
+	local w = flood.wave
+	return if w then w.low + (w.high - w.low) * (0.5 - 0.5 * math.cos(2 * math.pi * t / w.every)) else risen
 end
 
 ---------------------------------------------------------------- For chapter code
@@ -147,6 +168,19 @@ function Stage.set(self: Stage_, id: string, on: boolean, state: any?)
 	self:say("device", { id = id, on = on, state = state })
 end
 function Stage.on(self: Stage_, id: string): boolean return self.byId[id].on end
+-- Moves a device: a rolling ball, a float on the tide.
+function Stage.move(self: Stage_, id: string, x: number, z: number, y: number?)
+	local d = self.byId[id]
+	d.x, d.z, d.y = x, z, y or d.y
+	self:say("moved", { id = id, x = x, y = d.y, z = z })
+end
+-- A creature that takes no part in the fight, drawn from client/story/bosses/<body>.luau or Bodies.
+-- info: { body, x, y, z, fx, fz, pose? }; five times a second is enough, the screens smooth it. nil = gone.
+function Stage.thing(self: Stage_, id: string, info: any)
+	local m = if info then table.clone(info) else { gone = true }
+	m.id = id
+	self:say("thing", m)
+end
 function Stage.solid(self: Stage_, id: string, there: boolean)
 	if self.course.on[id] == there then return end
 	self.course:set(id, there)
@@ -177,7 +211,8 @@ function Stage.back(self: Stage_, f: any)
 	self.world.place(f.id, s.x, s.y or 0, s.z)
 	-- What follows drops back, so nobody returns into it.
 	local st = self.step
-	if st.flood then self.flood = math.min(self.flood, (s.y or 0) - 14) end
+	local flood = self:air()
+	if flood and not flood.slow then self.flood = math.min(self.flood, (s.y or 0) - 14) end
 	if st.chase then self.chase = math.min(self.chase, Course.along(st.route, s.x, s.y or 0, s.z) - st.chase.lead) end
 	self:sync()
 end
@@ -208,14 +243,15 @@ function Stage.around(self: Stage_): Spot
 	return { x = math.clamp(c.x, -reach, reach), z = math.clamp(c.z + 20, -reach, reach) }
 end
 -- Where rising and following things are, for the screens.
-function Stage.sync(self: Stage_) self:say("clock", { t = self.t, flood = if self.step.flood then self.flood else nil, chase = if self.step.chase then self.chase else nil }) end
+function Stage.sync(self: Stage_) self:say("clock", { t = self.t, flood = if self:air() then self.flood else nil, chase = if self.step.chase then self.chase else nil }) end
 
 function Stage.clear(self: Stage_)
 	for _, e in self.foes do self.world.remove(e.f.id) end
 	table.clear(self.foes); table.clear(self.queue); table.clear(self.blows)
 	for _, a in self.allies do self.world.remove(a.f.id) end
 	table.clear(self.allies)
-	if self.boss then self.boss:clear(); self.world.remove(self.boss.f.id) end
+	for _, b in self.bosses do b:clear(); self.world.remove(b.f.id) end
+	table.clear(self.bosses)
 	if self.rival then self.world.remove(self.rival.f.id) end
 	self.boss, self.rival, self.lesson = nil, nil, nil
 	local n = self.nature
@@ -240,8 +276,8 @@ end
 function Stage.begin(self: Stage_, n: number, again: boolean?)
 	local st = self.chapter.steps[n]
 	self.n, self.step, self.since, self.held, self.wave, self.progress = n, st, 0, 0, 0, 0
-	if st.checkpoint or st.boss or st.rival or n == 1 or again then
-		if self.checkpoint ~= n then self.phase = 1 end
+	if st.checkpoint or st.boss or st.bosses or st.rival or n == 1 or again then
+		if self.checkpoint ~= n then self.phase = 1; table.clear(self.reached) end
 		self.checkpoint = n
 		if again and self.snap then
 			for id, on in self.snap do if self.byId[id].on ~= on then self:set(id, on) end end
@@ -264,23 +300,28 @@ function Stage.begin(self: Stage_, n: number, again: boolean?)
 	self.nature.def.phases[1] = st.hazards or { untilHealth = 0, attacks = {} }
 	self.nature.last, self.nature.mode, self.nature.t = 0, "rest", 0
 	self.nextFoe = st.stream and st.stream.first or 1
-	if st.flood then self.flood = st.flood.from end
+	self.surface, self.aboard = nil, 0
+	self.flood = st.flood and st.flood.from or -1e3
 	if st.chase then self.chase = -st.chase.lead end
 	table.clear(self.riders)
 	if st.ride then for _, f in self.players do self.riders[f.id] = Ride.new() end end
-	self:say("step", { n = n, of = #self.chapter.steps, objective = st.objective, again = again, lives = if st.boss then nil else self.lives })
+	self:say("step", { n = n, of = #self.chapter.steps, objective = st.objective, again = again, lives = if st.boss or st.bosses or st.rival then nil else self.lives })
 	self:sync()
 	if not again or self.t == 0 then for _, l in st.say or {} do self:line(l) end end
 	for i, a in st.allies or {} do table.insert(self.allies, self:fighter("ally", a, 1, i)) end
-	if st.boss then
-		local def = st.boss
-		local f = self.world.spawn({ what = "boss", name = def.name, team = 2, kit = Foes.kit("Brawler", def.element), at = { x = 0, z = -20 }, body = def.id, element = def.element })
+	local defs = st.bosses or (if st.boss then { st.boss } else {})
+	for i, def in defs do
+		local phase = self.reached[i] or self.phase
+		local at = if st.spawns then self:spot(st.spawns, i) else { x = 24 * (i - (#defs + 1) / 2), z = -20 }
+		local f = self.world.spawn({ what = "boss", name = def.name, team = 2, kit = Foes.kit("Brawler", def.element), at = at, body = def.id, element = def.element })
 		f.maxHp = def.health * Stage.RANK.health[self.rank] * (if #self.players > 1 then Stage.FRIEND else 1)
 		f.power = Stage.RANK.power[self.rank]
-		self.boss = Pattern.new(self.fight, f, def, { rng = self.rng, players = #self.players, speed = Stage.RANK.speed[self.rank], phase = math.min(self.phase, #def.phases), reach = self.chapter.reach })
-		self.boss.stage = self
-		self:say("bossbar", { id = f.id, name = def.name, body = def.id, phases = #def.phases, phase = self.boss.phase })
+		local b = Pattern.new(self.fight, f, def, { rng = self.rng, players = #self.players, speed = Stage.RANK.speed[self.rank], phase = math.clamp(phase, 1, #def.phases), reach = self.chapter.reach, stage = self })
+		self.bosses[i] = b
+		if phase == 0 then f.hp, f.state = 0, "dead" end -- one of several, beaten in an earlier attempt
+		self:say("bossbar", { id = f.id, name = def.name, body = def.id, phases = #def.phases, phase = phase, i = i, of = #defs })
 	end
+	self.boss = self.bosses[1]
 	if st.rival then
 		self.rival = self:fighter("rival", st.rival, 2, 1)
 		local r = self.rival
@@ -313,7 +354,7 @@ function Stage.met(self: Stage_): boolean
 	end
 	for _, id in st.all or st.order or {} do asked = true; if not self.byId[id].on then return false end end
 	if st.solved then asked = true; if not st.solved(self) then return false end end
-	if st.boss then asked = true; if self.boss.f.state ~= "dead" then return false end end
+	for _, b in self.bosses do asked = true; if b.f.state ~= "dead" then return false end end
 	if st.rival then asked = true; if self.rival.f.state ~= "dead" then return false end end
 	if st.ride then
 		asked = true
@@ -325,10 +366,15 @@ end
 function Stage.fail(self: Stage_)
 	self.losses += 1
 	local st = self.step
-	local where = self.n .. "." .. (if self.boss then self.boss.phase elseif self.rival then self.rival.phase else 0)
+	local up = nil -- the first boss still standing
+	for i, b in self.bosses do
+		self.reached[i] = if b.f.state == "dead" then 0 else b.phase
+		if b.f.state ~= "dead" then up = up or b end
+	end
+	local where = self.n .. "." .. (if up then up.phase elseif self.rival then self.rival.phase else 0)
 	self.stuck[where] = (self.stuck[where] or 0) + 1
-	if self.boss then self.phase = self.boss.phase elseif self.rival then self.phase = self.rival.phase end
-	local hint = if self.boss then self.boss.def.phases[self.boss.phase].hint else st.hint
+	if up then self.phase = up.phase elseif self.rival then self.phase = self.rival.phase end
+	local hint = if up then up.def.phases[up.phase].hint else st.hint
 	self.pause = 2
 	self:say("failed", { losses = self.losses, back = Stage.BACK })
 	-- After three losses at the same place the mentor offers one hint.
@@ -463,9 +509,40 @@ local function runFoes(self: Stage_, events: { any }, dt: number)
 	end
 end
 
+-- Enemies on the first player's cart. They hold on until a blow lands.
+function Stage.board(self: Stage_, st: Step)
+	local r = self.riders[self.players[1].id]
+	local list = st.boarders :: any
+	while list[self.aboard + 1] and r.s >= list[self.aboard + 1].s do
+		self.aboard += 1
+		local b = list[self.aboard]
+		local foe = self:spawnFoe({ kind = b.kind, level = b.level }, Ride.place(st.route :: any, r))
+		foe.f.aboard = b
+		foe.whole = foe.f.hp
+	end
+	for _, e in self.foes do
+		local f = e.f
+		if not f.aboard or f.state == "dead" then continue end
+		local p, dx, dz = Ride.place(st.route :: any, { s = r.s, side = math.clamp(f.aboard.side, -(st.ride :: any).half, (st.ride :: any).half), up = r.up, hop = 0 } :: any)
+		f.x, f.y, f.z, f.grounded = p.x + dx * 2, p.y, p.z + dz * 2, true
+		if f.hp < e.whole then
+			f.aboard, f.hp, f.state, f.t, f.move = nil, 0, "dead", 0, nil
+			self:say("fell", { id = f.id, off = true })
+		end
+	end
+end
+
 local function runRoom(self: Stage_, dt: number)
 	local st, bottom = self.step, self.chapter.bottom
-	if st.flood then self.flood = math.min(st.flood.to or 1e4, self.flood + st.flood.rate * dt) end
+	local flood = self:air()
+	if flood ~= self.surface then self.surface = flood; if flood then self.flood = flood.from or -1e3; self:sync() end end
+	if flood then self.flood = math.min(flood.to or 1e4, self.flood + (flood.rate or 0) * dt) end
+	local tide = if flood and not flood.slow then Stage.tide(flood, self.flood, self.t) else nil
+	if st.bend then
+		local c, s = math.cos(st.bend * dt), math.sin(st.bend * dt)
+		for _, shot in self.fight.shots do shot.dx, shot.dz = shot.dx * c - shot.dz * s, shot.dx * s + shot.dz * c end
+	end
+	if st.boarders then self:board(st) end
 	if st.chase then self.chase += st.chase.speed * dt end
 	for _, f in self:living() do
 		if st.ride then
@@ -492,7 +569,7 @@ local function runRoom(self: Stage_, dt: number)
 			end
 		end
 		if bottom and f.y < bottom then self:slip(f)
-		elseif st.flood and f.y < self.flood - 1 then self:slip(f, st.flood.damage)
+		elseif tide and f.y < tide - 1 then self:slip(f, flood.damage)
 		elseif st.chase and Course.along(st.route, f.x, f.y, f.z) < self.chase then self:slip(f, st.chase.damage) end
 		if st.hold and (f.x - st.hold.x) ^ 2 + (f.z - st.hold.z) ^ 2 <= st.hold.r ^ 2 then self.held += dt / #self:living() end
 	end
@@ -524,6 +601,8 @@ end
 -- The player skips the lesson.
 function Stage.skip(self: Stage_) if self.lesson then local said = self.lesson:skip(self.fight); if said then self:taught(said) end end end
 
+-- One fall ends the attempt here, unless a friend still stands.
+function Stage.last(self: Stage_): boolean return self.boss ~= nil or self.rival ~= nil end
 local function runKnockouts(self: Stage_, dt: number)
 	local up = 0
 	for _, f in self.players do
@@ -532,8 +611,8 @@ local function runKnockouts(self: Stage_, dt: number)
 		if not self.down[f.id] then
 			self.down[f.id] = Stage.BACK
 			self.lives -= 1
-			self:say("lives", { left = if self.step.boss or self.step.rival then nil else math.max(0, self.lives), id = f.id })
-		elseif not (self.step.boss or self.step.rival) and self.lives > 0 then
+			self:say("lives", { left = if self:last() then nil else math.max(0, self.lives), id = f.id })
+		elseif not self:last() and self.lives > 0 then
 			self.down[f.id] -= dt
 			if self.down[f.id] <= 0 then
 				self.down[f.id] = nil
@@ -544,8 +623,7 @@ local function runKnockouts(self: Stage_, dt: number)
 			end
 		end
 	end
-	-- Against a boss one fall ends the attempt, unless a friend still stands.
-	local final = self.step.boss ~= nil or self.step.rival ~= nil or self.lives <= 0
+	local final = self:last() or self.lives <= 0
 	if up == 0 and final then self:fail() end
 end
 
@@ -579,7 +657,7 @@ function Stage.after(self: Stage_, fight: any, events: { any }, dt: number)
 	runFoes(self, events, dt)
 	runRoom(self, dt)
 	for _, m in self.nature:step(dt) do if m.kind ~= "boss" then self:say(m.kind, m.info) end end
-	if self.boss then for _, m in self.boss:step(dt) do self:say(m.kind, m.info) end end
+	for _, b in self.bosses do for _, m in b:step(dt) do self:say(m.kind, m.info) end end
 	if self.rival then runRival(self, events, dt) end
 	if st.each then st.each(self, dt) end
 	if st.lost and st.lost(self) then self:fail(); return end
@@ -616,12 +694,17 @@ function Stage.result(self: Stage_): number? return if self.over then 1 else nil
 ---------------------------------------------------------------- Asked by whoever moves the bodies
 function Stage.floor(self: Stage_, x: number, z: number, y: number): number? return (self.course:floor(x, z, self.t, y)) end
 function Stage.drift(self: Stage_, f: any): (number, number)
-	if self.step.wind and f.state ~= "dead" then return self.step.wind(self.t, f.x, f.z) end
+	local _, wind = self:air()
+	if wind and f.state ~= "dead" then return wind(self.t, f.x, f.z, if self.boss then self.boss.phase else 1) end
 	return 0, 0
 end
+function Stage.air(self: Stage_): (any, any) return Stage.weather(self.step, if self.boss then self.boss.phase else 1) end
 function Stage.speed(self: Stage_, f: any): number
-	local k = self.nature:slow(f.x, f.z)
-	return if self.boss then math.min(k, self.boss:slow(f.x, f.z)) else k
+	local k = math.min(self.nature:slow(f.x, f.z), 1 - self.course:wade(f.x, f.z, self.t, f.y))
+	local flood = self:air()
+	if flood and flood.slow and f.y < Stage.tide(flood, self.flood, self.t) - 0.5 then k = math.min(k, 1 - flood.slow) end
+	for _, b in self.bosses do k = math.min(k, b:slow(f.x, f.z)) end
+	return k
 end
 function Stage.lift(self: Stage_, f: any): number?
 	for _, l in self.step.lifts or {} do
