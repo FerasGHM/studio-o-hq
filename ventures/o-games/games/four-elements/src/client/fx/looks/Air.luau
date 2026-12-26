@@ -656,7 +656,8 @@ return function(Epic: any)
 		local look = Palette.of("Air", model)
 		local me = Players.LocalPlayer.Character
 		Sfx.play(look.sound.inhale, root.Position, 0.7)
-		if yours(model) or (me and (me:GetPivot().Position - root.Position).Magnitude < 26) then
+		-- In a fight of two the other one looks too; with more, nobody else's camera is taken.
+		if yours(model) or (me and #Anim.bodies() <= 2 and (me:GetPivot().Position - root.Position).Magnitude < 26) then
 			if insert then
 				Director.face(model, dir, time + 0.06, math.min(insert, time * 0.7))
 			else -- flat on the floor beside the hand that is about to push off
