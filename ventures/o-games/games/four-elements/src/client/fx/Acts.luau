@@ -21,6 +21,7 @@ export type Act = {
 	limp: number?, -- when that starts, if not at the release
 	spin: { number }?, -- from, to: limbs turn with the body instead of aiming; start and end on a whole turn
 	keep: boolean?, -- plays to its end even when the rules say the scene is over
+	lies: boolean?, -- ends lying on the floor and stays there: the rules' own "lie" does not cut it short
 	loose: number?, -- 0 to 1: how much the limbs trail behind the body's own swing
 }
 local function fill(v: { number }?, n: number): { number }
