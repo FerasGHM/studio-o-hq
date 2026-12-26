@@ -44,7 +44,7 @@ function Scars.ground(at: Vector3): (Color3, Enum.Material, number)
 	end
 	for _, m in workspace:GetChildren() do if m:FindFirstChildOfClass("Humanoid") then table.insert(skip, m) end end
 	look.FilterDescendantsInstances = skip
-	local hit = workspace:Raycast(at + V(0, 4, 0), V(0, -12, 0), look)
+	local hit = workspace:Raycast(at + V(0, 4, 0), V(0, -90, 0), look) -- far enough down for a body struck high in the air
 	if not hit then return Color3.fromRGB(104, 92, 80), Enum.Material.Slate, at.Y end
 	if hit.Instance == workspace.Terrain then
 		local good, c = pcall(function() return workspace.Terrain:GetMaterialColor(hit.Material) end)
