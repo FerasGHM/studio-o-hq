@@ -35,6 +35,13 @@ function World.new(options)
 		return x
 	end }
 	film.w = w
+	-- The pretend ray always meets ground four studs down; here it meets the real floor, wherever it starts.
+	w.raw(w.workspace).own.Raycast = function(_, from, way)
+		local floor = if film.session then film.session.origin.Y else 0
+		if way.Y > -0.01 or from.Y < floor or from.Y + way.Y > floor then return nil end
+		local far = (from.Y - floor) / -way.Y
+		return { Instance = w.workspace.Terrain, Material = w.roblox.Enum.Material.Grass, Position = from + way * far, Normal = w.roblox.Vector3.new(0, 1, 0), Distance = way.Magnitude * far }
+	end
 	local Session = w.server.load("server/fight/Session")
 	local new = Session.new
 	Session.new = function(...) film.session = new(...); return film.session end
