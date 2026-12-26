@@ -33,7 +33,15 @@ local BACK: { [string]: (Kit.Kit, CFrame) -> () } = {
 			Kit.flame(k, f, s * 9.4, 16.4, 43, 4.4)
 		end
 		Kit.roof(k, f, 0, 14.4, 43, 24, 9, 5, C(186, 52, 42), GOLD)
-		Kit.box(k, f, 0, 0, 45, 15, 14, 1, C(112, 52, 46), M.Brick)
+		Kit.box(k, f, 0, 0, 45, 15, 14, 1, C(214, 92, 58), M.Brick)
+		-- A rising sun behind the fighter.
+		for i = 0, 10 do
+			local a = i / 10 * math.pi
+			Kit.bar(k, f, Vector3.new(math.cos(a) * 4.4, 5 + math.sin(a) * 4.4, 44.3), Vector3.new(math.cos(a) * 7, 5 + math.sin(a) * 7, 44.3), 0.55, 0.3, C(255, 196, 96), M.Neon, { solid = false, shadow = false, d = if i % 2 == 0 then 1 else 2 })
+		end
+		Kit.ring(k, f, 0, 5, 44.3, 3.6, 18, 0.6, 0.5, GOLD, M.Metal, { solid = false, shadow = false })
+		Kit.box(k, f, 0, 2.6, 44.4, 4.8, 4.8, 0.3, C(255, 150, 58), M.Neon, { solid = false, shadow = false })
+		Kit.box(k, f, 0, 2.6, 44.38, 4.8, 4.8, 0.3, C(255, 150, 58), M.Neon, { rz = math.pi / 4, solid = false, shadow = false })
 	end,
 	Water = function(k, f)
 		for s = -1, 1, 2 do
@@ -60,7 +68,12 @@ local BACK: { [string]: (Kit.Kit, CFrame) -> () } = {
 		Kit.box(k, f, 0, 15, 43, 27, 3, 6, C(226, 176, 124), M.Sandstone, { solid = false })
 		Kit.box(k, f, 0, 18, 43, 19, 2.4, 5, C(196, 116, 74), M.Sandstone, { solid = false })
 		Kit.box(k, f, 0, 20.4, 43, 17, 0.9, 5, C(118, 158, 74), M.Grass, { solid = false })
-		Kit.box(k, f, 0, 0, 45.4, 15, 15, 1, C(150, 92, 64), M.Sandstone)
+		Kit.box(k, f, 0, 0, 45.4, 15, 15, 1, C(206, 140, 98), M.Sandstone)
+		-- A fan of crystals grown out of the rock.
+		for i = -3, 3 do
+			local tall = 11 - math.abs(i) * 2.1
+			Kit.bar(k, f, Vector3.new(i * 0.9, 1.4, 44.2), Vector3.new(i * 2, 1.4 + tall, 44.2), 1.5 - math.abs(i) * 0.15, 0.8, if i % 2 == 0 then C(150, 226, 128) else C(96, 176, 96), M.Glass, { solid = false, shadow = false, shine = 0.2, d = if math.abs(i) == 3 then 2 else 1 })
+		end
 	end,
 	Air = function(k, f)
 		for s = -1, 1, 2 do
@@ -81,6 +94,12 @@ function Room.build(k: Kit.Kit)
 	local s = MID * CFrame.new(0, 0, 13)
 	Kit.pillar(k, s, 0, -3.8, 0, 9, 4, GOLD, M.Metal, { shadow = false })
 	Kit.pillar(k, s, 0, -3.74, 0, 8.3, 4, C(96, 82, 104), M.Marble, { shadow = false })
+	Kit.ring(k, s, 0, 0.24, 0, 6.4, 20, 0.4, 0.4, GOLD, M.Metal, { shadow = false, solid = false }, true)
+	-- Four coloured arcs around the start, one towards each stand.
+	for i, e in Room.Order do
+		local a = -(i - 2.5) * 0.62
+		Kit.ring(k, s, 0, 0.14, 0, 11, 6, 1.1, 0.3, TINT[e], M.Neon, { shadow = false, solid = false }, true, a - 0.27, a + 0.27)
+	end
 	for _, e in Room.Order do
 		local f = Room.Stands[e].frame
 		Kit.box(k, f, 0, -4, 17, 6, 4.16, 16, TINT[e]:Lerp(C(120, 104, 110), 0.55), M.Marble, { shadow = false })
