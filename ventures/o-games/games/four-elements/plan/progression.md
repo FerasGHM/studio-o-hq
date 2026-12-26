@@ -7,7 +7,7 @@ The concepts (what a player owns and earns) are defined in PLAN.md sections 1 an
 2. Confirm the element. Pick 2 of its 3 basic skills (each shown as a 3-second clip with its job in one line). Pick 1 of its 2 basic ultimates the same way.
 3. The story prologue: a guided first fight against the gentle bot (existing `Lesson`, six steps), ending on the ultimate. In this fight the screen shows only three bars: health, energy and the ultimate meter. The guard meter appears the first time the player guards, and the cooldown rings the first time a skill is used.
 4. The reward screen pays 150 Essence. The mentor walks the player to the Altar of Skills in their temple, where the third basic skill costs exactly 150.
-5. The lobby opens with Quick Match highlighted.
+5. The lobby opens with the green Play button pulsing. It leads to Quick Match (lobby.md).
 
 Target: first hit landed within 60 seconds of joining, lobby reached within 5 minutes.
 
