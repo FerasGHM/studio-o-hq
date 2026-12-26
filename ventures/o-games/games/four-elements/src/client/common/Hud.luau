@@ -199,7 +199,7 @@ function Hud.open(info: any)
 	ref.tabs = {}
 	if #ref.sets > 1 then
 		for n, s in ref.sets do
-			local b = Ui.make("TextButton", pad, { Name = "Set" .. n, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -82 - (#ref.sets - n) * 146, 1, -338), Size = UDim2.fromOffset(136, 60), BackgroundColor3 = Ui.TINT[s.lead], Text = "", AutoButtonColor = true })
+			local b = Ui.make("TextButton", pad, { Name = "Set" .. n, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -82 - (#ref.sets - n) * 146, 1, -326), Size = UDim2.fromOffset(136, 52), BackgroundColor3 = Ui.TINT[s.lead], Text = "", AutoButtonColor = true })
 			Ui.round(b, 14)
 			local line = Ui.line(b, Ui.PAPER, 0)
 			for i, id in s.skills do

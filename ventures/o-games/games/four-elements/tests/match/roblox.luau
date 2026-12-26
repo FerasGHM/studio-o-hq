@@ -55,6 +55,10 @@ local function fits(p, v)
 	return is == want or is == SAME[want] or string.lower(tostring(want)) == string.lower(is) or db:GetClass(want) ~= nil
 end
 
+-- Defaults the class list leaves out
+local E = roblox.Enum
+local FIRST = { AutomaticSize = E.AutomaticSize.None, VerticalAlignment = E.VerticalAlignment.Top, HorizontalAlignment = E.HorizontalAlignment.Left, FillDirection = E.FillDirection.Vertical, ApplyStrokeMode = E.ApplyStrokeMode.Contextual }
+
 function World.new(options)
 	options = options or {}
 	local frameTime = options.frame or 1 / 60
@@ -195,7 +199,7 @@ function World.new(options)
 		local p = r.class.props[k]
 		if p then
 			local v = r.class.defaults[k]
-			if v == nil then v = if NUMBERS[p.Datatype] then 0 elseif p.Datatype == "Bool" then false elseif p.Datatype == "String" then "" else nil end
+			if v == nil then v = if NUMBERS[p.Datatype] then 0 elseif p.Datatype == "Bool" then false elseif p.Datatype == "String" then "" else FIRST[k] end
 			return v
 		end
 		error(k .. " is not a valid member of " .. r.class.name .. ' "' .. tostring(r.props.Name) .. '"', 2)
@@ -311,6 +315,7 @@ function World.new(options)
 	function methods.PivotTo(o, cf) if raw(o).class.is.BasePart then o.CFrame = cf else local root = o:FindFirstChild("HumanoidRootPart"); assert(root, "PivotTo needs a root"); root.CFrame = cf end end
 	function methods.GetPivot(o) return (if raw(o).class.is.BasePart then o else o:FindFirstChild("HumanoidRootPart")).CFrame end
 	function methods.SetNetworkOwner() end
+	function methods.Invoke(o, ...) return raw(o).own.OnInvoke(...) end
 	function methods.SetExperimentalFeatures() end
 	function methods.Play(o) raw(o).playing = true end
 	function methods.Resume(o) raw(o).playing = true end
@@ -356,6 +361,7 @@ function World.new(options)
 	service("Debris", { AddItem = function(_, o, s) assert(raw(o), "AddItem wants an instance"); task.delay(s or 10, function() o:Destroy() end) end })
 	service("HttpService", { GenerateGUID = function() w.made += 1; return "id" .. w.made end, JSONEncode = function(_, v) return tostring(v) end })
 	service("UserInputService"); raw(services.UserInputService).props.PreferredInput = roblox.Enum.PreferredInput.Touch
+	raw(services.UserInputService).props.TouchEnabled = SCREEN.X < 1200
 	service("MarketplaceService", { UserOwnsGamePassAsync = function() return false end, GetProductInfoAsync = function() return { PriceInRobux = 5 } end, PromptProductPurchase = function() end, PromptGamePassPurchase = function() end })
 	service("GroupService", { GetGroupsAsync = function() return {} end })
 	service("TweenService", { Create = function(_, o, info, goals)
@@ -578,7 +584,7 @@ function World.new(options)
 		return setmetatable({}, {
 			__index = function(_, k)
 				if k == "Name" then return path[#path] end
-				if k == "FindFirstChild" then return function(_, n) local at = table.concat(path, "/") .. "/" .. n; return if source[at] or source[at .. "/init"] then node(string.split(at, "/")) else nil end end
+				if k == "FindFirstChild" then return function(_, n) if n == "Dev" then return if options.dev then node({ "server", "Dev" }) else nil end; local at = table.concat(path, "/") .. "/" .. n; return if source[at] or source[at .. "/init"] then node(string.split(at, "/")) else nil end end
 				local at = table.clone(path)
 				if k == "Parent" then table.remove(at) else table.insert(at, k) end
 				return node(at)
@@ -617,6 +623,7 @@ function World.new(options)
 			GetService = function(_, n) return if n == "RunService" then runs else assert(services[n], "no service " .. n) end, BindToClose = function() end,
 		}, { __index = function(_, k) return assert(services[k], k .. " is not a valid member of DataModel") end })
 		local function load(path)
+			if path == "server/Dev" then path = "dev/Dev" end
 			path = if source[path] then path elseif source[path .. "/init"] then path .. "/init" else path
 			if path == "server/common/Travel/init" then return travel end
 			if loaded[path] == nil then

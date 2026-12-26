@@ -30,7 +30,7 @@ function Snap.pack(fight: any, you: number, extra: Extra): buffer
 	table.sort(list)
 	local mine = fight.fighters[you]
 	local cds = if mine then skills(mine.sets) else {}
-	local b = buffer.create(HEAD + #list * EACH + (if mine then OWN + #cds else 0))
+	local b = buffer.create(HEAD + #list * EACH + (if mine then OWN + #cds * 2 else 0))
 	buffer.writeu8(b, 0, #list)
 	buffer.writeu16(b, 1, if extra.clock then math.clamp(math.floor(extra.clock * 10), 0, NO_CLOCK - 1) else NO_CLOCK)
 	buffer.writeu16(b, 3, if mine then you else 0)
@@ -55,7 +55,7 @@ function Snap.pack(fight: any, you: number, extra: Extra): buffer
 		buffer.writeu16(b, at + 2, math.clamp(math.floor(mine.escapeCd * 100), 0, 65535))
 		buffer.writeu8(b, at + 4, byte(mine.swapCd, 100))
 		at += OWN
-		for _, id in cds do buffer.writeu8(b, at, byte(mine.cds[id] or 0, 20)); at += 1 end
+		for _, id in cds do buffer.writeu16(b, at, math.clamp(math.ceil((mine.cds[id] or 0) * 100), 0, 65535)); at += 2 end
 	end
 	return b
 end
@@ -80,9 +80,9 @@ function Snap.open(b: buffer, sets: { any }): ({ [number]: State }, number?)
 		local cds: { [string]: number } = {}
 		for _, id in skills(sets) do
 			if at >= buffer.len(b) then break end
-			local left = buffer.readu8(b, at) / 20
+			local left = buffer.readu16(b, at) / 100
 			if left > 0 then cds[id] = left end
-			at += 1
+			at += 2
 		end
 		mine.cds = cds
 	end
