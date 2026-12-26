@@ -33,7 +33,7 @@ The Auditor sees A, B and the reference side by side without labels and scores p
 
 ## Technical design
 ### Places and code
-- One experience, three places: **Lobby**, **Match** (all battle modes and the Sparring logic), **Story** (chapters and Guardian Fights).
+- One experience, three places: **Lobby** (with the Event Ground), **Match** (all battle modes), **Story** (chapters and Guardian Fights, which share the Guardian pattern system).
 - One repository. Shared code is built into every place with Rojo; third-party packages through Wally.
 - Folders: `shared/rules` (pure fight rules, moves, arena, progress, economy; no Roblox APIs), `shared/content` (data tables: skills, prices, quests, cosmetics, chapters, Guardian patterns, modes, arenas, strings), `server/*` and `client/*` per place, `tests`.
 
@@ -44,12 +44,12 @@ The Auditor sees A, B and the reference side by side without labels and scores p
 
 ### Player data
 - One profile per player in a DataStore, loaded with session locking (ProfileStore) so two servers never write the same player.
-- Schema version 3: owned elements, skills, ultimates; sets (up to 4: three skill ids, ultimate id, lead element, name); Essence; fights played; mastery points per element; story progress and stars per chapter; Guardian Fight clears; cosmetics owned and equipped; passes; season points and claimed tiers; quest state; rating per ranked mode; stats window of the last 50 fights; settings. Migrations from v2 are written and tested.
+- Schema version 3: owned elements, skills, ultimates; sets (up to 4: three skill ids, ultimate id, lead element, name); Essence; fights played; mastery points per element; story progress and stars per chapter; Guardian Fight clears per Guardian and level; event rewards claimed; cosmetics owned and equipped; passes; season points and claimed tiers; quest state; rating per ranked mode; stats window of the last 50 fights; settings. Migrations from v2 are written and tested.
 - Purchases: every Robux product is granted inside `ProcessReceipt`, recorded by purchase id, and safe to run twice.
 - Leaderboards (ranked, Guardian Fights) in ordered DataStores, refreshed at most once a minute per server.
 
 ### Content as data and live tuning
-- Nothing a designer would change is in code: move numbers, prices, payouts, quest pools, shop rotation, drop schedule, mode sizes and timers, bot levels, chapter scripts.
+- Nothing a designer would change is in code: move numbers, prices, payouts, gates, quest pools, shop rotation, drop and event schedule, mode sizes and timers, bot levels, chapter scripts, Guardian patterns.
 - A live config, read by every server every 60 s, holds feature flags (public 4v4 and 5v5, Brawl size, each mode on or off), the shop schedule, event dates and emergency balance overrides, so these change without publishing a new version.
 - Releases go to a staging copy of the experience first, then to production with Roblox's server restart for updates.
 
@@ -79,13 +79,14 @@ Agents on a lower model build this. Each agent owns one folder, works from the w
 | Stream | Delivers | Done when |
 |---|---|---|
 | A. Fight | Sets, mid-fight switching and its fairness rules, attunement, four new skills, telegraph rule, team and many-fighter rules | Headless: balance run within the 45 to 55% band for basic-only sets; no infinite combos; 1-set versus 4-set win rate reported |
-| B. Progression | Essence earn and spend, set slots, mastery, titles, quests, rank, save and migration | Economy run hits the pace table within 15% |
-| C. Lobby | Plaza, four temples, all stations, menu, Choice Room | Every station reachable in 3 taps from the menu; 30 players at 30 fps on the lowest tier |
+| B. Progression | Essence earn and spend, fights-played gates, mastery, titles, quests, rank, save and migration | Economy run hits the pace table within 15% |
+| C. Lobby | Plaza, four temples, Event Ground, all stations, menu, Choice Room | Every station reachable in 3 taps from the menu; 30 players at 30 fps on the lowest tier |
 | D. Modes | Queues, reserved servers, bots fill, Duel, Teams, Brawl, Crown, private-server panel, arenas | Bot load test per mode inside the frame budget; a match always starts within 25 s |
 | E. Shop | Passes, season pass, catalogue, Mirror, Essence packs, drops schedule, receipts | Every product grants exactly once under repeated and interrupted receipts |
 | F. Animation and feel | The two-way test, then the winning pipeline across all moves; feel features | Auditor's blind comparison against the reference |
 | G. Platform | Analytics events, live config, anti-cheat checks, staging, load-test harness | Dashboards show the funnel and balance tables from a bot run |
-| H. Story | Chapter and Guardian pattern framework, then the 23 chapters, then Guardian Fights with the first weekly twists | Bot players at three skill levels finish every chapter; first play-through measures 3 to 4 hours |
+| H. Story | Chapter framework and the Guardian pattern system (shared with stream I), then the 23 chapters | Bot players at three skill levels finish every chapter; first play-through measures 3 to 4 hours |
+| I. Guardians and events | Guardian Fights with the four launch Guardians at three levels, the Event Ground, the first special Guardian and the first festival | Bot players clear Challenger in under 10% of first attempts and over 60% by the tenth; four players at 30 fps on the lowest tier |
 
 **Stage 2.** Integration; the Auditor's gate with a clean context; a private test with real players (Feras, his niece, invited friends); tuning from the numbers.
 
