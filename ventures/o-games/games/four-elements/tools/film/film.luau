@@ -6,6 +6,7 @@
 --     move    a skill or ultimate id, or strikes such as "AirStrikes" (all four)
 --     who     whose screen it is: the one who strikes (me) or the one who is struck (foe)
 --     air     studs both start above the floor; air=me only the attacker, air=foe only the victim
+--     answer  seconds until the victim strikes back (who=me), for defensive skills
 --     guard   1 = the victim blocks;  miss = 1: nobody is in reach
 --     then    a second press, for a combo
 local fs, process, serde = require("@lune/fs"), require("@lune/process"), require("@lune/serde")
@@ -247,6 +248,8 @@ if string.find(move, "Strikes") then
 	local last = w.t
 	w.each(function() if w.t - last > 0.1 and w.t - start < 1.6 then last = w.t; press(move) end end)
 else press(move) end
+-- The other one strikes back after so many seconds, to see a defensive skill answer (who=me only).
+if o.answer then w.task.delay(tonumber(o.answer), function() ask.strike = true end) end
 if second then w.task.delay(tonumber(second[2]), function() press(second[1]) end) end
 w.run(tonumber(o.time) + contact)
 rec = false
