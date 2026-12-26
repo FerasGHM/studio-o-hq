@@ -32,7 +32,7 @@ Skills.List = {
 	skill("Earth", "basic", "Bulwark", "Bulwark", "Defend", "A wall that blocks movement and projectiles", { startup = 0.16, recovery = 0.18, cooldown = 8, energy = 14, damage = 6.5 }),
 	skill("Earth", "advanced", "Quake", "Quake", "Break", "A slam around you that breaks guard", { startup = 0.4, recovery = 0.38, cooldown = 9, energy = 22, damage = 17 }),
 	skill("Earth", "advanced", "FaultLine", "Fault Line", "Zone", "A crack that runs forward and launches", { startup = 0.38, recovery = 0.32, cooldown = 12, energy = 16, damage = 8.5 }),
-	skill("Air", "basic", "GustPalm", "Gust Palm", "Push", "A quick palm that throws the enemy far", { startup = 0.14, recovery = 0.22, cooldown = 8, energy = 10, damage = 5.5 }),
+	skill("Air", "basic", "GustPalm", "Gust Palm", "Push", "A quick palm that throws the enemy far", { startup = 0.2, recovery = 0.22, cooldown = 8, energy = 10, damage = 7 }),
 	skill("Air", "basic", "Skystep", "Skystep", "Launch", "A leap that carries you and the enemy up", { startup = 0.07, recovery = 0.25, cooldown = 11, energy = 12, damage = 4 }),
 	skill("Air", "basic", "Deflect", "Deflect", "Defend", "Sends projectiles back and pushes attackers away", { startup = 0.1, recovery = 0.05, cooldown = 4, energy = 14, damage = 0 }),
 	skill("Air", "advanced", "Crescent", "Crescent", "Zone", "The fastest projectile in the game", { startup = 0.18, recovery = 0.18, cooldown = 12, energy = 12, damage = 5 }),

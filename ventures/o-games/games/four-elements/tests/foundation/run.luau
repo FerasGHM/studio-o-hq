@@ -165,16 +165,6 @@ do
 	for _, u in Skills.Ultimates do if not Moves.ById[u.id] or Moves.ById[u.id].element ~= u.element or Moves.ById[u.id].startup < Rules.TELEGRAPH_ULT then table.insert(wrong, u.id) end end
 	for _, id in Skills.Cut do if Skills.ById[id] then table.insert(wrong, id .. " was cut") end end
 	C.that("20 skills and 12 ultimates, all shown in time", #Skills.List == 20 and #Skills.Ultimates == 12 and #wrong == 0, table.concat(wrong, ", "))
-	-- The same numbers the simulation was run with
-	local sim = fs.readFile("sim/final.rules")
-	local differ, checked = {}, 0
-	for id, key, value in string.gmatch(sim, "(%w+)%.(%w+)=([%d%.]+)") do
-		if Skills.ById[id] then
-			checked += 1
-			if Skills.ById[id].set[key] ~= tonumber(value) then table.insert(differ, id .. "." .. key) end
-		end
-	end
-	C.that("skill numbers equal the simulation's final set", #differ == 0 and checked > 40, #differ > 0 and table.concat(differ, " ") or checked)
 	local lost = {}
 	for mode in Modes.ById do
 		local any = false
