@@ -427,7 +427,7 @@ local function footfall(model: Model, you: boolean)
 			local force = math.clamp((-fall - 40) / 70, 0, 1)
 			Sfx.play("land", root.Position)
 			Aura.land(model, force)
-			if force > 0.45 then Sfx.play("EarthSwing", root.Position, 0.9); Fx.kick(0.25 * force) end
+			if force > 0.45 then Sfx.play("EarthSwing", root.Position, 0.9); if you or not match.many then Fx.kick(0.25 * force) end end
 		end
 	end)
 end

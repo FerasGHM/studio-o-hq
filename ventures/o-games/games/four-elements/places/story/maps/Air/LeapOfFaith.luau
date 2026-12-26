@@ -26,6 +26,10 @@ return function(k: any, chapter: any)
 		k:pillar("dark", c.x + t[1], c.y + t[3] + 1, c.z + t[2], 6.4, 0.8, { solid = false })
 		S.streamer(k, c.x + t[1], c.y + t[3] + 1, c.z + t[2], 5, i, 40)
 	end
+	-- A garden for the last island with Hushed, and two shrubs where the hawks' road begins.
+	local e, f = p.isles[4], p.isles[5]
+	for i, t in { { -17, 14, 10 }, { 17, 13, 12 }, { -18, -14, 9 }, { 18, -13, 10 } } do S.tree(k, e.x + t[1], e.y, e.z + t[2], t[3], i % 2 == 0) end
+	for _, s in { -1, 1 } do S.tree(k, f.x + s * 15, f.y, f.z + 6, 7, true); S.streamer(k, f.x + s * 16, f.y, f.z - 8, 13, 2 + s, 120) end
 	-- White resting stones carry a small lamp.
 	for i, s in chapter.solids do
 		if s.look == "marble" and s.w < 14 and not s.move and i % 2 == 0 then k:lamp(s.x + s.w / 2 - 1, s.y, s.z + s.d / 2 - 1) end
@@ -37,7 +41,7 @@ return function(k: any, chapter: any)
 	k:gate("gold", d.x, d.z - 9, 13, 14, 0, d.y)
 	for _, s in { -1, 1 } do S.streamer(k, d.x + s * 17, d.y, d.z - 8, 15, if s < 0 then 2 else 1, 10); S.tree(k, d.x + s * 27, d.y, d.z - 16, 13, s > 0) end
 	-- The rest of the sky.
-	for i, t in { { -120, 30, -90, 60, "tree" }, { 135, 60, -190, 74, "mill" }, { -140, 70, -330, 80, "hall" }, { 130, 40, -400, 54, "tree" }, { 170, 100, -560, 84, "mill" }, { -110, 60, -540, 56, "tree" }, { -150, 110, -720, 92, "mill" }, { 150, 90, -800, 70, "hall" } } do
+	for i, t in { { -120, 30, -90, 60, "tree" }, { 135, 60, -190, 74, "mill" }, { -140, 70, -330, 80, "hall" }, { 130, 40, -400, 54, "tree" }, { 170, 100, -560, 84, "mill" }, { -110, 60, -540, 56, "tree" }, { -150, 110, -720, 92, "mill" }, { 150, 90, -800, 70, "hall" }, { -140, 130, -900, 66, "tree" }, { 140, 150, -980, 80, "mill" }, { -150, 170, -1080, 84, "hall" }, { 150, 170, -1160, 60, "tree" }, { -130, 190, -1240, 72, "mill" } } do
 		S.isle(k, t[1], t[2], t[3], t[4], t[5])
 		S.kite(k, t[1] * 0.62, t[2] + 52, t[3] + 40, 11 + i % 3 * 3, i, i * 24)
 	end
