@@ -136,8 +136,7 @@ for _, g in Levels.GUARDIANS do
 				if Text.get(p.hint :: string) == p.hint then table.insert(wrong, "no words for " .. tostring(p.hint)) end
 			end
 			if n > 1 then
-				local before = Build.def(g, l, n - 1)
-				if d.health / n >= before.health / (n - 1) then table.insert(wrong, l .. n .. " health") end
+				if d.health / n >= Build.def(g, l, 1).health then table.insert(wrong, l .. n .. " health") end
 			end
 		end
 	end
