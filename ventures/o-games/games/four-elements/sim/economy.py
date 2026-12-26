@@ -12,6 +12,7 @@ PAY, PRICE, M = C["pay"], C["price"], C["match"]
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 4000
 FORCE = float(sys.argv[2]) if len(sys.argv) > 2 else None
 LOSE_ROUND = 23.0  # seconds, from idle.luau
+WIN = float(os.environ.get("WIN", .5))  # share of fights won, .46 for a beginner in Quick Match, .26 on challenge pads
 FRIEND_ROUND = 22.0  # a strong player against a friend who does not fight back
 def match_minutes(fight_s, rounds, queue=True):
     if FORCE: return FORCE if queue else FORCE - .25
@@ -21,7 +22,7 @@ def lvl(s): return str(max(1, min(8, round(s))))
 BOSS = G.calibrate(.6, 20); GT = {}
 def clear(level, tries, tier):
     k = (round(level), min(tries, 14), tier)
-    if k not in GT: GT[k] = G.rate(1, k[0] - (.8 if tier else 0), k[1], BOSS, 20, .6, 250, legend=tier == 2)[0]
+    if k not in GT: GT[k] = G.rate(1, k[0] - (.8 if tier else 0), k[1], BOSS, 20, .6, 250, legend=tier == 2, scale=G.NEW[('Challenger','Champion','Legend')[tier]])[0]
     return GT[k]
 
 class P: pass
@@ -73,8 +74,8 @@ def band(p): return 0 if p.fights < 15 else 1 if p.fights < 65 else 2
 def draw(p):
     r, b = p.rng, band(p)
     mode = "Brawl" if p.brawl > p.team else "Duel"
-    g1 = [("play matches", [2,3,4][b]), ("win matches", [1,2,3][b])] + ([("KOs in Brawl", [3,5,8][b])] if mode == "Brawl" else [("win a round", 1)])
-    g2 = [("land element skills", [10,15,25][b]), ("reactions", [10,20,30][b]), ("combo hits", [6,8,12][b]), ("land ultimates", [1,3,5][b]), ("perfect guards", [2,5,8][b]), ("defensive stops", [2,4,6][b])] + ([("win with both sets", 1)] if p.set2 else [])
+    g1 = [("play matches", [2,3,4][b]), ("win matches", [1,2,3][b])] + ([("KOs in Brawl", [3,5,8][b])] if mode == "Brawl" else [])
+    g2 = [("land element skills", [10,15,25][b]), ("reactions", [10,20,30][b]), ("combo hits", [5,6,8][b]), ("land ultimates", [1,3,5][b]), ("perfect guards", [2,5,8][b]), ("defensive stops", [1,2,3][b])] + ([("win with both sets", 1)] if p.set2 else [])
     g3 = [("new mode", 1)] + ([("story chapter", 2 if b == 2 else 1)] if p.story and p.chap < 32 and can_story(p) else []) + ([("guardian", b+1)] if any(not v[1] for v in p.g.values()) else [])
     p.quests = [[n, need, 0, False] for n, need in (r.choice(g1), r.choice(g2), r.choice(g3))]
     for q in p.quests: p.qseen[(q[0], b)] += 1
@@ -107,10 +108,9 @@ def battle(p):
     if pc or x < .7: t = T["level"][L]; mins = match_minutes(t["seconds"], t["rounds"], not pc)
     else: t = T["team"][r.choice(("team2", "team3"))]; mins = match_minutes(t["seconds"], t["rounds"])
     tick(p, mins * r.uniform(.8, 1.2)); p.team += 1
-    won = r.random() < (.9 if p.fights < 3 else .5)
+    won = r.random() < (.9 if p.fights < 3 else WIN)
     fought(p)
     if won: note(p, "win matches", 1); note(p, "win with both sets", r.random() < .7)
-    if won or r.random() < .45: note(p, "win a round", 1)
     if pc or x > .9: note(p, "new mode", 1)
     earn(p, (PAY["win"] if won else PAY["loss"]) * (PAY["pcSame"] if pc else 1), "matches")
 def can_story(p):
@@ -172,7 +172,7 @@ if __name__ == "__main__":
     # Two friends on a challenge pad: one stands still, they swap roles, 5 s countdown and 10 s to walk back onto the pad.
     for name, rounds in (("as fast as possible", 2*FRIEND_ROUND), ("stretched to one minute", 60)):
         z = (M["INTRO"] + rounds + M["BETWEEN_ROUNDS"] + M["OUTRO"] + 15) / 60
-        print(f"Two friends trading wins, {name}: {z:.1f} min a battle, {60/z*avg:.0f} each")
+        print(f"Two friends trading wins, {name}: {z:.1f} min a battle, {60/z*avg:.0f} each an hour, at most {PAY["sameOpponent"]*avg:.0f} a day with the {PAY["sameOpponent"]}-battle limit")
     kinds = {"story first": .3, "a bit of everything": .35, "battles only": .2, "Guardian hunter": .15}
     print("\n## Hours until every skill, ultimate, element and set is owned")
     seen, done = collections.Counter(), collections.Counter(); allp = []
@@ -194,3 +194,18 @@ if __name__ == "__main__":
             print("     Essence from: " + ", ".join(f"{k} {100*v/tot:.0f}%" for k, v in src.most_common()) + f"; {tot/len(ps):.0f} each, {sum(src.values())/sum(p.h for p in ps):.0f} an hour")
     print("\n## Daily quests finished on the day they were given")
     for n in sorted({k[0] for k in seen}): print(f"{n:22}", "  ".join(f"{w} {100*done[(n,b)]/seen[(n,b)]:3.0f}%" if seen[(n,b)] else f"{w}   -" for b, w in enumerate(("newcomer", "regular", "veteran"))))
+
+    print("\n## Matches needed to finish a skill quest: middle player / unlucky one in ten (newcomer level 2, regular 4, veteran 6)")
+    for name, key, need, best in (("land element skills","skillHits",(10,15,25),0),("reactions","reactions",(10,20,30),0),("combo hits","maxCombo",(5,6,8),1),("land ultimates","ultHits",(1,3,5),0),("perfect guards","perfect",(2,5,8),0),("defensive stops","defended",(1,2,3),0)):
+        row = []
+        for b, l in enumerate(("2","4","6")):
+            rng = random.Random(b); v = T["level"][l][key]; out = []
+            for _ in range(1000):
+                x = k = 0
+                while x < need[b] and k < 99:
+                    y = rng.choice(v) * (.5 if key == "skillHits" and b else 1); x = max(x, y) if best else x + y; k += 1
+                out.append(k)
+            row.append(f"{q(out,.5)} / {q(out,.9)}")
+        print(f"{name:22}", "   ".join(row))
+    v = [T["brawl"][l]["kos"] for l in ("2","4","6")]; print("KOs in one Brawl round  ", "   ".join(f"{100*sum(x>=n for x in a)/len(a):.0f}% reach {n}" for a, n in zip(v, (3,5,8))))
+    print("Brawl pay by level: " + "  ".join(f"{l}: {st.mean([min(PAY['brawlMax'], PAY['brawlMinute']*m+PAY['brawlKo']*k) for m,k in zip(T['brawl'][l]['minutes'],T['brawl'][l]['kos'])]):.0f}" for l in T["brawl"]))

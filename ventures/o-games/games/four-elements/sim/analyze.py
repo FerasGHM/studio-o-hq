@@ -40,7 +40,7 @@ for r in rows:
 table("Win rate by level gap")
 for g in sorted(gap): print(f"{g:+d}", rate(*gap[g]))
 table("What a player does per minute of fighting, by level")
-cols=["skills","skillHits","swaps","energy","low","escapes","perfect","defended","blocked","guardbreaks","ults","ultHits","reactions"]
+cols=["skills","skillHits","swaps","energy","low","waiting","escapes","perfect","defended","blocked","guardbreaks","ults","ultHits","reactions"]
 print("lvl  "+" ".join(f"{c[:9]:>9}" for c in cols)+"  locked%  avgBestCombo dmg")
 for l in sorted(by):
     x=by[l]; m=x["time"]/60
@@ -58,7 +58,7 @@ tot=sum(m[2] for m in moves.values()); st=sum(m[2] for k,m in moves.items() if "
 print(f"share of damage: strikes {100*st/tot:.0f}%  ultimates {100*ul/tot:.0f}%  skills {100*(tot-st-ul)/tot:.0f}%")
 table("Lead element"); [print(k, rate(*v)) for k,v in lead.items()]
 table("Style in the population"); [print(k, rate(*v)) for k,v in styles.items()]
-for n in ("sets","sets4","sets11"):
+for n in ("sets","sets6"):
     t=D(lambda:[0,0]); tt=[0,0]; e=[0,0,0,0,0]
     for r in load(n):
         s=score(r["w"]); t[(r["a"]["l"]+1)//2][0]+=s; t[(r["a"]["l"]+1)//2][1]+=1; tt[0]+=s; tt[1]+=1
@@ -83,7 +83,7 @@ for n in ("elements","styles","lead","ladder"):
     table(n+" (row beats column %)"); print(" "*10+" ".join(f"{x[:8]:>8}" for x in names)+"       all   timeouts")
     for x in names: print(f"{x:10}"+" ".join(f"{100*t[(x,y)][0]/t[(x,y)][1]:8.0f}" if t[(x,y)][1] else "       -" for y in names)+"   "+rate(*tot_[x])+f"  {100*to[x][0]/to[x][1]:.1f}%")
 table("Teams")
-for n in ("team2","team2old","team3","team3old"):
+for n in ("team2","team3"):
     R=list(load(n))
     if not R: continue
     q=lambda k:sum(r[k] for r in R)
@@ -98,7 +98,7 @@ for spread in (True,False):
         for x in r["rows"]:
             k=(x["l"]+1)//2; y=t[k]; y["n"]+=1
             for c in("kos","deaths","points","minutes","ganged","locked","assists"): y[c]+=x[c]
-            y["pay"]+=min(240,20*x["minutes"]+20*x["kos"]); y["cap"]+=20*x["minutes"]+20*x["kos"]>=240
+            y["pay"]+=min(300,10*x["minutes"]+20*x["kos"]); y["cap"]+=10*x["minutes"]+20*x["kos"]>=300
             y["zero"]+=x["kos"]==0
     print("all levels in one server" if spread else "similar levels together", n, "rounds")
     for k in sorted(t):

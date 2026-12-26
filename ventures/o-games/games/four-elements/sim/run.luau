@@ -18,7 +18,7 @@ local Moves = require("./moves")
 local M = require("./match")
 local STYLES = { "balanced", "balanced", "rusher", "turtle", "sniper", "striker" }
 local ALL = Moves.ELEMENTS
-local KEEP = { "damage", "skills", "skillHits", "swaps", "energy", "low", "escapes", "perfect", "defended", "blocked", "guardbreaks", "ults", "ultHits", "maxCombo", "maxComboDmg", "maxComboTime", "locked", "reactions", "kos" }
+local KEEP = { "damage", "skills", "skillHits", "swaps", "energy", "low", "waiting", "escapes", "perfect", "defended", "blocked", "guardbreaks", "ults", "ultHits", "maxCombo", "maxComboDmg", "maxComboTime", "locked", "reactions", "kos" }
 local function out(t: any) stdio.write(serde.encode("json", t) .. "\n") end
 local function seat(s: any, tot: any, by: boolean?): any
 	local o: any = { l = s.level, s = s.style, sets = s.sets }
@@ -85,6 +85,29 @@ function jobs.theme(seed: number, rng: any)
 	local l = 2 + 2 * (seed // 5 % 4)
 	local e = M.any(rng, ALL)
 	duel({ level = l, sets = { { skills = table.clone((THEME :: any)[n]), ult = M.any(rng, Moves.Ultimates[e]).id, lead = Moves.ById[M.any(rng, (THEME :: any)[n])].element } } }, { level = l, sets = M.sets(rng, 1) }, seed, n)
+end
+-- All 1,140 possible sets of three skills, each against random ones. SET list from out/top.json narrows it.
+local combos: { { string } } = {}
+for i = 1, 18 do for j = i + 1, 19 do for k = j + 1, 20 do table.insert(combos, { Moves.Launch[i], Moves.Launch[j], Moves.Launch[k] }) end end end
+local function each(list: { { string } })
+	return function(seed: number, rng: any)
+		local ids = table.clone(list[seed % #list + 1])
+		local l = 3 + math.floor(rng() * 6)
+		duel({ level = l, sets = { { skills = ids, ult = M.any(rng, Moves.Ultimates[M.any(rng, ALL)]).id, lead = Moves.ById[M.any(rng, ids)].element } } }, { level = l, sets = M.sets(rng, 1) }, seed, table.concat(ids, "+"))
+	end
+end
+jobs.every = each(combos)
+function jobs.top(seed: number, rng: any)
+	local fs = require("@lune/fs")
+	return each(serde.decode("json", fs.readFile("out/top.json")))(seed, rng)
+end
+-- The best sets against each other, as when players have learned the game.
+function jobs.field(seed: number, rng: any)
+	local list = serde.decode("json", require("@lune/fs").readFile("out/top.json"))
+	local ids, foe = table.clone(list[seed % #list + 1]), table.clone(M.any(rng, list))
+	local function one(x: any): any return { { skills = x, ult = M.any(rng, Moves.Ultimates[M.any(rng, ALL)]).id, lead = Moves.ById[M.any(rng, x)].element } } end
+	local l = 3 + math.floor(rng() * 6)
+	duel({ level = l, sets = one(ids) }, { level = l, sets = one(foe) }, seed, table.concat(ids, "+"))
 end
 -- Same skills and ultimate, only the lead element (strike style) differs.
 function jobs.lead(seed: number, rng: any)

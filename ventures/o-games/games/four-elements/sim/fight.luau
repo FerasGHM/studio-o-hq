@@ -15,7 +15,7 @@ Fight.K = {
 	HP = 120, ENERGY = 100, ENERGY_REGEN = R.ENERGY_REGEN, GUARD = 60, GUARD_REGEN = 14,
 	SWAP_COST = 8, SWAP_CANCEL_COST = 16, SWAP_CD = 0.35,
 	DASH_CD = 1.6, DASH_SPEED = 72, DASH_TIME = 0.22, DASH_IFRAMES = 0.18,
-	ESCAPE_CD = 16, PERFECT = 0.18, CHAIN_WINDOW = 0.55, BUFFER = 0.18,
+	ESCAPE_CD = 16, PERFECT = R.PERFECT_WINDOW, CHAIN_WINDOW = 0.55, BUFFER = 0.18,
 	COMBO_MAX_TIME = 6.5, COMBO_DROP = 0.55, DOWN_TIME = 0.7, WAKE_IFRAMES = 0.5,
 	ULT_MAX = 100, SKILL_SLOTS = 3,
 	LAUNCH = 44, CHASE_RANGE = 34, CHASE_TIME = 0.2, CHASE_STUN = 0.85, FALL = 196,
@@ -58,7 +58,7 @@ local function newFighter(id: number, team: number, sets: { Set }): Fighter
 		comboHits = 0, comboTime = 0, comboBy = 0, comboIdle = 0,
 		buffer = nil, guardT = 0, burnT = 0,
 		launchT = 0, chased = false, chase = nil, slamBy = nil, slamFrom = 0, flung = 0, splatted = false, cine = nil,
-		stats = { damage = 0, reactions = 0, swaps = 0, maxCombo = 0, perfect = 0, skills = 0, skillHits = 0, defended = 0, escapes = 0, energy = 0, starved = 0, low = 0, ults = 0, ultHits = 0, maxComboDmg = 0, maxComboTime = 0, locked = 0, guardbreaks = 0, blocked = 0, kos = 0, deaths = 0, assists = 0 },
+		stats = { damage = 0, reactions = 0, swaps = 0, maxCombo = 0, perfect = 0, skills = 0, skillHits = 0, defended = 0, escapes = 0, energy = 0, starved = 0, low = 0, waiting = 0, ults = 0, ultHits = 0, maxComboDmg = 0, maxComboTime = 0, locked = 0, guardbreaks = 0, blocked = 0, kos = 0, deaths = 0, assists = 0 },
 	}
 end
 
@@ -66,6 +66,7 @@ export type Shot = { id: number, owner: number, move: Moves.Move, x: number, y: 
 
 function Fight.new(arena: Arena.Arena, rng: () -> number)
 	return setmetatable({
+		tick = 0,
 		arena = arena, rng = rng, edge = K.EDGE, fighters = {} :: { Fighter }, shots = {} :: { Shot }, events = {} :: { Event }, nextShot = 1, time = 0,
 	}, Fight)
 end
@@ -264,7 +265,7 @@ local function hurt(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, fromX: n
 		elseif stance == "deflect" and (m.shape.kind == "proj" or m.travel or m.cooldown == 0) then
 			o.stats.defended += 1
 			tally(o, "Deflect").hits += 1
-			if m.shape.kind ~= "proj" then impulse(self, f, -dx * 90, 0, -dz * 90, true) end
+			if m.shape.kind ~= "proj" then impulse(self, f, -dx * R.DEFLECT_PUSH, 0, -dz * R.DEFLECT_PUSH, true) end
 			return "deflect"
 		end
 	end
@@ -272,8 +273,8 @@ local function hurt(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, fromX: n
 	if o.state == "guard" and (o.fx * -dx + o.fz * -dz) > 0.2 then
 		if o.guardT <= K.PERFECT then
 			o.stats.perfect += 1
-			o.energy = math.min(K.ENERGY, o.energy + 20)
-			gain(o, 8)
+			o.energy = math.min(K.ENERGY, o.energy + R.PERFECT_ENERGY)
+			gain(o, R.PERFECT_ULT)
 			if m.shape.kind ~= "proj" and f.invuln <= 0 then
 				f.stunLeft = R.PERFECT_STAGGER
 				f.move = nil
@@ -282,8 +283,8 @@ local function hurt(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, fromX: n
 			emit(self, { type = "perfect", id = o.id, from = f.id })
 			return
 		end
-		o.guard -= m.damage * (if m.breaksGuard then 10 else 1.5)
-		o.hp = math.max(1, o.hp - m.damage * 0.12)
+		o.guard -= m.damage * (if m.breaksGuard then 10 else R.BLOCK_GUARD)
+		o.hp = math.max(1, o.hp - m.damage * R.BLOCK_CHIP)
 		if o.guard <= 0 then
 			o.guard = 0
 			o.stunLeft = 1.1
@@ -639,7 +640,14 @@ function Fight.step(self: Fight, dt: number, inputs: { [number]: Input }): { Eve
 	self.events = {}
 	self.time += dt
 	self.arena:step(dt, self.rng)
-	for _, f in self.fighters do
+	-- The game always handles fighter 1 first, which wins them ties (53% of even fights). Taking turns removes that.
+	self.tick = (self.tick or 0) + 1
+	local order = self.fighters
+	if R.TAKE_TURNS and self.tick % 2 == 0 then
+		order = {}
+		for i = #self.fighters, 1, -1 do table.insert(order, self.fighters[i]) end
+	end
+	for _, f in order do
 		if f.state == "dead" then continue end
 		f.t += dt
 		f.invuln = cool(f.invuln, dt)
@@ -649,6 +657,13 @@ function Fight.step(self: Fight, dt: number, inputs: { [number]: Input }): { Eve
 		f.ultSafe = cool(f.ultSafe, dt)
 		f.lastHurt += dt
 		if f.energy < 16 then f.stats.low += dt end
+		do -- waiting: a skill is off cooldown but none can be paid for
+			local ready, paid = false, false
+			for _, id in f.sets[f.set].skills do
+				if not f.cds[id] then ready = true; if f.energy >= Moves.ById[id].energy then paid = true end end
+			end
+			if ready and not paid then f.stats.waiting += dt end
+		end
 		for id, v in f.hurtBy do f.hurtBy[id] = cool(v, dt) end
 		if f.brawl and f.lastHurt > 6 then f.hp = math.min(K.HP, f.hp + 4 * dt) end -- the plan says "slowly"; 4 a second after 6 s is assumed
 		f.air = if f.grounded or f.comboHits == 0 then 0 else f.air + dt
@@ -703,7 +718,7 @@ function Fight.step(self: Fight, dt: number, inputs: { [number]: Input }): { Eve
 		local i = inputs[f.id]
 		if i then act(self, f, i) end
 	end
-	for _, f in self.fighters do
+	for _, f in order do
 		if f.state == "startup" or f.state == "active" or f.state == "recovery" then runMove(self, f, dt) end
 	end
 	for _, f in self.fighters do if f.state == "cine" then runCine(self, f) end end

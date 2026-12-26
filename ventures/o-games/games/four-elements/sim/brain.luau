@@ -43,7 +43,7 @@ function Brain.new(level: number, style: string?, rng: () -> number)
 	local p = Brain.level(level)
 	return setmetatable({
 		p = p, s = (Brain.Styles :: any)[style or "balanced"], rng = rng, time = 0, think = 0, rest = 0.6 * rng(), plan = "approach",
-		side = if rng() < 0.5 then 1 else -1, guardUntil = 0, judged = {} :: any, escapeFor = 0, escapeSaid = false, press = 0, brace = 0.5, hurtNow = false, wasHurt = false, gx = 0, gz = 1, retarget = 0, foe = nil :: number?, back = math.floor(p.react * 60 + 0.5),
+		side = if rng() < 0.5 then 1 else -1, guardUntil = 0, judged = {} :: any, escapeFor = 0, escapeSaid = false, press = 0, brace = 0.5, punish = 0, openSeen = nil :: string?, hurtNow = false, wasHurt = false, gx = 0, gz = 1, retarget = 0, foe = nil :: number?, back = math.floor(p.react * 60 + 0.5),
 	}, Brain)
 end
 
@@ -149,7 +149,7 @@ function Brain.input(self: any, fight: any, me: any, hist: { { Snap } }, dt: num
 		if rng() < p.guard * st.guard then self.guardUntil = self.time + 0.25 + rng() * 0.35; self.gx, self.gz = ux, uz end
 	end
 	self.brace -= dt
-	if self.brace <= 0 and me.state == "idle" and d < 9 and s.state ~= "stun" and s.state ~= "knocked" and s.state ~= "down" and s.state ~= "guard" then
+	if self.brace <= 0 and self.punish <= 0 and me.state == "idle" and d < 9 and s.state ~= "stun" and s.state ~= "knocked" and s.state ~= "down" and s.state ~= "guard" then
 		self.brace = 0.5 + rng() * 0.5
 		if rng() < p.guard * st.guard * 0.55 then
 			if rng() < 0.4 then
@@ -189,12 +189,18 @@ function Brain.input(self: any, fight: any, me: any, hist: { { Snap } }, dt: num
 
 	self.think -= dt
 	self.rest -= dt
+	-- An opponent caught open (staggered by a perfect guard, or recovering from a miss) is an invitation, whatever the style.
+	if d < 12 and (s.state == "stun" or s.state == "recovery") and self.openSeen ~= s.state then
+		self.openSeen = s.state
+		if rng() < p.combo then self.rest, self.think, self.plan, self.press, self.punish = 0, 0.5, "approach", 0, 0.5 end
+	elseif s.state ~= "stun" and s.state ~= "recovery" then self.openSeen = nil end
+	self.punish -= dt
 	if self.think <= 0 then
 		self.think = 0.3 + rng() * 0.4
 		if rng() < 0.2 then self.side = -self.side end
 		self.plan = if s.state == "down" or s.invuln > 0.2 then "wait" elseif self.rest > 0 then "circle" else "approach"
 	end
-	local want = if self.plan == "approach" then st.near else math.max(16, st.near)
+	local want = if self.punish > 0 then 4 elseif self.plan == "approach" then st.near else math.max(16, st.near)
 	local toward = if d > want + 2 then 1 elseif d < want - 2 then -1 else 0
 	local strafe = if self.plan == "approach" then 0.15 else 0.8
 	out.moveX = ux * toward - uz * self.side * strafe
