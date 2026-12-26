@@ -1,5 +1,5 @@
 --!strict
--- The emote wheel. Roblox's own body script plays the four free ones and shows them to everyone;
+-- The emote wheel. The free ones are Roblox's own animations, which everyone sees;
 -- looks that stream 7 and 8 draw later are played by whoever draws them, on the same message.
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
@@ -8,12 +8,12 @@ local Looks = require(Shared.content.Looks)
 local Save = require(script.Parent.Parent.Parent.common.Save)
 local Ui = require(script.Parent.Parent.Parent.common.Ui)
 local Panel = require(script.Parent.Parent.Panel)
+local After = require(script.Parent.Parent.Parent.looks.After)
 local Emotes = {}
-local BUILT: { [string]: string } = { Wave = "wave", Clap = "cheer", Laugh = "laugh" }
 
 function Emotes.can(id: string): boolean
 	local l = Looks.ById[id]
-	return id == "Sit" or BUILT[id] ~= nil or (l ~= nil and l.ready)
+	return id == "Sit" or After.PLAIN[id] ~= nil or (l ~= nil and l.ready)
 end
 function Emotes.draw(body: Frame)
 	local n = 0
@@ -34,7 +34,7 @@ function Emotes.start()
 		local body = Players.LocalPlayer.Character
 		local hum = body and body:FindFirstChildOfClass("Humanoid")
 		if not hum then return end
-		if info.id == "Sit" then hum.Sit = true elseif BUILT[info.id] then pcall(function() (hum :: any):PlayEmote(BUILT[info.id]) end) end
+		if info.id == "Sit" then hum.Sit = true else After.plain(body :: Model, info.id) end
 	end)
 end
 return Emotes

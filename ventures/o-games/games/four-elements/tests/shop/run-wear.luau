@@ -119,10 +119,12 @@ do
 	s.pass(4.5)
 	C.that("then the winner stands there again", Play.now(ann) and not Play.now(ben) and inView(ann))
 	local played
-	ann.Humanoid.PlayEmote = function(_, name) played = name end
+	local animator = ann.Humanoid:FindFirstChildOfClass("Animator") or w.make("Animator")
+	animator.Parent = ann.Humanoid
+	animator.LoadAnimation = function(_, a) return { Play = function() played = a.AnimationId end, Stop = function() end } end
 	lobby:Fire("emote", { userId = 1, id = "Wave" })
 	s.pass(0.5)
-	C.that("the free ones are Roblox's own", played == "wave" and inView(ann) and not Play.now(ann))
+	C.that("the free ones are Roblox's own", played == "rbxassetid://507770239" and inView(ann) and not Play.now(ann), tostring(played))
 	lobby:Fire("emote", { userId = 3, id = "Spin" })
 	s.pass(0.5)
 	p[3].Character.Parent = nil

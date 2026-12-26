@@ -13,12 +13,36 @@ local Dances = require(script.Parent.Dances)
 local After = {}
 local PAUSE = 1.5 -- seconds between two emotes
 After.PLAIN = { Wave = "wave", Clap = "cheer", Laugh = "laugh" } :: { [string]: string }
+local USUAL: { [string]: string } = { wave = "rbxassetid://507770239", cheer = "rbxassetid://507770677", laugh = "rbxassetid://507770818" } -- Roblox's own
+local LONG = 4 -- seconds a free emote may last
+local playing: AnimationTrack? = nil
 
 -- Sitting down is left out: the body would slide off the podium.
 function After.can(id: string): boolean return After.PLAIN[id] ~= nil or Dances[id] ~= nil end
 function After.plain(model: Model, id: string)
 	local hum = model:FindFirstChildOfClass("Humanoid")
-	if hum and After.PLAIN[id] then pcall(function() (hum :: any):PlayEmote(After.PLAIN[id]) end) end
+	local name = After.PLAIN[id]
+	if not hum or not name then return end
+	-- Humanoid:PlayEmote does not know these names; the animations themselves lie in the body's Animate script.
+	local from = model:FindFirstChild("Animate")
+	local set = from and from:FindFirstChild(name)
+	local own = set and set:FindFirstChildOfClass("Animation")
+	local a = Instance.new("Animation")
+	a.AnimationId = if own then (own :: Animation).AnimationId else USUAL[name]
+	local animator = hum:FindFirstChildOfClass("Animator")
+	if not animator then return end
+	local good, track = pcall(function() return (animator :: Animator):LoadAnimation(a) end)
+	if not good then return end
+	if playing then playing:Stop(0.1) end
+	playing = track
+	track.Priority, track.Looped = Enum.AnimationPriority.Action, false
+	track:Play(0.1)
+	-- Walking off ends it.
+	task.spawn(function()
+		local from_ = os.clock()
+		while playing == track and os.clock() - from_ < LONG and hum.Parent and hum.MoveDirection.Magnitude < 0.1 do task.wait(0.1) end
+		if playing == track then track:Stop(0.2); playing = nil end
+	end)
 end
 function After.bar(gui: Instance)
 	local d = Save.data()
