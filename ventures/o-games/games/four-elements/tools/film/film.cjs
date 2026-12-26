@@ -1,5 +1,5 @@
 // Draws what film.luau wrote: a contact sheet and, if asked, a video.
-//   node tools/film/film.cjs in.json sheet.png [from=-0.2] [to=1] [frames=12] [cols=4] [cam=game|side|front] [video=out.mp4] [slow=1] [width=640]
+//   node tools/film/film.cjs in.json sheet.png [from=-0.2] [to=1] [frames=12] [cols=4] [cam=game|side|front] [zoom=0.7, nearer for side and front] [video=out.mp4] [slow=1] [width=640]
 // Needs three once: mkdir -p /tmp/film && cd /tmp/film && npm i three (or THREE=/path/to/node_modules/three), Playwright's Chromium and ffmpeg.
 // Colours, soft textures and light are close to Roblox's, not the same: judge shape, timing, place and camera here, and the finish in Studio.
 const fs = require('fs'), http = require('http'), path = require('path'), { execFileSync } = require('child_process');
@@ -9,7 +9,7 @@ const THREE = process.env.THREE || '/tmp/film/node_modules/three';
 const page = `<!doctype html><body style="margin:0"><script type=module>
 import * as T from '/three/build/three.module.js';
 const D = await (await fetch('/data')).json();
-const W=${+o.width},H=Math.round(W*9/16),CAM='${o.cam}';
+const W=${+o.width},H=Math.round(W*9/16),CAM='${o.cam}',ZOOM=${+o.zoom||1};
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);
 r.outputColorSpace=T.LinearSRGBColorSpace;T.ColorManagement.enabled=false;
 const S=new T.Scene();S.background=new T.Color(0x8fb8d8);S.fog=new T.Fog(0x8fb8d8,90,240);
@@ -29,6 +29,9 @@ const texOf=s=>{for(const k of ['implosion','shockwave','core_main','smoke','spa
 const mat4=(c,m=new T.Matrix4())=>m.set(c[3],c[4],c[5],c[0],c[6],c[7],c[8],c[1],c[9],c[10],c[11],c[2],0,0,0,1);
 const at=(l,k)=>{if(k<=l[0][0])return l[0].slice(1);for(let i=1;i<l.length;i++)if(k<=l[i][0]){const a=l[i-1],b=l[i],u=(k-a[0])/Math.max(1e-6,b[0]-a[0]);return a.slice(1).map((v,j)=>v+(b[j+1]-v)*u)}return l[l.length-1].slice(1)};
 const box=new T.BoxGeometry(1,1,1),ball=new T.SphereGeometry(.5,14,10),cyl=new T.CylinderGeometry(.5,.5,1,18);cyl.rotateZ(Math.PI/2);
+const geo=(v,f)=>{const g=new T.BufferGeometry(),a=[];for(const t of f)for(const i of t)a.push(...v[i]);g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.computeVertexNormals();return g};
+const h=.5,wedge=geo([[-h,-h,-h],[h,-h,-h],[h,-h,h],[-h,-h,h],[-h,h,h],[h,h,h]],[[0,1,2],[0,2,3],[3,2,5],[3,5,4],[0,4,5],[0,5,1],[0,3,4],[1,5,2]]);
+const corner=geo([[-h,-h,-h],[h,-h,-h],[h,-h,h],[-h,-h,h],[h,h,-h]],[[0,1,2],[0,2,3],[0,4,1],[1,4,2],[2,4,3],[3,4,0]]);
 const SK={0:{skin:0xf1c9a0,top:0x3f9fc8,leg:0x2a3350},1:{skin:0xb9764c,top:0xc23a30,leg:0x5a1f22}};
 const list=x=>Array.isArray(x)?x:[];for(const f of D.frames)for(const k of ["parts","beams","puffs"])f[k]=list(f[k]);
 let live=[];
@@ -37,10 +40,10 @@ function draw(f){for(const m of live){S.remove(m);if(m.own)m.geometry.dispose();
  f.bodies.forEach((b,who)=>b.forEach((c,i)=>{const [n,x,y,z]=D.sizes[i];const k=SK[who];const col=n==='Neck'||/Wrist/.test(n)?k.skin:/Shoulder|Elbow/.test(n)?k.skin:n==='Waist'?k.top:k.leg;
   const m=add(new T.Mesh(box,new T.MeshLambertMaterial({color:col})));m.matrixAutoUpdate=false;mat4(c,m.matrix);m.matrix.scale(new T.Vector3(x*.99,y,z*.99));
   if(n==='Neck'){for(const s of[-.25,.25]){const e=add(new T.Mesh(box,new T.MeshBasicMaterial({color:0x111111})));e.matrixAutoUpdate=false;mat4(c,e.matrix);e.matrix.multiply(new T.Matrix4().makeTranslation(s,.1,-.61));e.matrix.scale(new T.Vector3(.16,.28,.05))}}}));
- for(const [c,z,col,clear,shape,neon] of f.parts){const M=neon?T.MeshBasicMaterial:T.MeshLambertMaterial;const m=add(new T.Mesh(shape==1?ball:shape==2?cyl:box,new M({color:new T.Color(col[0]/255,col[1]/255,col[2]/255),transparent:clear>.01,opacity:1-clear,depthWrite:clear<.5})));m.matrixAutoUpdate=false;mat4(c,m.matrix);m.matrix.scale(new T.Vector3(...z))}
+ for(const [c,z,col,clear,shape,neon] of f.parts){const M=neon?T.MeshBasicMaterial:T.MeshLambertMaterial;const m=add(new T.Mesh(shape==1?ball:shape==2?cyl:shape==3?wedge:shape==4?corner:box,new M({color:new T.Color(col[0]/255,col[1]/255,col[2]/255),transparent:clear>.01,opacity:1-clear,side:shape>2?T.DoubleSide:T.FrontSide,depthWrite:clear<.5})));m.matrixAutoUpdate=false;mat4(c,m.matrix);m.matrix.scale(new T.Vector3(...z))}
  // camera
  if(CAM==='game'){const m=mat4(f.cam);m.decompose(cam.position,cam.quaternion,new T.Vector3());cam.fov=f.fov}
- else{const a=f.bodies[0][1],b=f.bodies[1][1];const mid=new T.Vector3((a[0]+b[0])/2,D.floor+4+Math.max(0,(a[1]+b[1])/2-D.floor-4)*.6,(a[2]+b[2])/2);const gap=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);const d=Math.max(15,gap*.9+8);cam.position.copy(mid).add(CAM==='front'?new T.Vector3(d*.7,d*.35,d*.7):new T.Vector3(0,d*.12,d));cam.lookAt(mid);cam.fov=55}
+ else{const a=f.bodies[0][1],b=f.bodies[1][1];const mid=new T.Vector3((a[0]+b[0])/2,D.floor+4+Math.max(0,(a[1]+b[1])/2-D.floor-4)*.6,(a[2]+b[2])/2);const gap=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);const d=Math.max(15,gap*.9+8)*ZOOM;cam.position.copy(mid).add(CAM==='front'?new T.Vector3(d*.7,d*.35,d*.7):new T.Vector3(0,d*.12,d));cam.lookAt(mid);cam.fov=55}
  cam.updateProjectionMatrix();cam.updateMatrixWorld();const eye=cam.position;
  // beams
  for(const b of f.beams){const A=mat4(b.a),B=mat4(b.b);const p0=new T.Vector3().setFromMatrixPosition(A),p3=new T.Vector3().setFromMatrixPosition(B);const xa=new T.Vector3().setFromMatrixColumn(A,0),xb=new T.Vector3().setFromMatrixColumn(B,0),za=new T.Vector3().setFromMatrixColumn(A,2);
