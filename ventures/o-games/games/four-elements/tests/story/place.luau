@@ -58,10 +58,10 @@ end
 
 function Place.shapes(list: { any }, model: any, by: any?)
 	for _, p in model:GetDescendants() do
-		if not p:IsA("BasePart") or p.Transparency >= 1 then continue end
-		local shape = if p.ClassName == "WedgePart" then "Wedge" elseif p.ClassName == "Part" then p.Shape.Name else "Block"
+		if not p:IsA("BasePart") or p.ClassName == "Terrain" or p.Transparency >= 1 then continue end
+		local shape = if p.ClassName == "WedgePart" then "Wedge" elseif p.ClassName == "Part" and p.Shape then p.Shape.Name else "Block"
 		local cf = if by then by * p.CFrame else p.CFrame
-		table.insert(list, { shape = shape, size = { p.Size.X, p.Size.Y, p.Size.Z }, cf = { cf:GetComponents() }, color = { p.Color.R, p.Color.G, p.Color.B }, clear = p.Transparency, neon = p.Material.Name == "Neon" })
+		table.insert(list, { shape = shape, size = { p.Size.X, p.Size.Y, p.Size.Z }, cf = { cf:GetComponents() }, color = { p.Color.R, p.Color.G, p.Color.B }, clear = p.Transparency, neon = p.Material ~= nil and p.Material.Name == "Neon" })
 	end
 end
 function Place.save(id: string, what: any)

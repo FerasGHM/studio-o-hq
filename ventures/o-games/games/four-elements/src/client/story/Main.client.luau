@@ -53,6 +53,7 @@ local function hear(kind: string, info: any)
 		local mine = chapter
 		task.wait(1.6)
 		FightClient.stop()
+		Cast.clear()
 		Talk.results(info, mine)
 		return
 	end

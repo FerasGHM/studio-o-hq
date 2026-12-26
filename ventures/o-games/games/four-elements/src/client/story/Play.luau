@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.api.Net)
 local Course = require(Shared.story.Course)
@@ -19,6 +20,7 @@ local Cast = require(script.Parent.Cast)
 local Devices = require(script.Parent.Devices)
 local Draw = require(script.Parent.Draw)
 local FightClient = require(Client.common.FightClient)
+local Director = require(Client.fx.Director)
 local Fx = require(Client.fx.Fx)
 local MoveFx = require(Client.fx.MoveFx)
 local Quality = require(Client.fx.Quality)
@@ -247,7 +249,12 @@ local function vehicles()
 			if m then m:Destroy(); now.carts[id] = nil end
 			continue
 		end
-		if not m then m = cart(st.ride.look or "Cart", st.ride.up ~= nil); now.carts[id] = m end
+		if not m then
+			m = cart(st.ride.look or "Cart", st.ride.up ~= nil); now.carts[id] = m
+			-- Your own cart carries you, so that Roblox lets you jump.
+			local deck = m:FindFirstChild("Floor") :: BasePart?
+			if deck and id == info().you then deck.CanCollide = true end
+		end
 		local p = root.Position - now.origin
 		local _, dx, dz = Stage.way(st.route, p.X, p.Y - FEET, p.Z)
 		local v = root.Position - Vector3.new(0, FEET, 0)
@@ -371,6 +378,23 @@ local function bend(dt: number)
 	end
 end
 
+---------------------------------------------------------------- Whatever stands between the camera and the fight turns to glass
+local glass: { [BasePart]: boolean } = {}
+local looked = 0
+local function clear(me: BasePart)
+	if os.clock() - looked < 0.1 then return end
+	looked = os.clock()
+	local place = now.place
+	local cam = workspace.CurrentCamera
+	local seen: { [BasePart]: boolean } = {}
+	if place and cam.CameraType == Enum.CameraType.Scriptable then
+		for _, p in cam:GetPartsObscuringTarget({ me.Position }, { info().fighters[info().you].model }) do if p:IsDescendantOf(place) then seen[p :: BasePart] = true end end
+		for _, p in workspace:GetPartBoundsInRadius(cam.CFrame.Position, 1.5) do if p:IsDescendantOf(place) then seen[p] = true end end
+	end
+	for p in glass do if not seen[p] then glass[p] = nil; p.LocalTransparencyModifier = 0 end end
+	for p in seen do if not glass[p] then glass[p] = true; p.LocalTransparencyModifier = 0.75 end end
+end
+
 ---------------------------------------------------------------- Open, listen, close
 function Play.open(i: any, chapter: any)
 	Play.clear()
@@ -398,7 +422,12 @@ function Play.open(i: any, chapter: any)
 	end)
 end
 -- The light goes on after the ground is built, because building it resets the light.
-function Play.light() if now then sky(now.chapter.sky) end end
+function Play.light()
+	if not now then return end
+	sky(now.chapter.sky)
+	-- How far from the middle the fight camera may go: inside the walls, or anywhere above open ground.
+	Director.reach = if now.chapter.ground then (now.chapter.reach or 52) + 8 else 1e5
+end
 
 local ELEMENTS = { "Fire", "Water", "Earth", "Air" }
 function Play.message(kind: string, m: any)
@@ -477,6 +506,7 @@ function Play.clear()
 	for _, d in now.divers do d.body:destroy() end
 	now = nil
 	table.clear(shots)
+	table.clear(glass)
 	Devices.clear()
 	Draw.clear()
 	Cast.clear()
@@ -523,6 +553,7 @@ RunService.PreSimulation:Connect(function(dt)
 		end
 	end
 end)
+UserInputService.JumpRequest:Connect(function() if now and now.rider then wantJump = true end end)
 local function jumps(model: Model)
 	local hum = model:FindFirstChildOfClass("Humanoid")
 	if hum then hum.StateChanged:Connect(function(_, state) if state == Enum.HumanoidStateType.Jumping then wantJump = true end end) end
@@ -560,6 +591,8 @@ RunService:BindToRenderStep("Story", Enum.RenderPriority.Camera.Value - 5, funct
 	Cast.step(dt, function(id) return i.fighters[id] ~= nil end)
 	Draw.step(dt)
 	Devices.step(dt, feet(i.you))
+	local me = rootOf(i.you)
+	if me then clear(me) end
 end)
 -- On a ride the view stays behind the cart, whatever attacks it.
 RunService:BindToRenderStep("StoryRide", Enum.RenderPriority.Camera.Value + 2, function()

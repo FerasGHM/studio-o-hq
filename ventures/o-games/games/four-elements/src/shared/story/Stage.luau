@@ -238,7 +238,7 @@ end
 ---------------------------------------------------------------- Inside
 function Stage.spot(self: Stage_, list: { Spot }, i: number): any
 	local s = list[(i - 1) % #list + 1]
-	return { x = s.x, y = s.y or 0, z = s.z }
+	return self:stand(s)
 end
 -- A place to appear at: on the ground at or under the spot's own y, or on the highest ground there.
 function Stage.stand(self: Stage_, p: Spot): any return { x = p.x, z = p.z, y = self.course:floor(p.x, p.z, self.t, p.y or 1e3) or p.y or 0 } end

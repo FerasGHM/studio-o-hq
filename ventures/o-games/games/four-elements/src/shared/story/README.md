@@ -74,6 +74,7 @@ for _, m in b:step(dt) do --[[ m.kind, m.info: send to the players ]] end
 
 - `players` switches on attacks with `minPlayers`. `speed = 1.25` shows every attack for less time (Champion), never under 0.35 s. `phase` restarts at the phase reached. Set `fighter.maxHp` before `Pattern.new` to scale health; otherwise `def.health` is used.
 - `size` is how far the body reaches from its centre. Player moves hit anywhere on it.
+- Its arena is around the middle of the place (x = 0, z = 0): it keeps within the chapter's `reach` of it.
 - On a platform, `def.floor = 40` is the ground it fights on; the other heights in the table count from there.
 - A boss is never stunned or pushed. Damage it takes is multiplied by 0 between phases, by `phase.closed` outside openings, by `attack.open` in openings, and then by `def.take(boss, attacker, move, multiplier)` if there is one. Shields, weak spots and "only on wet ground" go in `take`.
 - No burst skips a phase, and changing phase clears everything on the ground.
