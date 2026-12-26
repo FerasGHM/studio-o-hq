@@ -11,11 +11,19 @@ From a frame-by-frame look at The Strongest Battlegrounds' December 2026 update 
 4. **Inserts.** Extreme close-ups of faces, full-screen colour frames, and a world that darkens and tints while a move plays.
 They also show red splashes on some hits. We do not copy that.
 
-### The test that picks the pipeline
-Three moves (the Fire strike chain, Geyser, Mountainfall), each made two ways:
-- **A, code poses rebuilt on animation principles:** anticipation before every hit, overshoot and settle after, key poses held, the whole body turning from the hips, eased timing in place of even timing, a distinct silhouette per move.
-- **B, Studio's video-to-animation** (`generate_animation_from_video`) from reference clips of real martial-arts movements, cleaned up and retimed in code.
-The Auditor sees A, B and the reference side by side without labels and scores pose strength, weight and readability. The winner becomes the pipeline for all 20 skills, 16 strikes, 12 ultimates, movement, guard, hit reactions and KO. If neither reaches the bar, the animator request goes to Feras with samples.
+### The benchmark: one skill and one ultimate first
+Feras (26 Dec), after playing the current build: some skill animations are nice, some are bad, and overall they can be more epic. So no other move is animated until two moves reach the level of The Strongest Battlegrounds.
+- **The two moves are Air's:** Gust Palm (skill) and Tempest (ultimate). Feras (26 Dec): all the Air animations are bad, Fire and Earth are sort of nice, and all of them need work. The benchmark is set on the weakest element.
+- **No existing move is kept as it is.** Once the benchmark has passed, every skill, ultimate and strike in all four elements is reworked to it.
+  - **Air:** redone from scratch. Wind is invisible, so it is shown through what it moves: dust and debris pulled along, the air bending the picture behind it, thin slicing arcs, cloth and grass whipping, fighters lifted and thrown.
+  - **Fire, Earth and Water:** the idea of each move may stay, but its body movement, impact, victim reaction, arena damage and close-ups are rebuilt to the benchmark.
+- **Each is made two ways, both in-house:**
+  - **A, code poses rebuilt on animation principles:** anticipation before every hit, overshoot and settle after, key poses held, the whole body turning from the hips, eased timing in place of even timing, a distinct silhouette per move.
+  - **B, Studio's video-to-animation** (`generate_animation_from_video`) from reference clips of real martial-arts movements, cleaned up and retimed in code.
+- **Each must close all five gaps:** body movement, the impact freeze, how the victim reacts (ragdoll, bounce, slam), lasting arena damage (rubble, scorch, cracks that stay), and close-ups.
+- **The gate:** the Auditor sees A, B and the reference clip side by side without labels and scores pose strength, weight, impact and readability. Work continues on the two moves until one way matches the reference. Feras then sees the two finished moves next to the reference.
+- **After the gate:** the winning way becomes the pipeline, and the two moves become the bar. Every other move has to match them: all 20 skills, 16 strikes, 12 ultimates, movement, guard, hit reactions and KO. The moves that already exist are redone to the bar, not kept as they are.
+- If neither way reaches the bar, the animator request goes to Feras with samples and a cost.
 
 ### Feel features (code, built regardless of the test)
 | Feature | Numbers |
@@ -83,7 +91,7 @@ Agents on a lower model build this. Each agent owns one folder, works from the w
 | C. Lobby | Plaza, four temples, the empty Event Ground, all stations, menu, Choice Room | Every station reachable in 3 taps from the menu; 30 players at 30 fps on the lowest tier |
 | D. Modes | Queues, reserved servers, bots fill, Duel, Teams, Brawl, Quick Match and the challenge pads, arenas | Bot load test per mode inside the frame budget; a match always starts within 25 s |
 | E. Shop | Passes, catalogue, try-on mirror, limited items, Essence packs and boost, receipts | Every product grants exactly once under repeated and interrupted receipts |
-| F. Animation and feel | The two-way test, then the winning pipeline across all moves; feel features | Auditor's blind comparison against the reference |
+| F. Animation and feel | First the benchmark skill and ultimate, and nothing else until they pass. Then every other move, old ones included, brought to that bar; feel features | Auditor's blind comparison against the reference for the benchmark, then against the benchmark for every other move |
 | G. Platform | Analytics events, live config, anti-cheat checks, staging, load-test harness | Dashboards show the funnel and balance tables from a bot run |
 | H. Story | Chapter framework and the Guardian pattern system (shared with stream I), the Fight, Run and Puzzle chapter kinds and the enemy kit, then the 41 chapters (9 per temple and 5 around them). After the framework lands this splits into one agent per temple | Bot players at three skill levels finish every chapter; each temple measures about 1.5 hours |
 | I. Guardian Fights | The four Guardians at three levels, scaling for 1 to 4 players | Bot players clear Challenger in under 10% of first attempts and over 60% by the tenth; four players at 30 fps on the lowest tier |
