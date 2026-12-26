@@ -514,7 +514,16 @@ return function(Epic: any)
 			Tempo.after(i * time * 0.22, function() Wind.arc(look, CFrame.new(root.Position - V(0, 2.4 - i * 1.2, 0)) * UPWARD, { r0 = 8 - i, r1 = 1.4, from = i / 3, sweep = 0.42, spin = 1.8, wide = 0.6, time = time * 0.55, dark = i == 1 }) end)
 		end
 		if yours(model) or (near and (near:GetPivot().Position - root.Position).Magnitude < 26) then
-			Director.face(model, dir, time + 0.06, insert)
+			-- His face, from beside the enemy's place: they often stand just where Director.face puts the lens.
+			local side, long = dir:Cross(Vector3.yAxis), time + 0.06
+			Director.play(function(k)
+				local head, t = limb(model, "Head"), k * long
+				if t < insert then
+					local x = t / insert
+					return head + dir * (2.7 - 0.4 * x) + side * (3.7 - 0.5 * x) - V(0, 0.35, 0), head + side * 0.2 - V(0, 0.1, 0), -12, -7 + 3 * x
+				end
+				return head - dir * 7 + side * 4 - V(0, 2.4, 0), head + dir * 8 + V(0, 1.5, 0), 12, 5
+			end, long, 8, 0.01, 0.12)
 			Cine.open(time + 0.3)
 			Card.show(name, look.ink[3], time)
 			Sky.veil(look.ink[4], 0.1, 0.16, time + 0.4, 0.5)
@@ -538,7 +547,6 @@ return function(Epic: any)
 				local at = (c.foot * CFrame.new((i % 2 - 0.5) * 2, 0, -i * 5)).Position
 				Fire.scorch(look, at, 2, 6, dir)
 				Fire.crown(look, at, 1, 3, 5 + i, 2, 0.34, 0.5)
-				Epic.burn(at, "Fire", 3, 1.8)
 			end)
 		end
 	end
@@ -590,7 +598,7 @@ return function(Epic: any)
 		Scars.crack(c.foot, 6, 5, 360)
 		-- the wings are his; without a catch they carry on alone and up
 		local last = c.root.Position
-		Grand.bird("Fire", function(k)
+		Fire.bird(function(k)
 			if k < 0.45 then if c.root.Parent then last = c.root.Position end; return last end
 			local u = (k - 0.45) / 0.55
 			return last + dir * 34 * u + V(0, 34 * u * u, 0)

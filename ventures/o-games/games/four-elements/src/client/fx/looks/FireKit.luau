@@ -26,14 +26,14 @@ end
 -- One tongue of flame along the look of `cf`: broad at the root, waving, with a long point that
 -- curls up. It shoots out, lets go of its root and burns off from the back. `curl`: how far the
 -- tip rises. Drawn a little behind the bodies as the lens sees them, so they stay readable.
-local PIECES = 3
 function Fire.tongue(look: Look, cf: CFrame, long: number, wide: number, time: number, curl: number?, wait: number?)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	local shy = cf.Position - eye
 	if shy.Magnitude > 4 then cf += shy.Unit * 1.4 end
 	local up = cf:VectorToObjectSpace(Vector3.yAxis) * (curl or long * 0.22)
 	-- outer flame and white-hot heart: { width, colour at the root, colour at the tip, reach, pieces }.
-	-- Four beams in all, three on slower devices: a whole move has to stay within 120.
+	-- Four beams in all, two on slower devices: a whole move has to stay within 120, or 60 there.
+	local PIECES = if Quality.at(3) then 3 else 2
 	local layers = { { 1, look.ink[3], look.ink[4], 1, PIECES }, { 0.5, look.ink[1], look.ink[2], 0.6, 1 } }
 	if not Quality.at(3) then table.remove(layers, 2) end
 	Tempo.after(wait or 0, function()
@@ -206,4 +206,33 @@ function Fire.column(look: Look, at: Vector3, r: number, high: number, time: num
 	end
 end
 Fire.facing, Fire.level, Fire.limb = facing, level, limb
+-- The great serpent and the great bird, with half their ribbons. Grand draws every piece of them
+-- with four: a flame and three soft layers. Fire keeps the flame and one denser layer, because its
+-- films show them together with many tongues.
+local function light(make: () -> ())
+	local folder = workspace:FindFirstChild("Grand") :: Instance
+	local old = {}
+	for _, x in folder:GetChildren() do old[x] = true end
+	make()
+	for _, host in folder:GetChildren() do
+		if old[host] then continue end
+		local seen: { [Instance]: { [Instance]: number } } = {}
+		for _, x in host:GetChildren() do
+			if not x:IsA("Beam") then continue end
+			local a, b = x.Attachment0 :: Attachment, x.Attachment1 :: Attachment
+			local of = seen[a] or {}
+			seen[a] = of
+			local n = (of[b] or 0) + 1
+			of[b] = n
+			if n == 2 or n == 4 then x:Destroy() elseif n == 3 then
+				local keys = {}
+				for i, key in x.Transparency.Keypoints do keys[i] = NumberSequenceKeypoint.new(key.Time, key.Value * (if key.Value < 0.9 then 0.45 else 1)) end
+				x.Transparency = NumberSequence.new(keys)
+			end
+		end
+	end
+end
+function Fire.serpent(path: (number) -> Vector3, time: number, scale: number) light(function() Grand.serpent("Fire", path, time, scale) end) end
+function Fire.bird(path: (number) -> Vector3, time: number, scale: number) light(function() Grand.bird("Fire", path, time, scale) end) end
+
 return Fire

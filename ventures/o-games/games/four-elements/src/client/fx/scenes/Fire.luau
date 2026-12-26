@@ -6,7 +6,6 @@
 local Fx = script.Parent.Parent
 local Fire = require(Fx.looks.FireKit)
 local Cine = require(Fx.Cine)
-local Epic = require(Fx.Epic)
 local Shake = require(Fx.Fx)
 local Grand = require(Fx.Grand)
 local Palette = require(Fx.Palette)
@@ -38,12 +37,11 @@ local function ruin(s: Set, r: number)
 	Tempo.after(0.06, function()
 		for i = 0, 1 do Grand.shock(CFrame.new(at + V(0, 0.5 + i * 1.6, 0)) * UPWARD, "Fire", r * (5 - i * 1.6), 0.5, 0.15) end
 		Fire.crown(look, at, r * 0.55, 8, r * 1.5, r * 0.34, 0.5, 0.8)
-		Fire.crown(look, at + s.side * 0.1, r * 1.1, 5, r * 0.8, r * 0.22, 0.42, 1.4)
+		Fire.crown(look, at + s.side * 0.1, r * 1.1, 4, r * 0.8, r * 0.22, 0.42, 1.4)
 		Fire.scorch(look, at, r * 1.05)
 		Scars.crack(facing(at, s.dir), r * 1.7, 7, 360)
 		for i = 1, 7 do local a = facing(at, s.dir) * CFrame.Angles(0, i * 0.9 + 0.2, 0); Scars.slab((a * CFrame.new(0, 0, -r * 0.72)).Position, a.LookVector, r * 0.42, 0.75) end
 		Scars.rubble(at, Vector3.yAxis, 7, 58, 1.8)
-		for i = 1, 5 do local a = i * 1.257; Epic.burn(at + V(math.cos(a), 0, math.sin(a)) * r * 0.9, "Fire", 3, 3) end
 		Grand.smoke(CFrame.new(at + V(0, 1, 0)) * UPWARD, 9, 4.5, 26, 70, 1.6)
 		Wind.dust(look, CFrame.new(at + V(0, 0.4, 0)) * UPWARD, 14, 3.4, 40, 84, 1)
 	end)
@@ -82,7 +80,7 @@ Cine.add("Inferno", {
 			return s.a + s.dir * (6.5 - 1.2 * k) + s.side * (3.4 - 0.6 * k) + V(0, 1, 0), s.from() + V(0, 0.1, 0) + s.dir * 0.6, -8, 6 - 3 * k
 		end },
 		{ t = 0.34, cam = function(k, s) -- along the crack to their feet
-			return s.b - s.dir * (7 - 1.5 * k) + s.side * (4 + k) + V(0, 0.9, 0), s.b + V(0, 2.6, 0), 8, -4
+			return s.b - s.dir * (5 - 1.5 * k) + s.side * (7.5 + k) + V(0, 0.9, 0), s.b - s.dir * 1.2 + V(0, 2.6, 0), 8, -4
 		end },
 		{ t = 0.6, cam = function(k, s) -- up with them
 			return s.b + s.side * (10.5 + 3 * out(k)) - s.dir * (5 - 2 * k) + V(0, 1 + 3 * k, 0), s.to() - V(0, 1, 0), 10, 5 - 3 * k
@@ -126,7 +124,7 @@ Cine.add("Inferno", {
 			local foot = s.b
 			local far = foot - s.side * 1.8
 			local path = through({ far - V(0, 18, 0), far - V(0, 9, 0), far - V(0, 1.4, 0), far + V(0, 4.6, 0), far + V(0, 9, 0) + s.dir * 4, far + s.dir * 11 + V(0, 11, 0), far + s.dir * 15, far + s.dir * 14 - V(0, 16, 0) })
-			Grand.serpent("Fire", path, 1.05, 1.35)
+			Fire.serpent(path, 1.05, 1.35)
 			Shake.kick(0.5)
 		end },
 		{ 0.6, function(s: Set)
@@ -143,7 +141,7 @@ Cine.add("Inferno", {
 			local back = s.a - s.dir * 9 - s.side * 3
 			local up = through({ back - V(0, 13, 0), back - s.dir * 2 + V(0, 3, 0), back - s.dir + V(0, 13, 0), back + s.dir * 4 + V(0, 14, 0) })
 			local on = through({ back + s.dir * 4 + V(0, 14, 0), s.b - s.side * 1.6 + V(0, 11, 0), s.b + s.dir * 13 - s.side * 5 + V(0, 13, 0), s.b + s.dir * 22 - s.side * 9 + V(0, 3, 0), s.b + s.dir * 23 - s.side * 9 - V(0, 14, 0) })
-			Grand.serpent("Fire", function(k)
+			Fire.serpent(function(k)
 				if k < 0.3 then return up(out(k / 0.3)) end
 				if k < 0.46 then return mix(up(1), up(1) - s.dir * 1.6 + V(0, 1, 0), smooth((k - 0.3) / 0.16)) end
 				return on(((k - 0.46) / 0.54) ^ 1.15)
@@ -153,7 +151,7 @@ Cine.add("Inferno", {
 			local look = s.bag.look
 			Wind.star(look, s.to(), 7, 0.1)
 			Sfx.play(look.sound.crack, s.b, 0.9); Sfx.play("slam", s.to(), 0.85)
-			Fire.fan(look, facing(s.to() + s.dir * 2.6, s.dir), 4, 34, 8, 2.2, 0.3, 1)
+			Fire.fan(look, facing(s.to() + s.dir * 2.6, s.dir), 3, 34, 8, 2.2, 0.3, 1)
 			Grand.sparks(facing(s.to(), s.dir), "Fire", 22, 100, 34, 30, 0.7)
 			Shake.kick(1)
 		end },
@@ -224,21 +222,15 @@ Cine.add("Sunfall", {
 		end },
 		{ 0.34, function(s: Set)
 			local look = s.bag.look
-			-- The flames on its skin keep the size it was made with. So once it falls, a smaller one
-			-- takes its place, and they no longer hide the two below.
-			local sun, of = Grand.sun("Fire", SUN), SUN
+			-- Made at half its size and shown at double: the flames on its skin keep the size it was
+			-- made with, and at full size they hide the two fighters and fill the screen.
+			local sun, of = Grand.sun("Fire", SUN * 0.5), SUN * 0.5
 			s.bag.sun = sun
-			Sky.veil(look.ink[4], 0.14, 0.5, 1.9, 0.6)
+			Sky.veil(look.ink[4], 0.08, 0.5, 1.9, 0.6)
 			Sky.dim(0.12, 1.4, 0.2)
 			Tempo.run(2.2, function(k)
 				local t = 0.34 + k * 2.2
 				if s.bag.sun ~= sun then return end
-				if t > 1.66 and of == SUN then
-					sun.stop()
-					of = SUN * 0.42
-					sun = Grand.sun("Fire", of)
-					s.bag.sun = sun
-				end
 				local size = out(span(t, 0.34, 1.25)) * (1 - 0.42 * span(t, 1.66, 1.88)) * (1 - 0.55 * span(t, 2.3, 2.5))
 				local r = SUN * size
 				local over = s.from() + V(0, 3.4 + r, 0) - s.dir * 2.4 * smooth(span(t, 1.36, 1.56))
@@ -347,7 +339,7 @@ Cine.add("Firebird", {
 			s.bag.look = look
 			Sky.veil(look.ink[4], 0.1, 0.1, 2.3, 0.7)
 			Sfx.play("FireUlt", s.a, 1.25)
-			Grand.bird("Fire", function(k) return flight(k * 2.28, s) end, 2.28, 0.85)
+			Fire.bird(function(k) return flight(k * 2.28, s) end, 2.28, 0.85)
 		end },
 		{ 0.4, function(s: Set)
 			local look = s.bag.look
