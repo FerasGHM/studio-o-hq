@@ -50,10 +50,11 @@ end
 -- One attack at a time against a statue
 local function single(a: any, x: number, setup: ((any, any) -> ())?, brain: any?): (any, any, any)
 	local h = Host.new({ seed = 3 })
-	local me = h:add(1, { "Fire" }, brain, { x, 0 })
+	local me = h:add(1, Host.kit("Fire"), brain, { x, 0 })
 	local b = h:boss({ id = "One", name = "One", element = "Fire", health = 500, size = 3, phases = { { untilHealth = 0, hint = "x", attacks = { a } } } })
 	if setup then setup(h, me) end
 	h:run(6, function() return b.mode == "open" or me.hp < 120 end)
+	h:step() -- blows struck between two steps are reported with the next one
 	return h, me, b
 end
 do
@@ -63,14 +64,14 @@ do
 	C.that("it misses whoever is outside, then the boss is open", me.hp == 120 and b.mode == "open")
 	h:run(h.t + 2.5, function() return b.mode ~= "open" end)
 	C.that("the opening lasts as long as the table says", math.abs(b.t) < 0.05 and b.mode == "rest")
-	local still = { input = function(_, _, f) return { moveX = 0, moveZ = 0, faceX = -1, faceZ = 0, guard = true } end }
+	local still = { input = function(_) return { moveX = 0, moveZ = 0, faceX = -1, faceZ = 0, guard = true } end }
 	h, me = single(attack("Slam", {}), 5, nil, still)
 	C.that("a guard stops an ordinary attack", me.hp > 115 and (h.counts.blocked or 0) == 1, me.hp)
 	h, me = single(attack("Slam", { guard = "perfect" }), 5, nil, still)
 	C.that("a plain guard breaks against a heavy one", (h.counts.guardbreak or 0) == 1)
 	h, me = single(attack("Slam", { guard = "no" }), 5, nil, still)
 	C.that("no guard stops an unguardable one", me.hp <= 100, me.hp)
-	local hop = { input = function(_, host) return { moveX = 0, moveZ = 0, faceX = -1, faceZ = 0, jump = host.t > 1.95 and host.t < 2 } end }
+	local hop = { input = function(self) local host = self.host return { moveX = 0, moveZ = 0, faceX = -1, faceZ = 0, jump = host.t > 1.95 and host.t < 2 } end }
 	local wave = attack("Wave", { hit = { kind = "ring", range = 40, width = 2 }, active = 1, jump = true })
 	h, me = single(wave, 10, nil, hop)
 	C.that("a wave is jumped", me.hp == 120, me.hp)
@@ -81,7 +82,7 @@ end
 -- Phases, damage and weak spots
 do
 	local h = Host.new({ seed = 5 })
-	local me = h:add(1, { "Fire" }, nil, { 6, 0 })
+	local me = h:add(1, Host.kit("Fire"), nil, { 6, 0 })
 	local seen: { number } = {}
 	local def = table.clone(SAMPLE)
 	local b = h:boss(def)
@@ -95,7 +96,8 @@ do
 	table.insert(seen, b.phase)
 	local again = Host.new({ seed = 5 }):boss(SAMPLE, { phase = 2 })
 	C.that("a retry starts at the phase reached", math.abs(again.f.hp - 700 * 0.66) < 0.01 and again.phase == 2)
-	h.fight:hit(b.f, me, { id = "x", name = "x", element = "Fire", damage = 1000, stun = 0, push = 0, lift = 0, shape = { kind = "sphere", range = 0 } }, 0, 0)
+	me.hp = 10
+	h.fight:hit(b.f, me, { cooldown = 1, energy = 0, startup = 0, active = 0, recovery = 0, id = "x", name = "x", element = "Fire", damage = 1000, stun = 0, push = 0, lift = 0, shape = { kind = "sphere", range = 0 } }, 0, 0)
 	C.that("a player can be knocked out", me.state == "dead")
 	h:run(h.t + 5, function() return false end)
 	C.that("the boss waits when nobody is left", b.mode ~= "open" and #b.marks == 0)
@@ -105,7 +107,7 @@ end
 local function attempt(def: any, level: number, seed: number, memory: any, phase: number, players: number): (boolean, number, number, any)
 	local h = Host.new({ seed = seed })
 	local team = {}
-	for i = 1, players do table.insert(team, h:add(1, { "Water" }, Pupil.new(level, h.rng, memory), { 18 + 4 * i, 6 * i })) end
+	for i = 1, players do table.insert(team, h:add(1, Host.kit("Water"), Pupil.new(level, h.rng, memory), { 18 + 4 * i, 6 * i })) end
 	local b = h:boss(def, { phase = phase, players = players })
 	local won, t = h:run(400, function()
 		if b.f.state == "dead" then return true end
