@@ -188,7 +188,7 @@ local function brother(b: any): any
 end
 local function pass(b: any, to: any)
 	b.stage.data.hammer = to.def.id
-	b:say("hammer", { to = to.def.id })
+	b.stage:say("hammer", { to = to.def.id })
 end
 -- The hammer flies to the other smith along a lane, and hits whoever stands between them.
 local function throwLane(b: any): { any }
