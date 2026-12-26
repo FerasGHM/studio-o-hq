@@ -39,10 +39,10 @@ function Pick.draw(body: Frame)
 	local take = Panel.button(body, say("keep"), if #chosen == 2 then Panel.GO else Ui.MUTE, 340, 70, function()
 		if busy or #chosen ~= 2 then return end
 		busy = true
-		Save.call("claim", e, table.clone(chosen))
+		local good = Save.call("claim", e, table.clone(chosen))
 		busy = false
-		local left = Pick.pending()
-		if left == e then Panel.tell(say("tryAgain")) elseif left then Panel.redraw() else Panel.close() end
+		-- The new save may arrive a moment after the answer, so the answer decides.
+		if good then Panel.close() else Panel.tell(say("tryAgain")) end
 	end)
 	take.Name, take.AnchorPoint, take.Position, take.TextSize = "Keep", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 330), 25
 end
