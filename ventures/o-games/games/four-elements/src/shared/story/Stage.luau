@@ -672,6 +672,9 @@ function Stage.after(self: Stage_, fight: any, events: { any }, dt: number)
 	local st = self.step
 	if self.leaving then
 		self.quiet -= dt
+		-- A fall during the last words costs nothing, but it still ends on firm ground.
+		local bottom = self.chapter.bottom
+		for _, f in self:living() do if bottom and f.y < bottom then self:back(f) end end
 		if self.quiet > 0 then return end
 		self:advance()
 		return

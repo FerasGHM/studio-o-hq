@@ -41,7 +41,7 @@ local STUCK = 50 -- seconds of travelling after which a player is free again
 function Desk.new(env: Env, modes: { [string]: any }, rules: Rules, content: any, rng: any, spots: { Pads.Spot })
 	local self = setmetatable({
 		env = env, modes = modes, rules = rules,
-		pads = Pads.new(spots, modes), parties = Parties.new(env.id), seats = Seats.new(content, rng, env.now),
+		pads = Pads.new(spots, modes, rules :: any), parties = Parties.new(env.id), seats = Seats.new(content, rng, env.now),
 		spots = {} :: { [Who]: Spot }, quick = {} :: { [Who]: boolean }, -- quick: standing on the Quick Match pad
 		searching = {} :: { [string]: { Who } }, search = nil :: any, watchers = {} :: { (any) -> () },
 	}, Desk)
@@ -295,7 +295,7 @@ function Desk.step(self: Desk, p: Who)
 	if self.env.present(p) then self.env.tell(p, "pad", { on = false }) end
 	self:_show()
 end
--- The two buttons: START NOW ("fill": empty places get Trainees) and Quick Match.
+-- The two buttons: START NOW ("fill": empty places get Trainees), only for who came first, and Quick Match.
 function Desk.answer(self: Desk, p: Who, what: string): boolean
 	local pad = self.pads.on[p] :: any
 	if not pad then return false end
@@ -308,11 +308,11 @@ function Desk.answer(self: Desk, p: Who, what: string): boolean
 end
 function Desk.state(self: Desk, id: string): any
 	local pad = self.pads.pads[id]
-	local all, sets = Pads.standing(pad), {}
+	local all, sets, starter = Pads.standing(pad), {}, Pads.starter(pad)
 	for _, p in all do sets[tostring(p.UserId)] = setsOf(self, p) end
 	return {
 		pad = id, mode = pad.mode, places = pad.places, sides = { ids(pad.sides[1]), ids(pad.sides[2]) }, sets = sets, ends = pad.ends,
-		count = #all, most = Pads.most(pad), need = self.pads:need(pad), ready = Pads.ready(pad),
+		count = #all, most = Pads.most(pad), need = self.pads:need(pad), starter = if starter then starter.UserId else nil,
 	}
 end
 function Desk.states(self: Desk): { any }
@@ -328,7 +328,7 @@ function Desk._show(self: Desk)
 		for _, fn in self.watchers do self.env.spawn(function() fn(state) end) end
 		for _, p in Pads.standing(self.pads.pads[id]) do
 			local mine = table.clone(state)
-			mine.on, mine.offer, mine.pressed = true, true, self.pads.pads[id].pressed[p] == true
+			mine.on, mine.offer = true, state.starter == p.UserId
 			self.env.tell(p, "pad", mine)
 		end
 	end

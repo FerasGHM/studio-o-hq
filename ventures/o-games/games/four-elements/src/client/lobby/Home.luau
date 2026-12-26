@@ -108,6 +108,11 @@ local function status(text: string?, buttons: { { any } }?)
 end
 local function clock(s: number): string return string.format("%d:%02d", s // 60, s % 60) end
 local shown = ""
+-- The player who may start a battle spot. They can leave between two messages from the server.
+function Home.nameOf(id: number?): string
+	local p = if id then Players:GetPlayerByUserId(id) else nil
+	return if p then p.DisplayName else say("someone")
+end
 -- Drawn again only when the words or buttons change, so a button is never replaced under a finger.
 local function refresh(force: boolean?)
 	local now = workspace:GetServerTimeNow()
@@ -120,15 +125,16 @@ local function refresh(force: boolean?)
 	elseif pad then
 		local name = Modes.ById[pad.mode].name
 		if pad.ends then text = say("spotStarts", { mode = name, got = pad.count, n = math.max(0, math.ceil(pad.ends - now)) })
-		elseif pad.pressed then text = Text.get("queue.ready", { ready = pad.ready, got = pad.count })
-		else text = say("spotWaits", { mode = name }) end
-		if pad.offer and not pad.pressed then
+		elseif pad.offer then text = Text.get("queue.youStart")
+		else text = Text.get("queue.waitStart", { name = Home.nameOf(pad.starter) }) end
+		-- Only the first on the spot gets the button, also while a countdown runs.
+		if pad.offer then
 			buttons = { { Text.get(if pad.count > 1 then "queue.start" else "queue.startAlone"), Panel.GO, function() Save.call("pad", "fill") end, "Fill" } }
 			-- Alone there is a second way: look for players in the other lobbies.
 			if pad.count == 1 then table.insert(buttons :: { { any } }, { Text.get("queue.quick"), Ui.GOLD, function() Save.call("pad", "quick") end, "Quick" }) end
 		end
 	end
-	local key = tostring(travelling) .. (if seek then seek.mode else "") .. (if pad then pad.pad .. tostring(pad.offer) .. tostring(pad.pressed) .. tostring(pad.ends ~= nil) .. pad.count else "")
+	local key = tostring(travelling) .. (if seek then seek.mode else "") .. (if pad then pad.pad .. tostring(pad.offer) .. tostring(pad.starter) .. tostring(pad.ends ~= nil) .. pad.count else "")
 	if key ~= shown or force then shown = key; status(text, buttons) elseif text then ref.statusText.Text = text end
 	ref.left.Visible = not ref.quiet
 	ref.play.Visible = not (seek or pad or travelling or ref.quiet)

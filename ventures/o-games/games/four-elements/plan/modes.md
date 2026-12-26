@@ -80,7 +80,7 @@ These work like the duel pads in RIVALS: step on one and wait for another player
 - Four pads: Duel (2 places), 2v2 (4 places, two sides), 3v3 (6 places, two sides), Brawl (12 places). Only players in the same lobby server can stand on them.
 - There is no matching by skill or by sets. Everyone fights with all the sets they own. While a player stands on a pad, their number of sets shows over their head.
 - **When a pad is full** a 5-second countdown runs and the battle starts. Stepping off during the countdown cancels it.
-- **When a pad is not full** nothing starts and the players wait; anyone can step off at any time. After 20 seconds of waiting, each player on the pad gets two buttons: "Fill with Trainees", which starts as soon as everyone standing there has pressed it, with bots in the empty places, and "Quick Match", which moves them to Quick Match for that mode. Duel needs both places filled by players or one player and a Trainee; Teams need at least one player on each side; Brawl starts by itself once 4 players stand there and runs a 10-second countdown so others can join.
+- **When a pad is not full** the first person who stepped on it, and nobody else, has a START NOW button. It starts at once with whoever is there, and Trainees take the empty places (a Brawl gets at most four fighters that way). If that person steps off, the button passes to the next who came. Without it the players wait; anyone can step off at any time. A Brawl starts by itself once 4 players stand there, with a 10-second countdown so others can join. (Feras, 26 December.)
 - Newcomer protection does not apply on pads.
 
 ## Rules for both

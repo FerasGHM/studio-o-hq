@@ -9,7 +9,7 @@ local R = {}
 
 local PARENT: { [string]: string } = {
 	Part = "BasePart", WedgePart = "BasePart", CornerWedgePart = "BasePart", MeshPart = "BasePart", BasePart = "PVInstance", Model = "PVInstance", PVInstance = "Instance", Folder = "Instance",
-	Frame = "GuiObject", TextLabel = "GuiObject", TextButton = "GuiObject", ImageLabel = "GuiObject", ScrollingFrame = "GuiObject", ViewportFrame = "GuiObject", TextBox = "GuiObject", CanvasGroup = "GuiObject", GuiObject = "GuiBase2d",
+	Frame = "GuiObject", TextLabel = "GuiObject", TextButton = "GuiButton", GuiButton = "GuiObject", ImageLabel = "GuiObject", ScrollingFrame = "GuiObject", ViewportFrame = "GuiObject", TextBox = "GuiObject", CanvasGroup = "GuiObject", GuiObject = "GuiBase2d",
 	ScreenGui = "LayerCollector", BillboardGui = "LayerCollector", SurfaceGui = "LayerCollector", LayerCollector = "GuiBase2d", GuiBase2d = "Instance",
 }
 local SIGNALS: { [string]: boolean } = {}
@@ -195,6 +195,7 @@ function R.new(options: { [string]: any }?)
 	make("PlayerGui").Parent = me
 	Players.LocalPlayer = me
 	function Players:GetPlayers() local out = {}; for _, c in Players:GetChildren() do if c.ClassName == "Player" then table.insert(out, c) end end return out end
+	function Players:GetPlayerByUserId(id) for _, p in Players:GetPlayers() do if p.UserId == id then return p end end return nil end
 	function me:GetNetworkPing() return 0.05 end
 	w.strict = true
 	w.game, w.workspace, w.player, w.gui = game_, ws, me, me.PlayerGui
