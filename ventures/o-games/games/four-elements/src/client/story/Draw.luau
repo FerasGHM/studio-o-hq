@@ -14,7 +14,8 @@ Draw.origin = Vector3.zero
 Draw.where = function(_id: number): Vector3? return nil end -- a fighter's feet in the chapter's coordinates; Play answers
 local C = Color3.fromRGB
 Draw.COLORS = { move = C(255, 112, 52), perfect = C(255, 204, 64), no = C(196, 92, 255), jump = C(96, 214, 255), safe = C(140, 255, 170) }
-local ZONE = { Fire = C(255, 96, 30), Water = C(70, 150, 230), Earth = C(140, 108, 70), Air = C(200, 200, 255), Hush = C(120, 120, 130) }
+-- Not too bright: Neon glows, and a pale colour turns solid white.
+local ZONE = { Fire = C(255, 96, 30), Water = C(70, 150, 230), Earth = C(140, 108, 70), Air = C(110, 104, 220), Hush = C(120, 120, 130) }
 local LIFT = 0.22 -- above the ground, so nothing flickers
 
 type Mark = { info: any, t: number, landed: number?, parts: { BasePart }, fill: { BasePart }, tint: Color3, x: number, z: number, y: number, fx: number, fz: number, still: boolean } -- still: it has not moved since the last frame
@@ -249,7 +250,7 @@ function Draw.message(kind: string, info: any)
 		dropZone(info.id)
 		local color = ZONE[info.element] or ZONE.Hush
 		local at = Draw.origin + Vector3.new(info.x, Cast.floor(info.x, info.z) + LIFT - 0.06, info.z)
-		local p = slab(color, if info.slow then 0.45 else 0.6, "Disc")
+		local p = slab(color, if info.slow then 0.45 elseif info.element == "Air" then 0.75 else 0.6, "Disc")
 		disc(p, at, info.radius)
 		local z = { parts = { p }, left = info.time, all = info.time }
 		if not info.slow and Quality.at(2) then
