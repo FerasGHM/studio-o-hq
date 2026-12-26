@@ -8,7 +8,7 @@ A finished match in any of these counts as one fight played.
 | Mode | Players | Rules | Ends |
 |---|---|---|---|
 | Versus PC | 1 | Pick the bot's level 1 to 8 and the arena. Starts at once. A still dummy with a damage readout is also available and counts for nothing | Best of 3 rounds, 99 s each |
-| Duel 1v1 | 2 | Set parity (fight.md). Random arena | Best of 3 rounds, 99 s each. On time-out the higher share of health wins the round |
+| Duel 1v1 | 2 | Random arena | Best of 3 rounds, 99 s each. On time-out the higher share of health wins the round |
 | Teams 2v2 and 3v3 | 4 or 6 | A knocked-out player watches until the next round. No friendly fire | Best of 3 rounds, 120 s each; a round ends when one team is out |
 | Brawl (free for all) | 12 | A large arena that stays open; players join and leave at any time. Respawn after 3 s with 2 s of protection | Scoring rounds of 8 minutes. KO 2 points, assist 1, ending someone's streak of 3 or more +2. Podium for the top three, then the next round starts. Playing a full round counts as one fight |
 
@@ -64,14 +64,26 @@ Each battle arena is a 30 by 30 grid of 4-stud cells (Brawl 60 by 60) with a dif
 | Skyhaven Garden | Grass with two stone lanes and a steady side wind that curves projectiles slightly | Positioning matters |
 | The Crossing (Brawl) | Four quarters, one per temple style, with a stone centre | Large |
 
-## Matchmaking
-- **Servers:** Roblox runs and scales all servers. Every match runs in its own reserved server and returns players to a lobby afterwards. Parties stay together.
-- **Queues:** one per mode, shared across all lobby servers. A queue entry carries the player's skill number, party size and set count.
-- **Skill number:** a hidden estimate of how good a player is, kept separately for Duel and for Teams and used only to find fair opponents. It is never shown, and there is no ranked play, ladder or tier.
-- **Search:** starts close to the player's skill number and widens every 5 s.
-- **Same number of sets:** Duel always uses parity (fight.md). Teams looks first for players with the same set count; if after 10 s it has to mix, the teams are arranged so both have the same total number of sets. Brawl servers are filled by set count, one-set players together, while enough are online.
-- **Bots fill:** in Duel and Teams, empty seats are filled by bots after 20 s so a match always starts. Bots carry the tag "Trainee" and a bot icon.
-- **Newcomers:** a player's first 3 public matches are against Trainees at a gentle level, and matches 4 to 10 prefer other players in their first 10 fights.
-- **Parties:** up to 3 in public queues, 5 in private servers, 4 in Guardian Fights. A party is matched on its average skill number, raised slightly for each extra member.
+## Two ways into a battle
+Both are at the Battle Gate in the lobby (lobby.md) and both pay the same Essence and count as fights played.
+
+### Quick Match (the game finds the opponents)
+- Step on the Quick Match pad, or press Quick Match in the menu, and choose Duel, 2v2, 3v3 or Brawl. The choice is remembered; a new player starts on Duel.
+- The game searches every lobby server for players of similar skill **with the same number of sets**. Friends standing on the pad together go in as one party.
+- **Skill number:** a hidden estimate of how good a player is, kept separately for Duel and for Teams and used only by Quick Match. It is never shown, and there is no ranked play, ladder or tier.
+- **Search:** starts close to the player's skill number and widens every 5 s. It never mixes set counts in Duel. In Teams, if it has to mix after 10 s, the teams are arranged so both have the same total number of sets. Brawl servers are filled with players of the same set count.
+- **Never stuck:** in Duel and Teams, empty places are filled by bots after 20 s, so a match always starts. Bots carry the tag "Trainee" and a bot icon and use the same number of sets as the player. A Brawl server opens at once and bots keep it at 6 fighters or more until players arrive.
+- **Newcomers:** a player's first 3 Quick Matches are against Trainees at a gentle level, and matches 4 to 10 prefer other players in their first 10 fights.
+
+### Challenge pads (you fight whoever stands there)
+- Four pads: Duel (2 places), 2v2 (4 places, two sides), 3v3 (6 places, two sides), Brawl (12 places). Only players in the same lobby server can stand on them.
+- There is no matching by skill or by sets. Everyone fights with all the sets they own. While a player stands on a pad, their number of sets shows over their head.
+- **When a pad is full** a 5-second countdown runs and the battle starts. Stepping off during the countdown cancels it.
+- **When a pad is not full** nothing starts and the players wait; anyone can step off at any time. After 20 seconds of waiting, each player on the pad gets two buttons: "Fill with Trainees", which starts as soon as everyone standing there has pressed it, with bots in the empty places, and "Quick Match", which moves them to Quick Match for that mode. Duel needs both places filled by players or one player and a Trainee; Teams need at least one player on each side; Brawl starts by itself once 4 players stand there and runs a 10-second countdown so others can join.
+- Newcomer protection does not apply on pads.
+
+## Rules for both
+- **Servers:** Roblox runs and scales all servers. Every match runs in its own reserved server and returns players to their lobby afterwards. Parties stay together.
+- **Parties:** up to 3 in Quick Match, 5 in private servers, 4 in Guardian Fights. In Quick Match a party is matched on its average skill number, raised slightly for each extra member, and on the highest set count in the party.
 - **Leavers:** leaving a Duel or Teams match counts as a loss and pays nothing; three in an hour gives a 5-minute queue pause. A bot takes the leaver's seat in Teams.
 - **Bots:** the existing `Brain` with 8 levels, using real sets under the same rules as players.

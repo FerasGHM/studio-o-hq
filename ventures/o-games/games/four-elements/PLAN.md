@@ -9,7 +9,7 @@ A fighting game with four elements where the arena reacts (fire burns grass, wat
 
 ## Rules that never bend
 1. **Unlocks add options, not strength.** No stat upgrades, no cooldown purchases, no skill levels that raise damage. Basic skills must be good enough to win.
-2. **Robux never buys strength.** Everything Essence buys is an option, not a stronger fighter. The second set is the one purchase that widens what a player can do inside a fight, so matches are made between players with the same number of sets (plan/modes.md).
+2. **Robux never buys strength.** Everything Essence buys is an option, not a stronger fighter. The second set is the one purchase that widens what a player can do inside a fight, so Quick Match pairs players with the same number of sets. A player who steps onto a challenge pad chooses to fight whoever stands there (plan/modes.md).
 3. **Mild maturity.** No blood, no gore, no fear content, no paid random items, no free-text input. A KO is a knock-out: the fighter dissolves into light and respawns.
 4. **Phone first.** 30 fps minimum on a mid-range phone in the heaviest moment, 60 target.
 5. **Rules stay pure.** `src/shared` has no Roblox APIs and is tested headlessly. Every number lives in a data table.
@@ -62,7 +62,7 @@ Daily quests can be done in all of them.
 |---|---|
 | Looks; VIP; Private Server Plus; the Starter Pack; Essence packs and a one-hour boost | Fights played, story rewards, Guardian Fight rewards, anything that changes a fight |
 
-Essence buys skills, ultimates and elements, so a pack skips time. Buying is not capped. Four things keep it fair: unlocks are options and not strength; the story is the free and faster way to the elements and the second set; the Essence route to the third and fourth elements also needs 15 and 30 fights played, which cannot be bought; and matches are made between players with the same number of sets.
+Essence buys skills, ultimates and elements, so a pack skips time. Buying is not capped. Four things keep it fair: unlocks are options and not strength; the story is the free and faster way to the elements and the second set; the Essence route to the third and fourth elements also needs 15 and 30 fights played, which cannot be bought; and Quick Match pairs players with the same number of sets.
 
 ## 6. How it stays balanced
 Balance comes from the fight itself: everyone has the same defence, everything strong can be seen coming and has an answer, every combo ends by itself, and strong choices cost something else. Limits exist only for extreme cases. The reasoning and the answer to each threat are in plan/balance.md.
