@@ -26,6 +26,7 @@ do
 	local gone, stayed = w.results[P[2]], w.results[P[1]]
 	C.that("it is reported while their save is still open", gone and gone.open and gone.r.left and not gone.r.won and gone.r.source == "quick")
 	C.that("a decided match is no draw and has no place", stayed and stayed.r.won and stayed.r.draw == nil and stayed.r.place == nil)
+	C.that("and counts as a battle against them", stayed and #stayed.r.rivals == 1 and stayed.r.rivals[1] == 102, stayed and #stayed.r.rivals)
 	w.run(8)
 	clean("leaving a Duel", w)
 end
@@ -50,7 +51,51 @@ do
 	C.that("in 2v2 a Trainee takes the empty seat", seat and seat.bot and seat.id ~= nil, seat and seat.name)
 	C.that("and the match still ends", w.run(500, over(w, P[1])))
 	C.that("the one who left is not paid", last(w, P[3], "end") == nil)
+	local rivals = w.results[P[2]].r.rivals
+	table.sort(rivals)
+	C.that("but was an opponent of the other side", table.concat(rivals, " ") == "101 103", table.concat(rivals, " "))
 	clean("leaving 2v2", w)
+end
+-- Someone leaves while the bodies are loading: their own is there already, or it is not
+for n, o in { { mode = "duel", people = 2, own = 0.1 }, { mode = "duel", people = 2, own = 3 }, { mode = "2v2", people = 4, own = 0.1 }, { mode = "2v2", people = 4, own = 3 } } do
+	local name = o.mode .. ", left while loading" .. (if o.own > 1 then " early" else "")
+	local w, P = open({ mode = o.mode, people = o.people, seed = 50 + n, frame = 1 / 30 })
+	local Bodies = w.server.load("server/fight/Bodies")
+	local body, loading = Bodies.player, 0
+	function Bodies.player(p)
+		loading += 1
+		w.task.wait(if p == P[2] then o.own else 2)
+		return body(p)
+	end
+	w.run(60, function() return loading == o.people end)
+	w.run(1)
+	C.that(name .. ": the fight has not begun", last(w, P[1], "start") == nil)
+	w.leave(P[2])
+	w.run(6)
+	local start = last(w, P[1], "start")
+	local all, people = 0, 0
+	for _, f in if start then start.fighters else {} do all += 1; if f.userId then people += 1 end end
+	C.that(name .. ": a Trainee takes the place", all == o.people and people == o.people - 1, all .. " fighters, " .. people .. " people")
+	C.that(name .. ": the match ends", w.run(500, over(w, P[1])))
+	local r = w.results[P[1]].r
+	C.that(name .. ": the one who left still counts as an opponent", table.find(r.rivals, 102) ~= nil and #r.rivals == o.people / 2, #r.rivals)
+	C.that(name .. ": and is not paid", w.results[P[2]].r.left)
+	clean(name, w)
+end
+-- Roblox does not give somebody a body: at the start, or when they come back for the next round
+for n, late in { false, true } do
+	local name = if late then "no body on coming late" else "no body at the start"
+	local w, P = open({ mode = "duel", people = 2, seed = 60 + n, frame = 1 / 30, absent = { [2] = late } })
+	local Bodies = w.server.load("server/fight/Bodies")
+	local body, asked = Bodies.player, 0
+	function Bodies.player(p) if p.Name == "P2" then asked += 1; return nil end; return body(p) end
+	w.run(60, function() return last(w, P[1], "start") ~= nil end)
+	if late then w.arrive(2) end
+	C.that(name .. ": the match still ends", w.run(500, over(w, P[1])))
+	local all = 0
+	for _ in last(w, P[1], "start").fighters do all += 1 end
+	C.that(name .. ": a Trainee plays", all == 2 and asked == 1 and last(w, P[2], "start") == nil, all .. " fighters, asked " .. asked)
+	clean(name, w)
 end
 -- Someone arrives late, and someone never does
 do

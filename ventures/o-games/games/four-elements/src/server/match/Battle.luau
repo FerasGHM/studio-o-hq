@@ -33,6 +33,7 @@ export type Seat = {
 	team: number, player: Player?, kit: Types.Kit, name: string, level: number?, party: number?,
 	id: number?, friend: boolean?, standing: number?, late: Player?, joined: number?, model: Model?,
 	paid: boolean?, fresh: any?, -- fresh: the entry made for this seat
+	gone: number?, -- user id of the player who left it: still an opponent when the others are paid
 }
 export type Spec = {
 	mode: any, arena: any, origin: Vector3, source: string, seats: { Seat }, setCount: number?, level: number?, -- level: of the Trainees that fill a Brawl
@@ -75,32 +76,36 @@ local function brainFor(self: any, level: number): any
 	local rng = self.rng
 	return Brain.new(math.clamp(level, 1, #Brain.Levels), function() return rng:NextNumber() end)
 end
--- Makes the body for a seat. A player whose character does not load leaves the seat to a Trainee.
+-- Makes the body for a seat. A player whose character does not load loses the seat, and s.fresh stays empty.
 local function embody(self: any, s: Seat)
-	if s.player then
-		local good, model = pcall(Bodies.player, s.player)
-		if good and model then
-			s.fresh = { player = s.player, model = model, name = s.name }
-			return
-		end
-		s.player = nil
+	local p = s.player
+	if p then
+		local good, model = pcall(Bodies.player, p)
+		if s.player ~= p then return end -- left meanwhile
+		if good and model then s.fresh = { player = p, model = model, name = s.name } else s.player, s.gone = nil, p.UserId end
+		return
 	end
 	s.level = s.level or 2
-	if not s.player and (s.name == "" or self.names[s.name] == nil) then s.name = if s.name ~= "" then s.name else Bots.name(self.names, self.rng); self.names[s.name] = true end
+	if s.name == "" or self.names[s.name] == nil then s.name = if s.name ~= "" then s.name else Bots.name(self.names, self.rng); self.names[s.name] = true end
 	s.fresh = { brain = brainFor(self, s.level :: number), model = Bodies.bot(s.kit.sets[1].lead, s.name, self.rng), name = s.name, level = s.level }
 end
--- All at once, because each one waits for Roblox.
+-- All at once, because each one waits for Roblox. Nobody waits for the body of a player who has left.
 local function embodyAll(self: any, seats: { Seat })
-	local left = #seats
+	local loading: { [Seat]: Player | boolean } = {}
 	for _, s in seats do
+		loading[s] = s.player or true
 		task.spawn(function()
 			local good, err = pcall(embody, self, s)
 			if not good then warn("no body for", s.name, err) end
-			left -= 1
+			loading[s] = nil
 		end)
 	end
+	local function waiting(): boolean
+		for s, who in loading do if who == true or s.player == who then return true end end
+		return false
+	end
 	local from = os.clock()
-	while left > 0 and os.clock() - from < 20 do task.wait() end
+	while waiting() and os.clock() - from < 20 do task.wait() end
 end
 -- Friends in the same party are paid a little more. Asking Roblox takes a moment, so it runs beside the fight.
 local function friends(self: any)
@@ -129,7 +134,15 @@ function Battle.open(self: any): boolean
 	local brawl = mode.id == "brawl"
 	if brawl then self:fill() end
 	embodyAll(self, self.seats)
-	for _, s in self.seats do if s.player and not s.player.Parent then self:turnToBot(s) end end
+	-- A Trainee replaces whoever left meanwhile. Each one takes a moment, so look again until every seat is taken.
+	local again = true
+	while again and not self.closed do
+		again = false
+		for _, s in self.seats do
+			local empty = if s.player then not s.player.Parent else s.fresh == nil or s.fresh.player ~= nil
+			if empty then again = true; self:turnToBot(s); break end
+		end
+	end
 	if self.closed then self:sweep(); return false end
 	local info = { mode = mode.id, arena = spec.arena.id, round = 1, rounds = mode.rounds, wins = self.wins, dummy = self.dummy, source = spec.source }
 	self.session = Session.new(spec.origin, function(_, winner) self:ended(winner) end, {
@@ -155,7 +168,7 @@ function Battle.open(self: any): boolean
 	self.session:start()
 	if brawl then
 		self:tell()
-		task.spawn(self.admit, self) -- those who came while the arena was loading
+		task.spawn(function() self:admit(); self:fill() end) -- people came or went while the arena was loading
 	end
 	return true
 end
@@ -173,6 +186,7 @@ function Battle.sit(self: any, s: Seat)
 end
 -- A Trainee takes the seat over, mid-fight if need be, with the same health and skills.
 function Battle.turnToBot(self: any, s: Seat)
+	if s.player then s.gone = s.player.UserId end
 	s.player, s.level, s.friend, s.standing = nil, s.level or 3, nil, nil
 	s.name = Bots.name(self.names, self.rng)
 	embody(self, s)
@@ -250,7 +264,7 @@ function Battle.unseat(self: any, s: Seat)
 	local i = table.find(self.seats, s)
 	if i then table.remove(self.seats, i) end
 	if s.fresh and not s.fresh.player then s.fresh.model:Destroy() end
-	s.fresh = nil
+	s.fresh, s.player = nil, nil
 	self.names[s.name] = nil
 	if s.id then
 		if self.board then self.board:leave(s.id) end
@@ -276,9 +290,11 @@ function Battle.leave(self: any, p: Player)
 	if self.state == "over" or self.dummy then s.player = nil; if self.dummy then self:close() end; return end
 	self:pay(s, 0, true)
 	if #self:humans() <= 1 then s.player = nil; self:close(); return end
-	if self.mode.size == 1 then
+	if not self.session then
+		s.player, s.gone = nil, p.UserId -- still loading: open() puts a Trainee here
+	elseif self.mode.size == 1 then
 		-- The other one wins at once.
-		s.player = nil
+		s.player, s.gone = nil, p.UserId
 		self:decide(3 - s.team, "left")
 	else
 		task.spawn(self.turnToBot, self, s)
@@ -410,10 +426,11 @@ function Battle.next(self: any)
 	if #fresh > 0 then
 		embodyAll(self, fresh)
 		for _, s in fresh do
-			if s.fresh and s.id then self.session.ready = false; self.session:replace(s.id, s.fresh); self.session.entries[s.id].kit = s.kit; s.fresh, s.standing = nil, nil end
+			if s.fresh and s.id then self.session.ready = false; self.session:replace(s.id, s.fresh); self.session.entries[s.id].kit = s.kit; s.fresh, s.standing = nil, nil
+			elseif not self.names[s.name] then self:turnToBot(s) end -- it did not load
 		end
 	end
-	if self.closed then return end
+	if self.closed or self.state == "over" then return end
 	self.round += 1
 	self.info.round, self.info.wins = self.round, self.wins
 	table.clear(self.falls)
@@ -494,7 +511,8 @@ function Battle.pay(self: any, s: Seat, winner: number, left: boolean, why: stri
 	}
 	for _, o in self.seats do
 		if o.team ~= s.team then
-			if o.player then table.insert(result.rivals, o.player.UserId) elseif self.mode.id == "pc" then result.botLevel = o.level end
+			local id = if o.player then o.player.UserId else o.gone
+			if id then table.insert(result.rivals, id) elseif self.mode.id == "pc" then result.botLevel = o.level end
 		end
 	end
 	for _, set in s.kit.sets do
