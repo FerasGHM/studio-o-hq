@@ -180,13 +180,16 @@ end
 -- The eyes of the one about to let go, then a cut to the floor behind them.
 function Director.face(by: Model, dir: Vector3, time: number, insert: number)
 	local side = dir:Cross(UP)
-	Director.play(function(k)
+	Director.play(function(k, s)
 		local t = k * time
+		-- An opponent standing close would be between the lens and the face: come nearer and round to the side.
+		local reach = math.clamp(s.gap - 1.8, 2, 4.6)
+		local round = (4.6 - reach) * 0.9
 		local head = by:FindFirstChild("Head") :: BasePart?
 		local at = if head then head.Position else Anim.where(by) + UP * 1.5
 		if t < insert then
 			local x = t / insert
-			return at + dir * (4.6 - 1.1 * x) + side * (1.5 - 0.5 * x) - UP * 0.35, at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
+			return at + dir * (reach - 1.1 * x * reach / 4.6) + side * (1.5 - 0.5 * x + round) - UP * 0.35, at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
 		end
 		return at - dir * 7 + side * 4 - UP * 2.4, at + dir * 8 + UP * 1.5, 12, 5
 	end, time, 8, 0.01, 0.12)
