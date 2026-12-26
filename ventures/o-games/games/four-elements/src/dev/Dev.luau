@@ -33,10 +33,18 @@ return function(host: { Data: any, matchOf: { [Player]: any } })
 			end
 			return out
 		end,
-		-- The bot stands still, or holds guard.
+		-- The bot stands still, or holds guard, facing you.
 		dummy = function(value, _, m)
 			for _, e in m.entries do
-				if e.brain then e.brain.input = function() return { moveX = 0, moveZ = 0, faceX = 0, faceZ = 0, guard = value == "guard" } end end
+				if e.brain then
+					e.brain.input = function(_, fight, f)
+						local foe = m:foe(f.id)
+						local o = if foe then fight.fighters[foe] else f
+						local dx, dz = o.x - f.x, o.z - f.z
+						local d = math.max(0.1, math.sqrt(dx * dx + dz * dz))
+						return { moveX = 0, moveZ = 0, faceX = dx / d, faceZ = dz / d, guard = value == "guard" }
+					end
+				end
 			end
 			return true
 		end,
