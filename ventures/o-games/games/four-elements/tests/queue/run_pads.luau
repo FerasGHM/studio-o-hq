@@ -59,7 +59,7 @@ do -- Alone
 	lobby.desk:stand(p[1], "duel", 2)
 	w:run(1)
 	local info = World.last(p[1], "pad")
-	C.that("START NOW is there from the first second; one more would start the countdown", info.offer and info.count == 1 and info.need == 1 and info.most == 2 and info.ends == nil)
+	C.that("START NOW is there from the first second", info.offer and info.starter == p[1].UserId and info.count == 1 and info.need == 1 and info.most == 2 and info.ends == nil)
 	w:run(60)
 	C.that("alone, nothing starts by itself", p[1].server == nil and p[1].lobby ~= nil)
 	lobby.desk:answer(p[1], "fill")
@@ -68,60 +68,79 @@ do -- Alone
 	C.that("START NOW alone: at once, a Trainee with as many sets", t ~= nil and #World.problems(t, all) == 0 and #t.seats == 2 and #(t.seats[1].kit or t.seats[2].kit).sets == 2)
 	C.that("no button for someone who is not on a spot", lobby.desk:answer(p[1], "fill") == false)
 end
--- Teams with anyone from two people up, on any sides: Trainees take the empty places.
+-- Teams with anyone from two people up, on any sides: the first starts it, Trainees take the empty places.
 for _, case in { { "2v2", 2, 0 }, { "2v2", 1, 1 }, { "2v2", 2, 1 }, { "3v3", 3, 0 }, { "3v3", 1, 1 }, { "3v3", 3, 1 }, { "3v3", 3, 2 } } :: { { any } } do
 	local n = case[2] + case[3]
 	local w, lobby, p, all = setup(n)
 	for i = 1, n do lobby.desk:stand(p[i], case[1], if i <= case[2] then 1 else 2) end
-	w:run(19)
-	local early = p[1].server ~= nil
-	w:run(3)
+	w:run(40)
+	local early = p[1].server ~= nil or lobby.desk:state(case[1]).ends ~= nil
+	lobby.desk:answer(p[1], "fill"); w:run(1)
 	local t = w:ticketOf(p[1])
 	local people = if t then seats(t) else 0
 	local same = true
 	for i = 1, n do if p[i].server ~= p[1].server then same = false end end
-	C.that(string.format("%s with %d and %d people starts after 20 s", case[1], case[2], case[3]), not early and people == n and same and #World.problems(t, all) == 0)
+	C.that(string.format("%s with %d and %d people waits for the first, then starts at once", case[1], case[2], case[3]), not early and people == n and same and #World.problems(t, all) == 0)
 end
 -- Free for all: who is there, and nobody else from four up.
-for n = 2, 12 do
+for n = 2, 11 do
 	local w, lobby, p, all = setup(n)
 	for i = 1, n do lobby.desk:stand(p[i], "brawl", 1) end
 	w:run(1)
 	local s = lobby.desk:state("brawl")
-	local left = s.ends - w.t
-	w:run(22)
+	lobby.desk:answer(p[1], "fill"); w:run(1)
 	local t = w:ticketOf(p[1])
 	local people, bots = seats(t)
-	C.that(string.format("Brawl with %d: starts with %s", n, if n < 4 then "Trainees up to four" else "exactly them"),
-		people == n and bots == math.max(0, 4 - n) and t.setCount == nil and #World.problems(t, all) == 0 and s.count == n and s.need == 0 and (if n == 12 then left <= 5 else left > 15))
+	C.that(string.format("Brawl with %d: the first starts it with %s", n, if n < 4 then "Trainees up to four" else "exactly them"),
+		people == n and bots == math.max(0, 4 - n) and t.setCount == nil and #World.problems(t, all) == 0 and s.count == n and s.need == math.max(0, 4 - n) and (s.ends ~= nil) == (n >= 4))
 end
-do -- Joining and leaving during the countdown
+do -- The Brawl's own countdown: 10 s from four people
 	local w, lobby, p = setup(6)
 	local d = lobby.desk
-	d:stand(p[1], "brawl", 1); d:stand(p[2], "brawl", 1)
+	for i = 1, 3 do d:stand(p[i], "brawl", 1) end
+	w:run(40)
+	C.that("three wait", p[1].server == nil and d:state("brawl").ends == nil)
+	d:stand(p[4], "brawl", 1)
 	local ends = d:state("brawl").ends
-	w:run(10); d:stand(p[3], "brawl", 1); d:stand(p[4], "brawl", 1)
-	C.that("others join without moving the start", d:state("brawl").ends == ends and d:state("brawl").count == 4)
-	w:run(5); d:step(p[2]); w:run(1); d:stand(p[2], "brawl", 1); d:step(p[2])
-	C.that("stepping on and off cannot hold the others up", d:state("brawl").ends == ends)
-	w:run(5)
-	C.that("it starts with those who are left", p[1].server ~= nil and p[1].server == p[4].server and p[2].server == nil and #w:ticketOf(p[1]).seats == 4)
-	d:stand(p[5], "brawl", 1); d:stand(p[6], "brawl", 1); w:run(10); d:step(p[6]); w:run(30)
-	C.that("one left: the countdown stops and they wait", p[5].server == nil and d:state("brawl").ends == nil)
-end
-do -- START NOW together
-	local w, lobby, p, all = setup(6)
-	local d = lobby.desk
-	for i = 1, 6 do d:stand(p[i], "brawl", 1) end
-	for i = 1, 5 do d:answer(p[i], "fill") end
+	C.that("the fourth starts 10 s", math.abs(ends - w.t - 10) < 0.01)
+	w:run(4); d:stand(p[5], "brawl", 1)
+	C.that("others join without moving the start", d:state("brawl").ends == ends)
+	w:run(1); d:step(p[5]); d:step(p[4])
+	C.that("three left: it stops", d:state("brawl").ends == nil)
+	d:stand(p[6], "brawl", 1); w:run(9)
+	C.that("and begins again from 10", p[1].server == nil)
 	w:run(2)
-	C.that("five of six pressed: not yet", p[1].server == nil and d:state("brawl").ready == 5 and World.last(p[1], "pad").pressed == true and World.last(p[6], "pad").pressed == false)
-	d:answer(p[6], "fill"); w:run(1)
-	C.that("all six pressed: at once, six fighters, no bots", p[1].server ~= nil and #w:ticketOf(p[1]).seats == 6 and #World.problems(w:ticketOf(p[1]), all) == 0)
-	w, lobby, p = setup(3)
-	for i = 1, 3 do lobby.desk:stand(p[i], "2v2", if i < 3 then 1 else 2) end
-	lobby.desk:answer(p[1], "fill"); lobby.desk:answer(p[2], "fill"); lobby.desk:step(p[3]); w:run(1)
-	C.that("the only one who had not pressed walks off: the others start", p[1].server ~= nil and p[1].server == p[2].server and p[3].server == nil)
+	C.that("then those four fight", p[1].server ~= nil and p[1].server == p[6].server and p[4].server == nil and #w:ticketOf(p[1]).seats == 4)
+	w, lobby, p = setup(12)
+	for i = 1, 12 do lobby.desk:stand(p[i], "brawl", 1) end
+	w:run(11)
+	C.that("a full Brawl starts by itself", p[1].server ~= nil and p[1].server == p[12].server)
+end
+do -- Who has START NOW
+	local w, lobby, p = setup(4)
+	local d = lobby.desk
+	-- The first stands on side 2, so the order of coming counts, not the side.
+	d:stand(p[1], "2v2", 2); d:stand(p[2], "2v2", 1); d:stand(p[3], "2v2", 1); w:run(1)
+	C.that("only the first has the button; all know who", World.last(p[1], "pad").offer == true and World.last(p[2], "pad").offer == false and World.last(p[3], "pad").offer == false
+		and World.last(p[2], "pad").starter == p[1].UserId)
+	C.that("the others cannot start it", d:answer(p[2], "fill") == false and d:answer(p[3], "fill") == false)
+	w:run(2)
+	C.that("and nothing started", p[1].server == nil)
+	d:step(p[1]); w:run(1)
+	C.that("the first steps off: the next who came has it", World.last(p[2], "pad").offer == true and World.last(p[3], "pad").offer == false and d:state("2v2").starter == p[2].UserId)
+	d:stand(p[1], "2v2", 2); w:run(1)
+	C.that("coming back is coming last", World.last(p[1], "pad").offer == false and World.last(p[2], "pad").offer == true)
+	d:stand(p[4], "2v2", 2); w:run(1)
+	C.that("a full spot counts down and needs no button", World.last(p[2], "pad").offer == false and d:state("2v2").ends ~= nil and d:answer(p[2], "fill") == false)
+	d:step(p[4]); w:run(1)
+	C.that("one steps off: no countdown, the button is back", d:state("2v2").ends == nil and World.last(p[2], "pad").offer == true)
+	d:answer(p[2], "fill"); w:run(1)
+	C.that("the new first starts it", p[2].server ~= nil and p[2].server == p[1].server and p[2].server == p[3].server and p[4].server == nil)
+	C.that("the empty spot has no first", d:state("2v2").starter == nil and d:state("2v2").count == 0)
+	-- Pressed and gone before the server's next look at the spots.
+	d:stand(p[4], "2v2", 1); d:answer(p[4], "fill"); d:step(p[4])
+	d:stand(p[4], "2v2", 1); w:run(3)
+	C.that("the press before does not start the next battle", p[4].server == nil)
 end
 do -- Several spots of one kind
 	local w, lobby, p = setup(4)
