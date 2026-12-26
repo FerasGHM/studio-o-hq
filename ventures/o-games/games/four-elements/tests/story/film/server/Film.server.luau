@@ -50,7 +50,7 @@ local random = Random.new(setting("Seed", 1))
 -- It has met every attack often: a film shows a player who knows the game.
 local pupil = Pupil.new(7, function() return random:NextNumber() end, setmetatable({}, { __index = function() return 20 end }))
 local host: any = { bosses = {} }
-pupil.host = host
+pupil.host, pupil.care = host, 2.2
 local seen: { [Player]: any } = {} -- where the player's own screen has the body
 line.OnServerEvent:Connect(function(p, at: Vector3, speed: Vector3, grounded: boolean, stamp: number?)
 	if stamp then lead += (math.clamp(os.clock() - stamp, 0, 0.4) - lead) * 0.05 end

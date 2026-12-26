@@ -9,7 +9,7 @@ local player = Players.LocalPlayer
 local FEET, BACK, TILT = 3, 17, math.rad(-17)
 
 local want: any = nil
-local down, look = false, nil :: Vector3?
+local down, look, back = false, nil :: Vector3?, BACK
 local function body(): (BasePart?, Humanoid?)
 	local c = player.Character
 	return c and c:FindFirstChild("HumanoidRootPart"), c and c:FindFirstChildOfClass("Humanoid")
@@ -62,6 +62,14 @@ RunService:BindToRenderStep("FilmLook", Enum.RenderPriority.Camera.Value + 1, fu
 	end
 	look = now
 	local eye = root.Position + Vector3.new(0, 2.5, 0)
-	cam.CFrame = CFrame.lookAt(eye, eye + now) * CFrame.Angles(TILT, 0, 0) * CFrame.new(0, 0, BACK)
+	-- Closer when something solid stands between the player and the view.
+	local turned = CFrame.lookAt(eye, eye + now) * CFrame.Angles(TILT, 0, 0)
+	local rules = RaycastParams.new()
+	rules.FilterDescendantsInstances = { root.Parent, workspace:FindFirstChild("StoryBodies") }
+	rules.RespectCanCollide = true
+	local wall = workspace:Raycast(eye, turned.LookVector * -(BACK + 1), rules)
+	local free = if wall then math.max(4, wall.Distance - 1) else BACK
+	back += (free - back) * (if free < back then 1 else 1 - math.exp(-dt * 3))
+	cam.CFrame = turned * CFrame.new(0, 0, back)
 	cam.Focus = CFrame.new(eye)
 end)

@@ -161,6 +161,8 @@ function Pupil.go(self: any, stage: any, me: any, out: any, goal: any, nextAt: a
 	local ahead = stage:floor(me.x + dx * 1.6, me.z + dz * 1.6, me.y)
 	local higher = stage.course:blocked(me.x + dx * 1.6, me.z + dz * 1.6, stage.t, me.y)
 	if ahead and ahead > me.y - 6 and not higher then out.moveX, out.moveZ = dx, dz; return end
+	-- care: only jumps that leave this much room, for real bodies, which catch on a ledge's side (film/).
+	local care = self.care or 0
 	-- A jump: where would it land? 58 up against 196 down carries 0.59 s, 13 studs on the level.
 	for try = 4, 13 do
 		local x, z = me.x + dx * try, me.z + dz * try
@@ -169,7 +171,7 @@ function Pupil.go(self: any, stage: any, me: any, out: any, goal: any, nextAt: a
 		local land = nil
 		for i, sol in stage.course.solids do
 			local at, there = stage.course:at(i, stage.t + t)
-			if there and not sol.water and Course.over(sol, at, x, z, -0.6) and at.y <= y + 0.6 and at.y > me.y - 7 then land = at end
+			if there and not sol.water and Course.over(sol, at, x, z, -0.6 - care / 2) and at.y <= y + 0.6 - care and at.y > me.y - 7 then land = at end
 		end
 		if land then
 			-- Sometimes a person misjudges it.
@@ -179,7 +181,7 @@ function Pupil.go(self: any, stage: any, me: any, out: any, goal: any, nextAt: a
 			return
 		end
 	end
-	if higher then out.jump, out.moveX, out.moveZ = true, dx, dz end
+	if higher and care == 0 then out.jump, out.moveX, out.moveZ = true, dx, dz end
 end
 
 -- What it does this step, as a brain. Nobody walks off a roof while fighting.
