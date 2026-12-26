@@ -49,6 +49,8 @@ local guess: Guess.Guess? = nil
 local guarding = 0 -- when the guard button went down; 0 while it is up
 local target: number?, lock: number? = nil, nil -- the opponent the camera and body face; the one held by a tap
 local looked = 0 -- when the target was last chosen
+-- A newly faced enemy keeps the view for STAY seconds, and one just left does not get it back for BACK, so it never flips between two.
+local STAY, BACK, turned, left = 0.9, 2.2, 0, nil :: number?
 local coming: { [number]: { e: any, since: number } } = {} -- knocked out and on the way back, see below
 local built = "" -- which floor stands
 local ended: (any) -> () = function() end
@@ -86,7 +88,7 @@ local function enemies(of: number): { Target.Seen }
 end
 local function face(id: number?)
 	if id == target then return end
-	target = id
+	left, target, turned = target, id, os.clock()
 	local mine, foe = match.fighters[match.you], id and match.fighters[id]
 	if mine.model then Push.aim(mine.model, if foe then foe.model else nil) end
 	Hud.target(foe)
@@ -107,6 +109,9 @@ local function aim()
 		local root = rootOf(id)
 		if not root or dead(id) or (root.Position - me.Position).Magnitude > REACH + (if target == id then 8 else 0) then id = nil end
 	end
+	-- `target ~= who`: after a knockout you may be looking through the one you faced.
+	local stays = target and target ~= who and match.fighters[target] and not dead(target) and not coming[target]
+	if stays and id and not lock and os.clock() - turned < (if id == left then BACK else STAY) then return end
 	face(id)
 end
 -- Tap an enemy to hold on to it, tap it again to let go.
