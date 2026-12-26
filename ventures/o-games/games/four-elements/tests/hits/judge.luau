@@ -109,6 +109,14 @@ function Judge.new(s, placed)
 	end
 
 	---------------------------------------------------------------- Comparing
+	local function frameAtServer(frames, st)
+		local a, b = 1, #frames
+		while a < b do
+			local m = (a + b) // 2
+			if frames[m].st < st then a = m + 1 else b = m end
+		end
+		return a
+	end
 	local function frameAt(frames, t) -- index of the first frame at or after t
 		local a, b = 1, #frames + 1
 		while a < b do local m = (a + b) // 2; if frames[m].t < t - 1e-6 then a = m + 1 else b = m end end
@@ -355,7 +363,15 @@ function Judge.new(s, placed)
 				local r = math.sqrt((b.rx - a.rx) ^ 2 + (b.ry - a.ry) ^ 2 + (b.rz - a.rz) ^ 2)
 				local whose = if i == seat.id then "own body" elseif s.seats[i].world then "another player" else "bot"
 				-- The drawn body waits for the real one, but not for long: blows would go through it.
+				-- Drawn ahead is right when the fighter's own machine has them there already, or soon will.
 				local away = math.sqrt((b.x - b.rx) ^ 2 + (b.z - b.rz) ^ 2)
+				if away >= 2 then
+					local true_ = if s.seats[i].world and i ~= seat.id then j.screens[i].frames else frames
+					for n = math.max(1, frameAtServer(true_, f.st - 0.35)), math.min(#true_, frameAtServer(true_, f.st + 0.45)), 2 do
+						local o = true_[n].bodies[i]
+						away = math.min(away, math.sqrt((b.x - o.rx) ^ 2 + (b.z - o.rz) ^ 2))
+					end
+				end
 				if away < 2 or b.state == "cine" or b.state == "held" or b.state == "dead" then off[i] = nil
 				else
 					off[i] = off[i] or { t = f.t, most = 0 }
@@ -416,6 +432,14 @@ function Judge.new(s, placed)
 		end
 		local function turn(a, b) return math.deg(math.acos(math.clamp(a.lx * b.lx + a.ly * b.ly + a.lz * b.lz, -1, 1))) end
 		local last, swing = -9, -9
+		local function near(k) -- within 6 studs of an opponent: a small step turns the view far
+			for n = k, math.min(#frames, k + 42), 6 do
+				for i, b in frames[n].bodies do
+					if s.seats[i].team ~= s.seats[seat.id].team and flatten(b, frames[n].bodies[seat.id]) < 6 then return true end
+				end
+			end
+			return false
+		end
 		for k = 2, #frames do
 			local a, b = frames[k - 1].cam, frames[k].cam
 			local t = frames[k].t
@@ -438,7 +462,7 @@ function Judge.new(s, placed)
 					for n = k - 41, k - 1 do local x = turn(from, frames[n].cam); if x > most then most, at = x, frames[n].cam end end
 					if most > 25 then
 						swing = t
-						fault("camera swings and returns", if at.shot then at.shot.name .. " (" .. tostring(at.shot.event and string.split(at.shot.event, ":")[1]) .. ")" else "fight view", t, string.format("%.0f degrees, %s, screen of %d", most, tostring(at.shot and at.shot.event), seat.id))
+						fault("camera swings and returns", if at.shot then at.shot.name .. " (" .. tostring(at.shot.event and string.split(at.shot.event, ":")[1]) .. ")" else (if a.foe ~= frames[math.min(#frames, k + 42)].cam.foe or at.foe ~= a.foe then "fight view, other opponent" elseif near(k) then "fight view, opponent close by" else "fight view"), t, string.format("%.0f degrees, %s, screen of %d", most, tostring(at.shot and at.shot.event), seat.id))
 					end
 				end
 			end
