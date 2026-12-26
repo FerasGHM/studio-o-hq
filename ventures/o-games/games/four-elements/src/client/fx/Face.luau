@@ -16,8 +16,8 @@ local LOOK = {
 	dread = look(0.47, -0.35, 0, { EyeUpperLidRaiser = 1, InnerBrowRaiser = 1, OuterBrowRaiser = 0.8, JawDrop = 0.35, LipStretcher = 0.4 }),
 	out = look(0.42, -0.1, 0, { EyeClosed = 0.95, JawDrop = 0.25, LipCornerDown = 0.4 }),
 }
-local HURT = { hurtR = true, hurtL = true, gut = true, launch = true, fly = true, broken = true, Limp = true }
-local SCREAM = { FireDoom = true, FireAscend = true, WaterPull = true, EarthSlam = true, EarthPunchR = true, EarthPunchL = true, AirKick = true, AirDive = true, Skybreaker = true, Mountainfall = true, Colossus = true }
+local HURT = { hurtR = true, hurtL = true, gut = true, launch = true, fly = true, broken = true, Limp = true, GustFold = true }
+local SCREAM = { GustPalm = true, FireDoom = true, FireAscend = true, WaterPull = true, EarthSlam = true, EarthPunchR = true, EarthPunchL = true, AirKick = true, AirDive = true, Skybreaker = true, Mountainfall = true, Colossus = true }
 local BOTH = { "BrowLowerer", "NoseWrinkler", "LipStretcher", "UpperLipRaiser", "LowerLipDepressor", "LipCornerDown", "LipCornerPuller", "EyeClosed", "InnerBrowRaiser", "OuterBrowRaiser", "EyeUpperLidRaiser" }
 local ONE = { "Corrugator", "LipPresser", "JawDrop" }
 

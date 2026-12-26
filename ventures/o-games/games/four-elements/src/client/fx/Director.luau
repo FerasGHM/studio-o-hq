@@ -1,6 +1,7 @@
 --!strict
 -- Decides when the camera leaves the duel view. A shot blends in over the duel camera and
 -- always hands control back; the strongest shot wins. Kept off with "reduced camera motion".
+local Anim = require(script.Parent.Anim)
 local Quality = require(script.Parent.Quality)
 local Director = { fov = 0, roll = 0, reach = 74 } -- reach: how far from the arena's middle a camera may stand; Ground sets it
 
@@ -143,5 +144,44 @@ function Director.finish(mineWon: boolean)
 		local a = CFrame.fromAxisAngle(UP, math.rad((if mineWon then 40 else -40) + 80 * k))
 		return mid + a:VectorToWorldSpace(s.side) * (9 + s.gap * 0.35) + UP * (0.4 + 2.2 * k), mid + UP * 1.2, -4 + 8 * k, 4 * (1 - k)
 	end, 1.9, 7, 0.1, 0.5)
+end
+-- Low and close behind the one who winds up, creeping in.
+function Director.coil(by: Model, dir: Vector3, time: number)
+	local side = dir:Cross(UP)
+	Director.play(function(k)
+		local at = Anim.where(by)
+		return at - dir * (5.4 - k) + side * (5.2 - 0.8 * k) + UP * (-1.5 + 0.2 * k), at + dir * 3 + UP * 0.2, -4 * k, -4 * k
+	end, time + 0.12, 4, math.min(0.08, time * 0.5), 0.25)
+end
+-- The eyes of the one about to let go, then a cut to the floor behind them.
+function Director.face(by: Model, dir: Vector3, time: number, insert: number)
+	local side = dir:Cross(UP)
+	Director.play(function(k)
+		local t = k * time
+		local head = by:FindFirstChild("Head") :: BasePart?
+		local at = if head then head.Position else Anim.where(by) + UP * 1.5
+		if t < insert then
+			local x = t / insert
+			return at + dir * (4.6 - 1.1 * x) + side * (1.5 - 0.5 * x) - UP * 0.35, at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
+		end
+		return at - dir * 7 + side * 4 - UP * 2.4, at + dir * 8 + UP * 1.5, 12, 5
+	end, time, 8, 0.01, 0.12)
+end
+-- On the blow, then after the body it threw, then easing back.
+function Director.thrown(by: Model, to: Model, dir: Vector3, hold: number)
+	local side = dir:Cross(UP)
+	local time = hold + 1.05
+	Director.play(function(k)
+		local t, a, b = k * time, Anim.where(by), Anim.where(to)
+		if t < hold then
+			local mid = a:Lerp(b, 0.6)
+			return mid + side * (6.4 - 5 * t) - dir * 2.6 + UP * -0.9, mid + UP * 0.3, -9, -6
+		end
+		-- Slides alongside at half the body's pace, so it is seen to outrun the lens.
+		local q = out(math.min(1, (t - hold) / 0.75))
+		local far = math.max(0, (b - a):Dot(dir))
+		local at = a + dir * (far * 0.42 * q - 3.4) + side * (7 + 4.5 * q) + UP * (-0.8 + 2.4 * q)
+		return at, a:Lerp(b, 0.62 + 0.2 * (1 - q)) + UP * 0.2, 14 * (1 - q), 5 * (1 - q)
+	end, time, 5, 0.03, 0.4)
 end
 return Director

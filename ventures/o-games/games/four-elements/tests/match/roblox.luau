@@ -400,6 +400,7 @@ function World.new(options)
 	end })
 	service("MessagingService", { SubscribeAsync = function() return { Disconnect = function() end } end, PublishAsync = function() end })
 	service("TeleportService"); service("Stats", { GetTotalMemoryUsageMb = function() return 900 end })
+	service("AssetService", {})
 	service("AnalyticsService", { LogCustomEvent = function() end, LogEconomyEvent = function() end, LogOnboardingFunnelStepEvent = function() end, LogFunnelStepEvent = function() end, LogProgressionEvent = function() end })
 	service("ConfigService", { GetConfigAsync = function() task.wait(0.2); return { GetValue = function() return nil end, Refresh = function() end, UpdateAvailable = signal() } end })
 	-- Travel between places is tested by the matchmaking stream; here it only hands over the ticket and notes the rest.
