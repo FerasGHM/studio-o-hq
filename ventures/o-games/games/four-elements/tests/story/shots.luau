@@ -19,7 +19,7 @@ s = Play.open({
 		elseif kind == "telegraph" then want("mark-" .. info.shape.kind, info.delay * 0.7)
 		elseif kind == "step" then want("step" .. info.n, 3); want("later" .. info.n, 7)
 		elseif kind == "bossbar" and info.phase > 1 then want("phase" .. info.phase, 1)
-		elseif kind == "lesson" then want("lesson", 1)
+		elseif kind == "lesson" then want("lesson-" .. info.step, 0.5)
 		elseif kind == "end" then want("result", 3) end
 	end,
 })

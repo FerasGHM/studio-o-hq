@@ -36,6 +36,8 @@ local lives: number? = nil
 local wave: any = nil
 local element = "Fire"
 local temple: string? = nil
+local wanted = false -- there is a goal to show
+local LEFT, GOAL = 24, 330
 
 local function gone(o: GuiObject, time: number)
 	local all: { Instance } = o:GetDescendants()
@@ -68,7 +70,7 @@ local function screen(): ScreenGui
 	local card = Ui.make("Frame", g, { Name = "Line", Position = UDim2.new(0.5, 0, 0, 104), Size = UDim2.fromOffset(530, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.1, Visible = false })
 	Ui.round(card, 14)
 	Ui.scale(card, 0.7)
-	Ui.make("UIPadding", card, { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 20), PaddingRight = UDim.new(0, 20) })
+	Ui.make("UIPadding", card, { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 9), PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18) })
 	Ui.make("UIListLayout", card, { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder })
 	ref.card = card
 	ref.edge = Ui.line(card, Ui.GOLD, 2)
@@ -109,6 +111,38 @@ function Talk.title(chapter: any, own: string)
 end
 
 ---------------------------------------------------------------- Lines
+-- Everything said and asked stands in one strip under the bars: wide and flat, so it is
+-- never over a fight button and the fighters stand below it. Too narrow for the goal as well (a phone): the goal waits.
+local function place()
+	if not gui then return end
+	local wide, y = gui.AbsoluteSize.X, math.max(70, Hud.under() + 10)
+	local lessonX, lessonY = Coach.edge()
+	ref.goal.Position = UDim2.fromOffset(LEFT, y)
+	ref.goal.Visible = wanted and not lessonX
+	if not ref.card.Visible then return end
+	local k = (ref.card:FindFirstChildOfClass("UIScale") :: UIScale).Scale
+	local long = #ref.says.Text * 11 -- how wide the words are on one line, on the safe side
+	-- The fewest lines that fit between `x` and the first button in the way.
+	local function try(x: number, top: number, most: number, middle: boolean): boolean
+		for n = 1, most do
+			local low = top + (37 + 23 * n) * k
+			local right = math.min(Hud.free(low), wide) - 10
+			local w = math.min((right - x) / k, 760)
+			if w < 220 or n < most and (w - 60) * n < long + (n - 1) * 50 then continue end
+			w = math.min(w, math.max(300, long / n + 110))
+			ref.card.Size = UDim2.fromOffset(w, 0)
+			ref.card.Position = UDim2.fromOffset(if middle then math.max(x, math.min((wide - w * k) / 2, right - w * k)) else x, top)
+			return (w - 60) * n >= long + (n - 1) * 50
+		end
+		return false
+	end
+	if lessonX and lessonY then
+		if not try(lessonX + 8, y, 3, false) then try(LEFT, lessonY + 6, 5, false) end
+	elseif not (wanted and try(LEFT + GOAL * k + 10, y, 2, true)) then
+		ref.goal.Visible = false
+		try(LEFT, y, 5, true)
+	end
+end
 local function speaker(who: string): (string, Color3)
 	if who == "mentor" then return t("mentor." .. (temple or element)), Ui.TINT[temple or element] end
 	if who == "guardian" then return t("guardian." .. (temple or element)), Ui.TINT[temple or element] end
@@ -119,7 +153,7 @@ local function say()
 	local l = table.remove(queue, 1)
 	if not l then
 		left = 0
-		if ref.card then ref.card.Visible = false end
+		if ref.card then ref.card.Visible = false; place() end
 		return
 	end
 	screen()
@@ -128,6 +162,7 @@ local function say()
 	ref.who.Text, ref.who.TextColor3, ref.edge.Color = name, tint, tint
 	ref.says.Text = words
 	ref.card.Visible = true
+	place()
 	-- Time to read it: about 15 letters a second, a little less when more is waiting.
 	left = math.clamp(#words / 15 + 1, 2.2, 6.5) * (if #queue > 1 then 0.8 else 1)
 end
@@ -179,13 +214,13 @@ function Talk.message(kind: string, m: any)
 	elseif kind == "objective" then
 		screen()
 		ref.objective.Text = Text.get(m.key, m.args)
-		ref.goal.Visible = true
+		wanted = true
 	elseif kind == "step" then
 		screen()
 		sweepBosses()
 		lives, wave = m.lives, nil
 		if m.again then table.clear(queue); say() end
-		ref.goal.Visible = m.objective ~= nil
+		wanted = m.objective ~= nil
 		if m.objective then
 			ref.objective.Text = Text.get(m.objective)
 			ref.objective.TextColor3 = Ui.GOLD
@@ -209,7 +244,12 @@ function Talk.message(kind: string, m: any)
 	elseif kind == "safe" then
 		local i = FightClient.info()
 		if i and m.id == i.you then Hud.feed(t("safe", { n = m.n, of = m.of })) end
-	elseif kind == "lesson" then Coach.say(m) end
+	elseif kind == "lesson" then
+		screen()
+		Coach.at = Vector2.new(LEFT, math.max(70, Hud.under() + 10))
+		Coach.say(m)
+		place()
+	end
 end
 
 local tick = 0
@@ -227,15 +267,7 @@ function Talk.step(dt: number)
 	tick = 0.2
 	local i, now = FightClient.info(), Play.stage()
 	if not i or not now then return end
-	-- A lesson's card stands in the same place: the words go below it.
-	local coach = Players.LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("Coach")
-	local _, top = Hud.clear()
-	local y = top * workspace.CurrentCamera.ViewportSize.Y
-	-- In the middle where there is room, else beside the goal.
-	local wide, k = workspace.CurrentCamera.ViewportSize.X, (ref.card:FindFirstChildOfClass("UIScale") :: UIScale).Scale
-	local x = math.max((wide - 530 * k) / 2, if ref.goal.Visible then 34 + 330 * k else 0)
-	ref.card.Position = UDim2.fromOffset(math.min(x, wide - 530 * k - 12), if coach then 180 else math.max(84, y + 10))
-	ref.goal.Position = UDim2.fromOffset(24, math.max(70, y + 10))
+	place()
 	-- Tries, waves, how far the goal is: only what is true now.
 	local st, said = now.step, {}
 	if wave then table.insert(said, t("wave", { n = wave.n, of = wave.of })) end
@@ -254,7 +286,7 @@ end
 function Talk.clear()
 	table.clear(queue)
 	table.clear(bosses)
-	left, hush, lives, wave = 0, 0, nil, nil
+	left, hush, lives, wave, wanted = 0, 0, nil, nil, false
 	if gui then gui:Destroy(); gui = nil end
 	table.clear(ref)
 end
