@@ -49,7 +49,7 @@ return {
 		sway = { Bell = { 0, 0, 12, every = 2.2 }, Chain = { 14, 0, 0, every = 2 }, Head = { 0, 7, 0, every = 4 } }, walk = { LegL = { 26, 0, 0 }, LegR = { -26, 0, 0 }, Trunk = { 0, 0, 4 } },
 	},
 	on = {
-		ring = function(info: any, scene: any)
+		bells = function(info: any, scene: any)
 			scene.creature:pose({ "stunned" }, 0.3)
 			scene.shake(0.9)
 			scene.sound("fight")

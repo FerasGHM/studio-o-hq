@@ -7,7 +7,7 @@ return function(k: any, _chapter: any)
 	local _, _, ways = Parts.stairs()
 	for n, way in ways do
 		local s, hall = way.shaft, way.hall
-		local low, high = s.y - 18, hall.y + 30
+		local low, high = 0, hall.y + 30 -- down to the ground, for whoever falls all the way
 		local tall = high - low
 		-- The shaft's walls, 60 across, in courses of stone that step a little in and out.
 		for i = 0, 3 do
@@ -66,6 +66,6 @@ return function(k: any, _chapter: any)
 	k:gate("marble", 0, last.z - 26, 20, 20, 0, last.y); k:wall(0, last.y + 30, last.z - 25, 60, 34, 2)
 	k:block("glow", 0, last.y + 21, last.z - 34, 26, 24, 1, { solid = false, color = Color3.fromRGB(190, 226, 240), clear = 0.2 })
 	-- At the bottom: the flooded floor the climb starts above, and a wrecked raft.
-	k:block("hush", 0, 1.8, 0, 64, 2, 64, { solid = false, color = Color3.fromRGB(26, 62, 84) })
+	for _, w in ways do k:block("hush", 0, 1.8, w.shaft.z, 64, 2, 64, { solid = false, color = Color3.fromRGB(26, 62, 84) }) end
 	k:block("wood", -10, 6, 4, 9, 0.8, 6, { turn = 24, tilt = 8, solid = false }); k:block("wood", 6, 5.4, -8, 7, 0.8, 5, { turn = -40, roll = 9, solid = false })
 end

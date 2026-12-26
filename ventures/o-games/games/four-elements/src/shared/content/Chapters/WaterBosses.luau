@@ -96,7 +96,7 @@ local function bells(b: any)
 	if all and b.mode ~= "shift" then
 		for i in Bosses.BELLS do s:set("bell" .. i, false) end
 		b:open(STUN, 1.5)
-		b:say("ring", { time = STUN })
+		b:say("bells", { time = STUN })
 	end
 end
 local function bombs(marks: number): Pattern.Attack
@@ -155,7 +155,7 @@ local function pool(b: any, n: number): any
 end
 local HEAD = { x = 0, z = -42 } -- where it rests its head in the last phase
 Bosses.Leviathan = {
-	id = "Leviathan", name = "story.guardian.Water", element = "Water", health = 1100, size = 6,
+	id = "Leviathan", name = "story.guardian.Water", element = "Water", health = 1050, size = 6,
 	phases = {
 		{
 			untilHealth = 0.62, closed = 0, y = -20, rest = 1, hint = "story.Water9.hint1", enter = function(b) platforms(b, true) end,
