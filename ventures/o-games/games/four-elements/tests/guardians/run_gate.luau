@@ -2,7 +2,6 @@
 -- The lobby side: who may start a fight, what the ticket says, and the clear-time boards.
 local C = require("../lib/check")
 local fake = require("./fake")
-local Levels = require("../../src/shared/content/Guardians/Levels")
 local Profile = require("../../src/shared/economy/Profile")
 
 -- Starting a fight
@@ -35,9 +34,9 @@ do
 	C.that("a second press does nothing", start(b, "EmberFox", "Challenger") == false and #sent == 1)
 	for _, fn in later do fn() end
 	C.that("a closed level is refused", start(a, "EmberFox", "Champion") == false and #sent == 1 and told[1][2] == "guardians.closed")
-	Levels.clear(saves[a], "EmberFox", "Challenger", 100)
+	saves[a].guardians["EmberFox:Challenger"] = 100
 	C.that("and names who has not opened it", start(a, "EmberFox", "Champion") == false and told[2][3].name == "P2")
-	Levels.clear(saves[b], "EmberFox", "Challenger", 100)
+	saves[b].guardians["EmberFox:Challenger"] = 100
 	C.that("opens once everyone has beaten the level before", start(a, "EmberFox", "Champion") == true)
 	for _, fn in later do fn() end
 	C.that("an unknown Guardian is refused", start(a, "Firebird", "Challenger") == false)

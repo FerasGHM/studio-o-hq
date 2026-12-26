@@ -6,7 +6,7 @@
 local Run = {}
 Run.__index = Run
 
-export type Rules = { players: number, health: number, player: number, knockouts: number, revives: number, seconds: number, returnSeconds: number, reviveSeconds: number, reviveHealth: number, reviveRange: number }
+export type Rules = { players: number, player: number, knockouts: number, revives: number, seconds: number, returnSeconds: number, reviveSeconds: number, reviveHealth: number, reviveRange: number }
 -- up | returning: comes back by themselves | out: needs a teammate | left: gone from the server
 export type Mate = { state: string, left: number, t: number, by: number?, progress: number }
 export type Place = { x: number, z: number, still: boolean } -- still: not attacking, dashing or stunned
@@ -15,7 +15,7 @@ export type Place = { x: number, z: number, still: boolean } -- still: not attac
 function Run.rules(scaling: any, level: string, players: number): Rules
 	local l = scaling[level]
 	return {
-		players = players, health = l.health[players], player = l.player[players], knockouts = l.knockouts[players], revives = l.revives[players],
+		players = players, player = l.player[players], knockouts = l.knockouts[players], revives = l.revives[players],
 		seconds = l.seconds,
 		returnSeconds = scaling.ReturnSeconds, reviveSeconds = scaling.ReviveSeconds, reviveHealth = scaling.ReviveHealth, reviveRange = scaling.ReviveRange,
 	}

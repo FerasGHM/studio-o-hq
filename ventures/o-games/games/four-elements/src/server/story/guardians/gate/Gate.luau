@@ -11,6 +11,7 @@ local Travel = require(Server.common.Travel)
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Levels = require(Shared.content.Guardians.Levels)
 local Net = require(Shared.api.Net)
+local Rewards = require(Shared.economy.Rewards)
 local Types = require(Shared.api.Types)
 local Times = require(script.Parent.Times)
 local Gate = {}
@@ -25,7 +26,7 @@ function Gate.start(party: (Player) -> { Player })
 		for _, mate in team do
 			local save = Data.get(mate)
 			if not save or leaving[mate] then return false end
-			if not Levels.open(save, guardian, level) then
+			if not Rewards.guardianOpen(save, guardian, level) then
 				-- Everyone in the party needs the level open.
 				Net.Toast:FireClient(p, "guardians.closed", { name = mate.Name })
 				return false

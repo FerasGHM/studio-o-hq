@@ -6,6 +6,10 @@ local Scaling = require("../../src/shared/content/Guardians/Scaling")
 local Levels = require("../../src/shared/content/Guardians/Levels")
 local Looks = require("../../src/shared/content/Looks")
 local Profile = require("../../src/shared/economy/Profile")
+local Rewards = require("../../src/shared/economy/Rewards")
+local Build = require("../../src/shared/content/Guardians/Build")
+local Pattern = require("../../src/shared/story/Pattern")
+local Text = require("../../src/shared/api/Text")
 
 local function new(level: string, n: number): (any, { [number]: Run.Place })
 	local ids, at = {}, {} :: { [number]: Run.Place }
@@ -22,15 +26,11 @@ end
 -- Numbers
 for _, level in Levels.LEVELS do
 	local good = true
-	for n = 1, 4 do
-		local r = Run.rules(Scaling, level, n)
-		if n > 1 then
-			local b = Run.rules(Scaling, level, n - 1)
-			-- More health than a smaller team faces, but less for each player to take off.
-			if not (r.health > b.health and r.health / n < b.health / (n - 1) and r.player < b.player and r.revives > b.revives) then good = false end
-		elseif r.revives ~= 0 or r.health ~= 1 or r.player ~= 1 then good = false end
+	for n = 2, 4 do
+		local r, b = Run.rules(Scaling, level, n), Run.rules(Scaling, level, n - 1)
+		if not (r.player < b.player and r.revives > b.revives and r.knockouts <= b.knockouts) then good = false end
 	end
-	C.that(level .. " grows with the team, slower than the team", good)
+	C.that(level .. ": a bigger team has less health each and more revives", good and Run.rules(Scaling, level, 1).revives == 0 and Run.rules(Scaling, level, 1).player == 1)
 end
 
 -- Alone
@@ -100,27 +100,48 @@ do
 	C.that("a win stays a win", run.result == "won")
 end
 
--- Levels and rewards
+-- Levels, looks and pay
 do
-	local p = Profile.new("Fire") :: any
-	C.that("Challenger is open from the start, the rest is not", Levels.open(p, "SandWyrm", "Challenger") and not Levels.open(p, "SandWyrm", "Champion") and not Levels.open(p, "SandWyrm", "Legend"))
-	C.that("unknown fights are refused", not Levels.open(p, "Firebird", "Challenger") and Levels.parse("SandWyrm:Easy") == nil and Levels.parse("x") == nil and Levels.parse("SandWyrm:Legend") == "SandWyrm")
-	local r = Levels.clear(p, "SandWyrm", "Challenger", 200)
-	C.that("first clear: 1,000 and the look", r.first and r.essence == 1000 and p.essence == 1000 and r.look == "Dune" and p.looks.owned.Dune and not r.record)
-	C.that("opens the next level of that Guardian only", Levels.open(p, "SandWyrm", "Champion") and not Levels.open(p, "SandWyrm", "Legend") and not Levels.open(p, "EmberFox", "Champion"))
-	r = Levels.clear(p, "SandWyrm", "Challenger", 210)
-	C.that("again, slower: 120 and the best time stays", r.essence == 120 and r.look == nil and not r.first and not r.record and p.guardians["SandWyrm:Challenger"] == 200)
-	r = Levels.clear(p, "SandWyrm", "Challenger", 150)
-	C.that("again, faster: a new best", r.record and r.best == 150)
-	local all = Profile.new("Air") :: any
-	local looks = {}
-	for _, g in Levels.GUARDIANS do for _, l in Levels.LEVELS do
-		C.that(g .. " " .. l .. " opens in turn", Levels.open(all, g, l))
-		looks[(Levels.clear(all, g, l, 100)).look :: string] = true
+	C.that("only real fights have a name", Levels.parse("SandWyrm:Easy") == nil and Levels.parse("Firebird:Legend") == nil and Levels.parse("x") == nil and Levels.parse(Levels.key("SandWyrm", "Legend")) == "SandWyrm")
+	local p = Profile.new("Air") :: any
+	local looks, turn = {}, true
+	for _, g in Levels.GUARDIANS do for n, l in Levels.LEVELS do
+		if not Rewards.guardianOpen(p, g, l) or (n < 3 and Rewards.guardianOpen(p, g, Levels.LEVELS[n + 1])) then turn = false end
+		local look = Levels.look(g, l)
+		Rewards.guardian(p, g, l, { cleared = true, seconds = 100 }, look)
+		if p.looks.owned[look] and Looks.ById[look].from == "guardian" then table.insert(looks, look) end
 	end end
-	local n = 0
-	for id in looks do if Looks.ById[id] and Looks.ById[id].from == "guardian" then n += 1 end end
-	C.that("twelve first clears pay 20,000 and give twelve looks", all.essence == 20000 and n == 12, all.essence)
-	C.that("nothing that affects a fight", #all.elements == 1 and all.slots == 1 and #Profile.problems(all) == 0)
+	C.that("each level opens the next", turn)
+	C.that("twelve first clears pay 20,000 and give twelve looks", p.essence == 20000 and #looks == 12, p.essence)
+	C.that("and nothing that affects a fight", #p.elements == 1 and p.slots == 1 and #Profile.problems(p) == 0)
+end
+
+-- The four Guardians
+for _, g in Levels.GUARDIANS do
+	local wrong, seen = {}, {}
+	for _, l in Levels.LEVELS do
+		for n = 1, 4 do
+			local d = Build.def(g, l, n)
+			for _, text in Pattern.check(d) do table.insert(wrong, l .. n .. " " .. text) end
+			for i, p in d.phases do
+				local group, first = 0, {}
+				for _, a in p.attacks do
+					if a.minPlayers then group += 1; first[a.pose or a.id] = true end
+					if a.delay / Build.speed(l) < Scaling.Telegraph then table.insert(wrong, a.id .. " too fast at " .. l) end
+					seen[l .. n .. i] = #p.attacks
+				end
+				local kinds = 0
+				for _ in first do kinds += 1 end
+				if kinds ~= Scaling[l].groupAttacks[n] or group ~= Scaling[l].groupTurns[n] then table.insert(wrong, l .. n .. " group attacks") end
+				if Text.get(p.hint :: string) == p.hint then table.insert(wrong, "no words for " .. tostring(p.hint)) end
+			end
+			if n > 1 then
+				local before = Build.def(g, l, n - 1)
+				if d.health <= before.health or d.health / n >= before.health / (n - 1) then table.insert(wrong, l .. n .. " health") end
+			end
+		end
+	end
+	for i = 1, 3 do if seen["Champion1" .. i] <= seen["Challenger1" .. i] then table.insert(wrong, "Champion adds nothing to phase " .. i) end end
+	C.that(g .. " keeps the plan's rules at every level and team size", #Build.ById[g].phases == 3 and #wrong == 0, table.concat(wrong, "; "))
 end
 C.done()

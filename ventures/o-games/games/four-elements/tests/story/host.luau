@@ -28,20 +28,16 @@ function Host.new(opts: any): any
 	local rng = Host.rng(opts.seed or 1)
 	local grid = opts.grid or Map.SIZE
 	local fight: any = Fight.new(Arena.new(grid, grid, opts.ground or Map.baseAt), rng)
-	fight.edge = opts.edge
+	if opts.edge then fight.edge = opts.edge end
 	Compat.on(fight)
 	return setmetatable({ fight = fight, rng = rng, hook = opts.hook or {}, half = opts.half or grid * 2 - 4, brains = {}, vel = {}, inputs = {}, counts = {}, bosses = {}, t = 0, events = {} }, Host)
 end
 
 -- brain: anything with :input(host, me, dt) -> Input (a jump field is allowed), or nil for a statue.
 function Host.add(self: any, team: number, elements: { string }, brain: any?, at: { number }?): any
-	local loadout, ults = {}, {}
-	for _, e in elements do
-		loadout[e] = {}
-		for _, id in Skills.of("skill", e, "basic") do if Moves.ById[id] then table.insert(loadout[e], id) end end
-		ults[e] = Skills.of("ult", e, "basic")[1]
-	end
-	local f = self.fight:add(team, elements, loadout, ults)
+	local sets = {}
+	for n, e in elements do sets[n] = { skills = Skills.of("skill", e, "basic"), ult = Skills.of("ult", e, "basic")[1], lead = e } end
+	local f = self.fight:add(team, { sets = sets })
 	f.x, f.z = if at then at[1] else 0, if at then at[2] else 0
 	self.brains[f.id], self.vel[f.id] = brain, { x = 0, y = 0, z = 0, t = 0 }
 	return f

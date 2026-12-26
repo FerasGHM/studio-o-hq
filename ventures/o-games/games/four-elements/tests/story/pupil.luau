@@ -118,7 +118,7 @@ function Pupil.fight(self: any, me: any, foe: any, gap: number, out: any, dt: nu
 	self.press = 0.32 - 0.02 * self.level + self.rng() * 0.15
 	if me.ult >= 100 and me.grounded and gap < 8 then out.ult = true; return end
 	if self.rng() < 0.35 then
-		local list = me.loadout[me.element]
+		local list = me.sets[me.set].skills
 		local k = math.floor(self.rng() * #list) + 1
 		local m = Moves.ById[list[k]]
 		if m and not me.cds[list[k]] and me.energy >= m.energy and gap < m.shape.range + (m.shape.radius or 0) then out.skill = k; return end
