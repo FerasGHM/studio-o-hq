@@ -26,7 +26,7 @@ Target: first hit landed within 60 seconds of joining, lobby reached within 5 mi
 | Guardian Fight, first clear of each Guardian at each level | Challenger 1,000, Champion 1,500, Legend 2,500 |
 | Guardian Fight, repeat clear | 120 |
 | Season pass, free track | 6,000 across a season |
-| Multipliers on match earnings | Party with a friend +10%; VIP +20%; Double Essence boost x2 |
+| Multipliers on match earnings | Party with a friend +10%; VIP +20%; Double Essence boost x2 (shop.md) |
 
 Target: about 2,000 an hour for an active player. Leaving early pays nothing. A player who does not move for 30 s is removed.
 
@@ -56,16 +56,14 @@ Checked by the headless economy run, then by live data.
 | Second ultimate | 30 minutes |
 | Second set slot (10 fights) | 40 minutes of battles |
 | Second element | About 1 hour through Story Act I, or 1.5 hours of battles |
-| Third set slot (60 fights) | About 4 hours |
 | Third element | About 8 hours |
-| Fourth set slot (150 fights) | About 10 hours |
 | Fourth element | About 18 hours |
 | Every skill and ultimate | About 40 hours |
 
 After that the reasons to play are mastery, rank, seasons, Guardian Fights, events and limited drops.
 
 ## Set slots
-Slot 1 at the start; slots 2, 3 and 4 at 10, 60 and 150 fights played. This is the only way to get them.
+Slot 1 at the start, slot 2 at 10 fights played. This is the only way to get it. Slots 3 and 4 are not in the game at launch.
 
 ## Mastery
 One track per element. 10 points for each match or chapter in which that element's skills were used, plus 1 for each of its skills that landed.

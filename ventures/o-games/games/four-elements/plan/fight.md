@@ -3,7 +3,7 @@
 How a fight works. What a player owns and how they get it is in PLAN.md and progression.md, not here. Builds on `src/shared/Fight.luau`, `Moves.luau`, `Arena.luau`. Existing combo limits, damage scaling, escape dash, air chase and slam rules stay.
 
 ## Buttons
-Strike, guard, dash, jump, skill 1, skill 2, skill 3, ultimate, and up to four set tabs (the old element tabs, top right). A player with one set sees no tabs.
+Strike, guard, dash, jump, skill 1, skill 2, skill 3, ultimate, and the set tabs (the old element tabs, top right; two at launch). A player with one set sees no tabs.
 
 ## The six resources
 Every fighter has the same six, whatever they own. These are the existing values in `Fight.K`.
@@ -33,14 +33,26 @@ Energy is the one that matters most for fairness: it is a single pool for all of
 ### What keeps switching fair for a player with fewer sets
 1. One energy pool, shared cooldowns for a skill that sits in two sets, and one ultimate meter (table above).
 2. **Duel parity.** In 1v1, casual and ranked, both players fight with the lower of their two set counts. Each picks which of their sets to bring on the versus screen (10 s).
-3. Set slots come only from fights played, so they track experience and cannot be bought.
-4. **Telemetry check.** Win rate by set count at equal rating is tracked. If players with 4 sets beat players with 1 set of the same rating more than 55% of the time in Teams or Brawl, parity is extended to those modes.
+3. The second set slot comes from fights played, so it tracks experience and cannot be bought.
+4. **Telemetry check.** Win rate by set count at equal rating is tracked. If players with 2 sets beat players with 1 set of the same rating more than 55% of the time in Teams or Brawl, parity is extended to those modes.
 
 ## Strikes and attunement
 - Four strike chains exist, one per element, each a 4-hit chain with its own finisher: Fire knocks away and knocks down, Water pulls in, Earth launches high and hits hardest, Air is fastest and launches.
 - The player's strikes use the current set's lead element at the start of a round and after a switch, then the element of the last skill used.
 - Hands and aura show the attuned element at all times so the opponent can read which finisher is coming.
 - A landed strike cancels into any skill or a set switch.
+
+## Combo rules
+These apply to every sequence of hits, whatever it is made of, so they also stop combos nobody has found yet. Why they exist is in balance.md.
+- **Shrinking stun and damage:** each further hit in a combo stuns for less time and does less damage (existing).
+- **Time limit:** a combo is forced to end in a knockdown after 6.5 s (existing).
+- **Faster falling:** a launched fighter falls faster the longer they are kept in the air.
+- **No repeats:** a skill that lands a second time in the same combo has half its stun and no pull, push or lift.
+- **Damage ceiling:** one combo removes at most half of a full health bar.
+- **Escape:** the defender can break out of any combo at any moment, once every 16 s (existing). The attacker can see whether the defender's escape is ready.
+- **Getting up:** 0.5 s of protection after a knockdown (existing).
+- **Ultimate protection:** a fighter who was held in an ultimate scene cannot be caught by another ultimate for 5 s.
+- **Missing costs:** every skill with 10 or more damage that misses or is perfectly guarded leaves its user unable to act for at least 0.3 s.
 
 ## Defence
 - **Guard (hold):** blocks strikes and most skills from the front; guard-break skills go through.

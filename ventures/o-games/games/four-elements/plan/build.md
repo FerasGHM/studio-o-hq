@@ -44,7 +44,7 @@ The Auditor sees A, B and the reference side by side without labels and scores p
 
 ### Player data
 - One profile per player in a DataStore, loaded with session locking (ProfileStore) so two servers never write the same player.
-- Schema version 3: owned elements, skills, ultimates; sets (up to 4: three skill ids, ultimate id, lead element, name); Essence; fights played; mastery points per element; story progress and stars per chapter; Guardian Fight clears per Guardian and level; event rewards claimed; cosmetics owned and equipped; passes; season points and claimed tiers; quest state; rating per ranked mode; stats window of the last 50 fights; settings. Migrations from v2 are written and tested.
+- Schema version 3: owned elements, skills, ultimates; sets (2 at launch, the schema allows 4: three skill ids, ultimate id, lead element, name); Essence; fights played; mastery points per element; story progress and stars per chapter; Guardian Fight clears per Guardian and level; event rewards claimed; cosmetics owned and equipped; passes; season points and claimed tiers; quest state; rating per ranked mode; stats window of the last 50 fights; settings. Migrations from v2 are written and tested.
 - Purchases: every Robux product is granted inside `ProcessReceipt`, recorded by purchase id, and safe to run twice.
 - Leaderboards (ranked, Guardian Fights) in ordered DataStores, refreshed at most once a minute per server.
 
@@ -78,7 +78,7 @@ Agents on a lower model build this. Each agent owns one folder, works from the w
 **Stage 1, in parallel.**
 | Stream | Delivers | Done when |
 |---|---|---|
-| A. Fight | Sets, mid-fight switching and its fairness rules, attunement, four new skills, telegraph rule, team and many-fighter rules | Headless: balance run within the 45 to 55% band for basic-only sets; no infinite combos; 1-set versus 4-set win rate reported |
+| A. Fight | Sets, mid-fight switching and its fairness rules, attunement, four new skills, telegraph rule, combo rules, team and many-fighter rules, the infinite-search test (balance.md) | Headless: balance run within the 45 to 55% band for basic-only sets; the infinite search finds nothing over 6.5 s or half a health bar; 1-set versus 2-set win rate reported |
 | B. Progression | Essence earn and spend, fights-played gates, mastery, titles, quests, rank, save and migration | Economy run hits the pace table within 15% |
 | C. Lobby | Plaza, four temples, Event Ground, all stations, menu, Choice Room | Every station reachable in 3 taps from the menu; 30 players at 30 fps on the lowest tier |
 | D. Modes | Queues, reserved servers, bots fill, Duel, Teams, Brawl, Crown, private-server panel, arenas | Bot load test per mode inside the frame budget; a match always starts within 25 s |
