@@ -3,6 +3,7 @@
 -- Every change eases over at least a tenth of a second, so nothing ever strobes.
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
+local Tempo = require(script.Parent.Tempo)
 local Sky = {}
 type Mood = { clock: number, bright: number, expose: number, ambient: Color3, outdoor: Color3, air: Color3, decay: Color3, density: number, haze: number, glare: number, tint: Color3, sat: number, contrast: number, bloom: number }
 local C = Color3.fromRGB
@@ -31,6 +32,7 @@ local function apply(m: Mood, time: number)
 end
 -- Shift to an element's sky within `rise`, stay for `stay`, then go home over `fall`.
 function Sky.mood(element: string, rise: number, stay: number, fall: number)
+	if Tempo.quiet() then return end -- a scene between others leaves your sky alone
 	local air, grade, bloom = parts()
 	if not air or not grade or not bloom then return end
 	if not base then
@@ -44,6 +46,7 @@ end
 -- A short dip in the light under a heavy blow, so the power looks brighter than the day.
 -- `grey` drains the colour instead, so only the blow has any.
 function Sky.dim(depth: number, hold: number, grey: number?)
+	if Tempo.quiet() then return end
 	local cam = workspace.CurrentCamera
 	local shade = cam:FindFirstChild("Dim") :: ColorCorrectionEffect?
 	if not shade then
@@ -58,6 +61,7 @@ function Sky.dim(depth: number, hold: number, grey: number?)
 end
 -- The world falls back behind a great move: darker by `depth`, washed with the element.
 function Sky.veil(color: Color3, depth: number, rise: number, stay: number, fall: number)
+	if Tempo.quiet() then return end
 	local cam = workspace.CurrentCamera
 	local shade = cam:FindFirstChild("Veil") :: ColorCorrectionEffect?
 	if not shade then

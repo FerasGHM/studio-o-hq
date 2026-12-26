@@ -3,6 +3,7 @@
 -- always hands control back; the strongest shot wins. Kept off with "reduced camera motion".
 local Anim = require(script.Parent.Anim)
 local Quality = require(script.Parent.Quality)
+local Tempo = require(script.Parent.Tempo)
 local Director = { fov = 0, roll = 0, reach = 74 } -- reach: how far from the arena's middle a camera may stand; Ground sets it
 
 export type Stage = { me: Vector3, foe: Vector3, dir: Vector3, side: Vector3, gap: number, origin: Vector3 }
@@ -23,7 +24,7 @@ local UP = Vector3.yAxis
 
 local function ease(k: number): number return k * k * (3 - 2 * k) end
 function Director.play(path: Path, time: number, rank: number, fade: number?, back: number?, always: boolean?)
-	if Quality.calm and not always then return end
+	if (Quality.calm and not always) or Tempo.quiet() then return end
 	if shot and shot.rank > rank then return end
 	-- The small shots of ordinary blows keep a breath between them; a stronger shot may always take over.
 	local now = os.clock()
@@ -143,11 +144,16 @@ function Director.wide(time: number?)
 	end, time or 0.5, 4, 0.12, 0.3)
 end
 -- Half a turn round the one gathering power.
+-- Sets off gently and stands still for the last tenth of a second.
+local function turn(k: number): number
+	local x = math.clamp(k / 0.88, 0, 1)
+	return x * x * (3 - 2 * x)
+end
 function Director.orbit(mine: boolean, time: number)
 	Director.play(function(k, s)
 		local who, face = if mine then s.me else s.foe, if mine then s.dir else -s.dir
 		-- Starts beside their face and swings round behind, on the side away from the opponent.
-		local a = CFrame.fromAxisAngle(UP, math.rad(-74 - 58 * ease(k)))
+		local a = CFrame.fromAxisAngle(UP, math.rad(-74 - 58 * turn(k)))
 		return who + a:VectorToWorldSpace(face) * (8.5 + 3 * k) + UP * (-1.6 + 2.4 * k), who + UP * (1.4 + 2 * k), 6, 5 * (1 - k)
 	end, time, 6, 0.14, 0.28)
 end

@@ -5,9 +5,9 @@
 -- A look never changes a shape, a size, a timing or a windup.
 -- product = the number Roblox gives the look once it is created there as a developer product; 0 = not yet.
 -- ready = it is drawn, and can be tried on. Nothing is sold before both are filled in.
+-- Every look below is drawn by now (client/looks; tests/shop/run-looks checks it); set ready to false for a new one.
 export type Look = { id: string, name: string, place: string, from: string, robux: number?, limited: boolean?, product: number, ready: boolean }
 local PRODUCT: { [string]: number } = {} -- look id -> developer product number
-local READY: { [string]: boolean } = {} -- look id -> true
 -- Limited items and the free Founder looks end this many days after the public launch, for good.
 -- LAUNCH = unix time of the launch. While it is 0 the limited items are not sold: Roblox does not allow
 -- calling something limited when it is not.
@@ -16,7 +16,7 @@ local LIMITED_UNTIL = if LAUNCH > 0 then LAUNCH + LIMITED_DAYS * 86400 else 0
 local GROUP = 0 -- the number of our Roblox group, for the joining reward; 0 = no group yet
 local L: { Look } = {}
 local function add(place: string, from: string, robux: number?, names: { { string } }, limited: boolean?)
-	for _, n in names do table.insert(L, { id = n[1], name = n[2] or n[1], place = place, from = from, robux = robux, limited = limited, product = PRODUCT[n[1]] or 0, ready = READY[n[1]] == true }) end
+	for _, n in names do table.insert(L, { id = n[1], name = n[2] or n[1], place = place, from = from, robux = robux, limited = limited, product = PRODUCT[n[1]] or 0, ready = true }) end
 end
 for _, t in {
 	{ "Fire", "DragonLantern", "Dragon Lantern", 249 }, { "Water", "KoiStream", "Koi Stream", 249 }, { "Earth", "CrystalVein", "Crystal Vein", 249 }, { "Air", "CherryBlossom", "Cherry Blossom", 249 },

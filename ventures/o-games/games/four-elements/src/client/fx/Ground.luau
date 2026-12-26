@@ -108,6 +108,11 @@ local function sinkRock(t: Tile)
 	t.rock = nil
 end
 
+-- Where the raised wall of a cell stands (its foot), if it stands.
+function Ground.wallAt(cell: number): Vector3?
+	local t = walls[cell]
+	return if t then t.at else nil
+end
 -- Rock between the camera and a fighter turns to glass, so a wall never hides the fight.
 function Ground.see(eye: Vector3, ...: Vector3)
 	local ends = { ... }

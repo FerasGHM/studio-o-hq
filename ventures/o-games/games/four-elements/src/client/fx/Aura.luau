@@ -3,12 +3,12 @@
 -- heat at the feet when sprinting, a kick of the element on every jump, and heavy landings.
 local RunService = game:GetService("RunService")
 local Grand = require(script.Parent.Grand)
+local Palette = require(script.Parent.Palette)
 local Quality = require(script.Parent.Quality)
 local Tempo = require(script.Parent.Tempo)
 local Aura = {}
 type One = { model: Model, element: string, power: number, shown: number, surge: number, eyes: { ParticleEmitter }, hands: { ParticleEmitter }, feet: ParticleEmitter?, body: ParticleEmitter?, light: PointLight?, bits: { Instance }, ghosts: number, ghostAt: number, head: Instance? }
 local all: { [Model]: One } = {}
-local INK = Grand.INK
 local UPWARD = Grand.UPWARD
 local FLAT = Vector3.new(1, 0, 1)
 -- How much each element's haze adds light rather than covering what is behind it.
@@ -20,7 +20,7 @@ local function clear(o: One)
 end
 local function dress(o: One)
 	clear(o)
-	local ink, fire = INK[o.element], o.element == "Fire"
+	local ink, fire = Palette.of(o.element, o.model).ink, o.element == "Fire"
 	local function on(part: BasePart, cf: CFrame, s: Grand.Spray): ParticleEmitter
 		local a = Grand.spot(part, cf)
 		table.insert(o.bits, a)
@@ -64,6 +64,8 @@ function Aura.element(model: Model, e: string)
 	local o = all[model]
 	if o and o.element ~= e then o.element = e; dress(o) end
 end
+-- After another theme is put on (Palette.wear).
+function Aura.refresh(model: Model) if all[model] then dress(all[model]) end end
 -- 0 to 1: how close this fighter is to an ultimate.
 function Aura.power(model: Model, k: number) if all[model] then all[model].power = k end end
 -- Everything lit at full for a moment, as when an attack gathers.
@@ -91,7 +93,7 @@ function Aura.fade(model: Model, time: number)
 end
 -- A burning copy of the body, left behind in the pose it had.
 function Aura.ghost(model: Model, element: string, time: number, clear0: number?)
-	local ink = INK[element]
+	local ink = Palette.of(element, model).ink
 	-- Air's ink is nearly white, and neon white hides the fighter in front of it.
 	local pale = element == "Air"
 	clear0 = math.max(clear0 or 0.35, if pale then 0.62 else 0)
@@ -118,15 +120,18 @@ function Aura.ghosts(model: Model, n: number) if all[model] then all[model].ghos
 function Aura.jump(model: Model)
 	local o, root = all[model], model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not o or not root then return end
+	Palette.hand = { model = model, element = o.element }
 	local foot = CFrame.new(root.Position - Vector3.new(0, 2.7, 0))
 	Grand.shock(foot * UPWARD, o.element, 9, 0.3, 0.2)
 	Grand.body(foot * CFrame.Angles(-math.pi / 2, 0, 0), o.element, 7, 1.7, 16, 60, 0.35, 2)
 	if o.element == "Earth" then Grand.debris(foot.Position, 6, 1.5, 12) elseif o.element == "Fire" then Grand.sparks(foot * UPWARD, "Fire", 8, 22, 60, 30, 0.5) end
+	Palette.hand = nil
 end
 -- `force`: how hard, 0 to 1.
 function Aura.land(model: Model, force: number)
 	local o, root = all[model], model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not o or not root then return end
+	Palette.hand = { model = model, element = o.element }
 	local foot = root.Position - Vector3.new(0, 2.85, 0)
 	Grand.shock(CFrame.new(foot + Vector3.new(0, 0.2, 0)) * UPWARD, o.element, 7 + 12 * force, 0.32, 0.1)
 	Grand.smoke(CFrame.new(foot) * UPWARD, 3 + 5 * force, 1.6 + 2 * force, 8 + 10 * force, 85, 0.7, Color3.fromRGB(150, 132, 112))
@@ -134,6 +139,7 @@ function Aura.land(model: Model, force: number)
 		Grand.cracks(foot + Vector3.new(0, 0.1, 0), o.element, 3.5 + 5 * force, 6, 1.1)
 		Grand.debris(foot, 4 + 6 * force, 2, 12 + 12 * force)
 	end
+	Palette.hand = nil
 end
 
 RunService.RenderStepped:Connect(function(dt)
