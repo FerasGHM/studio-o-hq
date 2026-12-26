@@ -7,6 +7,8 @@ local WREN = "story.mentor.Air"
 -- The mountain wind enters at the north end and runs down one lane. At three crossings it can turn off
 -- through shutters to a mill, or out through a gap in the wall. It goes through every open shutter it
 -- reaches, and a mill winds up its cable only while all the wind reaches it: nothing may leak.
+-- Later the wind turns round and comes up the lane from the south, and at last all three cables must be
+-- wound at once: a mill without wind slowly lets its cable out again.
 type Way = { from: string, shutter: string?, to: string, ribbon: { number } }
 local CROSS = { A = -26, B = 6, C = 38 }
 local WAYS: { Way } = {
@@ -14,6 +16,7 @@ local WAYS: { Way } = {
 	{ from = "A", shutter = "a", to = "mill1", ribbon = { -23, -26, 46, 6 } }, { from = "A", shutter = "b", to = "gap", ribbon = { 28, -26, 56, 6 } }, { from = "A", shutter = "c", to = "B", ribbon = { 0, -10, 6, 32 } },
 	{ from = "B", shutter = "d", to = "mill2", ribbon = { 23, 6, 46, 6 } }, { from = "B", shutter = "e", to = "gap", ribbon = { -28, 6, 56, 6 } }, { from = "B", shutter = "f", to = "C", ribbon = { 0, 22, 6, 32 } },
 	{ from = "C", shutter = "g", to = "mill3", ribbon = { -23, 38, 46, 6 } }, { from = "C", shutter = "h", to = "gap", ribbon = { 28, 38, 56, 6 } },
+	{ from = "south", to = "C", ribbon = { 0, 52, 6, 22 } },
 }
 local SHUTTERS: { [string]: any } = {
 	a = { x = -16, z = CROSS.A, side = true }, b = { x = 16, z = CROSS.A, side = true, open = true }, c = { x = 0, z = -10, open = true },
@@ -37,10 +40,13 @@ for n, w in WAYS do
 end
 
 -- Where the wind gets to with the shutters as they are.
-local function blows(open: (string) -> boolean): ({ [string]: boolean }, { [number]: boolean })
-	local at, through = { north = true } :: { [string]: boolean }, {}
-	for n, w in WAYS do -- in the order of the lane, so one pass is enough
-		if at[w.from] and (not w.shutter or open(w.shutter)) then at[w.to], through[n] = true, true end
+local function blows(from: string, open: (string) -> boolean): ({ [string]: boolean }, { [number]: boolean })
+	local at, through = { [from] = true } :: { [string]: boolean }, {}
+	for _ = 1, 4 do -- the lane has four pieces, and the wind may run along it either way
+		for n, w in WAYS do
+			if w.from == "north" and from ~= "north" or w.from == "south" and from ~= "south" or w.shutter and not open(w.shutter) then continue end
+			if at[w.from] or CROSS[w.to] and at[w.to] then at[w.from], at[w.to], through[n] = true, true, true end
+		end
 	end
 	return at, through
 end
@@ -49,13 +55,13 @@ local function alone(at: { [string]: boolean }, mill: number): boolean
 	for n = 1, 3 do if n ~= mill and at["mill" .. n] then return false end end
 	return true
 end
-local function mill(n: number, solution: { [string]: boolean }, order: { string }): (any, any, any, any)
+local function mill(n: number, solution: { [string]: boolean }, order: { string }, from: string): (any, any, any, any)
 	local function start(stage: any)
 		stage.data.full = 0
 		for i = 1, n - 1 do stage:set("mill" .. i, true) end
 	end
 	local function each(stage: any, dt: number)
-		local at, through = blows(function(id) return stage:on(id) end)
+		local at, through = blows(from, function(id) return stage:on(id) end)
 		for i in WAYS do stage:solid("wind" .. i, through[i] == true) end
 		local full = alone(at, n)
 		stage:set("mill" .. n, full or stage.data.full >= WIND_UP)
@@ -72,10 +78,53 @@ local function mill(n: number, solution: { [string]: boolean }, order: { string 
 	end
 	return start, each, solved, solve
 end
+-- All three at once, with the wind from the south. ENOUGH = what each must hold at the same moment.
+local FULL, ENOUGH, SLIP = 10, 4, 0.11
+local SOUTH: { { [string]: boolean } } = { { f = true, c = true, a = true }, { f = true, d = true }, { g = true } }
+local SHUT_FIRST = { "h", "e", "b", "g", "f", "c", "d", "a" }
+local function allThree(more: any): any
+	local st: any = { objective = "story.Air3.6", checkpoint = true, hint = "story.Air3.hint6" }
+	st.start = function(stage: any)
+		stage.data.wound, stage.data.aim = { 0, 0, 0 }, nil
+		for i = 1, 3 do stage:set("mill" .. i, false) end
+	end
+	st.each = function(stage: any, dt: number)
+		local wound = stage.data.wound
+		local at, through = blows("south", function(id) return stage:on(id) end)
+		for i in WAYS do stage:solid("wind" .. i, through[i] == true) end
+		for i = 1, 3 do
+			local before = wound[i]
+			wound[i] = if alone(at, i) then math.min(FULL, before + dt) else math.max(0, before - SLIP * dt)
+			stage:set("mill" .. i, wound[i] >= ENOUGH)
+			if before >= ENOUGH and wound[i] < ENOUGH then stage:line({ who = WREN, key = "story.Air3.slips" }) end
+		end
+	end
+	st.solved = function(stage: any): boolean
+		for i = 1, 3 do if stage.data.wound[i] < ENOUGH then return false end end
+		return true
+	end
+	st.solve = function(stage: any, _me: any): any
+		local d = stage.data
+		if d.aim and d.wound[d.aim] >= FULL - 0.5 then d.aim = nil end
+		if not d.aim then
+			d.aim = 1
+			for i = 2, 3 do if d.wound[i] < d.wound[d.aim] then d.aim = i end end
+		end
+		local want = SOUTH[d.aim]
+		for _, shut in { true, false } do
+			for _, id in SHUT_FIRST do
+				if stage:on(id) == shut and (want[id] ~= true) == shut then return { x = stage.byId[id].x, z = stage.byId[id].z, act = "strike" } end
+			end
+		end
+		return { x = 0, z = 0, act = "fight" }
+	end
+	for k, v in more do st[k] = v end
+	return st
+end
 local EDGE = { { x = 30, z = -46 }, { x = -30, z = -46 }, { x = 46, z = 24 }, { x = -46, z = 22 } }
-local function millStep(n: number, solution: { [string]: boolean }, order: { string }, more: any): any
+local function millStep(n: number, solution: { [string]: boolean }, order: { string }, more: any, from: string?): any
 	local st: any = { objective = "story.Air3." .. n, checkpoint = true, hint = "story.Air3.hint" .. n, spawns = EDGE }
-	st.start, st.each, st.solved, st.solve = mill(n, solution, order)
+	st.start, st.each, st.solved, st.solve = mill(n, solution, order, from or "north")
 	for k, v in more do st[k] = v end
 	return st
 end
@@ -91,8 +140,11 @@ local windmills = {
 		millStep(1, { a = true }, { "c", "b", "a" }, { say = { "story.Air3.a", { who = WREN, key = "story.Air3.b" }, { who = WREN, key = "story.Air3.c" } }, stream = { of = { { kind = "Brawler" } }, alive = 1, every = 14, first = 12 } }),
 		{ objective = "story.Air3.guard", checkpoint = true, spawns = EDGE, hint = "story.Air3.hintGuard", waves = { { { kind = "Brawler", count = 2 }, { kind = "Thrower" } }, { { kind = "Dancer", count = 2 } } } },
 		millStep(2, { c = true, d = true }, { "a", "b", "c", "e", "f", "d" }, { say = { { who = WREN, key = "story.Air3.d" } }, stream = { of = { { kind = "Dancer" }, { kind = "Thrower" } }, alive = 1, every = 12, first = 8 } }),
-		{ objective = "story.Air3.guard", checkpoint = true, spawns = EDGE, hint = "story.Air3.hintGuard", waves = { { { kind = "Warden", count = 1 }, { kind = "Thrower", count = 2 } }, { { kind = "WindDancer", count = 1 }, { kind = "Brawler", count = 1 } } } },
+		{ objective = "story.Air3.guard", checkpoint = true, spawns = EDGE, hint = "story.Air3.hintGuard", waves = { { { kind = "Warden" }, { kind = "Thrower" }, { kind = "Dancer" } }, { { kind = "WindDancer", count = 1 }, { kind = "Brawler", count = 1 } } } },
 		millStep(3, { c = true, f = true, g = true }, { "a", "b", "c", "d", "e", "f", "h", "g" }, { say = { { who = WREN, key = "story.Air3.e" } }, stream = { of = { { kind = "Brawler" }, { kind = "Dancer" } }, alive = 2, every = 10, first = 8 } }),
+		{ objective = "story.Air3.guard", checkpoint = true, spawns = EDGE, hint = "story.Air3.hintGuard", waves = { { { kind = "Hawk", count = 2 }, { kind = "Warden" } }, { { kind = "Dancer" }, { kind = "Thrower" }, { kind = "Hawk" } } } },
+		millStep(1, { f = true, c = true, a = true }, { "g", "h", "d", "e", "b", "f", "c", "a" }, { objective = "story.Air3.5", hint = "story.Air3.hint5", say = { "story.Air3.h", { who = WREN, key = "story.Air3.i" } }, stream = { of = { { kind = "Thrower" }, { kind = "Brawler" } }, alive = 1, every = 12, first = 10 } }, "south"),
+		allThree({ say = { { who = WREN, key = "story.Air3.j" }, { who = WREN, key = "story.Air3.k" } }, spawns = EDGE, stream = { of = { { kind = "Brawler" }, { kind = "Hawk" } }, alive = 1, every = 16, first = 14 } }),
 		{ objective = "story.Air3.4", say = { "story.Air3.f" }, checkpoint = true, reach = { x = 0, y = 0, z = -48, r = 6 }, start = function(stage) for i = 1, 3 do stage:set("mill" .. i, true) end end, after = { { who = WREN, key = "story.Air3.g" } } },
 	},
 	ways = WAYS, shutters = SHUTTERS, mills = MILLS,
@@ -100,11 +152,11 @@ local windmills = {
 
 ---------------------------------------------------------------- 6 The Chime Hall
 -- Three rooms, each with a row of chimes. The hall plays a melody once; ring it back. A wrong note wakes
--- a Hushed, and the hall plays again.
+-- a Hushed, and the hall plays again. In the last room one song grows, a note at a time.
 local ROOMS = {
 	{ z = 38, chimes = 4, songs = { 3, 4 }, wakes = "Brawler" },
 	{ z = 0, chimes = 5, songs = { 4, 5 }, wakes = "Dancer" },
-	{ z = -38, chimes = 6, songs = { 5, 6 }, wakes = "WindDancer" },
+	{ z = -38, chimes = 6, songs = { 3, 4, 5, 6 }, grows = true, wakes = "WindDancer" },
 }
 local HALF, NOTE = 30, 0.85 -- half the width of the hall; seconds between two notes
 local hall: { any }, chimes: { any } = {}, {}
@@ -123,8 +175,8 @@ for room, r in ROOMS do
 		table.insert(chimes, { id = room .. "." .. n, kind = "chime", x = x, z = z, radius = 1.5, time = 0.5 })
 	end
 end
-local function song(stage: any, room: number, length: number): { number }
-	local out: { number } = {}
+local function song(stage: any, room: number, length: number, from: { number }?): { number }
+	local out: { number } = if from then table.clone(from) else {}
 	while #out < length do
 		local n = math.floor(stage.rng() * ROOMS[room].chimes) + 1
 		if n ~= out[#out] then table.insert(out, n) end
@@ -148,7 +200,7 @@ local function melody(room: number, more: any): any
 		d.playing, d.next, d.rung, d.recall = wait, 1, 0, nil
 	end
 	local function begin(stage: any, n: number)
-		stage.data.song, stage.data.nth = song(stage, room, r.songs[n]), n
+		stage.data.song, stage.data.nth = song(stage, room, r.songs[n], if r.grows and n > 1 then stage.data.song else nil), n
 		play(stage, 2)
 	end
 	st.start = function(stage: any)
@@ -177,7 +229,7 @@ local function melody(room: number, more: any): any
 			d.rung += 1
 			if d.rung < #d.song then return end
 			if d.nth < #r.songs then
-				stage:line({ who = WREN, key = "story.Air6.longer" })
+				if d.nth == 1 then stage:line({ who = WREN, key = if r.grows then "story.Air6.grows" else "story.Air6.longer" }) end
 				begin(stage, d.nth + 1)
 				stage:say("objective", { key = "story.Air6." .. room })
 			else d.solved = true end

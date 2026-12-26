@@ -10,7 +10,7 @@ return function(k: any, chapter: any)
 		k:block("tile", x, 14.2, z, w + 1.6, 1.2, d + 1.6, { solid = false })
 	end
 	for _, s in { -1, 1 } do wall(s * 33, -60, 50, 3); wall(s * 33, 60, 50, 3) end
-	k:block("stone", 0, 13, 61, 18, 13, 3, { color = WALL })
+	k:gate("gold", 0, 61, 14, 16, 0)
 	wall(-60, -28, 3, 56); wall(-60, 38, 3, 46) -- west: open at z = 6
 	wall(60, -47, 3, 28); wall(60, 6, 3, 50); wall(60, 52, 3, 14) -- east: open at -26 and 38
 	-- Frames of the gaps, with torn paper: the wind goes to waste here.

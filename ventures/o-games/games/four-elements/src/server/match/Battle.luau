@@ -349,6 +349,7 @@ function Battle.away(self: any)
 			elseif self.session:idle(s.id) > Battle.AWAY then
 				local p = s.player
 				self:leave(p)
+				Net.Match:FireClient(p, "away")
 				if self.spec.onAway then self.spec.onAway(p) end
 				return
 			end

@@ -25,7 +25,7 @@ do -- Cinder Hound: lean, low, a burning spine
 	legs(bones, parts, "basalt", 0.8, 2.9, 1.7, 0.65)
 	Bodies.Hound = {
 		bones = bones, parts = parts, stride = 9,
-		poses = { rest = {}, show = { all = { 12, 0, 0, up = -0.6, on = -0.8 }, Head = { -18, 0, 0 }, Jaw = { 26, 0, 0 } }, Pounce = { all = { 12, 0, 0, up = -0.6, on = -0.8 }, Head = { -18, 0, 0 }, Jaw = { 26, 0, 0 } }, open = { all = { 0, 0, 0, up = -0.7 }, Head = { 28, 0, 0 } }, dead = { all = { 0, 0, 86, up = 1 } } },
+		poses = { rest = {}, show = { all = { 12, 0, 0, up = -0.6, on = -0.8 }, Head = { -18, 0, 0 }, Jaw = { -26, 0, 0 } }, Pounce = { all = { 12, 0, 0, up = -0.6, on = -0.8 }, Head = { -18, 0, 0 }, Jaw = { -26, 0, 0 } }, open = { all = { 0, 0, 0, up = -0.7 }, Head = { 28, 0, 0 } }, dead = { all = { 0, 0, 86, up = 1 } } },
 		sway = { Tail = { 0, 22, 0, every = 0.7 } }, walk = { LegFL = { 38, 0, 0 }, LegFR = { -38, 0, 0 }, LegBL = { -38, 0, 0 }, LegBR = { 38, 0, 0 } },
 	}
 end
@@ -59,7 +59,7 @@ Bodies.Eel = { -- rises out of the pool, half of it stays below
 		{ "shell", 0, 6.4, -1, 1.8, 1.4, 2.8, on = "Head" }, { "ice", 0, 5.6, -1.6, 1.4, 0.4, 2.4, on = "Jaw", clear = 0 }, { "crystal", -0.75, 6.8, -1.7, 0.4, 0.4, 0.4, on = "Head", shape = "Ball" }, { "crystal", 0.75, 6.8, -1.7, 0.4, 0.4, 0.4, on = "Head", shape = "Ball" },
 		{ "ice", 0, 7.6, 0, 0.25, 1.6, 2.6, on = "Head", shape = "Wedge" }, { "ice", 0, 4.6, 1.3, 0.25, 3, 1.2, on = "Neck" }, { "ice", -1.5, 6.2, 0.3, 1.4, 0.2, 1.2, on = "Head", turn = { 0, 0, -30 } }, { "ice", 1.5, 6.2, 0.3, 1.4, 0.2, 1.2, on = "Head", turn = { 0, 0, 30 } },
 	},
-	poses = { rest = {}, Leap = { Neck = { 16, 0, 0 }, Head = { -30, 0, 0 }, Jaw = { 34, 0, 0 } }, open = { Neck = { -26, 0, 14 }, Head = { -24, 0, 0 } }, dead = { Neck = { -84, 0, 0, up = -1 } } },
+	poses = { rest = {}, Leap = { Neck = { 16, 0, 0 }, Head = { -30, 0, 0 }, Jaw = { -34, 0, 0 } }, open = { Neck = { -26, 0, 14 }, Head = { -24, 0, 0 } }, dead = { Neck = { -84, 0, 0, up = -1 } } },
 	sway = { Neck = { 0, 0, 7, every = 2.2 }, Head = { 0, 10, 0, every = 1.7 } },
 }
 Bodies.Sentinel = { -- a block of temple stone; the weak stone glows in its back
