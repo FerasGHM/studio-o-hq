@@ -15,7 +15,8 @@ export type Storm = { pull: (number) -> (), burst: () -> (), stop: () -> () }
 
 local function out(k: number): number return 1 - (1 - k) ^ 3 end
 
-function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number): Storm
+-- `eye`: how wide the foot is against the top (0.2 is a funnel; near 1 leaves room to stand inside).
+function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, eye: number?): Storm
 	local host = Grand.holder(CFrame.new(foot))
 	local rows = if Quality.at(3) then 13 elseif Quality.at(2) then 9 else 6
 	local dark = look.shade:Lerp(Color3.fromRGB(24, 40, 58), 0.6)
@@ -47,8 +48,9 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number):
 	end
 	local live, t, tight, dusty = true, 0, 0, 0
 	local pulling: number? = nil
+	local foot0 = eye or 0.2
 	-- Wide at the top, and never quite round or straight.
-	local function wide(u: number): number return r * (0.2 + 0.8 * u ^ 1.25) * (1 - 0.72 * tight) end
+	local function wide(u: number): number return r * (foot0 + (1 - foot0) * u ^ 1.25) * (1 - 0.72 * tight) end
 	local function sway(u: number): Vector3 return V(math.sin(t * 5 + u * 4), 0, math.cos(t * 4.3 + u * 4)) * r * 0.13 * u * (1 - tight) end
 	local function stop()
 		if not live then return end
@@ -60,7 +62,9 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number):
 		t += dt
 		if pulling then tight = math.min(1, tight + dt / pulling) end
 		local open = out(math.min(1, t / 0.4))
-		local eye = workspace.CurrentCamera.CFrame.Position
+		local lens = workspace.CurrentCamera.CFrame.Position
+		-- With room to stand inside, the ribbons are thin for a lens in there: the bodies matter.
+		local slim = if eye then 0.32 + 0.68 * math.clamp((((lens - foot) * V(1, 0, 1)).Magnitude / r - 0.75) / 0.5, 0, if Quality.calm then 0.15 else 1) else 1 -- a still lens stands outside all the time
 		for _, s in arcs do
 			-- The floor of it opens first and the top follows.
 			local up = math.clamp(open * 1.6 - s.u * 0.6, 0, 1)
@@ -73,11 +77,11 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number):
 			s.a.CFrame, s.m.CFrame, s.b.CFrame = on(s.q - s.long), on(s.q), on(s.q + s.long)
 			local bend = 4 / 3 * math.tan(s.long / 4) * rr
 			s.one.CurveSize0, s.one.CurveSize1, s.two.CurveSize0, s.two.CurveSize1 = bend, bend, bend, bend
-			local w = s.thick * up
+			local w = s.thick * up * slim
 			s.one.Width0, s.one.Width1, s.two.Width0, s.two.Width1 = 0, w, w, 0
 			-- The near side is thin, so the bodies inside stay in sight.
 			local side = V(math.cos(s.q), 0, math.sin(s.q))
-			local toward = side:Dot(((eye - foot) * V(1, 0, 1)).Unit)
+			local toward = side:Dot(((lens - foot) * V(1, 0, 1)).Unit)
 			local clear = 0.04 + 0.6 * math.clamp(toward * 1.4 + 0.1, 0, 1)
 			if Grand.covers(s.m.WorldPosition, 6) then clear = 0.92 end
 			local k = NumberSequence.new(clear + (1 - clear) * (1 - up))
@@ -99,12 +103,18 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number):
 	end, stop)
 	return {
 		pull = function(time: number) pulling = math.max(0.05, time) end,
-		-- It lets go: every crescent flies apart and the stones go with it.
+		-- It lets go: every crescent flies apart and the stones go with it. All of it is gone after 0.3 s,
+		-- when the scene ends: the lens on its way home would fly through what is left.
 		burst = function()
 			if not live then return end
+			local lens = (workspace.CurrentCamera.CFrame.Position - foot) * V(1, 0, 1)
 			for i = 1, Quality.n(12) do
 				local u, q = rnd(), rnd()
-				Wind.arc(look, CFrame.new(foot + V(0, 1 + high * u * 0.8, 0)) * UPWARD * CFrame.Angles((rnd() - 0.5) * 0.7, (rnd() - 0.5) * 0.7, 0), { r0 = 2 + 4 * u, r1 = 13 + 13 * u, from = q, sweep = 0.16 + rnd() * 0.16, spin = 0.9, wide = 1.2 + rnd() * 1.6, time = 0.34 + rnd() * 0.22, dark = i % 3 == 0 })
+				local plane = CFrame.new(foot + V(0, 1 + high * u * 0.8, 0)) * UPWARD * CFrame.Angles((rnd() - 0.5) * 0.7, (rnd() - 0.5) * 0.7, 0)
+				-- None flies at the lens: it would cross the whole picture, right over the blow.
+				local mid = (q + 0.1) * math.pi * 2
+				if plane:VectorToWorldSpace(V(math.cos(mid), math.sin(mid), 0)):Dot(lens) > 0 then q += 0.5 end
+				Wind.arc(look, plane, { r0 = 2 + 4 * u, r1 = 13 + 13 * u, from = q, sweep = 0.16 + rnd() * 0.16, spin = 0.9, wide = 1.2 + rnd() * 1.6, time = 0.2 + rnd() * 0.1, dark = i % 3 == 0 })
 			end
 			for i, s in stones do
 				local go = (s.p.Position - foot) * V(1, 0, 1)
@@ -124,9 +134,12 @@ function Storm.wake(look: Palette.Look, foot: Vector3, dir: Vector3, r: number)
 		Wind.dust(look, a * CFrame.new(0, 0.7, -2) * CFrame.Angles(0.12, 0, 0), 3, 5, 95, 12, 1.3, 0.05)
 		if i % 2 == 0 then Scars.swept(a * CFrame.new(0, 0, -r * 0.6), r * 1.5, 6) end
 	end
+	-- The rings are open where the lens stands, or they would run right through the picture.
+	local to = UPWARD:VectorToObjectSpace(workspace.CurrentCamera.CFrame.Position - foot)
+	local open = math.atan2(to.Y, to.X) / (math.pi * 2)
 	for i = 0, 2 do
 		for j = 0, 1 do
-			Wind.arc(look, CFrame.new(foot + V(0, 0.8 + i * 1.2, 0)) * UPWARD, { r0 = 3, r1 = 36 - i * 7, from = j / 2 + i * 0.2, sweep = 0.52, spin = 0.25, wide = 1.1 - i * 0.25, time = 0.5, dark = i == 1 })
+			Wind.arc(look, CFrame.new(foot + V(0, 0.8 + i * 1.2, 0)) * UPWARD, { r0 = 3, r1 = 36 - i * 7, from = open + 0.21 + j / 2, sweep = 0.36, spin = 0.25, wide = 1.1 - i * 0.25, time = 0.3, dark = i == 1 })
 		end
 	end
 	Scars.crack(at, r * 1.5, 7, 360)
