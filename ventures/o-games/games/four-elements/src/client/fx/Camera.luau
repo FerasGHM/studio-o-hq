@@ -31,6 +31,10 @@ function Camera.fight(me: BasePart, foe: BasePart, origin: Vector3, dt: number, 
 	-- Look at the opponent where the screen draws them, not where a late body still is.
 	local foeAt = foe.Position + Anim.ahead(foe.Parent :: Model?) + shift * (1 - k * k * (3 - 2 * k))
 	lastFoe, lastAt = foe, foeAt
+	-- An opponent far overhead (a flying Guardian) must not tip the view until the player leaves the picture:
+	-- above 12 studs it follows them only a quarter as much.
+	local over = foeAt.Y - me.Position.Y - 12
+	if over > 0 then foeAt -= Vector3.new(0, over * 0.75, 0) end
 	local flat = (foeAt - me.Position) * Vector3.new(1, 0, 1)
 	local dir = if flat.Magnitude > 0.5 then flat.Unit else me.CFrame.LookVector
 	local facing = dir -- what the caller turns the body to
