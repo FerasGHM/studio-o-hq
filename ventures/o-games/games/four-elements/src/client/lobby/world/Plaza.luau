@@ -224,21 +224,21 @@ local function battle(k: Kit.Kit)
 			Kit.box(k, f, p.side + sx * (p.wide / 2 + 0.4), 0.7, p.out + p.deep / 2 + 0.4, 1, 3.4, 1, GOLD, M.Metal, { d = 2 })
 			Kit.ball(k, f, p.side + sx * (p.wide / 2 + 0.4), 4.7, p.out + p.deep / 2 + 0.4, 0.8, tint, M.Neon, { d = 2 })
 		end
-		Kit.spot(k, f, p.side, 7.4, p.out).Name = "Pad_" .. p.id
+		Kit.spot(k, f, p.side, if p.id == "quick" then 5.8 else 8.8, p.out).Name = "Pad_" .. p.id
 	end
-	Kit.spot(k, f, 0, 36, 90).Name = "Sign_battle"
+	Kit.spot(k, f, 0, 48, 90).Name = "Sign_battle"
 end
 
 -- NW. A round moon gate; the four temples' emblems sit on its ring.
 local function story(k: Kit.Kit)
 	local f = Plaza.frame(Layout.Ways.story, 0, 86)
-	local deep, violet = C(64, 62, 104), C(150, 128, 255)
+	local deep, violet = C(64, 62, 104), C(124, 92, 240)
 	for i = 0, 2 do Kit.box(k, f, 0, 0, 2 - i * 0.2, 34 - i * 4, 0.8 * (i + 1), 16 - i * 3.6, if i % 2 == 0 then PALE else STONE, M.Marble) end
 	Kit.ring(k, f, 0, 17.6, 0, 14.4, 24, 3, 4, deep, M.Slate, { solid = false })
 	Kit.ring(k, f, 0, 17.6, 0, 12.9, 24, 0.8, 4.8, GOLD, M.Metal, { solid = false })
 	Kit.ring(k, f, 0, 17.6, 0, 16.6, 24, 0.8, 4.8, GOLD, M.Metal, { solid = false })
-	local disc = Kit.pillar(k, f, 0, 17.4, 0, 13, 0.4, violet, M.Neon, { rx = math.pi / 2, t = 0.45, solid = false, shadow = false })
-	Kit.move(k, disc.Position, function(t) disc.Transparency = 0.45 + math.sin(t * 1.1) * 0.08 end)
+	local disc = Kit.pillar(k, f, 0, 17.4, 0, 13, 0.4, violet, M.Neon, { rx = math.pi / 2, t = 0.28, solid = false, shadow = false })
+	Kit.move(k, disc.Position, function(t) disc.Transparency = 0.28 + math.sin(t * 1.1) * 0.08 end)
 	-- Arms of light turning slowly inside.
 	for i = 0, 11 do
 		local arm = Kit.box(k, f, 0, 0, 0, 0.5, 4.6, 0.3, C(226, 218, 255), M.Neon, { solid = false, t = 0.2, d = if i % 2 == 0 then 1 else 2 })
