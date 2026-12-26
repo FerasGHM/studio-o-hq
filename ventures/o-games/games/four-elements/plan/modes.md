@@ -12,7 +12,6 @@ A finished match in any of these counts as one fight played.
 | Teams 2v2 and 3v3 | 4 or 6 | A knocked-out player watches until the next round. No friendly fire | Best of 3 rounds, 120 s each; a round ends when one team is out |
 | Brawl (free for all) | 12 | A large arena that stays open; players join and leave at any time. Respawn after 3 s with 2 s of protection | Scoring rounds of 8 minutes. KO 2 points, assist 1, ending someone's streak of 3 or more +2. Podium for the top three, then the next round starts. Playing a full round counts as one fight |
 
-- **4v4 and 5v5** use the Teams rules and are played in private servers only.
 - **Free for all size.** Roblox allows up to 200 players in a server. Brawl is 12 because 100 fighters with effects will not hold 30 fps on phones and stops being a fight.
 
 ## Guardian Fights
@@ -84,6 +83,6 @@ Both are at the Battle Gate in the lobby (lobby.md) and both pay the same Essenc
 
 ## Rules for both
 - **Servers:** Roblox runs and scales all servers. Every match runs in its own reserved server and returns players to their lobby afterwards. Parties stay together.
-- **Parties:** up to 3 in Quick Match, 5 in private servers, 4 in Guardian Fights. In Quick Match a party is matched on its average skill number, raised slightly for each extra member, and on the highest set count in the party.
+- **Parties:** up to 3 in Quick Match, 4 in Guardian Fights. In Quick Match a party is matched on its average skill number, raised slightly for each extra member, and on the highest set count in the party.
 - **Leavers:** leaving a Duel or Teams match counts as a loss and pays nothing; three in an hour gives a 5-minute queue pause. A bot takes the leaver's seat in Teams.
 - **Bots:** the existing `Brain` with 8 levels, using real sets under the same rules as players.

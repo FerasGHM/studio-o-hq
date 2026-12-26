@@ -24,7 +24,7 @@ A round plaza about 200 studs across. The four temples stand on its edge: Emberh
 | Guardian's Roost | Dark and still until the player wakes that temple's Guardian in the story, then alive with the Guardian resting there | story.md |
 
 ## Menu
-Everything above is also in a menu reachable from anywhere in the lobby, so walking is optional: Play (with the Quick Match button, which repeats the last mode, and the private server button), Sets, Skills, Story, Guardians, Shop, Quests (today's three), Profile (titles, stats), Settings (controls layout, effects quality, reduce flashes, show standard effects on opponents, sound). Today's three quests also show as a small card on the lobby screen.
+Everything above is also in a menu reachable from anywhere in the lobby, so walking is optional: Play (with the Quick Match button, which repeats the last mode), Sets, Skills, Story, Guardians, Shop, Quests (today's three), Profile (looks worn, stats), Settings (controls layout, effects quality, reduce flashes, show standard effects on opponents, sound). Today's three quests also show as a small card on the lobby screen.
 
 ## Choice Room
 A small separate room, seen once by a new player before the lobby: four fighters demonstrating the elements and a dummy to try them on (progression.md, first five minutes).

@@ -24,7 +24,7 @@ Five kinds of thing. Only the first four matter in a fight.
 | Skill | 20 (5 per element: 3 basic, 2 advanced) | A move with a cooldown and an energy cost | Essence |
 | Ultimate | 12 (3 per element: 2 basic, 1 Guardian's) | A cinematic move that needs a full ultimate meter | Basic: Essence. Guardian's: beat that temple's Guardian in the story, or 6,000 Essence (the only way for the player's own element, whose temple they do not play) |
 | Set slot | 2 | A set is 3 skills + 1 ultimate, mixed from any owned elements. Sets are switched mid-fight | Slot 1 at the start. Slot 2 free on beating the first temple the player plays in the story, or 5,000 Essence |
-| Look | Listed in shop.md, story.md, modes.md and progression.md | Effect themes, finishers, win poses, emotes, trails, auras, titles. No effect on a fight | Robux (the first five kinds), or earned in the story, in Guardian Fights and by how you play (all seven kinds) |
+| Look | Listed in shop.md, story.md, modes.md and progression.md | Effect themes, finishers, win poses, emotes, trails, auras, titles. No effect on a fight | Robux (the first five kinds), or earned in the story and in Guardian Fights |
 
 ## 2. What a player earns
 Two counters.
@@ -60,7 +60,7 @@ Daily quests can be done in all of them.
 ## 5. What money buys
 | Robux buys | Robux never buys |
 |---|---|
-| Looks; VIP; Private Server Plus; the Starter Pack; Essence packs and a one-hour boost | Fights played, story rewards, Guardian Fight rewards, anything that changes a fight |
+| Looks; VIP; Essence packs and a one-hour boost | Fights played, story rewards, Guardian Fight rewards, anything that changes a fight |
 
 Essence buys skills, ultimates and elements, so a pack skips time. Buying is not capped. Four things keep it fair: unlocks are options and not strength; the story is the free and faster way to the elements and the second set; the Essence route to the third and fourth elements also needs 15 and 30 fights played, which cannot be bought; and Quick Match pairs players with the same number of sets.
 
@@ -71,11 +71,11 @@ Balance comes from the fight itself: everyone has the same defence, everything s
 | File | Subject |
 |---|---|
 | [plan/fight.md](plan/fight.md) | How a fight works: buttons, the six resources, sets and switching, strikes, defence, every skill and ultimate |
-| [plan/progression.md](plan/progression.md) | The first five minutes, every Essence payout and price, daily quests, titles |
+| [plan/progression.md](plan/progression.md) | The first five minutes, every Essence payout and price, daily quests |
 | [plan/story.md](plan/story.md) | Premise, characters, every chapter and Guardian, rewards, gates |
 | [plan/modes.md](plan/modes.md) | Every battle mode, Guardian Fights, arenas, matchmaking, bots |
 | [plan/lobby.md](plan/lobby.md) | The plaza, the temples, the empty Event Ground, the menu |
-| [plan/shop.md](plan/shop.md) | VIP, Private Server Plus, every look and price, Essence packs, the limited items |
+| [plan/shop.md](plan/shop.md) | VIP, every look and price, Essence packs, the limited items |
 | [plan/balance.md](plan/balance.md) | How other games stay balanced, the answer to every threat, the few limits that remain |
 | [plan/build.md](plan/build.md) | Animation and feel, technical design, scale, all-ages, build streams, sources |
 

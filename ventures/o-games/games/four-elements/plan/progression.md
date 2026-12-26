@@ -96,22 +96,5 @@ Experience, by fights played: **Newcomer** under 15, **Regular** 15 to 64, **Vet
 | Play a match with a skill or ultimate you bought in the last 7 days in your set | The player bought one in the last 7 days |
 | Play one match in a battle mode you have not played in the last 7 days | Always |
 
-Progress counts in every mode unless the quest names one. Sandbox matches in private servers do not count. A quest not finished by the end of the day is replaced, with no penalty. There is no re-roll.
+Progress counts in every mode unless the quest names one. A quest not finished by the end of the day is replaced, with no penalty. There is no re-roll.
 
-## Titles from how you play
-Recalculated after every match from the player's last 50 fights. A title is earned by being in the top 15% of all players on its measure. The player shows one earned title over their head and on result screens.
-
-| Title | Measure |
-|---|---|
-| Skybreaker | Share of damage dealt in air combos |
-| Stonewall | Perfect guards per fight |
-| Trickster | Defensive skills that worked per fight |
-| Firestarter | Ground set alight per fight |
-| Rainmaker | Fires put out per fight |
-| Worldshaper | Arena reactions per fight |
-| Whirlwind | Set switches inside combos per fight |
-| Finisher | Share of KOs made with ultimates |
-| Comeback Kid | Wins from below 25% health |
-| Untouchable | Rounds won without being hit |
-| Duelist | 1v1 win rate (at least 30 duels) |
-| Wingmate | Assists per Teams match |
