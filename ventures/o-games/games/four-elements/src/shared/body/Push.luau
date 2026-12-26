@@ -89,6 +89,32 @@ function Push.hit(model: Model, x: number, y: number, z: number)
 	if y > 4 then b.hum:ChangeState(Enum.HumanoidStateType.Freefall) end -- lets go of the floor
 end
 
+-- The drive never gives way, so a body driven into a wall was spun by it and shot back across the
+-- arena. It goes up to the wall and along it instead, and is not turned while it is thrown.
+local solid = RaycastParams.new()
+solid.CollisionGroup, solid.RespectCanCollide = "Fighters", true
+local function meet(b: Body, dt: number)
+	local v = Vector3.new(b.drive.PlaneVelocity.X, 0, b.drive.PlaneVelocity.Y)
+	b.root.AssemblyAngularVelocity = Vector3.zero
+	if v.Magnitude < 20 then return end
+	local model = b.root.Parent :: Instance
+	solid.FilterDescendantsInstances = { model }
+	local dir = v.Unit
+	local size = b.root.Size * 0.9
+	local hit = workspace:Blockcast(b.root.CFrame - dir * 0.5, size, dir * (v.Magnitude * math.max(dt, 1 / 60) + 1), solid)
+	if not hit or hit.Normal.Y > 0.6 then return end
+	local n = flat(hit.Normal)
+	if n.Magnitude < 0.1 then return end
+	n = n.Unit
+	local into = -v:Dot(n)
+	if into <= 0 then return end
+	-- What is left of the way this step, then only along the wall.
+	local rest = math.max(0, hit.Distance - 0.5) / math.max(dt, 1 / 60)
+	v += n * (into - math.min(into, rest))
+	b.drive.PlaneVelocity = Vector2.new(v.X, v.Z)
+	b.root.AssemblyLinearVelocity = Vector3.new(v.X, b.root.AssemblyLinearVelocity.Y, v.Z)
+end
+
 RunService.PreSimulation:Connect(function(dt)
 	for model, b in bodies do
 		if not model.Parent or not b.root.Parent then bodies[model] = nil; continue end
@@ -99,6 +125,7 @@ RunService.PreSimulation:Connect(function(dt)
 			local v = Vector3.new(b.drive.PlaneVelocity.X, 0, b.drive.PlaneVelocity.Y)
 			-- Lunges and pulls stop in front of the other fighter.
 			if gap and d < Push.NEAR and v:Dot(gap) > 0 then b.drive.PlaneVelocity = Vector2.zero end
+			meet(b, dt)
 			if b.t >= Push.HOLD and (b.hum.FloorMaterial ~= Enum.Material.Air or b.t > 1.6) then
 				b.on, b.drive.Enabled = false, false
 				b.root.AssemblyLinearVelocity = Vector3.new(0, b.root.AssemblyLinearVelocity.Y, 0)
