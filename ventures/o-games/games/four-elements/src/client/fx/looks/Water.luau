@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local Fx = script.Parent.Parent
 local Anim = require(Fx.Anim)
 local Aura = require(Fx.Aura)
+local Card = require(Fx.Card)
 local Cine = require(Fx.Cine)
 local Director = require(Fx.Director)
 local Shake = require(Fx.Fx)
@@ -258,7 +259,7 @@ local function jet(look: Look, at: Vector3, r: number, time: number, rise: (numb
 		path = function(u, t) return at + V(math.sin(u * 5 - t * 15) * 0.3 * r * u, -0.6 + (rise(t) + 0.6) * u, math.cos(u * 4 - t * 13) * 0.3 * r * u) end,
 		wide = function(u, t) return r * 1.55 * (1 + 0.9 * (1 - u) ^ 3) * math.min(1, (t + 0.02) * 18) * (1 - gone(t) * 0.8) end,
 		fade = function(t) return span(t, shut + 0.05, time) end })
-	for s = 0, 1 do
+	for s = 0, if Quality.at(3) then 1 else 0 do
 		stream(look, { n = 6, time = time, flow = 45, long = 5, thin = true,
 			path = function(u, t)
 				local q = u * 6 - t * 16 + s * PI
@@ -647,7 +648,7 @@ return function(Epic: any)
 			local q = rnd() * PI * 2
 			Scars.chunk(at + V(math.cos(q), 0.6, math.sin(q)), V(math.cos(q) * 26, 40 + rnd() * 24, math.sin(q) * 26), 0.5 + rnd() * 0.7)
 		end
-		for _, s in { "Right", "Left" } do follow(look, c.model, s, 0.4, 0.13, 0.8) end
+		if Quality.at(3) then for _, s in { "Right", "Left" } do follow(look, c.model, s, 0.4, 0.13, 0.8) end end
 		-- What went up comes down as rain.
 		Tempo.after(0.75, function()
 			for _ = 1, 3 do drops(look, CFrame.new(at + V((rnd() - 0.5) * 9, 14, (rnd() - 0.5) * 9)) * CFrame.Angles(-PI / 2, 0, 0), 8, 14, 40, 0.4, 1) end
@@ -944,6 +945,109 @@ return function(Epic: any)
 			if yours(c.model) then Shake.kick(0.6) end
 		end)
 	end
+
+	---------------------------------------------------------------- The ultimates
+	-- Their films are in scenes/Water.luau. Here: the wind-up, and what is seen when they catch nobody.
+	-- `move(time, look, foot, dir)` draws the water that answers the call.
+	local function call(id: string, name: string, pitch: number, move: (Look, Model, Vector3, Vector3, number) -> ())
+		START[id] = function(model, root, dir, time)
+			local look = Palette.of("Water", model)
+			local me = Players.LocalPlayer.Character
+			local foot = V(root.Position.X, under(root), root.Position.Z)
+			Sfx.play(look.sound.inhale, root.Position, pitch)
+			move(look, model, foot, dir, time)
+			if yours(model) or (me and (me:GetPivot().Position - root.Position).Magnitude < 26) then
+				Director.face(model, dir, time + 0.06, math.min(0.42, time * 0.7))
+				Cine.open(time + 0.3)
+				Card.show(name, look.ink[3], time)
+				Sky.veil(look.ink[4], 0.1, 0.16, time + 0.4, 0.5)
+			end
+		end
+	end
+	-- The sea draws back before it comes: water runs over the floor to whoever calls it.
+	call("GreatWave", "Great Wave", 0.6, function(look, _, foot, dir, time)
+		local side = dir:Cross(UP)
+		for i = 0, 2 do
+			local w = (i - 1) * 4.5
+			stream(look, { n = 4, time = time * 1.1, thin = true, flow = 40, long = 5,
+				path = function(u, t)
+					local k = span(t, i * 0.05, time)
+					return foot + dir * (20 * (1 - k) * (1 - k) * u - 1 - 7 * k * (1 - u)) + side * w * (0.35 + 0.65 * u) + UP * (0.25 + 0.15 * math.sin(u * 9 + t * 20))
+				end,
+				wide = function(u, t) return 1.7 * math.sin(math.clamp(u, 0.08, 0.96) * PI) ^ 0.6 * math.min(1, t * 9) end,
+				fade = function(t) return span(t, time * 0.85, time * 1.1) end })
+		end
+		wave(look, CFrame.lookAt(foot, foot + dir), { wide = 24, time = time + 0.12, n = 9, fade = 0.12,
+			high = function(t) return 0.4 + 1.2 * span(t, 0.1, time) ^ 2 end, go = function(_) return -7 end, curl = function(t) return 0.1 + 0.15 * t / time end })
+		ripple(look, foot, 11, 0.8, time)
+	end)
+	-- One hand on the floor; the rings under it answer, and something passes below.
+	call("Leviathan", "Leviathan", 0.45, function(look, model, foot, dir, time)
+		Tempo.after(time * 0.45, function()
+			local h = hand(model, "Right")
+			local at = V(h.X, foot.Y, h.Z)
+			crown(look, CFrame.new(at), 2.2, 2.6, 0.5, 1.2)
+			puddle(look, at, 4)
+			for i = 0, 2 do Tempo.after(i * 0.09, function() ripple(look, at, 8 + i * 5, 0.9, 0.55) end) end
+			Scars.crack(CFrame.lookAt(at, at + dir), 7, 4, 80)
+			Sfx.play("thump", at, 0.7)
+		end)
+	end)
+	-- The floor under them starts to turn.
+	call("Abyss", "Abyss", 0.5, function(look, _, foot, _, time)
+		whirl(look, foot, 9, time * 1.15)
+		ripple(look, foot, 14, 1, time)
+		mist(look, CFrame.new(foot + V(0, 0.5, 0)) * UPWARD, 6, 3, 14, 85, 1)
+	end)
+	LOOK.GreatWave = function(c)
+		local look = Palette.of("Water", c.model)
+		local foot = c.foot
+		wave(look, foot, { wide = 24, time = 1.15, n = 11, fade = 0.2,
+			high = function(t) return 7 + 5 * out(span(t, 0, 0.3)) - 9 * span(t, 0.8, 1.15) end,
+			go = function(t) return -7 + 47 * out(span(t, 0, 1.05)) ^ 0.8 end,
+			curl = function(t) return 0.3 + 0.7 * span(t, 0.6, 1) end })
+		for i = 1, 5 do
+			Tempo.after(0.06 + i * 0.1, function()
+				local at = (foot * CFrame.new((i % 2 * 2 - 1) * 4, 0, -i * 7)).Position
+				crown(look, CFrame.new(at), 3, 3.5, 0.5, 1.2)
+				if i % 2 == 0 then puddle(look, at, 4) end
+			end)
+		end
+		Tempo.after(0.85, function()
+			local at = (foot * CFrame.new(0, 0, -38)).Position
+			crown(look, CFrame.new(at), 7, 7, 0.7, 1.2)
+			ripple(look, at, 18, 1.4, 0.6)
+			Sfx.play(look.sound.rush, at, 0.7)
+		end)
+	end
+	LOOK.Leviathan = function(c)
+		local look = Palette.of("Water", c.model)
+		local at = (c.foot * CFrame.new(0, 0, -15)).Position
+		crown(look, CFrame.new(at), 7, 9, 0.8, 1)
+		ripple(look, at, 20, 1.4, 0.6)
+		puddle(look, at, 6)
+		for i = 1, 4 do local a = CFrame.new(at) * CFrame.Angles(0, i * 1.6, 0); Scars.slab((a * CFrame.new(0, 0, -5)).Position, a.LookVector, 2.8, 0.7) end
+		local side = c.cf.RightVector
+		Grand.serpent("Water", function(k)
+			local q = k * PI
+			return at + side * (-7 * math.cos(q)) + UP * (-10 + 34 * math.sin(q)) + c.cf.LookVector * 3 * math.sin(q * 2)
+		end, 1.05, 2.2)
+		Tempo.after(0.86, function() crown(look, CFrame.new(at + side * 7), 5, 6, 0.6, 1.1); Sfx.play(look.sound.rush, at, 0.8) end)
+	end
+	LOOK.Abyss = function(c)
+		local look = Palette.of("Water", c.model)
+		local at = c.foot.Position
+		whirl(look, at, 16, 0.75)
+		ripple(look, at, 20, 1.4, 0.5)
+		Tempo.after(0.45, function()
+			jet(look, at, 2.6, 0.7, function(t) return 20 * out(math.min(1, t * 4)) - 16 * span(t, 0.4, 0.7) ^ 2 end)
+			crown(look, CFrame.new(at), 7, 7, 0.7, 1.2)
+			puddle(look, at, 6)
+			Sfx.play(look.sound.rush, at, 0.7)
+		end)
+	end
+	-- What the films in scenes/Water.luau are drawn with.
+	Epic.water = { stream = stream, drops = drops, mist = mist, crown = crown, ripple = ripple, puddle = puddle, hand = hand, burst = burst, jet = jet, wave = wave, whirl = whirl }
 
 	-- Used in the air, the rest look as they do on the ground.
 	for _, id in { "TideWhip", "Geyser", "Slipstream", "Undertow", "TideShell", "WaterStrike1", "WaterStrike2", "WaterStrike3", "WaterStrike4" } do
