@@ -12,7 +12,7 @@ A round plaza about 200 studs across. The four temples stand on its edge: Emberh
 | Battle Gate | North-east | Four pads: Duel, 2v2, 3v3, Brawl. Standing on a pad queues the player; friends on the same pad queue as a party. A sign over each pad shows the current wait. A fifth pad opens Versus PC | modes.md |
 | Story Gate | North-west | Opens the chapter map and shows the next act's gate as a progress bar | story.md |
 | Guardian Gate | South-east | Choose a Guardian and a level, alone or with the party; shows the clear-time boards | modes.md |
-| Event Ground | South-west, a wide open field outside the plaza wall | Empty grass with a ring of standing stones when nothing is on. During an event it holds the special Guardian or the festival, visible from the whole plaza, with a countdown banner | modes.md |
+| Event Ground | South-west, a wide open field outside the plaza wall | Empty at launch: grass and a ring of standing stones. It is the place kept for limited-time events, which come later. Players can walk and emote there | |
 | Set Table | Beside the Bell | Build and name sets; preview each skill on a small dummy | fight.md |
 | Quest Board | Beside the Bell | Daily and weekly quests, first-win bonus | progression.md |
 | Market | East | The shop. One pedestal shows this week's Temple Drop with its countdown, a second the rotating shelf | shop.md |

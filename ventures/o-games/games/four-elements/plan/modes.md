@@ -1,6 +1,6 @@
 # Modes
 
-Everything a player can do outside the story: battle modes, Guardian Fights and events. What each pays in Essence is in progression.md. The story is in story.md.
+Everything a player can do outside the story: battle modes and Guardian Fights. What each pays in Essence is in progression.md. The story is in story.md.
 
 ## Battle modes
 A finished match in any of these counts as one fight played.
@@ -53,16 +53,6 @@ A separate, permanent mode. It is not part of the story and needs no story progr
 - **New Guardians** join the roster permanently about every 6 weeks, each with its own three looks.
 - Clear times are shown on a board per Guardian and level at the Guardian Gate.
 
-## Events
-Limited-time happenings on the Event Ground, an open field at the edge of the lobby that is empty the rest of the time (lobby.md). One event about every 6 weeks, each lasting 10 days. Two kinds, alternating:
-
-| Kind | What happens | Reward |
-|---|---|---|
-| Special Guardian | A Guardian that exists only for the event appears on the Event Ground. Everyone in the lobby can see it and walk in to fight it, solo or in groups, under Challenger rules. It does not join the permanent roster. First planned: the Lantern Dragon | Its own look (sash, aura or finisher), earned by beating it, never sold and never available again |
-| Festival | The Event Ground becomes a fairground for a seasonal theme (New Year lanterns, spring bloom, summer storm, harvest moon) with one themed twist on Brawl, for example lantern-lit night fights | One themed look earned by playing 10 matches during the festival |
-
-Themed items that are sold during an event are in shop.md.
-
 ## Arenas at launch
 Each battle arena is a 30 by 30 grid of 4-stud cells (Brawl 60 by 60) with a different mix of ground, so the same set plays differently.
 
@@ -88,4 +78,4 @@ Each battle arena is a 30 by 30 grid of 4-stud cells (Brawl 60 by 60) with a dif
 - **Bots:** the existing `Brain` with 8 levels, using real sets under the same rules as players.
 
 ## Later
-Crown of Elements: one player holds a Crown that gives all four elements, everyone else has strikes only, and whoever lands the last hit takes it. Hidden Elements: hide and seek using the reactions. Hiders become a flame, a puddle, a rock or a breeze; seekers reveal them with the opposite element. Elemental Storm: a 30 to 50 player event on a shrinking arena, if load tests pass.
+Limited-time events on the Event Ground in the lobby: a special Guardian that appears for ten days with a reward that can only be earned then, and seasonal festivals. Crown of Elements: one player holds a Crown that gives all four elements, everyone else has strikes only, and whoever lands the last hit takes it. Hidden Elements: hide and seek using the reactions. Hiders become a flame, a puddle, a rock or a breeze; seekers reveal them with the opposite element. Elemental Storm: a 30 to 50 player event on a shrinking arena, if load tests pass.

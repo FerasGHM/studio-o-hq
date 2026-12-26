@@ -24,7 +24,7 @@ Five kinds of thing. Only the first four matter in a fight.
 | Skill | 28 (7 per element: 3 basic, 4 advanced). 20 at launch, then one new skill every two weeks | A move with a cooldown and an energy cost | Essence |
 | Ultimate | 12 (3 per element: 2 basic, 1 Guardian's) | A cinematic move that needs a full ultimate meter | Basic: Essence. Guardian's: beat that temple's Guardian in the story, or 6,000 Essence (the only way for the player's own element, whose temple they do not play) |
 | Set slot | 2 at launch | A set is 3 skills + 1 ultimate, mixed from any owned elements. Sets are switched mid-fight | Slot 1 at the start. Slot 2 free on beating the first temple the player plays in the story, or 5,000 Essence. Slots 3 and 4 are added later |
-| Look | Many | Effect themes, finishers, win poses, emotes, KO sounds, trails, sashes, name plates, auras, titles. No effect on a fight | Robux, or earned (story, Guardian Fights, mastery, season pass, events) |
+| Look | Many | Effect themes, finishers, win poses, emotes, KO sounds, trails, sashes, name plates, auras, titles. No effect on a fight | Robux, or earned (story, Guardian Fights, mastery, season pass) |
 
 ## 2. What a player earns
 Four counters. Each has one job.
@@ -56,14 +56,13 @@ Identical for every player, whatever they own. Numbers in plan/fight.md.
 | **Story** | Three temples of about 1.5 hours each and a finale, about 5 hours, tailored to the first element | Day one (the second and third temples after 15 and 30 fights played) | Essence, the three other elements, the second set, the four Guardian ultimates, story-only looks |
 | **Battle** | Versus PC, Duel 1v1, Teams 2v2 and 3v3, Brawl (12-player free for all) | Day one | Essence, fights played |
 | **Guardian Fights** | Tough boss fights, solo or with up to 3 friends. Four Guardians at launch, more added regularly. Not connected to the story | Day one | Essence and looks that can only be won |
-| **Events** | Limited-time happenings on the Event Ground in the lobby, such as a special Guardian for ten days | When scheduled | A limited look that can only be earned |
 
 Mastery, quests and season points grow in all of them.
 
 ## 5. What money buys
 | Robux buys | Robux never buys |
 |---|---|
-| Looks; VIP; Private Server Plus; the season pass; Essence packs and boosts | Mastery, fights played, story rewards, Guardian Fight rewards, event rewards, anything that changes a fight |
+| Looks; VIP; Private Server Plus; the season pass; Essence packs and boosts | Mastery, fights played, story rewards, Guardian Fight rewards, anything that changes a fight |
 
 Essence buys skills, ultimates and elements, so a pack skips time. Buying is not capped. Three things keep it fair: unlocks are options and not strength; there is only so much to buy, because skills are released in drops and not all at once; the story is the free and faster way to the elements and the second set; the Essence route to the third and fourth elements also needs mastery, which cannot be bought; and matches are made between players with the same number of sets.
 
@@ -76,7 +75,7 @@ Balance comes from the fight itself: everyone has the same defence, everything s
 | [plan/fight.md](plan/fight.md) | How a fight works: buttons, the six resources, sets and switching, strikes, defence, every skill and ultimate |
 | [plan/progression.md](plan/progression.md) | The first five minutes, every Essence payout and price, set slots, mastery, titles, quests |
 | [plan/story.md](plan/story.md) | Premise, characters, every chapter and Guardian, rewards, gates |
-| [plan/modes.md](plan/modes.md) | Every battle mode, Guardian Fights, events, arenas, matchmaking, bots |
+| [plan/modes.md](plan/modes.md) | Every battle mode, Guardian Fights, arenas, matchmaking, bots |
 | [plan/lobby.md](plan/lobby.md) | The plaza, the temples, the Event Ground, the menu |
 | [plan/shop.md](plan/shop.md) | Passes, the season pass, every look type and price, Essence packs, limited and VIP drops |
 | [plan/balance.md](plan/balance.md) | How other games stay balanced, the answer to every threat, the few limits that remain, and how balance is kept after launch |
@@ -86,4 +85,4 @@ Balance comes from the fight itself: everyone has the same defence, everything s
 Sets are switched mid-fight. The story ships at launch, is 1.5 hours per temple, and each temple unlocks its element; a player does not play their own element's temple; the temple Guardians are really tough; the second set opens after the first temple played. There is no ranked play. The second and third temples open after 15 and 30 fights. Guardian Fights is its own mode, not linked to the story, open from day one, tough, with a fixed starting roster and a reward per Guardian, and it gets new Guardians regularly. The lobby has an empty area where limited-time events take place. Animation is done in-house. Styles are for later. Balance comes from the fight design, with limits only for extreme cases and a way out of every combo and trap; players have 2 sets at launch with the third and fourth added later; there is no limit on elements; Essence is sold from day one with no cap on buying; fewer things are on sale at launch and more arrive in drops. There are VIP items and limited items that drop regularly. Every item is spelled out.
 
 ## Later, in this order
-Set slots 3 and 4, a special battle mode (Crown of Elements, where one player has all four elements and everyone hunts them, or Hidden Elements, hide and seek), skill Forms (two side-grade versions of each skill), styles (one trade-off perk per player), public 4v4 and 5v5 queues, Elemental Storm (30 to 50 player event).
+Set slots 3 and 4, limited-time events on the Event Ground (a special Guardian for ten days, seasonal festivals), a special battle mode (Crown of Elements, where one player has all four elements and everyone hunts them, or Hidden Elements, hide and seek), skill Forms (two side-grade versions of each skill), styles (one trade-off perk per player), public 4v4 and 5v5 queues, Elemental Storm (30 to 50 player event).

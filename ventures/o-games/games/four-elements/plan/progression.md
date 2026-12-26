@@ -62,7 +62,7 @@ Checked by the headless economy run, then by live data. Hours are total time pla
 | Everything on sale at launch | About 20 hours |
 | The eight dropped skills | About 2 hours each, one every two weeks |
 
-After that the reasons to play are mastery, seasons, Guardian Fights, events and limited drops.
+After that the reasons to play are mastery, seasons, Guardian Fights and limited drops.
 
 ## Skill drops
 At launch 20 skills and all 12 ultimates are in the game. The other eight skills arrive one at a time, every second Friday, at that element's Altar of Skills, at the normal advanced-skill price. There is nothing else to spend Essence on in between, so nobody can buy far ahead of the game.

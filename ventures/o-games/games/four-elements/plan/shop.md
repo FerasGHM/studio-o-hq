@@ -2,7 +2,7 @@
 
 What the comparable games sell: The Strongest Battlegrounds sells private-server controls (499 Robux), early access (299), VIP (299), kill sounds (199), emote packs and cosmetics, and keeps its regular characters free. Forsaken sells its earnable currency in packs, boosts, VIP (599) and rotating skin packs. RIVALS unlocks weapons with keys and sells skins, wraps and bundles. Sources in build.md.
 
-What money can and cannot buy is defined in PLAN.md section 5. This file lists what is sold and what drops. Looks that are earned in play (story, Guardian Fights, events, mastery) are listed in their own files. No random boxes. Every paid item shows exactly what it is before purchase and can be previewed at the Mirror in the lobby.
+What money can and cannot buy is defined in PLAN.md section 5. This file lists what is sold and what drops. Looks that are earned in play (story, Guardian Fights, mastery) are listed in their own files. No random boxes. Every paid item shows exactly what it is before purchase and can be previewed at the Mirror in the lobby.
 
 Roblox pays the developer 70% of each sale in Robux, and earned Robux cash out at $0.0038 each, so a 399 Robux sale is about $1.06.
 
@@ -70,7 +70,6 @@ If live data ever shows paying players winning more at the same skill, that is t
 | Temple Drop | Every Friday 15:00 UTC, on sale for 7 days | One limited cosmetic shown on the pedestal in the Market with a countdown. It carries a "Limited" tag and its purchase number (for example No. 1,204). It does not return for at least 6 months, and if it ever does, the first run keeps a "First Edition" mark | Everyone, for Robux (249 to 699) |
 | VIP drop | First Friday of each month | One exclusive cosmetic, never sold. The first three: the Gold Koi trail, the Jade Crown finisher, the Midnight sash | VIP holders, free |
 | Rotating shelf | Every Friday | 6 regular catalogue items featured; two of them 20% off for the week | Everyone |
-| Event items | During each event on the Event Ground (modes.md) | Two themed items for sale for the length of the event only. The event's main reward is earned, not sold | Everyone |
 | Founder items | The first 30 days after public launch | Title "Founder" and the Founder sash for playing 5 matches. Never available again | Everyone |
 
 ## Free rewards that bring players in
