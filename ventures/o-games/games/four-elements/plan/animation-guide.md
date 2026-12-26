@@ -75,13 +75,14 @@ Order inside an element: the two skills a new player starts with, the strikes (t
    }
    ```
    Numbers: root `{ pitch, yaw, roll, x, y, z, off }` (pitch + leans back, yaw + brings the right side forward, z negative lunges forward, off 1 = feet may leave the floor), waist `{ pitch, yaw, roll }`, arm `{ raise, out, bend, twist, wrist }` (raise 90 = straight at the opponent), leg `{ raise, out, bend, twist, ankle }`. Time 0 is contact. Keys before 0 are squeezed into the move's startup, whatever it is; keys after run in real seconds, also past the point where the player has control again, and melt away when the fighter does something else. Eases: `lin`, `in`, `out`, `io`, `snap` (nothing, nothing, everything: use it into contact). Full list of fields (`stop`, `foe`, `way`, `spin`, `keep`, `loose`, `limp`, `melt`, `over`) at the top of `Acts.luau`; Gust Palm and Tempest there are the worked examples.
-4. **Pose the victim** as a second act and name it in `foe`. `way = { { time, share } }` says how far along its throw the body is drawn at each moment, so it can stay stuck on the blow for the hold and then catch up. `loose` makes limbs trail. End it on the floor or on a knee, never back in the idle stance.
+4. **Pose the victim** as a second act and name it in `foe`. `way = { { time, share } }` says how far along its throw the body is drawn at each moment, so it can stay stuck on the blow for the hold and then catch up. `loose` makes limbs trail. End it on the floor or on a knee, never back in the idle stance. For a knockdown move (`knockdown = true` in the rules) give the victim's act `lies = true` and end its keys flat on the floor: it then holds its last pose until the body rises, instead of being cut off by the shared "lie" clip.
 5. **Look at it** with the pose sheet (section 7). Fix silhouettes before any effect.
 6. **Effects** in `looks/<Element>.luau`: `START[id]` for the wind-up (air drawn in, ground cracking), `LOOK[id]` at contact even when it hits nobody, `LAND[id]` when it lands on a body (the star of the hit, the throw, the scar on the ground, the camera for the two involved), `STOPPED[id]` when a guard holds. Use section 6's blocks. `Epic.luau`'s GustPalm entries are the worked example.
-7. **The guarded version**: a stopped act for the attacker (`GustStopped`) and both sliding back.
-8. **Airborne version**, if the move can be used in the air: adjust your element's clip in `Clips.luau` (`AIR` names) and an `AIR[id]` look.
-9. **Ultimates** are films in `scenes/<Element>.luau`: `Cine.add(id, { length, beats, rise, lift, caster, victim, shots, ... })`. Format at the top of `Cine.luau`, examples in `Scenes.luau` and `ScenesMore.luau`. The film's blows must fall on `beats`, because the server deals the damage there. Players outside the film see both bodies from their own camera, so the victim must visibly jolt on every beat (the hit fix handles the jolt; do not hide the bodies).
-10. **Run the checks** in section 8, commit, and put the move in the queue for the Mac (section 9).
+7. **Defensive skills** (Backdraft, TideShell, Deflect): the stance is the act named after the move; the answer when a blow lands on it is an act and a `LOOK` entry both named `<Move>Answer` (for example `BackdraftAnswer`). Without one, the shared parry plays.
+8. **The guarded version**: a stopped act for the attacker (`GustStopped`) and both sliding back.
+9. **Airborne version**, if the move can be used in the air: adjust your element's clip in `Clips.luau` (`AIR` names) and an `AIR[id]` look.
+10. **Ultimates** are films in `scenes/<Element>.luau`: `Cine.add(id, { length, beats, rise, lift, caster, victim, shots, ... })`. Format at the top of `Cine.luau`, examples in `Scenes.luau` and `ScenesMore.luau`. The film's blows must fall on `beats`, because the server deals the damage there. Players outside the film see both bodies from their own camera, so the victim must visibly jolt on every beat (the hit fix handles the jolt; do not hide the bodies).
+11. **Run the checks** in section 8, commit, and put the move in the queue for the Mac (section 9).
 
 ## 6. Shared building blocks
 
@@ -97,6 +98,18 @@ Always pass the element's look: `local look = Palette.of("Air", model)`. Colours
 - **How much to draw:** `Quality.n(count)` for every particle or piece count, `Quality.at(level)` to skip detail, `Quality.calm` is reduced motion.
 
 ## 7. Looking at a move without Studio
+
+**The film (use this first).** It runs the real client on the pretend Roblox of `tests/match` and draws bodies, throws, hit stop, effects and the game's own camera, as a contact sheet or a video. Made by the Air stream; checked against the Studio recording of Gust Palm, which it matches in poses, throw and timing.
+
+```sh
+mkdir -p /tmp/film && (cd /tmp/film && npm i three)        # once
+lune run tools/film/film.luau GustPalm /tmp/a.json gap=6 who=me
+node tools/film/film.cjs /tmp/a.json /tmp/a.png from=-0.15 to=1.3 frames=12   # also cam=side|front, video=out.mp4, slow=
+```
+
+Light, colours and soft textures are only close to Roblox's. Judge shape, timing, place and camera here; the finish, sound, frame rate and phone readability wait for the Mac.
+
+**The pose sheet (for posing quickly).**
 
 ```sh
 lune run tools/poses/dump.luau > /tmp/poses.json
