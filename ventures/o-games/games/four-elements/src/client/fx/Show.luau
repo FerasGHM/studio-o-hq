@@ -172,6 +172,7 @@ local handlers: { [string]: (any) -> () } = {
 			Tempo.blow(function()
 			local drawn = Epic.contact(e.move, e.air, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = f.model, root = root, element = e.element })
 			if not drawn then MoveFx.contact(e.move, e.air, root) end
+			Grand.motes(cf * CFrame.new(0, 0.5, -3), e.element, if ultimate then 30 elseif strike then 5 else 14, 20, 60, 1.1)
 			end)
 			if def and not ultimate and def.react and def.react.radius >= 10 then shot.wide(0.34) end
 			if ultimate then Sfx.play(e.element .. "Ult", root.Position) elseif not strike then Sfx.play(e.move, root.Position) end

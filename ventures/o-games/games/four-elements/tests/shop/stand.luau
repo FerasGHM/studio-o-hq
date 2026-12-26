@@ -26,7 +26,9 @@ for side, s in { Right = 1, Left = -1 } do
 	} do table.insert(LIMBS, l) end
 end
 
-local function at(seq, k) -- a NumberSequence or ColorSequence at 0 to 1
+local WHITE, PLAIN = rbx.ColorSequence.new(rbx.Color3.new(1, 1, 1)), { [0.5] = rbx.NumberSequence.new(0.5), [1] = rbx.NumberSequence.new(1), [0] = rbx.NumberSequence.new(0) }
+local function at(seq, k, plain) -- a NumberSequence or ColorSequence at 0 to 1; `plain` = Roblox's own when none was given
+	seq = seq or (if plain then PLAIN[plain] else WHITE)
 	local keys = seq.Keypoints
 	for i = 2, #keys do
 		local a, b = keys[i - 1], keys[i]
@@ -45,7 +47,6 @@ function Stand.new(o)
 	local function roll() seed = seed * 48271 % 2147483647; return seed / 2147483647 end
 	local function whole(a) -- the place of an Attachment or a part
 		if a:IsA("BasePart") then return a.CFrame or CF.new() end
-		if a.__props.WorldPosition then return CF.new(a.__props.WorldPosition) end
 		return (a.Parent and a.Parent.CFrame or CF.new()) * (a.CFrame or CF.new(a.Position or V3.zero))
 	end
 	local function throw(e, n)
@@ -63,6 +64,23 @@ function Stand.new(o)
 		end
 	end
 	local new = w.env.Instance.new
+	-- Places inside places, which the lobby's tests never needed: an Attachment knows where it is in the world.
+	local kind = getmetatable(new("Folder"))
+	local read, write = kind.__index, kind.__newindex
+	kind.__index = function(i, key)
+		if key == "WorldPosition" or key == "WorldCFrame" then return if key == "WorldPosition" then whole(i).Position else whole(i) end
+		local v = read(i, key)
+		if v == nil and key == "CFrame" then return CF.new() end
+		return if v == nil and key == "Position" then (rawget(i, "__props").CFrame or CF.new()).Position else v
+	end
+	kind.__newindex = function(i, key, v)
+		if rawget(i, "__class") == "Attachment" and (key == "WorldPosition" or key == "Position") then
+			local on = i.Parent
+			local p = if key == "WorldPosition" and on and on:IsA("BasePart") and on.ClassName ~= "Terrain" then on.CFrame:PointToObjectSpace(v) else v
+			key, v = "CFrame", CF.new(p) * (rawget(i, "__props").CFrame or CF.new()).Rotation
+		end
+		write(i, key, v)
+	end
 	w.env.Instance.new = function(class, parent)
 		local i = new(class, parent)
 		if class == "ParticleEmitter" then
@@ -80,6 +98,7 @@ function Stand.new(o)
 			NextUnitVector = function() local v = V3.new(r() - 0.5, r() - 0.5, r() - 0.5); return if v.Magnitude > 0.01 then v.Unit else V3.new(0, 1, 0) end,
 		}
 	end
+	w.env.game:GetService("Debris").AddItem = function(_, i, sec) w.env.task.delay(sec or 10, function() i:Destroy() end) end
 	w.workspace.GlobalWind = V3.zero
 	w.strict = false
 
@@ -160,7 +179,7 @@ function Stand.new(o)
 		for _, p in flying do
 			local k, e = p.t / p.life, p.e
 			local tex = string.match(tostring(e.Texture), "([%w_]+)%.%a+$") or "glow"
-			table.insert(dots, { at = three(p.at + (eye - p.at).Unit * (e.ZOffset or 0)), size = at(e.Size, k), color = rgb(at(e.Color, k)), clear = at(e.Transparency, k), glow = e.LightEmission or 0, bright = e.Brightness or 1, tex = tex, turn = p.turn + k, squash = if e.Squash then at(e.Squash, k) else 0, flat = e.Orientation == rbx.Enum.ParticleOrientation.VelocityPerpendicular, along = if e.Orientation == rbx.Enum.ParticleOrientation.VelocityParallel then three(p.v) else nil, way = three(p.v) })
+			table.insert(dots, { at = three(p.at + (eye - p.at).Unit * (e.ZOffset or 0)), size = at(e.Size, k, 1), color = rgb(at(e.Color, k)), clear = at(e.Transparency, k, 0), glow = e.LightEmission or 0, bright = e.Brightness or 1, tex = tex, turn = p.turn + k, squash = if e.Squash then at(e.Squash, k) else 0, flat = e.Orientation == rbx.Enum.ParticleOrientation.VelocityPerpendicular, along = if e.Orientation == rbx.Enum.ParticleOrientation.VelocityParallel then three(p.v) else nil, way = three(p.v) })
 		end
 		for t, list in tracks do
 			if not t:IsDescendantOf(w.workspace) then continue end
@@ -175,7 +194,7 @@ function Stand.new(o)
 						local side = along:Cross(eye - mid)
 						if side.Magnitude > 0.001 then half = side.Unit * half.Magnitude end
 					end
-					table.insert(rows, { a = three(mid + half), b = three(mid - half), color = rgb(at(t.Color, k)), clear = at(t.Transparency, k) })
+					table.insert(rows, { a = three(mid + half), b = three(mid - half), color = rgb(at(t.Color, k)), clear = at(t.Transparency, k, 0.5) })
 				end
 			elseif t.Attachment0 and t.Attachment1 and t.Enabled ~= false then
 				local a, b = whole(t.Attachment0), whole(t.Attachment1)
@@ -191,7 +210,7 @@ function Stand.new(o)
 					if not t.FaceCamera then side = a.ZVector:Lerp(b.ZVector, u) end
 					local wide = (t.Width0 or 1) + ((t.Width1 or 1) - (t.Width0 or 1)) * u
 					side = if side.Magnitude > 0.001 then side.Unit * wide / 2 else V3.zero
-					table.insert(rows, { a = three(p + side), b = three(p - side), color = rgb(at(t.Color, u)), clear = at(t.Transparency, u) })
+					table.insert(rows, { a = three(p + side), b = three(p - side), color = rgb(at(t.Color, u)), clear = at(t.Transparency, u, 0.5) })
 					last = p
 				end
 			end

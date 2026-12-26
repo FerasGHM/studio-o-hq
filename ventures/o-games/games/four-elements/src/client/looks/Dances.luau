@@ -7,7 +7,7 @@
 -- stay for as long as the result is shown. prop = what it is done with, from Props. walk = goes on while walking.
 local Acts = require(script.Parent.Parent.fx.Acts)
 local D = Acts.T
-export type Dance = { keys: { Acts.Key }, loop: { number }?, time: number?, prop: string?, spin: boolean?, walk: boolean?, seat: number? }
+export type Dance = { keys: { Acts.Key }, loop: { number }?, time: number?, prop: string?, spin: boolean?, walk: boolean? }
 local All: { [string]: Dance } = {}
 
 local ARM, LEG, NONE = { 4, 9, 12 }, { 0, 5, 4 }, { 0, 0 }
