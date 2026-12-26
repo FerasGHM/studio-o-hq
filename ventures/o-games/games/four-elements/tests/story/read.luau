@@ -59,13 +59,14 @@ end
 -- What run_fire.luau and the others do for a temple. Each chapter is played by a beginner in the first
 -- temple they play (one set of another element), an average player in the second and a good one in the
 -- third. With a chapter id as argument: that chapter only, 6 times each.
-function Read.temple(element: string, list: { any }, only: string?)
+-- `part` = { from, to }: those chapters only, for a temple whose test is split into files that run side by side.
+function Read.temple(element: string, list: { any }, only: string?, part: { number }?)
 	local other = if element == "Water" then "Earth" else "Water"
 	local bad = Read.problems(list)
 	C.that(element .. ": the chapters are well formed", #bad == 0, table.concat(bad, "\n"))
 	local minutes, fights = 0, 0
-	for _, c in list do
-		if only and c.id ~= only then continue end
+	for n, c in list do
+		if only and c.id ~= only or not only and part and (n < part[1] or n > part[2]) then continue end
 		local wrong = Place.check(c)
 		C.that(c.id .. ": the map", #wrong == 0, table.concat(wrong, "\n"))
 		for i, who in Read.PLAYERS do
@@ -75,7 +76,10 @@ function Read.temple(element: string, list: { any }, only: string?)
 			if i == 2 then minutes += r.time / 60; if c.kind == "guardian" then fights = r.losses + 1 end end
 		end
 	end
-	if #list > 0 and not only then print(string.format("%s: %.0f minutes of test-player time (aim: 60 in all nine), about %.0f for a person, estimated; Guardian beaten at attempt %.1f (aim: 4 to 8)", element, minutes, minutes * Read.FACTOR, fights)) end
+	if #list > 0 and not only then
+		local which = if part then string.format(" chapters %d to %d", part[1], part[2]) else ""
+		print(string.format("%s%s: %.0f minutes of test-player time (aim: 60 in all nine), about %.0f for a person, estimated%s", element, which, minutes, minutes * Read.FACTOR, if fights > 0 then string.format("; Guardian beaten at attempt %.1f (aim: 4 to 8)", fights) else ""))
+	end
 	C.done()
 end
 
