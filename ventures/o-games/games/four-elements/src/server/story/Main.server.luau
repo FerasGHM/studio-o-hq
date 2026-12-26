@@ -6,11 +6,13 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Server = script.Parent.Parent
 local Boot = require(Server.common.Boot)
+local Data = require(Server.common.Data)
 local Guard = require(Server.common.Guard)
 local Travel = require(Server.common.Travel)
 local Gate = require(script.Parent.gate.Gate)
 local Guardians = require(script.Parent.guardians.Guardians)
 local Runner = require(script.Parent.Runner)
+local Profile = require(game:GetService("ReplicatedStorage").Shared.economy.Profile)
 
 local ticket = Travel.ticket()
 if not ticket and RunService:IsStudio() then
@@ -33,7 +35,11 @@ Guard.on("Press", function(p, kind, value) if host then host.press(p, kind, valu
 Guard.on("Steer", function(p, mx, mz, fx, fz) if host then host.steer(p, mx, mz, fx, fz) end end)
 Boot.start({
 	inFight = function(p) return host ~= nil and host.inFight(p) end,
-	joined = function(p) if host then host.joined(p) else Travel.home({ p }) end end,
+	joined = function(p)
+		-- In Studio nobody comes from the lobby, where the first element is chosen; without one no chapter starts.
+		if RunService:IsStudio() and not Data.get(p) then Data.create(p, Profile.new(workspace:GetAttribute("Element") or "Fire")) end
+		if host then host.joined(p) else Travel.home({ p }) end
+	end,
 	leaving = function(p) if host then host.leaving(p) end end,
 })
 RunService.Heartbeat:Connect(function(dt)
