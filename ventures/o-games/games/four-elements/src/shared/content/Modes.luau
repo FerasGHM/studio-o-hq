@@ -17,6 +17,6 @@ return {
 		["3v3"] = mode("3v3", "3v3", 2, 3, 2, 120, "teams", 30),
 		brawl = mode("brawl", "Brawl", 12, 1, 1, 480, "brawl", 60),
 	} :: { [string]: Mode },
-	Brawl = { respawn = 3, safe = 2, ko = 2, assist = 1, streakFrom = 3, streakBonus = 2, bots = 6 },
+	Brawl = { respawn = 3, safe = 2, ko = 2, assist = 1, streakFrom = 3, streakBonus = 2, bots = 6, padBots = 4 },
 	Queue = { widenEvery = 5, mixTeamsAfter = 10, botsAfter = 20, padCountdown = 5, padBrawlCountdown = 10, padBrawlFrom = 4, gentle = 3, newcomer = 10, party = 3, leaves = 3, leaveWindow = 3600, leavePause = 300 },
 }

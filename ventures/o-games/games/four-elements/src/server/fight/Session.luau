@@ -75,11 +75,18 @@ function Session.renew(self: any)
 end
 
 ---------------------------------------------------------------- Fighters
+-- Brawl: how far from the middle fighters start and come back. Few of them stand closer, so they
+-- find each other at once: 28 studs for two, 42 for four, 57 from seven on.
+function Session.reach(self: any): number
+	local n = 0
+	for _, e in self.entries do if not e.gone then n += 1 end end
+	return math.min(self.grid * 0.95, 14 + 7 * math.max(2, n))
+end
 -- Two teams face each other in rows; more teams than that stand in a ring.
 local function place(self: any, id: number, team: number): Vector3
 	if self.options.ring or team > 2 then
 		local a = id * 2.39996 -- the golden angle spreads any number of fighters evenly
-		local r = self.grid * (if self.grid > 40 then 0.95 else 1.13)
+		local r = if self.options.ring then self:reach() else self.grid * 1.13
 		return Vector3.new(math.cos(a) * r, 4, math.sin(a) * r)
 	end
 	local row = -1
@@ -226,6 +233,8 @@ function Session.start(self: any)
 	self.ready, self.said = true, {}
 	for i, e in self.entries do if not e.gone then self:body(i) end end
 	self:crowd()
+	-- Only now it is known how many stand in the ring.
+	if self.options.ring then for i, e in self.entries do if not e.gone then self:put(i, place(self, i, e.team)) end end end
 	for i, e in self.entries do
 		if e.player and not e.gone then e.active = os.clock(); self:greet(i) end
 	end
