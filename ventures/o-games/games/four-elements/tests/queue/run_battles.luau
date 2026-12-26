@@ -21,7 +21,9 @@ for n, case in { { "2v2", 1, 1, 4 }, { "3v3", 1, 1, 6 }, { "brawl", 1, 1, 1, 1, 
 	for i = 1, people do p[i] = w:player(); w:enter(p[i], lobby) end
 	w:run(1)
 	for i = 1, people do lobby.desk:stand(p[i], mode, case[i + 1]) end
-	w:run(23)
+	w:run(1)
+	lobby.desk:answer(p[1], "fill")
+	w:run(2)
 	ticket = w:ticketOf(p[1])
 	if not ticket then C.that(name .. ": the spot starts", false); continue end
 	local m, P = Room.open({ mode = mode, people = people, seed = 40 + n, frame = 1 / 30 })
