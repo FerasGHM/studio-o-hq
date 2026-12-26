@@ -4,10 +4,11 @@
 -- Pure. The server steps this for each of them after every fight step; clients only draw the result.
 local Walk = {}
 Walk.SPEED, Walk.GRAVITY, Walk.JUMP, Walk.HOLD, Walk.APART = 22, 196, 58, 0.22, 3.4
-export type Body = { x: number, y: number, z: number, t: number, jumped: boolean } -- velocity; t: seconds a push still holds
+Walk.TURNS = { math.rad(35), math.rad(65), math.rad(92), math.rad(125) }
+export type Body = { x: number, y: number, z: number, t: number, jumped: boolean, side: number, along: number } -- velocity; t: seconds a push still holds; side: which way round a wall, along: for how long already
 export type Room = { fight: any, stage: any?, half: number? } -- stage: shared/story/Stage or anything with floor, drift, lift, speed, course; half: distance to the walls
 
-function Walk.new(): Body return { x = 0, y = 0, z = 0, t = 0, jumped = false } end
+function Walk.new(): Body return { x = 0, y = 0, z = 0, t = 0, jumped = false, side = 1, along = 0 } end
 -- The rules threw it: fight event "impulse".
 function Walk.push(v: Body, x: number, y: number, z: number)
 	v.x, v.z, v.t = x, z, Walk.HOLD
@@ -50,13 +51,28 @@ function Walk.step(room: Room, f: any, v: Body, i: any, dt: number, npc: boolean
 		dx, dz = stage:drift(f)
 		v.y = stage:lift(f) or v.y
 	end
-	local nx, nz = f.x + (v.x + dx + ax) * dt, f.z + (v.z + dz + az) * dt
-	local stop = blocked(room, f, nx, nz)
-	if not stop and npc and v.t <= 0 and f.grounded and not v.jumped and stage and stage.floor then
-		local there = stage:floor(nx, nz, f.y)
-		stop = (not there or there < f.y - 6) and stage:floor(f.x, f.z, f.y) ~= nil
+	local mx, mz = (v.x + dx + ax) * dt, (v.z + dz + az) * dt
+	local careful = npc and v.t <= 0 and f.grounded and not v.jumped and stage and stage.floor and stage:floor(f.x, f.z, f.y) ~= nil
+	local function free(x: number, z: number): boolean
+		if blocked(room, f, x, z) then return false end
+		if not careful then return true end
+		local there = (stage :: any):floor(x, z, f.y)
+		return there ~= nil and there >= f.y - 6
 	end
-	if not stop then f.x, f.z = nx, nz end
+	-- Someone a lunge has put inside a wall may still walk out of it.
+	if free(f.x + mx, f.z + mz) or blocked(room, f, f.x, f.z) then
+		f.x += mx; f.z += mz
+		v.along = math.max(0, v.along - dt)
+	elseif mx ~= 0 or mz ~= 0 then
+		-- Along the wall and around it, always the same way; after a while the other way.
+		v.along += dt
+		if v.along > 4 then v.along, v.side = 0, -v.side end
+		for _, turn in Walk.TURNS do
+			local c, s = math.cos(turn), math.sin(turn) * v.side
+			local x, z = f.x + mx * c - mz * s, f.z + mx * s + mz * c
+			if free(x, z) then f.x, f.z = x, z; break end
+		end
+	end
 	if room.half then f.x, f.z = math.clamp(f.x, -room.half, room.half), math.clamp(f.z, -room.half, room.half) end
 	local y = f.y + v.y * dt
 	local floor = 0
