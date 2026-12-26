@@ -11,6 +11,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Moves = require(ReplicatedStorage.Shared.rules.Moves)
+local Acts = require(script.Parent.Acts)
 local Anim = require(script.Parent.Anim)
 local Aura = require(script.Parent.Aura)
 local Cine = require(script.Parent.Cine)
@@ -28,6 +29,11 @@ local Tempo = require(script.Parent.Tempo)
 require(script.Parent.Looks)
 require(script.Parent.Scenes)
 require(script.Parent.ScenesMore)
+-- Each element's own ultimates.
+require(script.Parent.scenes.Fire)
+require(script.Parent.scenes.Water)
+require(script.Parent.scenes.Earth)
+require(script.Parent.scenes.Air)
 local Hud = require(script.Parent.Parent.common.Hud)
 local Ui = require(script.Parent.Parent.common.Ui)
 
@@ -387,6 +393,19 @@ local handlers: { [string]: (any) -> () } = {
 	defend = function(e)
 		local root = rootOf(e.id)
 		if not root then return end
+		-- An element's own answer: an act and a look called <Move>Answer.
+		local own = e.move .. "Answer"
+		if Acts.All[own] then
+			local foe = rootOf(e.from)
+			local dir = awayFrom(e.from, e.id)
+			acting[e.id] = nil
+			Anim.act(match.fighters[e.id].model, own, 0.02, if foe then foe.Position else nil)
+			local cf = CFrame.lookAt(root.Position, root.Position + dir)
+			Tempo.blow(function() Epic.contact(own, false, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = match.fighters[e.id].model, root = root, element = Moves.ById[e.move].element }) end)
+			Sfx.play("parry", root.Position)
+			punch(5)
+			return
+		end
 		local el = if e.kind == "counter" then "Fire" elseif e.kind == "shell" then "Water" else "Air"
 		Anim.play(match.fighters[e.id].model, "parry", 0.04, 0.1, 0.25)
 		MoveFx.wave(CFrame.new(root.Position), el, 1, 9, 1, 0.3)
