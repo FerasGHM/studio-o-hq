@@ -6,6 +6,7 @@
 --   local p = w.player("Dana", { local = true })   the first local player also runs the client's code
 --   w.boot(server?, client?)   the main files to run; default the Match place
 --   w.ground = function(x, y, z) -> height or nil   what there is to stand on; default flat at 0
+--   options.net: many places that share saves and send players around, see tests/game/net.luau
 --   w.run(seconds)    w.errors    w.each(fn)  called every frame before anything else
 -- What it is not: bodies are simple boxes that walk, fall and are pushed; nothing is drawn.
 local fs = require("@lune/fs")
@@ -65,7 +66,7 @@ local FIRST = { AutomaticSize = E.AutomaticSize.None, VerticalAlignment = E.Vert
 function World.new(options)
 	options = options or {}
 	local frameTime = options.frame or 1 / 60
-	local w = { t = 100, errors = {}, warnings = {}, frames = {}, sent = {}, made = 0, options = options, homes = {}, opened = 0, terrain = {}, biggest = 0, logged = {} }
+	local w = { t = options.t or 100, errors = {}, warnings = {}, frames = {}, sent = {}, made = 0, options = options, homes = {}, opened = 0, terrain = {}, biggest = 0, logged = {} }
 	local V3, CF = roblox.Vector3, roblox.CFrame
 
 	---------------------------------------------------------------- Time and threads
@@ -379,7 +380,7 @@ function World.new(options)
 	local camera = make("Camera", { Parent = workspace })
 	raw(workspace).own.Terrain, raw(workspace).props.CurrentCamera = terrain, camera
 	raw(camera).props.CFrame, raw(camera).props.CameraType = CF.new(0, 20, 40), roblox.Enum.CameraType.Custom
-	function methods.GetServerTimeNow() return 1798300000 + w.t end
+	function methods.GetServerTimeNow() return 1798300000 + w.t + (if options.net then options.net.skipped else 0) end
 	service("Lighting"); service("SoundService"); service("StarterGui"); service("ReplicatedStorage"); service("ServerStorage"); service("GuiService", { IsTenFootInterface = function() return false end }); service("CollectionService"); service("TextService")
 	raw(services.StarterGui).own.SetCoreGuiEnabled = function() end
 	service("PhysicsService", { RegisterCollisionGroup = function() end, CollisionGroupSetCollidable = function() end })
@@ -436,6 +437,10 @@ function World.new(options)
 		shut = function() w.shut = true end,
 		party = function() return nil end,
 	}
+
+	-- What a player's trip carries, and the services many servers share.
+	function methods.SetTeleportData(o, v) raw(o).own.data = v end
+	if options.net then options.net:connect(w, service, make, raw, signal, copy) end
 
 	-- Frames: each signal of RunService in Roblox's own order
 	local binds = {}
@@ -494,7 +499,7 @@ function World.new(options)
 		local own = raw(p).own
 		own.GetNetworkPing = function() return 0.06 end
 		own.IsFriendsWithAsync = function() return true end
-		own.GetJoinData = function() return {} end
+		own.GetJoinData = function() return o.join or {} end
 		own.LoadCharacterWithHumanoidDescriptionAsync = function(_, d)
 			task.wait(0.1)
 			if p.Character then p.Character:Destroy() end
@@ -503,6 +508,7 @@ function World.new(options)
 			c.Parent = workspace
 			p.CharacterAdded:Fire(c)
 		end
+		if o.first then o.first(p) end
 		if o["local"] then w.me = p; raw(Players).props.LocalPlayer = p end
 		p.Parent = Players
 		table.insert(list, p)
@@ -635,7 +641,7 @@ function World.new(options)
 		env.TweenInfo = { new = function(t, style, direction, count, back, delay) return { Time = t or 1, DelayTime = delay or 0 } end }
 		env.RaycastParams = { new = function() return {} end }
 		env.task, env.workspace = task, workspace
-		env.os = { clock = function() return w.t end, time = function() return 1798300000 + math.floor(w.t) end, date = os.date }
+		env.os = { clock = function() return w.t end, time = function() return 1798300000 + math.floor(w.t) + (if options.net then options.net.skipped else 0) end, date = os.date }
 		env.warn = function(...)
 			local t = {}
 			for _, v in { ... } do table.insert(t, tostring(v)) end
@@ -652,14 +658,15 @@ function World.new(options)
 			return r
 		end }
 		local runs = sided(isServer)
+		local place = options.place or {}
 		env.game = setmetatable({
-			PlaceId = 1, GameId = 1, JobId = "job", PrivateServerId = "", PrivateServerOwnerId = 0,
-			GetService = function(_, n) return if n == "RunService" then runs else assert(services[n], "no service " .. n) end, BindToClose = function() end,
+			PlaceId = place.id or 1, GameId = place.game or 1, JobId = place.job or "job", PrivateServerId = place.private or "", PrivateServerOwnerId = 0,
+			GetService = function(_, n) return if n == "RunService" then runs else assert(services[n], "no service " .. n) end, BindToClose = function(_, fn) w.closers = w.closers or {}; table.insert(w.closers, fn) end,
 		}, { __index = function(_, k) return assert(services[k], k .. " is not a valid member of DataModel") end })
 		local function load(path)
 			if path == "server/Dev" then path = "dev/Dev" end
 			path = if source[path] then path elseif source[path .. "/init"] then path .. "/init" else path
-			if path == "server/common/Travel/init" then return travel end
+			if path == "server/common/Travel/init" and not options.net then return travel end
 			if loaded[path] == nil then
 				assert(source[path], "no module " .. path)
 				local e = table.clone(env)
@@ -688,8 +695,10 @@ function World.new(options)
 	function w.boot(serverMain, clientMain)
 		w.booted = true
 		task.spawn(function() w.server.load(serverMain or "server/match/Main.server") end)
-		if w.me then task.delay(0.1, function() client.on = true; w.client.load(clientMain or "client/match/Main.client") end) end
+		if w.me then w.join(clientMain) end
 	end
+	-- The local player's own machine starts.
+	function w.join(clientMain) task.delay(0.1, function() client.on = true; w.client.load(clientMain or "client/match/Main.client") end) end
 	local function frame()
 		local dt = frameTime
 		for _, fn in w.frames do fn(dt) end
