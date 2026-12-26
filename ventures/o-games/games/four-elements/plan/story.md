@@ -1,6 +1,6 @@
 # Story mode (ships at launch)
 
-Length: 23 chapters, 3 to 4 hours for a first play-through (Feras, 26 Dec). Ordinary chapters take 6 to 9 minutes, Guardian chapters 10 to 14, so every chapter fits one short session and ends on a reward. The median Roblox session is under 7 minutes (GameAnalytics 2025 report), which is why no chapter is longer.
+Length: 23 chapters, 3 to 4 hours for a first play-through (Feras, 26 Dec). Ordinary chapters take 6 to 9 minutes, a successful Guardian attempt 6 to 8 with several attempts expected, so every chapter fits one short session and ends on a reward. The median Roblox session is under 7 minutes (GameAnalytics 2025 report), which is why no chapter is longer.
 
 ## Premise
 Four temples stand around a plaza, and each had a Guardian, a great spirit of its element that taught the people there. Something called the Hush has silenced all four. Where it passes, fighters turn grey and empty (the Hushed) and the elements fade. The player's element chose them on the day the bells stopped. With their mentor they wake the four temple Guardians one by one, and each Guardian, once beaten and awake, teaches the player its own ultimate. At the end the Hush takes the player's shape.
@@ -19,11 +19,11 @@ No one dies. The Hushed are people with their colour drained; beating them retur
 - The mentor, and so every briefing line in the whole story, is the home element's.
 - Act I is always the home temple, at the gentlest difficulty. The player then chooses the order of the other three; difficulty follows the order, not the temple.
 - Ash uses the player's home element.
-- The finale reward (Harmony aura) is drawn in the home element's style and shows the elements the player owns.
+- The finale reward (Harmony aura) is drawn in the home element's style.
 - After finishing, the story can be replayed from a different element for that mentor's sash and nothing else.
 
 ## Shape of every act
-Four chapters and then the Guardian. Each chapter is the fight engine plus one twist. The player has 3 knock-outs per attempt; after the third the chapter restarts from its last checkpoint (each chapter has one, at the midpoint). There is no penalty for failing.
+Four chapters and then the Guardian. Each chapter is the fight engine plus one twist. In ordinary chapters the player has 3 knock-outs per attempt; after the third the chapter restarts from its checkpoint at the midpoint. There is no penalty for failing. Guardian chapters have their own rules below.
 
 ### Emberhold (Fire)
 1. **Ash Run.** Cross three burning terraces before the fire closes the path (timed, 3 minutes), fighting Hushed on the way. Teaches that fire spreads on grass and wood and that water, earth and bare stone stop it.
@@ -55,19 +55,30 @@ Four chapters and then the Guardian. Each chapter is the fight engine plus one t
 
 ### Before and after the acts
 - **Prologue: The Day the Bells Stopped.** The guided first fight.
-- **Finale part 1: The Silent Plaza.** The lobby plaza itself, grey. Ash, third duel; Ash loses, gets their colour back and joins the player. Then four short rooms, one per temple, each a fight against Hushed who use that temple's element. They can be won with whatever elements the player owns.
+- **Finale part 1: The Silent Plaza.** The lobby plaza itself, grey. Ash, third duel; Ash loses, gets their colour back and joins the player. Then four short rooms, one per temple, each a last test of that element's reaction, now that the player owns all four.
 - **Finale part 2: The Hush.** The Hush takes the player's shape and fights with the player's own most-used sets, read from their stats, in a grey arena. Each quarter of its health that falls returns one element's colour and sound to the arena, and the Guardian of that element strikes once to help. Ash fights beside the player as a bot.
 
 ## Why finish it: every reward
 | Moment | Reward |
 |---|---|
 | Any chapter, first clear | Essence (amounts in progression.md) |
-| Each temple Guardian beaten | That Guardian's ultimate (fight.md), kept from then on and usable as soon as the player owns that element, a 20-second scene of the temple waking, and that temple in the lobby lit and alive from then on for this player |
-| Finish Act I | A free second element of the player's choice, with 2 of its basic skills |
-| Finish the finale | The Harmony aura: the elements the player owns orbit them, in the first element's style, and each element unlocked later joins it, so it is complete only with all four, the title "Voice of the Temples", the mentor's sash, and the plaza bell rings for everyone in the lobby with the player's name |
+| First temple's Guardian beaten (the player's own element) | That Guardian's ultimate |
+| Second temple's Guardian beaten | That temple's element with 2 of its basic skills, its Guardian's ultimate, and the second set slot |
+| Third temple's Guardian beaten | That temple's element with 2 of its basic skills, and its Guardian's ultimate |
+| Fourth temple's Guardian beaten | That temple's element with 2 of its basic skills, and its Guardian's ultimate |
+| Every Guardian beaten | A 20-second scene of the temple waking, and that temple in the lobby lit and alive from then on for this player |
+| Finish the finale | The Harmony aura (all four elements orbiting the player, in the first element's style), the title "Voice of the Temples", the mentor's sash, and the plaza bell rings for everyone in the lobby with the player's name |
 | Stars: every chapter has 3 (clear it; clear it without a knock-out; the chapter's own challenge, such as a time or "keep all three lanterns lit") | At 10 stars the Hushed Mask emote; 20 the Colour Return trail; 35 the Guardian's Rest win pose; 50 the Statue of Light finisher; all 69 the title "Star of the Temples" |
 
-The story is the only source of these looks and titles, and the free way to the second element and the four Guardian ultimates. It does not give the third or fourth element or set slots.
+Because the player chooses the order of the second, third and fourth temples, they choose which element they get next. The story is the main way to the elements and the only way to the second set. A player who skips it can still buy elements with Essence (progression.md).
+
+## The temple Guardians are really tough
+They guard the biggest rewards in the game, so they are the hardest fights in the story (Feras, 26 Dec).
+- Tuned so that an average player needs several attempts at each, more for the later temples.
+- The difficulty is in patterns that can be learned, never in numbers that need better gear: every attack is drawn on the ground or shown in the Guardian's pose before it lands, and the opening after it is always the same length.
+- Losing restarts at the Guardian, at the start of the phase reached, not at the start of the chapter. Retrying is instant and free.
+- After three losses the mentor offers one hint about the phase the player is stuck on. There is no easier mode and no way to pay past a Guardian.
+- A friend can join; the Guardian then has 60% more health.
 
 ## Gates
 Later acts need fights played in any battle mode, including against the PC, so that the story spreads over a few days and introduces the battle modes.

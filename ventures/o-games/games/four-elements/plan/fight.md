@@ -33,7 +33,7 @@ Energy is the one that matters most for fairness: it is a single pool for all of
 ### What keeps switching fair for a player with fewer sets
 1. One energy pool, shared cooldowns for a skill that sits in two sets, and one ultimate meter (table above).
 2. **Duel parity.** In 1v1, casual and ranked, both players fight with the lower of their two set counts. Each picks which of their sets to bring on the versus screen (10 s).
-3. The second set slot comes from fights played, so it tracks experience and cannot be bought.
+3. The second set slot is won by beating the second temple's Guardian in the story, so it tracks skill and cannot be bought.
 4. **Telemetry check.** Win rate by set count at equal rating is tracked. If players with 2 sets beat players with 1 set of the same rating more than 55% of the time in Teams or Brawl, parity is extended to those modes.
 
 ## Strikes and attunement

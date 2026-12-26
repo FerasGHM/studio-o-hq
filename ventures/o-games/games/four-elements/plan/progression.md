@@ -31,35 +31,36 @@ Target: first hit landed within 60 seconds of joining, lobby reached within 5 mi
 Target: about 2,000 an hour for an active player. Leaving early pays nothing. A player who does not move for 30 s is removed.
 
 ## Essence: prices
+Elements and the second set come from the story, so Essence is mainly for skills and ultimates.
+
 | Item | Essence | Other requirement |
 |---|---|---|
 | Third basic skill of the first element | 150 | |
 | Second basic ultimate of the first element | 400 | |
-| Second element | 3,000, or free by finishing Story Act I (a player who bought it first gets 3,000 Essence back at the end of Act I) | |
-| Third element | 10,000 | Mastery 5 in one element |
-| Fourth element | 20,000 | Mastery 5 in two elements |
-| Third basic skill of a later element | 500 | |
-| Each basic ultimate of a later element | 1,500 | |
-| Advanced skills (8 at launch, 8 more in drops), priced by how many the player already owns | 600, 900, 1,200, 1,600, 2,000, then 2,500 each | |
-| A Guardian's ultimate without beating that Guardian in the story | 6,000 | |
+| Third basic skill of a later element | 1,000 | |
+| Each basic ultimate of a later element | 2,500 | |
+| Advanced skills (8 at launch, 8 more in drops), priced by how many the player already owns | 1,500, 2,000, 2,500, 3,000, 3,500, then 4,000 each | |
+| An element without beating its temple Guardian | 3,000 for the second, 10,000 for the third, 20,000 for the fourth | Third: Mastery 5 in one element. Fourth: Mastery 5 in two |
+| A Guardian's ultimate without beating that Guardian | 6,000 | Owning that element |
 
-Every element arrives with its strike style and 2 of its basic skills (player's choice) and no ultimate.
+Every element arrives with its strike style and 2 of its basic skills (player's choice) and no basic ultimate. Won in the story, it also comes with its Guardian's ultimate. If a player already bought an element and then beats its temple, the Guardian pays back what they spent on it.
 
-Why the mastery requirement: Essence can be bought with Robux, so price alone would let a player buy the third and fourth elements on day one. Mastery 5 takes about 65 fights with one element and cannot be bought, so these two elements always have to be fought for. The price is still the main cost: at 2,000 an hour they are about 5 and 10 hours of play.
+Why the mastery requirement on bought elements: Essence can be bought with Robux, so price alone would let a player skip the temples on day one. Mastery 5 takes about 65 fights with one element and cannot be bought.
 
 ## Pace targets
-Checked by the headless economy run, then by live data.
+Checked by the headless economy run, then by live data. Hours are total time played by someone who plays both story and battles.
 
-| Moment | Target time played |
+| Moment | Target |
 |---|---|
 | Third basic skill | 5 minutes |
 | Second ultimate | 30 minutes |
-| Second set slot (10 fights) | 40 minutes of battles |
-| Second element | About 1 hour through Story Act I, or 1.5 hours of battles |
-| Third element | About 8 hours |
-| Fourth element | About 18 hours |
-| Everything on sale at launch | About 28 hours |
-| The eight dropped skills | About 10 more hours, spread over 16 weeks |
+| First temple Guardian beaten: its ultimate | About 1 hour |
+| Second temple beaten: second element and second set | About 2.5 hours (needs 5 fights played) |
+| Third temple beaten: third element | About 5 hours (needs 15 fights) |
+| Fourth temple beaten: fourth element | About 8 hours (needs 30 fights) |
+| Story finished | About 9 hours played in total, of which 3 to 4 are story |
+| Everything on sale at launch | About 20 hours |
+| The eight dropped skills | About 2 hours each, one every two weeks |
 
 After that the reasons to play are mastery, rank, seasons, Guardian Fights, events and limited drops.
 
@@ -80,7 +81,7 @@ At launch 20 skills and all 12 ultimates are in the game. The other eight skills
 Each drop is switched on by a config value and can be held back a cycle if the balance numbers for the previous one are not settled. After drop 8 come set slots 3 and 4, and then new skills beyond the 28.
 
 ## Set slots
-Slot 1 at the start, slot 2 at 10 fights played. This is the only way to get it. Slots 3 and 4 are not in the game at launch.
+Slot 1 at the start. Slot 2 on beating the second temple's Guardian in the story; this is the only way to get it. Slots 3 and 4 are not in the game at launch.
 
 ## Mastery
 One track per element. 10 points for each match or chapter in which that element's skills were used, plus 1 for each of its skills that landed.
@@ -89,7 +90,7 @@ One track per element. 10 points for each match or chapter in which that element
 |---|---|---|
 | 2 | 100 | Element badge on the player card |
 | 3 | 300 | Aura stage 1: glow on the hands while attuned to that element |
-| 5 | 1,000 (about 65 fights) | Second colour for that element's effects, switchable: Fire gold, Water teal, Earth jade, Air violet. Counts toward buying the third and fourth elements |
+| 5 | 1,000 (about 65 fights) | Second colour for that element's effects, switchable: Fire gold, Water teal, Earth jade, Air violet. Counts toward buying the third and fourth elements with Essence |
 | 7 | 2,500 | Aura stage 2: full-body aura while attuned |
 | 9 | 5,000 | Entrance: a 2-second element flourish when a match starts |
 | 10 | 8,000 (about 30 hours with that element) | Title "Master of Fire" (or Water, Earth, Air); master colour: Fire white-blue, Water glowing indigo, Earth obsidian with gold veins, Air storm-grey with flickers; the player's name on that temple's Mastery Hall wall |
