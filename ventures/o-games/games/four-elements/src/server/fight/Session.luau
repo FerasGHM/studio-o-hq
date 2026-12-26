@@ -66,6 +66,7 @@ end
 function Session.renew(self: any)
 	local rng = self.rng
 	self.fight = Fight.new(self.arena, function() return rng:NextNumber() end)
+	self.fight.brawl = self.options.ring == true
 	if self.options.edge then self.fight.edge = self.options.edge end
 	self.fight.past = function(attacker: number, target: number) return self:past(attacker, target) end
 end
@@ -96,7 +97,7 @@ function Session.put(self: any, id: number, at: Vector3)
 end
 
 function Session.add(self: any, entry: Entry, team: number, kit: Types.Kit, at: Vector3?): any
-	local f = self.fight:add(team, kit.sets)
+	local f = self.fight:add(team, kit)
 	local id = f.id
 	entry.team, entry.kit, entry.gone, entry.active = team, kit, false, os.clock()
 	if entry.model then
@@ -106,7 +107,6 @@ function Session.add(self: any, entry: Entry, team: number, kit: Types.Kit, at: 
 	end
 	self.entries[id] = entry
 	self.inputs[id] = { moveX = 0, moveZ = 0, faceX = 0, faceZ = 1 }
-	if self.options.ring then f.brawl = true end
 	self:put(id, at or place(self, id, team))
 	if self.ready then
 		self:body(id)
@@ -156,12 +156,10 @@ function Session.replace(self: any, id: number, entry: Entry)
 end
 -- Stands a fallen fighter up again somewhere else, safe for `safe` seconds.
 function Session.respawn(self: any, id: number, at: Vector3, safe: number)
-	local f, e = self.fight.fighters[id], self.entries[id]
-	self.fight:revive(f, at.X, at.Z)
-	f.invuln = math.max(f.invuln, safe)
-	e.safeUntil = self.fight.time + safe
+	self.fight:respawn(id, at.X, at.Z)
+	self.fight.fighters[id].invuln = safe
+	self.entries[id].safeUntil = self.fight.time + safe
 	self:put(id, at)
-	table.insert(self.said, { type = "respawn", id = id, x = at.X, z = at.Z })
 end
 
 -- The entry a player fights in, and its fighter id.
@@ -401,7 +399,7 @@ function Session.step(self: any, dt: number)
 	while self.acc >= STEP and not winner do
 		self.acc -= STEP
 		for i, e in self.entries do
-			if e.brain and not e.gone and fight.fighters[i].state ~= "dead" then self.inputs[i] = e.brain:input(fight, fight.fighters[i], STEP) end
+			if e.brain and not e.gone and fight.fighters[i].state ~= "dead" then self.inputs[i] = e.brain:input(fight, fight.fighters[i], nil, STEP) end
 		end
 		if hook and hook.before then hook:before(fight, self.inputs, STEP) end
 		local ev = fight:step(STEP, self.inputs)

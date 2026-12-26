@@ -8,6 +8,7 @@
 -- States: open -> fight <-> pause (between rounds) -> over.  Brawl: fight <-> podium, for ever.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Brain = require(Shared.rules.Brain)
+local Fight = require(Shared.rules.Fight)
 local Modes = require(Shared.content.Modes)
 local Net = require(Shared.api.Net)
 local Profile = require(Shared.economy.Profile)
@@ -317,7 +318,8 @@ function Battle.step(self: any, dt: number)
 	local fight = self.session.fight
 	if self.state == "fight" then
 		if self.dummy then
-			for _, f in fight.fighters do if f.comboHits == 0 or f.state == "dead" then if f.state == "dead" then fight:revive(f, f.x, f.z) end; f.hp = f.maxHp or 120 end end
+			-- Nobody is ever knocked out here: a combo takes half a bar at most, and bars refill between combos.
+			for _, f in fight.fighters do if f.comboHits == 0 and f.state ~= "dead" then f.hp = Fight.K.HP end end
 		end
 		for id, at in self.falls do
 			if fight.time >= at then
