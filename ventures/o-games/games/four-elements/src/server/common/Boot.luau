@@ -3,6 +3,8 @@
 -- A place's Main calls Boot.start once, after registering its own actions.
 local Players = game:GetService("Players")
 local Actions = require(script.Parent.Actions)
+local Analytics = require(script.Parent.Analytics)
+local Config = require(script.Parent.Config)
 local Data = require(script.Parent.Data)
 local Guard = require(script.Parent.Guard)
 local Receipts = require(script.Parent.Receipts)
@@ -11,6 +13,8 @@ local Boot = {}
 export type Hooks = { inFight: ((Player) -> boolean)?, joined: ((Player) -> ())?, leaving: ((Player) -> ())? }
 
 function Boot.start(hooks: Hooks)
+	Config.start(hooks.inFight)
+	Analytics.start()
 	Saves.start(hooks.inFight or function() return false end)
 	Receipts.start()
 	Actions.start()
