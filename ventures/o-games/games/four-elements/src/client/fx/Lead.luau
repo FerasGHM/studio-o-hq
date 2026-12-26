@@ -8,7 +8,7 @@
 --   Lead.off(l, body, now)            how far from the real body to draw it; nil once it is over
 local Lead = {}
 Lead.HOLD = 0.22 -- as Push.HOLD
-Lead.PATIENCE = 0.6 -- a body that has not followed by then is not going to
+Lead.PATIENCE = 0.8 -- a body that has not followed by then is not going to
 local LONGEST = 1 -- never away from the real body longer than this
 local EASE = 9 -- how quickly it lets go
 local FAR, HIGH, FALL = 20, 10, 196.2 -- most studs ahead, level and up; gravity

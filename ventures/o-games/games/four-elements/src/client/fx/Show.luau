@@ -192,6 +192,7 @@ local handlers: { [string]: (any) -> () } = {
 		acting[e.id] = nil
 		local stop = if e.heavy then 0.13 else 0.06
 		Anim.by = from and from.model
+		local before = Anim.doing(f.model)
 		-- A knockdown stays airborne until the "down" event lays the body on the floor.
 		if e.down then
 			Anim.play(f.model, "fly", 0.06, 0.4, 0.4, true)
@@ -204,7 +205,11 @@ local handlers: { [string]: (any) -> () } = {
 		Anim.freeze(from.model, stop)
 		Fx.flash(f.model, WHITE, 0.16, if e.heavy then 5 else 3.5)
 		shove(e)
-		Anim.jolt(f.model, awayFrom(e.id, e.from) * (if e.heavy then 0.9 else 0.6))
+		-- Hit again in the same pose (launched while launched, thrown while flying): the pose alone would
+		-- show nothing new, so the body is knocked visibly harder and rocked.
+		local again = before ~= nil and before == Anim.doing(f.model)
+		if again then Anim.recoil(f.model, 1) end
+		Anim.jolt(f.model, awayFrom(e.id, e.from) * (if again then 1.7 elseif e.heavy then 0.9 else 0.6) + (if again then Vector3.new(0, 0.8, 0) else Vector3.zero))
 		local source = rootOf(e.from)
 		local away = if source then (root.Position - source.Position) * Vector3.new(1, 0, 1) else Vector3.zero
 		Epic.impact(root.Position + Vector3.new(0, 0.6, 0) - (if away.Magnitude > 0.1 then away.Unit else Vector3.zero), away + Vector3.new(0, e.lift * 0.06, 0), e.element, e.heavy)
