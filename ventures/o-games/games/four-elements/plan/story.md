@@ -19,7 +19,7 @@ No one dies. The Hushed are people with their colour drained; beating them retur
 - The mentor, and so every briefing line in the whole story, is the home element's.
 - Act I is always the home temple, at the gentlest difficulty. The player then chooses the order of the other three; difficulty follows the order, not the temple.
 - Ash uses the player's home element.
-- The finale reward (Harmony aura) is drawn in the home element's style.
+- The finale reward (Harmony aura) is drawn in the home element's style and shows the elements the player owns.
 - After finishing, the story can be replayed from a different element for that mentor's sash and nothing else.
 
 ## Shape of every act
@@ -55,16 +55,16 @@ Four chapters and then the Guardian. Each chapter is the fight engine plus one t
 
 ### Before and after the acts
 - **Prologue: The Day the Bells Stopped.** The guided first fight.
-- **Finale part 1: The Silent Plaza.** The lobby plaza itself, grey. Ash, third duel; Ash loses, gets their colour back and joins the player. Then four short rooms, one per element, each a last lesson in that element's reaction.
+- **Finale part 1: The Silent Plaza.** The lobby plaza itself, grey. Ash, third duel; Ash loses, gets their colour back and joins the player. Then four short rooms, one per temple, each a fight against Hushed who use that temple's element. They can be won with whatever elements the player owns.
 - **Finale part 2: The Hush.** The Hush takes the player's shape and fights with the player's own most-used sets, read from their stats, in a grey arena. Each quarter of its health that falls returns one element's colour and sound to the arena, and the Guardian of that element strikes once to help. Ash fights beside the player as a bot.
 
 ## Why finish it: every reward
 | Moment | Reward |
 |---|---|
 | Any chapter, first clear | Essence (amounts in progression.md) |
-| Each temple Guardian beaten | That Guardian's ultimate (fight.md), a 20-second scene of the temple waking, and that temple in the lobby lit and alive from then on for this player |
+| Each temple Guardian beaten | That Guardian's ultimate (fight.md), kept from then on and usable as soon as the player owns that element, a 20-second scene of the temple waking, and that temple in the lobby lit and alive from then on for this player |
 | Finish Act I | A free second element of the player's choice, with 2 of its basic skills |
-| Finish the finale | The Harmony aura (all four elements orbiting, in the first element's style), the title "Voice of the Temples", the mentor's sash, and the plaza bell rings for everyone in the lobby with the player's name |
+| Finish the finale | The Harmony aura: the elements the player owns orbit them, in the first element's style, and each element unlocked later joins it, so it is complete only with all four, the title "Voice of the Temples", the mentor's sash, and the plaza bell rings for everyone in the lobby with the player's name |
 | Stars: every chapter has 3 (clear it; clear it without a knock-out; the chapter's own challenge, such as a time or "keep all three lanterns lit") | At 10 stars the Hushed Mask emote; 20 the Colour Return trail; 35 the Guardian's Rest win pose; 50 the Statue of Light finisher; all 69 the title "Star of the Temples" |
 
 The story is the only source of these looks and titles, and the free way to the second element and the four Guardian ultimates. It does not give the third or fourth element or set slots.
