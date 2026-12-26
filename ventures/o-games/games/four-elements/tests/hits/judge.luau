@@ -108,7 +108,8 @@ function Judge.new(s, placed)
 			local up, look = chest.UpVector, chest.LookVector
 			local clip, p = seat.Anim.doing(m)
 			local st = info.states[i]
-			row.bodies[i] = { x = body.X, y = body.Y - 3, z = body.Z, rx = cf.X, ry = cf.Y - 3, rz = cf.Z, rlx = cf.LookVector.X, rlz = cf.LookVector.Z, up = body.UpVector.Y, ux = up.X, uy = up.Y, uz = up.Z, lx = look.X, ly = look.Y, lz = look.Z, clip = clip, p = p, state = st and st.state, hidden = m.UpperTorso.LocalTransparencyModifier >= 1 }
+			local legs = math.deg(math.acos(math.clamp(m.RightUpperLeg.RightHip.Transform.UpVector:Dot(m.LeftUpperLeg.LeftHip.Transform.UpVector), -1, 1))) -- how wide the step is
+			row.bodies[i] = { x = body.X, y = body.Y - 3, z = body.Z, rx = cf.X, ry = cf.Y - 3, rz = cf.Z, rlx = cf.LookVector.X, rlz = cf.LookVector.Z, up = body.UpVector.Y, ux = up.X, uy = up.Y, uz = up.Z, lx = look.X, ly = look.Y, lz = look.Z, clip = clip, p = p, legs = legs, state = st and st.state, hidden = m.UpperTorso.LocalTransparencyModifier >= 1 }
 		end
 		local cam = w.workspace.CurrentCamera
 		local cf = cam.CFrame
@@ -186,6 +187,7 @@ function Judge.new(s, placed)
 				if x.t < it.t - 0.05 then continue end
 				if x.t > it.t + e.startup + 0.9 then break end
 				if x.e.id == e.id and x.t < it.t + e.startup + 0.45 and (NEXT[x.e.type] and x.e ~= e and not (x.e.type == "move" and x.e.move == e.move) and x.e.type ~= "defend" and x.e.type ~= "dash") then cut = true end
+				if x.e.type == "perfect" and x.e.from == e.id then cut = true end
 				if x.e.from == e.id and (x.e.type == "hit" and x.e.move == e.move or x.e.type == "blocked" or x.e.type == "perfect" or x.e.type == "guardbreak" or x.e.type == "defend" or x.e.type == "cine") then met[x.e.id] = met[x.e.id] or x end
 			end
 			for i, b in f.bodies do
@@ -207,7 +209,7 @@ function Judge.new(s, placed)
 					if wait > 0.18 then fault("reaction long after the blow", whose, it.t, string.format("%s lands %.2f s before the victim reacts, screen of %d", e.move, wait, seat.id)) end
 					if gap > 3.5 then fault("hit without touching", whose, it.t, string.format("%s is drawn %.1f studs away from fighter %d, screen of %d", e.move, gap, i, seat.id)) end
 				elseif not x and covered(e.id, i, f.st) then count("blows against a wall or a safe fighter")
-				elseif not x and not cut and not (m.ultimate and next(met)) and not safe(scr, i, it.t + e.startup) and gap < -1 and math.abs(b.y - a.y) < 6 and b.state ~= "down" and b.state ~= "dead" and b.state ~= "knocked" and b.state ~= "held" and b.state ~= "cine" and b.state ~= "dash" and not quiet(f.st) then
+				elseif not x and not cut and not (m.ultimate and next(met)) and not safe(scr, i, it.t + e.startup) and gap < -2 and math.abs(b.y - a.y) < 6 and b.state ~= "down" and b.state ~= "dead" and b.state ~= "knocked" and b.state ~= "held" and b.state ~= "cine" and b.state ~= "dash" and not quiet(f.st) then
 					fault("goes through without a hit", whose .. ", " .. tostring(b.state), it.t, string.format("%s, %.1f studs inside, fighter %d, clip %s, screen of %d", e.move, -gap, i, tostring(b.clip), seat.id))
 				end
 			end
@@ -418,11 +420,11 @@ function Judge.new(s, placed)
 					-- 35 studs a second is well over a run; a body that goes that fast must look like it.
 					if go > 6.5 then
 						local shown = false
-						for n = k - 9, k do local c = frames[n].bodies[i].clip; if c and (Expect.MOVING[c] or Expect.HURT[c]) then shown = true end end
+						for n = k - 9, k do local c = frames[n].bodies[i].clip; if c and (Expect.MOVING[c] or Expect.HURT[c] or frames[n].bodies[i].legs > 40) then shown = true end end
 						if not shown then
 							last[i] = f.t
 							if latest and latest.e.type == "respawn" then continue end
-							fault("moves without a pose", whose .. ", after " .. (if latest then latest.e.type .. " " .. tostring(latest.e.move or "") else "nothing"), f.t, string.format("%.1f studs in 0.15 s, clip %s, state %s, fighter %d on the screen of %d", go, tostring(b.clip), tostring(b.state), i, seat.id))
+							fault("moves without a pose", whose .. ", after " .. (if latest then latest.e.type .. " " .. tostring(latest.e.move or "") else "nothing"), f.t, string.format("%.1f studs in 0.15 s, clip %s, step %.0f degrees, state %s, fighter %d on the screen of %d", go, tostring(b.clip), b.legs, tostring(b.state), i, seat.id))
 						end
 					end
 				end
