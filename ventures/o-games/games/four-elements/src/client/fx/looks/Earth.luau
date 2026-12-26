@@ -64,10 +64,10 @@ return function(_: any)
 	local TALL, WIDE = 11, 4.4
 	local function breakOut(look: Palette.Look, foot: CFrame)
 		local at = foot.Position
-		Stone.ring(at, 3.9, 7, 2.5, 0.6, rnd())
+		Stone.ring(at, 4.6, 5, 2.7, 0.42, rnd())
 		Stone.puff(look, at, 14, 3.4, 34)
 		Stone.shards(look, at + V(0, 1, 0), UP, 10, 48, 0.55, 1.2, at.Y)
-		Scars.crack(foot, 8, 6, 360)
+		Scars.crack(foot, 8, 3, 360)
 	end
 	START.Pillar = function(model, root, dir, time)
 		local look = of(model)
@@ -101,7 +101,7 @@ return function(_: any)
 			if foe and r.t < 0.2 then r.col.set(0.9 * math.min(1, r.t / 0.05)); return end
 			if foe then r.taken = true; r.col.stop(); return end -- no blow came: it goes back down
 			r.col.set(TALL * 0.92 * Stone.out(math.min(1, r.t / 0.11)))
-			if r.t > 0.42 then r.taken = true; r.col.shatter(dir * 4, 17); Stone.puff(look, spot, 10, 3.4, 26); Sfx.play("crumble", spot) end
+			if r.t > 0.42 then r.taken = true; r.col.shatter(dir * 4, 25); Stone.puff(look, spot, 10, 3.4, 26); Sfx.play("crumble", spot) end
 		end)
 	end
 	LAND.Pillar = function(by, at, dir, floor, victim, hold)
@@ -138,7 +138,7 @@ return function(_: any)
 			col.set(top)
 			if t > hold + 0.27 then
 				broken = true
-				col.shatter(dir * 3, 18)
+				col.shatter(dir * 4, 27)
 				Sfx.play("crumble", spot)
 				Wind.dust(look, CFrame.new(spot + V(0, top * 0.6, 0)) * UPWARD, 10, 3.4, 22, 120, 1, 0.2)
 			end
@@ -151,7 +151,8 @@ return function(_: any)
 		end)
 		if victim then
 			Stone.lands(victim, "PillarThrown", floor, 0.34, 0.6, function(p)
-				Stone.dent(look, p, dir, 4)
+				Stone.puff(look, p, 12, 2.6, 30); Sfx.play("thump", p, 0.8)
+				Stone.shards(look, p + V(0, 0.4, 0), UP, 4, 26, 0.9, 0.8, floor)
 				if yours(by) or yours(victim) then Fx.kick(0.6) end
 			end)
 		end
@@ -169,7 +170,7 @@ return function(_: any)
 			breakOut(of(by), facing(spot, dir))
 		end
 		local t = 0
-		Tempo.run(0.14, function(_, dt) t += dt; col.set(math.min(1.9, 0.9 + t * 30)) end, function() col.shatter(-dir * 8, 9) end)
+		Tempo.run(0.14, function(_, dt) t += dt; col.set(math.min(1.9, 0.9 + t * 30)) end, function() col.shatter(-dir * 8, 14) end)
 		stopped("PillarStopped", 1.2, 0.8, 5)(by, foe, at, dir, floor)
 	end
 
@@ -185,7 +186,7 @@ return function(_: any)
 			local hole = foot + dir * 3.2
 			Sfx.play("thump", foot, 1.1)
 			Stone.puff(look, foot, 6, 1.8, 20)
-			Stone.ring(hole, 1.7, 5, 1.7, 0.8, rnd())
+			Stone.ring(hole, 1.8, 4, 1.9, 0.8, rnd())
 			Stone.shards(look, hole, UP, 6, 26, 0.5, 0.7, floor)
 			if yours(model) then Fx.kick(0.3) end
 			if held[model] then held[model].stop() end
@@ -211,7 +212,7 @@ return function(_: any)
 		for j = 0, 1 do Wind.arc(look, fist, { r0 = 1.4, r1 = 4.2, from = j / 2, sweep = 0.52, spin = 0.2, wide = 0.7, time = 0.22, back = -1.5 }) end
 		Wind.dust(look, fist * CFrame.Angles(0, math.pi, 0), 8, 2.2, 26, 60, 0.6, 0.15)
 		Scars.slab((c.foot * CFrame.new(-0.6, 0, 2.7)).Position, -dir, 2.6, 0.6) -- the back foot digs in
-		Scars.crack(c.foot, 4, 3, 200)
+		Scars.crack(c.foot, 4, 2, 200)
 		-- Behind the boulder the floor is ripped open along its way, as far as the first body.
 		local far = 34
 		for _, m in Anim.bodies() do
@@ -226,7 +227,7 @@ return function(_: any)
 				local d = 4 + (far - 4) * k
 				local at = (c.foot * CFrame.new(0, 0, -d)).Position
 				groove(at)
-				if d - last > 3.6 then
+				if d - last > 4.4 then
 					last = d
 					for _, s in { -1, 1 } do Wind.dust(look, facing(at + V(0, 0.4, 0), dir) * CFrame.Angles(0.35, -s * 1.1, 0), 2, 2.2, 26, 24, 0.7, 0.1) end
 					Scars.slab(at + c.cf.RightVector * (if math.floor(d) % 2 == 0 then 1.5 else -1.5), c.cf.RightVector * (if math.floor(d) % 2 == 0 then 1 else -1), 1.6, 0.6)
@@ -238,17 +239,23 @@ return function(_: any)
 		local look = of(by)
 		Sfx.play(look.sound.crack, at)
 		Wind.star(look, at, 6.5, hold)
-		Tempo.after(hold, function()
-			-- The boulder goes to pieces on the chest and most of it carries on.
-			Stone.shards(look, at, dir + V(0, 0.25, 0), 14, 72, 0.45, 1.5, floor)
-			Stone.shards(look, at, V(0, 1, 0) - dir * 0.4, 6, 34, 0.7, 1.1, floor)
-			Wind.dust(look, facing(at, dir), 12, 3, 44, 40, 0.8, 0.15)
+		-- The boulder stays in their arms, carries them a few studs and goes to pieces.
+		local rock = Forms.rock(3.2)
+		local turn = rnd() * 3
+		Tempo.run(hold + 0.17, function(k)
+			local on = if victim then Anim.where(victim) else at
+			rock.set(facing(on - dir * 1.5 + V(0, -0.2, 0), dir) * CFrame.Angles(turn - k * 1.6, 0.6, 0), 1)
+		end, function()
+			rock.stop()
+			local on = (if victim then Anim.where(victim) else at) - dir * 1.4
+			Sfx.play("crumble", on, 1.2)
+			Stone.shards(look, on, dir + V(0, 0.45, 0), 12, 62, 0.55, 1.5, floor)
+			Stone.shards(look, on, UP - dir * 0.4, 5, 32, 0.7, 1.1, floor)
+			Wind.dust(look, facing(on, dir), 12, 3, 40, 50, 0.8, 0.15)
+			if yours(by) or yours(victim) then Fx.kick(0.7) end
 		end)
-		if victim and (yours(by) or yours(victim)) then
-			Fx.kick(0.35)
-			Tempo.after(hold, function() Fx.kick(0.7) end)
-		end
-		if victim then Wind.tumble(look, victim, floor, dir, "StoneStruck", 0.42, 0.44, 0.7) end
+		if yours(by) or yours(victim) then Fx.kick(0.4) end
+		if victim then Wind.tumble(look, victim, floor, dir, "StoneStruck", 0.52, 0.56, 0.76) end
 	end
 	STOPPED.StoneShot = stopped("StoneShotStopped", 0.6, 1.6, 7)
 
@@ -260,22 +267,22 @@ return function(_: any)
 		Stone.loosen(look, foot, 11, 18, 4.5, time)
 		Tempo.after(time * 0.28, function() -- off the floor
 			Stone.puff(look, foot, 8, 2.4, 26)
-			Scars.crack(facing(foot, dir), 3.5, 5, 360)
+			Scars.crack(facing(foot, dir), 3.5, 2, 360)
 			Sfx.play("dash", foot, 0.7)
 		end)
 	end
 	-- The drum: a pit under the fists and rings of floor that run out to `reach`.
 	local function drum(look: Palette.Look, foot: CFrame, reach: number, pit: number)
 		local at = foot.Position
-		Stone.ring(at, pit, 9, pit * 0.72, 0.7, rnd())
-		Scars.crack(foot, reach * 0.8, 7, 360)
+		Stone.ring(at, pit, 7, pit * 0.72, 0.6, rnd())
+		Scars.crack(foot, reach * 0.8, 4, 360)
 		Stone.puff(look, at, 16, 4, 60)
 		Stone.shards(look, at + V(0, 0.8, 0), UP, 16, 56, 0.6, 1.5, at.Y)
-		local n = math.floor((reach - pit) / 2.6)
+		local n = math.floor((reach - pit) / 2.8)
 		for i = 1, n do
-			local r = pit + 1.4 + (i - 1) * 2.6
+			local r = pit + 1.4 + (i - 1) * 2.8
 			Tempo.after(i * 0.035, function()
-				Stone.heave(foot * CFrame.Angles(0, i * 0.4, 0), r, 2.6 - 1.5 * i / n, 0.32)
+				Stone.heave(foot * CFrame.Angles(0, i * 0.4, 0), r, 1.6 - 0.7 * i / n, 0.3)
 				if i % 2 == 0 then
 					for j = 1, Quality.n(8) do
 						local a = foot * CFrame.Angles(0, j / 8 * math.pi * 2 + i, 0)
@@ -340,7 +347,7 @@ return function(_: any)
 		local floor = c.foot.Position.Y
 		local n, gap, time = 9, 3.2, 0.2
 		Stone.puff(look, (c.foot * CFrame.new(0, 0, -2)).Position, 9, 2.6, 30)
-		Stone.ring((c.foot * CFrame.new(0, 0, -1.4)).Position, 2.6, 5, 1.9, 0.55, rnd())
+		Stone.ring((c.foot * CFrame.new(0, 0, -1.4)).Position, 2.6, 3, 2.2, 0.55, rnd())
 		-- Dark all the way down, with a little heat left in it.
 		local pit = Grand.part(V(1, 0.08, 1), look.ink[5]:Lerp(Color3.new(), 0.6), Enum.Material.Ground)
 		local glow = Grand.part(V(0.3, 0.1, 1), look.ink[2], Enum.Material.Neon)
@@ -361,10 +368,8 @@ return function(_: any)
 				local at = line.Position
 				local big = 0.8 + 0.5 * i / n
 				-- Both lips of the crack stand up and lean away from it.
-				for _, s in { -1, 1 } do
-					local side = line * CFrame.new(s * (1.9 + rnd() * 0.3), 0, rnd() - 0.5)
-					Scars.slab(side.Position, line.RightVector * s, 2.7 * big, 0.85)
-				end
+				local lip = if i % 2 == 0 then 1 else -1
+				Scars.slab((line * CFrame.new(lip * (2.1 + rnd() * 0.3), 0, rnd() - 0.5)).Position, line.RightVector * lip, 3.6 * big, 0.75)
 				Wind.dust(look, CFrame.new(at + V(0, 0.4, 0)) * UPWARD, 2, 3 * big, 30, 26, 0.8, 0.15)
 				Stone.shards(look, at, UP, 2, 34 + i * 3, 0.35, 1, floor)
 				-- Teeth in the gap, but never through somebody: the blow on a body draws its own.
@@ -418,8 +423,8 @@ return function(_: any)
 		end
 		-- Splinters stand up along both faces and at the ends, like the frame of a gate.
 		Stone.teeth(look, foot, {
-			{ -6.6, -0.2, 7.6, 2.6, -0.32, 0 }, { 6.6, -0.2, 7.2, 2.6, 0.32, 0, 0.01 }, { -4, 1.9, 4, 1.7, -0.2, 0.5, 0.03 }, { 0.4, 2.1, 3.4, 1.6, 0.1, 0.55, 0.02 }, { 4, 1.9, 4.2, 1.7, 0.25, 0.5, 0.03 },
-			{ -2.4, -1.9, 2.4, 1.2, -0.1, -0.5, 0.04 }, { 2.6, -1.9, 2.6, 1.2, 0.1, -0.5, 0.04 },
+			{ -6.4, 0.6, 2.8, 1.7, -0.6, 0.3 }, { 6.4, 0.6, 3.1, 1.7, 0.6, 0.3, 0.01 }, { -3.6, 2.2, 3.6, 1.7, -0.2, 0.7, 0.03 }, { 0.6, 2.4, 3, 1.6, 0.1, 0.75, 0.02 }, { 4.2, 2.2, 3.4, 1.7, 0.25, 0.7, 0.03 },
+			{ -2, -2, 1.9, 1.2, -0.1, -0.7, 0.04 }, { 2.6, -2, 2.1, 1.2, 0.1, -0.7, 0.04 },
 		}, 1.6)
 		Stone.heave(c.foot, 4.4, 1, 0.26, 70)
 		if yours(c.model) then Fx.kick(0.6) end
@@ -512,6 +517,29 @@ return function(_: any)
 		end)
 		if victim then Stone.lands(victim, "EarthUprooted", floor, 0.3, 0.52, function(p) Stone.dent(look, p, dir, 2) end) end
 	end
+
+	-- The airborne versions carry their act's own name.
+	LAND.EarthStrike1Air, LAND.EarthStrike2Air, LAND.EarthStrike3Air = LAND.EarthStrike1, LAND.EarthStrike2, LAND.EarthStrike3
+	LAND.EarthStrike4Air = function(by, at, dir, floor, victim, hold)
+		local look = of(by)
+		strike(8, 8, 0.4, 0.75)(by, at, dir, floor, victim, hold)
+		Sfx.play(look.sound.crack, at, 0.85)
+		if not victim then return end
+		-- The floor they hit, whenever it comes: a ring of it stands up round the body.
+		local came = false
+		Tempo.run(0.9, function(k)
+			if came or k * 0.9 < hold or Anim.where(victim).Y > floor + 3.4 then return end
+			came = true
+			local spot = underfoot(victim, floor)
+			Stone.ring(spot, 3.6, 5, 2, 0.6, rnd())
+			Scars.crack(facing(spot, dir), 6, 3, 360)
+			Stone.puff(look, spot, 12, 3, 40)
+			Stone.shards(look, spot + V(0, 0.5, 0), UP, 8, 48, 0.6, 1.2, floor)
+			Sfx.play("slam", spot, 0.9)
+			if yours(by) or yours(victim) then Fx.kick(1) end
+		end)
+	end
+	LAND.QuakeAir, STOPPED.QuakeAir = LAND.Quake, STOPPED.Quake
 
 	made = { LOOK = LOOK, AIR = AIR, START = START, LAND = LAND, STOPPED = STOPPED }
 	return made

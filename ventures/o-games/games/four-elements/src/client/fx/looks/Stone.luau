@@ -34,7 +34,7 @@ local function shy(p: BasePart, reach: number)
 	p.LocalTransparencyModifier = math.clamp((reach - d) / reach, 0, 1)
 end
 -- Broken rock is lighter than weathered rock, so no two neighbours are the same.
-function Stone.color(look: Look): Color3 return look.ink[3]:Lerp(look.ink[4], rnd() ^ 1.4) end
+function Stone.color(look: Look): Color3 return look.ink[3]:Lerp(look.ink[4], rnd() ^ 1.6 * 0.6) end
 function Stone.block(look: Look, size: Vector3): Part
 	local p = Grand.part(size, Stone.color(look), if rnd() < 0.3 then Enum.Material.Basalt else Enum.Material.Slate)
 	p.CastShadow = Quality.at(3)
@@ -77,9 +77,11 @@ end
 -- Pieces of rock thrown from a point along `dir`, inside `wide` (0 straight to 1 half a sphere).
 function Stone.shards(look: Look, at: Vector3, dir: Vector3, n: number, speed: number, wide: number, big: number, floor: number)
 	local bits = {}
+	local ground = Scars.ground(V(at.X, floor, at.Z))
 	for _ = 1, Quality.n(n) do
 		local s = big * (0.35 + rnd() ^ 2)
 		local p = Stone.block(look, V(s, s * (0.5 + rnd() * 0.4), s * (0.6 + rnd() * 0.6)))
+		p.Color = p.Color:Lerp(ground, rnd() * 0.45)
 		local go = (dir + V(rnd() - 0.5, rnd() - 0.4, rnd() - 0.5) * 2 * wide).Unit * speed * (0.45 + rnd() * 0.75)
 		p.CFrame = CFrame.new(at + V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5) * big) * CFrame.Angles(rnd() * 6, rnd() * 6, 0)
 		table.insert(bits, { p = p, v = go, spin = V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5) * 26 } :: Bit)
@@ -104,7 +106,7 @@ end
 function Stone.heave(foot: CFrame, r: number, high: number, time: number, arc: number?)
 	local color, made, y = Scars.ground((foot * CFrame.new(0, 0, -math.min(r, 6))).Position)
 	local wide = math.rad(arc or 360)
-	local n = Quality.n(math.clamp(math.floor(r * wide * 0.42), 3, 22))
+	local n = Quality.n(math.clamp(math.floor(r * wide * 0.27), 3, 16))
 	local list = {}
 	for i = 1, n do
 		local a = foot * CFrame.Angles(0, ((i - 0.5) / n - 0.5) * wide + (rnd() - 0.5) * 0.1, 0) * CFrame.new(0, 0, -r)
@@ -201,25 +203,22 @@ function Stone.column(look: Look, foot: CFrame, wide: number, tall: number): Col
 		shatter = function(v: Vector3, force: number)
 			if not live then return end
 			live = false
-			local bits = {}
+			local bits, stump = {}, {}
 			for i, s in set do
+				-- The lower half drops back into its hole; only the upper half flies.
+				if s.p.Position.Y < foot.Position.Y + now * 0.5 then table.insert(stump, { p = s.p, cf = s.p.CFrame }); continue end
 				local side = (s.p.Position - foot.Position) * FLAT * 0.3 + V(rnd() - 0.5, 0, rnd() - 0.5)
-				if s.p.Position.Y < foot.Position.Y - 0.6 then s.p:Destroy(); continue end
 				s.p.LocalTransparencyModifier = 0
-				-- Each great block splits in two.
-				local size = s.p.Size
-				local other = s.p:Clone()
-				s.p.Size, other.Size = V(size.X * 0.46, size.Y * 0.66, size.Z * 0.62), V(size.X * 0.32, size.Y * 0.5, size.Z * 0.5)
-				local cf = s.p.CFrame
-				s.p.CFrame, other.CFrame = cf * CFrame.new(-size.X * 0.24, 0, 0), cf * CFrame.new(size.X * 0.27, size.Y * 0.1, 0)
-				other.Parent = folder
-				for j, p in { s.p, other } do
-					-- Outwards on both sides, so that the middle is clear for whoever comes down there.
-					local push = (cf.RightVector * (if j == 1 then -1 else 1) + side.Unit * 0.7).Unit * force * (0.75 + rnd() * 0.6)
-					table.insert(bits, { p = p, v = push + v * (0.5 + rnd() * 0.6) + V(0, force * (0.1 + rnd() * 0.5), 0), spin = V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5) * 11 } :: Bit)
-				end
+				-- A little smaller than it stood, and far enough out that the middle stays clear
+				-- for whoever comes down there.
+				s.p.Size *= V(0.72, 0.8, 0.72)
+				local a = i * 2.4 + rnd()
+				local go = (side.Unit * 0.5 + V(math.cos(a), 0, math.sin(a))).Unit * force * (0.8 + rnd() * 0.5)
+				table.insert(bits, { p = s.p, v = go + v * (0.5 + rnd() * 0.6) + V(0, force * (0.15 + rnd() * 0.45), 0), spin = V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5) * 11 } :: Bit)
 			end
 			Stone.fall(bits, foot.Position.Y, 0.6 + rnd() * 0.15)
+			local down = now * 0.75 + 2
+			Tempo.run(0.16, function(k) for _, s in stump do s.p.CFrame = s.cf - V(0, down * k * k, 0) end end, function() for _, s in stump do s.p:Destroy() end end)
 		end,
 		stop = function()
 			if not live then return end
@@ -245,8 +244,8 @@ end
 function Stone.dent(look: Look, foot: Vector3, dir: Vector3, size: number)
 	Sfx.play("thump", foot, 0.85)
 	Stone.puff(look, foot, 9 + size * 2, 1.8 + size * 0.4, 18 + size * 3)
-	Scars.crack(CFrame.lookAt(foot, foot + dir), 2.6 + size, 5, 360)
-	Stone.ring(foot, 2.6 + size * 0.25, 5, 1 + size * 0.2, 0.42, rnd() * 6) -- low, so that the body in it can be seen
+	Scars.crack(CFrame.lookAt(foot, foot + dir), 2.6 + size, 2, 360)
+	Stone.ring(foot, 3 + size * 0.2, 3, 1.4 + size * 0.2, 0.42, rnd() * 6) -- low, so that the body in it can be seen
 	Stone.shards(look, foot + V(0, 0.5, 0), Vector3.yAxis, 4 + size, 20 + size * 3, 0.7, 0.8, foot.Y)
 end
 -- Both bodies give way along the blow and slide back a little: a guard that held.

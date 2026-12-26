@@ -207,9 +207,10 @@ local function shoot()
 	for _, folder in w.workspace:GetChildren() do
 		if folder.ClassName ~= "Folder" then continue end
 		local n = folder.Name
-		if n ~= "Epic" and n ~= "Grand" and n ~= "Fx" and n ~= "Scars" and n ~= "Forms" and n ~= "MoveFx" then continue end
-		for _, d in folder:GetDescendants() do
+		if n ~= "Epic" and n ~= "Grand" and n ~= "Fx" and n ~= "Scars" and n ~= "Forms" and n ~= "MoveFx" and n ~= "ReactiveGround" then continue end
+		for _, d in if n == "ReactiveGround" then folder:GetChildren() else folder:GetDescendants() do
 			local c = d.ClassName
+			if n == "ReactiveGround" and not (c == "Part" and d.Material.Name == "Slate" and math.abs(d.Size.Z - 2.7) < 0.001) then continue end -- of the arena only the walls earth raises
 			if c == "Part" or c == "WedgePart" or c == "CornerWedgePart" or c == "MeshPart" then
 				local clear = 1 - (1 - d.Transparency) * (1 - (d.LocalTransparencyModifier or 0))
 				if clear < 0.98 then
