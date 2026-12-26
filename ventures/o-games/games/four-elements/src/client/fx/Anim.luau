@@ -49,7 +49,7 @@ function Anim.push(model: Model, v: Vector3, drop: number, room: number)
 	local r = rigs[model]
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not r or not root or root.Anchored then return end
-	r.lead = Lead.new(root.Position + r.led, v, drop, room, os.clock())
+	r.lead = Lead.new(root.Position + r.led, v, drop + r.led.Y, room, os.clock()) -- the floor is that much further below a body still drawn above itself
 end
 -- The body is where it is: nothing drawn ahead any more.
 function Anim.settle(model: Model)
@@ -83,13 +83,13 @@ end
 local function free(r: Rig) r.act, r.pinAt, r.pin = nil, nil, 0 end
 -- Whose act is landing on `at` right now, if anyone's: its name and the body doing it.
 function Anim.striking(at: Vector3, not_: Model?): (string?, Model?)
-	local best, name, who = 20, nil, nil
+	local best, name, who = math.huge, nil, nil -- each act reaches 20 studs unless it says `far`
 	for model, r in rigs do
 		if model == not_ or not r.act or not r.act.foe or not r.name then continue end
 		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not root or r.t < r.a - 0.1 or r.t > r.a + 0.3 then continue end
+		if not root or r.t < r.a - 0.1 or r.t > r.a + (r.act.late or 0.3) then continue end
 		local to = (at - root.Position) * Vector3.new(1, 0, 1)
-		if to.Magnitude < best and (to.Magnitude < 4 or to.Unit:Dot(root.CFrame.LookVector) > 0.2) then best, name, who = to.Magnitude, r.name, model end
+		if to.Magnitude < math.min(best, r.act.far or 20) and (to.Magnitude < 4 or to.Unit:Dot(root.CFrame.LookVector) > 0.2) then best, name, who = to.Magnitude, r.name, model end
 	end
 	return name, who
 end
@@ -162,7 +162,9 @@ function Anim.doing(model: Model): (string?, number)
 end
 function Anim.move(model: Model, id: string, air: boolean, startup: number, active: number, recovery: number)
 	local r = rigs[model]
-	if r and Acts.All[id] and not air then perform(r, id, startup); return end
+	-- In the air a move plays the act called <Move>Air, if it has one; without it, its old clip.
+	local own = if air then id .. "Air" else id
+	if r and Acts.All[own] then perform(r, own, startup); return end
 	Anim.play(model, Clips.name(id, air), startup, active, recovery)
 	if r and r.clip and not r.clip.spin then
 		r.snap, r.wide = true, 1.15
