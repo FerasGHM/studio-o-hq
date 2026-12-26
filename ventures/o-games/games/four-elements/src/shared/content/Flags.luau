@@ -6,7 +6,7 @@
 -- Changed numbers are written INTO the content tables, so any code that reads a table when it needs
 -- the number gets the live one. Code that builds something from a table rebuilds it in onChange.
 --   "Pay.win"  "Prices.elements.2"  "Modes.duel.seconds"  "Modes.Queue.botsAfter"
---   "FightRules.ESCAPE_CD"  "Skills.Quake.damage"  "Skills.Strikes.Fire.1"  "Scaling.Legend.health.3"
+--   "FightRules.ESCAPE_CD"  "Skills.Quake.damage"  "Skills.Strikes.Fire.1"  "Scaling.Legend.player.3"
 local FightRules = require("./FightRules")
 local Modes = require("./Modes")
 local Pay = require("./Pay")
