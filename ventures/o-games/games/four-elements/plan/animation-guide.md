@@ -80,9 +80,10 @@ Order inside an element: the two skills a new player starts with, the strikes (t
 6. **Effects** in `looks/<Element>.luau`: `START[id]` for the wind-up (air drawn in, ground cracking), `LOOK[id]` at contact even when it hits nobody, `LAND[id]` when it lands on a body (the star of the hit, the throw, the scar on the ground, the camera for the two involved), `STOPPED[id]` when a guard holds. Use section 6's blocks. `Epic.luau`'s GustPalm entries are the worked example.
 7. **Defensive skills** (Backdraft, TideShell, Deflect): the stance is the act named after the move; the answer when a blow lands on it is an act and a `LOOK` entry both named `<Move>Answer` (for example `BackdraftAnswer`). Without one, the shared parry plays.
 8. **The guarded version**: a stopped act for the attacker (`GustStopped`) and both sliding back.
-9. **Airborne version**, if the move can be used in the air: adjust your element's clip in `Clips.luau` (`AIR` names) and an `AIR[id]` look.
-10. **Ultimates** are films in `scenes/<Element>.luau`: `Cine.add(id, { length, beats, rise, lift, caster, victim, shots, ... })`. Format at the top of `Cine.luau`, examples in `Scenes.luau` and `ScenesMore.luau`. The film's blows must fall on `beats`, because the server deals the damage there. Players outside the film see both bodies from their own camera, so the victim must visibly jolt on every beat (the hit fix handles the jolt; do not hide the bodies).
-11. **Run the checks** in section 8, commit, and put the move in the queue for the Mac (section 9).
+9. **Airborne version**, if the move can be used in the air: an act named `<Move>Air` (for example `DownburstAir`), with its own `foe`, and `LAND`, `START`, `STOPPED` entries under that same name. Give every key of an air act root `off = 1`, or the body is pulled down to plant its feet. Without such an act the old clip in `Clips.luau` plays.
+10. **Thrown things** (a boulder, a wave): the hit can land far away and late. Give the attacker's act `far` (studs, default 20) and `late` (seconds after contact, default 0.3) so the victim still plays this act's `foe`.
+11. **Ultimates** are films in `scenes/<Element>.luau`: `Cine.add(id, { length, beats, rise, lift, caster, victim, shots, ... })`. Format at the top of `Cine.luau`, examples in `Scenes.luau` and `ScenesMore.luau`. The film's blows must fall on `beats`, because the server deals the damage there. Players outside the film see both bodies from their own camera, so the victim must visibly jolt on every beat (the hit fix handles the jolt; do not hide the bodies).
+12. **Run the checks** in section 8, commit, and put the move in the queue for the Mac (section 9).
 
 ## 6. Shared building blocks
 
