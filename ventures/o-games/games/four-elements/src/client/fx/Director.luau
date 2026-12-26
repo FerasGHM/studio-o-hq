@@ -104,7 +104,9 @@ function Director.fit(cf: CFrame, bodies: { Vector3 }, right: number, top: numbe
 		end
 	end
 	local a = 1 - math.exp(-dt * (if on then 34 else 30))
-	turn, tilt, pull = turn + (yaw - turn) * a, tilt + (pitch - tilt) * a, pull + (away - pull) * a
+	-- Quick, but with a top speed: a body that leaves the picture must not throw the view about.
+	local function follow(v: number, to: number, most: number): number return v + math.clamp((to - v) * a, -most * dt, most * dt) end
+	turn, tilt, pull = follow(turn, yaw, 2.2), follow(tilt, pitch, 1.6), follow(pull, away, 45)
 	local new = cf * CFrame.new(0, 0, pull)
 	local flat = (new.Position - origin) * Vector3.new(1, 0, 1)
 	if flat.Magnitude > Director.reach + 4 then flat = flat.Unit * (Director.reach + 4) end
@@ -150,11 +152,20 @@ local function turn(k: number): number
 	return x * x * (3 - 2 * x)
 end
 function Director.orbit(mine: boolean, time: number)
+	local from: number?, dist, high = nil, 0, 0
 	Director.play(function(k, s)
 		local who, face = if mine then s.me else s.foe, if mine then s.dir else -s.dir
-		-- Starts beside their face and swings round behind, on the side away from the opponent.
-		local a = CFrame.fromAxisAngle(UP, math.rad(-74 - 58 * turn(k)))
-		return who + a:VectorToWorldSpace(face) * (8.5 + 3 * k) + UP * (-1.6 + 2.4 * k), who + UP * (1.4 + 2 * k), 6, 5 * (1 - k)
+		-- Sets off from where the view stands and draws in while it comes round to the side of their face:
+		-- no flight across the arena to a new side.
+		if not from then
+			local base = (s :: any).base :: CFrame
+			local o = (base.Position - who) * Vector3.new(1, 0, 1)
+			from, dist, high = math.atan2(face:Cross(o).Y, face:Dot(o)), o.Magnitude, base.Position.Y - who.Y
+		end
+		local t = turn(k)
+		local to = math.rad(if mine then 85 else 50) * (if from >= 0 then 1 else -1)
+		local a = CFrame.fromAxisAngle(UP, from + (to - from) * t)
+		return who + a:VectorToWorldSpace(face) * (dist + (10 - dist) * t) + UP * (high + (0.8 - high) * t), who + UP * (1.4 + 2 * k), 6 * t, 5 * k * (1 - k)
 	end, time, 6, 0.14, 0.28)
 end
 -- A quick lash of the view to one side and back.

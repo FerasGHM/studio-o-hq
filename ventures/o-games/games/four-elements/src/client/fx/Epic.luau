@@ -21,7 +21,13 @@ local Players = game:GetService("Players")
 local Epic = {}
 local UPWARD = Grand.UPWARD
 local V = Vector3.new
-export type Ctx = { cf: CFrame, foot: CFrame, model: Model, root: BasePart, element: string }
+-- ahead: studs in front where the move comes down (rules/Moves.ahead, or its usual range); foes: the
+-- living enemies' bodies. Both are given by Show for a move that lands; an answer has neither.
+export type Ctx = { cf: CFrame, foot: CFrame, model: Model, root: BasePart, element: string, ahead: number?, foes: { Model }? }
+-- Looks an element may give for things Show draws itself. Each is optional:
+--   wallLate(look, at)             a cell of a wall that rises a moment after the others
+--   wallChip(look, at, back, floorY)  a blow stopped by a standing wall; back points at the striker
+Epic.Extra = {} :: { [string]: (...any) -> () }
 
 local folder = Instance.new("Folder")
 folder.Name = "Epic"
