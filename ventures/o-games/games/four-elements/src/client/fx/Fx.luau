@@ -151,8 +151,8 @@ end
 
 -- Camera: a decaying kick added on top of whatever the camera is doing.
 local kick, punch = 0, 0
-function Fx.kick(amount: number) if Quality.calm then amount *= 0.2 end kick = math.min(1.6, kick + amount) end
-function Fx.punch(amount: number) if Quality.calm then return end punch = math.min(14, punch + amount) end
+function Fx.kick(amount: number) if Tempo.quiet() then return end if Quality.calm then amount *= 0.2 end kick = math.min(1.6, kick + amount) end
+function Fx.punch(amount: number) if Quality.calm or Tempo.quiet() then return end punch = math.min(14, punch + amount) end
 RunService:BindToRenderStep("FxCamera", Enum.RenderPriority.Camera.Value + 5, function(dt)
 	local cam = workspace.CurrentCamera
 	if not cam then return end

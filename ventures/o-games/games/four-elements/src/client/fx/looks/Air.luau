@@ -125,12 +125,12 @@ end
 -- Both slide back from a guard that held.
 local function part(by: Model, foe: Model, dir: Vector3, mine: number, theirs: number, time: number)
 	Tempo.run(time, function(k)
-		if Cine.active() then return end
+		if Cine.active(by) or Cine.active(foe) then return end
 		local far = if k < 0.4 then out(k / 0.4) else 1 - ((k - 0.4) / 0.6) ^ 2 * (3 - 2 * (k - 0.4) / 0.6)
 		Anim.offset(by, dir * -mine * far)
 		Anim.offset(foe, dir * theirs * far)
 	end, function()
-		if not Cine.active() then Anim.offset(by, Vector3.zero); Anim.offset(foe, Vector3.zero) end
+		if not Cine.active(by) and not Cine.active(foe) then Anim.offset(by, Vector3.zero); Anim.offset(foe, Vector3.zero) end
 	end)
 end
 -- Meeting a guard, the wind has to go round: it splits on the arms and leaves on both sides.
@@ -644,9 +644,9 @@ return function(Epic: any)
 		if who then
 			Anim.act(who, "DeflectThrown", 0.03, c.root.Position)
 			Tempo.run(0.5, function(k)
-				if Cine.active() then return end
+				if Cine.active(who) then return end
 				Anim.offset(who, dir * 1.6 * (if k < 0.4 then out(k / 0.4) else 1 - (k - 0.4) / 0.6))
-			end, function() if not Cine.active() then Anim.offset(who, Vector3.zero) end end)
+			end, function() if not Cine.active(who) then Anim.offset(who, Vector3.zero) end end)
 		end
 		if felt(c.model, who) then Fx.kick(0.6); Sky.dim(0.14, 0.14, 0.3) end
 	end

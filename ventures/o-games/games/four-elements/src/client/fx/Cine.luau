@@ -38,9 +38,24 @@ local scenes: { [string]: Scene } = {}
 function Cine.add(id: string, s: Scene) scenes[id] = s end
 function Cine.has(id: string): boolean return scenes[id] ~= nil end
 
-local now: { victim: number, from: number, set: Set, scene: Scene, finish: () -> () }? = nil
-function Cine.active(): boolean return now ~= nil end
-function Cine.holds(id: number): boolean return now ~= nil and (now.victim == id or now.from == id) end
+type Playing = { victim: number, from: number, set: Set, scene: Scene, finish: () -> (), bare: boolean }
+local now: Playing? = nil -- the scene you are in
+-- Scenes between others, seen from where you stand: the same poses, flights and effects on their two
+-- bodies, while your camera, sky and hands stay yours. Several can run at once.
+local aside: { Playing } = {}
+-- Whether you are in a scene; with a body, whether that body is in any.
+function Cine.active(model: Model?): boolean
+	if not model then return now ~= nil end
+	if now and (now.set.caster == model or now.set.victim == model) then return true end
+	for _, x in aside do if x.set.caster == model or x.set.victim == model then return true end end
+	return false
+end
+local function of(id: number): Playing?
+	if now and (now.victim == id or now.from == id) then return now end
+	for _, x in aside do if x.victim == id or x.from == id then return x end end
+	return nil
+end
+function Cine.holds(id: number): boolean return of(id) ~= nil end
 
 local function curve(keys: { { number } }, t: number): number
 	for i = 2, #keys do
@@ -84,14 +99,14 @@ end
 
 -- The dark bands before the scene itself, while the power is gathered.
 function Cine.open(time: number)
-	if now then return end
+	if now or Tempo.quiet() then return end
 	band(true)
 	task.delay(time, function() if not now then band(false) end end)
 end
 -- One white picture on the greatest blow of a scene; never more than one a second.
 local whitened = 0
 function Cine.white()
-	if not bars or os.clock() - whitened < 1 then return end
+	if not bars or Tempo.quiet() or os.clock() - whitened < 1 then return end
 	whitened = os.clock()
 	local f = Instance.new("Frame")
 	f.BorderSizePixel, f.BackgroundColor3, f.Size, f.BackgroundTransparency, f.ZIndex = 0, Color3.new(1, 1, 1), UDim2.fromScale(1, 1), if Quality.calm then 0.6 else 0.08, 5
@@ -103,14 +118,22 @@ function Cine.white()
 	end)
 end
 
-function Cine.play(id: string, fighters: { any }, victimId: number, fromId: number, element: string, time: number, beats: { number }, floorY: number, origin: Vector3): boolean
+-- `outside`: neither of the two is you.
+function Cine.play(id: string, fighters: { any }, victimId: number, fromId: number, element: string, time: number, beats: { number }, floorY: number, origin: Vector3, outside: boolean?): boolean
 	local scene = scenes[id] or scenes.Any
 	local caster, victim = fighters[fromId].model :: Model, fighters[victimId].model :: Model
 	local ra, rb = caster and caster:FindFirstChild("HumanoidRootPart") :: BasePart?, victim and victim:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not scene or not ra or not rb then return false end
-	if now then now.finish() end
-	Tempo.reset()
-	Tempo.sweep()
+	for _, who in { fromId, victimId } do
+		local old = of(who)
+		if old then old.finish() end
+	end
+	if not outside then
+		if now then now.finish() end
+		Tempo.reset()
+		Tempo.sweep()
+	end
+	local bare = outside == true and not Quality.at(2) -- a weak phone draws only the bodies of a scene it is not in
 
 	local flat = (rb.Position - ra.Position) * Vector3.new(1, 0, 1)
 	local dir = if flat.Magnitude > 0.5 then flat.Unit else ra.CFrame.LookVector
@@ -147,66 +170,81 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 	-- Each fighter gets a small clean light from the camera's side, so faces and clothes
 	-- keep their own colours whatever the sky and the effects are doing.
 	local keys: { Part } = {}
-	for i = 1, 2 do
+	for i = 1, if outside then 0 else 2 do
 		local host = Grand.holder(CFrame.new(a))
 		local l = Instance.new("PointLight")
 		l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = Color3.fromRGB(255, 246, 236), 12, 0.32, false, host
 		keys[i] = host
 	end
-	Scene.lamps(Grand.INK[element][3], 0.3)
-	Fx.rim(true)
+	if not outside then
+		Scene.lamps(Grand.INK[element][3], 0.3)
+		Fx.rim(true)
+	end
+	local this: Playing
 	local function finish()
 		if over then return end
 		over = true
-		if now and now.finish == finish then now = nil end
+		if now == this then now = nil end
+		local at = table.find(aside, this)
+		if at then table.remove(aside, at) end
 		-- The last picture stays a moment longer, then the camera comes home.
-		Tempo.after(0.3, function() if not now then Director.stop() end end)
+		if not outside then Tempo.after(0.3, function() if not now then Director.stop() end end) end
 		local ha, hb = drawn("caster"), drawn("victim")
 		Tempo.run(0.28, function(k)
-			if now then return end
 			local left = (1 - k) * (1 - k)
-			Anim.offset(caster, ha * left)
-			Anim.offset(victim, hb * left)
+			if not Cine.active(caster) then Anim.offset(caster, ha * left) end
+			if not Cine.active(victim) then Anim.offset(victim, hb * left) end
 		end)
-		if scene.stop then pcall(scene.stop, set) end
+		if scene.stop and not bare then
+			if outside then Tempo.apart(function() (scene.stop :: any)(set) end) else pcall(scene.stop, set) end
+		end
+		if outside then return end
 		for _, l in keys do l:Destroy() end
 		Scene.lamps(nil, 0.7)
 		Fx.rim(false)
 		band(false)
 	end
-	now = { victim = victimId, from = fromId, set = set, scene = scene, finish = finish }
-	band(true)
-	Sky.mood(element, 0.35, time - 0.4, 0.9)
+	this = { victim = victimId, from = fromId, set = set, scene = scene, finish = finish, bare = bare }
 	Aura.surge(caster, time)
-	-- Reduced camera motion: one still picture from the side, wide enough for the whole scene.
-	local high = 0
-	for _, list in { scene.rise, scene.lift } do for _, x in list do high = math.max(high, x[2]) end end
-	local far = math.max(19 + set.gap * 0.4, (high + 10) * 1.05, (scene :: any).stand or 0)
-	-- Big shapes need air above them too.
-	high = math.max(high, far * 0.8 - 10)
-	local still = Quality.calm
-	Director.play(function()
-		if still then
-			local mid = (a + b) / 2
-			return mid + side * far - dir * far * 0.25 + Vector3.new(0, 3 + high * 0.3, 0), mid + Vector3.new(0, 2 + high * 0.5, 0)
-		end
-		local shot, till = scene.shots[1], scene.length
-		for i, x in scene.shots do
-			if s >= x.t then shot = x; till = if scene.shots[i + 1] then scene.shots[i + 1].t else scene.length end
-		end
-		return shot.cam(math.clamp((s - shot.t) / (till - shot.t), 0, 1), set)
-	end, 99, 10, if still then 0.01 else 0.1, if still then 0.01 else 0.3, true)
+	if outside then
+		table.insert(aside, this)
+	else
+		now = this
+		band(true)
+		Sky.mood(element, 0.35, time - 0.4, 0.9)
+	end
+	if not outside then
+		-- Reduced camera motion: one still picture from the side, wide enough for the whole scene.
+		local high = 0
+		for _, list in { scene.rise, scene.lift } do for _, x in list do high = math.max(high, x[2]) end end
+		local far = math.max(19 + set.gap * 0.4, (high + 10) * 1.05, (scene :: any).stand or 0)
+		-- Big shapes need air above them too.
+		high = math.max(high, far * 0.8 - 10)
+		local still = Quality.calm
+		Director.play(function()
+			if still then
+				local mid = (a + b) / 2
+				return mid + side * far - dir * far * 0.25 + Vector3.new(0, 3 + high * 0.3, 0), mid + Vector3.new(0, 2 + high * 0.5, 0)
+			end
+			local shot, till = scene.shots[1], scene.length
+			for i, x in scene.shots do
+				if s >= x.t then shot = x; till = if scene.shots[i + 1] then scene.shots[i + 1].t else scene.length end
+			end
+			return shot.cam(math.clamp((s - shot.t) / (till - shot.t), 0, 1), set)
+		end, 99, 10, if still then 0.01 else 0.1, if still then 0.01 else 0.3, true)
+	end
 
 	local queue: { { at: number, fn: () -> () } } = {}
-	for _, x in scene.acts do table.insert(queue, { at = x[1], fn = function() x[2](set) end }) end
+	for _, x in if bare then {} else scene.acts do table.insert(queue, { at = x[1], fn = function() x[2](set) end }) end
 	for who, list in { [caster] = scene.caster, [victim] = scene.victim } do
 		for _, x in list do table.insert(queue, { at = x[1], fn = function() if x.act then Anim.act(who, x.act, x[2], if who == caster then set.to() else set.from()) else Anim.play(who, x[2], x[3], x[4], x[5], x[6]) end end }) end
 	end
 	table.sort(queue, function(x, y) return x.at < y.at end)
-	local t, at = 0, 1
-	Tempo.run(time, function(_, dt)
+	local t, at, began = 0, 1, os.clock()
+	local function step(_: number, dt: number)
 		if over then return end
-		t += dt
+		-- Your own hit stop holds the picture, not the server: a scene between others makes up for it at once.
+		if outside then t += math.max(dt, (os.clock() - began - t) * math.min(1, dt * 12)) else t += dt end
 		s = clock(t)
 		while queue[at] and queue[at].at <= s do
 			local good, err = pcall(queue[at].fn)
@@ -214,16 +252,33 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 			at += 1
 		end
 		local eye = workspace.CurrentCamera.CFrame.Position
-		for i, at in { set.from(), set.to() } do
+		for i, at in if outside then {} else { set.from(), set.to() } do
 			local to = eye - at
 			keys[i].CFrame = CFrame.new(at + (if to.Magnitude > 0.1 then to.Unit * 4.5 else Vector3.zero) + Vector3.new(0, 2.5, 0))
 		end
 		Anim.offset(caster, drawn("caster"))
 		Anim.offset(victim, drawn("victim"))
-	end, finish)
+	end
+	if outside then Tempo.apart(function() Tempo.run(time, step, finish) end) else Tempo.run(time, step, finish) end
 	return true
 end
--- The server says it is over (or cut short).
-function Cine.finish() if now then now.finish() end end
-function Cine.beat(n: number, of: number) if now and now.scene.beat then now.scene.beat(now.set, n, of) end end
+-- The server says it is over (or cut short): the scene `id` is in, or every one.
+function Cine.finish(id: number?)
+	if id then
+		local x = of(id)
+		if x then x.finish() end
+		return
+	end
+	if now then now.finish() end
+	for _, x in table.clone(aside) do x.finish() end
+end
+-- A blow the server deals to `id`. False if there is no scene to show it.
+function Cine.beat(id: number, n: number, count: number): boolean
+	local x = of(id)
+	if not x then return false end
+	local beat = x.scene.beat
+	if beat and x == now then beat(x.set, n, count)
+	elseif beat and not x.bare then Tempo.apart(function() beat(x.set, n, count) end) end
+	return true
+end
 return Cine

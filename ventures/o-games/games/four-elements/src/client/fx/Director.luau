@@ -3,6 +3,7 @@
 -- always hands control back; the strongest shot wins. Kept off with "reduced camera motion".
 local Anim = require(script.Parent.Anim)
 local Quality = require(script.Parent.Quality)
+local Tempo = require(script.Parent.Tempo)
 local Director = { fov = 0, roll = 0, reach = 74 } -- reach: how far from the arena's middle a camera may stand; Ground sets it
 
 export type Stage = { me: Vector3, foe: Vector3, dir: Vector3, side: Vector3, gap: number, origin: Vector3 }
@@ -23,7 +24,7 @@ local UP = Vector3.yAxis
 
 local function ease(k: number): number return k * k * (3 - 2 * k) end
 function Director.play(path: Path, time: number, rank: number, fade: number?, back: number?, always: boolean?)
-	if Quality.calm and not always then return end
+	if (Quality.calm and not always) or Tempo.quiet() then return end
 	if shot and shot.rank > rank then return end
 	-- The small shots of ordinary blows keep a breath between them; a stronger shot may always take over.
 	local now = os.clock()
