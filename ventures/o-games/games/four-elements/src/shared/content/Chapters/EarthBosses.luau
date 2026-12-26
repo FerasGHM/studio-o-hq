@@ -251,7 +251,7 @@ local function enter(b: any)
 	if b.phase == 2 then raisePillars(stage) end
 end
 Bosses.Colossus = {
-	id = "Colossus", name = "guardian.Earth", element = "Earth", health = 630, size = 5,
+	id = "Colossus", name = "guardian.Earth", element = "Earth", health = 680, size = 5,
 	take = function(b: any, from: any, _move: any, k: number): number
 		local f = b.f
 		if b.phase == 1 then
@@ -271,7 +271,7 @@ Bosses.Colossus = {
 		} },
 		{ untilHealth = 0, rest = 1, y = BROW.y, closed = 0, hint = "story.Earth9.hint3", enter = enter, attacks = {
 			-- The free hand hunts you. After the last blow it stays down, and the arm is a way up.
-			{ id = "Palm", aim = "target", follow = 0.5, hit = circle(7), y = BROW.y, openY = BROW.y, delay = 1.1, count = 4, gap = 1, opening = 9, open = 1.25, damage = 16, guard = "perfect", knock = SMASH, on = { done = function(b: any) arm(b.stage, true); b.stage:line("story.Earth9.up") end } },
+			{ id = "Palm", aim = "target", follow = 0.5, hit = circle(7), y = BROW.y, openY = BROW.y, delay = 1.1, count = 4, gap = 1, opening = 11, open = 1.9, damage = 16, guard = "perfect", knock = SMASH, on = { done = function(b: any) arm(b.stage, true); b.stage:line("story.Earth9.up") end } },
 			-- Then it shakes itself: jump down in time, or be thrown.
 			{ id = "Shrug", aim = "boss", hit = circle(40), y = BROW.y, openY = BROW.y, delay = 1.5, opening = 0.6, damage = 9, guard = "no", when = function(b: any) return b.stage.course.on.arm1 end,
 				telegraph = circle(12), on = { done = function(b: any)
