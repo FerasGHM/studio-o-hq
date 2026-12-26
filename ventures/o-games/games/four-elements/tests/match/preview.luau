@@ -41,7 +41,7 @@ for _, x in w.terrain do
 				end
 			end
 		end
-		table.insert(terrain, { kind = "columns", cols = cols })
+		if cols[1] then table.insert(terrain, { kind = "columns", cols = cols }) end
 	end
 end
 local L = w.services.Lighting

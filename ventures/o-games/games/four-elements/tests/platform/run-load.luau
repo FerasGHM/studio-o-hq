@@ -13,27 +13,12 @@ local process = require("@lune/process")
 local C = require("../lib/check")
 local Fake = require("./fake")
 local Bots = require("./bots")
+local Size = require("./size")
 local SECONDS = tonumber(process.args[1]) or 20
 local clock = os.clock
 -- plan/build.md: the server's step with a full fight takes at most 8 ms. In the automatic checks some
 -- fifteen test files share the processor and times triple, so there only a big jump fails.
 local BUDGET_MS = if process.args[1] then 8 else 24
-
--- About how many bytes Roblox needs for a value: 9 for a number, 2 for true or false, 2 and its
--- letters for text, 2 for a table and everything in it. An estimate; Roblox does not publish it.
-local function size(v)
-	local t = typeof(v)
-	if t == "number" then return 9 elseif t == "boolean" then return 2 elseif t == "string" then return 2 + #v
-	elseif t == "buffer" then return 3 + buffer.len(v) elseif t == "nil" then return 1
-	elseif t == "Vector3" then return 13
-	elseif t == "table" and not rawget(v, "ClassName") then
-		local n, list = 2, #v
-		for k, x in v do n += size(x) + (if type(k) == "number" and k <= list then 0 else size(k)) end
-		return n
-	end
-	return 5 -- a reference to an instance
-end
-local function sizes(...) local n = 0; for i = 1, select("#", ...) do n += size((select(i, ...))) end; return n end
 
 local function character(g, x, z)
 	local m = g.make("Model", "Body")
@@ -47,7 +32,7 @@ end
 
 local function play(mode, n, teams, grid)
 	local g = Fake.new()
-	g.size = sizes
+	g.size = Size.all
 	local common = "src/server/common/"
 	local Guard, Data, Analytics = g.load(common .. "Guard"), g.load(common .. "Data"), g.load(common .. "Analytics")
 	local Session, Profile = g.load("src/server/fight/Session"), g.load("src/shared/economy/Profile")
@@ -208,21 +193,21 @@ do
 	if Places.of then Places.of = function() return ids end end
 	g.service("TeleportService").props.ReserveServerAsync = function() return "code", "server-id" end
 	local Travel, worst = g.load("src/server/common/Travel"), 0
-	for _, m in { { "duel", 2, 180 }, { "2v2", 4, 220 }, { "3v3", 6, 240 }, { "brawl", 12, 480 } } do
+	for _, m in { { "duel", 2, 180 }, { "2v2", 4, 220 }, { "3v3", 6, 240 }, { "brawl", 12, 480 }, { "Ash1", 2, 300 }, { "EmberFox:Legend", 4, 180 } } do
 		local ps, seats = {}, {}
 		for i = 1, m[2] do ps[i] = g.join(7000000000 + i); seats[i] = { team = i, userId = ps[i].UserId, name = "Player_Name_" .. i } end
 		local before = g.calls["memory bytes kept x seconds"] or 0
-		local ok = false
-		g.task.spawn(function() ok = Travel.send(ps, "match", { kind = "match", mode = m[1], arena = "PlazaRing", seats = seats, source = "quick", setCount = 2, back = string.rep("x", 36), made = 1.8e9 }) end)
+		local ok, kind = false, if m[1] == "Ash1" then "story" elseif string.find(m[1], ":") then "guardian" else "match"
+		g.task.spawn(function() ok = Travel.send(ps, if kind == "match" then "match" else "story", { kind = kind, mode = m[1], arena = "PlazaRing", seats = seats, source = "quick", setCount = 2, back = string.rep("x", 36), made = 1.8e9 }) end)
 		g.run(1)
 		C.that("a " .. m[1] .. " ticket is sent", ok, table.concat(g.warnings, "; "))
 		-- bytes x seconds, spread over the players and the time until their next ticket
 		local each = ((g.calls["memory bytes kept x seconds"] or 0) - before) / m[2] / m[3]
 		worst = math.max(worst, each)
-		print(string.format("info  %-6s tickets hold about %.0f bytes per player online", m[1], each))
+		print(string.format("info  %-15s tickets hold about %.0f bytes per player online", m[1], each))
 		for _, p in ps do g.leave(p) end
 	end
-	limit("match tickets fit in the MemoryStore space each player adds", worst, 1200)
+	limit("tickets fit in the MemoryStore space each player adds", worst, 1200)
 end
 print("\nworked out, not tested: these limits grow with the players online, so the share used is the same at any size")
 for _, ccu in { 1000, 100000, 1000000 } do
