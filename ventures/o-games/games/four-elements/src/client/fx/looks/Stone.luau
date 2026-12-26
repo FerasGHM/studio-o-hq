@@ -267,4 +267,174 @@ function Stone.near(at: Vector3, reach: number, not_: Model): Model?
 	end
 	return who
 end
+
+-- Any larger body of rock put together from blocks: { size, place, turf? }. `set` puts it somewhere,
+-- `shatter` throws its pieces apart along `v`.
+export type Mass = { set: (CFrame) -> (), shatter: (Vector3, number, number) -> (), stop: () -> () }
+function Stone.mass(look: Look, blocks: { { any } }, floor: Vector3): Mass
+	local ground, made = Scars.ground(floor)
+	local set: { { p: BasePart, cf: CFrame } } = {}
+	for _, b in blocks do
+		local p = Stone.block(look, b[1])
+		if b[3] then p.Color, p.Material = ground, made end
+		table.insert(set, { p = p, cf = b[2] })
+	end
+	local live = true
+	return {
+		set = function(cf: CFrame) if live then for _, s in set do s.p.CFrame = cf * s.cf; shy(s.p, 7) end end end,
+		shatter = function(v: Vector3, force: number, y: number)
+			if not live then return end
+			live = false
+			local bits, mid = {}, Vector3.zero
+			for _, s in set do mid += s.p.Position / #set end
+			for _, s in set do
+				s.p.LocalTransparencyModifier = 0
+				s.p.Size *= 0.46
+				-- Away from the middle: whoever lay under it stays in sight.
+				local off = (s.p.Position - mid) * FLAT + V(rnd() - 0.5, 0, rnd() - 0.5)
+				table.insert(bits, { p = s.p, v = v * (0.5 + rnd() * 0.7) + (off.Unit * (0.7 + rnd() * 0.6) + V(0, rnd() * 0.6, 0)) * force, spin = V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5) * 9 } :: Bit)
+			end
+			Stone.fall(bits, y, 0.8 + rnd() * 0.2)
+		end,
+		stop = function() live = false; for _, s in set do s.p:Destroy() end end,
+	}
+end
+-- A piece of cliff: `wide` along its face, standing on its foot, broken rows of rock with turf on top.
+function Stone.cliff(look: Look, floor: Vector3, wide: number, tall: number, deep: number): Mass
+	local list: { { any } } = {}
+	local rows, cols = if Quality.at(2) then 4 else 3, if Quality.at(2) then 3 else 2
+	for r = 1, rows do
+		for c = 1, cols do
+			local w, h = wide / cols, tall / rows
+			table.insert(list, { V(deep * (0.85 + rnd() * 0.35), h * 1.12, w * 1.1), CFrame.new((rnd() - 0.5) * deep * 0.22, h * (r - 0.5), w * (c - 0.5) - wide / 2) * CFrame.Angles((rnd() - 0.5) * 0.12, (rnd() - 0.5) * 0.16, (rnd() - 0.5) * 0.1) })
+		end
+	end
+	for c = 1, cols do table.insert(list, { V(deep * 1.15, 1, wide / cols * 1.12), CFrame.new(0, tall + 0.3 + rnd() * 0.5, wide / cols * (c - 0.5) - wide / 2) * CFrame.Angles(0, (rnd() - 0.5) * 0.2, 0), true }) end
+	return Stone.mass(look, list, floor)
+end
+
+-- A hill torn out of the land: broken rock with turf and trees on its head and one long root under
+-- it that ends in a point, `Stone.ROOT` of its size below its middle.
+Stone.ROOT = 1.1
+function Stone.hill(look: Look, floor: Vector3, size: number): Mass
+	local list: { { any } } = {}
+	local n = if Quality.at(2) then 8 else 5
+	for i = 1, n do
+		local a = i / n * TAU + rnd() * 0.4
+		local w = size * (0.42 + rnd() * 0.16)
+		table.insert(list, { V(w, size * (0.4 + rnd() * 0.22), w * 0.9), CFrame.Angles(0, a, 0) * CFrame.new(0, size * (0.02 + rnd() * 0.16), -size * 0.27) * CFrame.Angles(0.24 + rnd() * 0.16, rnd() - 0.5, (rnd() - 0.5) * 0.3) })
+	end
+	table.insert(list, { V(size * 0.7, size * 0.5, size * 0.66), CFrame.new(0, size * 0.08, 0) })
+	for i = 1, 3 do
+		local a = CFrame.Angles(0, i * 2.1, 0)
+		table.insert(list, { V(size * 0.62, size * 0.09, size * 0.56), a * CFrame.new(0, size * (0.36 + rnd() * 0.05), -size * 0.17) * CFrame.Angles(0.08, rnd(), 0), true })
+	end
+	local mass = Stone.mass(look, list, floor)
+	-- The root: four corner wedges make one point, a few smaller ones hang beside it.
+	local more = {}
+	local function spike(at: CFrame, thick: number, long: number)
+		local color = Stone.color(look)
+		for q = 0, 3 do
+			local p = corner(V(thick / 2, long, thick / 2), color:Lerp(Color3.new(), q * 0.06))
+			table.insert(more, { p = p, cf = at * CFrame.Angles(math.pi, 0, 0) * CFrame.new(0, long / 2, 0) * CFrame.Angles(0, q * math.pi / 2, 0) * CFrame.new(-thick / 4, 0, thick / 4) })
+		end
+	end
+	spike(CFrame.new(0, -size * 0.12, 0), size * 0.8, size * (Stone.ROOT - 0.12))
+	for i = 1, if Quality.at(2) then 4 else 2 do
+		spike(CFrame.Angles(0, i * 1.6 + 0.5, 0) * CFrame.new(0, -size * 0.1, -size * 0.27) * CFrame.Angles(0.14, 0, 0), size * (0.3 + rnd() * 0.1), size * (0.42 + rnd() * 0.2))
+	end
+	for i = 1, Quality.n(4) do
+		local a = CFrame.Angles(0, i * 1.7, 0) * CFrame.new(0, size * 0.4, -size * (0.1 + rnd() * 0.24))
+		local trunk = Grand.part(V(0.7, size * 0.18, 0.7), Color3.fromRGB(104, 76, 54), Enum.Material.Wood)
+		local crown = Grand.part(Vector3.one * size * 0.16, Color3.fromRGB(86, 132, 60), Enum.Material.Grass, Enum.PartType.Ball)
+		trunk.Parent, crown.Parent = folder, folder
+		table.insert(more, { p = trunk, cf = a * CFrame.new(0, size * 0.09, 0) })
+		table.insert(more, { p = crown, cf = a * CFrame.new(0, size * 0.22, 0) })
+	end
+	local live = true
+	local function drop() live = false; for _, s in more do s.p:Destroy() end end
+	return {
+		set = function(cf: CFrame) mass.set(cf); if live then for _, s in more do s.p.CFrame = cf * s.cf; shy(s.p, 7) end end end,
+		shatter = function(v: Vector3, force: number, y: number) drop(); mass.shatter(v, force, y) end,
+		stop = function() drop(); mass.stop() end,
+	}
+end
+
+-- A giant of rock that stands in the floor up to its waist. Hands are given in its own space, in
+-- units of `s` studs (shoulders at 6, forward is -Z); `up` 0 to 1 is how far it has climbed out.
+Stone.FIST = 1.35 -- from the middle of a fist to its knuckles, in those units
+export type Giant = { pose: (CFrame, Vector3, Vector3, number) -> (), crumble: (Vector3, number) -> (), stop: () -> () }
+function Stone.giant(look: Look, floor: Vector3, s: number): Giant
+	local ground, made = Scars.ground(floor)
+	local body: { { p: BasePart, at: CFrame } } = {}
+	local all: { BasePart } = {}
+	local function add(size: Vector3): Part
+		local p = Stone.block(look, size * s)
+		table.insert(all, p)
+		return p
+	end
+	local function on(size: Vector3, at: CFrame): Part
+		local p = add(size)
+		table.insert(body, { p = p, at = CFrame.new(at.Position * s) * at.Rotation })
+		return p
+	end
+	on(V(3.4, 3.6, 2.6), CFrame.new(0, 1.2, 0.1) * CFrame.Angles(0, 0.1, 0))
+	on(V(4.4, 2.4, 3), CFrame.new(0, 3.7, 0) * CFrame.Angles(0.08, -0.05, 0.03))
+	on(V(2.7, 2.2, 1.2), CFrame.new(-1.3, 5.2, -1) * CFrame.Angles(-0.1, 0.16, 0.05)) -- the two halves of the chest
+	on(V(2.7, 2.2, 1.2), CFrame.new(1.3, 5.2, -1) * CFrame.Angles(-0.1, -0.16, -0.05))
+	on(V(5, 2.2, 2.4), CFrame.new(0, 5.6, 0.5) * CFrame.Angles(0.16, 0, 0))
+	on(V(1.7, 1.7, 1.8), CFrame.new(0, 7.3, -0.9) * CFrame.Angles(-0.12, 0, 0))
+	on(V(2.1, 0.55, 1.2), CFrame.new(0, 8, -1.4) * CFrame.Angles(-0.25, 0, 0)) -- brow
+	on(V(1.5, 0.7, 1.3), CFrame.new(0, 6.5, -1.5)) -- jaw
+	for _, w in { -1, 1 } do
+		on(V(2.4, 1.9, 2.8), CFrame.new(3.1 * w, 6.2, 0) * CFrame.Angles(0, 0.1 * w, -0.3 * w))
+		local turf = on(V(2.3, 0.4, 2.5), CFrame.new(3.3 * w, 7.25, 0.05) * CFrame.Angles(0, 0.3 * w, -0.3 * w))
+		turf.Color, turf.Material = ground, made
+		local eye = on(V(0.44, 0.22, 0.2), CFrame.new(0.45 * w, 7.5, -1.84) * CFrame.Angles(0, 0, 0.25 * w))
+		eye.Color, eye.Material = look.ink[2], Enum.Material.Neon
+	end
+	local arms = {}
+	for _, w in { -1, 1 } do
+		arms[w] = { upper = add(V(1.5, 1.5, 1)), lower = add(V(1.9, 1.8, 1)), fist = add(V(2.2, 2, 1.9)), knuckle = add(V(2.35, 0.95, 0.8)), thumb = add(V(0.7, 0.8, 1.5)) }
+	end
+	local live = true
+	local function limb(p: BasePart, a: Vector3, b: Vector3)
+		p.Size = V(p.Size.X, p.Size.Y, (b - a).Magnitude * 1.1)
+		p.CFrame = CFrame.lookAt((a + b) / 2, b)
+	end
+	return {
+		pose = function(cf: CFrame, left: Vector3, right: Vector3, up: number)
+			if not live then return end
+			local root = cf * CFrame.new(0, -9.5 * s * (1 - up), 0)
+			for _, x in body do x.p.CFrame = root * x.at end
+			for w, hand in { [-1] = left, [1] = right } do
+				local arm = arms[w]
+				local shoulder, fist = root * (V(3.4 * w, 6, 0) * s), root * (hand * s)
+				local mid, span = (shoulder + fist) / 2, (fist - shoulder).Magnitude
+				local bend = math.sqrt(math.max(0.2, (3.9 * s) ^ 2 - (span / 2) ^ 2))
+				local elbow = mid + root:VectorToWorldSpace(V(0.8 * w, -0.5, 0.5).Unit) * math.min(bend, 2.8 * s)
+				limb(arm.upper, shoulder, elbow)
+				limb(arm.lower, elbow, fist)
+				local f = CFrame.lookAt(fist, fist + (fist - elbow))
+				arm.fist.CFrame = f
+				arm.knuckle.CFrame = f * CFrame.new(0, 0.5 * s, -0.95 * s)
+				arm.thumb.CFrame = f * CFrame.new(-1.15 * w * s, -0.2 * s, -0.4 * s)
+			end
+			for _, p in all do shy(p, 6) end
+		end,
+		-- Back to loose stones, thrown a little along `v`.
+		crumble = function(v: Vector3, y: number)
+			if not live then return end
+			live = false
+			local bits = {}
+			for _, p in all do
+				p.LocalTransparencyModifier = 0
+				p.Size *= 0.46
+				table.insert(bits, { p = p, v = v * (0.6 + rnd() * 0.8) + V(rnd() - 0.5, rnd() * 0.4, rnd() - 0.5) * 26, spin = V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5) * 7 } :: Bit)
+			end
+			Stone.fall(bits, y, 1)
+		end,
+		stop = function() live = false; for _, p in all do p:Destroy() end end,
+	}
+end
 return Stone

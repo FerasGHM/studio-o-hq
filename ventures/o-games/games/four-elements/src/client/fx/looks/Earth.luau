@@ -11,6 +11,7 @@
 local Players = game:GetService("Players")
 local Fxs = script.Parent.Parent
 local Anim = require(Fxs.Anim)
+local Card = require(Fxs.Card)
 local Cine = require(Fxs.Cine)
 local Director = require(Fxs.Director)
 local Forms = require(Fxs.Forms)
@@ -540,6 +541,84 @@ return function(_: any)
 		end)
 	end
 	LAND.QuakeAir, STOPPED.QuakeAir = LAND.Quake, STOPPED.Quake
+
+	------------------------------------------------------------ Ultimates
+	-- The films are in scenes/Earth.luau. Here: the breath before them, and the blow when nobody was there.
+	for id, name in { Upheaval = "Upheaval", Colossus = "Colossus", Mountainfall = "Mountainfall" } do
+		START[id] = function(model, root, dir, time)
+			local look = of(model)
+			local foot = V(root.Position.X, root.Position.Y - 3, root.Position.Z)
+			local near = Players.LocalPlayer.Character
+			local mine = yours(model) or (near and (near:GetPivot().Position - root.Position).Magnitude < 26)
+			Sfx.play(look.sound.inhale, root.Position, 0.7)
+			Stone.loosen(look, foot, 9, 16, 5, time)
+			Tempo.after(time * 0.26, function()
+				Scars.crack(facing(foot, dir), 8, 3, 360)
+				Stone.puff(look, foot, 8, 2.4, 22)
+				Sfx.play("thump", foot, 0.8)
+				if yours(model) then Fx.kick(0.4) end
+			end)
+			if mine then
+				Director.face(model, dir, time + 0.06, math.min(0.42, time * 0.55))
+				Cine.open(time + 0.3)
+				Card.show(name, look.ink[3], time)
+				Sky.veil(look.ink[4], 0.06, 0.16, time + 0.4, 0.5)
+			end
+		end
+	end
+	LOOK.Upheaval = function(c)
+		local look = of(c.model)
+		Tempo.after(0.09, function()
+			drum(look, c.foot, 20, 5)
+			for i = 1, 2 do
+				Tempo.after(i * 0.07, function()
+					local list = {}
+					for j = 1, 4 do
+						local a = j / 4 * math.pi * 2 + i * 0.8
+						table.insert(list, { math.sin(a) * i * 7, math.cos(a) * i * 7, 5 + i * 2, 2 + i * 0.5, math.sin(a) * 0.5, math.cos(a) * 0.5, rnd() * 0.04 })
+					end
+					Stone.teeth(look, c.foot, list, 0.8)
+				end)
+			end
+			Sfx.play("slam", c.foot.Position, 0.7)
+			if yours(c.model) then Fx.kick(1.2) end
+		end)
+	end
+	LOOK.Colossus = function(c)
+		local look = of(c.model)
+		-- It stands beside him, not between him and his own camera.
+		local side = c.foot * CFrame.new(10, 0, 0)
+		local place = facing(side.Position, (c.foot * CFrame.new(0, 0, -13)).Position - side.Position)
+		local g = Stone.giant(look, place.Position, 1.7)
+		local at = c.foot * CFrame.new(0, 0, -13)
+		local struck = false
+		Tempo.run(1, function(k)
+			local up, hit = Stone.out(math.min(1, k * 5)), Stone.part(k, 0.2, 0.3) ^ 2
+			g.pose(place * CFrame.Angles(0.12 * up - 0.5 * hit, 0, 0), V(-1.4, 11 - 10 * hit, -1 - 8 * hit), V(1.4, 11 - 10 * hit, -1 - 8 * hit), up)
+			if hit >= 1 and not struck then
+				struck = true
+				drum(look, at, 11, 5)
+				Sfx.play("slam", at.Position, 0.65)
+				if yours(c.model) then Fx.kick(1.2) end
+			end
+		end, function()
+			g.crumble(c.cf.LookVector * 8, c.foot.Position.Y)
+			Stone.puff(look, place.Position + V(0, 4, 0), 12, 5, 24)
+			Sfx.play("crumble", place.Position)
+		end)
+	end
+	LOOK.Mountainfall = function(c)
+		local look = of(c.model)
+		local at = c.foot * CFrame.new(0, 0, -18)
+		local rock = Stone.hill(look, at.Position, 13)
+		Tempo.run(0.3, function(k) rock.set(at * CFrame.new(0, 48 - 42 * k * k, 0) * CFrame.Angles(k * 0.2, k, 0)) end, function()
+			rock.shatter(V(0, 8, 0), 44, at.Position.Y)
+			drum(look, at, 14, 6)
+			Stone.shards(look, at.Position + V(0, 4, 0), UP, 10, 60, 0.9, 2, at.Position.Y)
+			Sfx.play("slam", at.Position, 0.6)
+			if yours(c.model) then Fx.kick(1.3) end
+		end)
+	end
 
 	made = { LOOK = LOOK, AIR = AIR, START = START, LAND = LAND, STOPPED = STOPPED }
 	return made
