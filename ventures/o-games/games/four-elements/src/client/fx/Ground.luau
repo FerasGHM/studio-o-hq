@@ -114,7 +114,12 @@ function Ground.wallAt(cell: number): Vector3?
 	return if t then t.at else nil
 end
 -- Rock between the camera and a fighter turns to glass, so a wall never hides the fight.
+-- And no floor flame burns right in front of the lens.
 function Ground.see(eye: Vector3, ...: Vector3)
+	for index in burning do
+		local t = tiles[index]
+		if t and t.flame then t.flame.Enabled = (t.at - eye).Magnitude > 6 end -- only right at the lens: the fire under your own feet must stay
+	end
 	local ends = { ... }
 	for _, t in walls do
 		local rock = t.rock
@@ -147,7 +152,8 @@ function Ground.update(b: buffer)
 		local x, z = (index - 1) % SIZE, (index - 1) // SIZE
 		if fire > 0.05 and not t.flame and (x + z) % 2 == 0 then
 			local big = 0.8 + math.random() * 0.6
-			local flame = Grand.emitter(host(t), { tex = "flame", color = { Color3.fromRGB(255, 226, 140), Color3.fromRGB(255, 150, 50), Color3.fromRGB(150, 24, 8) }, size = { 1.2 * big, 2.7 * big, 0.3 }, clear = { 0.5, 0.15, 1 }, life = { 0.35, 0.75 }, speed = { 3, 7 }, spread = 14, rate = 10 * (Quality.level / 3), turn = 90, fall = Vector3.new(0, 6, 0), bright = 2 })
+			-- Knee high at most: the glowing floor warns you, the flames must not hide the legs in it.
+			local flame = Grand.emitter(host(t), { tex = "flame", color = { Color3.fromRGB(255, 226, 140), Color3.fromRGB(255, 150, 50), Color3.fromRGB(150, 24, 8) }, size = { 0.5 * big, 0.95 * big, 0.12 }, clear = { 0.5, 0.15, 1 }, life = { 0.3, 0.55 }, speed = { 0.6, 1.7 }, spread = 14, rate = 9 * (Quality.level / 3), turn = 90, fall = Vector3.new(0, 1, 0), bright = 2 })
 			flame.EmissionDirection = Enum.NormalId.Top
 			t.flame = flame
 			local e = Instance.new("ParticleEmitter")
