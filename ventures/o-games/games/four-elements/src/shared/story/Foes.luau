@@ -103,7 +103,7 @@ function Foes.new(kind: string, level: number, fight: any, f: any, opts: any): a
 		kind = kind, k = k, level = level, fight = fight, f = f, rng = opts.rng, opts = opts, name = k.name, gone = 0, rest = 0.5 + opts.rng() * 1.5, left = 0, press = 0, side = if opts.rng() < 0.5 then 1 else -1,
 		wait = 0, holds = 0, hidden = false, fx = f.fx, fz = f.fz, last = f.hp, quarry = nil :: any, pattern = nil :: any,
 	}, Foes)
-	f.maxHp = Foes.health(kind, level) * (opts.scale or 1)
+	f.maxHp = (if opts.hp then opts.hp * (1 + 0.12 * (level - 1)) else Foes.health(kind, level)) * (opts.scale or 1)
 	f.hp, self.last = f.maxHp, f.maxHp
 	f.power = k.power * (0.5 + 0.05 * level) * (opts.power or 1)
 	f.size = k.size
