@@ -47,6 +47,17 @@ for _, f in files do
 end
 C.that("shared code uses no Roblox and loads", #dirty == 0, if #dirty > 0 then table.concat(dirty, "\n") else nil)
 
+-- Without a lighting technology in the file, Studio takes it for one from before 2024, converts it on
+-- every opening and says so in a window. Voxel with the Retro tone is what that conversion gives.
+do
+	local missing = {}
+	for _, f in { "lobby/default", "match/default", "match/test", "story/default" } do
+		local s = fs.readFile("places/" .. f .. ".project.json")
+		if not (string.find(s, '"Technology": "%w+"') and string.find(s, '"TonemapperPreset": "%w+"')) then table.insert(missing, f) end
+	end
+	C.that("every place names its lighting", #missing == 0, table.concat(missing, " "))
+end
+
 -- Every require in every place leads to a module that exists there.
 for _, place in { "lobby", "match", "story", "Test" } do
 	local path = "build/" .. place .. ".rbxl"

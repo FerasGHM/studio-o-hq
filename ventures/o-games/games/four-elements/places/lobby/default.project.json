@@ -84,7 +84,16 @@
         "ClockTime": 16.6,
         "EnvironmentDiffuseScale": 0.7,
         "EnvironmentSpecularScale": 0.7,
-        "GlobalShadows": true
+        "GlobalShadows": true,
+        "Technology": "Voxel",
+        "LightingStyle": "Soft",
+        "PrioritizeLightingQuality": false
+      },
+      "Tone": {
+        "$className": "ColorGradingEffect",
+        "$properties": {
+          "TonemapperPreset": "Retro"
+        }
       }
     },
     "Workspace": {
