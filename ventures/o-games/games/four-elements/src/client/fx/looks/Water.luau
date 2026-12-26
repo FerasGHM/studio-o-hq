@@ -49,8 +49,9 @@ local function span(t: number, a: number, b: number): number return math.clamp((
 ---------------------------------------------------------------- What water is made of
 -- A body of water along a moving path. `path(u, t)` gives a point (u 0 to 1), `wide(u, t)` its
 -- thickness, `t` in seconds. `fade(t)`: 0 there, 1 gone. Bulges run along it, so it flows.
--- `foam`: only the white water, for crests.
-type Stream = { n: number, time: number, path: (number, number) -> Vector3, wide: (number, number) -> number, fade: ((number) -> number)?, flow: number?, thin: boolean?, long: number?, foam: boolean? }
+-- `foam`: only the white water, for crests. `clear`: see-through by that much.
+-- `front`: studs nearer to the lens than it really is, to lie over another shape.
+type Stream = { n: number, time: number, path: (number, number) -> Vector3, wide: (number, number) -> number, fade: ((number) -> number)?, flow: number?, thin: boolean?, long: number?, foam: boolean?, clear: number?, front: number? }
 -- Rim, body, and the foam that tumbles along it.
 local LAYERS = { { ink = 4, share = 1, clear = 0.15, front = 0 }, { ink = 3, share = 0.8, clear = 0.05, front = 0.2 }, { ink = 2, share = 1.2, clear = 0.05, front = 0.4 } }
 -- Pieces of a shape: all of them on a good machine, half on a weaker one.
@@ -64,8 +65,8 @@ local function stream(look: Look, o: Stream, done: (() -> ())?)
 		if (o.foam and j < 3) or (j == 1 and (o.thin or not Quality.at(3))) then continue end
 		for i = 1, n do
 			local b = Grand.ribbon(host, at[i - 1], at[i], if j == 3 then "smoke" else "solid", if j == 3 then { look.ink[2], look.ink[1] } else { look.ink[l.ink] }, 0, 0, l.clear, if j == 3 then 2.5 else 0, o.long or 6, if j == 3 then 2.4 else 1.25)
-			b.Segments, b.ZOffset, b.LightEmission = 8, l.front, if j == 3 then 0.3 else 0
-			table.insert(set, { b = b, i = i, share = l.share, clear = l.clear })
+			b.Segments, b.ZOffset, b.LightEmission = 8, l.front + (o.front or 0), if j == 3 then 0.3 else 0
+			table.insert(set, { b = b, i = i, share = l.share, clear = o.clear or l.clear })
 		end
 	end
 	local flow = o.flow or 26
@@ -318,55 +319,69 @@ end
 
 -- A wall of water that moves along `foot` and curls over. `high(t)`, `go(t)` (studs forward) and
 -- `curl(t)` (0 upright, 1 breaking) say how it lives; foam runs along its crest.
+-- The face is upright strips that all follow one curve and have one colouring, so they read as one body;
+-- the lip lies along their tops and hides where each one ends. (Foam drawn over the face shows the strips
+-- again: each is sorted against it on its own.)
 type Wave = { wide: number, time: number, high: (number) -> number, go: (number) -> number, curl: (number) -> number, n: number?, fade: number?, open: number? } -- open: when it turns to glass, so that what it hits is seen
 local function wave(look: Look, foot: CFrame, o: Wave)
 	local host = Grand.holder(CFrame.identity)
-	local n = few(o.n or 9, 5)
+	local n = few(o.n or 11, 6)
 	local set = {}
 	for i = 1, n do
-		local x = (i - 0.5) / n * 2 - 1
 		local a, b = Grand.spot(host), Grand.spot(host)
-		local body = Grand.ribbon(host, a, b, "solid", { look.ink[4], look.ink[4], look.ink[3], look.ink[2] }, 0, 0, 0, 0, 1, 1.25)
-		local foam = Grand.ribbon(host, a, b, "smoke", { look.ink[3], look.ink[2], look.ink[1] }, 0, 0, 0, 2.2, 6, 2.2)
-		body.Segments, foam.Segments, body.LightEmission, foam.LightEmission, foam.ZOffset = 9, 9, 0, 0.3, 0.3
-		table.insert(set, { a = a, b = b, body = body, foam = foam, x = x, off = rnd() * 6, w = o.wide / n * 2 })
+		local body = Grand.ribbon(host, a, b, "solid", { look.ink[4], look.ink[4]:Lerp(look.ink[3], 0.5), look.ink[3], look.ink[3]:Lerp(look.ink[2], 0.5) }, 0, 0, 0, 0, 1, 1.25)
+		body.Segments, body.LightEmission = 9, 0
+		table.insert(set, { a = a, b = b, body = body, x = (i - 0.5) / n * 2 - 1 })
 	end
 	local fade = o.fade or 0.25
-	local function at(x: number, off: number, t: number): (Vector3, Vector3, number)
-		local h = math.max(0.05, o.high(t) * (1 - 0.45 * math.abs(x) ^ 2.2) * (1 + 0.07 * math.sin(t * 9 + off)))
+	local along = foot.LookVector
+	-- One strip at `x` (-1 to 1): its foot, its top, the way it leaves and arrives, and its height.
+	local function at(x: number, t: number): (Vector3, Vector3, Vector3, Vector3, number)
+		local h = math.max(0.05, o.high(t) * (1 - 0.45 * math.abs(x) ^ 2.2) * (1 + 0.05 * math.sin(t * 9 + x * 4)))
 		local c = o.curl(t)
 		-- the middle runs ahead of the ends
 		local z = -(o.go(t) - x * x * o.wide * 0.16)
 		local base = (foot * CFrame.new(x * o.wide / 2, 0, z)).Position
-		return base, base + UP * h * (1 - 0.42 * c * c) + foot.LookVector * h * (0.1 + 0.85 * c), h
+		return base - V(0, 0.4, 0), base + UP * h * (1 - 0.42 * c * c) + along * h * (0.1 + 0.85 * c), (UP - along * 0.35).Unit, (UP * (0.8 - 1.7 * c) + along * (0.3 + c)).Unit, h
 	end
+	-- A point on the face, `v` of the way up it.
+	local function face(x: number, v: number, t: number): Vector3
+		local p0, p3, up, over, h = at(x, t)
+		local p1, p2, w = p0 + up * h * 0.62, p3 - over * h * (0.3 + 0.25 * o.curl(t)), 1 - v
+		return p0 * w ^ 3 + p1 * 3 * w * w * v + p2 * 3 * w * v * v + p3 * v ^ 3
+	end
+	local function gone(t: number): number return span(t, o.time - fade, o.time) end
+	local function glass(t: number): number return if o.open then 1 - (1 - gone(t)) * (1 - 0.8 * span(t, o.open - 0.03, o.open + 0.03)) else gone(t) end
 	Tempo.run(o.time, function(k)
 		local t = k * o.time
-		local gone, c = span(t, o.time - fade, o.time), o.curl(t)
-		if o.open then gone = 1 - (1 - gone) * (1 - 0.8 * span(t, o.open - 0.03, o.open + 0.03)) end
+		local g, c = glass(t), o.curl(t)
 		for _, s in set do
-			local base, tip, h = at(s.x, s.off, t)
-			s.a.CFrame = CFrame.fromMatrix(base - V(0, 0.4, 0), (UP - foot.LookVector * 0.35).Unit, foot.RightVector)
-			s.b.CFrame = CFrame.fromMatrix(tip, (UP * (0.8 - 1.7 * c) + foot.LookVector * (0.3 + c)).Unit, foot.RightVector)
-			for _, x in { s.body, s.foam } do x.CurveSize0, x.CurveSize1 = h * 0.62, h * (0.3 + 0.25 * c) end
-			s.body.Width0, s.body.Width1, s.foam.Width0, s.foam.Width1 = s.w * 1.2, s.w * 0.95, s.w * 1.5, s.w * 1.4
-			s.body.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05 + 0.95 * gone), NumberSequenceKeypoint.new(0.8, 0.1 + 0.9 * gone), NumberSequenceKeypoint.new(1, 0.35 + 0.65 * gone) })
-			s.foam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7 + 0.3 * gone), NumberSequenceKeypoint.new(0.55, 0.35 + 0.65 * gone), NumberSequenceKeypoint.new(1, gone) })
+			local base, tip, up, over, h = at(s.x, t)
+			s.a.CFrame = CFrame.fromMatrix(base, up, foot.RightVector)
+			s.b.CFrame = CFrame.fromMatrix(tip, over, foot.RightVector)
+			s.body.CurveSize0, s.body.CurveSize1 = h * 0.62, h * (0.3 + 0.25 * c)
+			local w = o.wide / n * 1.35
+			s.body.Width0, s.body.Width1 = w, w
+			s.body.Transparency = NumberSequence.new(g)
 		end
 	end, function() host:Destroy() end)
-	-- the white crest, and what the wind takes off it
-	stream(look, { n = 7, time = o.time, flow = 24, foam = true, long = 5,
-		path = function(u, t) local _, tip = at(u * 2 - 1, u * 9, t); return tip end,
-		wide = function(u, t) return math.min(3, o.high(t) * 0.24) * math.sin(math.clamp(u, 0.06, 0.94) * PI) ^ 0.5 end,
-		fade = function(t) return span(t, o.time - fade, o.time) end })
+	-- the lip, and the white crest with what the wind takes off it
+	local m = math.max(5, math.ceil(o.wide / 7))
+	stream(look, { n = m, time = o.time, flow = 8, thin = true, long = 7, front = 0.6,
+		path = function(u, t) return face(u * 2 - 1, 0.95, t) end,
+		wide = function(u, t) return o.high(t) * 0.2 * math.sin(math.clamp(u, 0.03, 0.97) * PI) ^ 0.35 end, fade = glass })
+	stream(look, { n = 7, time = o.time, flow = 24, foam = true, long = 5, front = 1.2,
+		path = function(u, t) return face(u * 2 - 1, 1, t) + UP * o.high(t) * 0.05 end,
+		wide = function(u, t) return math.min(3.4, o.high(t) * 0.26) * math.sin(math.clamp(u, 0.04, 0.96) * PI) ^ 0.4 end,
+		fade = gone })
 	local steps = Quality.n(math.ceil(o.time * 14))
 	for i = 1, steps do
 		Tempo.after(o.time * (i - 0.5) / steps, function()
 			local t = o.time * (i - 0.5) / steps
 			local h = o.high(t)
 			if h < 1.2 then return end
-			local base, tip = at(rnd() * 1.6 - 0.8, 0, t)
-			drops(look, CFrame.lookAt(tip, tip + foot.LookVector + UP * 0.5), 4, 8 + h * 2, 45, 0.35 + h * 0.025, 0.8)
+			local base, tip = at(rnd() * 1.6 - 0.8, t)
+			drops(look, CFrame.lookAt(tip, tip + along + UP * 0.5), 4, 8 + h * 2, 45, 0.35 + h * 0.025, 0.8)
 			mist(look, CFrame.lookAt(base + UP * 0.8, base + UP + foot.LookVector), 1, 1.5 + h * 0.3, 10, 60, 0.8)
 		end)
 	end
@@ -660,7 +675,6 @@ return function(Epic: any)
 			local q = rnd() * PI * 2
 			Scars.chunk(at + V(math.cos(q), 0.6, math.sin(q)), V(math.cos(q) * 26, 40 + rnd() * 24, math.sin(q) * 26), 0.5 + rnd() * 0.7)
 		end
-		if Quality.at(3) then for _, s in { "Right", "Left" } do follow(look, c.model, s, 0.4, 0.13, 0.8) end end
 		-- What went up comes down as rain.
 		Tempo.after(0.75, function()
 			for _ = 1, 3 do drops(look, CFrame.new(at + V((rnd() - 0.5) * 9, 14, (rnd() - 0.5) * 9)) * CFrame.Angles(-PI / 2, 0, 0), 8, 14, 40, 0.4, 1) end
@@ -827,7 +841,9 @@ return function(Epic: any)
 		Sfx.play(look.sound.inhale, root.Position, 0.7)
 		local foot = V(root.Position.X, under(root), root.Position.Z)
 		local whole = time + 0.42
-		wave(look, CFrame.lookAt(foot, foot + dir), { wide = 15, time = whole, n = 9, fade = 0.16, open = time + 0.02,
+		wave(look, CFrame.lookAt(foot, foot + dir), { wide = 15, time = whole, n = 11, fade = 0.16,
+			-- With the calm camera the view stays behind the caller, where the wall stands in front of everybody.
+			open = if yours(model) and Quality.calm then 0 else time + 0.02,
 			high = function(t) return if t < time then 1 + 8.5 * out(t / time) else 9.5 * (1 - 0.8 * span(t, time + 0.03, whole) ^ 1.5) end,
 			go = function(t) return -5.5 + 2.5 * span(t, 0, time) + 11.5 * span(t, time - 0.05, whole) ^ 0.8 end,
 			curl = function(t) return 0.12 + 0.88 * span(t, time - 0.1, time + 0.14) ^ 1.4 end })
@@ -1068,6 +1084,19 @@ return function(Epic: any)
 			Tempo.after(0.1, function() if not Cine.active(c.model) then miss(c) end end)
 		end
 	end
+	-- The first rope of water of a session cost one slow picture: the device meets these strips, textures and
+	-- torn-up floor for the first time. So it meets them once beforehand, too small and clear to be seen.
+	Tempo.after(1, function()
+		local eye = workspace.CurrentCamera.CFrame * CFrame.new(0, 0, -30)
+		local look = Palette.of("Water")
+		stream(look, { n = 3, time = 0.3, clear = 0.98, path = function(u, _) return eye * V(u * 0.2, 0, 0) end, wide = function(_, _) return 0.05 end })
+		Grand.burst(eye, 1, { tex = "glow", color = { look.ink[2] }, size = { 0.02, 0.02 }, clear = { 0.98, 0.98 }, life = { 0.2, 0.3 }, speed = { 0, 0 }, spread = 0 })
+		for _, made in { Enum.Material.Sand, Enum.Material.Slate, Enum.Material.Grass } do
+			local p = Grand.part(Vector3.one * 0.05, look.ink[4], made)
+			p.CFrame, p.Transparency, p.Parent = eye, 0.98, workspace
+			Tempo.clean(p, 0.3)
+		end
+	end)
 	-- What the films in scenes/Water.luau are drawn with.
 	Epic.water = { stream = stream, drops = drops, mist = mist, crown = crown, ripple = ripple, puddle = puddle, hand = hand, burst = burst, jet = jet, wave = wave, whirl = whirl }
 

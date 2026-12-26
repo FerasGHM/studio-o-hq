@@ -2,6 +2,7 @@
 -- Water's ultimates as films (format: Cine.luau, examples: Scenes.luau). Only the Water stream edits this file.
 -- Cine.add with an id that already has a scene replaces it.
 local Fx = script.Parent.Parent
+local Anim = require(Fx.Anim)
 local Cine = require(Fx.Cine)
 local Epic = require(Fx.Epic)
 local Forms = require(Fx.Forms)
@@ -112,7 +113,7 @@ Cine.add("GreatWave", {
 		{ 0, function(s: Set)
 			local k = look(s)
 			Sky.veil(k.ink[4], 0.1, 0.1, 2.1, 0.7)
-			water.wave(k, CFrame.lookAt(s.a, s.a + s.dir), { wide = 22, time = 1.6, n = 11, fade = 0.3,
+			water.wave(k, CFrame.lookAt(s.a, s.a + s.dir), { wide = 22, time = 1.6, n = 13, fade = 0.3,
 				high = function(t) local _, h = crest(t, s.gap); return h end,
 				go = function(t) return (crest(t, s.gap)) end,
 				curl = function(t) local _, _, c = crest(t, s.gap); return c end })
@@ -160,8 +161,9 @@ Cine.add("GreatWave", {
 		{ 1.5, function(s: Set) -- the real one
 			local k = look(s)
 			local foot = CFrame.lookAt(s.b - s.dir * 21, s.b)
-			-- Narrower for an onlooker, who has their own fight to see beside it.
-			water.wave(k, foot, { wide = if Tempo.quiet() then 30 else 56, time = 0.76, n = 13, fade = 0.14, open = 0.6,
+			-- Narrower for an onlooker, who has their own fight to see beside it, and for the calm camera,
+			-- which stands still where the wide one would fill half the picture.
+			water.wave(k, foot, { wide = if Tempo.quiet() or Quality.calm then 30 else 56, time = 0.76, n = 22, fade = 0.14, open = 0.6,
 				high = function(t) return 3 + 27 * smooth(span(t, 0, 0.42)) + 3 * span(t, 0.42, 0.52) - 25 * span(t, 0.56, 0.72) ^ 1.6 end,
 				go = function(t) return 4 * span(t, 0, 0.5) + 9 * span(t, 0.5, 0.64) end,
 				curl = function(t) return 0.12 + 0.3 * span(t, 0.2, 0.5) + 0.58 * span(t, 0.5, 0.62) ^ 1.5 end })
@@ -411,11 +413,15 @@ Cine.add("Abyss", {
 				beam.LightEmission, beam.Segments, beam.FaceCamera = 0.8, 1, true
 				shafts[i] = { a = a, b = b, beam = beam }
 			end
-			-- Bodies in it are dark shapes with a bright edge.
+			-- Bodies in it are dark shapes with a bright edge, each in its own element's colour. The hunter is
+			-- also the lighter of the two, so they are told apart without colour.
+			local own, others = Anim.elementOf(s.caster), Anim.elementOf(s.victim)
 			for _, m in { s.caster, s.victim } do
+				local hunts = m == s.caster
+				local edge = if hunts then Palette.of(own, m).ink[1] elseif own == others then Color3.fromRGB(255, 96, 80) else Palette.of(others, m).ink[3]
 				local rim = Instance.new("Highlight")
 				rim.Adornee, rim.DepthMode = m, Enum.HighlightDepthMode.Occluded
-				rim.FillColor, rim.OutlineColor = k.ink[4]:Lerp(Color3.new(), 0.6), k.ink[1]
+				rim.FillColor, rim.OutlineColor = if hunts then k.ink[3] else k.ink[4]:Lerp(Color3.new(), 0.7), edge
 				rim.FillTransparency, rim.OutlineTransparency, rim.Parent = 1, 1, host
 				Tempo.run(2.38, function(q)
 					local t = q * 2.38
