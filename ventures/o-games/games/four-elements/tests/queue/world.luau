@@ -10,7 +10,7 @@ local Moves = require("../../src/shared/rules/Moves")
 local World = {}
 World.__index = World
 World.modes = table.clone(Modes.ById) :: any
-World.modes.brawlBots = Modes.Brawl.bots
+World.modes.brawlBots, World.modes.brawlPadBots = Modes.Brawl.bots, Modes.Brawl.padBots
 World.rules = Modes.Queue
 World.spots = { { id = "quick" }, { id = "duel" }, { id = "duel2", mode = "duel" }, { id = "pc" }, { id = "2v2" }, { id = "3v3" }, { id = "brawl" }, { id = "brawl2", mode = "brawl" } }
 
