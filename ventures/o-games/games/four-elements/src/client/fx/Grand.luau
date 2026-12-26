@@ -231,7 +231,7 @@ local function soil(at: Vector3): Color3
 	end
 	for _, m in workspace:GetChildren() do if m:FindFirstChildOfClass("Humanoid") then table.insert(skip, m) end end
 	under.FilterDescendantsInstances = skip
-	local hit = workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -12, 0), under)
+	local hit = workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -90, 0), under)
 	if not hit then return C(104, 92, 80) end
 	if hit.Instance == workspace.Terrain then
 		local good, c = pcall(function() return workspace.Terrain:GetMaterialColor(hit.Material) end)
