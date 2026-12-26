@@ -389,13 +389,14 @@ function Judge.new(s, placed)
 					if x.t < f.t - 1 then break end
 					if x.e.id == i or x.e.from == i and (x.e.type == "cine" or x.e.type == "cineend") or x.e.target == i then latest = x; break end
 				end
-				if d > 4 then
+				local slow = math.max(1, (f.t - p.t) * 60) -- a machine that draws fewer pictures moves things further in each
+				if d > 4 * slow then
 					last[i] = f.t
 					if latest and latest.e.type == "respawn" then continue end
 					for _, x in j.blows do if x.put == i and f.st - x.t > -0.05 and f.st - x.t < 0.8 then why = "server put it there" end end
 					why = why or (if r < d * 0.5 then "drawing" else "body") .. ", after " .. (if latest then latest.e.type .. (if latest.e.move and latest.e.type ~= "hit" then " " .. latest.e.move else "") else "nothing")
 					fault("jump", whose .. ", " .. why, f.t, string.format("%.1f studs in one picture, %.2f s after %s, clip %s, fighter %d on the screen of %d", d, latest and f.t - latest.t or -1, latest and latest.e.type .. " " .. tostring(latest.e.move) or "nothing", tostring(b.clip), i, seat.id))
-				elseif k > 9 then
+				elseif k > 9 and f.t - frames[k - 9].t < 0.17 then
 					local o = frames[k - 9].bodies[i]
 					local go = flatten(b, o)
 					-- 35 studs a second is well over a run; a body that goes that fast must look like it.
@@ -446,7 +447,8 @@ function Judge.new(s, placed)
 			if quiet(frames[k].st) then swing = t; continue end
 			local inScene = (a.shot and a.shot.name == "scene") and (b.shot and b.shot.name == "scene")
 			local d, w = math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 + (a.z - b.z) ^ 2), turn(a, b)
-			if not inScene and (d > 5 or w > 13) and t - last > 0.3 then
+			local slow = math.max(1, (t - frames[k - 1].t) * 60)
+			if not inScene and (d > 5 * slow or w > 13 * slow) and t - last > 0.3 then
 				last = t
 				local why
 				if b.shot and a.shot and a.shot ~= b.shot then why = b.shot.name .. " replaces " .. a.shot.name
