@@ -17,6 +17,7 @@ return {
 	padWaits = "{mode}: {got} of {n} fighters here", padStarts = "{mode} starts in {n}", padCount = "{mode}  {got}/{n}", padSoon = "{mode}  starts in {n}", oneSet = "1 set", twoSets = "2 sets",
 	invitedBy = "{name} invites you to their party", join = "JOIN", no = "NOT NOW",
 	welcome = "Press the green PLAY button for your first battle", bell = "{name} has woken every temple!",
+	screen_pick = "New element", pickWon = "{element} is yours. Keep 2 of these 3 skills   ({n} / 2)", pickWonSays = "The third one can be bought later at the Altar of Skills.", keep = "KEEP THESE",
 	buy = "BUY {n}", sure = "Sure? {n}",
 
 	-- Play

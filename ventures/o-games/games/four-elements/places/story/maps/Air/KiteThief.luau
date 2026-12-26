@@ -10,6 +10,9 @@ return function(k: any, chapter: any)
 			k:block("gold", s.x, s.y - 4.7, s.z, s.w + 0.8, 0.5, s.d + 0.8, { solid = false })
 			for _, e in { -1, 1 } do k:block("glow", s.x + e * (s.w / 2 - 1.5), s.y - 10, s.z, 0.4, 3.6, 2.4, { solid = false }) end
 			for _, a in { -1, 1 } do k:block("gold", s.x + a * (s.w / 2 + 0.3), s.y + 0.6, s.z - s.d / 2, 0.8, 1.6, 0.8, { solid = false, turn = 45 }) end
+		elseif s.look == "stone" and s.crumble then -- a worn chimney under it
+			k:block("brick", s.x, s.y - 5.4, s.z, s.w - 5, s.y + 6, s.d - 5, { solid = false })
+		elseif s.move then continue
 		elseif s.look == "wood" then k:block("dark", s.x, s.y - 4.6, s.z, s.w - 2, 1.4, s.d - 2, { solid = false }) end
 	end
 	-- The quay where kites are launched: ramps, reels, streamers.
@@ -40,7 +43,7 @@ return function(k: any, chapter: any)
 	S.hall(k, 0, 30, -66, 46, 4); for _, s in { -1, 1 } do S.mill(k, s * 64, 20, -34, 52, -s * 90); S.tree(k, s * 33, 40, -33, 9, true); S.tree(k, s * 33, 40, 33, 8, s > 0) end
 	k:gate("gold", 0, 40, 13, 14, 0, 40)
 	-- The town on both sides of the chase.
-	for i = 0, 41 do
+	for i = 0, 61 do
 		local side = if i % 2 == 0 then -1 else 1
 		local z = quay.z + 10 - math.floor(i / 2) * 27
 		if z < 60 then break end

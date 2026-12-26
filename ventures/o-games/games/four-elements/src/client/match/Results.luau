@@ -76,7 +76,7 @@ function Results.show(r: any, leave: () -> ())
 		Ui.text(f, if r.place == 1 then t("first") else t("place", { n = r.place }), 32, { Font = Enum.Font.GothamBlack, TextColor3 = if r.place <= 3 then Ui.GOLD else Ui.PAPER })
 		for i, x in r.rows do
 			if i > 6 and i ~= r.place then continue end
-			line(f, i .. "   " .. x.name, t("points", { n = x.points }), 16, if i == r.place then Ui.GOLD else Ui.PAPER)
+			line(f, i .. "   " .. x.name, t(if x.points == 1 then "point" else "points", { n = x.points }), 16, if i == r.place then Ui.GOLD else Ui.PAPER)
 		end
 		pay(f, r)
 		local l = Ui.text(f, "", 14, { TextColor3 = Ui.MUTE })
