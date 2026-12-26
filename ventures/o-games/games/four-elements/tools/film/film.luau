@@ -217,7 +217,7 @@ local function shoot()
 					table.insert(f.parts, { nums(d.CFrame), { r3(z.X), r3(z.Y), r3(z.Z) }, { math.round(k.R * 255), math.round(k.G * 255), math.round(k.B * 255) }, r3(clear), if c == "CornerWedgePart" then 4 elseif c == "WedgePart" then 3 else shapes[d.Shape.Name] or 0, if d.Material.Name == "Neon" then 1 else 0 })
 				end
 			elseif c == "Beam" and d.Enabled and d.Attachment0 and d.Attachment1 and math.max(d.Width0, d.Width1) > 0.01 then
-				table.insert(f.beams, { a = nums(d.Attachment0.WorldCFrame), b = nums(d.Attachment1.WorldCFrame), c0 = r3(d.CurveSize0), c1 = r3(d.CurveSize1), w0 = r3(d.Width0), w1 = r3(d.Width1), n = d.Segments, color = hues(d.Color), clear = seq(d.Transparency), face = d.FaceCamera, tex = tostring(d.Texture) })
+				table.insert(f.beams, { a = nums(d.Attachment0.WorldCFrame), b = nums(d.Attachment1.WorldCFrame), c0 = r3(d.CurveSize0), c1 = r3(d.CurveSize1), w0 = r3(d.Width0), w1 = r3(d.Width1), n = d.Segments, color = hues(d.Color), clear = seq(d.Transparency), face = d.FaceCamera, tex = tostring(d.Texture), z = r3(d.ZOffset or 0) })
 			end
 		end
 	end
@@ -237,7 +237,11 @@ w.services.RunService.PostSimulation:Connect(function(dt)
 end)
 local Show = w.client.load("client/fx/Show")
 local event = Show.event
-Show.event = function(e) if e.type ~= "reaction" then table.insert(seen, e.type .. (if e.move then ":" .. tostring(e.move) else "")); if #seen > 6 then table.remove(seen, 1) end end return event(e) end
+Show.event = function(e)
+	-- The client foretells its own move from the skills it was sent, which are not the ones put in place here.
+	if e.type == "move" and mine and def and e.move ~= move and Moves.ById[e.move] and not (second and e.move == second[1]) then return end
+	if e.type ~= "reaction" then table.insert(seen, e.type .. (if e.move then ":" .. tostring(e.move) else "")); if #seen > 6 then table.remove(seen, 1) end end return event(e)
+end
 local contact = if def then Moves.resolve(def, o.air ~= "0" and o.air ~= "foe").startup else Moves.Strikes[element][1].startup
 start = w.t + tonumber(o.before) + contact -- time 0 is contact
 rec = true
