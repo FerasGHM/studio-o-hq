@@ -24,6 +24,9 @@ function Emotes.draw(body: Frame)
 		Ui.text(c, Looks.ById[id].name, 26, { Size = UDim2.fromScale(1, 1) })
 		n += 1
 	end
+	-- Which emotes are here is chosen in client/looks/Market.
+	local more = Panel.button(body, Panel.say("screen_wheel"), Ui.PAPER, 230, 50, function() Panel.open("wheel") end, true)
+	more.Name, more.AnchorPoint, more.Position = "ChooseEmotes", Vector2.new(0, 1), UDim2.fromScale(0, 1)
 end
 function Emotes.start()
 	Net.Lobby.OnClientEvent:Connect(function(kind, info)
