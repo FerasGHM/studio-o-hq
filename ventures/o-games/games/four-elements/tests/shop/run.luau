@@ -6,6 +6,8 @@ local Looks = require("../../src/shared/content/Looks")
 local Market = require("../../src/shared/content/Market")
 local Profile = require("../../src/shared/economy/Profile")
 local Shop = require("../../src/shared/content/Shop")
+local fs = require("@lune/fs")
+local Levels = require("../../src/shared/content/Guardians/Levels")
 local NOW = 1800000000
 
 -- As it ships today
@@ -35,6 +37,28 @@ do
 	end
 	C.that("every price is inside the plan's range", #out == 0, table.concat(out, ", "))
 	C.that("the plan's items: 12 themes, 7 finishers, 8 poses, 12 emotes, 7 trails", count.theme == 12 and count.finisher == 7 and count.pose == 8 and count.emote == 12 and count.trail == 7)
+end
+
+-- Rewards: every look named in the story and by the Guardians exists, and cannot be bought.
+do
+	local wrong, seen = {}, 0
+	local function check(id: string, where: string, from: string?)
+		seen += 1
+		local l = Looks.ById[id]
+		if not l or l.from == "robux" or (from and l.from ~= from) then table.insert(wrong, where .. ": " .. id) end
+	end
+	for _, dir in { "src/shared/content/Chapters", "src/shared/content/Guardians", "src/server/story", "src/shared/story", "src/shared/economy" } do
+		local function walk(at: string)
+			for _, name in fs.readDir(at) do
+				local path = at .. "/" .. name
+				if fs.isDir(path) then walk(path) continue end
+				for id in string.gmatch(fs.readFile(path), '"look:(%w+)"') do check(id, name) end
+			end
+		end
+		walk(dir)
+	end
+	for boss, ids in Levels.LOOKS do for _, id in ids do check(id, boss, "guardian") end end
+	C.that("every look given as a reward exists", #wrong == 0 and seen >= 16, if #wrong > 0 then table.concat(wrong, ", ") else seen)
 end
 
 -- From here on everything has a number and is drawn

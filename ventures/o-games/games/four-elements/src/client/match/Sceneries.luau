@@ -29,35 +29,62 @@ local function facing(origin: Vector3, a: number, r: number, y: number?): CFrame
 	local p = origin + at(a, r, y)
 	return CFrame.lookAt(p, Vector3.new(origin.X, p.Y, origin.Z))
 end
--- Paints the hills a strip a frame, so a phone never stalls; stops when the arena is taken down.
+-- Rock and islands added to the land. They wait until the land is painted, which would erase them.
+local waiting: { () -> () } = {}
+local function add(shape: "block" | "cylinder" | "ball", ...: any)
+	local what = table.pack(...)
+	table.insert(waiting, function()
+		local T = Terrain :: any
+		if shape == "block" then T:FillBlock(table.unpack(what)) elseif shape == "cylinder" then T:FillCylinder(table.unpack(what)) else T:FillBall(table.unpack(what)) end
+	end)
+end
+-- Paints the hills some rows a frame, so a phone never stalls; stops when the arena is taken down.
+-- Writing voxels also writes the air between them, so the ring, where fx/Ground lays the floor, is
+-- left out: a row that crosses it is written in two pieces.
 local function paint(origin: Vector3, folder: Instance, l: Land)
-	local STRIP = 8
+	local ROWS = 8 -- a frame
 	local half = l.side * 2
-	task.spawn(function()
-		for x0 = 1, l.side, STRIP do
-			local mats, occ = table.create(STRIP), table.create(STRIP)
-			for i = 1, STRIP do
-				mats[i], occ[i] = table.create(l.depth), table.create(l.depth)
-				for y = 1, l.depth do mats[i][y], occ[i][y] = table.create(l.side, M.Air), table.create(l.side, 0) end
-				for zi = 1, l.side do
-					local x, z = (x0 + i - 2) * 4 + 2 - half, (zi - 1) * 4 + 2 - half
-					local r = math.sqrt(x * x + z * z)
-					if r < l.from or r > half - 4 then continue end
-					local h = l.height(x, z, r)
-					local top, wet = l.top(x, z, h), l.water ~= nil and l.water(x, z)
-					for y = 1, l.depth do
-						local cell = (y - 1) * 4 - FLOOR
-						local fill = math.clamp((h - 2 - cell) / 4, 0, 1) -- solid terrain draws 2 studs above its fill, see fx/Ground
-						if fill > 0.02 then mats[i][y][zi], occ[i][y][zi] = top, fill
-						elseif wet and cell < -1 then mats[i][y][zi], occ[i][y][zi] = M.Water, if cell >= -4 then 0.7 else 1 end
-					end
-				end
+	local after = {}
+	waiting = after
+	-- Cells first to last of one row across z.
+	local function row(xi: number, first: number, last: number)
+		local x = (xi - 1) * 4 + 2 - half
+		local n = last - first + 1
+		local mats, occ = table.create(l.depth), table.create(l.depth)
+		for y = 1, l.depth do mats[y], occ[y] = table.create(n, M.Air), table.create(n, 0) end
+		for zi = first, last do
+			local z = (zi - 1) * 4 + 2 - half
+			local r = math.sqrt(x * x + z * z)
+			if r > half - 4 then continue end
+			local h = l.height(x, z, r)
+			local top, wet = l.top(x, z, h), l.water ~= nil and l.water(x, z)
+			for y = 1, l.depth do
+				local cell = (y - 1) * 4 - FLOOR
+				local fill = math.clamp((h - 2 - cell) / 4, 0, 1) -- solid terrain draws 2 studs above its fill, see fx/Ground
+				if fill > 0.02 then mats[y][zi - first + 1], occ[y][zi - first + 1] = top, fill
+				elseif wet and cell < -1 then mats[y][zi - first + 1], occ[y][zi - first + 1] = M.Water, if cell >= -4 then 0.7 else 1 end
 			end
-			local corner = origin + Vector3.new((x0 - 1) * 4 - half, -FLOOR, -half)
-			Terrain:WriteVoxels(Region3.new(corner, corner + Vector3.new(STRIP * 4, l.depth * 4, l.side * 4)), 4, mats, occ)
-			task.wait()
-			if not folder:IsDescendantOf(workspace) then return end
 		end
+		local corner = origin + Vector3.new((xi - 1) * 4 - half, -FLOOR, (first - 1) * 4 - half)
+		Terrain:WriteVoxels(Region3.new(corner, corner + Vector3.new(4, l.depth * 4, n * 4)), 4, { mats }, { occ })
+	end
+	task.spawn(function()
+		for xi = 1, l.side do
+			local x = (xi - 1) * 4 + 2 - half
+			-- Cells of this row inside the ring, on each side of the middle.
+			local inside = if math.abs(x) < l.from then math.ceil((math.sqrt(l.from * l.from - x * x) - 2) / 4) else 0
+			if inside > 0 then
+				row(xi, 1, l.side // 2 - inside)
+				row(xi, l.side // 2 + inside + 1, l.side)
+			else
+				row(xi, 1, l.side)
+			end
+			if xi % ROWS == 0 then
+				task.wait()
+				if not folder:IsDescendantOf(workspace) then return end
+			end
+		end
+		for _, fn in after do fn() end
 	end)
 end
 
@@ -149,13 +176,13 @@ local function fall(f: Instance, cf: CFrame, w: number, h: number)
 end
 -- A cone of rock with glowing runs and a column of smoke.
 local function volcano(f: Instance, peak: Vector3, to: Vector3, size: number)
-	for k = 0, 9 do Terrain:FillCylinder(CFrame.new(peak + Vector3.new(0, (18 + k * 9) * size, 0)), 10 * size, (50 - k * 4.2) * size, M.Basalt) end
-	Terrain:FillCylinder(CFrame.new(peak + Vector3.new(0, 104 * size, 0)), 8, 9 * size, M.CrackedLava)
+	for k = 0, 9 do add("cylinder", CFrame.new(peak + Vector3.new(0, (18 + k * 9) * size, 0)), 10 * size, (50 - k * 4.2) * size, M.Basalt) end
+	add("cylinder", CFrame.new(peak + Vector3.new(0, 104 * size, 0)), 8, 9 * size, M.CrackedLava)
 	local face = CFrame.lookAt(peak, Vector3.new(to.X, peak.Y, to.Z))
 	for _, s in { -0.7, 0.05, 0.75 } do
 		for k = 0, 24 do
 			local y = 102 - k * 3.6
-			Terrain:FillBall((face * CFrame.Angles(0, s + math.sin(k * 0.6 + s) * 0.12, 0) * CFrame.new(0, y * size, -(51.5 - (y - 18) / 9 * 4.2) * size)).Position, (2.6 + k * 0.06) * size, M.CrackedLava)
+			add("ball", (face * CFrame.Angles(0, s + math.sin(k * 0.6 + s) * 0.12, 0) * CFrame.new(0, y * size, -(51.5 - (y - 18) / 9 * 4.2) * size)).Position, (2.6 + k * 0.06) * size, M.CrackedLava)
 		end
 	end
 	local top = part(f, Vector3.one, CFrame.new(peak + Vector3.new(0, 108 * size, 0)), BLACK, M.SmoothPlastic)
@@ -164,7 +191,7 @@ local function volcano(f: Instance, peak: Vector3, to: Vector3, size: number)
 end
 -- An island in the air, narrowing downwards.
 local function island(p: Vector3, r: number)
-	for k = 0, 3 do Terrain:FillCylinder(CFrame.new(p - Vector3.new(0, k * 5, 0)), 6, r * (1 - k * 0.24), if k == 0 then M.Grass else M.Slate) end
+	for k = 0, 3 do add("cylinder", CFrame.new(p - Vector3.new(0, k * 5, 0)), 6, r * (1 - k * 0.24), if k == 0 then M.Grass else M.Slate) end
 end
 local function windmill(f: Instance, cf: CFrame, h: number, turn: number)
 	part(f, Vector3.new(5, h, 5), cf * CFrame.new(0, h / 2, 0), rgb(238, 240, 246), M.SmoothPlastic)
@@ -267,12 +294,12 @@ function Sceneries.TidewatchPools(origin, f)
 		local a, r = i / 9 * TAU + 0.3, rng:NextNumber(150, 205)
 		local h = rng:NextNumber(34, 70)
 		local w = rng:NextNumber(13, 22)
-		for k = 0, 4 do Terrain:FillCylinder(CFrame.new(origin + at(a, r, h * (k + 0.5) / 5 - 8) + Vector3.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))), h / 5 + 2, w * (1 - math.abs(k - 3) * 0.08), M.Rock) end
-		Terrain:FillCylinder(CFrame.new(origin + at(a, r, h - 6)), 5, w + 1, M.LeafyGrass)
+		for k = 0, 4 do add("cylinder", CFrame.new(origin + at(a, r, h * (k + 0.5) / 5 - 8) + Vector3.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))), h / 5 + 2, w * (1 - math.abs(k - 3) * 0.08), M.Rock) end
+		add("cylinder", CFrame.new(origin + at(a, r, h - 6)), 5, w + 1, M.LeafyGrass)
 	end
 	local far = facing(origin, math.pi * 1.5, 134, -4)
-	Terrain:FillBlock(far * CFrame.new(0, 26, 14), Vector3.new(104, 60, 22), M.Rock)
-	Terrain:FillBlock(far * CFrame.new(0, 57, 14), Vector3.new(108, 6, 26), M.LeafyGrass)
+	add("block", far * CFrame.new(0, 26, 14), Vector3.new(104, 60, 22), M.Rock)
+	add("block", far * CFrame.new(0, 57, 14), Vector3.new(108, 6, 26), M.LeafyGrass)
 	for k = -1, 1 do fall(f, far * CFrame.new(k * 32, 2, 1.5), 15 - math.abs(k) * 3, 55) end
 	-- A ring of pale stone standing in the water: the moon gate.
 	local moon = facing(origin, math.pi / 2 - 0.2, 104, 10)
@@ -365,7 +392,7 @@ function Sceneries.SkyhavenGarden(origin, f)
 	end
 	paint(origin, f, { from = 60, side = 56, depth = 9, height = height, top = function(_, _, h) return if h > 1.6 then M.LeafyGrass else M.Grass end })
 	-- The rock the garden stands on
-	for k = 0, 4 do Terrain:FillCylinder(CFrame.new(origin - Vector3.new(0, 28 + k * 13, 0)), 14, 84 - k * 16, if k % 2 == 0 then M.Slate else M.Rock) end
+	for k = 0, 4 do add("cylinder", CFrame.new(origin - Vector3.new(0, 28 + k * 13, 0)), 14, 84 - k * 16, if k % 2 == 0 then M.Slate else M.Rock) end
 	rim(f, origin, 62.5, rgb(236, 238, 244), M.Marble, function() return rgb(200, 240, 255) end)
 	-- White columns round the lawn, with an arch open to the sky every third one
 	local n = 27
@@ -472,8 +499,8 @@ function Sceneries.TheCrossing(origin, f)
 	-- Water: palms on the beach, three great falls behind the lagoon
 	for i = 1, 9 do palm(f, origin + at(math.pi / 2 + i / 10 * math.pi / 2, rng:NextNumber(127, 133), 1), rng:NextNumber(17, 24), rng:NextNumber(0, TAU), rng) end
 	local cliff = facing(origin, math.pi * 0.75, 208, -4)
-	Terrain:FillBlock(cliff * CFrame.new(0, 34, 16), Vector3.new(150, 76, 26), M.Rock)
-	Terrain:FillBlock(cliff * CFrame.new(0, 73, 16), Vector3.new(154, 6, 30), M.LeafyGrass)
+	add("block", cliff * CFrame.new(0, 34, 16), Vector3.new(150, 76, 26), M.Rock)
+	add("block", cliff * CFrame.new(0, 73, 16), Vector3.new(154, 6, 30), M.LeafyGrass)
 	for k = -1, 1 do fall(f, cliff * CFrame.new(k * 44, 2, 1.5), 22 - math.abs(k) * 5, 70) end
 	-- Earth: old trees and standing stones
 	for i = 1, 12 do
