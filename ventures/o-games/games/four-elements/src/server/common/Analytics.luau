@@ -3,7 +3,6 @@
 -- Roblox accepts 20 calls a minute for each player online, over the whole game. Every server keeps
 -- to its own players' share, so the game stays under the limit at any size. When there is too much
 -- the most important goes first, the rest waits, and the least important is let go and counted.
-local AnalyticsService = game:GetService("AnalyticsService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage").Shared
@@ -39,6 +38,7 @@ local function send(w: Waiting)
 	Analytics.sent[r.name] = (Analytics.sent[r.name] or 0) + 1
 	if RunService:IsStudio() then return end -- Roblox takes events from published games only
 	local good, err = pcall(function()
+		local AnalyticsService = game:GetService("AnalyticsService")
 		if r.kind == "step" then AnalyticsService:LogFunnelStepEvent(p, Measure.Milestones[r.name], nil :: any, 2, Measure.Milestones[r.name])
 		elseif r.kind == "start" then AnalyticsService:LogFunnelStepEvent(p, r.text[1], nil :: any, 1, "Joined")
 		elseif r.kind == "shop" then
@@ -81,9 +81,7 @@ local function add(p: Player, row: Measure.Row, session: number?)
 	end
 end
 
--- p = nil: about the server itself; Roblox wants a player on every event, so any of them carries it.
-function Analytics.log(p: Player?, name: string, f: Measure.Fields?)
-	assert(table.find(Events.ANALYTICS, name) and Measure.Events[name], "unknown analytics event " .. name)
+local function record(p: Player?, name: string, f: Measure.Fields?)
 	local who = p or Players:GetPlayers()[1]
 	if not who then return end
 	local row, wrong = Measure.row(name, f)
@@ -97,6 +95,14 @@ function Analytics.log(p: Player?, name: string, f: Measure.Fields?)
 		add(who, row, visits[who])
 	end
 	pump()
+end
+
+-- p = nil: about the server itself; Roblox wants a player on every event, so any of them carries it.
+function Analytics.log(p: Player?, name: string, f: Measure.Fields?)
+	assert(table.find(Events.ANALYTICS, name) and Measure.Events[name], "unknown analytics event " .. name)
+	-- Milestones and Essence are read from the save (Analytics.start), so they are never counted twice.
+	if Measure.Events[name].fromSave then return end
+	record(p, name, f)
 end
 
 -- Every finished match: how it went, and each skill and ultimate brought to it.
@@ -135,14 +141,14 @@ function Analytics.start()
 	Data.onChange(function(p, d)
 		local new, old = Measure.mark(d), marks[p]
 		marks[p] = new
-		for _, e in Measure.changes(old, new, Pay.quest) do Analytics.log(p, e[1], e[2]) end
+		for _, e in Measure.changes(old, new, Pay.quest) do record(p, e[1], e[2]) end
 	end)
 	local function join(p: Player)
 		local from = os.clock()
 		while p.Parent and not Data.loaded(p) and os.clock() - from < 60 do task.wait(0.2) end
 		if not p.Parent or not Data.loaded(p) then return end
 		local d = Data.get(p)
-		if not d then Analytics.log(p, "joined") elseif not marks[p] then marks[p] = Measure.mark(d) end
+		if not d then record(p, "joined") elseif not marks[p] then marks[p] = Measure.mark(d) end
 	end
 	Players.PlayerAdded:Connect(join)
 	for _, p in Players:GetPlayers() do task.spawn(join, p) end

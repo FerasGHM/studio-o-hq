@@ -5,14 +5,15 @@
 --   Analytics.log(player, name, fields)       fields by event:
 --     chapter_start / _clear / _fail   { chapter, seconds?, tries? }
 --     guardian_start / _clear / _fail  { guardian, level, players, seconds? }
---     shop_view / shop_buy             { item }
+--     shop_view / shop_buy             { item, robux? }
 --     queue_wait                       { mode, seconds, with = "players" | "bots" }
---   Everything else is logged by the platform itself.
+--   Everything else is logged by the platform itself; fromSave = read from the player's save, and a
+--   call from elsewhere is accepted and ignored.
 local Measure = {}
 export type Fields = { [string]: any }
 -- kind: "start" and "step" = funnels; "in", "out" = Essence; "shop" = the shop funnel; "count" =
 -- an ordinary event; "none" = accepted, not sent. rank: 1 is sent first when there is too much.
-export type Spec = { kind: string, rank: number, value: string?, text: { string }?, optional: { [string]: boolean }? }
+export type Spec = { kind: string, rank: number, value: string?, text: { string }?, optional: { [string]: boolean }?, fromSave: boolean? }
 export type Row = { name: string, kind: string, rank: number, value: number, text: { string } }
 
 local function opt(...: string): { [string]: boolean }
@@ -21,12 +22,12 @@ local function opt(...: string): { [string]: boolean }
 	return out
 end
 Measure.Events = {
-	joined = { kind = "start", rank = 1 },
-	element_chosen = { kind = "step", rank = 1 }, prologue_done = { kind = "step", rank = 1 },
-	first_purchase = { kind = "step", rank = 1 }, first_match = { kind = "step", rank = 1 },
+	joined = { kind = "start", rank = 1, fromSave = true },
+	element_chosen = { kind = "step", rank = 1, fromSave = true }, prologue_done = { kind = "step", rank = 1, fromSave = true },
+	first_purchase = { kind = "step", rank = 1, fromSave = true }, first_match = { kind = "step", rank = 1, fromSave = true },
 	returned = { kind = "none", rank = 9 }, -- Roblox's retention charts have it
-	essence_in = { kind = "in", rank = 1, value = "amount", text = { "source", "item" }, optional = opt("item", "balance") },
-	essence_out = { kind = "out", rank = 1, value = "amount", text = { "source", "item" }, optional = opt("item", "balance") },
+	essence_in = { kind = "in", rank = 1, fromSave = true, value = "amount", text = { "source", "item" }, optional = opt("item", "balance") },
+	essence_out = { kind = "out", rank = 1, fromSave = true, value = "amount", text = { "source", "item" }, optional = opt("item", "balance") },
 	match = { kind = "count", rank = 2, value = "seconds", text = { "mode", "result", "player" } },
 	pick = { kind = "count", rank = 3, value = "won", text = { "id", "mode", "skill" } }, -- average = win rate, count = pick rate
 	chapter_start = { kind = "count", rank = 2, text = { "chapter" } },
@@ -35,7 +36,7 @@ Measure.Events = {
 	guardian_start = { kind = "count", rank = 2, text = { "guardian", "level", "players" } },
 	guardian_clear = { kind = "count", rank = 2, value = "seconds", text = { "guardian", "level", "players" } },
 	guardian_fail = { kind = "count", rank = 2, value = "seconds", text = { "guardian", "level", "players" }, optional = opt("seconds") },
-	shop_view = { kind = "shop", rank = 3, text = { "item" } }, shop_buy = { kind = "shop", rank = 1, text = { "item" } },
+	shop_view = { kind = "shop", rank = 3, text = { "item" } }, shop_buy = { kind = "shop", rank = 1, text = { "item", "robux" }, optional = opt("robux") },
 	performance = { kind = "count", rank = 4, value = "slow", text = { "device", "usual", "ping" } },
 	input_dropped = { kind = "count", rank = 4, value = "times", text = { "remote", "why" } },
 	queue_wait = { kind = "count", rank = 2, value = "seconds", text = { "mode", "with" } },

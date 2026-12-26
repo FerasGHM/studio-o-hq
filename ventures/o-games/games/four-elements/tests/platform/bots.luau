@@ -20,7 +20,9 @@ function Bots.fight(n, teams, grid, seed, grass)
 	local brains = {}
 	for i = 1, n do
 		local e = { ELEMENTS[(i + seed) % 4 + 1], ELEMENTS[(i + seed + 1) % 4 + 1] }
-		local f = fight:add((i - 1) % teams + 1, e, H.loadout(e, 3, rng), H.ults(e, rng))
+		local f
+		if H.sets then f = fight:add((i - 1) % teams + 1, { sets = H.sets(rng, 2) }) -- the new rules
+		else f = fight:add((i - 1) % teams + 1, e, H.loadout(e, 3, rng), H.ults(e, rng)) end
 		local a = i / n * 2 * math.pi
 		f.x, f.z = math.cos(a) * 14, math.sin(a) * 14
 		brains[i] = Brain.new(4, rng)
@@ -54,6 +56,7 @@ function Bots.device(fight, i, link, cheat, rng)
 	local d = { body = body, vel = {}, toServer = {}, toDevice = {}, stalledUntil = -1, nextStall = rng() * link.every, seen = body, t = 0 }
 	local view = { arena = fight.arena, fighters = {}, speedNow = 1 }
 	view.fighters[i] = body
+	function view.gravity() return if fight.gravity then fight:gravity(f) else 1 end
 	function view.speed(_, _) return view.speedNow * (if cheat == "fast" then 1.6 elseif cheat == "faster" then 3 else 1) end
 	-- One step: what the server sent `delay` ago arrives, the body moves, and its place is sent back.
 	function d:step(dt, input, events, foe)

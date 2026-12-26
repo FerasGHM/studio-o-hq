@@ -108,14 +108,15 @@ function Flags.check(modes: any, numbers: any): ({ [string]: boolean }, Numbers,
 		end
 		if why then table.insert(bad, path .. ": " .. why) end
 	end
-	-- A heavy skill must stay readable even when two separate changes combine.
+	-- A heavy attack must stay readable even when two separate changes combine.
 	for id, s in Skills.ById do
 		local function now(key: string): number?
 			local slot = find("Skills." .. id .. "." .. key)
 			return if slot then good["Skills." .. id .. "." .. key] or slot.usual else nil
 		end
 		local damage, startup = now("damage"), now("startup")
-		if damage and startup and damage >= FightRules.MISS_RECOVERY_FROM and startup < FightRules.TELEGRAPH and not s.new then
+		local changed = good["Skills." .. id .. ".damage"] or good["Skills." .. id .. ".startup"]
+		if changed and s.job ~= "Defend" and damage and startup and damage >= FightRules.MISS_RECOVERY_FROM and startup < FightRules.TELEGRAPH then
 			good["Skills." .. id .. ".damage"], good["Skills." .. id .. ".startup"] = nil, nil
 			table.insert(bad, "Skills." .. id .. ": would hit hard with too little warning")
 		end

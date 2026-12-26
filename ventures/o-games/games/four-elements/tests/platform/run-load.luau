@@ -79,11 +79,12 @@ local function play(mode, n, teams, grid)
 		local m, root, hum = character(g, 0, 0)
 		local f = match:add({ player = p, model = m, name = p.Name }, (i - 1) % teams + 1, Profile.kit(d))
 		local a = i / n * 2 * math.pi
-		bodies[i] = { id = i, x = math.cos(a) * 12, y = 0, z = math.sin(a) * 12, grounded = true, root = root, hum = hum }
+		bodies[i] = { id = i, x = math.cos(a) * 12, y = 0, z = math.sin(a) * 12, grounded = true, root = root, hum = hum, team = (i - 1) % teams + 1 }
 		view.fighters[i] = bodies[i]
 		Guard.placed(p, bodies[i].x, bodies[i].z)
 	end
 	function view.speed(_, b) return match.fight:speed(match.fight.fighters[b.id]) end
+	function view.gravity(_, b) return if match.fight.gravity then match.fight:gravity(match.fight.fighters[b.id]) else 1 end
 	match:start()
 	match.countdown = 0
 	local brains, vel, pushes = {}, {}, {}

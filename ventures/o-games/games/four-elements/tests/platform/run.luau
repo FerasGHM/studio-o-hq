@@ -28,6 +28,7 @@ do
 	for _ in junk do n += 1 end
 	local _, good, why = F.check({ nope = true, duel = "off" }, junk)
 	C.that("typing mistakes are refused, each with a reason", next(good) == nil and #why == n + 2, #why .. " of " .. n + 2)
+	C.that("a heavy attack cannot be made too quick to read, however it is written", #select(3, F.check(nil, { ["Skills.CinderKick.damage"] = 5, ["Skills.Undertow.startup"] = 0.34 })) == 1)
 	local _, same = F.check(nil, { ["Scaling.Challenger.health.2"] = 1.3, ["Scaling.Champion.health.2"] = 1.4 })
 	C.that("two paths to one number cannot fight each other", same["Scaling.Challenger.health.2"] == nil or same["Scaling.Champion.health.2"] == nil)
 	local _, _, odd = F.check("x", 5)
@@ -184,12 +185,15 @@ do
 	g.Data.change(p, function(d) g.load("src/shared/economy/Economy").buy(d, "skill:Backdraft", 1) end)
 	g.Data.change(p, function(d) d.essence += 200; d.fights += 1; d.played.duel = { ["1"] = 1 } end)
 	g.Analytics.match(p, g.Data.get(p), RESULT)
+	g.Analytics.log(p, "essence_in", { source = "duel", line = "match.pay", essence = 200 })
+	g.Analytics.log(p, "shop_buy", { item = "vip", robux = 399 })
 	g.run(3)
 	local all = "\n" .. table.concat(lines(g), "\n") .. "\n"
 	local missing = {}
-	for _, want in { "Chose an element 1 Joined", "Chose an element 2 Chose an element", "Finished the prologue 2 Finished the prologue", "Bought at the Altar 2 Bought at the Altar", "Played a public match 2 Played a public match", "Source 150 of 150 Story", "Sink 150 of 0 Shop skill:Backdraft", "Source 200 of 200 Match", "match=100 duel|won|1 sets, new", "pick=1 EmberRush|duel|new", "pick=1 Inferno|duel|new" } do
+	for _, want in { "Chose an element 1 Joined", "Chose an element 2 Chose an element", "Finished the prologue 2 Finished the prologue", "Bought at the Altar 2 Bought at the Altar", "Played a public match 2 Played a public match", "Source 150 of 150 Story", "Sink 150 of 0 Shop skill:Backdraft", "Source 200 of 200 Match", "match=100 duel|won|1 sets, new", "pick=1 EmberRush|duel|new", "pick=1 Inferno|duel|new", "Shop 2 Bought" } do
 		if not string.find(all, "\n" .. want .. "\n", 1, true) then table.insert(missing, want) end
 	end
+	C.that("Essence reported twice is counted once", select(2, string.gsub(all, "Source 200", "")) == 1)
 	C.that("a first visit fills the funnel, Essence and balance tables", #missing == 0, if #missing > 0 then table.concat(missing, "; ") .. all else #g.analytics .. " calls")
 	table.clear(g.analytics)
 	g.leave(p)
