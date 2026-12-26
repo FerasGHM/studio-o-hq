@@ -34,6 +34,7 @@ local Coach = require(script.Parent.Coach)
 local Hud = require(script.Parent.Hud)
 local Marks = require(script.Parent.Marks)
 local Target = require(script.Parent.Target)
+local Toast = require(script.Parent.Toast)
 local Ui = require(script.Parent.Ui)
 
 local FightClient = {}
@@ -175,16 +176,18 @@ end
 pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false) end)
 pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end)
 -- Roblox's jump arrow lies under STRIKE and comes back whenever TouchGui is rebuilt or the character
--- changes, so it is put away again each time it shows during a fight.
+-- changes, so from the first fight on it is put away again each time it shows, also behind the results.
+local noArrow = false
 local arrows: { [Instance]: RBXScriptConnection } = {}
 local function arrow(b: Instance)
 	if b.Name ~= "JumpButton" or not b:IsA("GuiObject") or arrows[b] then return end
-	arrows[b] = b:GetPropertyChangedSignal("Visible"):Connect(function() if match and b.Visible then b.Visible = false end end)
+	arrows[b] = b:GetPropertyChangedSignal("Visible"):Connect(function() if noArrow and b.Visible then b.Visible = false end end)
 	b.Destroying:Connect(function() arrows[b] = nil end)
-	if match then b.Visible = false end
+	if noArrow then b.Visible = false end
 end
-local function jumpArrow(on: boolean)
-	for b in arrows do (b :: GuiObject).Visible = on end
+local function hideArrow()
+	noArrow = true
+	for b in arrows do (b :: GuiObject).Visible = false end
 end
 
 ---------------------------------------------------------------- What the server says
@@ -308,7 +311,7 @@ local function open(info: any)
 	guess = Guess.new(info.you, you.kit)
 	Bus.fire("fight", "start", info)
 	coreGui(false)
-	jumpArrow(false)
+	hideArrow()
 	floor(info)
 	Sfx.music(nil)
 	if you.model then Push.attach(you.model, nil) end
@@ -328,7 +331,6 @@ function FightClient.stop()
 	Marks.close()
 	Hud.close()
 	for _, f in over.fighters do if f.model then Push.detach(f.model) end end
-	jumpArrow(true)
 	coreGui(true)
 	local cam = workspace.CurrentCamera
 	if cam.CameraType == Enum.CameraType.Scriptable then cam.CameraType = Enum.CameraType.Custom end
@@ -445,6 +447,9 @@ function FightClient.start(done: (any) -> ())
 		if kind == "start" then podium = nil; open(info)
 		elseif kind == "end" then finish(info)
 		elseif not match then return
+		elseif kind == "away" then
+			Toast.show(Text.get("match.away"), 15)
+			FightClient.leave()
 		elseif kind == "lesson" then Coach.say(info)
 		elseif kind == "seat" then seat(info)
 		elseif kind == "gone" then gone(info.id)

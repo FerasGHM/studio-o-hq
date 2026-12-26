@@ -63,4 +63,35 @@ do
 	C.that("a player who does nothing for 30 s is taken out", w.run(500, function() return table.find(w.trips, P[2]) ~= nil end))
 	clean("doing nothing", w)
 end
+-- The same on the screen of the one who did nothing
+do
+	local w, P = open({ mode = "2v2", people = 2, seed = 15, still = { [1] = true } })
+	w.run(60, function() return last(w, P[1], "start") ~= nil end)
+	C.that("they are told why", w.run(200, function() return table.find(w.words(), "You were away, so you left the fight.") ~= nil end))
+	C.that("the fight is off their screen", P[1].PlayerGui:FindFirstChild("FightHud") == nil)
+	C.that("and they go home", w.run(5, function() return table.find(w.trips, P[1]) ~= nil end))
+	clean("being away", w)
+end
+do
+	local World = require("./roblox")
+	local w = World.new({ seed = 16, studio = true, dev = true })
+	Hands.listen(w)
+	local p = w.player("Dana", { ["local"] = true })
+	w.boot()
+	w.run(4)
+	w.task.spawn(function() w.services.ServerStorage.Dev:Invoke("max") end)
+	w.run(2)
+	local function away()
+		local before = count(w, p, "start")
+		w.asks(p, "pc", 1, "PlazaRing")
+		w.run(15, function() return count(w, p, "start") > before end)
+		w.run(400, function() return table.find(w.words(), "You were away, so you left the fight.") ~= nil end)
+		w.run(1)
+		return count(w, p, "start") == before + 1 and p.PlayerGui:FindFirstChild("FightHud") == nil and table.find(w.words(), "You were away, so you left the fight.") ~= nil
+	end
+	C.that("without a ticket the menu comes back", away())
+	w.run(16)
+	C.that("and another fight can be started", away())
+	C.that("no errors, no warnings", #w.errors + #w.warnings == 0, w.errors[1] or w.warnings[1])
+end
 C.done()
