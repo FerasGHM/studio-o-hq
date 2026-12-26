@@ -55,4 +55,23 @@ do
 	C.that("and they still get in later", last(w, late, "start") ~= nil and #last(w, P[1], "score").rows == 4, #last(w, P[1], "score").rows)
 	clean("a late friend", w)
 end
+-- One arrives while the others' bodies are still loading
+do
+	local w, P = open({ mode = "brawl", source = "pad", people = 3, seed = 41, absent = { [3] = true }, frame = 1 / 30 })
+	local Battle = w.server.load("server/match/Battle")
+	local fill, late, during = Battle.fill, nil, false
+	function Battle.fill(self)
+		if not late then
+			late = w.arrive(3)
+			for _ = 1, 200 do if self.waiting[1] then break end; w.task.wait(0.05) end
+			during = self.waiting[1] ~= nil and self.state ~= "fight"
+		end
+		return fill(self)
+	end
+	w.run(60, function() return last(w, P[1], "start") ~= nil end)
+	C.that("someone arrives while the Brawl is loading", during)
+	w.run(6)
+	C.that("and they are in from the start", last(w, late, "start") ~= nil and #last(w, P[1], "score").rows == 4, #last(w, P[1], "score").rows)
+	clean("an arrival while loading", w)
+end
 C.done()

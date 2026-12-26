@@ -153,7 +153,10 @@ function Battle.open(self: any): boolean
 	for _, s in self.seats do standing(self, s) end
 	self.state = "fight"
 	self.session:start()
-	if brawl then self:tell() end
+	if brawl then
+		self:tell()
+		task.spawn(self.admit, self) -- whoever joined while the bodies were loading
+	end
 	return true
 end
 -- Puts a seat's body into the running session.
