@@ -46,14 +46,18 @@ local w = new(nil)
 w.tap("Go_Fire"); w.pass(0.5); write(w, "choice-walk")
 w.tap("Choose"); w.pass(0.5); w.tap("Backdraft"); w.pass(0.3); write(w, "choice-skills")
 w.tap("EmberRush"); w.pass(0.2); w.tap("Next"); w.pass(0.5); write(w, "choice-ultimate")
-w = new(Saves.new); write(w, "mentor")
+w = new(Saves.new); write(w, "guide-offer")
 w = new(function(p) Saves.middle(p); p.learned["pick:Fire"] = true end); w.tap("Backdraft"); w.pass(0.2); write(w, "pick")
 local t = World.new(R, { touch = true, view = require("@lune/roblox").Vector2.new(W, H), save = Saves.new, testing = true })
-t.start(); t.pass(3); t.w = 0; t.load("client/lobby/Home").hush(); t.pass(4); write(t, "test-button")
-t.tap("Test"); t.pass(0.3); t.tap("Set2"); t.pass(0.2); t.tap("Tab_Water"); t.pass(0.2); t.tap("Geyser"); t.pass(0.2); write(t, "test-sets")
+t.start(); t.pass(3); t.load("client/lobby/Home").hush(); t.pass(4); write(t, "test-button")
+t.tap("Powers"); t.pass(0.3); t.tap("Set2"); t.pass(0.2); t.tap("Place2"); t.pass(0.2); t.tap("Tab_Water"); t.pass(0.2); write(t, "test-sets")
+t.load("client/lobby/Panel").close()
+t.tap("Menu"); t.tap("Door_how"); t.pass(2); write(t, "guide-first")
+t.load("client/common/Coach").skip(); t.pass(0.3); write(t, "guide-end")
+t.load("client/lobby/Home").hush(); t.load("client/lobby/School").start("short"); t.pass(2); write(t, "guide-ultimate")
 w = new(Saves.middle)
 w.pass(5); write(w, "home")
-for _, name in { "menu", "play", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" } do
+for _, name in { "menu", "more", "play", "versus", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" } do
 	w.load("shared/api/Bus").fire("open", name); w.pass(0.3); write(w, name)
 	if name == "profile" then w.tap("Tab_looks"); w.pass(0.2); write(w, "profile-looks") end
 	if name == "skills" then w.tap("Tab_Air"); w.pass(0.2); write(w, "skills-new-element") end

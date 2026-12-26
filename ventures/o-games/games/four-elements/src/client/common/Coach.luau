@@ -16,7 +16,9 @@ local SAY: { [string]: { text: string, keys: { string }, point: string? } } = {
 	strike = { text = "Get close and %s for 3 hits in a row", keys = { "tap STRIKE", "click", "press X" }, point = "strike" },
 	guard = { text = "%s to block a hit", keys = { "Hold GUARD", "Hold F", "Hold LT" }, point = "guard" },
 	dash = { text = "%s to dodge", keys = { "Tap DASH", "Press Q", "Press B" }, point = "dash" },
-	swap = { text = "%s to switch to your other set", keys = { "Tap the other set", "Press %s", "Press right on the D-pad" } },
+	ult = { text = "Your ULTIMATE is ready! %s", keys = { "Tap it", "Press G", "Press the right stick" }, point = "ult" },
+	escape = { text = "Caught in a combo? %s to break free", keys = { "Tap ESCAPE", "Press Q", "Press B" }, point = "dash" },
+	swap = { text = "%s to switch your powers", keys = { "Tap the other set", "Press %s", "Press right on the D-pad" } },
 }
 local SKILL = { { "Tap %s to use a skill", "Press E to use %s", "Press Y to use %s" }, { "Tap %s to use a skill", "Press R to use %s", "Press RB to use %s" } }
 local SKILL_ON = { { "Tap %s on", "Press E near", "Press Y near" }, { "Tap %s on", "Press R near", "Press RB near" } }

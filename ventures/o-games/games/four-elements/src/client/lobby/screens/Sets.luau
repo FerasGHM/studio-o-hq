@@ -1,10 +1,12 @@
 --!strict
--- The Set Table: the one or two sets a player fights with. Tap a skill to take it or leave it.
+-- The Set Table: the one or two sets a player fights with. Tap a place, then the skill for it.
 -- In the private test version it also edits the tester's two free sets, with everything open.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Skills = require(Shared.content.Skills)
 local Names = require(Shared.content.Strings.Economy)
+local Bus = require(Shared.api.Bus)
 local Text = require(Shared.api.Text)
+local Icon = require(script.Parent.Parent.Parent.common.Icon)
 local Save = require(script.Parent.Parent.Parent.common.Save)
 local Ui = require(script.Parent.Parent.Parent.common.Ui)
 local Panel = require(script.Parent.Parent.Panel)
@@ -12,6 +14,7 @@ local Sets = {}
 local say = Panel.say
 local ELEMENTS = { "Fire", "Water", "Earth", "Air" }
 local slot = 1
+local place: number? = nil -- the place being filled: 1 to 3 a skill, 4 the ultimate
 local tab: string? = nil -- the element shown while everything is open
 local names: { string } = {}
 for key in Names do
@@ -52,22 +55,28 @@ function Sets.draw(body: Frame)
 	local left = Ui.make("Frame", body, { BackgroundTransparency = 1, Size = UDim2.new(0, 300, 1, 0) })
 	for i = 1, 2 do
 		if i <= d.slots then
-			local b = Panel.button(left, Sets.name(d.sets[i], i), if i == slot then Ui.GOLD else Ui.PAPER, 146, 54, function() slot = i; Panel.redraw() end, i ~= slot)
+			local b = Panel.button(left, Sets.name(d.sets[i], i), if i == slot then Ui.GOLD else Ui.PAPER, 146, 54, function() slot = i; place = nil; tab = nil; Panel.redraw() end, i ~= slot)
 			b.Name, b.Position = "Set" .. i, UDim2.fromOffset((i - 1) * 154, 0)
 		else
-			local b = Panel.buy(left, "slot:2", Ui.GOLD, 146, 54, nil, function() slot = 2 end)
+			local b = Panel.buy(left, "slot:2", Ui.GOLD, 146, 54, nil, function() slot = 2; place = nil end)
 			b.Name, b.Position, b.TextSize = "Slot2", UDim2.fromOffset(154, 0), 16
 			b.Text = say("secondSet", { n = b.Text })
 			b.TextWrapped = true
 		end
 	end
+	-- Tap a place, then what goes into it: the list shows only what fits there.
+	if not place then place = math.min(#set.skills + 1, 3) end
+	local at = place :: number
 	for i = 1, 4 do
 		local id = if i == 4 then set.ult else set.skills[i]
 		local it = if id then (if i == 4 then Skills.UltById[id] else Skills.ById[id]) :: any else nil
-		local c = Panel.card(left, if it then Ui.TINT[it.element] else Ui.MUTE, it ~= nil and i == 4)
+		local on = i == at
+		local c = Panel.card(left, if on then Ui.GOLD elseif it then Ui.TINT[it.element] else Ui.MUTE, on, function() place = i; tab = if it then it.element else tab; Panel.redraw() end)
+		c.Name = "Place" .. i
 		c.Position, c.Size = UDim2.fromOffset(0, 66 + (i - 1) * 74), UDim2.new(1, 0, 0, 66)
-		Panel.words(c, if i == 4 then say("ultimate") else say("skillN", { n = i }), 16, Ui.MUTE, { Position = UDim2.fromOffset(14, 8) })
-		Panel.heading(c, if it then it.name else say("empty"), 21, if it then Ui.TINT[it.element] else Ui.MUTE, { Position = UDim2.fromOffset(14, 28) })
+		if it then Icon.draw(Ui.make("Frame", c, { BackgroundTransparency = 1, Position = UDim2.fromOffset(14, 13), Size = UDim2.fromOffset(40, 40) }), it.id, Ui.TINT[it.element], 40) end
+		Panel.words(c, if i == 4 then say("ultimate") else say("skillN", { n = i }), 16, if on then Ui.GOLD else Ui.MUTE, { Position = UDim2.fromOffset(66, 8), Size = UDim2.new(1, -76, 0, 20) })
+		Panel.heading(c, if it then it.name else say("empty"), 21, if it then Ui.TINT[it.element] else Ui.MUTE, { Position = UDim2.fromOffset(66, 28), Size = UDim2.new(1, -76, 0, 28) })
 	end
 	-- Strikes use one element; it can be any element with a skill in the set.
 	local leads = {}
@@ -89,6 +98,8 @@ function Sets.draw(body: Frame)
 			edit(function(s) s.name = names[n % #names + 1] end)
 		end, true)
 		rename.Position, rename.TextSize = UDim2.fromOffset(154, 368), 16
+		local more = Panel.button(left, say("moreSkills"), Ui.GOLD, 300, 50, function() Bus.fire("open", "skills") end)
+		more.Name, more.Position = "MoreSkills", UDim2.fromOffset(0, 432)
 	end
 
 	local top = 0
@@ -102,32 +113,39 @@ function Sets.draw(body: Frame)
 			b.Name, b.LayoutOrder = "Tab_" .. x, i
 		end
 	end
-	local list = Panel.scroll(body, UDim2.fromOffset(196, 116), 10, { Position = UDim2.fromOffset(318, top), Size = UDim2.new(1, -318, 1, -top) })
+	local list = Panel.scroll(body, UDim2.fromOffset(301, 122), 10, { Position = UDim2.fromOffset(318, top), Size = UDim2.new(1, -318, 1, -top) })
 	local order = 0
 	local function item(it: any, on: boolean, ult: boolean)
 		order += 1
 		local tint = Ui.TINT[it.element]
 		local c = Panel.card(list, tint, on, function()
-			edit(function(s)
-				if ult then s.ult = it.id; return end
-				local at = table.find(s.skills, it.id)
-				if at then table.remove(s.skills, at) elseif #s.skills < 3 then table.insert(s.skills, it.id) else s.skills[3] = it.id end
-			end)
+			local held = if ult then nil else table.find(set.skills, it.id)
+			if held then place = held; Panel.redraw(); return end -- already taken: that place is chosen
+			local put = math.min(at, #set.skills + 1)
+			-- The next empty place comes by itself.
+			if not ult then place = if #set.skills < 3 and put > #set.skills then math.min(put + 1, 3) else put end
+			edit(function(s) if ult then s.ult = it.id else s.skills[put] = it.id end end)
 		end)
 		c.Name, c.LayoutOrder = it.id, order
-		if on and d.free then Panel.tick(c, Panel.GO, 26, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6) }) end
-		Panel.heading(c, it.name, 19, tint, { Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -24, 0, 24) })
-		Panel.words(c, if ult then say("ultimate") .. ". " .. it.says else it.says, 16, Ui.PAPER, { Position = UDim2.fromOffset(12, 34), Size = UDim2.new(1, -24, 0, 78) })
+		if on then Panel.tick(c, Panel.GO, 26, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6) }) end
+		Icon.draw(Ui.make("Frame", c, { BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 10), Size = UDim2.fromOffset(40, 40) }), it.id, tint, 40)
+		Panel.heading(c, it.name, 21, tint, { Position = UDim2.fromOffset(62, 16), Size = UDim2.new(1, -100, 0, 28) })
+		Panel.words(c, it.says, 17, Ui.PAPER, { Position = UDim2.fromOffset(14, 58), Size = UDim2.new(1, -26, 0, 58) })
 	end
 	for _, e in shown do
-		for _, s in Skills.List do if s.element == e and (d.free or d.skills[s.id]) then item(s, table.find(set.skills, s.id) ~= nil, false) end end
-		for _, u in Skills.Ultimates do if u.element == e and (d.free or d.ults[u.id]) then item(u, set.ult == u.id, true) end end
+		if at < 4 then
+			for _, s in Skills.List do if s.element == e and (d.free or d.skills[s.id]) then item(s, table.find(set.skills, s.id) ~= nil, false) end end
+		else
+			for _, u in Skills.Ultimates do if u.element == e and (d.free or d.ults[u.id]) then item(u, set.ult == u.id, true) end end
+		end
 	end
 end
 -- The test version's button in the lobby: everything open, at once.
 function Sets.openAll()
-	tab = nil
+	tab, place = nil, nil
 	if not free(Save.data()) then Save.call("test", true) end
 	if free(Save.data()) then Panel.open("test") end
 end
+-- The powers from anywhere: the player's own, or everything in the test version once it is switched on.
+function Sets.openMine() Panel.open(if free(Save.data()) then "test" else "sets") end
 return Sets
