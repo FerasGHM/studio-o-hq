@@ -14,7 +14,7 @@ type Move = { at: Vector3, fn: (number) -> () }
 function Kit.new(name: string, detail: number)
 	local f = Instance.new("Folder")
 	f.Name = name
-	return setmetatable({ folder = f, detail = detail, moves = {} :: { Move }, lights = 0, count = 0, breathe = nil :: (() -> ())?, zoom = 1, pivot = Vector3.zero }, Kit)
+	return setmetatable({ folder = f, detail = detail, moves = {} :: { Move }, lights = 0, count = 0, tiers = { {}, {}, {} } :: { { Part } }, breathe = nil :: (() -> ())?, zoom = 1, pivot = Vector3.zero }, Kit)
 end
 export type Kit = typeof(Kit.new("", 1))
 
@@ -39,6 +39,7 @@ function Kit.put(k: Kit, size: Vector3, cf: CFrame, color: Color3, material: Enu
 	if o.name then p.Name = o.name end
 	if tier <= k.detail then
 		p.Parent = k.folder
+		table.insert(k.tiers[tier], p)
 		k.count += 1
 		-- Built a little at a time, so a phone never freezes.
 		if k.breathe and k.count % 40 == 0 then k.breathe() end
@@ -188,6 +189,15 @@ end
 -- An invisible point to hang signs and particles on.
 function Kit.spot(k: Kit, f: CFrame, x: number, y: number, o: number, w: number?): Part
 	return Kit.put(k, Vector3.new(w or 1, 0.4, w or 1), f * CFrame.new(x, y, -o), Color3.new(1, 1, 1), M.SmoothPlastic, { t = 1, solid = false, shadow = false })
+end
+
+-- Takes the finer detail away again, for a device that turns out to be slower than it looked.
+function Kit.lower(k: Kit, detail: number)
+	for tier = detail + 1, 3 do
+		for _, p in k.tiers[tier] do p:Destroy() end
+		table.clear(k.tiers[tier])
+	end
+	k.detail = math.min(k.detail, detail)
 end
 
 -- Something that moves. It only does so while the camera is near.

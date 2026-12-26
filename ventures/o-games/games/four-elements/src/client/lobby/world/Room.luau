@@ -6,7 +6,6 @@ local Kit = require(script.Parent.Kit)
 local Plaza = require(script.Parent.Plaza)
 local Room = {}
 local M, C = Enum.Material, Color3.fromRGB
-local V = Vector3.new
 local GOLD, TINT = Plaza.GOLD, Plaza.TINT
 local MID = CFrame.new(Layout.ROOM.x, Layout.ROOM.y, Layout.ROOM.z)
 

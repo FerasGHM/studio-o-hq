@@ -65,14 +65,31 @@ function R.new(options: { [string]: any }?)
 			sig[key] = sig[key] or signal()
 			return sig[key]
 		end
+		-- A module may be called Play or Stop, like a method of something else.
+		local class = rawget(self, "__class")
+		if class == "Folder" then for _, c in rawget(self, "__kids") do if c.__class == "ModuleScript" and c.__props.Name == key then return c end end end
 		if M[key] then return M[key] end
 		if key == "Position" and props.CFrame then return props.CFrame.Position end
 		for _, c in rawget(self, "__kids") do if c.__props.Name == key then return c end end
-		local class = rawget(self, "__class")
 		for base, list in DEFAULT do if list[key] ~= nil and isa(class, base) then return list[key] end end
 		return nil
 	end
+	-- A misspelled property is an error in Roblox, so it is one here.
+	local db, known = rbx.getReflectionDatabase(), {}
+	local function has(class, key)
+		local id = class .. "." .. key
+		if known[id] == nil then
+			local c = db:GetClass(class)
+			known[id] = c == nil
+			while c do
+				if c.Properties[key] then known[id] = true end
+				c = if c.Superclass then db:GetClass(c.Superclass) else nil
+			end
+		end
+		return known[id]
+	end
 	meta.__newindex = function(self, key, value)
+		if type(value) ~= "function" and type(value) ~= "table" and key ~= "Parent" and not has(rawget(self, "__class"), key) and w.strict then error(rawget(self, "__class") .. " has no property " .. tostring(key), 2) end
 		if key == "Parent" then
 			local old = rawget(self, "__parent")
 			if old == value then return end
@@ -179,6 +196,7 @@ function R.new(options: { [string]: any }?)
 	Players.LocalPlayer = me
 	function Players:GetPlayers() local out = {}; for _, c in Players:GetChildren() do if c.ClassName == "Player" then table.insert(out, c) end end return out end
 	function me:GetNetworkPing() return 0.05 end
+	w.strict = true
 	w.game, w.workspace, w.player, w.gui = game_, ws, me, me.PlayerGui
 
 	-- Time: task.wait and task.delay run on a clock the test moves with w.pass(seconds).
@@ -205,10 +223,10 @@ function R.new(options: { [string]: any }?)
 			for _, fn in w.steps or {} do fn(dt) end
 		end
 	end
-	function w.run(fn, ...) task_.spawn(fn, ...) end
+	function w.run(fn, ...) w.main = task_.spawn(fn, ...) end
 
 	-- The file tree as a place would have it.
-	local files = {}
+	local files, sources = {}, {}
 	local function mount(parent, name, path)
 		local n
 		if fs.isDir(path) then
@@ -220,12 +238,17 @@ function R.new(options: { [string]: any }?)
 		else
 			n = make("ModuleScript", name)
 			files[n] = path
+			sources[path] = fs.readFile(path) -- now, because reading later would stop the coroutine that asks
 		end
 		n.Parent = parent
 		return n
 	end
 	mount(game_:GetService("ReplicatedStorage"), "Shared", "src/shared")
 	w.client = mount(ws, "Client", "src/client")
+	local remotes = make("Folder", "Remotes")
+	remotes.Parent = game_:GetService("ReplicatedStorage")
+	for name, spec in require("../../src/shared/api/Remotes").Events do make(spec.class, name).Parent = remotes end
+	w.remotes = remotes
 	local loaded = {}
 	w.fake = {} -- path below src/ -> what require gives instead of the file
 	local load
@@ -260,7 +283,7 @@ function R.new(options: { [string]: any }?)
 			end
 			return load(at)
 		end
-		local chunk = luau.load(fs.readFile(path), { debugName = short, environment = mine })
+		local chunk = luau.load(sources[path], { debugName = short, environment = mine })
 		loaded[node] = { chunk() }
 		return loaded[node][1]
 	end
