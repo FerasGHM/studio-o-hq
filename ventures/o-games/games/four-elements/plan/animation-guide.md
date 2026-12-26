@@ -99,6 +99,18 @@ Always pass the element's look: `local look = Palette.of("Air", model)`. Colours
 
 ## 7. Looking at a move without Studio
 
+**The film (use this first).** It runs the real client on the pretend Roblox of `tests/match` and draws bodies, throws, hit stop, effects and the game's own camera, as a contact sheet or a video. Made by the Air stream; checked against the Studio recording of Gust Palm, which it matches in poses, throw and timing.
+
+```sh
+mkdir -p /tmp/film && (cd /tmp/film && npm i three)        # once
+lune run tools/film/film.luau GustPalm /tmp/a.json gap=6 who=me
+node tools/film/film.cjs /tmp/a.json /tmp/a.png from=-0.15 to=1.3 frames=12   # also cam=side|front, video=out.mp4, slow=
+```
+
+Light, colours and soft textures are only close to Roblox's. Judge shape, timing, place and camera here; the finish, sound, frame rate and phone readability wait for the Mac.
+
+**The pose sheet (for posing quickly).**
+
 ```sh
 lune run tools/poses/dump.luau > /tmp/poses.json
 node tools/poses/sheet.cjs /tmp/poses.json GustPalm /tmp/gust.png -0.2 0.6 8 0.2
