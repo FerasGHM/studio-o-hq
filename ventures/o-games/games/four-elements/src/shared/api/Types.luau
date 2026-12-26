@@ -17,6 +17,7 @@ export type Profile = {
 	sets: { Set }, -- never more than `slots`
 	essence: number,
 	fights: number, -- finished matches in any battle mode; opens temples and gates elements
+	record: { [string]: { [string]: any } }, -- "<mode>:<quick|pad|pc>" or "guardian:<Guardian>:<level>" -> counts; read it only through economy/Record
 	spent: { [string]: number }, -- Essence paid for an item the story can also give, for the refund
 	bought: { [string]: number }, -- item id -> unix time, for quests about new purchases
 	story: { done: { [string]: number }, temples: { Element }, checkpoint: { chapter: string, phase: number }? }, -- done: clears per chapter id
@@ -67,6 +68,8 @@ export type Ticket = {
 -- One player's result, handed to Data.finish, which pays it. The match never computes Essence.
 export type Result = {
 	mode: string, source: string,
+	draw: boolean?, -- nobody won
+	place: number?, -- Brawl: final place, 1 is first
 	won: boolean, left: boolean, -- left early: a loss with no pay
 	partial: boolean?, -- joined a running Brawl round: paid by the minute, but not a fight played
 	seconds: number,
