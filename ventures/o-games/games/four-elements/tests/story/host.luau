@@ -89,13 +89,13 @@ function Host.physics(self: any, dt: number)
 			rider.now, rider.side, rider.up, rider.hop, rider.vy = b.s, b.side, b.up, b.hop, b.vy
 			local p = Ride.place(stage.step.route, b)
 			f.x, f.y, f.z, f.grounded = p.x, p.y, p.z, b.hop == 0
-		else Walk.step(self, f, self.vel[f.id], i, dt, true) end
+		else Walk.step(self, f, self.vel[f.id], i, dt, getmetatable(self.brains[f.id]) ~= Pupil) end
 	end
 end
 
 -- Runs a chapter. opts: level of the player (default 4.5), kit, seed, rank, players, from, memory.
 function Host.chapter(chapter: any, opts: any): any
-	local h = Host.new({ seed = opts.seed, ground = chapter.ground, half = if chapter.ground then (chapter.reach or 52) + 4 else false, edge = if chapter.ground then nil else math.huge })
+	local h = Host.new({ seed = opts.seed, ground = Stage.ground(chapter), half = if chapter.ground then (chapter.reach or 52) + 4 else false, edge = if chapter.ground then nil else math.huge })
 	h.said, h.log = {}, {}
 	local world = {
 		fight = h.fight, rng = h.rng,

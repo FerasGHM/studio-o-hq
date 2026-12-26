@@ -17,8 +17,10 @@ local function blocked(room: Room, f: any, x: number, z: number): boolean
 	if room.fight.arena:wallBetween(f.x, f.z, x, z) then return true end
 	return room.stage ~= nil and room.stage.course ~= nil and room.stage.course:blocked(x, z, room.stage.t, f.y)
 end
--- f = the fighter, i = its buttons this step. apart = keep a step away from its own kind.
-function Walk.step(room: Room, f: any, v: Body, i: any, dt: number, apart: boolean?)
+-- f = the fighter, i = its buttons this step. npc = not a player: it keeps a step away from the others and
+-- does not walk off an edge by itself (a push or its own lunge still carries it over).
+function Walk.step(room: Room, f: any, v: Body, i: any, dt: number, npc: boolean?)
+	if f.aboard then return end -- it rides on a player's cart; the stage places it
 	local fight, stage = room.fight, room.stage
 	v.t -= dt
 	if v.t <= 0 and (f.grounded or v.jumped) then
@@ -33,7 +35,7 @@ function Walk.step(room: Room, f: any, v: Body, i: any, dt: number, apart: boole
 		local gx, gz = o.x - f.x, o.z - f.z
 		if o.solid then -- lunges stop at a boss's body
 			if v.t > 0 and math.abs(o.y - f.y) < 8 and gx * gx + gz * gz < ((o.size or 0) + 3) ^ 2 and v.x * gx + v.z * gz > 0 then v.x, v.z = 0, 0 end
-		elseif apart and v.t <= 0 and math.abs(o.y - f.y) < 5 then
+		elseif npc and v.t <= 0 and math.abs(o.y - f.y) < 5 then
 			local d = math.sqrt(gx * gx + gz * gz)
 			if d < Walk.APART then
 				local k = (Walk.APART - d) * 6 / math.max(d, 0.05)
@@ -49,7 +51,12 @@ function Walk.step(room: Room, f: any, v: Body, i: any, dt: number, apart: boole
 		v.y = stage:lift(f) or v.y
 	end
 	local nx, nz = f.x + (v.x + dx + ax) * dt, f.z + (v.z + dz + az) * dt
-	if not blocked(room, f, nx, nz) then f.x, f.z = nx, nz end
+	local stop = blocked(room, f, nx, nz)
+	if not stop and npc and v.t <= 0 and f.grounded and not v.jumped and stage and stage.floor then
+		local there = stage:floor(nx, nz, f.y)
+		stop = (not there or there < f.y - 6) and stage:floor(f.x, f.z, f.y) ~= nil
+	end
+	if not stop then f.x, f.z = nx, nz end
 	if room.half then f.x, f.z = math.clamp(f.x, -room.half, room.half), math.clamp(f.z, -room.half, room.half) end
 	local y = f.y + v.y * dt
 	local floor = 0

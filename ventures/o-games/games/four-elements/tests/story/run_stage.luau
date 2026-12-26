@@ -124,4 +124,76 @@ do
 	s:run(14, function() return s.stage.losses > 0 end)
 	C.that("doing nothing on a ride hurts", (s.log.bump or 0) >= 8, s.log.bump)
 end
+
+-- Two bosses at once
+do
+	local function twin(id: string): any return { id = id, name = id, element = "Fire", health = 90, size = 3, walk = 6, phases = {
+		{ untilHealth = 0.5, hint = "x", attacks = { { id = "A" .. id, hit = { kind = "circle", range = 0, radius = 6 }, delay = 1, opening = 2, damage = 10 } } },
+		{ untilHealth = 0, hint = "x", attacks = { { id = "B" .. id, hit = { kind = "circle", range = 0, radius = 6 }, delay = 1, opening = 2, damage = 10 } } } } } end
+	local c = chapter({ steps = { { bosses = { twin("East"), twin("West") } } } })
+	local h = play(c, { seed = 3, level = 6 }, 300)
+	C.that("two bosses at once can be beaten", h.stage.over == "won" and h.log.bossbar >= 2, h.t)
+	local s = Host.chapter(c, { seed = 4 })
+	s.brains[s.players[1].id] = nil
+	s:run(1, function() return false end)
+	local a, b = s.stage.bosses[1], s.stage.bosses[2]
+	a.f.hp, a.f.state = 0, "dead"
+	b.f.hp = b.f.maxHp * 0.4
+	s:run(2, function() return false end)
+	s.players[1].hp, s.players[1].state = 0, "dead"
+	s:run(6, function() return false end)
+	C.that("a new attempt leaves out the beaten one and keeps the other's phase", s.stage.losses == 1 and s.stage.bosses[1].f.state == "dead" and s.stage.bosses[2].phase == 2 and s.stage.bosses[2].f.state ~= "dead")
+	C.that("and it is not won yet", s.stage.over == nil and s.stage.n == 1)
+end
+
+-- Water, tides, wind by phase, bent shots, edges
+do
+	local Stage = require("../../src/shared/story/Stage")
+	local c = chapter({ solids = { { x = 0, y = 3, z = 14, w = 10, d = 10, water = 0.4, id = "pool" } }, steps = { { time = 99, flood = { slow = 0.5, wave = { low = -2, high = 6, every = 8 } } } } })
+	local h = Host.chapter(c, { seed = 1 })
+	h.brains[h.players[1].id] = nil
+	h:run(0.5, function() return false end)
+	local me, st = h.players[1], h.stage
+	C.that("nobody stands on water, and it slows", me.y == 0 and math.abs(st:speed(me) - 0.6) < 0.01, st:speed(me))
+	st:solid("pool", false)
+	C.that("switched off it does nothing", st:speed(me) == 1)
+	h:run(4, function() return false end)
+	C.that("the tide slows and sends nobody back", math.abs(st:speed(me) - 0.5) < 0.01 and me.hp >= 100, st:speed(me) .. " " .. me.hp .. " " .. tostring(me.maxHp))
+	C.that("a tide depends on the clock only", math.abs(Stage.tide(st.step.flood, 0, 4) - 6) < 0.01 and math.abs(Stage.tide(st.step.flood, 0, 8) + 2) < 0.01)
+	local seen = {}
+	local boss: any = { id = "B", name = "B", element = "Air", health = 100, floor = 40, phases = {
+		{ untilHealth = 0.5, hint = "x", wind = function(_, _, _, p) seen[p] = true; return 0, 0 end, attacks = { { id = "A", hit = { kind = "circle", range = 0, radius = 6 }, delay = 1, opening = 2, damage = 10 } } },
+		{ untilHealth = 0, hint = "x", flood = { from = 40, slow = 0.3, wave = { low = 42, high = 42, every = 5 } }, attacks = { { id = "Z", hit = { kind = "circle", range = 0, radius = 6 }, delay = 1, opening = 2, damage = 10 } } } } }
+	local top = chapter({ ground = false, bottom = 10, start = { { x = 0, y = 40, z = 6 } }, solids = { { x = 0, y = 40, z = 0, w = 40, d = 40 } }, steps = { { wind = function(_, _, _, p) seen[p] = true; return 0, 0 end, boss = boss } } })
+	top.ground = nil
+	local t = Host.chapter(top, { seed = 1 })
+	t.brains[t.players[1].id] = nil
+	t:run(3, function() return false end)
+	C.that("a boss stands on its platform", math.abs(t.stage.boss.f.y - 40) < 0.1 and t.stage.boss.f.grounded, t.stage.boss.f.y)
+	t.stage.boss.f.hp = 20
+	t:run(6, function() return false end)
+	C.that("a phase brings its own tide and wind", seen[1] and seen[2] and math.abs(t.stage:speed({ x = 0, y = 40, z = 0 }) - 0.7) < 0.01)
+	C.that("and can be fought up there", play(top, { seed = 2, level = 6 }, 200).stage.over == "won")
+	-- An enemy left alone beside an edge, its prey across the gap
+	local gap = chapter({ bottom = 10, start = { { x = 0, y = 40, z = 40 } }, solids = { { x = 0, y = 40, z = 40, w = 10, d = 10 }, { x = 0, y = 40, z = 0, w = 20, d = 20 } }, steps = { { waves = { { { kind = "Brawler", at = { { x = 0, z = 0, y = 40 } } } } } } } })
+	gap.ground = nil
+	local g = Host.chapter(gap, { seed = 1 })
+	g.brains[g.players[1].id] = nil
+	g:run(8, function() return false end)
+	C.that("enemies do not walk off an edge", #g.stage.foes == 1 and g.stage.foes[1].f.state ~= "dead" and g.stage.foes[1].f.y > 39)
+	local b = Host.chapter(chapter({ steps = { { time = 99, bend = 1 } } }), { seed = 1, kit = Host.kit("Fire") })
+	table.insert(b.fight.shots, { id = 1, owner = b.players[1].id, x = 0, y = 0, z = 0, dx = 1, dz = 0, left = 500, move = require("../../src/shared/rules/Moves").ById.FlameJab or { shape = {}, damage = 1 }, cast = {} })
+	b.brains[b.players[1].id] = nil
+	b:run(1, function() return false end)
+	C.that("shots bend", b.fight.shots[1] == nil or b.fight.shots[1].dz > 0.7)
+end
+
+-- Enemies on the cart
+do
+	local c = chapter({ kind = "run", start = { { x = 0, y = 40, z = 0 } }, steps = { { route = { { x = 0, y = 40, z = 0 }, { x = 0, y = 30, z = 500 } }, ride = { speed = 26, half = 6, obstacles = {} }, boarders = { { kind = "Brawler", s = 40, side = 3 }, { kind = "Brawler", s = 200, side = -3 } } } } })
+	c.ground = nil
+	local thrown = 0
+	local h = play(c, { seed = 8, level = 6, watch = function(kind, info) if kind == "fell" and info.off then thrown += 1 end end }, 60)
+	C.that("boarders are thrown off the cart", h.stage.over == "won" and thrown == 2, thrown)
+end
 C.done()

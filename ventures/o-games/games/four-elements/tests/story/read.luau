@@ -45,8 +45,8 @@ function Read.problems(list: { any }): { string }
 					if not y or math.abs(y - s.y) > 1.5 then no("step " .. n .. " safe spot " .. i .. " is not on the ground") end
 				end
 			end
-			if st.boss then for _, p in Pattern.check(st.boss) do no(p) end; for _, p in st.boss.phases do word(p.hint) end end
-			if (st.boss or st.rival) and not (st.boss or st.hint or st.lesson) then no("step " .. n .. " has no hint") end
+			for _, d in st.bosses or { st.boss } do for _, p in Pattern.check(d) do no(p) end; for _, p in d.phases do word(p.hint) end end
+			if (st.boss or st.bosses or st.rival) and not (st.boss or st.bosses or st.hint or st.lesson) then no("step " .. n .. " has no hint") end
 			if (st.solved or st.all or st.order) and not st.solve then no("step " .. n .. " has no solve for the test player") end
 		end
 	end
