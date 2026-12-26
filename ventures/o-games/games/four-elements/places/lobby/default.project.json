@@ -1,0 +1,106 @@
+{
+  "name": "FourElementsLobby",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "../../src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$className": "Folder",
+        "common": {
+          "$path": "../../src/server/common"
+        },
+        "vendor": {
+          "$path": "../../src/server/vendor"
+        },
+        "lobby": {
+          "$path": "../../src/server/lobby"
+        }
+      }
+    },
+    "StarterGui": {
+      "$properties": {
+        "ScreenOrientation": "LandscapeSensor"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CharacterWalkSpeed": 22,
+        "CharacterUseJumpPower": true,
+        "CharacterJumpPower": 58,
+        "AutoJumpEnabled": false
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$className": "Folder",
+          "common": {
+            "$path": "../../src/client/common"
+          },
+          "fx": {
+            "$path": "../../src/client/fx"
+          },
+          "looks": {
+            "$path": "../../src/client/looks"
+          },
+          "lobby": {
+            "$path": "../../src/client/lobby"
+          }
+        }
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": true
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [
+          0.36,
+          0.34,
+          0.42
+        ],
+        "OutdoorAmbient": [
+          0.46,
+          0.46,
+          0.54
+        ],
+        "Brightness": 2.6,
+        "ClockTime": 16.6,
+        "EnvironmentDiffuseScale": 0.7,
+        "EnvironmentSpecularScale": 0.7,
+        "GlobalShadows": true
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "Gravity": 196.2
+      },
+      "Floor": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            240,
+            4,
+            240
+          ],
+          "Position": [
+            0,
+            -2,
+            0
+          ]
+        }
+      }
+    },
+    "ServerStorage": {
+      "Maps": {
+        "$path": "maps"
+      }
+    }
+  }
+}

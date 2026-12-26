@@ -5,7 +5,7 @@
 -- Combat rules. Pure logic with no Roblox APIs: the host feeds in positions and
 -- inputs, calls step(), then plays the returned events (velocity, effects, sound).
 local Moves = require("./moves")
-local Arena = require("../src/shared/Arena")
+local Arena = require("./base/Arena")
 local R = require("./config").fight
 
 local Fight = {}

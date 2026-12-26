@@ -1,8 +1,8 @@
 --!strict
 -- Runs whole matches without Roblox: Duel, Teams and Brawl.
 local Moves = require("./moves")
-local Arena = require("../src/shared/Arena")
-local Map = require("../src/shared/Map")
+local Arena = require("./base/Arena")
+local Map = require("./base/Map")
 local Fight = require("./fight")
 local Brain = require("./brain")
 local C = require("./config")

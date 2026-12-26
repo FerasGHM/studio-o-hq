@@ -1,0 +1,144 @@
+--!strict
+-- A player's save, schema 3: how a new one starts, how older ones carry over, what is allowed in it.
+-- Pure. The server's Data module loads and stores it; nothing else writes a save.
+local Types = require("../api/Types")
+local Skills = require("../content/Skills")
+local Pay = require("../content/Pay")
+local OldProgress = require("./OldProgress")
+local Profile = {}
+Profile.VERSION = 3
+Profile.ELEMENTS = { "Fire", "Water", "Earth", "Air" }
+type P = Types.Profile
+
+local function blank(start: string): P
+	return {
+		v = Profile.VERSION, start = start, elements = { start }, skills = {}, ults = {}, slots = 1, sets = {},
+		essence = 0, fights = 0, spent = {}, bought = {},
+		story = { done = {}, temples = {} }, guardians = {},
+		looks = { owned = {}, worn = {}, emotes = { "Wave", "Clap", "Laugh", "Sit" }, numbers = {} },
+		passes = {}, boost = 0, receipts = {},
+		quests = { day = 0, list = {} }, played = {}, rivals = { day = 0, count = {} },
+		skill = {}, quits = {}, stats = {}, learned = {}, settings = {},
+	}
+end
+
+-- Two different basic skills of one element: the player's choice, or the first two offered.
+function Profile.basics(element: string, picks: { string }?): { string }?
+	local all = Skills.of("skill", element, "basic")
+	if not picks then return { all[1], all[2] } end
+	if #picks ~= 2 or picks[1] == picks[2] or not table.find(all, picks[1]) or not table.find(all, picks[2]) then return nil end
+	return table.clone(picks)
+end
+
+-- nil when a choice is not allowed.
+function Profile.new(start: string, picks: { string }?, ult: string?): P?
+	if not table.find(Profile.ELEMENTS, start) then return nil end
+	local two = Profile.basics(start, picks)
+	local ults = Skills.of("ult", start, "basic")
+	local u = ult or ults[1]
+	if not two or not table.find(ults, u) then return nil end
+	local p = blank(start)
+	for _, id in two do p.skills[id] = true end
+	p.ults[u] = true
+	p.sets[1] = { skills = two, ult = u, lead = start, name = "" }
+	return p
+end
+
+-- The rules for a set: 1 to 3 different owned skills, an owned ultimate, led by one of its elements.
+function Profile.validSet(p: P, s: any): boolean
+	if type(s) ~= "table" or type(s.skills) ~= "table" or #s.skills < 1 or #s.skills > 3 then return false end
+	local seen: { [string]: boolean }, leads = {}, false
+	for _, id in s.skills do
+		if type(id) ~= "string" or seen[id] or not p.skills[id] or not Skills.ById[id] then return false end
+		seen[id] = true
+		if Skills.ById[id].element == s.lead then leads = true end
+	end
+	if not leads then return false end
+	if s.ult == nil or s.ult == "" then return next(p.ults) == nil end
+	return p.ults[s.ult] == true and Skills.UltById[s.ult] ~= nil
+end
+
+function Profile.kit(p: P): Types.Kit
+	local sets = {}
+	for i = 1, math.min(p.slots, #p.sets) do
+		local s = p.sets[i]
+		sets[i] = { skills = table.clone(s.skills), ult = s.ult, lead = s.lead, name = s.name }
+	end
+	return { sets = sets }
+end
+
+local function owned(p: P, element: string, tier: string?): { string }
+	local out = {}
+	for _, s in Skills.List do if s.element == element and p.skills[s.id] and (tier == nil or s.tier == tier) then table.insert(out, s.id) end end
+	return out
+end
+
+-- Saves from the first test version: levels, and three skills and one ultimate per element.
+-- Everything still in the game stays owned. Each owned element becomes a set (the first two, the
+-- starting element first), levels become Essence, and skills that left the game are paid back.
+function Profile.fromOld(old: any): P
+	local d = OldProgress.migrate(old)
+	local start = if table.find(Profile.ELEMENTS, d.start) then d.start else d.elements[1]
+	local p = blank(start)
+	p.elements = { start }
+	for _, e in d.elements do if e ~= start and table.find(Profile.ELEMENTS, e) then table.insert(p.elements, e) end end
+	for id in d.skills do
+		if Skills.ById[id] then p.skills[id] = true
+		elseif table.find(Skills.Cut, id) then p.essence += Pay.oldSkill end
+	end
+	for id in d.ults do if Skills.UltById[id] then p.ults[id] = true end end
+	for _, e in p.elements do
+		-- Every element comes with two basic skills, also when an old pair included one that left.
+		for _, id in Skills.of("skill", e, "basic") do if #owned(p, e, "basic") < 2 then p.skills[id] = true end end
+	end
+	p.slots = math.min(2, #p.elements)
+	for i = 1, p.slots do
+		local e = p.elements[i]
+		local ids = {}
+		for _, id in d.loadout[e] or {} do if p.skills[id] and Skills.ById[id].element == e and #ids < 3 then table.insert(ids, id) end end
+		for _, id in owned(p, e) do if #ids < 3 and not table.find(ids, id) then table.insert(ids, id) end end
+		local u = d.ult[e]
+		if not p.ults[u] then u = Skills.of("ult", e, "basic")[1]; p.ults[u] = true end
+		p.sets[i] = { skills = ids, ult = u, lead = e, name = "" }
+	end
+	p.essence += Pay.oldLevel * d.level
+	local xp = d.xp
+	for l = 1, d.level - 1 do xp += OldProgress.need(l) end
+	p.fights = xp // 85 -- an average old fight paid 85 XP
+	for k in d.learned or {} do p.learned[k] = true end
+	if d.level > 1 then p.learned.fight = true end
+	for k in d.mute or {} do p.settings[k] = false end
+	return p
+end
+
+-- Whatever was stored -> a schema 3 save, or nil for a player who has none.
+function Profile.migrate(value: any): P?
+	if type(value) ~= "table" or value.v == nil then return nil end
+	if value.v < Profile.VERSION then return Profile.fromOld(value) end
+	-- Fields added since this save was written.
+	for k, v in blank(value.start) :: any do if value[k] == nil then value[k] = v end end
+	return value
+end
+
+-- Problems with a save, for tests and for a warning when one is loaded.
+function Profile.problems(p: P): { string }
+	local out = {}
+	local function need(ok: boolean, what: string) if not ok then table.insert(out, what) end end
+	need(p.v == Profile.VERSION, "version")
+	need(table.find(p.elements, p.start) ~= nil, "start element not owned")
+	need(p.essence >= 0 and p.essence % 1 == 0, "essence")
+	need(p.slots == 1 or p.slots == 2, "slots")
+	need(#p.sets >= 1 and #p.sets <= p.slots, "number of sets")
+	for i, s in p.sets do need(Profile.validSet(p, s), "set " .. i) end
+	for id in p.skills do need(Skills.ById[id] ~= nil and table.find(p.elements, Skills.ById[id].element) ~= nil, "skill " .. id) end
+	for id in p.ults do need(Skills.UltById[id] ~= nil and table.find(p.elements, Skills.UltById[id].element) ~= nil, "ultimate " .. id) end
+	return out
+end
+
+-- What the owner's own client may see.
+function Profile.view(p: P): { [string]: any }
+	local v = table.clone(p) :: any
+	v.receipts, v.skill, v.quits, v.rivals = nil, nil, nil, nil
+	return v
+end
+return Profile

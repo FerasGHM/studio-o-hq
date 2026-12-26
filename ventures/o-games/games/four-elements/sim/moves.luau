@@ -1,7 +1,7 @@
 --!strict
 -- The game's own move table plus the three launch skills that do not exist in code yet,
 -- cut down to the 20 skills of the first version. Overrides come from config.moves.
-local Base = require("../src/shared/Moves")
+local Base = require("./base/Moves")
 local C = require("./config")
 export type Move = Base.Move & { defend: string? }
 local M: any = {}

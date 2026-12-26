@@ -2,22 +2,27 @@
 -- Test controls. Built in only by test.project.json; the release build does not contain this file.
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
-local Moves = require(Shared.Moves)
-local Progress = require(Shared.Progress)
+local Profile = require(Shared.economy.Profile)
+local Economy = require(Shared.economy.Economy)
+local Skills = require(Shared.content.Skills)
 
 return function(host: { Data: any, matchOf: { [Player]: any } })
 	local dev = Instance.new("BindableFunction")
 	dev.Name = "Dev"
 	local actionsRef: any = {}
 	local actions: { [string]: (any, Player, any) -> any } = {
-		-- Everything unlocked. value = { Fire = { three skill ids }, ... }
+		-- Everything unlocked, 100,000 Essence. value = { set, set } or nil for Fire and Water.
 		max = function(value, p)
-			local full = Progress.new("Fire")
-			full.level = 18
-			for _, e in Moves.ELEMENTS do Progress.unlockElement(full, e) end
-			for _, e in Moves.ELEMENTS do for _, s in Moves.Skills[e] do Progress.unlockSkill(full, s.id) end end
-			for e, ids in value or {} do Progress.setLoadout(full, e, ids) end
-			host.Data.set(p, full)
+			local full = Profile.new("Fire") :: any
+			for _, e in Profile.ELEMENTS do Economy.give(full, "element:" .. e) end
+			for _, x in Skills.List do Economy.give(full, "skill:" .. x.id) end
+			for _, x in Skills.Ultimates do Economy.give(full, "ult:" .. x.id) end
+			Economy.give(full, "slot:2")
+			full.essence, full.fights = 100000, 100
+			full.learned = { fight = true, swap = true }
+			Economy.saveSet(full, 2, { skills = { "TideWhip", "Geyser", "Undertow" }, ult = "GreatWave", lead = "Water" })
+			for i, set in value or {} do Economy.saveSet(full, i, set) end
+			if not host.Data.create(p, full) then host.Data.change(p, function(d: any) for k, v in full do d[k] = v end end) end
 			return true
 		end,
 		state = function(_, _, m)

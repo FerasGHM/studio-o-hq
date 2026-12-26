@@ -1,0 +1,68 @@
+---
+# The Roblox names our code uses, for `selene src tests`. Anything not listed is reported as a typo.
+base: luau
+globals:
+  game:
+    any: true
+  workspace:
+    any: true
+  script:
+    any: true
+  Enum:
+    any: true
+  Instance:
+    any: true
+  Vector3:
+    any: true
+  Vector2:
+    any: true
+  CFrame:
+    any: true
+  Color3:
+    any: true
+  UDim2:
+    any: true
+  UDim:
+    any: true
+  TweenInfo:
+    any: true
+  NumberSequence:
+    any: true
+  NumberSequenceKeypoint:
+    any: true
+  ColorSequence:
+    any: true
+  ColorSequenceKeypoint:
+    any: true
+  NumberRange:
+    any: true
+  Random:
+    any: true
+  Ray:
+    any: true
+  RaycastParams:
+    any: true
+  OverlapParams:
+    any: true
+  Font:
+    any: true
+  BrickColor:
+    any: true
+  DateTime:
+    any: true
+  Rect:
+    any: true
+  PhysicalProperties:
+    any: true
+  task:
+    any: true
+  warn:
+    any: true
+  tick:
+    any: true
+  time:
+    any: true
+  buffer:
+    any: true
+  Region3:
+    any: true

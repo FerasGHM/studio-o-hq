@@ -1,0 +1,93 @@
+{
+  "name": "FourElementsStory",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "../../src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$className": "Folder",
+        "common": {
+          "$path": "../../src/server/common"
+        },
+        "fight": {
+          "$path": "../../src/server/fight"
+        },
+        "vendor": {
+          "$path": "../../src/server/vendor"
+        },
+        "story": {
+          "$path": "../../src/server/story"
+        }
+      }
+    },
+    "StarterGui": {
+      "$properties": {
+        "ScreenOrientation": "LandscapeSensor"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CharacterWalkSpeed": 22,
+        "CharacterUseJumpPower": true,
+        "CharacterJumpPower": 58,
+        "AutoJumpEnabled": false
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$className": "Folder",
+          "common": {
+            "$path": "../../src/client/common"
+          },
+          "fx": {
+            "$path": "../../src/client/fx"
+          },
+          "looks": {
+            "$path": "../../src/client/looks"
+          },
+          "story": {
+            "$path": "../../src/client/story"
+          }
+        }
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [
+          0.36,
+          0.34,
+          0.42
+        ],
+        "OutdoorAmbient": [
+          0.46,
+          0.46,
+          0.54
+        ],
+        "Brightness": 2.6,
+        "ClockTime": 16.6,
+        "EnvironmentDiffuseScale": 0.7,
+        "EnvironmentSpecularScale": 0.7,
+        "GlobalShadows": true
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": false,
+        "Gravity": 196.2
+      }
+    },
+    "ServerStorage": {
+      "Maps": {
+        "$path": "maps"
+      }
+    }
+  }
+}

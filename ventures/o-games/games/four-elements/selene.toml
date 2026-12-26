@@ -1,0 +1,10 @@
+std = "roblox"
+exclude = ["src/server/vendor/*"]
+[lints]
+shadowing = "allow"
+multiple_statements = "allow"
+mixed_table = "allow"
+if_same_then_else = "allow"
+mismatched_arg_count = "allow"
+unused_variable = "allow"
+empty_if = "allow"

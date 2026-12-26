@@ -78,3 +78,6 @@ All audio is free from the Roblox Creator Store, uploaded by Roblox or by its li
 | [9125989548](https://create.roblox.com/store/asset/9125989548) | Spirit Whooshes Low End Airy Growls Fast Bys | ProSoundEffects | Cyclone |
 | [9126229255](https://create.roblox.com/store/asset/9126229255) | Whoosh By Fast Airy Swooshing Whipping Thuds | ProSoundEffects | heavy, AirSwing |
 | [9126229488](https://create.roblox.com/store/asset/9126229488) | Whoosh By Fast Airy Swooshing Whipping Thuds | ProSoundEffects | heavy, AirSwing, Skystep |
+
+## Code
+- ProfileStore by MAD STUDIO (loleris), Apache License 2.0, github.com/MadStudioRoblox/ProfileStore, unchanged in `src/server/vendor` with its licence.

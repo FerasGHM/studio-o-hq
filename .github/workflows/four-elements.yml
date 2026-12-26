@@ -1,0 +1,30 @@
+name: Four elements
+on:
+  push:
+    paths: ["ventures/o-games/games/four-elements/**", ".github/workflows/four-elements.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: four-elements-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ventures/o-games/games/four-elements
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          mkdir -p ~/tools && cd ~/tools
+          get() { curl -fsSL --retry 3 "$1" -o t.zip && unzip -qo t.zip && rm t.zip; }
+          get https://github.com/lune-org/lune/releases/download/v0.11.2/lune-0.11.2-linux-x86_64.zip
+          get https://github.com/rojo-rbx/rojo/releases/download/v7.8.1/rojo-7.8.1-linux-x86_64.zip
+          get https://github.com/Kampfkarren/selene/releases/download/0.33.0/selene-light-0.33.0-linux.zip
+          chmod +x lune rojo selene && echo "$HOME/tools" >> "$GITHUB_PATH"
+      - name: Names
+        run: selene src
+      - name: Build the places and run every test
+        run: tests/all.sh
