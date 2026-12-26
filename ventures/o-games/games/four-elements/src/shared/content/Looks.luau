@@ -41,9 +41,9 @@ add("title", "story", nil, { { "VoiceOfTheTemples", "Voice of the Temples" } })
 add("aura", "story", nil, { { "Harmony" } })
 add("pose", "story", nil, { { "MentorPose", "The mentor's pose" } })
 -- One for each mid-boss of the story, in its style: the two duels with Ash, then two per temple.
-add("pose", "story", nil, { { "AshBow", "Ash's Bow" }, { "HammerPass", "Hammer Pass" }, { "KeeperStand", "Keeper's Stand" } }) -- Ash at the Gate, Fire 6, Earth 4
+add("pose", "story", nil, { { "AshBow", "Ash's Bow" }, { "HammerPose", "Hammer Pass" }, { "KeeperStand", "Keeper's Stand" } }) -- Ash at the Gate, Fire 6, Earth 4
 add("emote", "story", nil, { { "CrabWalk", "Crab Walk" }, { "TwinSpin", "Twin Spin" } }) -- Water 4, Air 8
-add("trail", "story", nil, { { "AshTrail", "Ash" }, { "HoundTrail", "Hound Paws" }, { "BellTrail", "Bell Rings" }, { "BurrowTrail", "Burrow" }, { "KiteTrail", "Kite Tails" } }) -- Ash in the Rain, Fire 3, Water 7, Earth 7, Air 4
+add("trail", "story", nil, { { "AshTrail", "Ash" }, { "CinderTrail", "Cinder Paws" }, { "BellTrail", "Bell Rings" }, { "BurrowTrail", "Burrow" }, { "KiteTrail", "Kite Tails" } }) -- Ash in the Rain, Fire 3, Water 7, Earth 7, Air 4
 for _, g in { { "EmberPaw", "Ember-paw", "EmberFoxAura", "Ember Fox", "Foxfire" }, { "FrostHoof", "Frost-hoof", "FrostStagAura", "Frost Stag", "Shatter" }, { "Dune", "Dune", "SandWyrmAura", "Sand Wyrm", "Sinkhole" }, { "StormFeather", "Storm-feather", "ThunderRocAura", "Thunder Roc", "Thunderclap" } } do
 	add("trail", "guardian", nil, { { g[1], g[2] } })
 	add("aura", "guardian", nil, { { g[3], g[4] } })
