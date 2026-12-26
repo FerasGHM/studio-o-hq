@@ -36,6 +36,19 @@ local function yours(m: Model?): boolean return m ~= nil and Players.LocalPlayer
 local function felt(a: Model?, b: Model?): boolean return yours(a) or yours(b) end
 local function facing(at: Vector3, dir: Vector3): CFrame return CFrame.lookAt(at, at + dir) end
 local function ground(at: Vector3, floor: number, dir: Vector3): CFrame return facing(V(at.X, floor, at.Z), dir) end
+-- High above the floor there is no dust, no slab and no groove: only the air itself.
+local HIGH = 6
+local function low(c: Ctx): boolean return c.cf.Y - c.foot.Y < HIGH end
+-- The floor under a place, however far down (Scars.ground gives up after eight studs).
+local function bottom(at: Vector3, floor: number): number
+	if floor < at.Y - 0.01 then return floor end
+	for i = 1, 6 do
+		local from = at - UP * 7 * i
+		local _, _, y = Scars.ground(from)
+		if y ~= from.Y then return y end
+	end
+	return at.Y - 40
+end
 local function out(k: number): number return 1 - (1 - k) ^ 3 end
 
 -- A cut that follows a limb: one bright blade, a dark one inside it and a thin one racing ahead.
@@ -143,6 +156,7 @@ return function(Epic: any)
 	LOOK.AirStrike1 = function(c)
 		local look = Palette.of("Air", c.model)
 		cut(look, c.cf * CFrame.new(0, 0.9, 0) * CFrame.Angles(0.3, 0, -0.5) * LEFT, 4.6, 0.15, 0.4, 0.5, 0.8, 0.22)
+		if not low(c) then return end
 		Wind.dust(look, c.foot * CFrame.new(-0.4, 0.4, 0) * CFrame.Angles(0.2, math.pi / 2, 0), 4, 1.5, 18, 30, 0.45, 0.2) -- the standing foot turns in the dirt
 	end
 	LAND.AirStrike1 = function(by, at, dir, floor, victim, hold)
@@ -155,6 +169,7 @@ return function(Epic: any)
 			local go = (dir * 0.7 - side).Unit
 			Wind.streaks(look, facing(on, go), 9, 1.1, 8, 74, 0.2)
 			cut(look, CFrame.lookAt(on - go, on, UP) * CFrame.Angles(0, 0, 0.3) * LEFT, 3.4, 0.22, 0.3, 0.4, 0.4, 0.2, 1.7)
+			if at.Y - floor > HIGH then return end
 			skirt(look, V(at.X, floor, at.Z), 5, 1.5, 20, 0.5)
 			if victim then skid(look, victim, floor, dir, 0.3) end
 		end)
@@ -164,6 +179,7 @@ return function(Epic: any)
 	LOOK.AirStrike2 = function(c)
 		local look = Palette.of("Air", c.model)
 		cut(look, c.cf * CFrame.new(0, 1, 0) * CFrame.Angles(0.34, 0, 0.32) * LEFT, 4.6, 0.02, 0.62, 0.7, 0.95, 0.26)
+		if not low(c) then return end
 		-- the turn itself draws the dust in a ring round the feet
 		for i = 0, 2 do Wind.dust(look, c.foot * CFrame.Angles(0, i * 2.1, 0) * CFrame.new(1.4, 0.4, 0), 2, 1.6, 20, 20, 0.5, 0.2) end
 	end
@@ -177,6 +193,7 @@ return function(Epic: any)
 			local go = (dir * 0.8 - side).Unit
 			Wind.streaks(look, facing(on, go), 12, 1.4, 9, 80, 0.22)
 			for j = 0, 1 do Wind.arc(look, facing(on, go), { r0 = 0.7, r1 = 3, from = j / 2, sweep = 0.48, spin = 0.5, wide = 0.6, time = 0.2, back = -2 }) end
+			if at.Y - floor > HIGH then return end
 			skirt(look, V(at.X, floor, at.Z), 6, 1.8, 24, 0.55)
 			if victim then skid(look, victim, floor, dir, 0.32) end
 		end)
@@ -186,6 +203,7 @@ return function(Epic: any)
 	LOOK.AirStrike3 = function(c)
 		local look = Palette.of("Air", c.model)
 		Wind.streaks(look, c.cf * CFrame.new(0, -0.3, 1.5), 8, 2, 5, 60, 0.18)
+		if not low(c) then return end
 		Scars.slab((c.foot * CFrame.new(-0.7, 0, 2.6)).Position, -c.cf.LookVector, 1.8, 0.5)
 		Wind.dust(look, c.foot * CFrame.new(-0.6, 0.3, 2.2) * CFrame.Angles(0.4, math.pi, 0), 4, 1.6, 22, 34, 0.5)
 	end
@@ -200,9 +218,10 @@ return function(Epic: any)
 				Wind.arc(look, cf * CFrame.new(0, 0, -2.4), { r0 = 0.5, r1 = 2.6, from = j / 2 + 0.25, sweep = 0.5, spin = -0.4, wide = 0.5, time = 0.26, back = -8, dark = true })
 			end
 			Wind.streaks(look, cf * CFrame.new(0, 0, -1), 14, 2, 11, 92, 0.24, 2)
+			Wind.gust(dir, 34, 0.6)
+			if at.Y - floor > HIGH then return end
 			Wind.dust(look, foot * CFrame.new(0, 0.5, -1) * CFrame.Angles(0.1, 0, 0), 8, 2.4, 56, 18, 0.7)
 			Scars.swept(foot, 13, 4)
-			Wind.gust(dir, 34, 0.6)
 			if victim then skid(look, victim, floor, dir, 0.42) end
 		end)
 		if felt(by, victim) then Fx.kick(0.42) end
@@ -245,6 +264,53 @@ return function(Epic: any)
 		end
 	end
 
+	-- 4, in the air: the heel comes down and the floor is where it ends.
+	AIR.AirStrike4 = "AirStrike4Air"
+	LOOK.AirStrike4Air = function(c)
+		cut(Palette.of("Air", c.model), c.cf * CFrame.new(0, 0.2, 0.2) * CFrame.Angles(0, 0, math.pi) * RISE, 4.8, 0.02, 0.5, 0.5, 1.15, 0.3, 1.35)
+	end
+	LAND.AirStrike4Air = function(by, at, dir, floor, victim, hold)
+		local look = Palette.of("Air", by)
+		Sfx.play(look.sound.crack, at)
+		Wind.star(look, at + UP * 0.4, 9.5, hold + 0.03)
+		local fell = false
+		Tempo.after(hold, function()
+			local down = (dir * 0.35 - UP).Unit
+			Wind.streaks(look, CFrame.lookAt(at, at + down, dir), 16, 1.8, 13, 120, 0.24)
+			for j = 0, 1 do Wind.arc(look, CFrame.lookAt(at, at + down, dir), { r0 = 0.7, r1 = 4.6, from = j / 2, sweep = 0.52, spin = 0.3, wide = 0.8, time = 0.24, back = -3 }) end
+			Sfx.play(look.sound.rush, at, 1.2, 0.8)
+			if not victim then return end
+			-- Wherever the body comes down, the floor breaks.
+			Tempo.run(0.9, function(_, dt)
+				if fell or dt <= 0 then return end
+				local p = Anim.where(victim)
+				if p.Y - floor > 2.6 then return end
+				fell = true
+				local foot = ground(p, floor, dir)
+				Sfx.play("slam", p)
+				for i = 0, 1 do
+					for j = 0, 1 do Wind.arc(look, CFrame.new(foot.Position + UP * (0.6 + i)) * LEFT, { r0 = 1.6, r1 = 12 - i * 4, from = j / 2 + i * 0.2, sweep = 0.52, spin = 0.2, wide = 1.2 - i * 0.4, time = 0.36, dark = i == 1 }) end
+				end
+				skirt(look, foot.Position, 12, 3, 66, 0.9)
+				Scars.crack(foot, 7, 6, 360)
+				broken(foot, 7, 3.6, 2.5, 0.7)
+				stones(foot.Position, 6, 2, UP * 38, 26, 1)
+				Tempo.after(0.3, function() Wind.haze(look, foot.Position, 4, 5) end)
+				if felt(by, victim) then Fx.kick(1.1) end
+			end)
+		end)
+		if victim and felt(by, victim) then
+			Fx.kick(0.5)
+			local side = dir:Cross(UP)
+			-- Beside the blow, then straight down after the body.
+			Director.play(function(k)
+				local b = Anim.where(victim)
+				local q = out(k)
+				return V(b.X, math.max(b.Y + 1 + 3 * q, floor + 4), b.Z) + side * (8 + 4 * q) - dir * (3 + 2 * q), V(b.X, math.max(b.Y, floor + 1.2), b.Z), 8 * q, -6 * (1 - q)
+			end, hold + 0.7, 5, 0.04, 0.4)
+		end
+	end
+
 	---------------------------------------------------------------- Skystep
 	START.Skystep = function(model, root, dir, time)
 		local look = Palette.of("Air", model)
@@ -258,18 +324,19 @@ return function(Epic: any)
 		local dir = c.cf.LookVector * FLAT
 		Aura.ghosts(c.model, 4)
 		for j = 0, 1 do
-			Wind.arc(look, c.foot * CFrame.new(0, 0.5, 0) * LEFT, { r0 = 1.2, r1 = 6.4, from = j / 2, sweep = 0.52, spin = 0.4, wide = 0.8, time = 0.28 })
+			Wind.arc(look, CFrame.new(c.cf.Position - UP * 2.4) * LEFT, { r0 = 1.2, r1 = 6.4, from = j / 2, sweep = 0.52, spin = 0.4, wide = 0.8, time = 0.28 })
 			Wind.arc(look, c.cf * CFrame.new(0, -0.4, 1) * CFrame.Angles(0.35, 0, 0), { r0 = 0.8, r1 = 3.4, from = j / 2 + 0.25, sweep = 0.5, spin = 0.5, wide = 0.55, time = 0.24, back = 2, dark = j == 1 })
 		end
-		skirt(look, c.foot.Position, 8, 2.1, 34, 0.7)
-		Scars.crack(c.foot, 4.2, 4, 330)
-		Scars.slab((c.foot * CFrame.new(0.4, 0, 1.6)).Position, -dir, 2.2, 0.6)
 		-- needles of air along the way, a few at a time while he flies
 		for i = 0, 2 do
 			Tempo.after(i * 0.05, function()
 				if c.root.Parent then Wind.streaks(look, facing(c.root.Position + dir * -5 + UP * i, (dir + UP * 0.35).Unit), 7, 1.8, 9, 90, 0.2) end
 			end)
 		end
+		if not low(c) then return end
+		skirt(look, c.foot.Position, 8, 2.1, 34, 0.7)
+		Scars.crack(c.foot, 4.2, 4, 330)
+		Scars.slab((c.foot * CFrame.new(0.4, 0, 1.6)).Position, -dir, 2.2, 0.6)
 		Scars.swept(c.foot * CFrame.new(0, 0, -1), 11, 3)
 	end
 	LAND.Skystep = function(by, at, dir, floor, victim, hold)
@@ -283,14 +350,15 @@ return function(Epic: any)
 			-- the knee's own path, carried on past the chin
 			cut(look, facing(on - UP * 1.6, dir) * RISE, 3.8, 0.05, 0.44, 0.4, 0.9, 0.3, 1.7)
 			Wind.streaks(look, CFrame.lookAt(on - UP * 3, on - UP * 3 + up, -dir), 18, 2, 12, 92, 0.28)
-			twist(look, foot.Position + dir * 0.6, 2.6, 9, 0.44)
+			twist(look, V(at.X, math.max(floor, at.Y - 4), at.Z) + dir * 0.6, 2.6, 9, 0.44)
 			for j = 0, 1 do Wind.arc(look, CFrame.lookAt(on + up, on + up * 2, -dir), { r0 = 0.6, r1 = 4.4, from = j / 2, sweep = 0.52, spin = 0.3, wide = 0.75, time = 0.24, back = -3 }) end
+			Sfx.play(look.sound.rush, at, 1.35, 0.8)
+			Wind.gust(up, 50, 0.8)
+			if at.Y - floor > HIGH then return end
 			skirt(look, foot.Position, 9, 2.2, 40, 0.8)
 			Scars.crack(foot, 5, 4, 340)
 			broken(foot, 5, 2.6, 2.2, 0.62)
 			stones(foot.Position, 4, 1.5, up * 52, 8, 0.9)
-			Sfx.play(look.sound.rush, at, 1.35, 0.8)
-			Wind.gust(up, 50, 0.8)
 			Tempo.after(0.25, function() Wind.leaves(foot.Position + V(0, 7, 0), 10, 7) end)
 			if victim then Wind.tumble(look, victim, floor, dir, "SkystepLifted", 0.6, 0.62, 0.74) end
 		end)
@@ -301,7 +369,7 @@ return function(Epic: any)
 			Director.play(function(k)
 				local a, b = Anim.where(by), Anim.where(victim)
 				local q = out(k)
-				return V(b.X, floor + 1.8 + q, b.Z) + side * (7.4 + 4 * q) - dir * (3.6 + q), a:Lerp(b, 0.6) - UP * 0.4 * q, -6 + 12 * q, 6 * (1 - q)
+				return V(b.X, math.max(floor + 1.8 + q, b.Y - 4), b.Z) + side * (7.4 + 4 * q) - dir * (3.6 + q), a:Lerp(b, 0.6) - UP * 0.4 * q, -6 + 12 * q, 6 * (1 - q)
 			end, hold + 0.62, 4, 0.03, 0.34)
 		end
 	end
@@ -411,11 +479,12 @@ return function(Epic: any)
 		cut(look, cf * CFrame.Angles(0.3, 0, -0.12) * LEFT, 5.6, 0.12, 0.6, 0.55, 1.5, 0.3, 1.45)
 		-- what the cut throws off runs ahead of it, low
 		Wind.streaks(look, cf * CFrame.new(0, 0, -2), 10, 3.4, 10, 110, 0.2, 1)
+		Wind.gust(c.cf.LookVector, 40, 0.7)
+		if yours(c.model) then Fx.kick(0.4) end
+		if not low(c) then return end
 		Wind.dust(look, c.foot * CFrame.new(0, 0.6, -2) * CFrame.Angles(0.06, 0, 0), 8, 2.6, 60, 40, 0.7)
 		Scars.swept(c.foot * CFrame.new(0, 0, -2), 20, 5)
-		Wind.gust(c.cf.LookVector, 40, 0.7)
 		Wind.flatten(c.foot, 30, 6, 0.4)
-		if yours(c.model) then Fx.kick(0.4) end
 	end
 	LAND.Crescent = function(by, at, dir, floor, victim, hold)
 		local look = Palette.of("Air", by)
@@ -428,7 +497,8 @@ return function(Epic: any)
 				cut(look, facing(at, dir) * CFrame.new(s * 0.6, 0.2, -1.5) * CFrame.Angles(0, -s * 0.5, s * 0.22) * LEFT, 3.6, 0.22, 0.34, 0.2, 0.8, 0.26, 2)
 			end
 			Wind.streaks(look, facing(at, dir), 14, 2, 11, 100, 0.24, 2)
-			twist(look, foot.Position + dir * 1.5, 2.6, 6, 0.4)
+			twist(look, V(at.X, math.max(floor, at.Y - 3.4), at.Z) + dir * 1.5, 2.6, 6, 0.4)
+			if at.Y - floor > HIGH then return end
 			skirt(look, foot.Position, 8, 2.1, 36, 0.7)
 			Scars.crack(foot, 5, 3, 60)
 			if victim then skid(look, victim, floor, dir, 0.45) end
@@ -458,7 +528,7 @@ return function(Epic: any)
 		local look = Palette.of("Air", by)
 		flying[id] = { part = p, by = by }
 		-- leaning, so that it reads as a cut from behind as well
-		local lean = CFrame.Angles(0, 0, -0.42)
+		local lean = CFrame.Angles(0, 0, -0.6)
 		for _, o in { { 4.6, 1.7, look.edge, look.soft, 0 }, { 3.8, 1.2, look.soft, look.shade, 1.1 }, { 5.4, 0.4, look.edge, look.edge, -0.8 } } do
 			local r, wide, hot, cool, back = o[1] :: number, o[2] :: number, o[3] :: Color3, o[4] :: Color3, o[5] :: number
 			-- half a circle bowed the way it flies, pointed at both ends
@@ -608,6 +678,16 @@ return function(Epic: any)
 		Anim.recoil(foe, 1)
 		if felt(by, foe) then Fx.kick(0.7) end
 		Tempo.after(0.1, function() part(by, foe, dir, 0, 1.4, 0.55) end)
+	end
+	STOPPED.AirStrike4Air = STOPPED.AirStrike4
+	for _, id in { "AirStrike1", "AirStrike2", "AirStrike3", "Skystep", "Downburst", "Crescent" } do
+		START[id .. "Air"], LAND[id .. "Air"], STOPPED[id .. "Air"] = START[id], LAND[id], STOPPED[id]
+	end
+	for id, fn in LAND do
+		LAND[id] = function(by, at, dir, floor, victim, hold) fn(by, at, dir, bottom(at, floor), victim, hold) end
+	end
+	for id, fn in STOPPED do
+		STOPPED[id] = function(by, foe, at, dir, floor) fn(by, foe, at, dir, bottom(at, floor)) end
 	end
 	return { LOOK = LOOK, AIR = AIR, START = START, LAND = LAND, STOPPED = STOPPED }
 end
