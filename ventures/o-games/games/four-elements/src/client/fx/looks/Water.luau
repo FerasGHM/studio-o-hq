@@ -11,6 +11,8 @@
 -- Water has weight: it is drawn as thick bodies of water with a dark rim and a bright line of
 -- light (stream), as crowns that rise and fall back (crown), and it stays on the floor (puddle).
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Moves = require(ReplicatedStorage.Shared.rules.Moves)
 local Fx = script.Parent.Parent
 local Anim = require(Fx.Anim)
 local Aura = require(Fx.Aura)
@@ -31,6 +33,18 @@ local V, rnd, UPWARD, PI = Vector3.new, math.random, Grand.UPWARD, math.pi
 local UP, FLAT = Vector3.yAxis, V(1, 0, 1)
 
 local function yours(m: Model): boolean return Players.LocalPlayer.Character == m end
+-- How far ahead a move comes down: on the nearest enemy in front if one stands closer than its usual
+-- spot, the same as the rules do it. `told` is the rules' own answer when the caller has it; without
+-- it every other body counts, which is the same thing in a fight of two.
+local function landing(id: string, model: Model, dir: Vector3, told: number?): number
+	if told then return told end
+	local m = Moves.ById[id]
+	local at, foes = model:GetPivot().Position, {}
+	for _, o in Anim.bodies() do
+		if o ~= model then local p = o:GetPivot().Position; table.insert(foes, { x = p.X, z = p.Z }) end
+	end
+	return Moves.ahead(m, at.X, at.Z, dir.X, dir.Z, foes) or m.shape.range
+end
 local function out(k: number): number return 1 - (1 - k) ^ 3 end
 local function span(t: number, a: number, b: number): number return math.clamp((t - a) / (b - a), 0, 1) end
 
@@ -594,7 +608,6 @@ return function(Epic: any)
 
 	---------------------------------------------------------------- Geyser
 	-- Pressed down through both palms, it runs under the floor and bursts out beneath the enemy.
-	local SPOUT = 14
 	local capped: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any -- when a guard held one down
 	local riders: { [Model]: Model? } = setmetatable({}, { __mode = "k" }) :: any
 	START.Geyser = function(model, root, dir, time)
@@ -606,44 +619,44 @@ return function(Epic: any)
 		local steps = Quality.n(5)
 		for i = 1, steps do
 			Tempo.after(time * (0.35 + 0.55 * i / steps), function()
-				local at = foot + dir * (2 + (SPOUT - 3) * i / steps)
-				crown(look, CFrame.new(at), 0.9 + i * 0.12, 1.3 + i * 0.25, 0.3, 1.2)
-				ripple(look, at, 3 + i * 0.4, 0.3, 0.3)
+				local far = landing("Geyser", model, dir)
+				local at = foot + dir * math.min(far, 2 + (far - 3) * i / steps)
+				crown(look, CFrame.new(at), 0.8 + i * 0.1, 1.1 + i * 0.2, 0.3, 1.2)
+				ripple(look, at, 3 + i * 0.3, 0.3, 0.3)
 			end)
 		end
-		local at = foot + dir * SPOUT
 		for i = 0, 2 do
 			Tempo.after(time * (0.25 + i * 0.22), function()
-				local cf = CFrame.new(at + V(0, 0.15, 0)) * UPWARD
-				for j = 0, 1 do Wind.arc(look, cf, { r0 = 6.5 - i, r1 = 1, from = j / 2 + i * 0.2, sweep = 0.4, spin = 1.6, wide = 0.5, time = time * 0.5 }) end
+				local cf = CFrame.new(foot + dir * landing("Geyser", model, dir) + V(0, 0.15, 0)) * UPWARD
+				for j = 0, 1 do Wind.arc(look, cf, { r0 = 5.5 - i, r1 = 1, from = j / 2 + i * 0.2, sweep = 0.4, spin = 1.6, wide = 0.5, time = time * 0.5 }) end
 			end)
 		end
-		Tempo.after(time * 0.5, function() puddle(look, at, 4.2) end)
+		Tempo.after(time * 0.7, function() puddle(look, foot + dir * landing("Geyser", model, dir), 3.6) end)
 		for _, s in { "Right", "Left" } do follow(look, model, s, time, 0.14, 0.7) end
 		if yours(model) then Director.coil(model, dir, time * 0.8) end
 	end
 	LOOK.Geyser = function(c)
 		local look = Palette.of("Water", c.model)
-		local at = (c.foot * CFrame.new(0, 0, -SPOUT)).Position
+		local at = (c.foot * CFrame.new(0, 0, -landing("Geyser", c.model, c.cf.LookVector, c.ahead))).Position
 		-- With somebody on it, the head of the jet stays under their back.
 		local before = riders[c.model]
 		if before and Anim.acting(before) ~= "GeyserTossed" then riders[c.model] = nil end -- one of an earlier jet
 		local high = 0
 		local function rise(t: number): number
-			local free = 16 * out(math.min(1, (t + 0.03) / 0.22)) * (1 - 0.7 * span(t, 0.6, 0.95) ^ 2)
+			local free = 13 * out(math.min(1, (t + 0.03) / 0.22)) * (1 - 0.7 * span(t, 0.6, 0.95) ^ 2)
 			local on = riders[c.model]
 			if os.clock() - (capped[c.model] or -9) < 1.2 then free = 3.4 + 0.5 * math.sin(t * 40) elseif on then free = math.max(1, Anim.where(on).Y - at.Y - 1.1) elseif t < 0.16 then free = math.min(free, 3 + t * 20) end
 			high += (free - high) * (if on then 0.5 else 0.6)
 			return high
 		end
-		jet(look, at, 1.9, 0.95, rise)
-		crown(look, CFrame.new(at), 4.4, 6.5, 0.62, 1.1)
-		ripple(look, at, 15, 1.2, 0.5)
-		Tempo.after(0.12, function() ripple(look, at, 11, 0.7, 0.5) end)
-		mist(look, CFrame.new(at + V(0, 0.8, 0)) * UPWARD, 9, 4.5, 34, 85, 1.2)
-		for i = 1, 5 do
-			local a = CFrame.new(at) * CFrame.Angles(0, i / 5 * PI * 2 + rnd() * 0.4, 0)
-			Scars.slab((a * CFrame.new(0, 0, -4.6)).Position, a.LookVector, 2.1, 0.45)
+		jet(look, at, 1.55, 0.95, rise)
+		crown(look, CFrame.new(at), 3.5, 5, 0.6, 1.1)
+		ripple(look, at, 12, 1, 0.5)
+		Tempo.after(0.12, function() ripple(look, at, 9, 0.6, 0.5) end)
+		mist(look, CFrame.new(at + V(0, 0.8, 0)) * UPWARD, 7, 3.8, 30, 85, 1.2)
+		for i = 1, 4 do
+			local a = CFrame.new(at) * CFrame.Angles(0, i / 4 * PI * 2 + rnd() * 0.4, 0)
+			Scars.slab((a * CFrame.new(0, 0, -3.8)).Position, a.LookVector, 1.7, 0.4)
 		end
 		for _ = 1, Quality.n(4) do
 			local q = rnd() * PI * 2
@@ -656,7 +669,7 @@ return function(Epic: any)
 			puddle(look, at + V(rnd() * 3, 0, rnd() * 3), 5)
 		end)
 		local me = Players.LocalPlayer.Character
-		if me and (me:GetPivot().Position - at).Magnitude < 40 then Shake.kick(0.7) end
+		if me and (me:GetPivot().Position - at).Magnitude < 40 then Shake.kick(0.5) end
 	end
 	LAND.Geyser = function(by, at, dir, floor, victim, hold)
 		local look = Palette.of("Water", by)
@@ -689,7 +702,7 @@ return function(Epic: any)
 				return foot + side * (12.5 - 1.5 * w) - dir * (9 - 3 * w) + UP * (1.4 + 1.6 * w), (foot * FLAT - dir * (4 - 3 * w)) + UP * (floor + 3 + (b.Y - floor - 3) * 0.5), 10 - 8 * w, 5 - 5 * w
 			end, 1.15, 5, 0.06, 0.4)
 			Sky.dim(0.12, hold + 0.2, 0.5)
-			Tempo.after(hold, function() Shake.kick(0.9) end)
+			Tempo.after(hold, function() Shake.kick(0.7) end)
 		end
 	end
 	STOPPED.Geyser = function(by, foe, at, dir, floor)
@@ -1025,7 +1038,7 @@ return function(Epic: any)
 	end
 	LOOK.Leviathan = function(c)
 		local look = Palette.of("Water", c.model)
-		local at = (c.foot * CFrame.new(0, 0, -15)).Position
+		local at = (c.foot * CFrame.new(0, 0, -landing("Leviathan", c.model, c.cf.LookVector, c.ahead))).Position
 		crown(look, CFrame.new(at), 7, 9, 0.8, 1)
 		ripple(look, at, 20, 1.4, 0.6)
 		puddle(look, at, 6)
