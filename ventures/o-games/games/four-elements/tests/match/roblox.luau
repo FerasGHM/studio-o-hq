@@ -335,6 +335,7 @@ function World.new(options)
 	-- Terrain keeps what was drawn, so a scenery can be looked at outside Studio.
 	function methods.GetMaterialColor() return roblox.Color3.fromRGB(106, 127, 63) end
 	-- A ray that goes down meets the floor four studs below its start, a ray to the side meets nothing.
+	function methods.Blockcast() return nil end -- the walls here stop bodies by themselves
 	function methods.Raycast(o, from, way)
 		if way.Y > -4 then return nil end
 		return { Instance = o.Terrain, Material = roblox.Enum.Material.Grass, Position = from + way * (4 / -way.Y), Normal = V3.new(0, 1, 0), Distance = way.Magnitude * 4 / -way.Y }
