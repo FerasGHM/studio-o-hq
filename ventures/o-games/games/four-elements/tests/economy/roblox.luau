@@ -155,7 +155,7 @@ function W.server(name)
 	local stubs = {
 		["shared/api/Net"] = { Profile = { FireClient = function(_, p, v) sv.sent[p] = copy(v) end } },
 		["server/common/Config"] = { on = function(m) return not sv.off[m] end, number = function(_, n) return n end },
-		["server/common/Analytics"] = { log = function(p, what, f) table.insert(sv.log, { p = p, name = what, fields = f }) end },
+		["server/common/Analytics"] = { log = function(p, what, f) table.insert(sv.log, { p = p, name = what, fields = f }) end, match = function(p, d, r) table.insert(sv.log, { p = p, name = "match", save = d, result = r }) end },
 		["server/common/Actions"] = { on = function(n, fn) sv.handlers[n] = fn end },
 	}
 	local env = {}
