@@ -36,6 +36,7 @@ return function(k: any, chapter: any)
 	end
 	-- Which scale wants which boulder: a golden round of the boulder's own size on the floor beside it.
 	for _, d in chapter.devices do
+		if (d.y or 0) < 0 then continue end -- comes up later
 		if d.kind == "scale" then
 			local r = if d.weight == "big" then 3.2 else 2.2
 			local z = d.z + (if d.z > 0 or d.id == "scale4" then -1 else 1) * 7.6
@@ -47,6 +48,10 @@ return function(k: any, chapter: any)
 			k:pillar("slate", d.x, -0.42, d.z, d.radius * 2 + 2.4, 0.5, { solid = false, color = Color3.fromRGB(92, 86, 84) })
 		end
 	end
+	-- The rail of the swinging pan, and rings where the great scales come up.
+	k:block("slate", 24, 0.12, 32, 40, 0.3, 1.4, { solid = false })
+	for _, side in { -1, 1 } do k:block("gold", 24 + side * 20.5, 1, 32, 1.4, 1, 3, { solid = false }) end
+	for _, p in { { 18, -9 }, { -39, -40 }, { 44, -40 } } do k:pillar("gold", p[1], -0.44, p[2], 12, 0.5, { solid = false }); k:pillar("slate", p[1], -0.41, p[2], 10.8, 0.5, { solid = false }) end
 	-- The great balance over the far wall, and the one who weighs.
 	s:face(0, 40, -66, 30, 0, true)
 	k:block("gold", 0, 44, -58, 84, 1.8, 2, { solid = false })

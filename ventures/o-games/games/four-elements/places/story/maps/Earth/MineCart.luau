@@ -55,7 +55,7 @@ return function(k: any, chapter: any)
 		k:block("dark", 0, y - 8, z, 46, 26, 52, { solid = false, color = Color3.fromRGB(58, 42, 34) })
 		k:block("iron", 2.1, y + 0.2, z - 16, 0.5, 0.4, 28, { solid = false }); k:block("iron", -2.1, y + 0.2, z - 16, 0.5, 0.4, 28, { solid = false })
 		if i > 1 then k:block("iron", 2.1, y + 0.2, z + 20, 0.5, 0.4, 20, { solid = false }); k:block("iron", -2.1, y + 0.2, z + 20, 0.5, 0.4, 20, { solid = false }) end
-		if i == 1 or i == 4 then s:cliff(0, y - 30, z + (if i == 1 then 46 else -46), 80, 70, 24, 0, 0) end
+		if i == 1 or i == #chapter.solids then s:cliff(0, y - 30, z + (if i == 1 then 46 else -46), 80, 70, 24, 0, 0) end
 	end
 	-- The lift at the third halt: a winding tower and its chain.
 	local h = chapter.solids[3]
@@ -64,7 +64,7 @@ return function(k: any, chapter: any)
 	k:pillar("iron", 0, h.y + 26, h.z - 27, 6, 1.4, { solid = false })
 	for _, side in { -1, 1 } do k:block("iron", side * 3, h.y + 28, h.z - 27, 0.5, 26, 0.5, { solid = false }) end
 	-- The end of the line: the gate of the maze.
-	local e = chapter.solids[4]
+	local e = chapter.solids[#chapter.solids]
 	s.dim = 1
 	s:face(0, e.y + 2, e.z - 34, 18, 0)
 	for _, side in { -1, 1 } do s:column(side * 16, e.y, e.z - 28, 4, 22) end

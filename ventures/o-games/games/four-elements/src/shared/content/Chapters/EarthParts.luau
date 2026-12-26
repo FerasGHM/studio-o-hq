@@ -28,6 +28,31 @@ function Parts.fence(stage: any, x: number, z: number, w: number, d: number)
 	end
 end
 
+---------------------------------------------------------------- Things to break with blows
+-- ids name both a device (kind "none") and the solid that stands there. stand() puts them up, beat() counts blows.
+function Parts.stand(stage: any, ids: { string })
+	stage.data.blows = {}
+	for _, id in ids do stage:set(id, false); stage:solid(id, true) end
+end
+function Parts.beat(ids: { string }, blows: number, line: string?): (any, any) -> ()
+	return function(stage, d)
+		if not table.find(ids, d.id) then return end
+		local all = stage.data.blows
+		all[d.id] = (all[d.id] or 0) + 1
+		if all[d.id] < blows then stage:set(d.id, false); return end
+		stage:solid(d.id, false)
+		if line and not stage.data["said" .. line] then stage.data["said" .. line] = true; stage:line(line) end
+	end
+end
+-- For the test player: to the nearest one that stands.
+function Parts.nearest(ids: { string }): (any, any) -> any
+	return function(stage, me)
+		local best, far = nil, math.huge
+		for _, id in ids do local d = stage.byId[id]; if not d.on and dist(me.x, me.z, d.x, d.z) < far then best, far = d, dist(me.x, me.z, d.x, d.z) end end
+		return if best then { x = best.x, z = best.z, act = "strike" } else nil
+	end
+end
+
 ---------------------------------------------------------------- Falling rock
 -- A boulder does not choose sides: Hushed under it are hit as well.
 local function crush(b: any, m: any)
@@ -238,13 +263,36 @@ function Parts.sees(stage: any, ax: number, az: number, bx: number, bz: number):
 	for i = 1, n - 1 do if stage.course:blocked(ax + (bx - ax) * i / n, az + (bz - az) * i / n, stage.t, 0) then return false end end
 	return true
 end
+-- How far one can see from here in a direction, up to 50 studs.
+function Parts.far(stage: any, x: number, z: number, fx: number, fz: number): number
+	for n = 3, 50 do
+		local px, pz = x + fx * n, z + fz * n
+		if math.abs(px) > 50 or math.abs(pz) > 50 or stage.course:blocked(px, pz, stage.t, 0) then return n end
+	end
+	return 50
+end
+-- Stone heads that turn slowly and strike along their look. Walls stop it. posts = { { x, z } }.
+function Parts.gaze(ids: { string }): any
+	return { id = "Gaze", hit = { kind = "lane", range = 50, width = 2.4 }, travel = "lane", delay = 1.3, active = 0.4, opening = 0, damage = 10, element = "Earth", guard = "perfect", knock = { push = 26, lift = 12, stun = 0.5 },
+		aim = function(b: any): { any }
+			local stage, out = b.stage, {}
+			for i, id in ids do
+				local d = stage.byId[id]
+				if d.on then continue end
+				local a = stage.t * 0.55 + i * 2.1
+				local fx, fz = math.sin(a), math.cos(a)
+				table.insert(out, { x = d.x, z = d.z, fx = fx, fz = fz, shape = { kind = "lane", range = Parts.far(stage, d.x, d.z, fx, fz), width = 2.4 } })
+			end
+			return out
+		end }
+end
 local WALL: any = { id = "Wall", hit = { kind = "lane", range = CELL, width = 1.6 }, delay = 1.8, opening = 0, damage = 10, element = "Earth", knock = { push = 24, lift = 16, stun = 0.4 } }
 -- Sets one plan of walls. Anyone in a wall's place is moved aside. keep(x, z) = a wall there stays down.
 local function raise(stage: any, plan: { string }, keep: ((number, number) -> boolean)?)
 	local want = {}
 	for _, id in plan do want[id] = true end
 	for _, s in stage.chapter.solids do
-		if not s.id then continue end
+		if not s.id or s.stays then continue end
 		local up = want[s.id] == true and not (keep and keep(s.x, s.z))
 		stage:solid(s.id, up)
 		if not up then continue end
@@ -323,7 +371,23 @@ function Parts.roll(stage: any, room: any, dt: number)
 		for _, sid in room.scales do
 			local s = stage.byId[sid]
 			if s.on or dist(b.x, b.z, s.x, s.z) > 4.5 or speed > Parts.CATCH then continue end
-			if s.weight and s.weight ~= b.weight then
+			if s.need then
+				-- The great scale: boulders gather in it. Too much, and it throws all of them out.
+				local w = if b.weight == "big" then 2 else 1
+				d.v[id] = nil
+				if s.load + w > s.need then
+					s.load = 0
+					if not s.told then s.told = true; stage:line("story.Earth6.heavy") end
+					for _, other in room.balls do local o = stage.byId[other]; if o.done or o == b then o.done = nil; stage:move(other, o.home.x, o.home.z) end end
+					break
+				end
+				s.load += w
+				b.done = true
+				local a = s.load * 2.1
+				stage:move(id, s.x + math.sin(a) * 2, s.z + math.cos(a) * 2)
+				if s.load == s.need then stage:set(sid, true) else stage:set(sid, false, s.load / s.need) end
+				break
+			elseif s.weight and s.weight ~= b.weight then
 				-- The pan tips the wrong stone out again.
 				if not s.told then s.told = true; stage:line("story.Earth6.tips") end
 				local dx, dz = b.home.x - s.x, b.home.z - s.z
@@ -343,6 +407,24 @@ function Parts.roll(stage: any, room: any, dt: number)
 		end
 	end
 end
+-- For the test player: a scale that swings along a rail (s.path(t) = its x). Lay the boulder below the rail, then
+-- wait for the pan.
+function Parts.lead(stage: any, me: any, id: string, s: any, z: number): any
+	local b = stage.byId[id]
+	if stage.data.v and stage.data.v[b.id] then stage.data.aimTill = stage.t + 1.5; return { x = me.x, z = me.z, act = "stand" } end
+	if (stage.data.aimTill or 0) > stage.t then return { x = me.x, z = me.z, act = "stand" } end
+	local under = math.abs(b.x - s.mid) < s.far * 0.8 and math.abs(b.z - s.z) > 6 and math.abs(b.z - s.z) < 15
+	local gx, gz = if under then b.x else s.mid, if under then s.z else z
+	local dx, dz = gx - b.x, gz - b.z
+	local n = math.max(0.1, math.sqrt(dx * dx + dz * dz))
+	dx, dz = dx / n, dz / n
+	local bx, bz = b.x - dx * 4.6, b.z - dz * 4.6
+	local side, along = (me.x - b.x) * dz - (me.z - b.z) * dx, (me.x - b.x) * dx + (me.z - b.z) * dz
+	if along > -2.5 and math.abs(side) < 5 then local w = if side >= 0 then 1 else -1; return { x = b.x + dz * 7 * w - dx * 2, z = b.z - dx * 7 * w - dz * 2, act = "stand" } end
+	if dist(me.x, me.z, bx, bz) > 1.1 then return { x = bx, z = bz, act = "stand" } end
+	if under and math.abs(s.path(stage.t + 0.5) - b.x) > 2.6 then return { x = bx, z = bz, act = "stand" } end
+	return { x = b.x, z = b.z, act = "strike" }
+end
 -- When a room starts: boulders whose scale is still empty lie where they belong.
 function Parts.lay(stage: any, room: any, homes: { [string]: { number } })
 	stage.data.v = {}
@@ -350,14 +432,21 @@ function Parts.lay(stage: any, room: any, homes: { [string]: { number } })
 		local b = stage.byId[id]
 		b.home, b.passed = { x = homes[id][1], z = homes[id][2] }, nil
 		b.done = nil
-		stage:move(id, b.home.x, b.home.z)
+		stage:move(id, b.home.x, b.home.z, 0)
 	end
 end
 -- A struck ball leaves the player who struck it.
 function Parts.push(stage: any, b: any, f: any)
 	if b.kind ~= "ball" then return end
 	stage:set(b.id, false) -- a ball is never "on": it can be struck again and again
-	if b.done then return end -- it lies in a scale
+	if b.done then -- it lies in a scale: the blow goes to a loose one beside it
+		local loose, far = nil, 7.5
+		for _, d in stage.devices do
+			if d.kind == "ball" and d.home and not d.done and dist(d.x, d.z, f.x, f.z) < far then loose, far = d, dist(d.x, d.z, f.x, f.z) end
+		end
+		if not loose then return end
+		b = loose
+	end
 	local dx, dz = b.x - f.x, b.z - f.z
 	local n = math.max(0.1, math.sqrt(dx * dx + dz * dz))
 	local k = Parts.PUSH * (if b.weight == "big" then 0.75 else 1)
@@ -369,7 +458,7 @@ function Parts.shoot(stage: any, me: any, room: any, pairs_: { any }): any
 	if me.z > room[4] - 1 then return { x = 0, z = if math.abs(me.x) > 4 then room[4] + 5 else room[4] - 5, act = "stand" } end -- through the door
 	for _, p in pairs_ do
 		local b, s = stage.byId[p[1]], stage.byId[p[2]]
-		if s.on then continue end
+		if s.on or (s.need and b.done) then continue end
 		local first = Parts.think(stage, me, p[1], 8) -- which boulder goes where?
 		if first then return first end
 		if stage.data.v and stage.data.v[b.id] then stage.data.aimTill = stage.t + 3; return { x = me.x, z = me.z, act = "stand" } end
