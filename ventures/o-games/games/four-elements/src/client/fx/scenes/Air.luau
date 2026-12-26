@@ -68,12 +68,16 @@ Cine.add("Skybreaker", {
 			local mid = s.b - s.dir * 0.8
 			return mid + s.side * (8.6 - 1.6 * k) - s.dir * 1.5 + V(0, 0.8, 0), mid + V(0, 4.2 + 0.4 * k, 0), 2 - 4 * k, -8 + 3 * k
 		end },
-		{ t = 0.54, cam = function(k, s) -- the floor falls away
-			return s.b + s.side * (6 + 3 * out(k)) - s.dir * 5.5 + V(0, 1, 0), s.b + V(0, 4 + (s.to().Y - s.b.Y - 4) * math.min(1, k * 1.8), 0), 18, 9 * k
+		{ t = 0.54, cam = function(k, s) -- up with him, the floor falling away
+			return s.to() + s.side * (7 + 1.5 * k) - s.dir * 4 + V(0, 3.5 - 7 * k, 0), s.to() + V(0, 0.4, 0), 14, 9 * k
+		end },
+		{ t = 0.75, cam = function(k, s) -- under the heels of the one who follows, and gaining
+			local at, up = s.from(), s.to()
+			return at + s.side * (4.6 + 1.4 * k) - s.dir * 2.4 - V(0, 5.6 - 1.6 * k, 0), at:Lerp(up, 0.16 + 0.24 * k) + V(0, 0.8, 0), 16 - 6 * k, 9 - 12 * k
 		end },
 		{ t = 0.98, cam = function(k, s) -- on top of the world: he is already waiting
 			local at = s.b + V(0, TOP + 3, 0)
-			return at + s.side * (16 - 4.5 * smooth(k)) + s.dir * 5 + V(0, 1.5 - 2 * k, 0), at + V(0, 4.4 - 3 * k, 0), 6 - 6 * k, 6 - 10 * k
+			return at + s.side * (12.5 - 3.5 * smooth(k)) + s.dir * 4 + V(0, 1.5 - 2 * k, 0), at + V(0, 5.8 - 4 * k, 0), 6 - 6 * k, 6 - 10 * k
 		end },
 		{ t = 1.5, cam = function(k, s) -- under them, against the sky
 			return s.to() + s.side * (6.4 - 0.8 * k) + s.dir * 4.4 - V(0, 3.8 - 0.6 * k, 0), s.to() + V(0, 3 + 0.5 * k, 0), 6 - 6 * k, -9 + 4 * k
@@ -203,7 +207,7 @@ Cine.add("Skybreaker", {
 ---------------------------------------------------------------- Eye of the Storm
 -- He sits still in the middle of it. The storm brings the enemy round, breaks rocks on him
 -- three times, and sets him down in front of one open hand.
-local WALL, SEATED = 13, 4
+local WALL, SEATED = 10.5, 4
 -- Where the wind has him, round the caster: turn (radians from the way they face), distance, height.
 local function swept(t: number, gap: number): (number, number, number)
 	local turn = 4 * math.pi * smooth(part(t, 0.3, 2.22) ^ 0.9)
@@ -236,13 +240,18 @@ Cine.add("StormEye", {
 			return s.from() + s.dir * (7.4 - 1.6 * k) + s.side * (2.6 - 0.8 * k) + V(0, -0.6 + 0.4 * k, 0), s.from() + V(0, 0.7, 0), -8, -5 + 3 * k
 		end },
 		{ t = 0.46, cam = function(k, s) -- what is going on around him
-			return s.a + s.side * (31 - 5 * k) - s.dir * 9 + V(0, 3 + 3 * k, 0), s.a + V(0, 9.5, 0), 15, 4 - 5 * k
+			return s.a - s.dir * 1.5 - s.side * (11 + 3.5 * smooth(k)) + V(0, 2.4 + 2.6 * k, 0), s.a + V(0, 5.6 + 3 * smooth(k), 0), 15, 4 - 5 * k
 		end },
 		{ t = 1.02, cam = function(k, s) -- from the eye: behind his still back, the enemy goes by
 			local to = (s.to() - s.a) * FLAT
 			local way = if to.Magnitude > 0.1 then to.Unit else s.dir
 			local across = way:Cross(UP)
-			return s.a - way * 6.5 + across * 2.4 + V(0, SEATED + 4.6, 0), s.a:Lerp(s.to(), 0.6) + V(0, 1, 0), 14, 7 * math.sin(k * 5)
+			return s.a - way * 6.5 + across * 2.4 + V(0, SEATED + 4.6, 0), s.a:Lerp(s.to(), 0.6) + V(0, 1, 0), 4, 7 * math.sin(k * 5)
+		end },
+		{ t = 1.5, cam = function(k, s) -- and out at the wall with him: he is thrown past the lens, the other has not moved
+			local to = (s.to() - s.a) * FLAT
+			local way = if to.Magnitude > 0.1 then to.Unit else s.dir
+			return s.to() + way * 5.4 - way:Cross(UP) * (2.6 + 0.8 * k) + V(0, 0.6, 0), s.to():Lerp(s.from(), 0.3) + V(0, 0.2, 0), 4, -6 + 8 * k
 		end },
 		{ t = 1.84, cam = function(k, s) -- brought in
 			return s.a + s.dir * 1.6 + s.side * (15 - 6 * out(k)) + V(0, SEATED + 2.4, 0), s.a + s.dir * 1.6 + V(0, SEATED + 3, 0), 6 - 8 * k, 5 - 5 * k

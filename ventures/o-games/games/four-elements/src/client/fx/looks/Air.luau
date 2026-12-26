@@ -346,7 +346,7 @@ return function(Epic: any)
 		local foot = ground(at, floor, dir)
 		local on = (if victim then Anim.where(victim) else at) + UP * 0.9 - dir * 0.7
 		Sfx.play(look.sound.crack, at, 1.1)
-		Wind.star(look, on, 9, hold + 0.03)
+		Wind.star(look, on + dir * 1.2, 5, hold + 0.03)
 		Tempo.after(hold, function()
 			local up = (UP + dir * 0.3).Unit
 			-- the knee's own path, carried on past the chin
@@ -596,7 +596,8 @@ return function(Epic: any)
 		local look = Palette.of("Air", c.model)
 		local live, wait, n = 0, 0, 0
 		Tempo.run(0.8, function(_, dt)
-			if Anim.acting(c.model) ~= "Deflect" or not c.root.Parent then return end
+			local act = Anim.acting(c.model)
+			if (act ~= "Deflect" and act ~= "DeflectAir") or not c.root.Parent then return end
 			live += dt
 			wait -= dt
 			if wait > 0 then return end
@@ -662,7 +663,7 @@ return function(Epic: any)
 				local side = dir:Cross(UP)
 				Director.play(function(k)
 					local at = Anim.where(model)
-					return at + side * (6.8 - 1.2 * k) + dir * (3 - 1.6 * k) - UP * (2.2 - 0.2 * k), at + dir * 0.7 - UP * (0.9 + 0.3 * k), -6 - 8 * k, 7 - 5 * k
+					return at + side * (6.4 + 4.6 * k) + dir * (3 - k) - UP * (2.2 - 0.6 * k), at + dir * (0.8 + 2.2 * k) - UP * (0.9 - 0.5 * k), -6 + 2 * k, 7 - 5 * k
 				end, time + 0.06, 8, 0.01, 0.12)
 			end
 			Cine.open(time + 0.3)
@@ -758,7 +759,7 @@ return function(Epic: any)
 		Tempo.after(0.1, function() part(by, foe, dir, 0, 1.4, 0.55) end)
 	end
 	STOPPED.AirStrike4Air = STOPPED.AirStrike4
-	for _, id in { "AirStrike1", "AirStrike2", "AirStrike3", "Skystep", "Downburst", "Crescent" } do
+	for _, id in { "AirStrike1", "AirStrike2", "AirStrike3", "Skystep", "Downburst", "Crescent", "Deflect", "Skybreaker", "StormEye" } do
 		START[id .. "Air"], LAND[id .. "Air"], STOPPED[id .. "Air"] = START[id], LAND[id], STOPPED[id]
 	end
 	for id, fn in LAND do

@@ -63,6 +63,8 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 		if pulling then tight = math.min(1, tight + dt / pulling) end
 		local open = out(math.min(1, t / 0.4))
 		local lens = workspace.CurrentCamera.CFrame.Position
+		-- With room to stand inside, the ribbons are thin for a lens in there: the bodies matter.
+		local slim = if eye then 0.32 + 0.68 * math.clamp((((lens - foot) * V(1, 0, 1)).Magnitude / r - 0.75) / 0.5, 0, 1) else 1
 		for _, s in arcs do
 			-- The floor of it opens first and the top follows.
 			local up = math.clamp(open * 1.6 - s.u * 0.6, 0, 1)
@@ -75,7 +77,7 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 			s.a.CFrame, s.m.CFrame, s.b.CFrame = on(s.q - s.long), on(s.q), on(s.q + s.long)
 			local bend = 4 / 3 * math.tan(s.long / 4) * rr
 			s.one.CurveSize0, s.one.CurveSize1, s.two.CurveSize0, s.two.CurveSize1 = bend, bend, bend, bend
-			local w = s.thick * up
+			local w = s.thick * up * slim
 			s.one.Width0, s.one.Width1, s.two.Width0, s.two.Width1 = 0, w, w, 0
 			-- The near side is thin, so the bodies inside stay in sight.
 			local side = V(math.cos(s.q), 0, math.sin(s.q))

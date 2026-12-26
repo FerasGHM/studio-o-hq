@@ -233,7 +233,7 @@ A.AirStopped = {
 }
 
 ---------------------------------------------------------------- In the air: the same bodies, but for the last strike
-for _, id in { "AirStrike1", "AirStrike2", "AirStrike3", "Skystep", "Downburst", "Crescent" } do A[id .. "Air"] = A[id] end
+for _, id in { "AirStrike1", "AirStrike2", "AirStrike3", "Skystep", "Downburst", "Crescent", "Deflect" } do A[id .. "Air"] = A[id] end
 -- Over the top of the enemy: rolls forward and the heel falls like an axe.
 A.AirStrike4Air = {
 	stop = 0.11, foe = "AirSpiked", melt = 0.56, over = 0.3,
@@ -377,4 +377,5 @@ A.StormEyeCaught = {
 		T(2.3, "lin", { -752, 360, 0, 0, 0, 0.6, 1 }, { -68, 0, 0 }, { 120, 16, 8, 0, 20 }, { 112, 20, 12, 0, 20 }, { 94, 8, 10, 0, -50 }, { 86, 12, 16, 0, -50 }, { -44, 0 }),
 	},
 }
+A.SkybreakerAir, A.StormEyeAir = A.Skybreaker, A.StormEye
 return A
