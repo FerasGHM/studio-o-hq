@@ -104,7 +104,7 @@ A.StoneStruck = {
 ---------------------------------------------------------------- Quake
 -- Leaps with both fists over the head, bent like a bow, and beats the arena like a drum.
 A.Quake = {
-	stop = 0.13, foe = "QuakeTossed", late = 0.5, melt = 0.95, over = 0.45,
+	stop = 0.13, foe = "QuakeTossed", round = true, late = 0.5, melt = 0.95, over = 0.45,
 	keys = {
 		T(-0.4, "out", { -30, 0, 0, 0, 0, -0.2 }, { -30, 0, 0 }, { -58, 30, 30 }, { -58, 30, 30 }, { 86, 26, 128 }, { 86, 26, 128 }, { 0, 0 }),
 		T(-0.3, "in", { -34, 0, 0, 0, 0, -0.2 }, { -34, 0, 0 }, { -70, 32, 24 }, { -70, 32, 24 }, { 90, 26, 132 }, { 90, 26, 132 }, { -4, 0 }),
@@ -120,7 +120,7 @@ A.Quake = {
 }
 -- From the air (Crater Drop): one fist first, the whole body behind it.
 A.QuakeAir = {
-	stop = 0.13, foe = "QuakeTossed", late = 0.5, melt = 0.8, over = 0.45,
+	stop = 0.13, foe = "QuakeTossed", round = true, late = 0.5, melt = 0.8, over = 0.45,
 	keys = {
 		T(-0.35, "out", { 14, -44, -6, 0, 0.5, 0, 1 }, { 20, -30, -6 }, { 196, 24, 84, 0, -20 }, { 84, 14, 20, 0, -30 }, { 24, 16, 104, 0, -40 }, { 70, 18, 110, 0, -30 }, { -20, 10 }),
 		T(-0.1, "io", { -30, -50, -4, 0, 0.6, 0, 1 }, { 6, -36, -4 }, { 214, 26, 70, 0, -30 }, { 74, 10, 8, 0, -30 }, { -20, 14, 84, 0, -50 }, { 20, 18, 100, 0, -50 }, { 10, 14 }),
