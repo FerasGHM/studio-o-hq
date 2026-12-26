@@ -142,6 +142,7 @@ for _, id in { striker, victim } do
 	Fx.Anim.element(m, f.element); Fx.Aura.element(m, f.element)
 end
 w.run(1.2)
+w.floorY = film.session.origin.Y -- the pretend floor ray answers with the real floor from here on
 local gap = tonumber(o.gap)
 if o.miss == "1" then gap = 45 end
 local function put(id, x, high)
