@@ -19,17 +19,18 @@ A separate mode. It is not part of the story and needs no story progress. Open f
 
 - **What it is:** one very large Guardian against 1 to 4 players. Each Guardian has three phases and its own way of fighting, built from the same pattern system as the story's temple Guardians (story.md) but with different creatures.
 - **Tough by design.** There is no easy level. Challenger is tuned so that an average player alone needs several attempts.
-- **Alone or with friends (Feras, 26 Dec).** The fight changes with the number of players. Four players find it easier than one, because the Guardian's health grows more slowly than the team and teammates can revive each other, but it stays hard, because a group faces attacks a solo player never sees. Starting numbers, to be tuned by testing:
+- **Alone or with friends (Feras, 26 Dec).** The fight changes with the number of players. Four players find it easier than one, because the Guardian's health grows more slowly than the team and teammates can revive each other, but it stays hard, because a group faces attacks a solo player never sees. Numbers from the bot simulation, for Challenger and Champion:
 
 | Players | Guardian health | Health per player | Knock-outs allowed | Extra attacks |
 |---|---|---|---|---|
-| 1 | 100% | 100% | 3 for the player | None |
-| 2 | 170% | 85% | 2 each, plus 2 revives shared | One group attack per phase |
-| 3 | 235% | 78% | 2 each, plus 3 revives shared | Two group attacks per phase |
-| 4 | 300% | 75% | 2 each, plus 4 revives shared | Two group attacks per phase, used more often |
+| 1 | 100% | 100% | 3 for the player, no revives | None |
+| 2 | 125% | 85% | 2 each, plus 2 revives shared | One group attack per phase |
+| 3 | 195% | 78% | 2 each, plus 3 revives shared | Two group attacks per phase |
+| 4 | 235% | 75% | 2 each, plus 4 revives shared | Two group attacks per phase, used more often |
 
-  - **Revive:** stand beside a knocked-out teammate for 3 seconds. Being hit interrupts it. When the shared revives are used up, a knocked-out player watches until the fight ends.
+  - **Revive:** stand beside a knocked-out teammate for 3 seconds. Being hit interrupts it. The revived player returns with half health. When the shared revives are used up, a knocked-out player watches until the fight ends.
   - **Group attacks:** a sweep that every player must jump; a mark on two players who must move apart before it lands; a charge at whoever is farthest away. Like every Guardian attack they are shown before they land.
+  - **At most half of a Guardian's ordinary attacks may threaten every player at once.** With more than that, the help from friends almost disappears.
   - The fight is lost when every player is knocked out at once or the level's time runs out.
   - Rewards are the same for every player in the group and the same as for a solo clear.
 
@@ -37,7 +38,7 @@ A separate mode. It is not part of the story and needs no story progress. Open f
 |---|---|---|
 | Challenger | The numbers above | From the start |
 | Champion | New attacks in every phase, faster telegraphs (never under 0.35 s) | After beating that Guardian at Challenger |
-| Legend | Champion rules with one knock-out fewer per player, half the shared revives, and a 6-minute limit | After beating that Guardian at Champion |
+| Legend | Champion's attacks with its own numbers: Guardian health 100 / 95 / 170 / 215% for 1 / 2 / 3 / 4 players, the same health per player, 2 knock-outs alone and 1 each in a group, shared revives 0 / 2 / 3 / 4, and a 6-minute limit. Not solved: early tries at Legend are about equally hard for every team size | After beating that Guardian at Champion |
 
 - **The four Guardians (one per element):**
 

@@ -6,18 +6,18 @@ How a fight works. What a player owns and how they get it is in PLAN.md and prog
 Strike, guard, dash, jump, skill 1, skill 2, skill 3, ultimate, and the set tabs (the old element tabs, top right; two). A player with one set sees no tabs.
 
 ## The six resources
-Every fighter has the same six, whatever they own. These are the existing values in `Fight.K`, except energy refill, which drops from 11 to 6 per second.
+Every fighter has the same six, whatever they own. These are the existing values in `Fight.K`, except energy refill, which drops from 11 to 3 per second. Every number on this page marked "tested" comes from the bot simulation (`sim/final.rules` and `sim/RESULTS.md` on branch `claude/project-thread-rbavr9`); they were tuned as one set and are taken together.
 
 | Resource | Size | Refills | Spent by |
 |---|---|---|---|
 | Health | 120 | Not during a round (slowly out of combat in Brawl) | Being hit |
-| Energy | 100 | 6 per second | Skills (10 to 22 each), set switches (8, or 16 when used to cancel) |
-| Cooldown | One timer per skill, 5 to 12 s | Runs whether or not that skill's set is the active one | Using that skill |
+| Energy | 100 | 3 per second (tested) | Skills (10 to 22 each), set switches (8, or 16 when used to cancel) |
+| Cooldown | One timer per skill, 4 to 12 s | Runs whether or not that skill's set is the active one | Using that skill |
 | Guard meter | 60 | 14 per second while not guarding | Blocking hits. At zero the guard breaks and the fighter is staggered |
 | Ultimate meter | 100 | Dealing and taking damage; 30% faster below 35% health | Using any ultimate empties it, hit or miss |
 | Dash and escape | Dash every 1.6 s; escape (breaks out of a combo) every 16 s | Time | Dodging |
 
-Energy is the one that matters most for fairness: it is a single pool for all of a player's sets, so owning more sets gives more answers but not more skills per second. That only holds if energy, not cooldowns, is what stops a player: one set used non-stop spends about 5.4 energy a second and two sets about 11, so the refill is set to 6. The headless run checks that a two-set player does not land more skills per minute than a one-set player.
+What limits a player is cooldowns, not energy. In the simulation a one-set player never had to wait for energy, even at 3 a second. Energy matters for a two-set player: it is a single pool for both sets, so the second set gives more answers but its skills still have to be paid for from the same pool. Cooldowns are per skill and keep running whichever set is active.
 
 ## Sets
 - A set is 3 skills + 1 ultimate + a lead element. Skills and the ultimate may come from any elements the player owns. The lead element must be the element of one of the set's skills.
@@ -34,7 +34,7 @@ Energy is the one that matters most for fairness: it is a single pool for all of
 1. One energy pool, shared cooldowns for a skill that sits in two sets, and one ultimate meter (table above).
 2. **Quick Match pairs equal set counts.** One-set players meet one-set players and two-set players meet two-set players (modes.md).
 3. **Challenge pads are a choice.** On a pad everyone fights with all the sets they own. Each player's number of sets shows over their head while they stand there, so nobody is surprised.
-4. **Checked in the simulation.** The win rate of two sets against one set at equal skill is reported. The target is under 55%.
+4. **Checked in the simulation.** Two sets beat one set 55.1% of the time at equal skill. The target is under 55%, so this is at the edge and not solved.
 
 ## Strikes and attunement
 - Four strike chains exist, one per element, each a 4-hit chain with its own finisher: Fire knocks away and knocks down, Water pulls in, Earth launches high and hits hardest, Air is fastest and launches.
@@ -46,7 +46,7 @@ Energy is the one that matters most for fairness: it is a single pool for all of
 These apply to every sequence of hits, whatever it is made of, so they also stop combos nobody has found yet. Why they exist is in balance.md.
 - **Counted per victim:** every limit below is counted on the fighter being hit and is shared by everyone hitting them. A second attacker joining does not reset anything (the current code resets; that is a bug to fix).
 - **Shrinking stun and damage:** each further hit in a combo stuns for less time and does less damage (existing).
-- **Time limit:** a combo is forced to end in a knockdown after 6.5 s (existing).
+- **Time limit:** a combo is forced to end in a knockdown after 6.5 s (existing). This counts the combo only. An ultimate scene inside it runs on top, so the longest time without control seen in the simulation is 10.9 s.
 - **Faster falling:** a launched fighter falls faster the longer they are kept in the air.
 - **No repeats:** a skill that lands a second time in the same combo has half its stun and no pull, push or lift.
 - **Damage ceiling:** one combo removes at most half of a full health bar.
@@ -57,7 +57,7 @@ These apply to every sequence of hits, whatever it is made of, so they also stop
 
 ## Defence
 - **Guard (hold):** blocks strikes and most skills from the front; guard-break skills go through.
-- **Perfect guard (tap within 0.18 s of the hit):** no chip damage, attacker is staggered 0.5 s.
+- **Perfect guard (tap within 0.18 s of the hit):** no chip damage, attacker is staggered 0.8 s (tested; was 0.5).
 - **Dash and escape:** existing rules (resources table).
 - **Defensive skills:** one per element, all basic skills, startup 0.1 s, active 0.8 s (table below).
 - **Telegraph rule:** every skill with 10 or more damage has at least 0.35 s startup, a windup pose unique to it, and its own sound. Ultimates have at least 0.55 s.
@@ -69,14 +69,14 @@ Seventeen of these exist already and keep their numbers in `Moves.luau`. Three a
 
 | Element | Skill | Tier | Job | What it does |
 |---|---|---|---|---|
-| Fire | Ember Rush | Basic | Rush | Burning dash through the enemy; in the air becomes Meteor Heel, a slam. Windup raised from 0.18 s to 0.35 s to obey the telegraph rule |
+| Fire | Ember Rush | Basic | Rush | Burning dash through the enemy; in the air becomes Meteor Heel, a slam. |
 | Fire | Flare Burst | Basic | Push | Cone blast that knocks down and sets the ground alight |
-| Fire | Backdraft (NEW) | Basic | Defend | Counter stance for 0.8 s. If struck, the hit is cancelled and a burst knocks the attacker down (8 damage). 10 s cooldown, 14 energy. Does not stop guard-break skills |
+| Fire | Backdraft (NEW) | Basic | Defend | Counter stance for 0.8 s. If struck, the hit is cancelled and a burst knocks the attacker down (13 damage). 5 s cooldown, 14 energy. Does not stop guard-break skills |
 | Fire | Cinder Kick | Advanced | Launch | Rising kick; in the air a three-hit wheel |
 | Fire | Comet Drive | Advanced | Break | Long charging dash that breaks guard |
 | Water | Tide Whip | Basic | Pull | Long whip that drags the enemy to you |
 | Water | Geyser | Basic | Launch | Water column under the enemy, high launch |
-| Water | Tide Shell (NEW) | Basic | Defend | Bubble for 0.8 s that absorbs one hit of any size, then bursts and soaks the ground (radius 6). 10 s cooldown, 14 energy. Guard-break skills pop it but deal half damage |
+| Water | Tide Shell (NEW) | Basic | Defend | Bubble for 0.8 s that absorbs one hit of any size, then bursts and soaks the ground (radius 6). 5 s cooldown, 14 energy. Guard-break skills pop it but deal half damage |
 | Water | Slipstream | Advanced | Rush | Fast slide that passes through attacks untouched |
 | Water | Undertow | Advanced | Break | Low sweep that breaks guard and knocks down |
 | Earth | Stone Shot | Basic | Zone | Thrown rock, strong push |
@@ -86,11 +86,32 @@ Seventeen of these exist already and keep their numbers in `Moves.luau`. Three a
 | Earth | Fault Line | Advanced | Zone | Crack that travels in a line and launches |
 | Air | Gust Palm | Basic | Push | Quick palm that throws the enemy far |
 | Air | Skystep | Basic | Launch | Leaping dash that carries you and the enemy up |
-| Air | Deflect (NEW) | Basic | Defend | Spinning gust for 0.8 s. Projectiles are sent back at their owner; a strike or rush that touches it is pushed away 20 studs with no damage. Does not stop guard-break skills. 10 s cooldown, 14 energy |
+| Air | Deflect (NEW) | Basic | Defend | Spinning gust for 0.8 s. Projectiles are sent back at their owner; a strike or rush that touches it is pushed away 8 studs with no damage, close enough for the defender to hit back. Does not stop guard-break skills. 4 s cooldown, 14 energy |
 | Air | Crescent | Advanced | Zone | Fastest projectile in the game |
 | Air | Downburst | Advanced | Break | Slams an airborne enemy into the ground |
 
 Balance rule for new players: a set made only of one element's three basic skills must win at least 45% against any other set at equal skill in the headless balance run and in live data.
+
+## Tested skill numbers
+From the simulation. Cooldown in seconds / damage. For skills with several hits the damage is per hit as defined in `sim/final.rules`, which holds every exact value.
+
+| Element | Skills |
+|---|---|
+| Fire | Ember Rush 9 / 8, Flare Burst 7 / 12, Backdraft 5 / 13, Cinder Kick 12 / 5, Comet Drive 9 / 16 |
+| Water | Tide Whip 12 / 4.5, Geyser 6 / 11, Tide Shell 5 / none, Slipstream 12 / 3, Undertow 7 / 16 |
+| Earth | Stone Shot 9 / 6, Pillar 12 / 7.5, Bulwark 8 / 6.5, Quake 9 / 17, Fault Line 12 / 8.5 |
+| Air | Gust Palm 8 / 5.5, Skystep 11 / 4, Deflect 4 / none, Crescent 12 / 5, Downburst 6 / 15 |
+
+- **Windups:** Ember Rush, Undertow, Downburst, Flare Burst and Geyser 0.35 s; Comet Drive 0.38; Quake 0.40; Slipstream 0.12.
+- **Recovery:** Slipstream and Skystep 0.25 s; Cinder Kick 0.42; Deflect 0.05.
+- **Strikes:** Earth 4.6 three times then 7.4; Water 4 three times then 6.4; Fire and Air unchanged.
+
+### Known weak points after the simulation
+These are not solved and are the first things to tune:
+- Sets built on Air's basic skills win 42% (target 45%).
+- Fighting from long range wins 38%.
+- Two sets beat one set 55.1% (target under 55%).
+- A bug in the current game: it always handles the first fighter first each step, which wins that fighter 53% of even fights. The order must alternate each step.
 
 ## Ultimates (12: 3 per element)
 One hit starts a short scene that holds both fighters (existing `cine` data). An ultimate that misses still empties the meter.
