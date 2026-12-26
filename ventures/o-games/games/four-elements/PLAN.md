@@ -69,6 +69,20 @@ Mastery, quests and season points grow in all of them.
 
 Essence buys skills, ultimates and elements, so a pack skips time. Two things keep that fair: unlocks are options and not strength, and the third and fourth elements also need mastery, which can only be played for.
 
+## 6. Launch limits
+Feras (26 Dec) wants the features most likely to make players overpowered held back on purpose and opened one at a time once the game is understood. Each limit below is a config value, changed without a rebuild, and loosened only when win rates at equal rating stay inside 45 to 55%. Proposed, awaiting his confirmation.
+
+| Risk, biggest first | Why it is risky | Limit at launch | Full design it grows into |
+|---|---|---|---|
+| Number of sets | Every extra set is three more skills in the same fight, and switching cancels recovery, so combos get longer with each set | 2 sets. Slot 2 at 10 fights | 4 sets (slots at 60 and 150 fights) |
+| Combo length and damage | Switch-cancels can chain skills from different sets into one long combo | Permanent: a combo ends in a knockdown after 6.5 s (existing) and the escape exists. Added: one combo can remove at most 45% of health | The 45% cap may rise; the time limit stays |
+| Stacked defence | Three defensive skills in a set, or six across two sets, make a fighter nearly unhittable | One Defend skill per set | Open |
+| Stacked guard-breaks | A set of only Break skills makes guarding pointless, which removes the main defence of new players | One Break skill per set | Open |
+| Stacked traps and pulls | Pulling a fighter back into a trap again and again holds them in place | One Trap skill per set | Open |
+| Sandstorm | Hiding fighters and removing target lock is the hardest skill to balance, above all on phones | Not available at launch (27 skills) | Added once tested in private servers |
+| Ultimates chained by a team | Three teammates using ultimates in a row on one player removes them with no answer | Permanent: a fighter who was held in an ultimate scene cannot be caught by another ultimate for 5 s | Stays |
+| Bought Essence | Unlocks are not strength, but prices and pace are untested, and a wrong price cannot be taken back once people have paid | No Essence packs, no Double Essence boost and no Essence in the Starter Pack for the first season (8 weeks). Looks, VIP, Private Server Plus and the season pass sell from day one | Packs and boosts as in shop.md |
+
 ## The detail files
 | File | Subject |
 |---|---|
