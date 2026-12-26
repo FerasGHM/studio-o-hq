@@ -25,6 +25,15 @@ local function edges(s: any): { any }
 end
 -- Where players stand on a landing when an attempt starts there.
 local function on(s: any): { any } return { { x = s.x, y = s.y, z = s.z + 8 }, { x = s.x + 6, y = s.y, z = s.z + 8 } } end
+-- An enemy knocked off a landing is out of the fight, also when it comes down on another ledge.
+local function ringOut(s: any): (any) -> ()
+	return function(stage)
+		for _, e in stage.foes do
+			local f = e.f
+			if f.state ~= "dead" and (f.y < s.y - 15 or f.grounded and (math.abs(f.x - s.x) > s.w / 2 + 2 or math.abs(f.z - s.z) > s.d / 2 + 2)) then f.hp, f.state = 0, "dead" end
+		end
+	end
+end
 -- What the test player does with a list of devices: strike the first that is off.
 local function strikes(ids: { string }): (any, any) -> any
 	return function(stage, me)
@@ -105,11 +114,11 @@ local function ashRun(): any
 		},
 		steps = {
 			{ objective = "story.Fire1.1", say = { "story.Fire1.a", "story.Fire1.b" }, hint = "story.Fire1.h1", flood = { from = 28, rate = 0 }, route = r1, spots = s1, reach = { x = yard.x, y = yard.y, z = yard.z, r = 14 }, chase = { speed = 9, lead = 45, damage = 10 } },
-			{ objective = "story.Fire1.2", say = { "story.Fire1.c" }, hint = "story.Fire1.h2", checkpoint = true, at = on(yard), spawns = edges(yard), waves = { { { kind = "Hound", count = 3 } }, { { kind = "Hound", count = 2 }, { kind = "Brawler", count = 2 } } } },
+			{ objective = "story.Fire1.2", say = { "story.Fire1.c" }, hint = "story.Fire1.h2", checkpoint = true, at = on(yard), spawns = edges(yard), each = ringOut(yard), waves = { { { kind = "Hound", count = 3 } }, { { kind = "Hound", count = 2 }, { kind = "Brawler", count = 2 } } } },
 			{ objective = "story.Fire1.7", say = { "story.Fire1.j" }, hint = "story.Fire1.h7", checkpoint = true, at = on(yard), flood = { from = 40, rate = 0 }, route = rb, spots = sb, reach = { x = loft.x, y = loft.y, z = loft.z, r = 9 }, chase = { speed = 6, lead = 45, damage = 10 }, hazards = embers(4, 8) },
 			{ objective = "story.Fire1.3", say = { "story.Fire1.d" }, hint = "story.Fire1.h3", checkpoint = true, at = on(loft), flood = { from = 60, rate = 0 }, route = r2, spots = s2, reach = { x = court.x, y = court.y, z = court.z, r = 14 }, chase = { speed = 6, lead = 50, damage = 10 },
 				hazards = rest(0.6, { vent("VentOdd", vents[1]), vent("VentEven", vents[2]) }) },
-			{ objective = "story.Fire1.4", say = { "story.Fire1.e" }, hint = "story.Fire1.h4", checkpoint = true, at = on(court), spawns = edges(court), waves = { { { kind = "Thrower", count = 2 }, { kind = "Brawler", count = 1 } }, { { kind = "Warden", count = 1 }, { kind = "Thrower", count = 1 }, { kind = "Hound", count = 1 } } }, all = { "winchL", "winchR" }, solve = strikes({ "winchL", "winchR" }) },
+			{ objective = "story.Fire1.4", say = { "story.Fire1.e" }, hint = "story.Fire1.h4", checkpoint = true, at = on(court), spawns = edges(court), each = ringOut(court), waves = { { { kind = "Thrower", count = 2 }, { kind = "Brawler", count = 1 } }, { { kind = "Warden", count = 1 }, { kind = "Thrower", count = 1 }, { kind = "Hound", count = 1 } } }, all = { "winchL", "winchR" }, solve = strikes({ "winchL", "winchR" }) },
 			{ objective = "story.Fire1.5", say = { "story.Fire1.f" }, hint = "story.Fire1.h5", checkpoint = true, at = on(court), flood = { from = 64, rate = 0 }, route = r3, spots = s3, reach = { x = door.x, y = door.y, z = door.z, r = 12 }, chase = { speed = 6, lead = 45, damage = 10 }, hazards = embers(3.5, 8) },
 			{ objective = "story.Fire1.6", hint = "story.Fire1.h2", checkpoint = true, at = on(door), all = { "bell" }, solve = strikes({ "bell" }), after = { "story.Fire1.g", "story.Fire1.i" } },
 		},
@@ -355,18 +364,14 @@ local function chimney(): any
 	table.insert(last, t:lift(34)); t:turn("west")
 	t:slab(26, 30, { gap = 1, look = "stone", safe = true })
 	local rim = t.last
-	-- Whoever falls off the landing falls all the way, not onto a ledge of the climb below.
-	local function fallen(floor: any): (any) -> ()
-		return function(stage) for _, e in stage.foes do if e.f.y < floor.y - 15 then e.f.hp, e.f.state = 0, "dead" end end end
-	end
 	local r3, s3 = t:cut()
 	return {
 		solids = t.solids, start = { { x = -36, y = 30, z = 42 }, { x = -32, y = 30, z = 42 } }, bottom = 14,
 		steps = {
 			{ objective = "story.Fire8.1", say = { "story.Fire8.a", "story.Fire8.b" }, hint = "story.Fire8.h1", flood = { from = 18, rate = 0 }, route = r1, spots = s1, reach = { x = floor1.x, y = floor1.y, z = floor1.z, r = 12 }, hazards = embers(5, 8) },
-			{ objective = "story.Fire8.2", say = { "story.Fire8.c" }, hint = "story.Fire8.h2", checkpoint = true, at = on(floor1), flood = { from = floor1.y - 15, rate = 0 }, spawns = edges(floor1), each = fallen(floor1), waves = { { { kind = "Dancer", count = 2 } }, { { kind = "Thrower", count = 1 }, { kind = "Wisp", count = 2 }, { kind = "Dancer", count = 1 } } } },
+			{ objective = "story.Fire8.2", say = { "story.Fire8.c" }, hint = "story.Fire8.h2", checkpoint = true, at = on(floor1), flood = { from = floor1.y - 15, rate = 0 }, spawns = edges(floor1), each = ringOut(floor1), waves = { { { kind = "Dancer", count = 2 } }, { { kind = "Thrower", count = 1 }, { kind = "Wisp", count = 2 }, { kind = "Dancer", count = 1 } } } },
 			{ objective = "story.Fire8.3", say = { "story.Fire8.d" }, hint = "story.Fire8.h3", checkpoint = true, at = on(floor1), flood = { from = floor1.y - 15, rate = 0 }, route = r2, spots = s2, lifts = lifts, reach = { x = floor2.x, y = floor2.y, z = floor2.z, r = 12 }, hazards = embers(5, 8) },
-			{ objective = "story.Fire8.2", say = { "story.Fire8.i" }, hint = "story.Fire8.h2", checkpoint = true, at = on(floor2), flood = { from = floor2.y - 15, rate = 0 }, spawns = edges(floor2), each = fallen(floor2), waves = { { { kind = "Hound", count = 3 } }, { { kind = "Warden", count = 1 }, { kind = "Hound", count = 2 } } } },
+			{ objective = "story.Fire8.2", say = { "story.Fire8.i" }, hint = "story.Fire8.h2", checkpoint = true, at = on(floor2), flood = { from = floor2.y - 15, rate = 0 }, spawns = edges(floor2), each = ringOut(floor2), waves = { { { kind = "Hound", count = 3 } }, { { kind = "Warden", count = 1 }, { kind = "Hound", count = 2 } } } },
 			{ objective = "story.Fire8.5", say = { "story.Fire8.j" }, hint = "story.Fire8.h1", checkpoint = true, at = on(floor2), flood = { from = floor2.y - 17, rate = 0 }, route = rm, spots = sm, lifts = mixed, reach = { x = floor3.x, y = floor3.y, z = floor3.z, r = 12 }, hazards = embers(4, 8) },
 			{ objective = "story.Fire8.4", say = { "story.Fire8.e" }, hint = "story.Fire8.h4", checkpoint = true, at = on(floor3), flood = { from = floor3.y - 17, rate = 0 }, route = r3, spots = s3, lifts = last, reach = { x = rim.x, y = rim.y, z = rim.z, r = 9 }, hazards = embers(2.6, 9), after = { "story.Fire8.f", "story.Fire8.g" } },
 		},
