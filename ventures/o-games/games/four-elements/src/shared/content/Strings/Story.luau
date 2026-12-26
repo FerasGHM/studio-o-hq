@@ -17,7 +17,7 @@ local out = {
 	choose = "Choose your skills", far = "{n} studs to go",
 	carrying = "Carrying: {what}", ["carry.flame"] = "a flame", wrong = "Wrong order. Start again",
 	many = "A chapter is for one or two players", notYet = "{name} cannot play this chapter yet", chapter = "Chapter {n}", losses = "Tries: {n}", reward = "+{n} Essence", next = "Next chapter",
-	won = "{name} is yours", slot = "You can now carry two sets", ult = "New ultimate: {name}", skip = "Skip", friend = "{name} left",
+	won = "{name} is yours", slot = "You can now carry two sets", ult = "New ultimate: {name}", look = "New look: {name}", skip = "Skip", friend = "{name} left",
 	locked = "Clear the chapter before this one first", gate = "{have} of {need} fights played",
 	-- Prologue
 	["Prologue.name"] = "The Day the Bells Stopped",

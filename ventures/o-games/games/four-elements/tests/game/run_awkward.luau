@@ -4,6 +4,7 @@
 --   lune run tests/game/run_awkward.luau [part of a case's name]
 local Life = require("./life")
 local Net = require("./net")
+local Hand = require("./hand")
 local process = require("@lune/process")
 local bad, checks, seed = {}, 0, 100
 local function same(d) return Life.copy(d) end
@@ -103,6 +104,26 @@ case("leaves the result of a temple before choosing the two skills", function(ne
 	back(p, d, "on the result")
 	p:same(p:ask("claim", "Water", { "Geyser", "TideShell" }), true, "choosing later")
 	p:check(not p:save().skills.TideWhip and p:save().skills.TideShell, "the choice")
+end)
+case("on real screens: leaves before choosing, and Roblox refuses a journey", function(net, _, all)
+	local me = Hand.new({ net = net, name = "Dana" })
+	table.insert(all, me)
+	me.loose = true
+	net:enter(me.who); net:run(6)
+	me:ask("choose", "Fire", { "EmberRush", "Backdraft" }, "Inferno")
+	me:chapter("Prologue"); me:home()
+	net:data(me.who).change(me.who.p, temple("Water", 8))
+	me:chapter("Water9")
+	local d = me:quit("before choosing")
+	back(me, d, "before choosing")
+	me:check(me:sees("Water is yours"), "the choice is not offered in the lobby")
+	me:same(me:ask("claim", "Water", { "Geyser", "TideShell" }), true, "chosen in the lobby")
+	net.refuse = function() return "Teleport is not available" end
+	me:open("Play", "Mode_duel"); net:run(12)
+	me:check(me:find("Play") ~= nil and not me:sees("Opening"), "PLAY did not come back after a refused journey: " .. table.concat(me:words(), " | "))
+	net.refuse = nil; net.warnings = {}
+	net:run(20)
+	me:battle({ how = "quick", mode = "duel", win = true })
 end)
 case("stays on every result until sent home", function(net, new)
 	local p = new("Dana")

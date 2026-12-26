@@ -48,6 +48,9 @@ function Life.prepare(place)
 		local old = M.new
 		M.new = function(...) local x = old(...); place[name] = x; return x end
 	end
+	-- What bodies stand on: the Choice Room far above the plaza, or the chapter's own ground.
+	if place.kind == "lobby" then place.w.ground = function(_, y) return if y > 500 then 600 else 0 end
+	elseif place.kind == "story" then place.w.ground = function(x, y, z) return if place.stage then place.stage:floor(x, z, y + 1) else 0 end end
 	if place.kind == "match" then keep("server/match/Battle", "battle")
 	elseif place.kind == "story" then keep("shared/story/Stage", "stage"); keep("server/story/guardians/Stage", "guardian") end
 end
@@ -62,6 +65,8 @@ function Life.same(self, got, want, what) return self:check(got == want, what ..
 function Life.save(self) return self.net:save(self.who) end
 -- Nobody presses faster than this; the server drops requests that come in a flood.
 function Life.ask(self, ...) self.net:run(0.4); return self.net:ask(self.who, ...) end
+-- The same, past any screen: for what no button offers.
+Life.direct = Life.ask
 function Life.shared(self, path) return self.who.at.w.server.load("shared/" .. path) end
 
 ---------------------------------------------------------------- Checks that hold at every moment
@@ -173,7 +178,7 @@ function Life.battle(self, o)
 	local net, who = self.net, self.who
 	local d = Life.copy(self:save())
 	local name = o.mode .. " by " .. o.how
-	local suggested = self:ask("hello").data.botLevel
+	local suggested = self:direct("hello").data.botLevel
 	local went
 	if o.how == "quick" then went = self:travel("match", function() self:same(self:ask("play", o.mode), true, name .. " refused") end, 90)
 	elseif o.how == "pc" then went = self:travel("match", function() self:same(self:ask("pc", o.level or suggested), true, name .. " refused") end)
@@ -239,7 +244,7 @@ function Life.buy(self, item, price, picks)
 end
 function Life.refused(self, item, picks)
 	local d = Life.copy(self:save())
-	self:ask("buy", item, picks)
+	self:direct("buy", item, picks)
 	local x = Life.diff(d, self:save())
 	self:check(x == nil, item .. " should have been refused: " .. tostring(x))
 end
@@ -253,7 +258,7 @@ end
 ---------------------------------------------------------------- Story
 function Life.gone(self, id) -- a chapter that must not open
 	local at = self.who.at
-	self:check(self:ask("chapter", id) == false, id .. " should not open yet")
+	self:check(self:direct("chapter", id) == false, id .. " should not open yet")
 	self:same(self.who.at, at, id .. " took the player away")
 end
 -- Plays one chapter to its end. o: from = "result" goes on from the last result; refund, claim = { skill, skill }
