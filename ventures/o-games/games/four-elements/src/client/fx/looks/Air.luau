@@ -25,7 +25,7 @@ local Storm = require(Fxs.Storm)
 local Tempo = require(Fxs.Tempo)
 local Wind = require(Fxs.Breath)
 type Look = Palette.Look
-type Ctx = { cf: CFrame, foot: CFrame, model: Model, root: BasePart, element: string }
+type Ctx = { cf: CFrame, foot: CFrame, model: Model, root: BasePart, element: string, ahead: number?, foes: { Model }? }
 local V, rnd, UP = Vector3.new, math.random, Vector3.yAxis
 local FLAT = V(1, 0, 1)
 -- Lay an arc's plane on the floor. In LEFT it is drawn from the right, past the front, to the
@@ -401,7 +401,7 @@ return function(Epic: any)
 	-- And lets it fall.
 	LOOK.Downburst = function(c)
 		local look = Palette.of("Air", c.model)
-		local mid = c.foot * CFrame.new(0, 0, -4.5)
+		local mid = c.foot * CFrame.new(0, 0, -(c.ahead or 4.5))
 		local foot = mid.Position
 		local down = CFrame.lookAt(foot + UP * 17, foot, c.cf.LookVector)
 		Sfx.play(look.sound.crack, foot, 0.8)
@@ -622,7 +622,7 @@ return function(Epic: any)
 		Wind.star(look, on.Position, 7, 0.12)
 		-- the striker is the nearest body in front
 		local who, best = nil :: Model?, 16
-		for _, m in Anim.bodies() do
+		for _, m in c.foes or Anim.bodies() do
 			local to = (Anim.where(m) - c.root.Position) * FLAT
 			if m ~= c.model and to.Magnitude > 0.1 and to.Magnitude < best and to.Unit:Dot(dir) > 0.6 then who, best = m, to.Magnitude end
 		end
@@ -696,32 +696,41 @@ return function(Epic: any)
 		end
 		Tempo.after(time * 0.4, function() Wind.leaves(foot + UP * 3, 12, 8) end)
 	end
+	-- On the attacker's own screen contact runs just before the server's word that it hit, and with it the
+	-- film, so what is only for a miss waits that long.
+	local function missed(c: Ctx, fn: () -> ())
+		Tempo.after(0.1, function() if not Cine.active(c.model) and c.root.Parent then fn() end end)
+	end
 	LOOK.Skybreaker = function(c)
-		local look = Palette.of("Air", c.model)
-		local dir = c.cf.LookVector * FLAT
-		Aura.ghosts(c.model, 9)
-		skirt(look, c.foot.Position, 10, 2.8, 50, 0.9)
-		Scars.crack(c.foot, 5, 5, 330)
-		Scars.swept(c.foot, 30, 5)
-		for i = 0, 3 do Tempo.after(i * 0.06, function() if c.root.Parent then Wind.streaks(look, facing(c.root.Position - dir * 4, dir), 8, 2, 11, 120, 0.2, 2) end end) end
-		Tempo.after(0.24, function()
-			if not c.root.Parent then return end
-			local at = c.root.Position
-			cut(look, facing(at + UP, dir) * RISE, 5, 0.05, 0.5, 0.4, 1.3, 0.32, 1.5)
-			Wind.streaks(look, CFrame.lookAt(at - UP * 2, at + UP, -dir), 18, 2, 14, 110, 0.3)
-			for i = 0, 2 do Tempo.after(i * 0.05, function() for j = 0, 1 do Wind.arc(look, CFrame.new(at + UP * (4 + i * 7)) * LEFT, { r0 = 1, r1 = 6 + i, from = j / 2 + i * 0.2, sweep = 0.52, spin = 0.3, wide = 1, time = 0.36 }) end end) end
-			Sfx.play(look.sound.rush, at, 1.2)
+		missed(c, function()
+			local look = Palette.of("Air", c.model)
+			local dir = c.cf.LookVector * FLAT
+			Aura.ghosts(c.model, 9)
+			skirt(look, c.foot.Position, 10, 2.8, 50, 0.9)
+			Scars.crack(c.foot, 5, 5, 330)
+			Scars.swept(c.foot, 30, 5)
+			for i = 0, 3 do Tempo.after(i * 0.06, function() if c.root.Parent then Wind.streaks(look, facing(c.root.Position - dir * 4, dir), 8, 2, 11, 120, 0.2, 2) end end) end
+			Tempo.after(0.14, function()
+				if not c.root.Parent then return end
+				local at = c.root.Position
+				cut(look, facing(at + UP, dir) * RISE, 5, 0.05, 0.5, 0.4, 1.3, 0.32, 1.5)
+				Wind.streaks(look, CFrame.lookAt(at - UP * 2, at + UP, -dir), 18, 2, 14, 110, 0.3)
+				for i = 0, 2 do Tempo.after(i * 0.05, function() for j = 0, 1 do Wind.arc(look, CFrame.new(at + UP * (4 + i * 7)) * LEFT, { r0 = 1, r1 = 6 + i, from = j / 2 + i * 0.2, sweep = 0.52, spin = 0.3, wide = 1, time = 0.36 }) end end) end
+				Sfx.play(look.sound.rush, at, 1.2)
+			end)
 		end)
 	end
 	LOOK.StormEye = function(c)
-		local look = Palette.of("Air", c.model)
-		local s = Storm.rise(look, c.foot.Position, 16, 24)
-		Wind.reserve(if Quality.at(3) then 52 elseif Quality.at(2) then 36 else 24, 0.56)
-		Tempo.after(0.4, function() s.pull(0.14) end)
-		Tempo.after(0.56, s.burst)
-		skirt(look, c.foot.Position, 12, 3, 60, 0.9)
-		Scars.crack(c.foot, 8, 6, 360)
-		Wind.haze(look, c.foot.Position, 10, 6)
+		missed(c, function()
+			local look = Palette.of("Air", c.model)
+			local s = Storm.rise(look, c.foot.Position, 16, 24)
+			Wind.reserve(if Quality.at(3) then 52 elseif Quality.at(2) then 36 else 24, 0.56)
+			Tempo.after(0.4, function() s.pull(0.14) end)
+			Tempo.after(0.56, s.burst)
+			skirt(look, c.foot.Position, 12, 3, 60, 0.9)
+			Scars.crack(c.foot, 8, 6, 360)
+			Wind.haze(look, c.foot.Position, 10, 6)
+		end)
 	end
 
 	---------------------------------------------------------------- A guard that holds
