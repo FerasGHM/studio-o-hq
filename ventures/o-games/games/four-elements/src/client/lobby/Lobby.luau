@@ -18,13 +18,14 @@ local World = require(script.Parent.World)
 local screens = script.Parent.screens
 local Settings = require(screens.Settings)
 local Emotes = require(screens.Emotes)
+local Pick = require(screens.Pick)
 local Lobby = {}
 local WAIT = 12 -- seconds to wait for the move to the prologue before opening the lobby instead
 
 Lobby.Screens = {
 	menu = require(screens.Menu), play = require(screens.Play), sets = require(screens.Sets), skills = require(screens.Skills), story = require(screens.Story),
 	guardians = require(screens.Guardians), quests = require(screens.Quests), profile = require(screens.Profile), settings = Settings,
-	party = require(screens.Party), emotes = Emotes,
+	party = require(screens.Party), emotes = Emotes, pick = Pick,
 } :: { [string]: any }
 
 function Lobby.start()
@@ -56,6 +57,7 @@ function Lobby.start()
 	Home.start()
 	Nav.open()
 	Guide.start()
+	if Pick.pending() then Panel.open("pick") end
 	if Save.lost() then Home.toast(Text.get("lobby.lost")) end
 end
 return Lobby
