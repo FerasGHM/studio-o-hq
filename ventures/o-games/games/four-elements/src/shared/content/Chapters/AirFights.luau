@@ -46,6 +46,13 @@ local function arms(stage: any, me: any): any
 	if math.abs(me.x) > 8 and math.abs(foe.z - CROSS) < 8 and foe.x * me.x > 0 or math.abs(mz) > 8 and math.abs(foe.x) < 8 and (foe.z - CROSS) * mz > 0 then return nil end
 	return { x = 0, z = CROSS, act = "stand" }
 end
+-- Off a plank's edge or out on an arm, the test player first goes back to the middle line.
+local function line(_stage: any, me: any): any
+	if me.y > Y + 3 then return nil end
+	if math.abs(me.x) > 2.5 and (me.z < -34 and me.z > -56 or me.z < -109 and me.z > -128) then return { x = 0, z = me.z, act = "stand", now = true } end
+	if math.abs(me.x) > 7 and math.abs(me.z - CROSS) < 9 then return { x = 0, z = CROSS, act = "stand", now = true } end
+	return nil
+end
 local rooftops = {
 	id = "Air2", temple = "Air", index = 2, kind = "fight", name = "story.Air2.name", map = "Air/Rooftops", sky = "evening", bottom = BOTTOM, solids = solids,
 	start = { at(0, 30), at(4, 30) }, goal = {}, lines = {}, reward = { essence = 300, items = {} },
@@ -56,19 +63,19 @@ local rooftops = {
 			{ { kind = "Warden", count = 2, at = { at(-4, -16), at(4, -16) } }, { kind = "Brawler", at = { at(0, -28) } } },
 			{ { kind = "Dancer", count = 2, at = { at(-3, -12), at(3, -24) } }, { kind = "Thrower", at = { at(0, -33) } } },
 		} },
-		{ objective = "story.Air2.2", route = { at(0, 0), at(0, -34), at(0, -58) }, reach = { x = 0, y = Y, z = -58, r = 6 }, spots = { { x = 0, y = Y, z = -30, r = 8 }, { x = 0, y = Y, z = -58, r = 6 } } },
+		{ objective = "story.Air2.2", solve = line, route = { at(0, 0), at(0, -34), at(0, -58) }, reach = { x = 0, y = Y, z = -58, r = 6 }, spots = { { x = 0, y = Y, z = -30, r = 8 }, { x = 0, y = Y, z = -58, r = 6 } } },
 		{ objective = "story.Air2.3", each = Parts.within(at(0, PAIR), 44, 56), say = { "story.Air2.c" }, checkpoint = true, at = { at(-12, -62), at(12, -62) }, hint = "story.Air2.hint", solve = cross, waves = {
 			{ { kind = "Thrower", count = 2, at = { at(-13, -104), at(13, -104) } }, { kind = "Brawler", count = 1, at = { at(13, -90) } } },
 			{ { kind = "Dancer", count = 2, at = { at(-13, -100), at(13, -100) } }, { kind = "Thrower", at = { at(13, -78) } } },
 			{ { kind = "Hawk", count = 2, at = { at(-13, -90), at(13, -90) } }, { kind = "Warden", at = { at(-13, -100) } } },
 		} },
-		{ objective = "story.Air2.2", route = { at(0, -58), at(9, -60), at(11, -100), at(0, -106), at(0, -122), at(0, -133), at(0, -146) }, reach = { x = 0, y = Y, z = -146, r = 6 }, spots = { { x = 0, y = Y, z = -106, r = 6 }, { x = 0, y = Y, z = -146, r = 6 } } },
+		{ objective = "story.Air2.2", solve = line, route = { at(0, -58), at(9, -60), at(11, -100), at(0, -106), at(0, -122), at(0, -133), at(0, -146) }, reach = { x = 0, y = Y, z = -146, r = 6 }, spots = { { x = 0, y = Y, z = -106, r = 6 }, { x = 0, y = Y, z = -146, r = 6 } } },
 		{ objective = "story.Air2.4", each = Parts.within(at(0, CROSS), 66, 66), say = { { who = WREN, key = "story.Air2.d" } }, checkpoint = true, at = { at(0, -146), at(4, -146) }, hint = "story.Air2.hint2", solve = arms, waves = {
 			{ { kind = "WindDancer", count = 2, at = { at(-26, CROSS), at(26, CROSS) } } },
 			{ { kind = "Thrower", count = 2, at = { at(-28, CROSS), at(28, CROSS) } }, { kind = "Brawler", count = 2, at = { at(0, CROSS - 26), at(0, CROSS - 18) } } },
 			{ { kind = "WindDancer", count = 2, at = { at(-26, CROSS), at(0, CROSS - 26) } }, { kind = "Hawk", at = { at(26, CROSS) } } },
 		} },
-		{ objective = "story.Air2.2", say = { { who = WREN, key = "story.Air2.f" } }, route = { at(0, CROSS), at(0, -200), at(0, -218), at(0, -232) }, reach = { x = 0, y = Y, z = -231, r = 6 }, spots = { { x = 0, y = Y, z = -198, r = 6 }, { x = 0, y = Y, z = -230, r = 6 } } },
+		{ objective = "story.Air2.2", solve = line, say = { { who = WREN, key = "story.Air2.f" } }, route = { at(0, CROSS), at(0, -200), at(0, -218), at(0, -232) }, reach = { x = 0, y = Y, z = -231, r = 6 }, spots = { { x = 0, y = Y, z = -198, r = 6 }, { x = 0, y = Y, z = -230, r = 6 } } },
 		-- Wide but shallow: the danger is behind you.
 		{ objective = "story.Air2.5", each = Parts.within(at(0, -232), 44, 14), checkpoint = true, at = { at(0, -231), at(4, -231) }, hint = "story.Air2.hint3", waves = {
 			{ { kind = "Warden", at = { at(-14, -232) } }, { kind = "Dancer", at = { at(14, -232) } } },

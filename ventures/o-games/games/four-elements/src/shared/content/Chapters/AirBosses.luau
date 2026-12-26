@@ -271,8 +271,8 @@ local twinDancers = {
 	start = YARD, goal = {}, lines = {}, reward = { essence = 600, items = { "look:TwinSpin" } },
 	steps = {
 		{ objective = "story.Air8.1", say = { "story.Air8.a" }, at = YARD, spawns = { { x = -30, z = -30 }, { x = 30, z = -30 }, { x = 0, z = -40 } }, hint = "story.Air8.hint1", waves = {
-			{ { kind = "WindDancer", count = 2 } },
-			{ { kind = "WindDancer", count = 1 }, { kind = "Thrower", count = 2 } },
+			{ { kind = "WindDancer", count = 2, hp = 42 } },
+			{ { kind = "WindDancer" }, { kind = "Thrower" }, { kind = "Brawler" } },
 		}, after = { { who = WREN, key = "story.Air8.b" } } },
 		{
 			objective = "story.Air8.2", say = { { who = "story.boss.Aeli", key = "story.Air8.c" }, { who = "story.boss.Oela", key = "story.Air8.d" } }, checkpoint = true, at = YARD, hint = "story.Air8.hint2",
