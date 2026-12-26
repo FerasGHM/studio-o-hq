@@ -60,12 +60,77 @@ local owners: { [number]: number } = {} -- who fired each projectile
 local UPWARD = Grand.UPWARD
 
 local acting: { [number]: any } = {} -- the move each fighter is in the middle of
+---------------------------------------------------------------- Being hit
+local WHITE = Color3.new(1, 1, 1)
+local used: { [number]: { [string]: number } } = {} -- skills that already hit this fighter in the running combo
+local rose: { [number]: boolean } = {} -- whose move began in the air
+local burns: { [number]: { hp: number, lost: number, next: number } } = {}
+local look = RaycastParams.new()
+look.FilterType, look.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+-- From the one who struck towards the one who was hit, level.
+local function awayFrom(id: number, from: number): Vector3
+	local a, b = rootOf(id), rootOf(from)
+	local to = if a and b then (a.Position - b.Position) * Vector3.new(1, 0, 1) else Vector3.zero
+	return if to.Magnitude > 0.1 then to.Unit elseif b then b.CFrame.LookVector else Vector3.zAxis
+end
+-- Another machine moves this body, so its push would show late: draw it at once (fx/Lead).
+local function push(id: number, from: number, speed: number, lift: number)
+	local f, root = match.fighters[id], rootOf(id)
+	if id == match.you or not root then return end
+	local dir = awayFrom(id, from) * (if speed < 0 then -1 else 1)
+	local all = {}
+	for _, x in match.fighters do if x.model then table.insert(all, x.model) end end
+	look.FilterDescendantsInstances = all
+	local wall = workspace:Raycast(root.Position, dir * 27, look)
+	local room = if wall then math.max(0, wall.Distance - 1.5) else 27
+	local source = rootOf(from)
+	if speed < 0 and source then room = math.min(room, math.max(0, ((source.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude - 4)) end
+	Anim.push(f.model, dir * math.abs(speed) + Vector3.new(0, lift, 0), math.max(0, root.Position.Y - levelAt(root.Position) - 3.1), room)
+end
+-- The push of a landed blow. The same skill twice in one combo does not push again (rules/Fight.land).
+local function shove(e: any)
+	if e.stun <= 0 then return end -- a solid enemy never moves
+	local def = Moves.ById[e.move]
+	if e.combo <= 1 or not used[e.id] then used[e.id] = {} end
+	local speed = 0
+	if def then
+		local last = used[e.id][e.move]
+		if last and os.clock() - last > 1.5 then return end
+		used[e.id][e.move] = last or os.clock()
+		speed = Moves.resolve(def, rose[e.from] == true).push
+	else
+		for _, chain in Moves.Strikes do for _, m in chain do if m.id == e.move then speed = Moves.resolve(m, rose[e.from] == true).push end end end
+	end
+	push(e.id, e.from, speed, e.lift)
+end
+-- Standing in fire costs health without a blow: it licks at the legs and stings twice a second.
+local function burn(id: number, x: any)
+	local b = burns[id]
+	if not x.burn or x.state == "dead" then burns[id] = nil; return end
+	if not b then b = { hp = x.hp, lost = 0, next = 0 }; burns[id] = b end
+	b.lost += math.clamp(b.hp - x.hp, 0, 3)
+	b.hp = x.hp
+	local f, root = match.fighters[id], rootOf(id)
+	if not root or os.clock() < b.next then return end
+	b.next = os.clock() + 0.5
+	local foot = floorAt(root.Position)
+	Grand.body(CFrame.new(foot + Vector3.new(0, 0.6, 0)) * UPWARD, "Fire", 5, 1.3, 9, 30, 0.4, 6)
+	Grand.sparks(CFrame.new(foot + Vector3.new(0, 1, 0)) * UPWARD, "Fire", 5, 16, 40)
+	Anim.recoil(f.model, 0.7)
+	Fx.flash(f.model, Ui.TINT.Fire, 0.25, 2.4)
+	if b.lost >= 1 then
+		Fx.number(root.Position, tostring(math.floor(b.lost)), Ui.TINT.Fire, false)
+		b.lost -= math.floor(b.lost)
+	end
+end
+
 local handlers: { [string]: (any) -> () } = {
 	move = function(e)
 		-- Every move names its element, so the aura can never lag a swap.
 		local mover = match.fighters[e.id]
 		if mover then Aura.element(mover.model, e.element); Anim.element(mover.model, e.element) end
 		local f, root = match.fighters[e.id], rootOf(e.id)
+		rose[e.id] = e.air
 		if not root then return end
 		Anim.move(f.model, e.move, e.air, e.startup, e.active, e.recovery)
 		Fx.trails(f.model, e.element, e.startup + e.active + 0.08)
@@ -130,7 +195,9 @@ local handlers: { [string]: (any) -> () } = {
 		end
 		Anim.freeze(f.model, stop, if e.heavy then 0.35 else 0.18, 0.045)
 		Anim.freeze(from.model, stop)
-		Fx.flash(f.model, Color3.new(1, 1, 1), 0.09)
+		Fx.flash(f.model, WHITE, 0.16, if e.heavy then 5 else 3.5)
+		shove(e)
+		Anim.jolt(f.model, awayFrom(e.id, e.from) * (if e.heavy then 0.9 else 0.6))
 		local source = rootOf(e.from)
 		local away = if source then (root.Position - source.Position) * Vector3.new(1, 0, 1) else Vector3.zero
 		Epic.impact(root.Position + Vector3.new(0, 0.6, 0) - (if away.Magnitude > 0.1 then away.Unit else Vector3.zero), away + Vector3.new(0, e.lift * 0.06, 0), e.element, e.heavy)
@@ -161,6 +228,13 @@ local handlers: { [string]: (any) -> () } = {
 	blocked = function(e)
 		local root = rootOf(e.id)
 		if root then MoveFx.sparks(root.CFrame * CFrame.new(0, 0.6, -1.6) * CFrame.Angles(0, math.pi, 0), "Air", 10, 40, 50); Sfx.play("block", root.Position) end
+		if not root then return end
+		-- Holding a guard still costs a little health: the arms give and the body rocks back.
+		local f, s = match.fighters[e.id], match.states and match.states[e.id]
+		Anim.recoil(f.model, 1)
+		Anim.jolt(f.model, awayFrom(e.id, e.from) * 0.5)
+		Fx.flash(f.model, WHITE, 0.12, 2)
+		if s and s.state == "guard" then push(e.id, e.from, 16, 0) end
 	end,
 	guardbreak = function(e)
 		local root = rootOf(e.id)
@@ -215,6 +289,7 @@ local handlers: { [string]: (any) -> () } = {
 		if not yours then
 			-- Two others are in their scene. You keep your own camera and see them from outside.
 			local root = rootOf(e.id)
+			Anim.settle(match.fighters[e.id].model)
 			Anim.play(match.fighters[e.id].model, "gut", 0.1, e.time, 0.3, true)
 			Aura.surge(match.fighters[e.from].model, e.time)
 			if root then Grand.blast(floorAt(root.Position) + Vector3.new(0, 1.5, 0), e.element, 7, floorAt(root.Position).Y); Sfx.play(e.element .. "Ult", root.Position) end
@@ -227,14 +302,24 @@ local handlers: { [string]: (any) -> () } = {
 		local root = rootOf(e.id)
 		if yours then Cine.beat(e.n, e.of) end
 		if not root then return end
+		if not yours then
+			-- Seen from outside there is no scene: every blow throws the body the other way.
+			local m = match.fighters[e.id].model
+			Anim.play(m, if e.n == e.of then "gut" elseif e.n % 2 == 1 then "hurtR" else "hurtL", 0.05, 0.14, 0.4, true)
+			Anim.freeze(m, 0.1, 0.35, 0.045)
+			Anim.jolt(m, awayFrom(e.id, e.from) * 1.1)
+			Epic.impact(root.Position + Vector3.new(0, 0.6, 0), awayFrom(e.id, e.from), Moves.ById[e.move].element, false)
+		end
 		local torso = match.fighters[e.id].model:FindFirstChild("UpperTorso") or root
 		Fx.number(torso.Position, tostring(math.max(1, math.floor(e.damage + 0.5))), if e.id == match.you then Color3.fromRGB(255, 120, 110) else Ui.PAPER, true)
-		Fx.flash(match.fighters[e.id].model, Color3.new(1, 1, 1), 0.12)
+		Fx.flash(match.fighters[e.id].model, WHITE, 0.16, if yours then 1.4 else 4)
 		Sfx.play("slam", torso.Position, 0.85 + e.n * 0.05)
 	end,
 	cineend = function(e)
 		if yours then Cine.finish() end
 		Anim.play(match.fighters[e.id].model, "fly", 0.05, 0.4, 0.4, true)
+		local def = Moves.ById[e.move]
+		if def then push(e.id, e.from, def.push, def.lift) end
 		Anim.stop(match.fighters[e.from].model)
 	end,
 	swap = function(e)
@@ -310,6 +395,7 @@ local handlers: { [string]: (any) -> () } = {
 	respawn = function(e)
 		local f, root = match.fighters[e.id], rootOf(e.id)
 		acting[e.id] = nil
+		Anim.settle(f.model)
 		Anim.stop(f.model)
 		Aura.element(f.model, f.elements[1])
 		if root then
@@ -394,6 +480,7 @@ function Show.snapshot(s: any, raised: boolean)
 	for i, x in s do
 		local model = match and match.fighters[i] and match.fighters[i].model
 		if model then
+			burn(i, x)
 			Aura.power(model, math.clamp(x.ult / 100, 0, 1))
 			Anim.guard(model, x.state == "guard" or (i == match.you and raised))
 		end
@@ -438,6 +525,9 @@ function Show.open(info: any)
 	table.clear(waiting)
 	table.clear(acting)
 	table.clear(owners)
+	table.clear(used)
+	table.clear(rose)
+	table.clear(burns)
 	local n = 0
 	for _ in info.fighters do n += 1 end
 	match.many = n > 2 or info.mode == "brawl"
@@ -459,7 +549,7 @@ local function undress(model: Model)
 	Anim.detach(model); Aura.detach(model); Face.detach(model); Grand.keep(model, false); Fx.unline(model)
 end
 function Show.leave(id: number)
-	acting[id] = nil
+	acting[id], used[id], rose[id], burns[id] = nil, nil, nil, nil
 	local f = match and match.fighters[id]
 	if not f or not f.model then return end
 	if Cine.holds(id) then Cine.finish() end
