@@ -12,6 +12,7 @@ World.__index = World
 World.modes = table.clone(Modes.ById) :: any
 World.modes.brawlBots = Modes.Brawl.bots
 World.rules = Modes.Queue
+World.spots = { { id = "quick" }, { id = "duel" }, { id = "duel2", mode = "duel" }, { id = "pc" }, { id = "2v2" }, { id = "3v3" }, { id = "brawl" }, { id = "brawl2", mode = "brawl" } }
 
 function World.new(seed: number, options: { fail: number?, slow: number? }?)
 	local o: any = options or {}
@@ -214,7 +215,7 @@ function World.lobby(self: any): any
 		toast = function(p, key) table.insert(p.toasts, key) end,
 		log = function(_, info) table.insert(lobby.logs, info) end,
 		hold = Open.hold, taken = Open.taken, list = Open.list, keep = Open.KEEP,
-	}, World.modes, World.rules, { Skills = Skills, Moves = Moves }, self.rng)
+	}, World.modes, World.rules, { Skills = Skills, Moves = Moves }, self.rng, World.spots)
 	lobby.store = shared
 	table.insert(self.lobbies, lobby)
 	self:at(self.rng:NextNumber(0, 0.25), function() while not lobby.dead do lobby.desk:tick(); self:wait(0.25) end end)
