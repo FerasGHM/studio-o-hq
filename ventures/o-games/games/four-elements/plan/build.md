@@ -138,7 +138,7 @@ Studio runs only on Feras's Mac, so Studio time is the scarce thing. Rules:
 - The Mac has to be awake with Studio open and signed in. When it is not, Studio work waits and headless work carries on.
 
 ### Stage 2: the gate
-The integration owner's combined build passes every test; the Auditor's blind check passes; a private test with real players (Feras, his niece, invited friends); numbers tuned from what they do. The four weak points listed in fight.md and modes.md are re-measured here.
+The integration owner's combined build passes every test; the Auditor's blind check passes; a private test with real players (Feras, his niece, invited friends); numbers tuned from what they do. The weak points listed in fight.md are re-measured here.
 
 ### Stage 3: release
 Feras's own steps (ID verification, 2FA, the fee or subscription, the maturity questionnaire, turning on public access), then public to 16+ and the 100 engaged plays that open the game to all ages.
