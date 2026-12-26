@@ -37,7 +37,7 @@ function Lobby.start()
 	Nav.start() -- listens from the start, so no message about the battle spots is missed
 	Save.load()
 	Settings.apply()
-	Market.start()
+	Market.start(Panel)
 	Emotes.start()
 	if not Save.data() then Choice.run() end
 	-- The prologue comes first. When it cannot open, the lobby does, and the mentor offers it there.

@@ -19,9 +19,16 @@ end
 do
 	local w, P = start({ mode = "duel", arena = "TidewatchPools", people = 2, sets = 2, seed = 4 })
 	w.run(14)
+	w.server.load("shared/api/Net").Toast:FireClient(P[1], "platform.modeOff")
+	w.run(0.2)
 	shoot(w, "duel")
 	w.run(300, Room.over(w, P[1])); w.run(6)
 	shoot(w, "result")
+end
+do -- the setting "Buttons in battle: Big"
+	local w = start({ mode = "duel", arena = "TidewatchPools", people = 2, sets = 2, seed = 4, big = true })
+	w.run(14)
+	shoot(w, "big")
 end
 do
 	local w, P = start({ mode = "3v3", arena = "SkyhavenGarden", people = 3, sets = 2, seed = 5 })

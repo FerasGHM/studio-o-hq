@@ -32,6 +32,8 @@ function Kit.put(k: Kit, size: Vector3, cf: CFrame, color: Color3, material: Enu
 	local solid = if o.solid ~= nil then o.solid else tier == 1
 	p.CanCollide = solid
 	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	-- Neon shines well beyond the colour it is given; this keeps orange from turning yellow.
+	if material == M.Neon then color = color:Lerp(Color3.new(), 0.28) end
 	p.Size, p.CFrame, p.Color, p.Material = size, cf, color, material
 	p.CastShadow = if o.shadow ~= nil then o.shadow else tier == 1 and material ~= M.Neon and math.max(size.X, size.Y, size.Z) > 5
 	if o.t then p.Transparency = o.t end
@@ -137,7 +139,7 @@ function Kit.tree(k: Kit, f: CFrame, x: number, y: number, o: number, h: number,
 		local a = i * 1.257 + rng:NextNumber()
 		local r = h * rng:NextNumber(0.36, 0.5)
 		local reach = if i == 5 then 0 else h * 0.26
-		Kit.egg(k, f, x + bend + math.cos(a) * reach, y + h * (if i == 5 then 1.18 else rng:NextNumber(0.84, 0.98)), o + bend * 0.4 + math.sin(a) * reach, r * 1.25, r * 0.9, r * 1.25, leaf:Lerp(light, rng:NextNumber(0, if i == 5 then 1 else 0.6)), M.Grass, { solid = false, d = if i > 3 and i < 5 then 2 else 1 })
+		Kit.egg(k, f, x + bend + math.cos(a) * reach, y + h * (if i == 5 then 1.18 else rng:NextNumber(0.84, 0.98)), o + bend * 0.4 + math.sin(a) * reach, r * 1.25, r * 0.9, r * 1.25, leaf:Lerp(light, rng:NextNumber(0, if i == 5 then 1 else 0.6)), M.SmoothPlastic, { solid = false, d = if i > 3 and i < 5 then 2 else 1 })
 	end
 end
 

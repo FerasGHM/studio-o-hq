@@ -47,6 +47,17 @@ for _, f in files do
 end
 C.that("shared code uses no Roblox and loads", #dirty == 0, if #dirty > 0 then table.concat(dirty, "\n") else nil)
 
+-- Without a lighting technology in the file, Studio takes it for one from before 2024, converts it on
+-- every opening and says so in a window. Voxel with the Retro tone is what that conversion gives.
+do
+	local missing = {}
+	for _, f in { "lobby/default", "match/default", "match/test", "story/default" } do
+		local s = fs.readFile("places/" .. f .. ".project.json")
+		if not (string.find(s, '"Technology": "%w+"') and string.find(s, '"TonemapperPreset": "%w+"')) then table.insert(missing, f) end
+	end
+	C.that("every place names its lighting", #missing == 0, table.concat(missing, " "))
+end
+
 -- Every require in every place leads to a module that exists there.
 for _, place in { "lobby", "match", "story", "Test" } do
 	local path = "build/" .. place .. ".rbxl"
@@ -73,12 +84,13 @@ for _, place in { "lobby", "match", "story", "Test" } do
 			return at
 		end
 		for line in string.gmatch(s.Source, "[^\n]+") do
-			local name, value = string.match(line, "^local (%w+) = ([%w%._:%(%)\"]+)$")
+			local name, value = string.match(line, "^%s*local (%w+) = ([%w%._:%(%)\"]+)$")
 			if name and value and not string.find(value, "require") then names[name] = resolve(value) end
 			if string.match(line, "^%s*%-%-") then continue end
 			for want in string.gmatch(line, "require(%b())") do
 			want = string.sub(want, 2, -2)
-			if want == "dev" then continue end
+			-- A module picked while the game runs (a map, a boss) is a plain variable; the tests of its stream load it.
+			if string.match(want, "^%l%w*$") and not names[want] then continue end
 			n += 1
 			local got: any
 			local text = string.match(want, '^"(.-)"$')

@@ -10,14 +10,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage.Shared
+local Bus = require(Shared.api.Bus)
 local Moves = require(Shared.rules.Moves)
 local Text = require(Shared.api.Text)
 local K = require(Shared.content.FightRules)
 local Icon = require(script.Parent.Icon)
+local Save = require(script.Parent.Save)
 local Ui = require(script.Parent.Ui)
 local Hud = {}
 local KEYS = { strike = "Click", guard = "F", dash = "Q", jump = "Space", skill1 = "E", skill2 = "R", skill3 = "C", ult = "G" }
 local MATE, ENEMY, VIOLET, LOW = Color3.fromRGB(120, 200, 255), Color3.fromRGB(255, 110, 92), Color3.fromRGB(196, 178, 255), Color3.fromRGB(255, 92, 84)
+local BIG = 1 -- the saved setting `controls`: 0 normal, 1 big
 Hud.MATE, Hud.ENEMY = MATE, ENEMY
 
 local gui: ScreenGui? = nil
@@ -105,7 +108,7 @@ local function side(top: Instance, right: boolean): any
 	local f = Ui.make("Frame", top, { BackgroundTransparency = 1, AnchorPoint = Vector2.new(if right then 0 else 1, 0), Position = UDim2.new(0.5, if right then 50 else -50, 0, 0), Size = UDim2.new(0.34, 0, 1, 0) })
 	local at = if right then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
 	local r: any = { frame = f, right = right }
-	r.name = Ui.text(f, "", 15, { TextStrokeTransparency = 0.6, TextXAlignment = at, TextTruncate = Enum.TextTruncate.AtEnd, TextWrapped = false })
+	r.name = Ui.text(f, "", 15, { Position = UDim2.fromScale(if right then 0.4 else 0, 0), Size = UDim2.new(0.6, 0, 0, 20), TextStrokeTransparency = 0.6, TextXAlignment = at, TextTruncate = Enum.TextTruncate.AtEnd, TextWrapped = false })
 	r.badge = Ui.make("Frame", f, { BackgroundTransparency = 1, Size = UDim2.fromOffset(18, 18), Position = UDim2.fromOffset(0, 1), Visible = false })
 	Icon.draw(r.badge, "Bot", Ui.PAPER, 18)
 	r.hp, r.ghost = bar(f, UDim2.fromOffset(0, 23), UDim2.new(1, 0, 0, 20), Ui.PAPER, right)
@@ -126,6 +129,17 @@ local function side(top: Instance, right: boolean): any
 	return r
 end
 
+-- The setting "Buttons in battle: Big": a fifth larger on a touch screen, or as much of it as fits
+-- below the bars at the top. Called again when the save arrives or the screen turns.
+local function sizePad()
+	if not ref.padSize then return end
+	local d = Save.data()
+	local big = UserInputService.TouchEnabled and d ~= nil and d.settings.controls == BIG
+	local tall = if #ref.sets > 1 then 344 else 292 -- with or without the set tabs above the skills
+	ref.padSize.Scale = if big then math.clamp((workspace.CurrentCamera.ViewportSize.Y - 76) / (tall * ref.padUsual.Scale), 1, 1.2) else 1
+end
+Bus.on("profile", sizePad)
+
 function Hud.open(info: any)
 	Hud.close()
 	local g = Ui.make("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "FightHud", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets })
@@ -138,7 +152,7 @@ function Hud.open(info: any)
 	ref.me.name.Text = you.name
 	ref.foe.frame.Visible = false
 	-- Your opponent's escape: lit when they can break out of your next combo.
-	local esc = Ui.make("Frame", ref.foe.frame, { Position = UDim2.new(0, 0, 0, 61), Size = UDim2.new(0.37, 0, 0, 14), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.3 })
+	local esc = Ui.make("Frame", ref.foe.frame, { Position = UDim2.new(0, 0, 0, 2), Size = UDim2.new(0.37, 0, 0, 15), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.3 })
 	Ui.round(esc, 7)
 	Ui.text(esc, Text.get("match.escape"), 10, { Size = UDim2.fromScale(1, 1), TextWrapped = false })
 	ref.esc = esc
@@ -174,7 +188,7 @@ function Hud.open(info: any)
 		end
 	end
 
-	ref.combo = Ui.text(g, "", 44, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 34, if info.mode == "brawl" then 0.42 else 0.3, 0), Size = UDim2.fromOffset(300, 60), TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 0.5 })
+	ref.combo = Ui.text(g, "", 44, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 34, if info.mode == "brawl" or info.chapter then 0.46 else 0.3, 0), Size = UDim2.fromOffset(300, 60), TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 0.5 })
 	ref.banner = Ui.text(g, "", 74, { Font = Enum.Font.GothamBlack, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.32), Size = UDim2.new(1, 0, 0, 90), TextStrokeTransparency = 0.4 })
 	Ui.scale(ref.banner, 0.7)
 	ref.move = Ui.text(g, "", 26, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 0, 0.72, 0) })
@@ -184,9 +198,13 @@ function Hud.open(info: any)
 	ref.note = Ui.text(g, "", 24, { Font = Enum.Font.GothamBlack, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 0.66, 0), TextStrokeTransparency = 0.4, TextWrapped = false })
 
 	-- Strike under the thumb, movement beside it, skills in an arc above. Sizes hold 44 points or more on a phone.
-	local pad = Ui.make("Frame", g, { Name = "Pad", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(440, 420) })
-	ref.pad = pad
-	Ui.scale(pad, 0.74)
+	local place = Ui.make("Frame", g, { Name = "Pad", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(440, 420) })
+	ref.pad = place
+	ref.padUsual = Ui.scale(place, 0.74)
+	local pad = Ui.make("Frame", place, { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromScale(1, 1) })
+	ref.padSize = Ui.make("UIScale", pad, {})
+	ref.padUsual:GetPropertyChangedSignal("Scale"):Connect(sizePad)
+	sizePad()
 	action(pad, "strike", 98, 98, 124, Text.get("match.strike"), "strike", nil)
 	action(pad, "guard", 232, 60, 80, Text.get("match.guard"), "guard", nil)
 	action(pad, "jump", 322, 60, 76, Text.get("match.jump"), "jump", nil)
@@ -199,7 +217,7 @@ function Hud.open(info: any)
 	ref.tabs = {}
 	if #ref.sets > 1 then
 		for n, s in ref.sets do
-			local b = Ui.make("TextButton", pad, { Name = "Set" .. n, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -82 - (#ref.sets - n) * 146, 1, -326), Size = UDim2.fromOffset(136, 52), BackgroundColor3 = Ui.TINT[s.lead], Text = "", AutoButtonColor = true })
+			local b = Ui.make("TextButton", pad, { Name = "Set" .. n, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -82 - (#ref.sets - n) * 146, 1, -318), Size = UDim2.fromOffset(136, 48), BackgroundColor3 = Ui.TINT[s.lead], Text = "", AutoButtonColor = true })
 			Ui.round(b, 14)
 			local line = Ui.line(b, Ui.PAPER, 0)
 			for i, id in s.skills do
@@ -271,7 +289,7 @@ function Hud.target(f: any?)
 	r.name.Text = Hud.called(f)
 	r.badge.Visible = f.bot == true
 	r.badge.Position = UDim2.new(1, -18, 0, 0)
-	r.name.Size = UDim2.new(1, if f.bot then -24 else 0, 0, 20)
+	r.name.Size = UDim2.new(0.6, if f.bot then -24 else 0, 0, 20)
 	r.fresh = true -- the next state fills the bars at once instead of sliding from the last target's
 end
 

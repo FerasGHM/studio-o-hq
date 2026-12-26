@@ -31,8 +31,14 @@ do
 	local _, good, why = F.check({ nope = true, duel = "off" }, junk)
 	C.that("typing mistakes are refused, each with a reason", next(good) == nil and #why == n + 2, #why .. " of " .. n + 2)
 	C.that("a heavy attack cannot be made too quick to read, however it is written", #select(3, F.check(nil, { ["Skills.CinderKick.damage"] = 5, ["Skills.Undertow.startup"] = 0.34 })) == 1)
-	local _, _, half = F.check(nil, { ["Scaling.Legend.revives.2"] = 2.5 })
-	C.that("revives stay whole", #half == 1)
+	local Health = g.load("src/shared/content/Guardians/Health")
+	local usual = Health.EmberFox.Legend[3]
+	F.apply(F.check(nil, { ["GuardianHealth.EmberFox.Legend.3"] = usual + 70 }))
+	local live = Health.EmberFox.Legend[3]
+	F.apply(F.check(nil, {}))
+	C.that("a Guardian's health can be changed and put back", live == usual + 70 and Health.EmberFox.Legend[3] == usual)
+	local _, _, half = F.check(nil, { ["Scaling.Legend.revives.2"] = 2.5, ["GuardianHealth.EmberFox.Legend.3"] = usual + 0.5 })
+	C.that("revives and health stay whole", #half == 2)
 	local Scaling = g.load("src/shared/content/Guardians/Scaling")
 	local _, same = F.check(nil, { ["Scaling.Challenger.player.2"] = 0.8, ["Scaling.Champion.player.2"] = 0.9 })
 	C.that("two paths to one number cannot fight each other", Scaling.Challenger.player ~= Scaling.Champion.player or same["Scaling.Challenger.player.2"] == nil or same["Scaling.Champion.player.2"] == nil)
