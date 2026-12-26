@@ -119,7 +119,17 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 
 	local flat = (rb.Position - ra.Position) * Vector3.new(1, 0, 1)
 	local dir = if flat.Magnitude > 0.5 then flat.Unit else ra.CFrame.LookVector
-	local a, b = Vector3.new(ra.Position.X, floorY, ra.Position.Z), Vector3.new(rb.Position.X, floorY, rb.Position.Z)
+	-- The ground each of them really stands over: a story map's floor may be far above the arena's.
+	local rules = RaycastParams.new()
+	local bodies = {}
+	for _, f in fighters do if f.model then table.insert(bodies, f.model) end end
+	rules.FilterDescendantsInstances, rules.RespectCanCollide = bodies, true
+	local function ground(root: BasePart): Vector3
+		local hit = workspace:Raycast(root.Position, Vector3.new(0, -90, 0), rules)
+		local y = if hit and math.abs(hit.Position.Y - floorY) > 1 then hit.Position.Y + 0.15 else floorY
+		return Vector3.new(root.Position.X, y, root.Position.Z)
+	end
+	local a, b = ground(ra), ground(rb)
 	local side = dir:Cross(Vector3.yAxis)
 	-- Film from the side with more arena in it.
 	if ((a + b) / 2 + side * 20 - origin).Magnitude > ((a + b) / 2 - side * 20 - origin).Magnitude then side = -side end
@@ -165,6 +175,7 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 		over = true
 		if now and now.finish == finish then now = nil end
 		-- The last picture stays a moment longer, then the camera comes home.
+		Director.yield()
 		Tempo.after(0.3, function() if not now then Director.stop() end end)
 		local ha, hb = drawn("caster"), drawn("victim")
 		Tempo.run(0.28, function(k)

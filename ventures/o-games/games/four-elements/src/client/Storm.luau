@@ -66,7 +66,7 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number):
 		for k = 1, STEPS do
 			local x = Instance.new("Beam")
 			x.Attachment0, x.Attachment1 = b.spots[k - 1], b.spots[k]
-			x.LightEmission, x.LightInfluence, x.FaceCamera, x.Segments, x.Parent = 0.1, 0, true, 6, host
+			x.LightEmission, x.LightInfluence, x.FaceCamera, x.Segments, x.Parent = 0.1, 0, false, 14, host
 			b.beams[k] = x
 		end
 		table.insert(bands, b)
@@ -142,7 +142,7 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number):
 		for _, b in bands do
 			b.u = (b.u + b.fast * dt) % 1.15
 			b.q -= b.spin * (1 + tight) * dt
-			local long, last = 0.3, 0
+			local long, was = 0.3, { thick = 0, tone = night, clear = 1 }
 			for k = 0, STEPS do
 				local u = math.clamp(b.u - long * (1 - k / STEPS), 0, 1)
 				local q = b.q - k / STEPS * 3.4
@@ -151,19 +151,21 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number):
 				local u1 = math.clamp(u + long / STEPS * 0.1, 0, 1)
 				local q1, r1 = q - 0.34 / STEPS, wide(u1) * 1.18
 				local go = centre(u1) + V(math.cos(q1), 0, math.sin(q1)) * r1 - centre(u) - side * rr
-				b.spots[k].CFrame = CFrame.fromMatrix(centre(u) + side * rr, go.Unit, side)
+				-- A ribbon's width runs along its attachments' up: wound flat on the funnel, so pieces meet.
+				local along = go.Unit
+				b.spots[k].CFrame = CFrame.fromMatrix(centre(u) + side * rr, along, (Vector3.yAxis - along * along.Y).Unit)
+				-- Each piece begins with the width, colour and clearness the one before it ended with.
+				local face = side:Dot(near)
+				local thick = b.thick * (0.4 + u) * math.sin(k / STEPS * math.pi)
+				local tone = b.tone:Lerp(night, math.clamp(0.35 - face, 0, 0.8))
+				local clear = seen(math.clamp(0.42 - face * 0.4, 0.05, 1))
 				if k > 0 then
 					local x: Beam = b.beams[k]
 					local bend = 4 / 3 * math.tan(3.4 / STEPS / 4) * rr
-					x.CurveSize0, x.CurveSize1 = bend, bend
-					local function thick(j: number): number return b.thick * (0.4 + u) * math.sin(math.clamp(j / STEPS, 0, 1) * math.pi) end
-					x.Width0, x.Width1 = thick(k - 1), thick(k)
-					local face = side:Dot(near)
-					x.Color = flat(b.tone:Lerp(night, math.clamp(0.35 - face, 0, 0.8)))
-					local clear = seen(math.clamp(0.42 - face * 0.4, 0.05, 1))
-					x.Transparency = NumberSequence.new(if k == 1 then clear else last, clear)
-					last = clear
+					x.CurveSize0, x.CurveSize1, x.Width0, x.Width1 = bend, bend, was.thick, thick
+					x.Color, x.Transparency = ColorSequence.new(was.tone, tone), NumberSequence.new(was.clear, clear)
 				end
+				was = { thick = thick, tone = tone, clear = clear }
 			end
 		end
 		for _, x in rings do

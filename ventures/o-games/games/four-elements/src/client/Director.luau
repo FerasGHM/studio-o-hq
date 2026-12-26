@@ -22,6 +22,8 @@ function Director.play(path: Path, time: number, rank: number, fade: number?, ba
 	shot = { path = path, time = time, t = 0, fade = fade or 0.12, back = back or 0.26, rank = rank }
 end
 function Director.stop() if shot then shot.t = math.max(shot.t, shot.time) end end
+-- What is playing may run on until something new wants the picture.
+function Director.yield() if shot then shot.rank = -1 end end
 function Director.busy(): boolean return shot ~= nil end
 
 -- Called once a frame with the duel camera's own answer.
@@ -156,13 +158,27 @@ end
 -- The eyes of the one about to let go, then a cut to the floor behind them.
 function Director.face(by: Model, dir: Vector3, time: number, insert: number)
 	local side = dir:Cross(UP)
+	-- Where to stand so that nobody is between the lens and the face: in front if it is free,
+	-- else further round, or closer in.
+	local ways = { dir * 4.6 + side * 1.5, dir * 4.6 - side * 1.5, dir * 3 + side * 2 + UP * 1.5, dir * 3 - side * 2 + UP * 1.5, dir * 2.2 + side * 3 + UP * 1.9, dir * 2.2 - side * 3 + UP * 1.9 }
+	local rules = RaycastParams.new()
+	rules.FilterDescendantsInstances = { by }
+	local way: Vector3? = nil
+	local function stand(at: Vector3): Vector3
+		for _, w in ways do
+			if not workspace:Spherecast(at, 0.5, w * 1.1, rules) then return w end
+		end
+		return ways[5]
+	end
 	Director.play(function(k)
 		local t = k * time
 		local head = by:FindFirstChild("Head") :: BasePart?
 		local at = if head then head.Position else Anim.where(by) + UP * 1.5
 		if t < insert then
 			local x = t / insert
-			return at + dir * (4.6 - 1.1 * x) + side * (1.5 - 0.5 * x) - UP * 0.35, at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
+			local w = way or stand(at)
+			way = w
+			return at + w * (1 - 0.24 * x) - UP * 0.35, at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
 		end
 		return at - dir * 7 + side * 4 - UP * 2.4, at + dir * 8 + UP * 1.5, 12, 5
 	end, time, 8, 0.01, 0.12)

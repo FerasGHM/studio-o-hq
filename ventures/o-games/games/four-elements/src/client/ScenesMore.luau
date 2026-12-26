@@ -473,13 +473,18 @@ Cine.add("Tempest", {
 			local mid = s.from():Lerp(s.to(), 0.55)
 			return mid + s.side * (9.4 - 2.6 * k) - s.dir * (0.6 + 0.8 * k) + V(0, -2 + 0.3 * k, 0), mid + V(0, 0.8, 0), -4 - 4 * k, -7 + 3 * k
 		end },
-		{ t = 0.71, cam = function(k, s) -- the whole of it, floor to cloud
+		{ t = 0.67, cam = function(k, s) -- the whole of it, floor to cloud
 			return s.b + s.side * (20 + 3 * k) - s.dir * (6 - 3 * k) + V(0, 1.3 + 1.2 * k, 0), s.b + V(0, 10.5 + 2.5 * k, 0), 20, 5 - 3 * k
 		end },
-		{ t = 1.1, cam = function(k, s) -- close on the cut, then on the face as it spins
+		{ t = 1.1, cam = function(k, s) -- close on the cut
 			local at = s.to()
-			local x = part(k, 0.26, 0.42)
-			return at + s.side * (9 - 4.4 * x) - s.dir * (2 - 1.2 * x) + V(0, -2.6 + 3 * x, 0), at + V(0, 0.4 + 0.7 * x, 0), -6 - 12 * x, -10 + 16 * k
+			return at + s.side * (9 - 1.4 * k) - s.dir * (2 - 0.6 * k) + V(0, -2.6 + k, 0), at + V(0, 0.4, 0), -4 - 4 * k, -10 + 6 * k
+		end },
+		{ t = 1.26, cam = function(k, s) -- its face, held while the storm wheels behind it
+			local head = s.victim:FindFirstChild("Head") :: BasePart?
+			if not head then return s.to() + s.side * 6, s.to() end
+			local see = (head.CFrame.LookVector * V(1, 0.45, 1) + V(0, 0.12, 0)).Unit
+			return head.Position + see * (6.2 - 1.2 * k) + V(0, 0.2, 0), head.Position - V(0, 0.35, 0), -16, 8 - 14 * k
 		end },
 		{ t = 1.5, cam = function(k, s) -- under the knee, looking up into the cloud
 			local at = s.to()
@@ -488,7 +493,7 @@ Cine.add("Tempest", {
 		{ t = 1.84, cam = function(k, s) -- down with them
 			return s.b + s.side * 12 - s.dir * 4 + V(0, 2.4 + 15 * (1 - k) ^ 2, 0), s.to() - V(0, 1, 0), 14, -8
 		end },
-		{ t = LAND - 0.01, cam = function(k, s) -- held where they land, creeping in
+		{ t = LAND, cam = function(k, s) -- held where they land, creeping in
 			return s.b + s.side * (11.5 - 3.6 * k) - s.dir * (3.4 - 0.8 * k) + V(0, 1.5 + 0.3 * k, 0), s.b - s.dir * 0.4 + V(0, 2.3 - 0.4 * k, 0), 0 - 6 * k, -5 + 2 * k
 		end },
 		{ t = LET, cam = function(k, s) -- and back, to see it let go

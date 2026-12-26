@@ -15,7 +15,7 @@ local V, rnd, UPWARD = Vector3.new, math.random, Grand.UPWARD
 local function line(host: Instance, a: Attachment, b: Attachment, c0: Color3, c1: Color3, glow: number): Beam
 	local x = Instance.new("Beam")
 	x.Attachment0, x.Attachment1 = a, b
-	x.Color, x.LightEmission, x.LightInfluence, x.FaceCamera, x.Segments = ColorSequence.new(c0, c1), glow, 0, true, 14
+	x.Color, x.LightEmission, x.LightInfluence, x.FaceCamera, x.Segments = ColorSequence.new(c0, c1), glow, 0, true, 28
 	x.Parent = host
 	return x
 end
@@ -27,12 +27,21 @@ function Wind.arc(k0: Look, cf: CFrame, o: Arc, follow: (() -> CFrame)?)
 	local a, m, b = Grand.spot(host), Grand.spot(host), Grand.spot(host)
 	local tone, tail0 = if o.dark then k0.soft else k0.edge, if o.dark then k0.shade else k0.soft
 	local one, two = line(host, a, m, tail0, tone, 0.2), line(host, m, b, tone, tail0, 0.2)
+	-- Turned to the camera by hand: left to itself each half picks its own angle and they do not meet.
+	one.FaceCamera, two.FaceCamera = false, false
 	local half = o.sweep * math.pi
+	local eye, last = Vector3.zero, Vector3.zAxis
 	local function on(q: number, r: number): CFrame
-		return CFrame.fromMatrix(V(math.cos(q) * r, math.sin(q) * r, 0), V(-math.sin(q), math.cos(q), 0), Vector3.zAxis)
+		local at, along = V(math.cos(q) * r, math.sin(q) * r, 0), V(-math.sin(q), math.cos(q), 0)
+		local up = (eye - at):Cross(along)
+		up = if up.Magnitude > 0.05 then up.Unit else last
+		if up:Dot(last) < 0 then up = -up end
+		last = up
+		return CFrame.fromMatrix(at, along, up)
 	end
 	Tempo.run(o.time, function(k)
 		if follow then host.CFrame = follow() end
+		eye = host.CFrame:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position)
 		local fast = 1 - (1 - k) ^ 3
 		local r = o.r0 + (o.r1 - o.r0) * fast
 		local q = (o.from + o.spin * o.time * fast) * math.pi * 2
