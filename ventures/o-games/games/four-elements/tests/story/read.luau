@@ -41,6 +41,13 @@ function Read.problems(list: { any }): { string }
 				if s.quarry and not ids[s.quarry] then no("step " .. n .. ": no device " .. s.quarry) end
 			end
 			for _, id in st.all or st.order or {} do if not ids[id] then no("step " .. n .. ": no device " .. id) end end
+			if c.solids then
+				local course = Course.new(c.solids, if c.ground then function() return 0 end else nil)
+				for i, s in st.spawns or {} do
+					local y = course:floor(s.x, s.z, 0, s.y or 1e3)
+					if y and course:blocked(s.x, s.z, 0, y) then no("step " .. n .. ": enemies appear inside a wall at spawn " .. i) end
+				end
+			end
 			if (st.chase or st.ride) and not st.route then no("step " .. n .. " needs a route") end
 			if st.route and st.spots and c.solids then
 				for i, s in st.spots do

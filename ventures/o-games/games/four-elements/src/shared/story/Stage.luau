@@ -246,13 +246,13 @@ function Stage.stand(self: Stage_, p: Spot): any return { x = p.x, z = p.z, y = 
 function Stage.around(self: Stage_): Spot
 	local reach, up = (self.chapter.reach or 52) - 4, self:living()
 	local c = up[1] or self.safe[self.players[1].id]
-	for _ = 1, 12 do
-		local a, d = self.rng() * math.pi * 2, 22 + self.rng() * 10
+	for try = 1, 24 do
+		local a, d = self.rng() * math.pi * 2, (if try <= 12 then 22 else 8) + self.rng() * 10 -- nearer where there is little room
 		local x, z = c.x + math.cos(a) * d, c.z + math.sin(a) * d
 		local y = if math.abs(x) < reach and math.abs(z) < reach then self.course:floor(x, z, self.t, (c.y or 0) + 1) else nil -- on the player's own storey
-		if y and y > (c.y or 0) - 12 then return { x = x, y = y, z = z } end
+		if y and y > (c.y or 0) - 12 and not self.course:blocked(x, z, self.t, y) then return { x = x, y = y, z = z } end
 	end
-	return { x = math.clamp(c.x, -reach, reach), z = math.clamp(c.z + 20, -reach, reach) }
+	return { x = c.x, y = c.y, z = c.z } -- where someone stands, somebody else can stand
 end
 -- Where rising and following things are, for the screens.
 function Stage.sync(self: Stage_) self:say("clock", { t = self.t, flood = if self:air() then self.flood else nil, chase = if self.step.chase then self.chase else nil }) end

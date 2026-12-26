@@ -66,6 +66,7 @@ function Runner.play(o: any): any
 	local place = build(chapter, origin, first.start)
 	local since = os.clock()
 	while waiting > 0 and os.clock() - since < 15 do task.wait(0.05) end
+	for i = #members, 1, -1 do if not members[i].player.Parent then table.remove(members, i) end end -- gone while the place loaded
 	if #members == 0 then place:Destroy(); return nil end
 
 	local stage: any = nil
@@ -263,6 +264,7 @@ function Runner.start(ticket: Types.Ticket): any
 			end
 			if #list > 0 then
 				run = Runner.play({ chapter = chapter, players = list, over = function() task.delay(Runner.HOME, function() sendHome(Players:GetPlayers()) end) end })
+				for _, p in list do if run and not here[p] then run.leave(p) end end
 			end
 			if not run then sendHome(Players:GetPlayers()) end
 		end
