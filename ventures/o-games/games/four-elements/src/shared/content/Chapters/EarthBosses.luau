@@ -215,7 +215,7 @@ Bosses.knees = knees
 local stomp, stompTime = ring(54, 1.9, 5)
 local FIST: any = { id = "Fist", aim = "target", follow = 0.5, hit = circle(7), delay = 1.15, count = 2, gap = 0.95, opening = 1.8, damage = 17, guard = "perfect", knock = SMASH }
 local STOMP: any = { id = "Stomp", hit = stomp, active = stompTime, delay = 0.9, count = 2, gap = 1.35, opening = 1.8, damage = 9, jump = true, guard = "no", everyone = true, knock = { push = 26, lift = 18, stun = 0.6 } }
-local HAMMER: any = { id = "Hammer", aim = "target", follow = 0.6, hit = circle(11), delay = 1.5, opening = 3.6, damage = 24, guard = "perfect", knock = SMASH }
+local HAMMER: any = { id = "Hammer", aim = "target", follow = 0.6, hit = circle(11), delay = 1.5, opening = 3.6, damage = 21, guard = "perfect", knock = SMASH }
 local function with(a: any, more: any): any
 	local out = table.clone(a)
 	for k, v in more do out[k] = v end

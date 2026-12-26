@@ -95,7 +95,7 @@ function Parts.dig(stage: any)
 			end },
 		}
 		bite.when = function(b: any) return left() == nil and b.data.foe:mayAttack() end
-		e.pattern.def.phases[1] = { untilHealth = 0, rest = 4, attacks = { dig, bite } }
+		e.pattern.def.phases[1] = { untilHealth = 0, rest = 5.5, attacks = { dig, bite } }
 	end
 end
 -- For the test player: a person looks at a new problem before acting. key names the problem.
@@ -124,7 +124,13 @@ function Parts.toPlate(stage: any, me: any, id: string, others: { string }): any
 end
 function Parts.inOrder(order: { string }): (any, any) -> any
 	return function(stage, me)
-		for _, id in order do if not stage.byId[id].on then return Parts.think(stage, me, id, 4) or Parts.toPlate(stage, me, id, order) end end
+		-- Something is coming for a pillar: be there when it comes up.
+		for _, e in stage.foes do
+			if e.f.state == "dead" or not e.digs then continue end
+			if not e.hidden then return { x = e.f.x, z = e.f.z, act = "fight" } end
+			if e.pattern.mode == "show" and e.prey and e.prey.on then return { x = e.prey.x + 4, z = e.prey.z, act = "stand" } end
+		end
+		for _, id in order do if not stage.byId[id].on then return Parts.think(stage, me, id, 3) or Parts.toPlate(stage, me, id, order) end end
 		return nil
 	end
 end

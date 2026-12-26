@@ -51,16 +51,16 @@ local function plate(id: string, x: number, z: number, opens: string, mark: stri
 end
 local bridgeSolids: { any } = {
 	{ x = 0, y = TOP, z = 126, w = 48, d = 44, h = 30, look = "rock" }, { x = 0, y = TOP, z = 41, w = 48, d = 40, h = 30, look = "rock" },
-	{ x = 0, y = TOP, z = -57, w = 48, d = 40, h = 30, look = "rock" }, { x = 0, y = TOP, z = -114, w = 28, d = 24, h = 30, look = "rock" }, { x = 0, y = TOP, z = -190, w = 48, d = 36, h = 30, look = "rock" },
+	{ x = 0, y = TOP, z = -57, w = 48, d = 40, h = 30, look = "rock" }, { x = 0, y = TOP, z = -120, w = 36, d = 28, h = 30, look = "rock" }, { x = 0, y = TOP, z = -193, w = 48, d = 36, h = 30, look = "rock" },
 }
 -- Low walls along the sides, so the only way off is forward.
-for _, s in { { 126, 44, 24 }, { 41, 40, 24 }, { -57, 40, 24 }, { -190, 36, 24 } } do
+for _, s in { { 126, 44, 24 }, { 41, 40, 24 }, { -57, 40, 24 }, { -120, 28, 18 }, { -193, 36, 24 } } do
 	for _, side in { -1, 1 } do table.insert(bridgeSolids, { x = side * (s[3] - 1), y = TOP + 3, z = s[1], w = 2, d = s[2], h = 3, look = "stone" }) end
 end
 for _, p in pillars({
 	{ "a1", 0, 94.5 }, { "a2", 5, 82.5 }, { "a3", 0, 70.5 },
 	{ "b1", 0, 11.5 }, { "b2", -7, 0 }, { "b3", 0, -12 }, { "b4", 6, -25 },
-	{ "c1", 0, -86 }, { "c2", -3, -95.5 }, { "d1", 0, -135 }, { "d2", 6, -146.5 }, { "d3", 0, -158.5 },
+	{ "c1", 0, -85.5 }, { "c2", -4, -97.5 }, { "d1", 0, -142.5 }, { "d2", 6, -154.5 }, { "d3", 0, -166.5 },
 }) do table.insert(bridgeSolids, p) end
 local function over(x: number, z: number, points: { { number } }, r: number): any
 	local route = {}
@@ -81,13 +81,13 @@ local function cross(points: { { number } }, more: any?): any
 end
 local function ledge(z: number): { any } return { { x = 0, y = TOP, z = z }, { x = 5, y = TOP, z = z } } end
 local bridge = {
-	id = "Earth2", temple = "Earth", index = 2, kind = "puzzle", name = "story.Earth2.name", map = "Earth/BrokenBridge", sky = "day", bottom = 12, reach = 215, goal = {}, lines = {},
+	id = "Earth2", temple = "Earth", index = 2, kind = "puzzle", name = "story.Earth2.name", map = "Earth/BrokenBridge", sky = "day", bottom = 12, reach = 220, goal = {}, lines = {},
 	start = ledge(140), reward = reward(300), solids = bridgeSolids,
 	devices = {
 		plate("p1", 14, 116, "a1", "1"), plate("p2", -14, 126, "a2", "2"), plate("p3", 8, 134, "a3", "3"),
 		plate("q1", -14, 34, "b1", "sun"), plate("q2", 13, 48, "b2", "leaf"), plate("q3", 14, 30, "b3", "wave"), plate("q4", -12, 52, "b4", "peak"),
 		plate("r1", 13, -48, "c1", "1"), plate("r2", -13, -64, "c2", "2"),
-		plate("s1", 9, -108, "d1", "wave"), plate("s2", -9, -119, "d2", "peak"), plate("s3", -9, -107, "d3", "sun"),
+		plate("s1", 12, -112, "d1", "wave"), plate("s2", -11, -128, "d2", "peak"), plate("s3", -12, -113, "d3", "sun"),
 	},
 	steps = {
 		{ objective = "story.Earth2.0", say = { "story.Earth2.a" }, spawns = { { x = -10, y = TOP, z = 112 }, { x = 10, y = TOP, z = 112 } }, waves = { { { kind = "Brawler", count = 1 }, { kind = "Dancer", count = 1 } } } },
@@ -103,9 +103,9 @@ local bridge = {
 			waves = { { { kind = "Dancer", count = 2 }, { kind = "Warden", count = 1 } } } },
 		-- First to the small rock in the middle, and from there the rest of the way.
 		raise("story.Earth2.5", "story.Earth2.hint1", { "r1", "r2" }, ledge(-44), { stream = { of = { { kind = "Burrower" } }, alive = 2, every = 9, first = 3 }, spawns = ledge(-57) }),
-		cross({ { 0, -75 }, { 0, -86 }, { -3, -95.5 }, { 0, -113 } }),
-		raise("story.Earth2.6", "story.Earth2.hint2", { "s1", "s2", "s3" }, ledge(-113), { say = { "story.Earth2.g" }, stream = { of = { { kind = "Burrower" } }, alive = 2, every = 9, first = 4 }, spawns = ledge(-114) }),
-		cross({ { 0, -124 }, { 0, -135 }, { 6, -146.5 }, { 0, -158.5 }, { 0, -186 } }, { after = { "story.Earth2.h" } }),
+		cross({ { 0, -75 }, { 0, -85.5 }, { -4, -97.5 }, { 0, -114 } }),
+		raise("story.Earth2.6", "story.Earth2.hint2", { "s1", "s2", "s3" }, ledge(-116), { say = { "story.Earth2.g" }, stream = { of = { { kind = "Burrower" } }, alive = 2, every = 9, first = 4 }, spawns = ledge(-120) }),
+		cross({ { 0, -132 }, { 0, -142.5 }, { 6, -154.5 }, { 0, -166.5 }, { 0, -190 } }, { after = { "story.Earth2.h" } }),
 	},
 }
 
@@ -335,7 +335,7 @@ local function weigh(i: number, at: { any }, pairs_: { any }, more: any): any
 	return s
 end
 local hall = {
-	id = "Earth6", temple = "Earth", index = 6, kind = "puzzle", name = "story.Earth6.name", map = "Earth/WeighingHall", sky = "hall", reach = 53, goal = {}, lines = {},
+	id = "Earth6", temple = "Earth", index = 6, kind = "puzzle", name = "story.Earth6.name", map = "Earth/WeighingHall", sky = "cave", reach = 53, goal = {}, lines = {},
 	ground = function(x: number, z: number): string
 		local px, pz = (x - 15.5) * 4, (z - 15.5) * 4
 		for _, r in ROOMS do for _, g in r.gravel or {} do if px > g[1] and px < g[2] and pz > g[3] and pz < g[4] then return "Sand" end end end
@@ -345,7 +345,7 @@ local hall = {
 	devices = {
 		ball("ball1", false), scale("scale1", 26, 38, "small"),
 		ball("ball2", false), ball("ball3", true), scale("scale2", 34, -8, "small"), scale("scale3", -14, 8, "big"), { id = "sluice2", kind = "lever", x = -50, z = 0, time = 14 },
-		ball("ball4", true), ball("ball5", false), ball("ball6", false), scale("scale4", 14, -30, "big"), scale("scale5", 46, -48, "small"), scale("scale6", 16, -48, "small"), { id = "sluice3", kind = "lever", x = -52, z = -36, time = 20 },
+		ball("ball4", true), ball("ball5", false), ball("ball6", false), scale("scale4", 14, -30, "big"), scale("scale5", 46, -48, "small"), scale("scale6", 16, -48, "small"), { id = "sluice3", kind = "lever", x = 6, z = -54, time = 20 },
 	},
 	steps = {
 		weigh(1, { { x = 0, z = 50 }, { x = 5, z = 50 } }, { { "ball1", "scale1" } }, { say = { "story.Earth6.a", "story.Earth6.b" }, stream = { of = { { kind = "Brawler" } }, alive = 1, every = 24, first = 12 }, spawns = { { x = 44, z = 46 }, { x = -44, z = 46 } } }),
@@ -378,7 +378,7 @@ local up = Parts.path(0, 20, 150, 26, 22, "rock")
 up:go(0, 1, -20, 7, 12, { move = { y = 3, time = 5 } }):go(8, 1, -14, 6, 12, { move = { y = 4, time = 4.6, at = 0.3 } }):go(-9, 1, -14, 6, 12, { move = { y = 4, time = 5.4, at = 0.6 } })
 up:go(-8, 1, -14, 6, 12, { move = { x = 6, time = 5 } }):go(9, 2, -13, 7, 10, { move = { y = 3, time = 4.4, at = 0.5 } }):go(4, 3, -15, 20, 12, { spot = true })
 -- The wrist: plates that break under a foot.
-for i = 1, 11 do up:go(if i % 4 < 2 then 9 else -9, 1.5, -8, 6, 6, { crumble = 0.9, look = "slate" }) end
+for i = 1, 11 do up:go(if i % 4 < 2 then 5 else -5, 1.5, if i == 1 then -14 else -11.5, 8, 8, { crumble = 0.9, look = "slate" }) end
 up:go(0, 1, -12, 18, 12, { spot = true })
 local handRoute, handSpots = up:cut()
 local handEnd = handRoute[#handRoute]
@@ -387,13 +387,13 @@ for i = 1, 24 do up:go(math.sin(i * 0.9) * 3, 2, -13, 16, if i % 4 == 0 then 13 
 local armRoute, armSpots = up:cut()
 local armEnd = armRoute[#armRoute]
 -- The elbow: ledges swing as the arm bends.
-for i = 1, 16 do up:go(if i % 2 == 0 then 6 else -4, 2.5, -10, 8, 8, { move = if i % 3 == 0 then { y = 5, time = 4 + i % 2 } else { x = if i % 2 == 0 then -8 else 8, time = 4.5 + i % 3 * 0.6, at = i % 4 / 4 }, spot = false }); if i % 4 == 0 then up:go(0, 2, -13, 13, 10, { spot = true }) end end
+for i = 1, 16 do up:go(if i % 2 == 0 then 6 else -4, 2.5, if i % 4 == 1 then -13.5 else -11.5, 9, 9, { move = if i % 3 == 0 then { y = 5, time = 4 + i % 2 } else { x = if i % 2 == 0 then -8 else 8, time = 4.5 + i % 3 * 0.6, at = i % 4 / 4 }, spot = false }); if i % 4 == 0 then up:go(0, 2, -13, 13, 10, { spot = true }) end end
 local elbowRoute, elbowSpots = up:cut()
 local elbowEnd = elbowRoute[#elbowRoute]
 -- The upper arm: its stone skin comes off behind you.
 for i = 1, 48 do
 	local gap = i % 3 == 0
-	up:go(math.sin(i * 0.55) * 6, if i % 4 == 0 then 3 else 1, if gap then -15 else -11, if i % 5 == 0 then 7 else 10, if gap then 7 else 9, { spot = i % 6 == 0, crumble = if i % 6 == 0 then nil else 2.2, look = if i % 2 == 0 then "slate" else "rock" })
+	up:go(math.sin(i * 0.55) * 6, if i % 4 == 0 then 3 else 1, if gap then -15 elseif i == 1 then -14 else -12, if i % 5 == 0 then 8 else 10, if gap then 8 else 9, { spot = i % 6 == 0, crumble = if i % 6 == 0 then nil else 2.2, look = if i % 2 == 0 then "slate" else "rock" })
 end
 -- The shoulder: a wide place, and Hushed on it.
 up:go(0, 1, -30, 54, 44, { spot = true })
@@ -409,7 +409,7 @@ for i = 1, 36 do
 	local a = i * 0.72
 	local opts: any = { spot = i % 6 == 0 }
 	if i % 6 == 3 then opts.move = { y = 4, time = 4.2 } elseif i % 6 == 4 or i % 6 == 1 then opts.crumble = 1.1; opts.look = "slate" end
-	up:go(math.cos(a) * 11, 4.2, -math.sin(a) * 11 - 1.5, if i % 6 == 0 then 10 else 7, if i % 6 == 0 then 10 else 7, opts)
+	up:go(math.cos(a) * 13, 3.8, -math.sin(a) * 13 - 1, if i % 6 == 0 then 10 else 8, if i % 6 == 0 then 10 else 8, opts)
 end
 up:go(0, 3, -15, 24, 16, { spot = true })
 local neckRoute, neckSpots = up:cut()
@@ -422,7 +422,7 @@ local function run(objective: string, from: any, route: any, spots: any, more: a
 end
 local SCREE = { x = shoulder.x, y = shoulder.y, z = shoulder.z }
 local arm = {
-	id = "Earth8", temple = "Earth", index = 8, kind = "run", name = "story.Earth8.name", map = "Earth/Arm", sky = "dawn", bottom = 8, reach = 1500, goal = {}, lines = {},
+	id = "Earth8", temple = "Earth", index = 8, kind = "run", name = "story.Earth8.name", map = "Earth/Arm", sky = "high", bottom = 8, reach = 1600, goal = {}, lines = {},
 	start = { { x = 0, y = 20, z = 154 }, { x = 5, y = 20, z = 154 } }, reward = reward(300), solids = up.solids,
 	steps = {
 		run("story.Earth8.1", { x = 0, y = 20, z = 154 }, handRoute, handSpots, { say = { "story.Earth8.a", "story.Earth8.b" } }),
@@ -437,7 +437,7 @@ local arm = {
 		run("story.Earth8.4", elbowEnd, skinRoute, skinSpots, { say = { "story.Earth8.e" }, reach = goal(shoulder, 20), chase = { speed = 11, lead = 26, damage = 12 } }),
 		{ objective = "story.Earth8.5", say = { "story.Earth8.f" }, checkpoint = true, at = here({ x = SCREE.x, y = SCREE.y, z = SCREE.z + 14 }), start = function(stage: any) Parts.arrive(stage, here({ x = SCREE.x, y = SCREE.y, z = SCREE.z + 14 })) end,
 			spawns = { { x = SCREE.x - 18, y = SCREE.y, z = SCREE.z - 14 }, { x = SCREE.x + 18, y = SCREE.y, z = SCREE.z - 14 }, { x = SCREE.x, y = SCREE.y, z = SCREE.z - 16 } }, each = function(stage: any) Parts.fence(stage, SCREE.x, SCREE.z, 56, 46) end, waves = { { { kind = "Warden", count = 1 }, { kind = "Thrower", count = 2 } }, { { kind = "Dancer", count = 2 }, { kind = "Brawler", count = 1 } } } },
-		run("story.Earth8.6", { x = SCREE.x, y = SCREE.y, z = SCREE.z - 10 }, neckRoute, neckSpots, { say = { "story.Earth8.g" }, hazards = phase(4, { Parts.rock({ hit = { kind = "circle", range = 0, radius = 4 }, damage = 10, delay = 1.5 }) }), after = { "story.Earth8.h", "story.Earth8.i" }, reach = goal(neckEnd, 7) }),
+		run("story.Earth8.6", { x = SCREE.x, y = SCREE.y, z = SCREE.z - 10 }, neckRoute, neckSpots, { say = { "story.Earth8.g" }, hazards = phase(6, { Parts.rock({ hit = { kind = "circle", range = 0, radius = 4 }, damage = 10, delay = 1.5 }) }), after = { "story.Earth8.h", "story.Earth8.i" }, reach = goal(neckEnd, 7) }),
 	},
 }
 
@@ -445,7 +445,7 @@ local arm = {
 local posts: { any } = {}
 for i, p in Bosses.PILLARS do table.insert(posts, { id = "post" .. i, kind = "none", x = p[1], z = p[2], radius = 3.4, toggle = true }) end
 local colossus = {
-	id = "Earth9", temple = "Earth", index = 9, kind = "guardian", name = "story.Earth9.name", map = "Earth/Summit", sky = "dawn", goal = {}, lines = {},
+	id = "Earth9", temple = "Earth", index = 9, kind = "guardian", name = "story.Earth9.name", map = "Earth/Summit", sky = "high", goal = {}, lines = {},
 	ground = function(x: number, z: number): string
 		local d = math.sqrt((x - 15.5) ^ 2 + (z - 15.5) ^ 2)
 		return if d > 12.5 or (d > 7 and d < 8.2) then "Stone" else "Sand"
