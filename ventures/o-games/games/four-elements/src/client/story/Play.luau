@@ -412,6 +412,7 @@ function Play.open(i: any, chapter: any)
 		local me = feet(if info() then info().you else nil)
 		return now.course:floor(x, z, now.t, (if me then me.Y else 0) + 6) or now.course:floor(x, z, now.t, 1e3) or 0
 	end
+	if chapter.solids and #chapter.solids > 0 then i.floor = function(x: number, z: number, y: number): number return if now then now.course:floor(x, z, now.t, y) or -200 else 0 end end -- for fx/Show
 	Devices.open(chapter.devices or {}, i.origin, rootOf)
 	task.spawn(function()
 		local place = workspace:WaitForChild("Place", 30)
