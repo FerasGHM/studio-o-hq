@@ -84,12 +84,13 @@ for _, place in { "lobby", "match", "story", "Test" } do
 			return at
 		end
 		for line in string.gmatch(s.Source, "[^\n]+") do
-			local name, value = string.match(line, "^local (%w+) = ([%w%._:%(%)\"]+)$")
+			local name, value = string.match(line, "^%s*local (%w+) = ([%w%._:%(%)\"]+)$")
 			if name and value and not string.find(value, "require") then names[name] = resolve(value) end
 			if string.match(line, "^%s*%-%-") then continue end
 			for want in string.gmatch(line, "require(%b())") do
 			want = string.sub(want, 2, -2)
-			if want == "dev" then continue end
+			-- A module picked while the game runs (a map, a boss) is a plain variable; the tests of its stream load it.
+			if string.match(want, "^%l%w*$") and not names[want] then continue end
 			n += 1
 			local got: any
 			local text = string.match(want, '^"(.-)"$')
