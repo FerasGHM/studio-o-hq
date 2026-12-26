@@ -2,7 +2,7 @@
 -- One line on screen for a few seconds, in the places with fights. The lobby draws its own, in the
 -- same look (client/lobby/Home). Owner: match (stream 4).
 --   Toast.start()     once when the client starts: shows what the server sends with Net.Toast
---   Toast.show(text)
+--   Toast.show(text, seconds?)
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage").Shared
@@ -30,14 +30,14 @@ local function drop(t: TextLabel)
 	t:Destroy()
 end
 local order = 0
-function Toast.show(text: string)
+function Toast.show(text: string, seconds: number?)
 	if #lines >= MOST then drop(lines[1]) end
 	order += 1
 	local t = Ui.make("TextLabel", column or make(), { Text = text, Font = Enum.Font.GothamMedium, TextSize = 20, TextColor3 = Ui.PAPER, BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.12, Size = UDim2.fromOffset(0, 46), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = order })
 	Ui.round(t, 23)
 	Ui.make("UIPadding", t, { PaddingLeft = UDim.new(0, 24), PaddingRight = UDim.new(0, 24) })
 	table.insert(lines, t)
-	task.delay(SECONDS, function()
+	task.delay(seconds or SECONDS, function()
 		if not t.Parent then return end
 		TweenService:Create(t, TweenInfo.new(0.3), { TextTransparency = 1, BackgroundTransparency = 1 }):Play()
 		task.wait(0.35)

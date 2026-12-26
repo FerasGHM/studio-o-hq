@@ -25,6 +25,7 @@ return {
 	home = "BACK TO THE LOBBY", continue = "CONTINUE",
 	homeIn = "Back to the lobby in {n}",
 	nextIn = "Next round in {n}",
-	points = "{n} pts",
+	point = "{n} pt", points = "{n} pts",
+	away = "You were away, so you left the fight.",
 	quest = "{got} / {need}",
 } :: { [string]: string }

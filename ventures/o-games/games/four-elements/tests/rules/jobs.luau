@@ -106,6 +106,9 @@ function jobs.basic(seed: number, rng: any)
 	local l = 2 + 2 * (seed // 4 % 4)
 	duel({ level = l, sets = M.basics(e) }, { level = l, sets = M.sets(rng, 1) }, seed, e)
 end
+for i, e in ALL do -- one element only: basicFire, basicWater, ...
+	jobs["basic" .. e] = function(seed: number, rng: any) jobs.basic(seed * 4 + i - 1, rng) end
+end
 function jobs.elements(seed: number, rng: any)
 	local i, j = seed % 4, seed // 4 % 4
 	if i == j then return end
@@ -131,6 +134,18 @@ function jobs.theme(seed: number, rng: any)
 	local l = 2 + 2 * (seed // 5 % 4)
 	local e = M.any(rng, ALL)
 	duel({ level = l, sets = { { skills = table.clone((THEME :: any)[n]), ult = M.any(rng, Moves.Ultimates[e]).id, lead = Moves.ById[M.any(rng, (THEME :: any)[n])].element } } }, { level = l, sets = M.sets(rng, 1) }, seed, n)
+end
+-- Two equal players with the same set: the seat must not matter.
+function jobs.mirror(seed: number, rng: any)
+	local l, sets = 1 + seed % 8, M.sets(rng, 1)
+	duel({ level = l, sets = sets }, { level = l, sets = sets }, seed, "seat 1")
+end
+-- Fighting from a distance with a set made for it, and with any set, against ordinary opponents.
+local FAR = { "StoneShot", "Crescent", "FaultLine", "TideWhip", "Geyser" }
+function jobs.far(seed: number, rng: any)
+	local l = 2 + 2 * (seed // 2 % 4)
+	local mine = if seed % 2 == 0 then M.sets(rng, 1) else M.sets(rng, 1, { skills = FAR, ults = { "GreatWave", "Inferno", "Mountainfall", "Sunfall" } })
+	duel({ level = l, style = "sniper", sets = mine }, { level = l, sets = M.sets(rng, 1) }, seed, if seed % 2 == 0 then "any set" else "made for it")
 end
 -- All 1,140 possible sets of three skills, each against random ones. SET list from build/balance/top.json narrows it.
 local combos: { { string } } = {}

@@ -195,7 +195,7 @@ function Hud.open(info: any)
 	Ui.make("UIStroke", ref.move, { Color = Color3.fromRGB(18, 14, 20), Thickness = 3, LineJoinMode = Enum.LineJoinMode.Round })
 	ref.feed = Ui.text(g, "", 14, { Position = UDim2.new(0, 0, 0, 92), TextStrokeTransparency = 0.5, TextWrapped = false })
 	ref.gain = Ui.text(g, "", 22, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 0, 0, 112), TextStrokeTransparency = 0.4, TextColor3 = Ui.GOLD, TextWrapped = false })
-	ref.note = Ui.text(g, "", 24, { Font = Enum.Font.GothamBlack, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 0.66, 0), TextStrokeTransparency = 0.4, TextWrapped = false })
+	ref.note = Ui.text(g, "", 24, { Font = Enum.Font.GothamBlack, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 0.95), TextStrokeTransparency = 0.4, TextWrapped = false })
 
 	-- Strike under the thumb, movement beside it, skills in an arc above. Sizes hold 44 points or more on a phone.
 	local place = Ui.make("Frame", g, { Name = "Pad", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(440, 420) })
@@ -366,7 +366,7 @@ function Hud.board(rows: { any }, you: number)
 	ref.board = f
 	local n = 0
 	for i, r in rows do
-		if r.id == you then ref.under.Text = Text.get("match.points", { n = r.points }) end
+		if r.id == you then ref.under.Text = Text.get(if r.points == 1 then "match.point" else "match.points", { n = r.points }) end
 		if i > 3 and r.id ~= you then continue end
 		local mine = r.id == you
 		Ui.text(f, i .. "  " .. r.name, 12, { Position = UDim2.fromOffset(8, 3 + n * 16), Size = UDim2.new(1, -46, 0, 15), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if mine then Ui.GOLD else Ui.PAPER, TextTruncate = Enum.TextTruncate.AtEnd, TextWrapped = false })
@@ -410,7 +410,8 @@ function Hud.clear(): (number, number, boolean)
 		end
 	end
 	local last = ref.me.ult.Parent :: Frame
-	return math.clamp(x / math.max(1, view.X) - 0.01, 0.4, 1), math.clamp((last.AbsolutePosition.Y + last.AbsoluteSize.Y) / math.max(1, view.Y), 0, 0.35), true
+	-- AbsolutePosition counts from below Roblox's own top bar; this screen starts above it.
+	return math.clamp(x / math.max(1, view.X) - 0.01, 0.4, 1), math.clamp((last.AbsolutePosition.Y - g.AbsolutePosition.Y + last.AbsoluteSize.Y) / math.max(1, view.Y), 0, 0.35), true
 end
 -- The dash button calls out after a launch: press it now to follow them up.
 local callout = 0

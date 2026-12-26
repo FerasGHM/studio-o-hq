@@ -29,6 +29,16 @@ function Practice.start(): { [string]: any }
 		for p, b in battleOf do if b == battle then battleOf[p] = nil end end
 		if slots[slot] == battle then slots[slot] = nil end
 	end
+	local function leave(p: Player)
+		if waiting == p then waiting = nil end
+		local b = battleOf[p]
+		battleOf[p] = nil
+		if not b then return end
+		b:leave(p)
+		if #b:humans() == 0 and #b.waiting == 0 then
+			for slot, x in slots do if x == b then close(slot, b) end end
+		end
+	end
 	local function begin(modeId: string, players: { Player }, level: number?, arenaId: string?, lesson: ((any, any) -> ())?): boolean
 		local mode = Modes.ById[modeId]
 		local slot = 0
@@ -64,7 +74,7 @@ function Practice.start(): { [string]: any }
 		battle = Battle.new({
 			mode = mode, arena = arena, origin = worlds[key], source = if modeId == "pc" then "pc" else "pad", seats = seats, setCount = count, level = botLevel, lesson = lesson,
 			onOver = function() task.delay(3.5, close, slot, battle) end,
-			onAway = function(p) battleOf[p] = nil end,
+			onAway = leave,
 		})
 		slots[slot] = battle
 		for _, p in players do battleOf[p] = battle end
@@ -111,16 +121,6 @@ function Practice.start(): { [string]: any }
 		return "waiting"
 	end)
 	Actions.on("cancel", function(p) if waiting == p then waiting = nil end; return true end)
-	local function leave(p: Player)
-		if waiting == p then waiting = nil end
-		local b = battleOf[p]
-		battleOf[p] = nil
-		if not b then return end
-		b:leave(p)
-		if #b:humans() == 0 and #b.waiting == 0 then
-			for slot, x in slots do if x == b then close(slot, b) end end
-		end
-	end
 	Actions.on("home", function(p) leave(p); return true end)
 
 	return {
