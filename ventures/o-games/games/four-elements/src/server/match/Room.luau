@@ -63,6 +63,7 @@ function Room.start(ticket: Types.Ticket): { [string]: any }
 		if n == 0 and not brawl then return end -- nobody came; Roblox closes an empty server
 		battle = Battle.new({
 			mode = mode, arena = arena, origin = origin, source = ticket.source, seats = seats, setCount = ticket.setCount, level = if n > 0 then math.floor(level / n + 0.5) else nil,
+			home = Room.HOME,
 			onOver = function(b) task.delay(Room.HOME, function() sendHome(b:humans()); sendHome(Players:GetPlayers()) end) end,
 			onAway = function(p) sendHome({ p }) end,
 		})

@@ -37,6 +37,7 @@ export type Seat = {
 export type Spec = {
 	mode: any, arena: any, origin: Vector3, source: string, seats: { Seat }, setCount: number?, level: number?, -- level: of the Trainees that fill a Brawl
 	lesson: ((any, any) -> ())?, -- called with the session and the first bot's brain before the start
+	home: number?, -- seconds until the server sends everyone back, shown on the result
 	onOver: ((any) -> ())?, -- the match is decided and paid (never for Brawl)
 	onAway: ((Player) -> ())?, -- a player did nothing for 30 s
 }
@@ -510,7 +511,7 @@ function Battle.pay(self: any, s: Seat, winner: number, left: boolean, why: stri
 	if left then return end
 	Net.Match:FireClient(p, "end", {
 		won = won, draw = not rows and winner == 0, mode = self.mode.id, why = why, wins = table.clone(self.wins), team = s.team, place = place, rows = rows, top = top,
-		paid = paid, stats = line.stats, seconds = line.seconds, wait = if rows then Battle.PODIUM else nil,
+		paid = paid, stats = line.stats, seconds = line.seconds, wait = if rows then Battle.PODIUM else nil, home = self.spec.home,
 	})
 end
 
