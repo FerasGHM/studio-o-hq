@@ -9,7 +9,7 @@ A fighting game with four elements where the arena reacts (fire burns grass, wat
 
 ## Rules that never bend
 1. **Unlocks add options, not strength.** No stat upgrades, no cooldown purchases, no skill levels that raise damage. Basic skills must be good enough to win tournaments.
-2. **Robux never buys an advantage in a fight.**
+2. **Robux never buys strength.** Everything Essence buys is an option, not a stronger fighter. The second set is the one purchase that widens what a player can do inside a fight, so matches are made between players with the same number of sets (plan/modes.md).
 3. **Mild maturity.** No blood, no gore, no fear content, no paid random items, no free-text input. A KO is a knock-out: the fighter dissolves into light and respawns.
 4. **Phone first.** 30 fps minimum on a mid-range phone in the heaviest moment, 60 target.
 5. **Rules stay pure.** `src/shared` has no Roblox APIs and is tested headlessly. Every number lives in a data table.
@@ -23,7 +23,7 @@ Five kinds of thing. Only the first four matter in a fight.
 | Element | 4 | Opens that element's skills, ultimates and strike style for purchase. Owning an element does nothing by itself in a fight | First: chosen at the start. The other three: each is won by beating that element's temple Guardian in the story (the player's own temple is not played). A player who skips the story can buy them with Essence, the third and fourth also needing mastery (progression.md) |
 | Skill | 28 (7 per element: 3 basic, 4 advanced). 20 at launch, then one new skill every two weeks | A move with a cooldown and an energy cost | Essence |
 | Ultimate | 12 (3 per element: 2 basic, 1 Guardian's) | A cinematic move that needs a full ultimate meter | Basic: Essence. Guardian's: beat that temple's Guardian in the story, or 6,000 Essence (the only way for the player's own element, whose temple they do not play) |
-| Set slot | 2 at launch | A set is 3 skills + 1 ultimate, mixed from any owned elements. Sets are switched mid-fight | Slot 1 at the start, slot 2 on beating the first temple the player plays in the story. No other way. Slots 3 and 4 are added later |
+| Set slot | 2 at launch | A set is 3 skills + 1 ultimate, mixed from any owned elements. Sets are switched mid-fight | Slot 1 at the start. Slot 2 free on beating the first temple the player plays in the story, or 5,000 Essence. Slots 3 and 4 are added later |
 | Look | Many | Effect themes, finishers, win poses, emotes, KO sounds, trails, sashes, name plates, auras, titles. No effect on a fight | Robux, or earned (story, Guardian Fights, mastery, season pass, events) |
 
 ## 2. What a player earns
@@ -63,9 +63,9 @@ Mastery, quests and season points grow in all of them.
 ## 5. What money buys
 | Robux buys | Robux never buys |
 |---|---|
-| Looks; VIP; Private Server Plus; the season pass; Essence packs and boosts | Set slots, mastery, fights played, story rewards, Guardian Fight rewards, event rewards, anything that changes a fight |
+| Looks; VIP; Private Server Plus; the season pass; Essence packs and boosts | Mastery, fights played, story rewards, Guardian Fight rewards, event rewards, anything that changes a fight |
 
-Essence buys skills, ultimates and elements, so a pack skips time. Buying is not capped. Three things keep it fair: unlocks are options and not strength; there is only so much to buy, because skills are released in drops and not all at once; and the elements and the second set come from beating the temple Guardians, which are hard and cannot be paid past (the Essence route to an element needs mastery, which also cannot be bought).
+Essence buys skills, ultimates and elements, so a pack skips time. Buying is not capped. Three things keep it fair: unlocks are options and not strength; there is only so much to buy, because skills are released in drops and not all at once; the story is the free and faster way to the elements and the second set; the Essence route to the third and fourth elements also needs mastery, which cannot be bought; and matches are made between players with the same number of sets.
 
 ## 6. How it stays balanced
 Balance comes from the fight itself: everyone has the same defence, everything strong can be seen coming and has an answer, every combo ends by itself, and strong choices cost something else. Limits exist only for extreme cases. The reasoning, the answer to each threat and the process after launch are in plan/balance.md.

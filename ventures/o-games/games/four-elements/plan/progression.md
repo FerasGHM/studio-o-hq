@@ -40,10 +40,11 @@ Elements and the second set come from the story, so Essence is mainly for skills
 | Third basic skill of a later element | 1,000 | |
 | Each basic ultimate of a later element | 2,500 | |
 | Advanced skills (8 at launch, 8 more in drops), priced by how many the player already owns | 1,500, 2,000, 2,500, 3,000, 3,500, then 4,000 each | |
+| The second set slot without beating a temple Guardian | 5,000 | |
 | An element without beating its temple Guardian | 3,000 for the second, 10,000 for the third, 20,000 for the fourth | Third: Mastery 5 in one element. Fourth: Mastery 5 in two |
 | A Guardian's ultimate without beating that Guardian. This is also how a player gets their own element's Guardian ultimate, on sale from the start | 6,000 | Owning that element |
 
-Every element arrives with its strike style and 2 of its basic skills (player's choice) and no basic ultimate. Won in the story, it also comes with its Guardian's ultimate. If a player already bought an element and then beats its temple, the Guardian pays back what they spent on it.
+Every element arrives with its strike style and 2 of its basic skills (player's choice) and no basic ultimate. Won in the story, it also comes with its Guardian's ultimate. If a player already bought an element or the second set and then wins it in the story, the Guardian pays back the Essence they spent on it.
 
 Why the mastery requirement on bought elements: Essence can be bought with Robux, so price alone would let a player skip the temples on day one. Mastery 5 takes about 65 fights with one element and cannot be bought.
 
@@ -80,7 +81,9 @@ At launch 20 skills and all 12 ultimates are in the game. The other eight skills
 Each drop is switched on by a config value and can be held back a cycle if the balance numbers for the previous one are not settled. After drop 8 come set slots 3 and 4, and then new skills beyond the 28.
 
 ## Set slots
-Slot 1 at the start. Slot 2 on beating the Guardian of the first temple played in the story; this is the only way to get it. Slots 3 and 4 are not in the game at launch.
+Slot 1 at the start. Slot 2 free on beating the Guardian of the first temple played in the story, or 5,000 Essence for a player who skips the story. Slots 3 and 4 are not in the game at launch.
+
+Why 5,000: it sits between the second element (3,000) and the third (10,000). A battle-only player reaches the second element after about 1.5 hours and the second set after about 4, by which time they own the five or six skills needed to fill two sets. The story gives both in about 2 hours, so the story stays the better route.
 
 ## Mastery
 One track per element. 10 points for each match or chapter in which that element's skills were used, plus 1 for each of its skills that landed.

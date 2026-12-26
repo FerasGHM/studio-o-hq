@@ -81,6 +81,7 @@ Each battle arena is a 30 by 30 grid of 4-stud cells (Brawl and Crown 60 by 60) 
 - **Queues:** one per mode, shared across all lobby servers. A queue entry carries the player's skill number, party size and set count.
 - **Skill number:** a hidden estimate of how good a player is, kept separately for Duel and for Teams and used only to find fair opponents. It is never shown, and there is no ranked play, ladder or tier.
 - **Search:** starts close to the player's skill number and widens every 5 s.
+- **Same number of sets:** Duel always uses parity (fight.md). Teams looks first for players with the same set count; if after 10 s it has to mix, the teams are arranged so both have the same total number of sets. Brawl and Crown servers are filled by set count, one-set players together, while enough are online. In Crown it matters least, because only the Crown holder has skills and the Crown's kit is fixed.
 - **Bots fill:** in Duel and Teams, empty seats are filled by bots after 20 s so a match always starts. Bots carry the tag "Trainee" and a bot icon.
 - **Newcomers:** a player's first 3 public matches are against Trainees at a gentle level, and matches 4 to 10 prefer other players in their first 10 fights.
 - **Parties:** up to 3 in public queues, 5 in private servers, 4 in Guardian Fights. A party is matched on its average skill number, raised slightly for each extra member.
