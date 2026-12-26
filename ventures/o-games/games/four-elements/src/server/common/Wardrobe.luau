@@ -1,0 +1,61 @@
+--!strict
+-- What players wear: requests to change it, and telling everyone in the server. Owner: shop (stream 7).
+-- Rules: shared/content/Market. Drawing: client/looks. Started by Receipts.
+local GroupService = game:GetService("GroupService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Net = require(Shared.api.Net)
+local Looks = require(Shared.content.Looks)
+local Market = require(Shared.content.Market)
+local Actions = require(script.Parent.Actions)
+local Data = require(script.Parent.Data)
+local Wardrobe = {}
+local shown: { [Player]: string } = {} -- what was last sent about each player
+
+local function show(p: Player)
+	local d = Data.get(p)
+	if not d or not p.Parent then return end
+	local worn = Market.worn(d)
+	local text = HttpService:JSONEncode(worn)
+	if shown[p] == text then return end
+	shown[p] = text
+	Net.Looks:FireAllClients(p.UserId, worn)
+end
+-- Asked fresh, because Player:IsInGroup remembers the answer from before they joined.
+local function inGroup(p: Player): boolean
+	if Looks.GROUP == 0 then return false end
+	local good, groups = pcall(function() return GroupService:GetGroupsAsync(p.UserId) end)
+	if not good then return false end
+	for _, g in groups do if g.Id == Looks.GROUP then return true end end
+	return false
+end
+
+function Wardrobe.start()
+	Actions.on("wear", function(p, place, id)
+		if Data.get(p) then Data.change(p, function(d) return Market.wear(d, place, id) end) end
+		return Data.view(p)
+	end)
+	Actions.on("emotes", function(p, ids)
+		if Data.get(p) then Data.change(p, function(d) return Market.setWheel(d, ids) end) end
+		return Data.view(p)
+	end)
+	Actions.on("group", function(p)
+		local d = Data.get(p)
+		if d and not Market.owns(d, "Salute") and inGroup(p) and Data.get(p) then Data.change(p, Market.group) end
+		return Data.view(p)
+	end)
+	Data.onChange(show)
+	local function join(p: Player)
+		for other in shown do
+			local d = Data.get(other)
+			if d and other ~= p then Net.Looks:FireClient(p, other.UserId, Market.worn(d)) end
+		end
+		while p.Parent and not Data.loaded(p) do task.wait(0.25) end
+		show(p)
+	end
+	Players.PlayerAdded:Connect(join)
+	for _, p in Players:GetPlayers() do task.spawn(join, p) end
+	Players.PlayerRemoving:Connect(function(p) shown[p] = nil end)
+end
+return Wardrobe

@@ -135,10 +135,42 @@ function Profile.problems(p: P): { string }
 	return out
 end
 
+-- Why Roblox could not store this value, or nil when it can. One bad field would stop the whole save
+-- from being written, so Data undoes any change that brings one in.
+function Profile.unstorable(v: any, path: string?): string?
+	local at = path or "save"
+	local kind = type(v)
+	if kind == "string" then return if utf8.len(v) then nil else at .. " is not valid text" end
+	if kind == "number" then return if v == v and math.abs(v) ~= math.huge then nil else at .. " is not a real number" end
+	if kind == "boolean" or kind == "nil" then return nil end
+	if kind ~= "table" then return at .. " is a " .. kind end
+	local n = 0
+	for k, x in v do
+		n += 1
+		if type(k) ~= "string" and type(k) ~= "number" then return at .. " has a key that is a " .. type(k) end
+		local why = Profile.unstorable(k, at .. " key") or Profile.unstorable(x, at .. "." .. tostring(k))
+		if why then return why end
+	end
+	if #v > 0 or type(next(v)) == "number" then if #v ~= n then return at .. " is a list with gaps or names" end end
+	return nil
+end
+function Profile.copy(v: any): any
+	if type(v) ~= "table" then return v end
+	local out = {}
+	for k, x in v do out[k] = Profile.copy(x) end
+	return out
+end
+function Profile.same(a: any, b: any): boolean
+	if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+	for k, x in a do if not Profile.same(x, b[k]) then return false end end
+	for k in b do if a[k] == nil then return false end end
+	return true
+end
+
 -- What the owner's own client may see.
 function Profile.view(p: P): { [string]: any }
 	local v = table.clone(p) :: any
-	v.receipts, v.skill, v.quits, v.rivals = nil, nil, nil, nil
+	v.receipts, v.skill, v.quits, v.rivals, v.visit = nil, nil, nil, nil, nil
 	return v
 end
 return Profile
