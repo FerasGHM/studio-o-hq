@@ -47,23 +47,13 @@ local function underfoot(m: Model, floor: number): Vector3
 	return V(p.X, floor, p.Z)
 end
 
--- How far ahead of the striker a move comes down: on an enemy who stands closer than its usual spot, as in
--- the rules. Asked when the blow lands. c.foes are the enemies' bodies; without them, everybody else.
-local function ahead(id: string, c: any): number
-	local m, foes = Moves.ById[id], {}
-	for _, body in Anim.bodies() do
-		if body ~= c.model and (not c.foes or table.find(c.foes, body)) then
-			local p = Anim.where(body)
-			table.insert(foes, { x = p.X, z = p.Z })
-		end
-	end
-	local at, dir = c.cf.Position, c.cf.LookVector
-	return Moves.ahead(m, at.X, at.Z, dir.X, dir.Z, foes) or m.shape.range
-end
+-- How far ahead of the striker a move comes down. Show works it out when the blow lands, as the rules do.
+local function ahead(id: string, c: any): number return c.ahead or Moves.ById[id].shape.range end
 
 local made: any = nil
-return function(_: any)
+return function(Epic: any)
 	if made then return made end -- one set of entries, whoever asks
+	Epic.Extra.wallLate, Epic.Extra.wallChip = Stone.late, Stone.chipped
 	local LOOK, AIR, START, LAND, STOPPED = {}, {}, {}, {}, {}
 	-- What a guard that held looks like: the blow stops, stone bursts to both sides, both slide.
 	local function stopped(act: string, back: number, away: number, chips: number)
