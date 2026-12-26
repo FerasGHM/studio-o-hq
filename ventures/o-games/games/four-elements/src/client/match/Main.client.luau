@@ -25,8 +25,9 @@ end
 FightClient.leave = leave
 FightClient.start(function(info) Results.show(info, leave) end)
 
--- A private server id means a ticket brought us here, and the fight is about to start.
-if game.PrivateServerId == "" or game.PrivateServerOwnerId ~= 0 then
+-- The server says which kind it is once it has read its ticket.
+while not workspace:GetAttribute("Host") do task.wait() end
+if workspace:GetAttribute("Host") == "practice" then
 	FightClient.backdrop = true
 	Ground.build(Vector3.zero, Arenas[1].ground) -- the arena behind the menu
 	Menu.boot()

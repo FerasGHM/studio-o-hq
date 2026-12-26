@@ -309,7 +309,7 @@ local handlers: { [string]: (any) -> () } = {
 		if root then
 			local at = floorAt(match.origin + Vector3.new(e.x, 0, e.z))
 			Grand.pillar(at, f.elements[1], 1.6, 18, 0.5)
-			Sfx.play("rise", at)
+			Sfx.play(f.elements[1] .. "Heavy", at)
 		end
 	end,
 	shotend = function(e)

@@ -58,7 +58,7 @@ function Session.new(origin: Vector3, onEnd: (any, number) -> (), options: Optio
 		arena = Arena.new(grid, grid, o.ground or Map.baseAt), fight = nil :: any,
 		entries = {} :: { Entry }, inputs = {} :: { [number]: any }, walls = {} :: { [number]: BasePart },
 		acc = 0, snap = 0, ground = 0, countdown = o.countdown or 3, ready = false, over = false, said = {} :: { any },
-		lesson = nil :: any, practice = false, onLearned = nil :: any,
+		taught = 0, lesson = nil :: any, practice = false, onLearned = nil :: any,
 	}, Session)
 	self:renew()
 	return self
@@ -241,7 +241,7 @@ function Session.again(self: any)
 	end
 	self.entries, self.inputs = {}, {}
 	self.acc, self.snap, self.ground = 0, 0, 1
-	self.countdown, self.ready, self.over = self.options.countdown or 3, false, false
+	self.countdown, self.ready, self.over, self.taught = self.options.countdown or 3, false, false, 0
 	self:renew()
 	for _, e in stay do
 		e.safeUntil = nil
@@ -404,7 +404,10 @@ function Session.step(self: any, dt: number)
 		if hook and hook.before then hook:before(fight, self.inputs, STEP) end
 		local ev = fight:step(STEP, self.inputs)
 		if hook and hook.after then hook:after(fight, ev, STEP) end
-		if self.lesson then self:teach(self.lesson:step(fight, ev, self.inputs[1], STEP)) end
+		if self.lesson then
+			self.taught += STEP -- the round's clock stands still during a lesson
+			self:teach(self.lesson:step(fight, ev, self.inputs[1], STEP))
+		end
 		for _, q in self.inputs do q.strike, q.dash, q.ult, q.skill, q.swap = nil, nil, nil, nil, nil end
 		if options.wind then
 			for _, s in fight.shots do
@@ -438,7 +441,7 @@ function Session.step(self: any, dt: number)
 		self.snap = 0
 		local safe = {}
 		for i, e in self.entries do if e.safeUntil and e.safeUntil > fight.time then safe[i] = true end end
-		local extra = { clock = if options.seconds then math.max(0, options.seconds - fight.time) else nil, safe = safe, gravity = function(f) return fight:gravity(f) end }
+		local extra = { clock = if options.seconds then math.max(0, options.seconds + self.taught - fight.time) else nil, safe = safe, gravity = function(f) return fight:gravity(f) end }
 		for i, e in self.entries do if e.player and not e.gone then Net.Snapshot:FireClient(e.player, Snap.pack(fight, i, extra)) end end
 	end
 	self.ground += dt
@@ -450,6 +453,6 @@ function Session.step(self: any, dt: number)
 		if b then self:send(Net.Ground, b) end
 	end
 	if winner then self:finish(winner)
-	elseif options.seconds and fight.time >= options.seconds and options.onTime then options.onTime(self) end
+	elseif options.seconds and fight.time >= options.seconds + self.taught and options.onTime then options.onTime(self) end
 end
 return Session

@@ -118,7 +118,7 @@ end
 local function standing(self: any, s: Seat): number
 	if s.standing then return s.standing end
 	local d = s.player and Data.get(s.player)
-	s.standing = if d then Standing.of(d, self.mode.id) else Standing.bot(s.level or 1)
+	s.standing = if d then Standing.of(d, self.mode.id) else (s.level or 1)
 	return s.standing :: number
 end
 

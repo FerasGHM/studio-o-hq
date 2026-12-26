@@ -10,6 +10,7 @@ local Travel = require(Server.common.Travel)
 
 local ticket = Travel.ticket()
 local host: any = if ticket and ticket.kind == "match" then require(script.Parent.Room).start(ticket) else require(script.Parent.Practice).start()
+workspace:SetAttribute("Host", if ticket then "room" else "practice") -- tells each client whether to show the home screen
 
 Guard.on("Press", function(p, kind, value)
 	local b = host.battleOf(p)

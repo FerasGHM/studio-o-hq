@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Bus = require(Shared.api.Bus)
 local Text = require(Shared.api.Text)
+local Modes = require(Shared.content.Modes)
 local Client = script.Parent.Parent
 local Sfx = require(Client.fx.Sfx)
 local Ui = require(Client.common.Ui)
@@ -36,7 +37,9 @@ local function pay(f: Instance, r: any)
 	Ui.text(f, if paid.essence > 0 then t("essence", { n = paid.essence }) else t("unpaid"), 26, { Font = Enum.Font.GothamBlack, TextColor3 = if paid.essence > 0 then Ui.GOLD else Ui.MUTE })
 	if #paid.lines > 1 then for _, l in paid.lines do line(f, Text.get(l.label), "+" .. l.essence, 14, Ui.MUTE) end end
 	for _, q in paid.quests do
-		line(f, Text.get("economy.quest." .. q.id, { n = q.need, arg = q.arg }), t("quest", { got = math.min(q.got, q.need), need = q.need }), 14, if q.got >= q.need then Ui.GOLD else Ui.PAPER)
+		local mode = q.arg and Modes.ById[q.arg]
+		local key = "economy.quest." .. q.id .. (if q.id == "winMode" and q.need == 1 then "1" else "")
+		line(f, Text.get(key, { n = q.need, element = q.arg, mode = if mode then mode.name else nil }), t("quest", { got = math.min(q.got, q.need), need = q.need }), 14, if q.got >= q.need then Ui.GOLD else Ui.PAPER)
 	end
 end
 local function stats(f: Instance, r: any)
