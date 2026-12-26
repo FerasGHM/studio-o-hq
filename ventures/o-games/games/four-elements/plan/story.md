@@ -106,7 +106,7 @@ Each temple runs from the way in, through the temple itself, to the Guardian.
 | After the first temple played | Mid-boss | **Ash at the Gate.** First duel with Ash, in the plaza. Ash now switches between two sets, as the player just learned to |
 | After the second temple played | Mid-boss | **Ash in the Rain.** Second duel. Ash hesitates at the end and walks away |
 | After the third temple played | Fight | **Finale 1: The Last Bell.** The Hush reaches the player's own temple. Waves of Hushed in the home temple, each wave built around one element's reaction now that the player owns all four. Ash arrives for a third duel, loses, gets their colour back and joins |
-| Last | Guardian | **Finale 2: The Hush.** In the home Guardian's roost the Hush takes the player's shape and fights with the player's own most-used sets, read from their stats. Each quarter of its health that falls returns one element's colour and sound, and that element's Guardian strikes once to help, the player's own Guardian last. Ash fights beside the player |
+| Last | Guardian | **Finale 2: The Hush.** In the home Guardian's roost the Hush takes the player's shape and fights with the player's own sets. Each quarter of its health that falls returns one element's colour and sound, and that element's Guardian strikes once to help, the player's own Guardian last. Ash fights beside the player |
 
 ## Why finish it: every reward
 | Moment | Reward |
