@@ -118,18 +118,17 @@ local function refresh(force: boolean?)
 		text = say("searching", { mode = Modes.ById[seek.mode].name, time = clock(math.max(0, now - seek.since)) })
 		buttons = { { say("cancel"), Ui.PAPER, function() Save.call("cancel") end, "Cancel" } }
 	elseif pad then
-		local name = Modes.ById[pad.pad].name
-		if pad.ends then text = say("padStarts", { mode = name, n = math.max(0, math.ceil(pad.ends - now)) })
-		elseif pad.pressed then text = Text.get("queue.otherside")
-		else text = say("padWaits", { mode = name, got = #pad.sides[1] + #pad.sides[2], n = if pad.pad == "brawl" then pad.places else pad.places * 2 }) end
-		if pad.offer and not pad.ends and not pad.pressed then
-			buttons = {
-				{ Text.get("queue.fill"), Ui.GOLD, function() Save.call("pad", "fill") end, "Fill" },
-				{ Text.get("queue.quick"), Panel.GO, function() Save.call("pad", "quick") end, "Quick" },
-			}
+		local name = Modes.ById[pad.mode].name
+		if pad.ends then text = say("spotStarts", { mode = name, got = pad.count, n = math.max(0, math.ceil(pad.ends - now)) })
+		elseif pad.pressed then text = Text.get("queue.ready", { ready = pad.ready, got = pad.count })
+		else text = say("spotWaits", { mode = name }) end
+		if pad.offer and not pad.pressed then
+			buttons = { { Text.get(if pad.count > 1 then "queue.start" else "queue.startAlone"), Panel.GO, function() Save.call("pad", "fill") end, "Fill" } }
+			-- Alone there is a second way: look for players in the other lobbies.
+			if pad.count == 1 then table.insert(buttons :: { { any } }, { Text.get("queue.quick"), Ui.GOLD, function() Save.call("pad", "quick") end, "Quick" }) end
 		end
 	end
-	local key = tostring(travelling) .. (if seek then seek.mode else "") .. (if pad then pad.pad .. tostring(pad.offer) .. tostring(pad.pressed) .. tostring(pad.ends ~= nil) else "")
+	local key = tostring(travelling) .. (if seek then seek.mode else "") .. (if pad then pad.pad .. tostring(pad.offer) .. tostring(pad.pressed) .. tostring(pad.ends ~= nil) .. pad.count else "")
 	if key ~= shown or force then shown = key; status(text, buttons) elseif text then ref.statusText.Text = text end
 	ref.play.Visible = not (seek or pad or travelling or ref.quiet)
 end
