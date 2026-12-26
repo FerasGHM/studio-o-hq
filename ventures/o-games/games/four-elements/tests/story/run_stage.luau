@@ -78,6 +78,11 @@ do
 	local again = 0
 	local two = play(chapter({ steps = { { boss = { id = "B", name = "B", element = "Fire", health = 260, size = 3, phases = { { untilHealth = 0.5, hint = "x", attacks = { { id = "A", hit = { kind = "circle", range = 0, radius = 6 }, delay = 1, opening = 2, damage = 10 } } }, { untilHealth = 0, hint = "x", attacks = { { id = "Z", hit = { kind = "all", range = 99 }, delay = 1, opening = 1, damage = 200, guard = "no" } } } } } } } }), { seed = 3, level = 1, watch = function(kind, info) if kind == "bossbar" and info.phase == 2 then again += 1 end end }, 90)
 	C.that("a lost boss fight resumes at the phase reached", two.stage.losses >= 1 and again >= 1, two.stage.losses)
+	-- Coming back another day, to a boss that is not the first step.
+	local boss = two.stage.chapter.steps[1].boss
+	local back = Host.chapter(chapter({ steps = { { time = 1 }, { boss = boss } } }), { seed = 1, from = 2, phase = 2 })
+	back:run(1, function() return false end)
+	C.that("a saved boss phase is kept in a later step", back.stage.n == 2 and back.stage.bosses[1].phase == 2, back.stage.bosses[1] and back.stage.bosses[1].phase)
 end
 
 -- A run: gaps, a moving and a crumbling ledge, fire behind, embers above
