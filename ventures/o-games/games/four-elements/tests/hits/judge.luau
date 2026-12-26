@@ -345,7 +345,7 @@ function Judge.new(s, placed)
 
 	-- Bodies that are suddenly somewhere else.
 	local function jumps(seat, scr)
-		local frames, last = scr.frames, {}
+		local frames, last, off = scr.frames, {}, {}
 		for k = 2, #frames do
 			local f, p = frames[k], frames[k - 1]
 			if quiet(f.st) then continue end
@@ -354,6 +354,17 @@ function Judge.new(s, placed)
 				local d = math.sqrt((b.x - a.x) ^ 2 + (b.y - a.y) ^ 2 + (b.z - a.z) ^ 2)
 				local r = math.sqrt((b.rx - a.rx) ^ 2 + (b.ry - a.ry) ^ 2 + (b.rz - a.rz) ^ 2)
 				local whose = if i == seat.id then "own body" elseif s.seats[i].world then "another player" else "bot"
+				-- The drawn body waits for the real one, but not for long: blows would go through it.
+				local away = math.sqrt((b.x - b.rx) ^ 2 + (b.z - b.rz) ^ 2)
+				if away < 2 or b.state == "cine" or b.state == "held" or b.state == "dead" then off[i] = nil
+				else
+					off[i] = off[i] or { t = f.t, most = 0 }
+					off[i].most = math.max(off[i].most, away)
+					if f.t - off[i].t > 0.7 and not off[i].told then
+						off[i].told = true
+						fault("drawn beside the real body", whose .. ", " .. tostring(b.state), f.t, string.format("up to %.1f studs for more than 0.7 s, clip %s, fighter %d on the screen of %d", off[i].most, tostring(b.clip), i, seat.id))
+					end
+				end
 				if last[i] and f.t - last[i] < 0.5 then continue end
 				local why, latest
 				for n = #scr.events, 1, -1 do

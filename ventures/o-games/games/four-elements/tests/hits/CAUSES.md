@@ -25,6 +25,9 @@ A changed game plays a seed differently, so compare the counts, and use the seed
 | A9 | A body jumps 4 to 15 studs when a scene, a splat or an escape begins | `Anim.settle` drops the lead in one picture; let it run out over about 0.15 s | 16 | 5001, 3, 2, 115.95 |
 | A10 | Victim of a strike folds like under a Gust Palm | `Anim.striking` takes the nearest striking Gust Palm, not the one who hit; the event has `from` | 11 | 5023, 1, 2, 116.50 |
 | A11 | A knocked out body lies down in the air | `ko` plays "lie" after 0.55 s whatever the height | few | seeds of 8 and 12 fighters |
+| A12 | After a push a fighter is shown up to 18 studs beside where they really stand, for up to a second; blows pass through them or hit from nowhere, then the body slides across | `Lead.off` waits for the real body to come within 0.8 studs. A body that was pushed less far, or walks or is thrown elsewhere, never does, so it is held until LONGEST. Letting go `stop` + 0.05 s after the body first moved brings 67 cases in 10 fights down to 8 (diff below) | 67 in 10 fights | 5000, 1, 2, 101.43 to 102.67 |
+
+A12, tried and measured in `src/client/fx/Lead.luau`: remember `wentAt = now` when `went` first becomes true, and add `or (l.wentAt and now - l.wentAt > l.stop + 0.05)` to the condition that sets `l.let`.
 
 ## Camera (src/client/fx/Director, common/Camera)
 
