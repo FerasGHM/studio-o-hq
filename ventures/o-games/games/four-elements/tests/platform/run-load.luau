@@ -4,7 +4,8 @@
 -- case: an arena that burns everywhere and nobody ever falls. Prints one line per mode and checks
 -- it against Roblox's limits, then works out what a million players would ask of Roblox.
 --   lune run tests/platform/run-load.luau            what the automatic checks run
---   lune run tests/platform/run-load.luau 300        longer: seconds of fighting per mode
+--   lune run tests/platform/run-load.luau 60         before a release, with nothing else running:
+--                                                    seconds of fighting per mode, judged at 8 ms
 -- Tested here: script time per step, messages, their size, calls to Roblox's services.
 -- NOT tested here: Roblox's own physics and drawing. Those need Studio or a live server, where
 -- Performance.luau measures them (Workspace attributes ServerMs and ServerMsSlow).
@@ -14,7 +15,9 @@ local Fake = require("./fake")
 local Bots = require("./bots")
 local SECONDS = tonumber(process.args[1]) or 20
 local clock = os.clock
-local BUDGET_MS = 8 -- plan/build.md: the server's step with a full fight
+-- plan/build.md: the server's step with a full fight takes at most 8 ms. In the automatic checks some
+-- fifteen test files share the processor and times triple, so there only a big jump fails.
+local BUDGET_MS = if process.args[1] then 8 else 24
 
 -- About how many bytes Roblox needs for a value: 9 for a number, 2 for true or false, 2 and its
 -- letters for text, 2 for a table and everything in it. An estimate; Roblox does not publish it.
@@ -185,7 +188,7 @@ for _, m in { { "duel", 2, 2, 30 }, { "2v2", 4, 2, 30 }, { "3v3", 6, 2, 30 }, { 
 	print(string.format("%-6s %7d %9.2f %9.2f %9.2f %9.1f %12.1f %14.1f %12.1f %12d", m[1], r.n, r.mean, r.slow, r.most, r.sent.Events.n / r.n / SECONDS, rate("Events"), rate("Snapshot"), rate("Ground"), r.sent.Snapshot.most))
 end
 for mode, r in all do
-	C.that(mode .. ": script time inside the 8 ms step", r.calm <= BUDGET_MS, string.format("%.2f ms", r.calm))
+	C.that(mode .. ": script time inside " .. BUDGET_MS .. " ms", r.calm <= BUDGET_MS, string.format("%.2f ms", r.calm))
 	C.that(mode .. ": honest devices are never refused or removed", r.dropped == 0 and not r.kicked, r.dropped)
 	limit(mode .. ": every snapshot is under the 1,000 bytes above which Roblox drops it", r.sent.Snapshot.most, 1000)
 end
