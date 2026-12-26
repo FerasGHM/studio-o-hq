@@ -19,16 +19,23 @@ local TAU = math.pi * 2
 export type Storm = { pull: (number) -> (), move: (Vector3, number) -> (), burst: () -> (), stop: () -> () }
 
 local function out(k: number): number return 1 - (1 - k) ^ 3 end
-local function level(low: number, mid: number, top: number): number return if Quality.at(3) then top elseif Quality.at(2) then mid else low end
+-- In a Brawl several can stand at once: only the first is drawn in full, the second in part, the rest plainly.
+-- A small one (the cast that may catch nobody) is not counted, and is drawn as if one more stood already.
+local standing = 0
+local function level(low: number, mid: number, top: number): number
+	return if standing <= 1 and Quality.at(3) then top elseif standing <= 2 and Quality.at(2) then mid else low
+end
 local function flat(c: Color3, d: Color3?): ColorSequence return ColorSequence.new(c, d or c) end
 
-function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number): Storm
+function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, small: boolean?): Storm
+	standing += 1
 	local host = Grand.holder(CFrame.new(foot))
 	local night, mid, pale = look.night, look.night:Lerp(look.shade, 0.5), look.shade:Lerp(look.soft, 0.35)
 	local live, t, tight, fall, dusty, struck = true, 0, 0, 0, 0, 0.12
 	local pulling: number?, falling = nil :: number?, false
 	local at, from, goal, went, trip = foot, foot, foot, 0, 1
 
+	if small then standing += 1 end
 	-- Narrow on the floor, wide where it opens into the cloud.
 	local function wide(u: number): number return r * (0.3 + 0.62 * u + 0.75 * u ^ 5) * (1 - 0.66 * tight) * (1 + 2.2 * fall) end
 	local function sway(u: number): Vector3 return V(math.sin(t * 3.1 + u * 3.4), 0, math.cos(t * 2.6 + u * 3)) * r * 0.2 * u * (1 - u * 0.5) * (1 - tight) end
@@ -110,9 +117,11 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number):
 		table.insert(stones, { p = p, u = 0.03 + rnd() ^ 2 * 0.8, q = rnd() * TAU, off = 1.15 + rnd() * 0.75, fast = 4 + rnd() * 3.5, turn = CFrame.Angles(rnd() * 6, rnd() * 6, 0) })
 	end
 
+	if small then standing -= 2 end
 	local function stop()
 		if not live then return end
 		live = false
+		if not small then standing -= 1 end
 		host:Destroy(); roof:Destroy()
 		for _, x in rings do x.p:Destroy() end
 	end

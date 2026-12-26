@@ -88,7 +88,7 @@ local LOOK: { [string]: (Ctx) -> () } = {
 	Tempest = function(c)
 		local look = Palette.of("Air", c.model)
 		local at = c.foot.Position + c.cf.LookVector * 7
-		local s = Storm.rise(look, at, 9, 22)
+		local s = Storm.rise(look, at, 9, 22, true)
 		Tempo.after(0.45, function() s.pull(0.15) end)
 		Tempo.after(0.62, s.burst)
 		Wind.haze(look, at, 9, 6)
