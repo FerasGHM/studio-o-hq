@@ -5,19 +5,12 @@ local Quality = require(script.Parent.Quality)
 local Tempo = require(script.Parent.Tempo)
 local Grand = {}
 
+local Palette = require(script.Parent.Palette)
 local C = Color3.fromRGB
 -- white-hot, core, body, deep, ash
-Grand.INK = {
-	Fire = { C(255, 246, 206), C(255, 196, 84), C(255, 112, 30), C(206, 36, 12), C(52, 30, 28) },
-	Water = { C(236, 252, 255), C(150, 226, 255), C(52, 156, 250), C(16, 70, 186), C(30, 60, 96) },
-	Earth = { C(255, 238, 190), C(226, 186, 112), C(158, 128, 88), C(92, 72, 54), C(70, 60, 50) },
-	Air = { C(232, 250, 246), C(204, 242, 238), C(176, 226, 226), C(112, 168, 178), C(150, 170, 180) },
-} :: { [string]: { Color3 } }
-local P = "rbxasset://textures/particles/"
-local TEX = {
-	flame = P .. "explosion01_core_main.dds", glow = P .. "explosion01_implosion_main.dds", ring = P .. "explosion01_shockwave_main.dds",
-	wisp = P .. "fire_main.dds", smoke = P .. "smoke_main.dds", star = P .. "sparkles_main.dds", dot = P .. "SquareParticle.png",
-}
+Grand.INK = {} :: { [string]: { Color3 } }
+for element, look in Palette.Base do Grand.INK[element] = look.ink end
+local TEX = Palette.TEX
 Grand.TEX = TEX
 local GLOWS = { Fire = 1, Water = 0.6, Earth = 0.15, Air = 0.25 }
 local UPWARD = CFrame.Angles(math.pi / 2, 0, 0) -- turns "forward" into "up"
