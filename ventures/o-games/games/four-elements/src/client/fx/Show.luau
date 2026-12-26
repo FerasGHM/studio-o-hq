@@ -191,6 +191,8 @@ local handlers: { [string]: (any) -> () } = {
 		if not root then return end
 		acting[e.id] = nil
 		local stop = if e.heavy then 0.13 else 0.06
+		Anim.by = from and from.model
+		local before = Anim.doing(f.model)
 		-- A knockdown stays airborne until the "down" event lays the body on the floor.
 		if e.down then
 			Anim.play(f.model, "fly", 0.06, 0.4, 0.4, true)
@@ -203,7 +205,11 @@ local handlers: { [string]: (any) -> () } = {
 		Anim.freeze(from.model, stop)
 		Fx.flash(f.model, WHITE, 0.16, if e.heavy then 5 else 3.5)
 		shove(e)
-		Anim.jolt(f.model, awayFrom(e.id, e.from) * (if e.heavy then 0.9 else 0.6))
+		-- Hit again in the same pose (launched while launched, thrown while flying): the pose alone would
+		-- show nothing new, so the body is knocked visibly harder and rocked.
+		local again = before ~= nil and before == Anim.doing(f.model)
+		if again then Anim.recoil(f.model, 1) end
+		Anim.jolt(f.model, awayFrom(e.id, e.from) * (if again then 1.7 elseif e.heavy then 0.9 else 0.6) + (if again then Vector3.new(0, 0.8, 0) else Vector3.zero))
 		local source = rootOf(e.from)
 		local away = if source then (root.Position - source.Position) * Vector3.new(1, 0, 1) else Vector3.zero
 		Epic.impact(root.Position + Vector3.new(0, 0.6, 0) - (if away.Magnitude > 0.1 then away.Unit else Vector3.zero), away + Vector3.new(0, e.lift * 0.06, 0), e.element, e.heavy)
@@ -226,6 +232,17 @@ local handlers: { [string]: (any) -> () } = {
 		local root = rootOf(e.id)
 		if not root then return end
 		Anim.play(match.fighters[e.id].model, "parry", 0.04, 0.1, 0.25)
+		-- The one whose blow was turned is thrown off it: the rules stun them, so the swing must not finish.
+		local a, from = match.fighters[e.from], rootOf(e.from)
+		if a and from and e.from ~= e.id then
+			acting[e.from] = nil
+			Anim.by = a.model -- nobody's act shapes this one
+			Anim.play(a.model, "gut", 0.04, 0.14, 0.55)
+			Anim.by = nil
+			Anim.recoil(a.model, 1)
+			Anim.jolt(a.model, awayFrom(e.from, e.id) * 0.9)
+			Fx.flash(a.model, Ui.PAPER, 0.25)
+		end
 		MoveFx.wave(root.CFrame * CFrame.new(0, 0.5, -1.5) * CFrame.Angles(math.pi / 2, 0, 0), "Air", 1, 6, 1, 0.3)
 		Sfx.play("parry", root.Position)
 		punch(6)
@@ -350,7 +367,10 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	dash = function(e)
 		local f = match.fighters[e.id]
-		Anim.play(f.model, "dash", 0.05, 0.14, 0.14)
+		-- Another player's body sets off a trip later: hold the pose until it has gone, and draw it going now.
+		local late = e.id ~= match.you
+		Anim.play(f.model, "dash", 0.05, if late then 0.3 else 0.14, 0.14)
+		-- (drawing the dash ahead with a Lead made more faults than it cured in the bot fights: not used)
 		Fx.trails(f.model, e.element, 0.22)
 		Aura.ghosts(f.model, 5)
 		if e.id == match.you then punch(-7) end
@@ -365,7 +385,10 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	escape = function(e)
 		local root = rootOf(e.id)
-		Anim.stop(match.fighters[e.id].model)
+		-- It breaks free and darts off: the dash pose, held while the body travels.
+		Anim.settle(match.fighters[e.id].model)
+		Anim.play(match.fighters[e.id].model, "dash", 0.03, 0.26, 0.14)
+		Fx.trails(match.fighters[e.id].model, "Air", 0.22)
 		if root then MoveFx.wave(CFrame.new(root.Position), "Air", 1, 9, 1, 0.35); Fx.flash(match.fighters[e.id].model, Ui.PAPER, 0.4); Sfx.play("AirHeavy", root.Position, 1.2) end
 	end,
 	down = function(e)
@@ -458,7 +481,14 @@ local handlers: { [string]: (any) -> () } = {
 	ko = function(e)
 		local f = match.fighters[e.id]
 		Anim.play(f.model, "fly", 0.08, 0.3, 1, true)
-		task.delay(0.55, function() Anim.play(f.model, "lie", 0.06, 0.6, 0.3, true) end)
+		-- It lies down when it has come down, not in the air.
+		local fell = os.clock()
+		local function lie()
+			local hum = f.model and f.model:FindFirstChildOfClass("Humanoid")
+			if hum and hum.FloorMaterial == Enum.Material.Air and os.clock() - fell < 2.5 then task.delay(0.08, lie); return end
+			if f.model and f.model.Parent then Anim.play(f.model, "lie", 0.06, 0.6, 0.3, true) end
+		end
+		task.delay(0.55, lie)
 		-- Only the knockout that ends the round stops the world (the server marks it).
 		if not e.last then
 			kick(1)

@@ -147,15 +147,18 @@ function Director.orbit(mine: boolean, time: number)
 	Director.play(function(k, s)
 		local who, face = if mine then s.me else s.foe, if mine then s.dir else -s.dir
 		-- Starts beside their face and swings round behind, on the side away from the opponent.
-		local a = CFrame.fromAxisAngle(UP, math.rad(-62 - 100 * ease(k)))
+		local a = CFrame.fromAxisAngle(UP, math.rad(-74 - 58 * ease(k)))
 		return who + a:VectorToWorldSpace(face) * (8.5 + 3 * k) + UP * (-1.6 + 2.4 * k), who + UP * (1.4 + 2 * k), 6, 5 * (1 - k)
 	end, time, 6, 0.14, 0.28)
 end
 -- A quick lash of the view to one side and back.
 function Director.whip()
 	Director.play(function(k, s)
-		local a = CFrame.fromAxisAngle(UP, math.rad(26 * math.sin(k * math.pi)))
-		return s.me - a:VectorToWorldSpace(s.dir) * 8.5 + s.side * 5 + UP * 2, s.me:Lerp(s.foe, 0.35) + UP, 5, 6 * math.sin(k * math.pi)
+		-- A swap happens often: the view only pushes in and tilts, it does not swing aside.
+		local base = (s :: any).base :: CFrame?
+		local w = math.sin(k * math.pi)
+		if base then return base.Position + base.LookVector * 2.2 * w, base.Position + base.LookVector * 30, 5 * w, 5 * w end
+		return s.me - s.dir * 8.5 + s.side * 5 + UP * 2, s.me:Lerp(s.foe, 0.35) + UP, 5, 6 * w
 	end, 0.24, 1, 0.08, 0.2)
 end
 -- The last blow: slow turn round the falling body.
@@ -177,13 +180,16 @@ end
 -- The eyes of the one about to let go, then a cut to the floor behind them.
 function Director.face(by: Model, dir: Vector3, time: number, insert: number)
 	local side = dir:Cross(UP)
-	Director.play(function(k)
+	Director.play(function(k, s)
 		local t = k * time
+		-- An opponent standing close would be between the lens and the face: come nearer and round to the side.
+		local reach = math.clamp(s.gap - 1.8, 2, 4.6)
+		local round = (4.6 - reach) * 0.9
 		local head = by:FindFirstChild("Head") :: BasePart?
 		local at = if head then head.Position else Anim.where(by) + UP * 1.5
 		if t < insert then
 			local x = t / insert
-			return at + dir * (4.6 - 1.1 * x) + side * (1.5 - 0.5 * x) - UP * 0.35, at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
+			return at + dir * (reach - 1.1 * x * reach / 4.6) + side * (1.5 - 0.5 * x + round) - UP * 0.35, at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
 		end
 		return at - dir * 7 + side * 4 - UP * 2.4, at + dir * 8 + UP * 1.5, 12, 5
 	end, time, 8, 0.01, 0.12)

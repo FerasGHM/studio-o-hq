@@ -110,6 +110,7 @@ w.run(20, function() return film.session and film.session.ready end)
 local s = film.session
 local brain = s.entries[2].brain
 local ask = {}
+brain.foe = 1 -- or its lunges run through the player instead of stopping in front
 brain.input = function(_, fight, f)
 	local you = fight.fighters[1]
 	local dx, dz = you.x - f.x, you.z - f.z
@@ -214,9 +215,10 @@ local function shoot()
 	for _, folder in w.workspace:GetChildren() do
 		if folder.ClassName ~= "Folder" then continue end
 		local n = folder.Name
-		if n ~= "Epic" and n ~= "Grand" and n ~= "Fx" and n ~= "Scars" and n ~= "Forms" and n ~= "MoveFx" then continue end
-		for _, d in folder:GetDescendants() do
+		if n ~= "Epic" and n ~= "Grand" and n ~= "Fx" and n ~= "Scars" and n ~= "Forms" and n ~= "MoveFx" and n ~= "ReactiveGround" then continue end
+		for _, d in if n == "ReactiveGround" then folder:GetChildren() else folder:GetDescendants() do
 			local c = d.ClassName
+			if n == "ReactiveGround" and not (c == "Part" and d.Material.Name == "Slate" and math.abs(d.Size.Z - 2.7) < 0.001) then continue end -- of the arena only the walls earth raises
 			if c == "Part" or c == "WedgePart" or c == "CornerWedgePart" or c == "MeshPart" then
 				local clear = 1 - (1 - d.Transparency) * (1 - (d.LocalTransparencyModifier or 0))
 				if clear < 0.98 then
