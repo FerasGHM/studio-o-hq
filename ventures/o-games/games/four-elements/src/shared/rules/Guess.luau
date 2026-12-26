@@ -25,7 +25,9 @@ function Guess.new(id: number, kit: Fight.Kit)
 end
 export type Guess = typeof(Guess.new(1, { sets = {} }))
 
-function Guess.snapshot(self: Guess, s: any, now: number)
+-- old: taken before the last thing that happened to you, so what it says you are doing is out of date.
+function Guess.snapshot(self: Guess, s: any, now: number, old: boolean?)
+	if old then s.state = self.state end
 	self.state, self.energy, self.ult, self.cds, self.dash, self.seen = s.state, s.energy, s.ult, s.cds, s.dash, now
 	if not self.pending[1] then self.set, self.element = s.set, s.element end
 end
@@ -49,6 +51,9 @@ local function swap(self: Guess, e: Play, now: number)
 	self.set, self.element, self.swapped = e.set, e.element, now
 	if e.cancel then self.busy, self.cur, self.chain, self.chainUntil = 0, nil, 0, 0 end
 end
+
+-- Stunned, thrown, lying, held or out: nothing you press can start.
+function Guess.held(self: Guess): boolean return HELD[self.state] == true end
 
 -- True when this event was already shown and must not play twice.
 function Guess.event(self: Guess, e: Play, now: number): boolean

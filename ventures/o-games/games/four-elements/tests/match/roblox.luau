@@ -330,7 +330,9 @@ function World.new(options)
 	function methods.Clear(o) if raw(o).class.name == "Terrain" then table.clear(w.terrain) end end
 	-- Humanoids
 	function methods.Move(o, v) raw(o).props.MoveDirection = v end
-	function methods.ChangeState(o, s) raw(o).state = s; if s == roblox.Enum.HumanoidStateType.Jumping then raw(o).jump = true end end
+	function methods.SetStateEnabled(o, s, on) raw(o).barred = raw(o).barred or {}; raw(o).barred[s.Name] = not on end
+	function methods.GetStateEnabled(o, s) return not (raw(o).barred and raw(o).barred[s.Name]) end
+	function methods.ChangeState(o, s) if raw(o).barred and raw(o).barred[s.Name] then return end; raw(o).state = s; if s == roblox.Enum.HumanoidStateType.Jumping then raw(o).jump = true end end
 	function methods.GetState(o) return raw(o).state end
 	-- Terrain keeps what was drawn, so a scenery can be looked at outside Studio.
 	function methods.GetMaterialColor() return roblox.Color3.fromRGB(106, 127, 63) end

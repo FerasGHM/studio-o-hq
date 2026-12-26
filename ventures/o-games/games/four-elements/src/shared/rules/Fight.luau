@@ -111,8 +111,9 @@ local function setState(f: Fighter, s: string)
 	f.t = 0
 end
 
-local function impulse(self: Fight, f: Fighter, vx: number, vy: number, vz: number, set: boolean)
-	emit(self, { type = "impulse", id = f.id, x = vx, y = vy, z = vz, set = set })
+-- by: whose blow it is; nil = the fighter's own movement. pull: it draws the victim towards `by`.
+local function impulse(self: Fight, f: Fighter, vx: number, vy: number, vz: number, set: boolean, by: Fighter?, pull: boolean?)
+	emit(self, { type = "impulse", id = f.id, x = vx, y = vy, z = vz, set = set, from = if by then by.id else nil, pull = if pull then true else nil })
 end
 
 local function react(self: Fight, f: Fighter, m: Moves.Move, x: number, z: number)
@@ -238,7 +239,7 @@ local function startCine(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, mul
 		o.invuln = c.time + 0.4
 		o.slamBy, o.flung = nil, 0
 		setState(o, "held")
-		impulse(self, o, 0, -40, 0, true) -- an airborne victim drops to the floor, then stays put
+		impulse(self, o, 0, -40, 0, true, f) -- an airborne victim drops to the floor, then stays put
 	end
 	emit(self, { type = "cine", id = o.id, from = f.id, move = m.id, element = m.element, time = c.time, beats = c.beats })
 end
@@ -266,7 +267,7 @@ local function runCine(self: Fight, f: Fighter)
 	if o.state == "dead" then return end -- a solid enemy can fall to somebody else during the scene
 	if not o.solid then
 		o.invuln, o.ultSafe = 0, K.ULT_SAFE
-		impulse(self, o, dx * m.push, m.lift, dz * m.push, true)
+		impulse(self, o, dx * m.push, m.lift, dz * m.push, true, f, m.push < 0)
 	end
 	if o.hp <= 0.02 then knockOut(self, f, o, m.id); return end
 	if o.solid then return end
@@ -324,7 +325,7 @@ local function land(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, dx: numb
 		o.flung = math.abs(push)
 		launch = not again and m.lift >= K.LAUNCH and o.state == "stun"
 		if launch then o.launchT = 0.9 end
-		impulse(self, o, dx * push, lift, dz * push, true)
+		impulse(self, o, dx * push, lift, dz * push, true, f, push < 0)
 	end
 	emit(self, { type = "hit", id = o.id, from = f.id, move = m.id, element = m.element, damage = dmg, combo = o.comboHits, heavy = m.damage >= 9 or m.knockdown == true, stun = o.stunLeft, lift = if o.solid then 0 else lift, down = o.state == "knocked", launch = launch, slam = slam, air = up })
 	if m.react and m.react.at == "hit" and m.shape.kind ~= "proj" then react(self, f, m, o.x, o.z) end
@@ -341,7 +342,7 @@ local function answer(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, dx: nu
 	o.stats.defended += 1
 	emit(self, { type = "defend", id = o.id, from = f.id, move = stance.id, kind = kind })
 	if kind == "deflect" then
-		if not shot and not f.solid then impulse(self, f, -dx * K.DEFLECT_PUSH, 0, -dz * K.DEFLECT_PUSH, true) end
+		if not shot and not f.solid then impulse(self, f, -dx * K.DEFLECT_PUSH, 0, -dz * K.DEFLECT_PUSH, true, o) end
 		return 0
 	end
 	o.move = nil
@@ -393,7 +394,7 @@ local function hurt(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, fromX: n
 			setState(o, "stun")
 			emit(self, { type = "guardbreak", id = o.id, from = f.id })
 		else
-			impulse(self, o, dx * 16, 0, dz * 16, true)
+			impulse(self, o, dx * 16, 0, dz * 16, true, f)
 			emit(self, { type = "blocked", id = o.id, from = f.id })
 		end
 		cast.landed = true
@@ -700,7 +701,7 @@ local function runCrash(self: Fight, f: Fighter)
 		f.flung, f.splatted = 0, true
 		local ux, uz = norm(-f.x, -f.z)
 		wear(f, K.SPLAT_DAMAGE)
-		impulse(self, f, ux * 14, 22, uz * 14, true)
+		impulse(self, f, ux * 14, 22, uz * 14, true, f)
 		emit(self, { type = "splat", id = f.id, x = f.x, z = f.z, damage = K.SPLAT_DAMAGE })
 	end
 end

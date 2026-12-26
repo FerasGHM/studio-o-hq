@@ -104,7 +104,8 @@ end
 local function take(b: Bench, e: any)
 	if e.type == "impulse" then
 		local model = if e.id == 1 then b.body else b.dummies[e.id - 1].model
-		Push.hit(model, e.x, e.y, e.z)
+		local by = e.from and (if e.from == 1 then b.body else b.dummies[e.from - 1] and b.dummies[e.from - 1].model)
+		Push.hit(model, e.x, e.y, e.z, by, e.pull)
 		return
 	end
 	if e.type == "wall" then for _, c in e.cells do wallAt(b, c, true) end

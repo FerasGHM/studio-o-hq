@@ -49,6 +49,7 @@ local guess: Guess.Guess? = nil
 local guarding = 0 -- when the guard button went down; 0 while it is up
 local target: number?, lock: number? = nil, nil -- the opponent the camera and body face; the one held by a tap
 local looked = 0 -- when the target was last chosen
+local coming: { [number]: { e: any, since: number } } = {} -- knocked out and on the way back, see below
 local built = "" -- which floor stands
 local ended: (any) -> () = function() end
 
@@ -78,7 +79,7 @@ local function enemies(of: number): { Target.Seen }
 	for id, f in match.fighters do
 		if f.team ~= match.fighters[of].team then
 			local root = rootOf(id)
-			if root then table.insert(list, { id = id, x = root.Position.X, z = root.Position.Z, down = dead(id) }) end
+			if root then table.insert(list, { id = id, x = root.Position.X, z = root.Position.Z, down = dead(id) or coming[id] ~= nil }) end
 		end
 	end
 	return list
@@ -132,12 +133,20 @@ end
 UserInputService.TouchTapInWorld:Connect(function(at: Vector2, handled: boolean) if not handled then tap(at) end end)
 
 ---------------------------------------------------------------- Controls
+-- Jumping is for a free fighter only. Roblox's space bar and gamepad ask nobody, so the body itself is told.
+local function mayJump(): boolean return (match.state == "idle" or match.state == nil) and not (guess and guess:held()) end
+local jumper: Humanoid?, jumps = nil, true
+local function jumping(hum: Humanoid?, on: boolean)
+	if not hum or hum == jumper and on == jumps then return end
+	jumper, jumps = hum, on
+	hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, on)
+end
 local function press(kind: string, value: any)
 	if kind == "home" then FightClient.leave(); return end
 	if not match or match.over then return end
 	if kind == "jump" then
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-		if hum and hum.FloorMaterial ~= Enum.Material.Air and (match.state == "idle" or match.state == nil) then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+		if hum and hum.FloorMaterial ~= Enum.Material.Air and mayJump() then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
 		return
 	end
 	Net.Press:FireServer(kind, value)
@@ -190,11 +199,45 @@ local function hideArrow()
 	for b in arrows do (b :: GuiObject).Visible = false end
 end
 
+---------------------------------------------------------------- Coming back after a knockout
+-- The news travels faster than the body, which another machine moves. Until the body stands at its new
+-- place nobody sees it: otherwise it would get up where it fell and leap across the arena.
+local NEAR, LONGEST = 10, 1 -- studs from the new place; seconds after which it is shown wherever it is
+local function hide(id: number, on: boolean)
+	local f = match.fighters[id]
+	for _, d in if f and f.model then f.model:GetDescendants() else {} do
+		if d:IsA("BasePart") or d:IsA("Decal") then (d :: any).LocalTransparencyModifier = if on then 1 else 0 end
+	end
+end
+local function arrive(id: number)
+	local c = coming[id]
+	coming[id] = nil
+	if not c or not match.fighters[id] then return end
+	hide(id, false)
+	Marks.down(id, false)
+	Show.event(c.e)
+	if id == match.you then Hud.watching(false); Hud.note(""); match.backAt = nil end
+end
+local function arrivals()
+	for id, c in coming do
+		local root = rootOf(id)
+		local off = if root then root.Position - match.origin - Vector3.new(c.e.x, 0, c.e.z) else Vector3.zero
+		if (off * Vector3.new(1, 0, 1)).Magnitude < NEAR or os.clock() - c.since > LONGEST then arrive(id) end
+	end
+end
+
 ---------------------------------------------------------------- What the server says
 -- Your own body obeys the rules through your own client; everything else about an event is for show.
 local function take(e: any)
 	if e.type == "impulse" then
-		if e.id == match.you then Push.hit(match.fighters[e.id].model, e.x, e.y, e.z) end
+		local by = e.from and match.fighters[e.from]
+		if e.id == match.you then Push.hit(match.fighters[e.id].model, e.x, e.y, e.z, by and (by.model or match.fighters[e.id].model), e.pull) end
+		return
+	end
+	if e.type == "respawn" then
+		coming[e.id] = { e = e, since = os.clock() }
+		hide(e.id, true)
+		arrivals()
 		return
 	end
 	Show.event(e)
@@ -202,9 +245,6 @@ local function take(e: any)
 		Hud.fallen(e.id, true)
 		Marks.down(e.id, true)
 		if e.id == match.you and match.mode ~= "duel" and match.mode ~= "pc" and not e.last then Hud.watching(true) end
-	elseif e.type == "respawn" then
-		Marks.down(e.id, false)
-		if e.id == match.you then Hud.watching(false); Hud.note(""); match.backAt = nil end
 	elseif (e.type == "hit" or e.type == "beat") and match.dummy and e.from == match.you then
 		-- The training read-out: everything one combo did.
 		if e.combo <= 1 then match.dealt = 0 end
@@ -213,12 +253,16 @@ local function take(e: any)
 		Hud.damage(match.dealt, match.most)
 	end
 end
-local function onEvents(batch: { any })
+local function onEvents(batch: { any }, time: number?)
 	if not match then return end
 	for _, e in batch do
 		-- A fighter this client has not been told about yet, or no longer: nothing to show it on.
 		if e.id and not match.fighters[e.id] or e.from and not match.fighters[e.from] then continue end
+		if coming[e.id] then arrive(e.id) end
+		if coming[e.from] then arrive(e.from) end
+		local was = guess and guess.state
 		if not (guess and guess:event(e, os.clock())) then take(e) end
+		if match and guess and guess.state ~= was then match.told = time; jumping(jumper, mayJump()) end
 	end
 end
 
@@ -241,16 +285,18 @@ end
 
 local function onSnapshot(b: buffer)
 	if not match or match.over then return end
-	local s, clock = Snap.open(b, match.fighters[match.you].kit.sets)
+	local s, clock, time = Snap.open(b, match.fighters[match.you].kit.sets)
 	local me: any = s[match.you]
 	if not me then return end
 	for id, x: any in s do
 		if match.fighters[id] then x.maxHp = match.fighters[id].maxHp; match.states[id] = x else s[id] = nil end
 	end
+	-- Snapshots travel on their own and may be overtaken by a blow; then your state is what the blow made it.
+	if guess then guess:snapshot(me, os.clock(), match.told ~= nil and time < match.told - 1e-3) end
 	match.state = me.state
+	jumping(jumper, mayJump())
 	Push.gravity(match.fighters[match.you].model, me.gravity)
 	if guess then
-		guess:snapshot(me, os.clock())
 		if guess.pending[1] then me.set, me.element = guess.set, guess.element end -- a swap the server has not answered yet
 	end
 	if match.dummy then clock = nil end
@@ -331,6 +377,8 @@ function FightClient.stop()
 	Marks.close()
 	Hud.close()
 	for _, f in over.fighters do if f.model then Push.detach(f.model) end end
+	table.clear(coming)
+	jumping(jumper, true)
 	coreGui(true)
 	local cam = workspace.CurrentCamera
 	if cam.CameraType == Enum.CameraType.Scriptable then cam.CameraType = Enum.CameraType.Custom end
@@ -391,6 +439,8 @@ local function frame(dt: number)
 	local mine, me, foe = rootOf(match.you), rootOf(eyes()), rootOf(target)
 	if not mine or not me then return end
 	local hum = (mine.Parent :: Instance):FindFirstChildOfClass("Humanoid") :: Humanoid
+	arrivals()
+	jumping(hum, mayJump())
 	local dir: Vector3
 	if foe then
 		dir = Camera.fight(me, foe, match.origin, dt, Hud.clear())
