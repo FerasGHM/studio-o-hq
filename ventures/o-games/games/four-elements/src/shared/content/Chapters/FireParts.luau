@@ -220,7 +220,7 @@ local function smith(id: string, name: string, health: number, first: boolean): 
 		phases = { { untilHealth = 0.5, hint = "story.Fire6.h1", rest = if first then 1.6 else 2.4, attacks = one }, { untilHealth = 0, hint = "story.Fire6.h2", rest = if first then 1.2 else 1.8, attacks = two } },
 	}
 end
-Parts.Twins = { smith("SmithBram", "story.Fire6.bram", 600, true), smith("SmithBryn", "story.Fire6.bryn", 600, false) }
+Parts.Twins = { smith("SmithBram", "story.Fire6.bram", 650, true), smith("SmithBryn", "story.Fire6.bryn", 650, false) }
 Parts.pass, Parts.brother = pass, brother
 
 ---------------------------------------------------------------- The Firebird
@@ -263,7 +263,7 @@ local function feathers(count: number): (any, number) -> { any }
 end
 local BURN = { time = 6, dps = 2 }
 Parts.Firebird = {
-	id = "Firebird", name = "story.guardian.Fire", element = "Fire", health = 1000, size = 4.5,
+	id = "Firebird", name = "story.guardian.Fire", element = "Fire", health = 1040, size = 4.5,
 	phases = {
 		{ untilHealth = 0.67, y = HIGH, hint = "story.Fire9.h1", rest = 1.2, each = circling, attacks = {
 			{ id = "Dive", aim = dive(84, 5), hit = lane(84, 5), y = HIGH, count = 3, delay = 1, active = 0.5, travel = "lane", opening = 6, damage = 12, leave = BURN },
