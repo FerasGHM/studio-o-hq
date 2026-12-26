@@ -35,6 +35,10 @@ function World.new(options)
 		return x
 	end }
 	film.w = w
+	-- The player's own client guesses its moves from its set: keep hold of that, to give it the filmed set too.
+	local Guess = w.client.load("shared/rules/Guess")
+	local guessed = Guess.new
+	Guess.new = function(...) local g = guessed(...); if mine then film.guess = g end; return g end
 	local Session = w.server.load("server/fight/Session")
 	local new = Session.new
 	Session.new = function(...) film.session = new(...); return film.session end
@@ -121,6 +125,7 @@ local function arm(id, skills, ult)
 		f.sets = { { skills = skills, ult = ult, lead = Moves.ById[skills[1]].element } }
 		f.set, f.element = 1, Moves.ById[skills[1]].element
 	end
+	if id == 1 and film.guess then film.guess.sets, film.guess.set, film.guess.element = s.fight.fighters[id].sets, 1, Moves.ById[skills[1]].element end
 end
 local second = if o["then"] then string.split(o["then"], ",") else nil
 local basic = Skills.of("skill", element, "basic")
@@ -135,6 +140,7 @@ for _, id in { striker, victim } do
 	Fx.Anim.element(m, f.element); Fx.Aura.element(m, f.element)
 end
 w.run(1.2)
+w.floorY = film.session.origin.Y -- the pretend floor ray answers with the real floor from here on
 local gap = tonumber(o.gap)
 if o.miss == "1" then gap = 45 end
 local function put(id, x, high)
@@ -206,17 +212,18 @@ local function shoot()
 	for _, folder in w.workspace:GetChildren() do
 		if folder.ClassName ~= "Folder" then continue end
 		local n = folder.Name
-		if n ~= "Epic" and n ~= "Grand" and n ~= "Fx" and n ~= "Scars" and n ~= "Forms" and n ~= "MoveFx" then continue end
-		for _, d in folder:GetDescendants() do
+		if n ~= "Epic" and n ~= "Grand" and n ~= "Fx" and n ~= "Scars" and n ~= "Forms" and n ~= "MoveFx" and n ~= "ReactiveGround" then continue end
+		for _, d in if n == "ReactiveGround" then folder:GetChildren() else folder:GetDescendants() do
 			local c = d.ClassName
-			if c == "Part" or c == "WedgePart" or c == "MeshPart" then
+			if n == "ReactiveGround" and not (c == "Part" and d.Material.Name == "Slate" and math.abs(d.Size.Z - 2.7) < 0.001) then continue end -- of the arena only the walls earth raises
+			if c == "Part" or c == "WedgePart" or c == "CornerWedgePart" or c == "MeshPart" then
 				local clear = 1 - (1 - d.Transparency) * (1 - (d.LocalTransparencyModifier or 0))
 				if clear < 0.98 then
 					local z, k = d.Size, d.Color
-					table.insert(f.parts, { nums(d.CFrame), { r3(z.X), r3(z.Y), r3(z.Z) }, { math.round(k.R * 255), math.round(k.G * 255), math.round(k.B * 255) }, r3(clear), shapes[d.Shape.Name] or 0, if d.Material.Name == "Neon" then 1 else 0 })
+					table.insert(f.parts, { nums(d.CFrame), { r3(z.X), r3(z.Y), r3(z.Z) }, { math.round(k.R * 255), math.round(k.G * 255), math.round(k.B * 255) }, r3(clear), if c == "CornerWedgePart" then 4 elseif c == "WedgePart" then 3 else shapes[d.Shape.Name] or 0, if d.Material.Name == "Neon" then 1 else 0 })
 				end
 			elseif c == "Beam" and d.Enabled and d.Attachment0 and d.Attachment1 and math.max(d.Width0, d.Width1) > 0.01 then
-				table.insert(f.beams, { a = nums(d.Attachment0.WorldCFrame), b = nums(d.Attachment1.WorldCFrame), c0 = r3(d.CurveSize0), c1 = r3(d.CurveSize1), w0 = r3(d.Width0), w1 = r3(d.Width1), n = d.Segments, color = hues(d.Color), clear = seq(d.Transparency), face = d.FaceCamera, tex = tostring(d.Texture) })
+				table.insert(f.beams, { a = nums(d.Attachment0.WorldCFrame), b = nums(d.Attachment1.WorldCFrame), c0 = r3(d.CurveSize0), c1 = r3(d.CurveSize1), w0 = r3(d.Width0), w1 = r3(d.Width1), n = d.Segments, color = hues(d.Color), clear = seq(d.Transparency), face = d.FaceCamera, tex = tostring(d.Texture), z = r3(d.ZOffset or 0) })
 			end
 		end
 	end
@@ -236,7 +243,11 @@ w.services.RunService.PostSimulation:Connect(function(dt)
 end)
 local Show = w.client.load("client/fx/Show")
 local event = Show.event
-Show.event = function(e) if e.type ~= "reaction" then table.insert(seen, e.type .. (if e.move then ":" .. tostring(e.move) else "")); if #seen > 6 then table.remove(seen, 1) end end return event(e) end
+Show.event = function(e)
+	-- The client foretells its own move from the skills it was sent, which are not the ones put in place here.
+	if e.type == "move" and mine and def and e.move ~= move and Moves.ById[e.move] and not (second and e.move == second[1]) then return end
+	if e.type ~= "reaction" then table.insert(seen, e.type .. (if e.move then ":" .. tostring(e.move) else "")); if #seen > 6 then table.remove(seen, 1) end end return event(e)
+end
 local contact = if def then Moves.resolve(def, o.air ~= "0" and o.air ~= "foe").startup else Moves.Strikes[element][1].startup
 start = w.t + tonumber(o.before) + contact -- time 0 is contact
 rec = true
@@ -246,6 +257,8 @@ if string.find(move, "Strikes") then
 	local last = w.t
 	w.each(function() if w.t - last > 0.1 and w.t - start < 1.6 then last = w.t; press(move) end end)
 else press(move) end
+-- foe=<seconds after the key>: the other one throws a strike then (to see a defensive skill answer)
+if o.foe and mine then w.task.delay(tonumber(o.foe), function() ask.strike = true end) end
 if second then w.task.delay(tonumber(second[2]), function() press(second[1]) end) end
 w.run(tonumber(o.time) + contact)
 rec = false

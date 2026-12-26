@@ -42,7 +42,7 @@ function Wardrobe.start()
 	end)
 	Actions.on("group", function(p)
 		local d = Data.get(p)
-		if d and not Market.owns(d, "Salute") and inGroup(p) and Data.get(p) then Data.change(p, Market.group) end
+		if d and not Market.bought(d, "Salute") and inGroup(p) and Data.get(p) then Data.change(p, Market.group) end
 		return Data.view(p)
 	end)
 	Data.onChange(show)

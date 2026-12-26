@@ -6,6 +6,7 @@ local ContentProvider = game:GetService("ContentProvider")
 local Debris = game:GetService("Debris")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
+local Palette = require(script.Parent.Palette)
 local Sfx = {}
 
 type Clip = { number }
@@ -105,6 +106,9 @@ local VOICES = 18 -- a phone starts to crackle well above this
 
 -- Returns what carries the sound, for one that travels.
 function Sfx.play(name: string, at: Vector3?, pitch: number?, level: number?): Attachment?
+	local theme = Palette.theme()
+	local other = theme and theme.swap and theme.swap[name]
+	if other then name, pitch = other[1], (pitch or 1) * (other[2] or 1) end
 	local def = SOUND[name]
 	if not def then return nil end
 	-- Never twice within a blink: stacked copies only sound like distortion.
