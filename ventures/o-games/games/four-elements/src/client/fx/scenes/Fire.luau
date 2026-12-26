@@ -229,11 +229,22 @@ Cine.add("Sunfall", {
 			-- made with, and at full size they hide the two fighters and fill the screen.
 			local sun, of = Grand.sun("Fire", SUN * 0.5), SUN * 0.5
 			s.bag.sun = sun
-			Sky.veil(look.ink[4], 0.08, 0.5, 1.9, 0.6)
-			Sky.dim(0.12, 1.4, 0.2)
+			Sky.veil(look.ink[4], 0.05, 0.5, 1.9, 0.6)
+			-- What the sun gives them: both stay lit however dark the sky behind it gets.
+			local lit = { Grand.holder(CFrame.new(s.from())), Grand.holder(CFrame.new(s.b)) }
+			for _, host in lit do
+				local l = Instance.new("PointLight")
+				l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = look.ink[2]:Lerp(Color3.new(1, 1, 1), 0.4), 17, 0, false, host
+			end
 			Tempo.run(2.2, function(k)
 				local t = 0.34 + k * 2.2
 				if s.bag.sun ~= sun then return end
+				-- over the shoulder nearer the lens: a light behind a body would only darken it
+				for i, host in lit do
+					local on = if i == 1 then s.from() else s.to()
+					host.Position = on + (workspace.CurrentCamera.CFrame.Position - on).Unit * 4 + V(0, if i == 1 then 2.5 else 5, 0);
+					(host:FindFirstChildOfClass("PointLight") :: PointLight).Brightness = 1.3 * span(t, 0.34, 0.7) * (1 - span(t, 2.4, 2.54))
+				end
 				local size = out(span(t, 0.34, 1.25)) * (1 - 0.42 * span(t, 1.66, 1.88)) * (1 - 0.55 * span(t, 2.3, 2.5))
 				local r = SUN * size
 				local over = s.from() + V(0, 3.4 + r, 0) - s.dir * 2.4 * smooth(span(t, 1.36, 1.56))
@@ -241,7 +252,7 @@ Cine.add("Sunfall", {
 				local held = s.b + V(0, 5.4 + r - 3.8 * smooth(span(t, 2, 2.46)), 0)
 				local jolt = if t > 1.9 then V(math.random() - 0.5, 0, math.random() - 0.5) * 0.4 else Vector3.zero
 				sun.set(over:Lerp(held, span(t, 1.62, 1.9) ^ 1.7) + jolt, size * SUN / of)
-			end)
+			end, function() for _, host in lit do host:Destroy() end end)
 			for i = 0, 5 do
 				Tempo.after(i * 0.13, function()
 					Wind.arc(look, CFrame.new(s.from() + V(0, 9, 0)) * CFrame.Angles(i * 0.9, i * 1.7, 0), { r0 = 17, r1 = 6, from = i / 6, sweep = 0.4, spin = 1.4, wide = 1.4, time = 0.4, dark = i % 2 == 1 }, function() return CFrame.new(s.from() + V(0, 9, 0)) * CFrame.Angles(i * 0.9, i * 1.7, 0) end)
