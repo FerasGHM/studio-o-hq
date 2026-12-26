@@ -24,6 +24,6 @@ return function(k: any, chapter: any)
 	k:around(11, 200, function(x, z, _, i) s:mesa(x * (1 + (i * 37 % 10) / 14), -26, z * (1 + (i * 37 % 10) / 14), 44 + (i * 29) % 40, 60 + (i * 53) % 62) end, 14)
 	k:around(18, 88, function(x, z, _, i) if i % 3 ~= 0 then s:tree(x * (1 + i % 4 * 0.12), -26, z * (1 + i % 4 * 0.12), 1.2 + i % 3 * 0.3) else s:rubble(x, -26, z, 9) end end)
 	-- Birds of stone at the foot of the way up: the gate to the climb.
-	for _, side in { -1, 1 } do s:column(side * 12, 4, 118, 3.4, 30); k:fire(side * 12, 34, 118, 2.4) end
-	k:block("rock", 0, 19.4, 113, 30, 30, 26, { solid = false, color = s:band(2) })
+	for _, side in { -1, 1 } do s:column(side * 13, 4, 220, 3.4, 30); k:fire(side * 13, 34, 220, 2.4) end
+	k:block("rock", 0, 19.4, 215, 30, 30, 26, { solid = false, color = s:band(2) })
 end

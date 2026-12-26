@@ -62,6 +62,8 @@ return {
 		poses = {
 			rest = jaws({}, 0.2), show = jaws({ Neck = { 14, 0, 0 } }, 0.6),
 			Burst = jaws({ Neck = { 34, 0, 0 }, Head = { 38, 0, 0 }, ClawL = { 0, 0, -44 }, ClawR = { 0, 0, 44 } }), Hunt = jaws({ Neck = { 30, 0, 0 }, Head = { 34, 0, 0 }, ClawL = { 60, 0, -20 }, ClawR = { 60, 0, 20 } }, 0.7),
+			-- Only horns and claws cut through the sand.
+			Ridge = jaws({ Low = { -30, 0, 0 }, Mid = { -40, 0, 0 }, Neck = { 30, 0, 0 }, Head = { 40, 0, 0 }, ClawL = { 80, 0, -30 }, ClawR = { 80, 0, 30 } }, 0.2),
 			Swallow = jaws({ Neck = { 42, 0, 0 }, Head = { 44, 0, 0 }, ClawL = { 0, 30, -20 }, ClawR = { 0, -30, 20 } }, 1.4),
 			Spit = jaws({ Mid = { 12, 0, 0 }, Neck = { 20, 0, 0 }, Head = { -18, 0, 0 }, ClawL = { 20, 0, -30 }, ClawR = { 20, 0, 30 } }, 1.1),
 			SpitHit = jaws({ Mid = { -14, 0, 0 }, Neck = { -20, 0, 0 }, Head = { 10, 0, 0 }, ClawL = { -10, 0, -30 }, ClawR = { -10, 0, 30 } }, 1.4),

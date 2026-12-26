@@ -19,7 +19,7 @@ local SMASH = { push = 34, lift = 20, stun = 0.8, down = true }
 ---------------------------------------------------------------- The Maze Keeper
 -- Hurt only from behind. It turns slowly at first, so a quick player gets round it after a blow. Later it turns
 -- fast, and only the walls help: when it loses sight of you it stops turning and walks to where you were.
-local KEEPER = { turn = { 62, 118 }, pace = { 8, 10 } }
+local KEEPER = { turn = { 62, 118, 90 }, pace = { 8, 10, 10 } }
 -- Where it looks. Pattern faces the target at once, so the Keeper keeps its own heading.
 local function heading(b: any): (number, number) return math.sin(b.data.a), math.cos(b.data.a) end
 local function ahead(b: any, reach: number, wide: number): boolean
@@ -34,8 +34,36 @@ local function facing(b: any): { any }
 end
 local quake, quakeTime = ring(38, 1.5, 4)
 local SLAM: any = { id = "Slam", aim = facing, hit = { kind = "cone", range = 17, angle = 48 }, delay = 1, opening = 2.4, damage = 24, guard = "perfect", knock = SMASH, when = function(b: any) return ahead(b, 17, 40) end }
+-- How far it can run before a wall, and which wall.
+local function run(b: any): (number, any)
+	local fx, fz = heading(b)
+	for n = 3, 44 do
+		local x, z = b.f.x + fx * n, b.f.z + fz * n
+		if math.abs(x) > 47 or math.abs(z) > 47 then return n - 2, nil end
+		if b.stage.course:blocked(x, z, b.stage.t, 0) then
+			for i, w in b.stage.course.solids do if w.id and b.stage.course.on[w.id] and math.abs(x - w.x) <= w.w / 2 + 1.5 and math.abs(z - w.z) <= w.d / 2 + 1.5 then return n - 1, w end end
+			return n - 1, nil
+		end
+	end
+	return 44, nil
+end
+local CHARGE: any = { id = "Charge", delay = 1.15, active = 0.7, opening = 2.6, damage = 20, travel = "lane", hit = { kind = "lane", range = 44, width = 3.4 }, knock = SMASH, guard = "perfect",
+	when = function(b: any) return ahead(b, 70, 16) or (b.data.last ~= nil and select(2, run(b)) ~= nil and ahead(b, 70, 180)) end,
+	aim = function(b: any): { any }
+		local fx, fz = heading(b)
+		local far, wall = run(b)
+		b.data.wall = wall
+		return { { x = b.f.x, z = b.f.z, fx = fx, fz = fz, shape = { kind = "lane", range = math.max(6, far), width = 3.4 } } }
+	end,
+	on = { done = function(b: any)
+		local w = b.data.wall
+		if not w then return end
+		b.stage:solid(w.id, false)
+		b:open(5, 1)
+		b.stage:say("wallfall", { x = w.x, z = w.z })
+	end } }
 Bosses.Keeper = {
-	id = "MazeKeeper", name = "story.Earth4.boss", element = "Earth", health = 460, size = 3.2,
+	id = "MazeKeeper", name = "story.Earth4.boss", element = "Earth", health = 560, size = 3.2,
 	take = function(b: any, from: any, _move: any, k: number): number
 		local fx, fz = heading(b)
 		local d = math.max(0.1, dist(from.x, from.z, b.f.x, b.f.z))
@@ -43,13 +71,19 @@ Bosses.Keeper = {
 		return if Parts.sees(b.stage, from.x, from.z, b.f.x, b.f.z) then k else 0
 	end,
 	phases = {
-		{ untilHealth = 0.5, rest = 0.5, hint = "story.Earth4.hint1", attacks = {
+		{ untilHealth = 0.62, rest = 0.5, hint = "story.Earth4.hint1", attacks = {
 			SLAM,
 			-- Standing behind it for long is answered too.
 			{ id = "Whirl", hit = circle(10), delay = 1.2, opening = 1.6, damage = 18, when = function(b: any) return b.data.behind > 2.6 end },
 		} },
-		{ untilHealth = 0, rest = 0.9, hint = "story.Earth4.hint2", attacks = {
+		{ untilHealth = 0.3, rest = 0.9, hint = "story.Earth4.hint2", attacks = {
 			{ id = "Quake", hit = quake, active = quakeTime, delay = 1, opening = 1.6, damage = 9, jump = true, guard = "no", when = function(b: any) local o = target(b); return o ~= nil and dist(o.x, o.z, b.f.x, b.f.z) < 34 end },
+			SLAM,
+			{ id = "Whirl", hit = circle(10), delay = 1.2, opening = 1.8, damage = 14, when = function(b: any) return b.data.behind > 2.6 end },
+		} },
+		-- Now it runs you down. It cannot stop: behind a wall you are safe, and the wall falls on it.
+		{ untilHealth = 0, rest = 0.7, hint = "story.Earth4.hint3", attacks = {
+			CHARGE,
 			SLAM,
 			{ id = "Whirl", hit = circle(10), delay = 1.2, opening = 1.8, damage = 14, when = function(b: any) return b.data.behind > 2.6 end },
 		} },
@@ -150,17 +184,31 @@ local function burst(more: any): any
 	for k, v in more do a[k] = v end
 	return a
 end
+local function ridge(count: number): any
+	return { id = "Ridge", y = -20, travel = "lane", hit = { kind = "lane", range = 90, width = 4 }, count = count, gap = 1.8, delay = 1.2, active = 0.4, opening = 5, damage = 11, jump = true, knock = { lift = 30, push = 20, stun = 0.6 },
+		aim = function(b: any): { any }
+			local o = target(b)
+			if not o then return {} end
+			local dx, dz = o.x - b.f.x, o.z - b.f.z
+			local n = math.max(0.1, math.sqrt(dx * dx + dz * dz))
+			dx, dz = dx / n, dz / n
+			-- Past the player and on to the edge of the bowl.
+			local far = 6
+			while far < 90 and (b.f.x + dx * far) ^ 2 + (b.f.z + dz * far) ^ 2 < 44 ^ 2 do far += 1 end
+			return { { x = b.f.x, z = b.f.z, fx = dx, fz = dz, shape = { kind = "lane", range = math.max(far, n + 4), width = 4 } } }
+		end }
+end
 Bosses.Queen = {
-	id = "BurrowerQueen", name = "story.Earth7.boss", element = "Earth", health = 460, size = 4,
+	id = "BurrowerQueen", name = "story.Earth7.boss", element = "Earth", health = 560, size = 4,
 	phases = {
-		{ untilHealth = 0.5, rest = 1.2, y = -20, hint = "story.Earth7.hint1", attacks = {
+		{ untilHealth = 0.62, rest = 1.2, y = -20, hint = "story.Earth7.hint1", attacks = {
 			BURST,
 			-- Rock thrown at one place after another: keep moving, on sand or stone.
 			{ id = "Spit", aim = "target", hit = circle(5.5), y = 0, delay = 1.1, count = 3, gap = 0.7, opening = 2.4, damage = 10 },
 			-- Three quick ones in a row, then she is tired.
 			burst({ id = "Hunt", count = 3, delay = 1.15, opening = 5, damage = 14, follow = 0.55 }),
 		} },
-		{ untilHealth = 0, rest = 1, y = -20, hint = "story.Earth7.hint2", attacks = {
+		{ untilHealth = 0.28, rest = 1, y = -20, hint = "story.Earth7.hint2", attacks = {
 			-- She swallows the island you stand on, or the nearest one.
 			{ id = "Swallow", travel = "mark", y = -20, delay = 2, opening = 3.4, damage = 22, guard = "no", hit = circle(9.5), knock = { lift = 50, push = 26, stun = 0.8 },
 				aim = function(b: any): { any }
@@ -182,6 +230,10 @@ Bosses.Queen = {
 			{ id = "Spit", aim = "target", hit = circle(5.5), y = 0, delay = 1, count = 4, gap = 0.6, opening = 2.4, damage = 10 },
 			BURST,
 		} },
+		-- Hurt, she stops hiding: a ridge of sand races across the whole bowl. Jump it, and she lies there spent.
+		{ untilHealth = 0, rest = 1, y = -20, hint = "story.Earth7.hint3", attacks = { ridge(3), BURST, { id = "Spit", aim = "target", hit = circle(5.5), y = 0, delay = 1, count = 4, gap = 0.6, opening = 2.4, damage = 10 } },
+			-- Two islands are left.
+			enter = function(b: any) for i in Bosses.ISLANDS do b.stage:solid("island" .. i, i == 1 or i == 6) end end },
 	},
 } :: Pattern.Def
 -- At the start of every attempt.
@@ -190,7 +242,7 @@ function Bosses.nest(stage: any)
 	for i in Bosses.ISLANDS do stage:solid("island" .. i, true) end
 	b.f.x, b.f.z = 0, -44
 	b.strike = function(self: any, a: any, o: any, x: number, z: number): string
-		if (a.id == "Burst" or a.id == "Hunt") and island(stage, o.x, o.z, 0.5) then return "miss" end -- she breaks no stone
+		if (a.id == "Burst" or a.id == "Hunt" or a.id == "Ridge") and island(stage, o.x, o.z, 0.5) then return "miss" end -- she breaks no stone
 		return Pattern.strike(self, a, o, x, z)
 	end
 end

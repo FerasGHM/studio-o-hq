@@ -53,6 +53,16 @@ return function(k: any, chapter: any)
 	-- The neck stands behind the spiral.
 	local nx, nz = shoulder.x - 4, top.z + 18
 	for i = 0, 5 do k:pillar("rock", nx, shoulder.y - 6 + i * 26, nz, 17 - i % 2 * 1.6, 26.4, { solid = false, color = if i % 2 == 0 then skin else deep }) end
+	-- The chest between shoulder and neck: the chain hangs across it. Then the far shoulder.
+	local base = shoulder.z - 60
+	local long = base - nz
+	for i = 0, 3 do
+		local z = base - long * (i + 0.5) / 4
+		for _, side in { -1, 1 } do k:block("rock", nx + side * 42 + i * 3, shoulder.y - 12 + i * 5 - (i % 2) * 3, z, 88, 110, long / 4 + 14, { roll = side * -7, turn = i * 3 - 4, solid = false, color = if (i + side) % 4 == 1 then deep else skin }) end
+	end
+	k:block("rock", nx, shoulder.y + 12, nz, 74, 80, 60, { turn = 12, solid = false, color = deep })
+	k:block("rock", nx - 20, shoulder.y + 18, nz - 70, 170, 120, 90, { turn = 8, roll = 4, solid = false, color = skin })
+	for _, side in { -1, 1 } do k:block("gold", nx + side * 40, shoulder.y + 2, base - long * 0.8, 70, 6, 9, { roll = side * -7, solid = false }) end
 	s:face(top.x, top.y + 8, top.z - 40, 62, 0, false)
 	k:block("rock", top.x, top.y - 4.2, top.z - 24, 74, 20, 46, { solid = false, color = deep })
 	for _, side in { -1, 1 } do s:amber(top.x + side * 9, top.y, top.z - 5, 1.8, true) end

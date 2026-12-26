@@ -43,6 +43,9 @@ return {
 		poses = {
 			rest = {},
 			show = { Torso = { 8, 0, 0 } },
+			-- Before the run it leans in behind the shield; in the run it is all shield and horns.
+			Charge = { all = { -14, 0, 0, up = -0.4 }, Torso = { -12, -18, 0 }, ArmL = { 34, 0, 0 }, ArmR = { -34, 0, 14 }, Head = { 18, 14, 0 }, LegL = { 34, 0, 0 }, LegR = { -34, 0, 0 } },
+			ChargeHit = { all = { -26, 0, 0 }, Torso = { -14, 0, 0 }, ArmL = { 50, 0, 0 }, ArmR = { -56, 0, 20 }, Head = { 30, 0, 0 }, LegL = { -40, 0, 0 }, LegR = { 44, 0, 0 } },
 			Slam = { Torso = { 14, 24, 0 }, ArmR = { 150, 0, -8 }, ForeR = { 34, 0, 0 }, Head = { -8, -16, 0 } },
 			Whirl = { Torso = { 0, -58, 0 }, ArmR = { 74, -60, 0 }, ArmL = { 20, 40, 0 }, Head = { 0, 40, 0 } },
 			Quake = { all = { -10, 0, 0, up = 1.6 }, LegR = { 58, 0, 0 }, ArmR = { 110, 0, 30 }, ArmL = { 0, 0, -26 } },
@@ -52,5 +55,13 @@ return {
 			dead = { all = { -84, 0, 0, up = 1.6 }, ArmR = { 0, 0, 70 }, ArmL = { 0, 0, -50 } },
 		},
 		walk = { LegL = { 26, 0, 0 }, LegR = { -26, 0, 0 }, Torso = { 0, 5, 2 } }, sway = { Head = { 0, 7, 0, every = 4 } },
+	},
+	on = {
+		-- It ran into a wall, and the wall comes down on it.
+		wallfall = function(info: any, scene: any)
+			for i = 0, 3 do scene.later(i * 0.08, function() scene.burst(info.x, 11 - i * 3, info.z, "Earth", 7) end) end
+			scene.ring(info.x, info.z, 12, "Earth")
+			scene.shake(0.8)
+		end,
 	},
 }

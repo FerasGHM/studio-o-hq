@@ -37,5 +37,5 @@ return function(k: any, chapter: any)
 	end
 	-- The floor: a pattern of rings that shows where rooms meet, and slits the walls rise from.
 	for i = 1, 5 do for j = 1, 5 do k:pillar("gold", (i - 3) * 17, -0.5, (j - 3) * 17, 2.6, 0.58, { solid = false }) end end
-	for _, w in chapter.solids do k:block("dark", w.x, 0.06, w.z, if w.w > w.d then w.w - 3 else w.w, 0.4, if w.d > w.w then w.d - 3 else w.d, { solid = false, color = Color3.fromRGB(116, 98, 80) }) end
+	for _, w in chapter.solids do if w.stays then continue end; k:block("dark", w.x, 0.06, w.z, if w.w > w.d then w.w - 3 else w.w, 0.4, if w.d > w.w then w.d - 3 else w.d, { solid = false, color = Color3.fromRGB(116, 98, 80) }) end
 end
