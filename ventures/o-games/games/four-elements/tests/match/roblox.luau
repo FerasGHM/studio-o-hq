@@ -327,14 +327,18 @@ function World.new(options)
 	function methods.Pause(o) raw(o).playing = false end
 	function methods.Stop(o) raw(o).playing = false end
 	function methods.Emit() end
-	-- Nothing is solid here: a ray never hits, and what asks for the floor falls back to its own answer.
-	function methods.Raycast(_o) return nil end
 	function methods.Clear(o) if raw(o).class.name == "Terrain" then table.clear(w.terrain) end end
 	-- Humanoids
 	function methods.Move(o, v) raw(o).props.MoveDirection = v end
 	function methods.ChangeState(o, s) raw(o).state = s; if s == roblox.Enum.HumanoidStateType.Jumping then raw(o).jump = true end end
 	function methods.GetState(o) return raw(o).state end
 	-- Terrain keeps what was drawn, so a scenery can be looked at outside Studio.
+	function methods.GetMaterialColor() return roblox.Color3.fromRGB(106, 127, 63) end
+	-- A ray that goes down meets the floor four studs below its start, a ray to the side meets nothing.
+	function methods.Raycast(o, from, way)
+		if way.Y > -4 then return nil end
+		return { Instance = o.Terrain, Material = roblox.Enum.Material.Grass, Position = from + way * (4 / -way.Y), Normal = V3.new(0, 1, 0), Distance = way.Magnitude * 4 / -way.Y }
+	end
 	function methods.FillBlock(_, cf, size, m) table.insert(w.terrain, { kind = "block", cf = cf, size = size, m = m.Name }) end
 	function methods.FillCylinder(_, cf, h, r, m) table.insert(w.terrain, { kind = "cylinder", cf = cf, size = V3.new(r * 2, h, r * 2), m = m.Name }) end
 	function methods.FillBall(_, at, r, m) table.insert(w.terrain, { kind = "ball", cf = CF.new(at), size = V3.new(r * 2, r * 2, r * 2), m = m.Name }) end

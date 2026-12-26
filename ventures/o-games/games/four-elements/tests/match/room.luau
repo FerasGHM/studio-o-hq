@@ -33,6 +33,13 @@ function Room.open(o)
 		assert(#Profile.problems(d) == 0, table.concat(Profile.problems(d), ", "))
 		Data.create(p, d)
 	end
+	-- Everything a match reports for a save: w.results[player] = the latest, with whether the save was still open.
+	w.results = {}
+	local finish = Data.finish
+	function Data.finish(p, r)
+		w.results[p] = { r = r, open = Data.get(p) ~= nil }
+		return finish(p, r)
+	end
 	for i = 1, o.people do if not (o.absent or {})[i] then w.arrive(i) end end
 	w.boot()
 	return w, w.people

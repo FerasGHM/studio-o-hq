@@ -23,8 +23,22 @@ do
 	w.run(2)
 	local r = last(w, P[1], "end")
 	C.that("a rival who leaves a Duel loses it at once", r and r.won and r.why == "left", r and r.why)
+	local gone, stayed = w.results[P[2]], w.results[P[1]]
+	C.that("it is reported while their save is still open", gone and gone.open and gone.r.left and not gone.r.won and gone.r.source == "quick")
+	C.that("a decided match is no draw and has no place", stayed and stayed.r.won and stayed.r.draw == nil and stayed.r.place == nil)
 	w.run(8)
 	clean("leaving a Duel", w)
+end
+do
+	local w, P = open({ mode = "duel", people = 2, seed = 17 })
+	w.run(60, function() return last(w, P[1], "start") ~= nil end)
+	w.run(5)
+	local Main = w.server.load("server/match/Battle")
+	local pay = Main.pay
+	function Main.pay(b, s, _, left, why, rows, top) return pay(b, s, 0, left, why, rows, top) end
+	w.run(400, over(w, P[1]))
+	local a, b = w.results[P[1]], w.results[P[2]]
+	C.that("a draw is reported as a draw to both", a and b and a.r.draw and b.r.draw and not a.r.won and not b.r.won and last(w, P[1], "end").draw)
 end
 do
 	local w, P = open({ mode = "2v2", people = 4, seed = 12 })
