@@ -10,16 +10,17 @@ export type Level = {
 	knockouts: { number }, -- each player's own; the last one leaves them down until a teammate revives them
 	revives: { number }, -- shared by the team
 	groupAttacks: { number }, -- different group attacks in each phase
-	groupShare: { number }, -- how often the next attack is a group attack
+	groupTurns: { number }, -- how many turns they get each time the Guardian goes through its attacks
+	speed: number, -- how much faster than Challenger its attacks come
 	seconds: number, -- the fight is lost after this long
 }
 local function level(l: any): Level
-	return { health = l.health, player = { 1, 0.85, 0.78, 0.75 }, knockouts = l.knockouts, revives = { 0, 2, 3, 4 }, groupAttacks = { 0, 1, 2, 2 }, groupShare = { 0, 0.1, 0.2, 0.28 }, seconds = l.seconds }
+	return { health = l.health, player = { 1, 0.85, 0.78, 0.75 }, knockouts = l.knockouts, revives = { 0, 2, 3, 4 }, groupAttacks = { 0, 1, 2, 2 }, groupTurns = { 0, 1, 2, 3 }, speed = l.speed, seconds = l.seconds }
 end
-local ordinary = level({ health = { 1, 1.45, 1.95, 2.3 }, knockouts = { 3, 2, 2, 2 }, seconds = 900 })
+local function ordinary(speed: number): Level return level({ health = { 1, 1.45, 1.95, 2.3 }, knockouts = { 3, 2, 2, 2 }, speed = speed, seconds = 900 }) end
 return {
-	Challenger = ordinary, Champion = ordinary,
-	Legend = level({ health = { 1, 1.3, 1.7, 2 }, knockouts = { 2, 1, 1, 1 }, seconds = 360 }),
+	Challenger = ordinary(1), Champion = ordinary(1.2),
+	Legend = level({ health = { 1, 1.3, 1.7, 2 }, knockouts = { 2, 1, 1, 1 }, speed = 1.2, seconds = 360 }),
 	ReturnSeconds = 5, -- a player with knock-outs left comes back by themselves after this
 	ReviveSeconds = 3, ReviveHealth = 0.5, ReviveRange = 7, -- studs
 	EveryoneShare = 0.5, -- most of the ordinary attacks that may threaten all players at once

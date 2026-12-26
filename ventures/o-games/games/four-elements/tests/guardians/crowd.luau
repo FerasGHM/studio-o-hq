@@ -6,6 +6,7 @@ local Scaling = require("../../src/shared/content/Guardians/Scaling")
 local Crowd = {}
 Crowd.BOSS, Crowd.DAMAGE = 1933, 20 -- calibrated in the simulation: 7% of average first tries alone
 local TICK = 0.5
+local GROUP = { 0, 0.1, 0.2, 0.28 } -- the simulation's extra share of attacks that threaten everyone
 
 local function player(skill: number, tries: number): (number, number)
 	local know = 1 - 0.8 ^ tries
@@ -46,7 +47,7 @@ function Crowd.fight(level: string, n: number, skill: number, tries: number, rng
 			local up = {}
 			for i = 1, n do if run.team[i].state == "up" then table.insert(up, i) end end
 			if #up == 0 then continue end
-			local aimed = if rng() < Scaling.EveryoneShare + rules.groupShare then up else { up[math.floor(rng() * #up) + 1] }
+			local aimed = if rng() < Scaling.EveryoneShare + GROUP[n] then up else { up[math.floor(rng() * #up) + 1] }
 			for _, i in aimed do
 				if rng() > dodge[i] then
 					run:hit(i)

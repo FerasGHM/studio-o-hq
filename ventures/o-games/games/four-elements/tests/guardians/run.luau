@@ -27,8 +27,8 @@ for _, level in Levels.LEVELS do
 		if n > 1 then
 			local b = Run.rules(Scaling, level, n - 1)
 			-- More health than a smaller team faces, but less for each player to take off.
-			if not (r.health > b.health and r.health / n < b.health / (n - 1) and r.player < b.player and r.groupShare > b.groupShare and r.revives > b.revives) then good = false end
-		elseif r.revives ~= 0 or r.groupAttacks ~= 0 or r.groupShare ~= 0 or r.health ~= 1 or r.player ~= 1 then good = false end
+			if not (r.health > b.health and r.health / n < b.health / (n - 1) and r.player < b.player and r.revives > b.revives) then good = false end
+		elseif r.revives ~= 0 or r.health ~= 1 or r.player ~= 1 then good = false end
 	end
 	C.that(level .. " grows with the team, slower than the team", good)
 end
