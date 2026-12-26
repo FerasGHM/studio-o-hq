@@ -5,6 +5,7 @@ local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local Anim = require(script.Parent.Anim)
 local MoveFx = {}
 
 -- { core, body, dark }
@@ -62,6 +63,7 @@ end
 
 -- A hollow ring lying in the plane of `cf` (its up axis is the ring's axis).
 function MoveFx.wave(cf: CFrame, el: string, r0: number, r1: number, width: number, time: number)
+	if el == "Air" and Anim.striking(cf.Position) then return end -- a gust has a direction: no ring round it
 	local ink = (INK :: any)[el]
 	local host = holder(cf)
 	-- Beams leave an attachment along its X axis and lie flat across its Z axis.

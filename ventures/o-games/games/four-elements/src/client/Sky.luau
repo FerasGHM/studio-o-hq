@@ -42,7 +42,8 @@ function Sky.mood(element: string, rise: number, stay: number, fall: number)
 	task.delay(rise + stay, function() if turn == mine then apply(base :: Mood, fall) end end)
 end
 -- A short dip in the light under a heavy blow, so the power looks brighter than the day.
-function Sky.dim(depth: number, hold: number)
+-- `grey` drains the colour instead, so only the blow has any.
+function Sky.dim(depth: number, hold: number, grey: number?)
 	local cam = workspace.CurrentCamera
 	local shade = cam:FindFirstChild("Dim") :: ColorCorrectionEffect?
 	if not shade then
@@ -52,7 +53,7 @@ function Sky.dim(depth: number, hold: number)
 	end
 	dims += 1
 	local mine = dims
-	ease(shade, 0.12, { Brightness = -depth, Contrast = depth, Saturation = depth * 0.6 })
+	ease(shade, 0.12, { Brightness = -depth, Contrast = if grey then depth * 0.3 else depth, Saturation = if grey then -grey else depth * 0.6 })
 	task.delay(0.12 + hold, function() if dims == mine then ease(shade, 0.45, { Brightness = 0, Contrast = 0, Saturation = 0 }) end end)
 end
 function Sky.clear()

@@ -68,6 +68,10 @@ local SOUND: { [string]: Sound } = {
 	Crescent = one(190, 1.2, 0.7, { 9119854246, 0.76, 218 }),
 	Downburst = layer("AirHeavy", one(260, 0.7, 1.2, { 9125577419, 0.18, 221 })),
 	Vacuum = one(220, 0.7, 1.1, { 9125989548, 0.5, 185 }),
+	inhale = one(150, 2.1, 0.22, { 9120697823, 0.5, 237 }),
+	crack = layer("snap", one(330, 1.15, 0.7, { 9113568426, 0, 413 })),
+	snap = one(200, 1.5, 0.3, { 9118617342, 0.05, 840 }),
+	rush = one(270, 0.8, 1.5, { 9125577695, 0.16, 270 }),
 	-- Ultimates: the gathering, then the release
 	FireGather = one(170, 0.9, 1.1, { 9114428742, 0.1, 423 }),
 	WaterGather = one(150, 0.9, 1.4, { 9120610525, 0.3, 184 }),
@@ -99,14 +103,15 @@ local last: { [string]: number } = {}
 local live: { { name: string, sound: Instance } } = {}
 local VOICES = 18 -- a phone starts to crackle well above this
 
-function Sfx.play(name: string, at: Vector3?, pitch: number?, level: number?)
+-- Returns what carries the sound, for one that travels.
+function Sfx.play(name: string, at: Vector3?, pitch: number?, level: number?): Attachment?
 	local def = SOUND[name]
-	if not def then return end
+	if not def then return nil end
 	-- Never twice within a blink: stacked copies only sound like distortion.
 	local now = os.clock()
-	if now - (last[name] or 0) < 0.035 then return end
+	if now - (last[name] or 0) < 0.035 then return nil end
 	last[name] = now
-	if off.sound then return end
+	if off.sound then return nil end
 	if def.with then Sfx.play(def.with, at, pitch, level) end
 	local clip = def.clips[math.random(#def.clips)]
 	local s = Instance.new("Sound")
@@ -136,6 +141,7 @@ function Sfx.play(name: string, at: Vector3?, pitch: number?, level: number?)
 		if s.Parent then TweenService:Create(s, TweenInfo.new(0.25), { Volume = 0 }):Play() end
 	end)
 	Debris:AddItem(keep, long + 0.4)
+	return if keep:IsA("Attachment") then keep else nil
 end
 
 -- Loops. Files differ a lot in loudness, so each has its own volume.

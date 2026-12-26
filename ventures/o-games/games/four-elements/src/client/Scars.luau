@@ -55,16 +55,21 @@ end
 -- Under grass there is earth, and torn-up earth is brown and lighter than the shade it lies in.
 local GRASS = { [Enum.Material.Grass] = true, [Enum.Material.LeafyGrass] = true }
 local function torn(c: Color3, m: Enum.Material): (Color3, Enum.Material)
-	if GRASS[m] then return Color3.fromRGB(150, 112, 78):Lerp(Color3.fromRGB(112, 82, 58), rnd()), Enum.Material.Ground end
+	if GRASS[m] then return Color3.fromRGB(150, 118, 84):Lerp(Color3.fromRGB(118, 90, 62), rnd()), Enum.Material.Sand end
 	return c:Lerp(Color3.fromRGB(128, 110, 92), 0.35 + rnd() * 0.25), m
 end
 
 -- Slabs of floor tipped up on both sides of a line, as if something heavy went through it.
 -- `foot`: floor, looking the way the blow went.
 function Scars.slab(at: Vector3, away: Vector3, size: number, tip: number)
+	-- One that would stand between the lens and the fight stays low.
+	local eye = workspace.CurrentCamera.CFrame
+	if (at - eye.Position).Magnitude < 16 and (at - eye.Position):Dot(eye.LookVector) < 13 then size, tip = size * 0.6, tip * 0.5 end
 	local c, m, y = Scars.ground(at)
 	local thick = size * (0.28 + rnd() * 0.14)
-	local p = Grand.part(V(size * (0.9 + rnd() * 0.5), thick, size * (0.7 + rnd() * 0.4)), torn(c, m))
+	local color, made = torn(c, m)
+	if rnd() < 0.45 then color, made = c:Lerp(Color3.fromRGB(214, 226, 150), 0.34), m end -- some still wear their grass
+	local p = Grand.part(V(size * (0.9 + rnd() * 0.5), thick, size * (0.7 + rnd() * 0.4)), color, made)
 	local base = CFrame.lookAt(V(at.X, y, at.Z), V(at.X, y, at.Z) + away) * CFrame.Angles(0, (rnd() - 0.5) * 0.7, 0)
 	local up = base * CFrame.Angles(tip * (0.8 + rnd() * 0.4), 0, (rnd() - 0.5) * 0.4) * CFrame.new(0, thick * 0.1, 0)
 	local down = base * CFrame.new(0, -size, 0)
@@ -113,15 +118,37 @@ function Scars.crack(foot: CFrame, long: number, arms: number, wide: number)
 		end
 	end
 end
--- Ground pressed flat and swept one way: a long pale streak of its own colour.
+-- Ground pressed flat and swept one way: a pale lane that fades out at its edges and ends.
 function Scars.swept(foot: CFrame, long: number, wide: number)
+	local c, m, y = Scars.ground((foot * CFrame.new(0, 0, -long / 2)).Position)
+	local p = Grand.part(V(0.1, 0.02, 0.1), c, m)
+	p.Transparency, p.CFrame, p.Parent = 1, CFrame.new(foot.X, y + 0.06, foot.Z) * foot.Rotation, folder
+	local pale = c:Lerp(Color3.fromRGB(232, 226, 176), 0.55)
 	for i = 1, 3 do
-		local at = (foot * CFrame.new((i - 2) * wide * 0.34, 0, -long * (0.45 + rnd() * 0.12))).Position
-		local c, m, y = Scars.ground(at)
-		local p = Grand.part(V(wide * (0.24 + rnd() * 0.1), 0.05, long * (0.7 + rnd() * 0.3)), c:Lerp(Color3.fromRGB(196, 186, 150), 0.34), if GRASS[m] then Enum.Material.Ground else m)
-		p.CFrame = CFrame.new(V(at.X, y + 0.02, at.Z)) * foot.Rotation * CFrame.Angles(0, (rnd() - 0.5) * 0.12, 0)
-		p.Transparency, p.Parent = 0.35, folder
-		keep(p)
+		-- Beams lie flat when their attachments' Z axis points up.
+		local side, from, to = (i - 2) * wide * 0.3, rnd() * long * 0.12, long * (0.8 + rnd() * 0.3)
+		local a, b = Grand.spot(p, CFrame.fromMatrix(V(side, 0.02 * i, -from), -Vector3.zAxis, Vector3.xAxis)), Grand.spot(p, CFrame.fromMatrix(V(side * 1.7, 0.02 * i, -to), -Vector3.zAxis, Vector3.xAxis))
+		local x = Instance.new("Beam")
+		x.Attachment0, x.Attachment1, x.Width0, x.Width1, x.Segments = a, b, wide * 0.5, wide * (0.7 + rnd() * 0.3), 1
+		x.Texture, x.TextureMode, x.TextureLength, x.TextureSpeed = Grand.TEX.glow, Enum.TextureMode.Stretch, 1, 0
+		x.Color, x.LightEmission, x.LightInfluence = ColorSequence.new(pale), 0, 1
+		x.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.15, 0.25), NumberSequenceKeypoint.new(0.7, 0.4), NumberSequenceKeypoint.new(1, 1) })
+		x.Parent = p
+	end
+	keep(p)
+end
+-- The groove a sliding body leaves; call `on` with where it is until it stops.
+function Scars.groove(at: Vector3, wide: number): (Vector3) -> ()
+	local c, m, y = Scars.ground(at)
+	local color, made = torn(c, m)
+	local p = Grand.part(V(wide, 0.08, 0.1), color:Lerp(Color3.fromRGB(96, 70, 50), 0.4), made)
+	p.CFrame, p.Parent = CFrame.new(at.X, y, at.Z), folder
+	keep(p)
+	return function(to: Vector3)
+		local go = V(to.X - at.X, 0, to.Z - at.Z)
+		if go.Magnitude < 0.3 then return end
+		p.Size = V(wide, 0.08, go.Magnitude)
+		p.CFrame = CFrame.lookAt(V(at.X, y + 0.01, at.Z) + go / 2, V(at.X, y + 0.01, at.Z) + go)
 	end
 end
 function Scars.rubble(at: Vector3, dir: Vector3, n: number, speed: number, big: number)

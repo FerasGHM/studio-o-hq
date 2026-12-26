@@ -55,6 +55,7 @@ function Anim.freeze(model: Model, t: number, shake: number?, wait: number?)
 end
 
 ---------------------------------------------------------------- Acts
+local function free(r: Rig) r.act, r.pinAt, r.pin = nil, nil, 0 end
 -- Whose act is landing on `at` right now, if anyone's: its name and the body doing it.
 function Anim.striking(at: Vector3, not_: Model?): (string?, Model?)
 	local best, name, who = 20, nil, nil
@@ -72,13 +73,20 @@ function Anim.bodies(): { Model }
 	for m in rigs do table.insert(list, m) end
 	return list
 end
+-- Where a body is seen, which is not always where the rules have it.
+function Anim.where(model: Model): Vector3
+	local p = (model:FindFirstChild("UpperTorso") or model:FindFirstChild("HumanoidRootPart")) :: BasePart?
+	return if p then p.Position else Vector3.zero
+end
 -- Which act a body is in, and the seconds since its contact.
 function Anim.acting(model: Model): (string?, number)
 	local r = rigs[model]
 	if not r or not r.act then return nil, 0 end
 	return r.name, r.t - r.a
 end
+-- Where a body is drawn now fades into where it really is.
 local function perform(r: Rig, name: string, startup: number)
+	if r.act and r.act.way then free(r) end
 	r.act, r.clip, r.name, r.t, r.a, r.snap, r.hold = Acts.All[name], nil, name, 0, startup, false, false
 	r.from, r.turn, r.pinAt, r.pin, r.ran = table.clone(r.cur), 0, nil, 0, 0
 end
@@ -104,7 +112,7 @@ function Anim.play(model: Model, name: string, startup: number, active: number, 
 	local clip = Clips.Moves[name]
 	if not r or not clip then return end
 	if HURTS[name] and react(model, r) then return end
-	r.act, r.pinAt, r.pin = nil, nil, 0
+	free(r)
 	r.clip, r.t, r.a, r.b, r.c, r.hold = clip, 0, math.max(0.01, startup), math.max(0.01, active), math.max(0.01, recovery), hold == true
 	r.from, r.name, r.snap = table.clone(r.cur), name, false
 end
@@ -132,7 +140,7 @@ function Anim.still(model: Model, name: string, p: number)
 end
 function Anim.stop(model: Model)
 	local r = rigs[model]
-	if r then r.clip, r.act, r.pinAt, r.pin = nil, nil, nil, 0 end
+	if r then free(r); r.clip = nil end
 end
 
 -- Clip time (0 to 3) at `t` seconds.
@@ -251,7 +259,19 @@ RunService.PreSimulation:Connect(function(dt)
 			if not j or not j:IsDescendantOf(model) then r.joints = jointsOf(model); break end
 		end
 		-- Held on the blow while the rules already carry the body off, then released.
-		if r.pin > 0 and r.pinAt then
+		local way = r.act and r.act.way
+		if way and r.pinAt then
+			local now, share = r.t - r.a, 1
+			for i = 2, #way do
+				if now < way[i][1] then
+					local a, b = way[i - 1], way[i]
+					share = a[2] + (b[2] - a[2]) * math.clamp((now - a[1]) / (b[1] - a[1]), 0, 1)
+					break
+				end
+			end
+			r.pin = math.max(0, r.pin - dt)
+			r.slip = (r.pinAt - root.Position) * Vector3.new(1 - share, 1 - math.min(1, share * 3), 1 - share)
+		elseif r.pin > 0 and r.pinAt then
 			r.pin -= dt
 			r.slip = (r.pinAt - root.Position) * Vector3.new(1, 1, 1)
 			if r.pin <= 0 then r.pinAt = nil end
@@ -330,9 +350,9 @@ RunService.PreSimulation:Connect(function(dt)
 			-- The first key is reached from wherever the body was, in the first third of the startup.
 			intro = EASE.out(math.clamp(r.t / math.max(0.02, r.a * 0.45), 0, 1))
 			-- Walking off ends the performance early.
-			if now > 0.25 and not act.loose and speed > 6 then r.ran += dt end
+			if now > (if act.loose then 0.7 else 0.25) and speed > 6 then r.ran += dt end
 			melt = EASE.io(math.clamp(math.max((now - act.melt) / act.over, r.ran / 0.2), 0, 1))
-			if melt >= 1 then r.act = nil end
+			if melt >= 1 then free(r) end
 		end
 		local stance = if r.guard then GUARD else STANCE[r.element]
 		local idle = Clips.Idle[r.element]

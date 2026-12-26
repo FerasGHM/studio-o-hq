@@ -6,6 +6,7 @@ local TweenService = game:GetService("TweenService")
 local Forms = require(script.Parent.Forms)
 local Grand = require(script.Parent.Grand)
 local Quality = require(script.Parent.Quality)
+local Anim = require(script.Parent.Anim)
 local Director = require(script.Parent.Director)
 local Tempo = require(script.Parent.Tempo)
 local Fx = {}
@@ -75,6 +76,7 @@ end
 
 local LIMBS = { "RightHand", "LeftHand", "RightFoot", "LeftFoot" }
 function Fx.trails(model: Model, element: string, time: number)
+	if Anim.acting(model) then return end -- acts bring their own wind; ribbons on limbs this fast only break up
 	for _, n in LIMBS do
 		local limb = model:FindFirstChild(n) :: BasePart?
 		if limb then
