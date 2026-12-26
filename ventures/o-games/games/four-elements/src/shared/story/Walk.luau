@@ -52,7 +52,7 @@ function Walk.step(room: Room, f: any, v: Body, i: any, dt: number, npc: boolean
 		v.y = stage:lift(f) or v.y
 	end
 	local mx, mz = (v.x + dx + ax) * dt, (v.z + dz + az) * dt
-	local careful = npc and v.t <= 0 and f.grounded and not v.jumped and stage and stage.floor and stage:floor(f.x, f.z, f.y) ~= nil
+	local careful = npc and not f.drops and v.t <= 0 and f.grounded and not v.jumped and stage and stage.floor and stage:floor(f.x, f.z, f.y) ~= nil
 	local function free(x: number, z: number): boolean
 		if blocked(room, f, x, z) then return false end
 		if not careful then return true end

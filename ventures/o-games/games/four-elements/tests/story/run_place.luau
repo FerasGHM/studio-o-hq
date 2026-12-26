@@ -99,7 +99,56 @@ local TESTS = {
 		check("enemies left nothing behind", not s.w.workspace:FindFirstChild("StoryCast") and #s.w.workspace.StoryBodies:GetChildren() == 0, #s.w.workspace.StoryBodies:GetChildren())
 	end,
 	Finale2 = function() whole({ chapter = "Finale2", people = 2, element = "Earth", limit = 1200, save = function(d) d.story.temples = { "Fire", "Water", "Air" } end }) end,
-	Finale1 = function() whole({ chapter = "Finale1", element = "Air", limit = 1800, save = function(d) d.story.temples = { "Fire", "Water", "Earth" } end }) end,
+	-- In two halves; the second comes back to a chapter left at its third step.
+	Finale1 = function()
+		local s = Play.open({ chapter = "Finale1", element = "Air", save = function(d) d.story.temples, d.story.done = { "Fire", "Water", "Earth" }, { Prologue = 1, Ash1 = 1, Ash2 = 1 } end })
+		Play.drive(s, 1)
+		local from = os.clock()
+		while (not s.now or s.now.n < 3) and #s.w.errors == 0 and os.clock() - from < 100 do s.w.run(1) end
+		clean(s, "Finale1, first half")
+		local c = s.data().story.checkpoint
+		check("Finale1: the place reached is kept", s.now.n >= 3 and c and c.chapter == "Finale1", c and c.phase)
+	end,
+	Finale1b = function()
+		local s = whole({ chapter = "Finale1", element = "Air", limit = 1800, save = function(d) d.story.temples, d.story.done = { "Fire", "Water", "Earth" }, { Prologue = 1, Ash1 = 1, Ash2 = 1 }; d.story.checkpoint = { chapter = "Finale1", phase = 31 } end })
+		check("a finished chapter forgets the place reached", s.data().story.checkpoint == nil)
+	end,
+	-- A chapter that gives an element: the result, two of its three skills, onward. And somebody who leaves.
+	Picks = function()
+		local first = require("../../src/shared/content/Chapters/Fire")[1]
+		local c = { id = "Won", temple = "Water", index = 9, kind = "fight", name = "story.ash", map = "common/Plaza", sky = "day", lines = {}, goal = {}, reward = { essence = 50, items = {} }, start = { { x = 0, z = 14 }, { x = 5, z = 14 } }, ground = function() return "Grass" end, steps = { { time = 6 } } }
+		local s = Play.open({ chapter = "Won", table = c, people = 2 })
+		local w = s.w
+		-- What the temple's last chapter does to a save.
+		local Data = w.server.load("server/common/Data")
+		local pay = Data.chapter
+		Data.chapter = function(p, ...)
+			Data.change(p, function(d) table.insert(d.elements, "Water"); for _, id in { "TideWhip", "Geyser" } do d.skills[id] = true end end)
+			return { essence = 50, items = {} }
+		end
+		w.run(4)
+		w.leave(s.people[2])
+		w.run(12)
+		check("somebody leaves and the chapter goes on to its end", s.said["end"] == 1 and #w.errors == 0, w.errors[1])
+		local gui = w.me.PlayerGui
+		local function button(find)
+			local e = gui:FindFirstChild("StoryEnd")
+			for _, b in if e then e:GetDescendants() else {} do if b.ClassName == "TextButton" and (b.Name == find or b.Text == find) then return b end end
+			return nil
+		end
+		local Text = require("../../src/shared/api/Text")
+		local function press(name) local b = button(name); check("there is a button " .. name, b ~= nil); if b then b.Activated:Fire(); w.run(0.5) end end
+		check("onward only after choosing", button(Text.get("story.again")) == nil)
+		press(Text.get("story.choose"))
+		local two = {}
+		for _, id in w.client.load("shared/content/Skills").of("skill", "Water", "basic") do table.insert(two, id) end
+		press(two[1]); press(two[3])
+		press(Text.get("story.take"))
+		local d = s.data()
+		check("the two chosen skills are in the save, the third is not", d.skills[two[1]] and d.skills[two[3]] and not d.skills[two[2]], table.concat(two, " "))
+		check("then the result again, with the way on", button(Text.get("story.again")) ~= nil and button(Text.get("story.choose")) == nil)
+		clean(s, "Picks")
+	end,
 	Ash2 = function() whole({ chapter = "Ash2", limit = 1200, save = function(d) d.story.temples = { "Water", "Earth" } end }) end,
 }
 for name, fn in TESTS do if not only or only == name then fn() end end

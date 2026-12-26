@@ -164,6 +164,7 @@ function Stage.spawnFoe(self: Stage_, s: FoeSpec, at: Spot?): any
 	})
 	if s.quarry then foe.quarry = self.byId[s.quarry] end
 	if f.brainOf then f.brainOf(foe) end
+	f.home = f.y
 	table.insert(self.foes, foe)
 	return foe
 end
@@ -478,6 +479,15 @@ local function runDevices(self: Stage_, events: { any }, dt: number)
 end
 
 local function runFoes(self: Stage_, events: { any }, dt: number)
+	-- Whoever was thrown up onto a ledge, away from everybody, walks off its edge after two seconds.
+	for _, e in self.foes do
+		local f, below = e.f, false
+		if f.y > f.home + 6 then
+			below = true
+			for _, p in self:living() do if p.y > f.y - 6 then below = false end end
+		end
+		if not below then f.stranded, f.drops = 0, nil else f.stranded = (f.stranded or 0) + dt; f.drops = f.stranded > 2 or nil end
+	end
 	local st = self.step
 	-- The next wave comes when the last one is beaten; its members arrive one after another.
 	if st.waves and self.wave < #st.waves and self:enemies() == 0 then
