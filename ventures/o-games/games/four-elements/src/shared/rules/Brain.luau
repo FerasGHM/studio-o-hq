@@ -81,17 +81,12 @@ local function reach(m: any): number
 	return m.shape.range + (m.shape.radius or 0) + (m.travel or 0) * m.active
 end
 
--- Moves that land at a distance (Geyser, Pillar, most ultimates) miss someone standing right in front.
-local function near(m: any): number
-	return if m.shape.kind == "sphere" then math.max(0, m.shape.range - (m.shape.radius or 0) - 1) else 0
-end
-
 -- A usable skill in one set, picked at random among those that fit.
 local function pick(self: any, me: any, set: number, d: number, test: (any) -> boolean, spare: number): number?
 	local n, out = 0, nil
 	for k, id in me.sets[set].skills do
 		local m = Moves.ById[id]
-		if not m.defend and not me.cds[id] and me.energy >= m.energy + spare and d <= reach(m) and d >= near(m) and test(m) then
+		if not m.defend and not me.cds[id] and me.energy >= m.energy + spare and d <= reach(m) and test(m) then
 			n += 1
 			if self.rng() * n < 1 then out = k end
 		end
@@ -249,7 +244,7 @@ function Brain.input(self: any, fight: any, me: any, chosen: any?, dt: number): 
 			local free = foe.state ~= "stun" -- the target is no longer held
 			if s.state == "stun" and s.y > 2 and me.dashCd <= 0 and foe.launchT > 0 and not foe.chased and rng() < p.combo then out.dash = true; return out end
 			local ult = Moves.ById[me.sets[me.set].ult]
-			if ult and me.ult >= Fight.K.ULT_MAX and me.state == "idle" and me.grounded and d <= reach(ult) and d >= near(ult) and (not free or rng() > p.combo) then out.ult = true; return out end
+			if ult and me.ult >= Fight.K.ULT_MAX and me.state == "idle" and me.grounded and d <= reach(ult) and (not free or rng() > p.combo) then out.ult = true; return out end
 			local afterSkill = me.state == "recovery" and me.move and me.move.cooldown > 0
 			local fits = function(m: any): boolean return rng() > p.combo or m.startup < foe.stunLeft + 0.1 end
 			if me.chain >= 2 or afterSkill then
@@ -292,7 +287,7 @@ function Brain.input(self: any, fight: any, me: any, chosen: any?, dt: number): 
 		self.press = 0.15 + rng() * 0.15
 		local ult = Moves.ById[me.sets[me.set].ult]
 		local open = s.state == "recovery" or s.state == "stun"
-		if ult and not p.plain and me.ult >= Fight.K.ULT_MAX and d <= reach(ult) * 0.9 and d >= near(ult) and s.state ~= "guard" and (open or rng() < 0.4 * (1 - 0.7 * p.combo)) then out.ult = true; self.rest = p.rest * st.rest; return out end
+		if ult and not p.plain and me.ult >= Fight.K.ULT_MAX and d <= reach(ult) * 0.9 and s.state ~= "guard" and (open or rng() < 0.4 * (1 - 0.7 * p.combo)) then out.ult = true; self.rest = p.rest * st.rest; return out end
 		local guarded = s.state == "guard"
 		local use = function(m: any): boolean
 			if guarded then return m.breaksGuard == true end

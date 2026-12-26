@@ -23,7 +23,7 @@ Skills.List = {
 	skill("Fire", "advanced", "CinderKick", "Cinder Kick", "Launch", "A rising kick; in the air, a three-hit wheel", { startup = 0.15, recovery = 0.42, cooldown = 12, energy = 12, damage = 5 }),
 	skill("Fire", "advanced", "CometDrive", "Comet Drive", "Break", "A long charge that breaks guard", { startup = 0.38, recovery = 0.4, cooldown = 9, energy = 22, damage = 16 }),
 	skill("Water", "basic", "TideWhip", "Tide Whip", "Pull", "A long whip that drags the enemy to you", { startup = 0.2, recovery = 0.22, cooldown = 12, energy = 10, damage = 4.5 }),
-	skill("Water", "basic", "Geyser", "Geyser", "Launch", "A water column that launches high", { startup = 0.35, recovery = 0.26, cooldown = 6, energy = 16, damage = 11 }),
+	skill("Water", "basic", "Geyser", "Geyser", "Launch", "A water column that launches high", { startup = 0.35, recovery = 0.26, cooldown = 12, energy = 16, damage = 6 }),
 	skill("Water", "basic", "TideShell", "Tide Shell", "Defend", "A bubble that absorbs one hit of any size", { startup = 0.1, recovery = 0.2, cooldown = 5, energy = 14, damage = 0 }),
 	skill("Water", "advanced", "Slipstream", "Slipstream", "Rush", "A fast slide that attacks pass through", { startup = 0.12, recovery = 0.25, cooldown = 12, energy = 14, damage = 3 }),
 	skill("Water", "advanced", "Undertow", "Undertow", "Break", "A low sweep that breaks guard and knocks down", { startup = 0.35, recovery = 0.34, cooldown = 7, energy = 18, damage = 16 }),

@@ -19,6 +19,8 @@ Fight.__index = Fight
 
 Fight.K = FightRules
 local K = FightRules
+local PUSH_TIME = 0.22 -- how long a push carries a body
+local WALL_ROOM, WALL_WAIT = 1.5, 0.8 -- half a body's width; seconds a taken wall cell waits
 
 export type Set = { skills: { string }, ult: string, lead: string }
 export type Kit = { sets: { Set } }
@@ -43,6 +45,7 @@ export type Fighter = {
 	-- The combo this fighter is caught in, shared by everyone hitting them
 	comboHits: number, comboTime: number, comboBy: number, comboIdle: number, comboDmg: number, comboSkills: { [string]: Cast },
 	air: number, -- seconds in the air in this combo
+	near: number?, -- how far ahead the move in use lands, when an enemy stands closer than its usual spot
 	buffer: { kind: string, value: any, t: number }?, guardT: number, burnT: number,
 	lastHurt: number, hurtBy: { [number]: number }, -- attacker -> seconds their hit still counts as an assist
 	launchT: number, chased: boolean, chase: number?, slamBy: Moves.Move?, slamFrom: number, flung: number, splatted: boolean,
@@ -77,6 +80,7 @@ export type Shot = { id: number, owner: number, move: Moves.Move, cast: Cast, x:
 function Fight.new(arena: Arena.Arena, rng: () -> number)
 	return setmetatable({
 		arena = arena, rng = rng, fighters = {} :: { Fighter }, shots = {} :: { Shot }, events = {} :: { Event }, nextShot = 1, time = 0, tick = 0,
+		rising = {} :: { { id: number, cell: number, left: number } }, -- wall cells waiting for someone to leave
 		waiting = {} :: { Event }, stepping = false, -- events made between two steps are sent with the next one
 		edge = arena.w * Arena.CELL / 2 - 4.5, brawl = false, past = nil :: ((number, number) -> (number?, number?, number?))?,
 	}, Fight)
@@ -133,6 +137,7 @@ end
 local function frontPoint(f: Fighter, m: Moves.Move): (number, number)
 	local s = m.shape
 	local d = if s.kind == "cone" or s.kind == "line" then s.range * 0.6 else s.range
+	d = f.near or d
 	return f.x + f.fx * d, f.z + f.fz * d
 end
 
@@ -142,6 +147,7 @@ local function startMove(self: Fight, f: Fighter, m: Moves.Move)
 	f.hitsDone = 0
 	f.struck = {}
 	f.landed = false
+	f.near = nil
 	setState(f, "startup")
 	if m.invulnerable then f.invuln = math.max(f.invuln, m.invulnerable) end
 	emit(self, { type = "move", id = f.id, move = m.id, name = m.name, element = m.element, startup = m.startup, active = m.active, recovery = m.recovery, air = not f.grounded })
@@ -156,6 +162,53 @@ local function seen(self: Fight, f: Fighter, o: Fighter): (number, number, numbe
 	return o.x, o.y, o.z
 end
 
+-- Where a move that lands some way ahead comes down when an enemy stands closer than that (Moves.ahead).
+local function nearer(self: Fight, f: Fighter, m: Moves.Move): number?
+	if m.shape.kind ~= "sphere" or m.shape.range <= (m.shape.radius or 4) then return nil end
+	local foes = {}
+	for _, o in self.fighters do
+		if o.team ~= f.team and o.state ~= "dead" then
+			local x, _, z = seen(self, f, o)
+			table.insert(foes, { x = x, z = z })
+		end
+	end
+	return Moves.ahead(m, f.x, f.z, f.fx, f.fz, foes)
+end
+
+-- A wall never rises inside somebody: a taken cell waits until it is free, for a moment at most.
+local function taken(self: Fight, f: Fighter, cell: number): boolean
+	local x, z = self.arena:centre(cell)
+	local room = Arena.CELL / 2 + WALL_ROOM
+	return f.state ~= "dead" and math.abs(f.x - x) < room and math.abs(f.z - z) < room
+end
+local function raise(self: Fight, id: number, cells: { number }, left: number)
+	local up = {}
+	for _, i in cells do
+		local free = true
+		for _, o in self.fighters do if taken(self, o, i) then free = false; break end end
+		if free then self.arena:raiseWall(i); table.insert(up, i)
+		elseif left > 0 then table.insert(self.rising, { id = id, cell = i, left = left }) end
+	end
+	if #up > 0 then emit(self, { type = "wall", id = id, cells = up }) end
+end
+local function runWalls(self: Fight, dt: number)
+	local list = self.rising
+	if #list == 0 then return end
+	self.rising = {}
+	for _, w in list do raise(self, w.id, { w.cell }, w.left - dt) end
+end
+-- The speed that carries somebody hit by a rising wall over to its far side.
+local function clearWall(self: Fight, f: Fighter, o: Fighter, dx: number, dz: number): number
+	local out = 0
+	for _, w in self.rising do
+		if w.id == f.id and taken(self, o, w.cell) then
+			local x, z = self.arena:centre(w.cell)
+			out = math.max(out, ((x - o.x) * dx + (z - o.z) * dz + Arena.CELL / 2 + WALL_ROOM + 1) / PUSH_TIME)
+		end
+	end
+	return out
+end
+
 local function inShape(self: Fight, f: Fighter, m: Moves.Move, o: Fighter): boolean
 	local s = m.shape
 	local x, y, z = seen(self, f, o)
@@ -168,7 +221,8 @@ local function inShape(self: Fight, f: Fighter, m: Moves.Move, o: Fighter): bool
 		if d < 2.5 + (o.size or 0) then return true end
 		return (dx * f.fx + dz * f.fz) / d >= math.cos(math.rad(s.angle or 45))
 	elseif s.kind == "sphere" then
-		local cx, cz = dx - f.fx * s.range, dz - f.fz * s.range
+		local ahead = f.near or s.range
+		local cx, cz = dx - f.fx * ahead, dz - f.fz * ahead
 		return dy <= 14 and math.sqrt(cx * cx + cz * cz) <= (s.radius or 4) + slack
 	elseif s.kind == "line" then
 		local along = dx * f.fx + dz * f.fz
@@ -319,7 +373,7 @@ local function land(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, dx: numb
 			o.stunLeft = m.stun * math.max(0.45, 1 - 0.045 * (o.comboHits - 1)) * (if again then K.REPEAT_STUN else 1)
 			setState(o, "stun")
 		end
-		local push = if again then 0 else m.push
+		local push = if again then 0 elseif m.wall then math.max(m.push, clearWall(self, f, o, dx, dz)) else m.push
 		slam = m.slam == true and up
 		o.slamBy, o.slamFrom = if slam then m else nil, f.id
 		o.flung = math.abs(push)
@@ -394,7 +448,8 @@ local function hurt(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, fromX: n
 			setState(o, "stun")
 			emit(self, { type = "guardbreak", id = o.id, from = f.id })
 		else
-			impulse(self, o, dx * 16, 0, dz * 16, true, f)
+			local push = if m.wall then math.max(16, clearWall(self, f, o, dx, dz)) else 16
+			impulse(self, o, dx * push, 0, dz * push, true, f)
 			emit(self, { type = "blocked", id = o.id, from = f.id })
 		end
 		cast.landed = true
@@ -577,12 +632,16 @@ local function runMove(self: Fight, f: Fighter, dt: number)
 	if not m then setState(f, "idle"); return end
 	if f.state == "startup" and f.t >= m.startup then
 		setState(f, "active")
+		f.near = nearer(self, f, m)
 		if m.travel or m.rise then
 			impulse(self, f, f.fx * (m.travel or 0), m.rise or 0, f.fz * (m.travel or 0), true)
 		end
 		if m.wall then
-			local cells = self.arena:raiseWall(f.x + f.fx * 7, f.z + f.fz * 7, f.fx, f.fz)
-			emit(self, { type = "wall", id = f.id, cells = cells })
+			raise(self, f.id, self.arena:wallCells(f.x + f.fx * 7, f.z + f.fz * 7, f.fx, f.fz), WALL_WAIT)
+			for _, o in self.fighters do -- it also shoves aside whoever it does not hit
+				local v = if o == f or o.solid or o.invuln > 0 or o.state == "dead" then 0 else clearWall(self, f, o, f.fx, f.fz)
+				if v > 0 then impulse(self, o, f.fx * v, 0, f.fz * v, true, f) end
+			end
 		end
 		if m.react then
 			if m.react.at == "front" then
@@ -793,6 +852,7 @@ function Fight.step(self: Fight, dt: number, inputs: { [number]: Input }): { Eve
 		if f.state == "startup" or f.state == "active" or f.state == "recovery" then runMove(self, f, dt) end
 	end
 	for _, f in self.fighters do if f.state == "cine" then runCine(self, f) end end
+	runWalls(self, dt)
 	runShots(self, dt)
 	self.stepping = false
 	return self.events

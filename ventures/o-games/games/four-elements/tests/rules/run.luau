@@ -33,7 +33,7 @@ do
 	check("fire bakes mud", (a:apply("Fire", 0, 0, 8, 1).Steam or 0) > 0 and a:effectOn(0.1, 0.1).speed > 0.9)
 	local s = Arena.new(20, 20, function() return "Stone" end)
 	check("stone does not burn", s:apply("Fire", 0, 0, 8, 1).Ignite == nil)
-	s:raiseWall(10, 0, 1, 0)
+	for _, i in s:wallCells(10, 0, 1, 0) do s:raiseWall(i) end
 	check("wall blocks line", s:wallBetween(0, 0, 20, 0) ~= nil)
 	for _ = 1, 60 do s:step(0.25, rng) end
 	check("wall crumbles", s:wallBetween(0, 0, 20, 0) == nil)
@@ -68,6 +68,52 @@ local function stage(gap: number, mine: { Fight.Set }, theirs: { Fight.Set }?, x
 	end
 end
 local function of(seen: any, what: string): { any } return seen[what] or {} end
+
+-- Point-blank: whatever reaches an enemy 8 studs away also reaches one right in front.
+do
+	local missed, inside = {}, {}
+	for _, id in (function()
+		local out = {}
+		for k in Moves.ById do table.insert(out, k) end
+		table.sort(out)
+		return out
+	end)() do
+		local m = Moves.ById[id]
+		if m.defend then continue end
+		for _, gap in { 1, 2, 3, 4, 5, 6, 7, 8 } do
+			local f, seen, run = stage(gap, H.one({ if m.ultimate then "Pillar" else id }, if m.ultimate then id else nil))
+			f.fighters[1].ult = 100
+			run(if m.ultimate then { ult = true } else { skill = 1 }, 1.5)
+			if #of(seen, "hit") + #of(seen, "cine") == 0 then table.insert(missed, id .. " at " .. gap) end
+		end
+	end
+	check("no move misses an enemy right in front", #missed == 0, table.concat(missed, ", "))
+	local late, holes = 0, 0
+	for _, guard in { false, true } do
+		for gap = 1, 12 do
+			for x = 0, 3 do
+				local f, seen, run = stage(gap, H.one({ "Bulwark" }), nil, x)
+				local up = 0
+				for step = 1, 95 do
+					local before = #of(seen, "wall")
+					run({ skill = if step == 1 then 1 else nil, foe = { guard = guard } }, 1 / 60)
+					for n = before + 1, #of(seen, "wall") do
+						for _, c in seen.wall[n].cells do
+							up += 1
+							local cx, cz = f.arena:centre(c)
+							local o = f.fighters[2]
+							if math.abs(o.x - cx) < 3 and math.abs(o.z - cz) < 3 then table.insert(inside, gap) end
+						end
+						if n > 1 then late += 1 end
+					end
+				end
+				if up < 3 then holes += 1 end
+			end
+		end
+	end
+	check("a wall never rises inside somebody", #inside == 0 and late > 0, table.concat(inside, " "))
+	check("a wall shoves everybody clear and is whole, guarded or not", holes == 0, holes)
+end
 
 -- Launch, chase, slam, edge splat and ultimate scenes
 do
@@ -207,7 +253,12 @@ do
 		while g.fighters[1].state ~= "idle" and t < 3 do go({}, 1 / 60); t += 1 / 60 end
 		return t - m.startup - m.active
 	end
-	check("a big skill that misses leaves its user open for 0.3 s", away("Geyser") > 0.28 and away("Geyser") < 0.34, string.format("%.2f", away("Geyser")))
+	local under: any = Moves.ById.Undertow
+	local usual = under.recovery
+	under.recovery = 0.2 -- quicker than the rule allows
+	local open = away("Undertow")
+	under.recovery = usual
+	check("a big skill that misses leaves its user open for 0.3 s", open > 0.28 and open < 0.34, string.format("%.2f", open))
 
 	-- Three fighters: limits are counted on the victim
 	local w = H.world(H.rng(3))
