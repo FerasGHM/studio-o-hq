@@ -41,7 +41,7 @@ local Queue = {}
 -- Numbers from content/Modes, or the live value when one is set.
 local rules = setmetatable({}, { __index = function(_, key) return Config.number("Modes.Queue." .. key, (Modes.Queue :: any)[key]) end }) :: any
 local modes = table.clone(Modes.ById) :: any
-modes.brawlBots = Modes.Brawl.bots
+modes.brawlBots, modes.brawlPadBots = Modes.Brawl.bots, Modes.Brawl.padBots
 
 local desk = Desk.new({
 	now = function() return workspace:GetServerTimeNow() end,

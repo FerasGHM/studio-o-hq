@@ -35,7 +35,6 @@ type Rules = any
 local GENTLE = 1 -- bot level for the first Quick Matches
 local PARTY_BONUS = 0.25 -- skill added for each extra party member, who can plan together
 local NOVICE = 15 -- fights; below this a pad shows the hint about Quick Match
-local LEAST = 4 -- fighters in a Brawl from a spot; Trainees make up the number
 local STUCK = 50 -- seconds of travelling after which a player is free again
 
 -- spots: { id, mode? }, the battle spots of this lobby (shared/lobby/Layout.Pads).
@@ -340,7 +339,7 @@ function Desk._begin(self: Desk, s: Pads.Start)
 	local level = math.clamp(math.round(mean(self, all, s.mode)), 1, 8)
 	local ticket
 	if s.mode == "brawl" then
-		ticket = self.seats:brawl("pad", ids(all), math.max(0, LEAST - #all), most(self, all), level)
+		ticket = self.seats:brawl("pad", ids(all), math.max(0, self.modes.brawlPadBots - #all), most(self, all), level)
 	else
 		local sums, bots = { 0, 0 }, { 0, 0 }
 		for side = 1, 2 do
