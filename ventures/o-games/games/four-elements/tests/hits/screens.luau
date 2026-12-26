@@ -167,6 +167,7 @@ function Screens.new(o)
 		end
 		local Client = w.client.load("client/common/FightClient")
 		seat.client, seat.Anim, seat.Director = Client, w.client.load("client/fx/Anim"), w.client.load("client/fx/Director")
+		seat.Acts = w.client.load("client/fx/Acts")
 		seat.Show, seat.Camera = w.client.load("client/fx/Show"), w.client.load("client/fx/Camera")
 		seat.Director.reach = far + 16
 		Client.ground = function() return nil end

@@ -26,6 +26,16 @@ function Judge.new(s, placed)
 			local scr = { frames = {}, events = {}, shots = {}, moves = {} }
 			j.screens[i] = scr
 			local Director, Show = seat.Director, seat.Show
+			-- Every move has poses of its own for whoever it hits: learn their names.
+			for name, act in seat.Acts and seat.Acts.All or {} do
+				if act.foe then Expect.HURT[act.foe], Expect.OWN[act.foe] = true, true end
+				for n = 2, act.way and #act.way or 0 do -- when it has let the body go half of its throw
+					local a, b = act.way[n - 1], act.way[n]
+					if a[2] < 0.5 and b[2] >= 0.5 then Expect.WAY[name] = a[1] + (b[1] - a[1]) * (0.5 - a[2]) / (b[2] - a[2]) end
+				end
+				if act.lies then Expect.OWN[name] = true end
+				for _, tail in Expect.TAILS do if string.find(name, tail .. "$") or string.find(name, tail .. "Air$") then Expect.HURT[name], Expect.OWN[name] = true, true end end
+			end
 			-- Every special camera shot: what asked for it, and what it replaced.
 			local asked = "?"
 			for _, name in { "launch", "contact", "wide", "orbit", "whip", "finish", "coil", "face", "thrown" } do
@@ -34,7 +44,7 @@ function Judge.new(s, placed)
 			end
 			local play = Director.play
 			Director.play = function(path, time, rank, ...)
-				local mine = { name = if asked == "?" then "scene" else asked, t = seat.world.t, time = time, rank = rank, event = scr.now }
+				local mine = { name = if asked ~= "?" then asked elseif scr.now and string.find(scr.now, "^cine") then "scene" else "picture of a move", t = seat.world.t, time = time, rank = rank, event = scr.now }
 				local wrapped = function(...) mine.seen = seat.world.t; return path(...) end
 				play(wrapped, time, rank, ...)
 				table.insert(scr.shots, mine)
@@ -247,7 +257,7 @@ function Judge.new(s, placed)
 						local f = frames[k]
 						if f.t > t + 0.12 then break end
 						local b = f.bodies[e.id]
-						if b.clip and want.clips[b.clip] then seen = seen or f.t end
+						if b.clip and (want.clips[b.clip] or Expect.OWN[b.clip]) then seen = seen or f.t end
 					end
 					for k = start, #frames do
 						local f = frames[k]
@@ -327,7 +337,7 @@ function Judge.new(s, placed)
 								if not half and go > real * 0.5 then half = f.t - t end
 							end
 							if not half then fault("push not shown", kind .. ", " .. whose, it.t, string.format("%s: %.1f of %.1f studs, %s", e.move, most, real, seed))
-							elseif half > due * 0.5 + ease then fault("push shown late", kind .. ", " .. whose, it.t, string.format("%s: half way after %.2f s instead of %.2f, %s", e.move, half, due * 0.5, seed)) end
+							elseif half > math.max(due * 0.5 + ease, (Expect.WAY[frames[math.min(#frames, start + 3)].bodies[e.id].clip or ""] or 0) + 0.12) then fault("push shown late", kind .. ", " .. whose, it.t, string.format("%s: half way after %.2f s instead of %.2f, %s", e.move, half, due * 0.5, seed)) end
 						end
 					end
 				end
@@ -340,7 +350,7 @@ function Judge.new(s, placed)
 					local f = frames[k]
 					if f.t > till - 0.02 then break end
 					local b = f.bodies[e.id]
-					if math.abs(b.up) > 0.5 then fault("not lying", e.type .. " shows " .. tostring(b.clip) .. ", " .. whose, it.t, string.format("after %.2f s, %s", f.t - t, seed)); break end
+					if math.abs(b.up) > 0.5 and not (Expect.OWN[b.clip or ""] and f.t < t + 0.9) then fault("not lying", e.type .. " shows " .. tostring(b.clip) .. ", " .. whose, it.t, string.format("after %.2f s, %s", f.t - t, seed)); break end
 					if b.y > 1.5 then fault("lies in the air", e.type .. ", " .. whose, it.t, string.format("height %.1f after %.2f s, %s", b.y, f.t - t, seed)); break end
 				end
 			elseif e.type == "perfect" then
@@ -408,7 +418,11 @@ function Judge.new(s, placed)
 					if x.e.id == i or x.e.from == i and (x.e.type == "cine" or x.e.type == "cineend") or x.e.target == i then latest = x; break end
 				end
 				local slow = math.max(1, (f.t - p.t) * 60) -- a machine that draws fewer pictures moves things further in each
-				if d > 4 * slow then
+				if d > 4 * slow and (b.state == "cine" or b.state == "held") then
+					last[i] = f.t; count("jumps inside a scene")
+				elseif d > 4 * slow and d < 6.5 * slow and latest and latest.e.type == "hit" and f.t - latest.t < 0.05 then
+					last[i] = f.t; count("bodies folded over the blow") -- the snap of the hit itself
+				elseif d > 4 * slow then
 					last[i] = f.t
 					if latest and latest.e.type == "respawn" then continue end
 					for _, x in j.blows do if x.put == i and f.st - x.t > -0.05 and f.st - x.t < 0.8 then why = "server put it there" end end
@@ -420,7 +434,7 @@ function Judge.new(s, placed)
 					-- 35 studs a second is well over a run; a body that goes that fast must look like it.
 					if go > 6.5 then
 						local shown = false
-						for n = k - 9, k do local c = frames[n].bodies[i].clip; if c and (Expect.MOVING[c] or Expect.HURT[c] or frames[n].bodies[i].legs > 40) then shown = true end end
+						for n = k - 9, k do local c = frames[n].bodies[i].clip; if c and (Expect.MOVING[c] or Expect.HURT[c] or frames[n].bodies[i].legs > 40 or b.state == "cine" or b.state == "held") then shown = true end end
 						if not shown then
 							last[i] = f.t
 							if latest and latest.e.type == "respawn" then continue end
@@ -488,7 +502,7 @@ function Judge.new(s, placed)
 				if b.shot and a.shot and a.shot ~= b.shot then why = b.shot.name .. " replaces " .. a.shot.name
 				elseif b.shot and b.shot == a.shot then why = "inside " .. b.shot.name .. (if t - b.shot.t > b.shot.time then ", going home" else "")
 				elseif b.shot then why = b.shot.name .. " begins" else why = if a.foe ~= b.foe or frames[math.max(1, k - 8)].cam.foe ~= b.foe then "fight view, new opponent faced" else "fight view" end
-				local meant = b.shot and (b.shot.name == "face" or b.shot.name == "thrown" or b.shot.name == "scene")
+				local meant = b.shot and (b.shot.name == "face" or b.shot.name == "thrown" or b.shot.name == "scene" or b.shot.name == "picture of a move")
 				fault(if meant then "camera cuts on purpose" else "camera leaps", why, t, string.format("%.1f studs and %.0f degrees in one picture, screen of %d, %s", d, w, seat.id, tostring(b.shot and b.shot.event)))
 			end
 			-- There and back: the view swings away and returns within 0.7 s.

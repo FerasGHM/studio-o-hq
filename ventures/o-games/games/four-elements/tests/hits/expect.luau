@@ -8,6 +8,10 @@ Expect.HOLD = 0.22 -- seconds a push is held on the ground (body/Push)
 
 -- Poses that read as "I was hit".
 Expect.HURT = { hurtR = true, hurtL = true, gut = true, launch = true, land = true, fly = true, lie = true, rise = true, broken = true, GustFold = true, TempestCaught = true }
+-- Poses made for whoever one certain move hits; the judge fills this from the drawn acts, by these endings.
+Expect.OWN = {}
+Expect.WAY = {} -- seconds until such a pose has let the body go half of its throw
+Expect.TAILS = { "Thrown", "Struck", "Caught", "Felled", "Flung", "Lifted", "Bumped", "Carried", "Cut", "Swallowed", "Stopped", "Folded" }
 -- Poses that read as "I am moving fast on purpose".
 Expect.MOVING = { dash = true, chase = true, EmberRush = true, EmberRushAir = true, CometDrive = true, CometDriveAir = true, Slipstream = true, Skystep = true, Firebird = true, Skybreaker = true, GustPalm = true, QuakeAir = true, Tempest = true, TempestCast = true }
 
