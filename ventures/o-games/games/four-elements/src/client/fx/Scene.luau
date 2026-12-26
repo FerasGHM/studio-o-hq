@@ -6,37 +6,40 @@ local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local Terrain = workspace.Terrain
 local TweenService = game:GetService("TweenService")
+local Sky = require(script.Parent.Sky)
 local Scene = {}
 local M = Enum.Material
 
 Scene.TINT = { Color3.fromRGB(255, 112, 48), Color3.fromRGB(58, 176, 255), Color3.fromRGB(138, 198, 72), Color3.fromRGB(232, 246, 255) }
 local moving: { (number) -> () } = {}
-local lit = false
 
-local function light()
-	if lit then return end
-	lit = true
-	Lighting.ClockTime, Lighting.GeographicLatitude = 13.2, 24
-	Lighting.Brightness, Lighting.ExposureCompensation = 2, -0.08
-	Lighting.Ambient, Lighting.OutdoorAmbient = Color3.fromRGB(112, 108, 122), Color3.fromRGB(132, 134, 150)
+-- An arena may bring its own light: any of these by name.
+export type Light = { clock: number?, bright: number?, expose: number?, ambient: Color3?, outdoor: Color3?, density: number?, haze: number?, glare: number?, air: Color3?, decay: Color3?, tint: Color3?, sat: number?, contrast: number? }
+local function only(class: string): any
+	local o = Lighting:FindFirstChildOfClass(class)
+	if not o then o = Instance.new(class :: any); (o :: Instance).Parent = Lighting end
+	return o
+end
+local function light(l: Light)
+	Sky.forget()
+	Lighting.ClockTime, Lighting.GeographicLatitude = l.clock or 13.2, 24
+	Lighting.Brightness, Lighting.ExposureCompensation = l.bright or 2, l.expose or -0.08
+	Lighting.Ambient, Lighting.OutdoorAmbient = l.ambient or Color3.fromRGB(112, 108, 122), l.outdoor or Color3.fromRGB(132, 134, 150)
 	Lighting.ShadowSoftness = 0.8
 	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = 0.6, 0.4
-	local air = Instance.new("Atmosphere")
-	air.Density, air.Offset, air.Haze, air.Glare = 0.3, 0.1, 1.3, 0.2
-	air.Color, air.Decay = Color3.fromRGB(206, 224, 240), Color3.fromRGB(150, 176, 206)
-	air.Parent = Lighting
-	local grade = Instance.new("ColorCorrectionEffect")
-	grade.Saturation, grade.Contrast, grade.TintColor = 0.04, 0.08, Color3.fromRGB(255, 250, 242)
-	grade.Parent = Lighting
-	local bloom = Instance.new("BloomEffect")
+	local air = only("Atmosphere")
+	air.Density, air.Offset, air.Haze, air.Glare = l.density or 0.3, 0.1, l.haze or 1.3, l.glare or 0.2
+	air.Color, air.Decay = l.air or Color3.fromRGB(206, 224, 240), l.decay or Color3.fromRGB(150, 176, 206)
+	local grade = only("ColorCorrectionEffect")
+	grade.Saturation, grade.Contrast, grade.TintColor = l.sat or 0.04, l.contrast or 0.08, l.tint or Color3.fromRGB(255, 250, 242)
+	local bloom = only("BloomEffect")
 	bloom.Intensity, bloom.Size, bloom.Threshold = 0.25, 18, 2
-	bloom.Parent = Lighting
 	-- No Clouds object: the sky already has painted ones, and it cost 9 ms a frame at 1080p.
 	for m, c in {
 		[M.Grass] = Color3.fromRGB(104, 142, 72), [M.LeafyGrass] = Color3.fromRGB(78, 134, 74), [M.Sand] = Color3.fromRGB(204, 178, 128),
 		[M.Limestone] = Color3.fromRGB(176, 164, 144), [M.Mud] = Color3.fromRGB(116, 82, 56), [M.Basalt] = Color3.fromRGB(62, 52, 54),
 		[M.CrackedLava] = Color3.fromRGB(232, 156, 74), [M.Rock] = Color3.fromRGB(122, 118, 106), [M.Snow] = Color3.fromRGB(196, 206, 220),
-		[M.Ground] = Color3.fromRGB(84, 66, 54), [M.WoodPlanks] = Color3.fromRGB(172, 126, 84), [M.Slate] = Color3.fromRGB(150, 160, 178),
+		[M.Ground] = Color3.fromRGB(84, 66, 54), [M.WoodPlanks] = Color3.fromRGB(172, 126, 84), [M.Slate] = Color3.fromRGB(150, 160, 178), [M.Sandstone] = Color3.fromRGB(200, 162, 116),
 	} do Terrain:SetMaterialColor(m, c) end
 	Terrain.WaterColor, Terrain.WaterTransparency, Terrain.WaterReflectance = Color3.fromRGB(24, 104, 150), 0.4, 0.4
 	Terrain.WaterWaveSize, Terrain.WaterWaveSpeed = 0.06, 8
@@ -307,7 +310,7 @@ function Scene.lamps(tint: Color3?, time: number)
 end
 -- What every scenery starts with: daylight, and terrain without a trace of the last arena.
 function Scene.begin()
-	light()
+	light({})
 	table.clear(moving)
 	table.clear(lamps)
 	Terrain:Clear()
@@ -315,7 +318,7 @@ function Scene.begin()
 end
 -- For sceneries kept elsewhere (client/match/Sceneries): step(t) runs every frame while they stand.
 function Scene.move(step: (number) -> ()) table.insert(moving, step) end
-Scene.part, Scene.smoke = part, smoke
+Scene.part, Scene.smoke, Scene.light = part, smoke, light
 
 function Scene.build(origin: Vector3, parent: Instance)
 	local rng = Random.new(12)
