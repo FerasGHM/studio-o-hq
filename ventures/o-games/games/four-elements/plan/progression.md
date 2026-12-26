@@ -54,7 +54,7 @@ Checked by the headless economy run. Hours are total time played by someone who 
 | Moment | Target |
 |---|---|
 | Third basic skill | 5 minutes |
-| Second ultimate | 30 minutes |
+| Second ultimate | About 12 minutes |
 | First temple played: second element, its Guardian's ultimate and the second set | About 2 hours |
 | Second temple played: third element | About 4.5 hours (needs 15 fights) |
 | Third temple played: fourth element | About 7.5 hours (needs 30 fights) |
