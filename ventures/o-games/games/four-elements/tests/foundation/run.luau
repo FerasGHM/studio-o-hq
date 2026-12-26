@@ -140,10 +140,11 @@ do
 	local count: { [string]: number } = {}
 	for _, s in Skills.List do
 		count[s.element .. s.tier] = (count[s.element .. s.tier] or 0) + 1
-		if (Moves.ById[s.id] ~= nil) == (s.new == true) then table.insert(wrong, s.id .. " new flag") end
-		local m = Moves.ById[s.id] :: any
+		if (Moves.ById[s.id] ~= nil) == ((s :: any).new == true) then table.insert(wrong, s.id .. " new flag") end
+		local m = (Moves.ById[s.id] or {}) :: any
 		local damage, startup = s.set.damage or m.damage, s.set.startup or m.startup
-		if damage >= Rules.MISS_RECOVERY_FROM and not s.new and startup < Rules.TELEGRAPH then table.insert(wrong, s.id .. " shown too late") end
+		local stance = (s :: any).new or m.defend -- answers a hit instead of attacking, so nothing needs to be read in time
+		if damage and damage >= Rules.MISS_RECOVERY_FROM and not stance and startup < Rules.TELEGRAPH then table.insert(wrong, s.id .. " shown too late") end
 	end
 	for _, e in Moves.ELEMENTS do
 		if count[e .. "basic"] ~= 3 or count[e .. "advanced"] ~= 2 then table.insert(wrong, e .. " skill count") end

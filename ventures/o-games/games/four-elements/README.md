@@ -28,3 +28,9 @@ Three places (`places/lobby`, `match`, `story`) share `src/shared`, `src/server/
 - Sound: every clip is listed in CREDITS.md. `src/client/fx/Sfx.luau` trims, balances and preloads them.
 - Response: `src/shared/rules/Guess.luau` shows your own moves before the server answers; `tests/run guess` checks it against delay.
 - Lesson: `src/shared/rules/Lesson.luau` runs inside the first fight (six steps) and once more when a second element unlocks; `src/client/common/Coach.luau` shows it. `Brain.Gentle` is that first opponent.
+
+## Before the public launch
+Collected from the streams; the integration owner keeps this list.
+- Fill in the place numbers for the live experience in `src/shared/content/Places.luau`.
+- Create the products in `tests/shop/PRODUCTS.md` and put their numbers in the files it names.
+- Set `LAUNCH` in `src/shared/content/Looks.luau` to the launch time. Limited items and the free Founder looks end 30 days later; while it is 0 they are not sold.
