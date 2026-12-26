@@ -1,6 +1,6 @@
 # The contracts between streams
 
-Read this before starting a stream. The rules of work are in `plan/build.md`; this page says what the code gives you today. Only the integration owner (thread "Build the game's foundation") edits `src/shared/api`, `places/*/**.project.json` and the automatic checks. Need a change there? Ask that thread.
+Read this before starting a stream. The rules of work are in `plan/build.md`; this page says what the code gives you today. **Where the two differ, for example on who owns a folder, this page wins.** Only the integration owner (thread "Build the game's foundation") edits `src/shared/api`, `places/*/**.project.json` and the automatic checks. Need a change there? Ask that thread.
 
 ## Build branch and tests
 - Build branch: `claude/project-thread-bdtuva`. Cut your branch from it, push your own branch, and tell the integration owner when it passes. Nobody else merges.
