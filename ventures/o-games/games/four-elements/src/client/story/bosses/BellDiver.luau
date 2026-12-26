@@ -54,10 +54,10 @@ return {
 			scene.shake(0.9)
 			scene.sound("fight")
 			for i = 0, 3 do
-				scene.later(i * 0.5, function() local at = scene.at(); scene.ring(at.x, at.z, 16 - i * 2, "Water") end)
+				scene.later(i * 0.5, function() local at = scene.at(); scene.ring(at.X, at.Z, 16 - i * 2, "Water") end)
 			end
 			-- Air runs out of the helmet for as long as he kneels.
-			for i = 1, math.floor((info.time or 8) / 0.8) do scene.later(i * 0.8, function() local at = scene.at(); scene.burst(at.x, 9, at.z, "Water", 2) end) end
+			for i = 1, math.floor((info.time or 8) / 0.8) do scene.later(i * 0.8, function() local at = scene.at(); scene.burst(at.X, 9, at.Z, "Water", 2) end) end
 		end,
 	},
 }
