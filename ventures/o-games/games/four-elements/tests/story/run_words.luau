@@ -96,7 +96,7 @@ for _, id in { "Prologue", "Ash1", "Ash2", "Fire1", "Water1", "Earth1", "Air2", 
 	local s = Play.open({ chapter = id, screen = V2.new(wide, high), save = function(d) if id ~= "Prologue" then d.story.done.Prologue = 1; d.story.temples = { "Water", "Earth" } end end })
 	Play.drive(s, 1, 5)
 	local gui, cam = s.w.me.PlayerGui, s.w.workspace.CurrentCamera
-	local Cine, Camera = s.w.client.load("client/fx/Cine"), s.w.client.load("client/fx/Camera")
+	local Cine, Camera, Director = s.w.client.load("client/fx/Cine"), s.w.client.load("client/fx/Camera"), s.w.client.load("client/fx/Director")
 	local pair = nil -- the two bodies the fight's camera was last asked to show
 	local fight = Camera.fight
 	Camera.fight = function(me, foe, ...)
@@ -113,7 +113,7 @@ for _, id in { "Prologue", "Ash1", "Ash2", "Fire1", "Water1", "Earth1", "Air2", 
 		up = if card and card.Visible then up + 0.1 else 0
 		local two = pair
 		pair = nil
-		if up < 1 or not two or Cine.active() then continue end
+		if up < 1 or not two or Cine.active() or Director.busy() then continue end -- a move's own shot frames what it wants to show
 		seen += 1
 		local free = true
 		for _, root in two do
