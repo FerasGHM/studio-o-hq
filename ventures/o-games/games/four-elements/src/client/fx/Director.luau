@@ -147,15 +147,18 @@ function Director.orbit(mine: boolean, time: number)
 	Director.play(function(k, s)
 		local who, face = if mine then s.me else s.foe, if mine then s.dir else -s.dir
 		-- Starts beside their face and swings round behind, on the side away from the opponent.
-		local a = CFrame.fromAxisAngle(UP, math.rad(-62 - 100 * ease(k)))
+		local a = CFrame.fromAxisAngle(UP, math.rad(-74 - 58 * ease(k)))
 		return who + a:VectorToWorldSpace(face) * (8.5 + 3 * k) + UP * (-1.6 + 2.4 * k), who + UP * (1.4 + 2 * k), 6, 5 * (1 - k)
 	end, time, 6, 0.14, 0.28)
 end
 -- A quick lash of the view to one side and back.
 function Director.whip()
 	Director.play(function(k, s)
-		local a = CFrame.fromAxisAngle(UP, math.rad(26 * math.sin(k * math.pi)))
-		return s.me - a:VectorToWorldSpace(s.dir) * 8.5 + s.side * 5 + UP * 2, s.me:Lerp(s.foe, 0.35) + UP, 5, 6 * math.sin(k * math.pi)
+		-- A swap happens often: the view only pushes in and tilts, it does not swing aside.
+		local base = (s :: any).base :: CFrame?
+		local w = math.sin(k * math.pi)
+		if base then return base.Position + base.LookVector * 2.2 * w, base.Position + base.LookVector * 30, 5 * w, 5 * w end
+		return s.me - s.dir * 8.5 + s.side * 5 + UP * 2, s.me:Lerp(s.foe, 0.35) + UP, 5, 6 * w
 	end, 0.24, 1, 0.08, 0.2)
 end
 -- The last blow: slow turn round the falling body.
