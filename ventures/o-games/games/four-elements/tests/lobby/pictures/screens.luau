@@ -47,6 +47,7 @@ w.tap("Go_Fire"); w.pass(0.5); write(w, "choice-walk")
 w.tap("Choose"); w.pass(0.5); w.tap("Backdraft"); w.pass(0.3); write(w, "choice-skills")
 w.tap("EmberRush"); w.pass(0.2); w.tap("Next"); w.pass(0.5); write(w, "choice-ultimate")
 w = new(Saves.new); write(w, "mentor")
+w = new(function(p) Saves.middle(p); p.learned["pick:Fire"] = true end); w.tap("Backdraft"); w.pass(0.2); write(w, "pick")
 w = new(Saves.middle)
 w.pass(5); write(w, "home")
 for _, name in { "menu", "play", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" } do
