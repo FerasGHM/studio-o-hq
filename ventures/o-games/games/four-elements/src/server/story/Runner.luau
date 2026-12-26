@@ -154,6 +154,8 @@ function Runner.play(o: any): any
 						if st and st.route then local _, dx, dz = Stage.way(st.route, x, y, z); fx, fz = dx, dz end
 						clocks[id] = nil
 						r:place(id, x, y, z, fx, fz)
+						-- Ends the throw or dash they were in: their own device would carry it on from here, back into the water.
+						if r.members[id] then table.insert(fight.waiting, { type = "impulse", id = id, x = 0, y = 0, z = 0, set = true }) end
 					end,
 					say = function(kind, info) if kind ~= "end" then r:say(kind, info) end end,
 				}
