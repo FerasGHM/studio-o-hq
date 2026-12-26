@@ -5,7 +5,7 @@
 local MemoryStoreService = game:GetService("MemoryStoreService")
 local TeleportService = game:GetService("TeleportService")
 local Shared = game:GetService("ReplicatedStorage").Shared
-local Places = require(Shared.content.Places)
+local Places = (require(Shared.content.Places).of(game.GameId) :: any) :: { [string]: number }
 local Types = require(Shared.api.Types)
 local Data = require(script.Parent.Data)
 local Travel = {}

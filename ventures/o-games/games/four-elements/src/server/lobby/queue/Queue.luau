@@ -8,4 +8,6 @@ function Queue.start() end
 function Queue.stand(_p: Player, _pad: string, _side: number) end
 function Queue.step(_p: Player) end
 function Queue.leave(_p: Player) end
+-- Everyone in this player's party, the player included. Alone: just the player.
+function Queue.party(p: Player): { Player } return { p } end
 return Queue

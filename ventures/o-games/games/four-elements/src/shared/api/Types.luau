@@ -20,7 +20,7 @@ export type Profile = {
 	bought: { [string]: number }, -- item id -> unix time, for quests about new purchases
 	story: { done: { [string]: number }, temples: { Element }, checkpoint: { chapter: string, phase: number }? }, -- done: clears per chapter id
 	guardians: { [string]: number }, -- "EmberFox:Legend" -> best clear time in seconds
-	looks: { owned: { [string]: boolean }, worn: { [string]: string }, emotes: { string }, numbers: { [string]: number } }, -- numbers: purchase number of limited items
+	looks: { owned: { [string]: boolean }, worn: { [string]: string }, emotes: { string }, numbers: { [string]: number }, owed: number?, picks: { string }? }, -- numbers: purchase number of limited items; owed: emotes paid for and not chosen yet; picks: emotes chosen before paying
 	passes: { [string]: boolean }, -- "vip"
 	boost: number, -- seconds of Double Essence left; runs only in matches
 	receipts: { string }, -- latest purchase ids, newest last
@@ -48,6 +48,7 @@ export type Seat = {
 	userId: number?, -- nil for a bot
 	name: string?,
 	botLevel: number?, -- 1 to 8
+	party: number?, -- seats with the same number came together
 	kit: Kit?, -- bots and test seats only; a player's kit always comes from their own save
 }
 -- How a server is told what to run. Written by the sending server into MemoryStore under
@@ -66,6 +67,7 @@ export type Ticket = {
 export type Result = {
 	mode: string, source: string,
 	won: boolean, left: boolean, -- left early: a loss with no pay
+	partial: boolean?, -- joined a running Brawl round: paid by the minute, but not a fight played
 	seconds: number,
 	botLevel: number?, -- the opponent bot's level in Versus PC
 	rivals: { number }, -- user ids of the opponents

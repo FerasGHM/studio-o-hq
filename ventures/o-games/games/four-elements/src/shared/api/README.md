@@ -12,13 +12,13 @@ Read this before starting a stream. The rules of work are in `plan/build.md`; th
 |---|---|
 | 1 Fight rules | `shared/rules`, `shared/content/Skills`, `FightRules`, `Strings/Fight`, `tests/rules` |
 | 2 Economy and save | `shared/economy`, `shared/content/Pay`, `Prices`, `Quests`, `Strings/Economy`, `server/common/Data`, `Saves`, `tests/economy` |
-| 3 Platform | `server/common/Config`, `Analytics`, `Guard`, `Actions`, `shared/content/Flags`, `Strings/Platform`, `tests/platform` |
-| 4 Match | `server/match`, **`server/fight`** (the fight host, also used by Story), **`shared/body`**, `client/match`, `client/common`, `shared/content/Modes`, `Arenas`, `Strings/Match`, `places/match/maps`, `tests/match` |
+| 3 Platform | `server/common/Config`, `Analytics`, `Guard`, `Actions`, `client/common/Platform`, `shared/content/Flags`, `Strings/Platform`, `tests/platform` |
+| 4 Match | `server/match`, **`server/fight`** (the fight host, also used by Story), **`shared/body`**, `client/match`, `client/common` except `Platform`, `shared/content/Modes`, `Arenas`, `Strings/Match`, `places/match/maps`, `tests/match` |
 | 5 Matchmaking | `server/lobby/queue`, **`server/common/Travel`**, `Strings/Queue`, `tests/queue` |
-| 6 Lobby | `server/lobby` except `queue`, `client/lobby`, `places/lobby/maps`, `Strings/Lobby`, `tests/lobby` |
-| 7 Shop and looks | `server/common/Receipts`, `shared/content/Shop`, `Looks`, `Strings/Shop`, `client/looks`, `tests/shop` |
+| 6 Lobby | `server/lobby` except `queue`, `shared/lobby` (layout), `client/lobby`, `places/lobby/maps`, `Strings/Lobby`, `tests/lobby` |
+| 7 Shop and looks | `server/common/Receipts`, `Wardrobe`, `shared/content/Market`, `shared/content/Shop`, `Looks`, `Strings/Shop`, `client/looks`, `tests/shop` |
 | 8 Animation and feel | `client/fx` (with `Show`, `Camera` and `Quality`), `media` |
-| 9 Story | `server/story` except `guardians`, `client/story`, `shared/content/Chapters/Around`, `Strings/Story`, `places/story/maps/common`, `tests/story`. Temple agents: `Chapters/<temple>`, `places/story/maps/<temple>` |
+| 9 Story | `server/story` except `guardians`, `shared/story` (pure rules of chapters and the Guardian pattern system, also used by stream 10), `Strings/StoryFire` to `StoryAir`, `client/story`, `shared/content/Chapters/Around`, `Strings/Story`, `places/story/maps/common`, `tests/story`. Temple agents: `Chapters/<temple>`, `places/story/maps/<temple>` |
 | 10 Guardian Fights | `server/story/guardians`, `shared/content/Guardians`, `Strings/Guardians`, `places/story/maps/guardians`, `tests/guardians` |
 | Integration | `shared/api`, `shared/content/Places`, `server/common/Boot`, `server/vendor`, project files, `tests/foundation`, `tests/lib`, `tests/all.sh` |
 
@@ -36,6 +36,10 @@ Bold = differs from the first split, because two places need it.
 **Moving between places.** `Travel.send(players, "match" | "story", ticket)`, `Travel.ticket()` on arrival, `Travel.home(players)`. Seats in a ticket name players by user id; their kit is read from their own save.
 
 **A place's server** starts with `Boot.start({ inFight, joined, leaving })` after registering its own actions.
+
+**The lobby and the story.** The Lobby place contains `server/story/gate` and `server/story/guardians/gate` at the same path as the Story place, and starts both with `Gate.start(Queue.party)`. They answer `chapter`, `guardian` and `times` there, check that it is open for everyone in the party, and call `Travel.send`. They may only require `common`, `shared` and their own folder.
+
+**Live numbers (once stream 3 lands).** Changed numbers are written into the content tables (Pay, Prices, Modes, FightRules, Skills, Scaling). Read the table at the moment you use the number; do not copy it into a local at load. If you must build something from it, rebuild it in `Flags.onChange(fn)`.
 
 **Words.** Text shown to players goes in `content/Strings/<Stream>.luau` and is read with `Text.get("stream.key", args)`.
 

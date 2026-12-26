@@ -18,6 +18,18 @@
         },
         "lobby": {
           "$path": "../../src/server/lobby"
+        },
+        "story": {
+          "$className": "Folder",
+          "gate": {
+            "$path": "../../src/server/story/gate"
+          },
+          "guardians": {
+            "$className": "Folder",
+            "gate": {
+              "$path": "../../src/server/story/guardians/gate"
+            }
+          }
         }
       }
     },
