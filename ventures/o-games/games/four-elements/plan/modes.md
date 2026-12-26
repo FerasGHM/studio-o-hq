@@ -67,7 +67,7 @@ Each battle arena is a 30 by 30 grid of 4-stud cells (Brawl 60 by 60) with a dif
 Both are at the Battle Gate in the lobby (lobby.md) and both pay the same Essence and count as fights played.
 
 ### Quick Match (the game finds the opponents)
-- Step on the Quick Match pad, or press Quick Match in the menu, and choose Duel, 2v2, 3v3 or Brawl. The choice is remembered; a new player starts on Duel.
+- Press the green Play button, which is always on screen in the lobby, or step on the Quick Match pad at the Battle Gate, and choose Duel, 2v2, 3v3 or Brawl. The choice is remembered; a new player starts on Duel.
 - The game searches every lobby server for players of similar skill **with the same number of sets**. Friends standing on the pad together go in as one party.
 - **Skill number:** a hidden estimate of how good a player is, kept separately for Duel and for Teams and used only by Quick Match. It is never shown, and there is no ranked play, ladder or tier.
 - **Search:** starts close to the player's skill number and widens every 5 s. It never mixes set counts in Duel. In Teams, if it has to mix after 10 s, the teams are arranged so both have the same total number of sets. Brawl servers are filled with players of the same set count.
@@ -75,6 +75,7 @@ Both are at the Battle Gate in the lobby (lobby.md) and both pay the same Essenc
 - **Newcomers:** a player's first 3 Quick Matches are against Trainees at a gentle level, and matches 4 to 10 prefer other players in their first 10 fights.
 
 ### Challenge pads (you fight whoever stands there)
+These work like the duel pads in RIVALS: step on one and wait for another player to step on.
 - Four pads: Duel (2 places), 2v2 (4 places, two sides), 3v3 (6 places, two sides), Brawl (12 places). Only players in the same lobby server can stand on them.
 - There is no matching by skill or by sets. Everyone fights with all the sets they own. While a player stands on a pad, their number of sets shows over their head.
 - **When a pad is full** a 5-second countdown runs and the battle starts. Stepping off during the countdown cancels it.
