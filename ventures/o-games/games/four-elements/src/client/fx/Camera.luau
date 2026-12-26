@@ -37,9 +37,10 @@ function Camera.fight(me: BasePart, foe: BasePart, origin: Vector3, dt: number, 
 	-- so it does not whirl round and back while they are tangled.
 	if aim then
 		local rate = if flat.Magnitude < 5 then 2.5 elseif flat.Magnitude < 10 then 6 else 14
-		local to = aim:Lerp(dir, 1 - math.exp(-dt * rate))
-		-- Straight through the middle has no direction: go round by the side.
-		dir = if to.Magnitude > 0.05 then to.Unit else (aim + aim:Cross(Vector3.yAxis) * 0.1).Unit
+		-- Turned by an angle, not blended: blending towards the exact opposite never turns at all.
+		local angle = math.atan2(aim:Cross(dir).Y, aim:Dot(dir))
+		dir = CFrame.Angles(0, angle * (1 - math.exp(-dt * rate)), 0):VectorToWorldSpace(aim)
+		dir = (dir * Vector3.new(1, 0, 1)).Unit
 	end
 	aim = dir
 	local cam = workspace.CurrentCamera
