@@ -1,0 +1,150 @@
+--!strict
+-- The shop screen, drawn with real Roblox classes but no Roblox: every property must exist and fit, every
+-- text must be in the strings, and every button must ask the server for the right thing.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local C = require("../lib/check")
+local Looks = require("../../src/shared/content/Looks")
+local Rules = require("../../src/shared/content/Market")
+local Bus = require("../../src/shared/api/Bus")
+local Text = require("../../src/shared/api/Text")
+local Profile = require("../../src/shared/economy/Profile")
+type Any = any
+
+---------------------------------------------------------------- Instances that also have events and answer to mouse clicks
+local wrapped: { [Any]: Any } = {}
+local clicks: { [Any]: () -> () } = {}
+local function bare(v: Any): Any return if type(v) == "table" and rawget(v, "real") then v.real else v end
+local function wrap(real: Any): Any
+	if real == nil then return nil end
+	if wrapped[real] then return wrapped[real] end
+	local meta: Any = {}
+	local w = setmetatable({ real = real }, meta)
+	meta.__newindex = function(_, k, v) real[k] = bare(v) end
+	meta.__index = function(_, k)
+		if k == "Activated" then
+			assert(real:IsA("GuiButton"), "Activated on " .. real.ClassName)
+			return { Connect = function(_, fn) clicks[real] = fn end }
+		elseif k == "GetPropertyChangedSignal" then return function() return { Connect = function() end } end
+		elseif k == "CanvasPosition" then return roblox.Vector2.zero
+		elseif k == "ViewportSize" then return roblox.Vector2.new(1280, 720) end
+		local v = real[k]
+		if type(v) == "function" then
+			return function(_, ...)
+				local out = v(real, ...)
+				return if typeof(out) == "Instance" then wrap(out) else out
+			end
+		end
+		return if typeof(v) == "Instance" then wrap(v) else v
+	end
+	wrapped[real] = w
+	return w
+end
+local home = wrap(roblox.Instance.new("Folder"))
+local asked: { { Any } } = {}
+local save: Any = Profile.new("Fire")
+local onShop: (string, Any) -> ()
+local Save = {
+	data = function() return save end,
+	call = function(name: string, ...)
+		table.insert(asked, { name, ... })
+		return if name == "wear" then { data = save, unsaved = false } else { ok = true }
+	end,
+}
+local env: Any = {}
+for _, name in { "UDim", "UDim2", "Vector2", "Color3", "Enum" } do env[name] = (roblox :: any)[name] end
+env.Instance = { new = function(class) return wrap(roblox.Instance.new(class)) end }
+env.workspace = { CurrentCamera = wrap(roblox.Instance.new("Camera")), GetServerTimeNow = function() return 1800000000 end }
+env.DateTime = { fromUnixTimestamp = function() return { FormatLocalTime = function() return "1 March 2027" end } end }
+env.task = { spawn = function(f, ...) coroutine.wrap(f)(...) end, defer = function() end }
+env.game = { GetService = function(_, name)
+	if name == "Players" then return { LocalPlayer = { WaitForChild = function() return home end } } end
+	if name == "MarketplaceService" then return { GetProductInfoAsync = function(_, id) return { PriceInRobux = id } end } end
+	return { Shared = { api = { Bus = "bus", Net = "net", Text = "text" }, content = { Looks = "looks", Market = "rules" } } }
+end }
+local function load(path: string, modules: { [string]: Any }): Any
+	local e = table.clone(env)
+	e.script = { Parent = { Parent = { common = { Save = "save", Ui = "ui" }, fx = { Sfx = "sfx" } } } }
+	e.require = function(want: string) return assert(modules[want], want) end
+	return (luau.load(fs.readFile(path), { debugName = path, environment = e }) :: any)()
+end
+local Ui = load("src/client/common/Ui.luau", { sfx = { play = function() end } })
+local net = { Shop = { OnClientEvent = { Connect = function(_, fn) onShop = fn end } } }
+local lost: { string } = {}
+local Words = { get = function(key: string, args: Any): string
+	local s = Text.get(key, args)
+	if s == key or string.find(s, "{%w+}") then table.insert(lost, key) end
+	return s
+end }
+local Screen = load("src/client/looks/Market.luau", { bus = Bus, net = net, text = Words, looks = Looks, rules = Rules, save = Save, ui = Ui })
+
+local function gui(): Any return bare(home):FindFirstChild("Shop") end
+local function texts(): string
+	local out = {}
+	for _, o in gui():GetDescendants() do if o:IsA("TextLabel") or o:IsA("TextButton") then table.insert(out, o.Text) end end
+	return table.concat(out, " | ")
+end
+-- Presses the button that says `label`, in the card called `title` when given.
+local function press(label: string, title: string?): boolean
+	for _, o in gui():GetDescendants() do
+		if o:IsA("TextButton") and clicks[o] and o.Text == label then
+			local named = false
+			if title then for _, s in o.Parent:GetChildren() do if s:IsA("TextLabel") and s.Text == title then named = true end end end
+			if named or not title then clicks[o](); return true end
+		end
+	end
+	return false
+end
+local function has(s: string): boolean return string.find(texts(), s, 1, true) ~= nil end
+
+Screen.start()
+for _, i in Rules.Items do i.product = 0 end
+Bus.fire("open", "shop")
+C.that("before anything is on sale the shop says so", gui().Enabled and has("Nothing is on sale"))
+for n, i in Rules.Items do i.product = 1000 + n end
+Bus.fire("open", "shop")
+C.that("only what is drawn is on show", has("500 Essence") and not has("Trails") and not has("Eight emotes"))
+C.that("prices are the ones Roblox gives", has(tostring(Rules.ById.essence500.product)))
+C.that("a pack asks for itself", press(utf8.char(0xE002) .. " " .. Rules.ById.essence500.product, "500 Essence") and asked[#asked][1] == "order" and asked[#asked][2] == "essence500")
+
+for _, l in Looks.List do l.ready = true end
+(Looks :: any).LIMITED_UNTIL = 1900000000
+local before = #asked
+for _, t in { "essence", "vip", "limited", "theme", "finisher", "pose", "emote", "trail" } do Bus.fire("open", "shop", t) end
+C.that("every tab draws", gui().Enabled and has("Trails") and has("Embers") and #asked == before)
+Bus.fire("open", "shop", "limited")
+C.that("limited items show their real last day", has("1 March 2027"))
+save.looks.owned.Embers = true
+Bus.fire("open", "shop", "trail")
+C.that("an owned look can be worn", press("Wear", "Embers") and asked[#asked][2] == "trail" and asked[#asked][3] == "Embers")
+save.looks.worn.trail = "Embers"
+Bus.fire("profile", save)
+C.that("and taken off", press("Take off", "Embers") and asked[#asked][3] == nil)
+
+Bus.fire("open", "shop", "emote")
+press(utf8.char(0xE002) .. " " .. Rules.ById.emotes5.product, "Any 5 emotes")
+for _, n in { "Bow", "Flex", "Spin", "Meditate" } do press("Choose", n) end
+local four = #asked
+press("4 / 5   " .. utf8.char(0xE002) .. " " .. Rules.ById.emotes5.product)
+C.that("four emotes cannot be bought as five", #asked == four)
+press("Choose", "Tea Break")
+press("5 / 5   " .. utf8.char(0xE002) .. " " .. Rules.ById.emotes5.product)
+C.that("five can", asked[#asked][2] == "emotes5" and #asked[#asked][3] == 5)
+save.looks.owed = 2
+Bus.fire("open", "shop", "emote")
+press("Choose", "Stretch")
+C.that("emotes already paid for can be taken", has("already paid for") and press("Take 1") and asked[#asked][2] == "emotes5" and asked[#asked][3][1] == "Stretch")
+save.looks.owed = 0
+
+onShop("granted", { item = "Sunbeam", number = 12 })
+C.that("the purchase number is shown", has("Your Sunbeam is No. 12"))
+onShop("granted", { item = "Embers", back = true })
+C.that("so is a paid-back purchase", has("so you got Essence instead"))
+C.that("every text exists", #lost == 0, table.concat(lost, " "))
+Bus.fire("fight", "start")
+C.that("a fight closes the shop", not gui().Enabled)
+local pushy = {}
+for k, s in Text.TABLES.shop do for _, w in { "now!", "hurry", "last chance", "quick", "!", "gone" } do if string.find(string.lower(s), w, 1, true) then table.insert(pushy, k) end end end
+C.that("no words that hurry the player", #pushy == 0, table.concat(pushy, " "))
+C.done()
