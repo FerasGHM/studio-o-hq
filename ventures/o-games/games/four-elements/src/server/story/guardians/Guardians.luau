@@ -60,6 +60,7 @@ function Guardians.play(guardian: string, level: string, team: { Player }, over:
 	local since = os.clock()
 	while waiting > 0 and os.clock() - since < 15 do task.wait(0.05) end
 	local members = table.clone(ready) -- whoever is ready later is too late
+	for i = #members, 1, -1 do if not members[i].player.Parent then table.remove(members, i) end end -- gone while the arena loaded
 	if #members == 0 then model:Destroy(); return nil end
 	table.sort(members, function(a, b) return a.n < b.n end)
 
@@ -152,6 +153,7 @@ function Guardians.run(ticket: Types.Ticket): any
 			opened = true
 			if #list > 0 then
 				run = Guardians.play(guardian, level, list, function() task.delay(Guardians.HOME, function() sendHome(Players:GetPlayers()) end) end)
+				for _, p in list do if run and not here[p] then run.leave(p) end end
 			end
 			if not run then sendHome(Players:GetPlayers()) end
 		end
