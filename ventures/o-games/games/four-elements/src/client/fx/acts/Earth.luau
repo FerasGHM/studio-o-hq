@@ -359,6 +359,8 @@ A.EarthRammedAir = aloft(A.EarthRammed, nil, 0.2)
 A.EarthStrike1Air = aloft(A.EarthStrike1, "EarthHammeredAir", 0.1)
 A.EarthStrike2Air = aloft(A.EarthStrike2, "EarthElbowedAir", 0.1)
 A.EarthStrike3Air = aloft(A.EarthStrike3, "EarthRammedAir", 0.1)
+-- The skills from a jump: the same blow, thrown at the floor or at the enemy with the legs trailing.
+for _, id in { "Pillar", "StoneShot", "FaultLine", "Bulwark" } do A[id .. "Air"] = aloft(A[id], A[id].foe, 0.1) end
 -- The last one: both fists locked over the head, the body bent back like a bow, and straight down.
 A.EarthStrike4Air = {
 	stop = 0.12, foe = "EarthSpiked", melt = 0.6, over = 0.4,

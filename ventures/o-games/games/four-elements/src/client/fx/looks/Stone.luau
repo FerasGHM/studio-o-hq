@@ -68,7 +68,7 @@ function Stone.fall(bits: { Bit }, floor: number, stay: number)
 				end
 				b.p.CFrame = CFrame.new(b.at) * b.turn
 			end
-			shy(b.p, 6)
+			shy(b.p, 9)
 		end
 	end, function()
 		Tempo.run(0.5, function(k) for _, b in list do b.p.CFrame = CFrame.new(b.at - V(0, b.p.Size.Magnitude * 0.8 * k * k, 0)) * b.turn end end, function() for _, b in list do b.p:Destroy() end end)
@@ -333,15 +333,24 @@ function Stone.hill(look: Look, floor: Vector3, size: number): Mass
 	-- The root: four corner wedges make one point, a few smaller ones hang beside it.
 	local more = {}
 	local function spike(at: CFrame, thick: number, long: number)
-		local color = Stone.color(look)
 		for q = 0, 3 do
-			local p = corner(V(thick / 2, long, thick / 2), color:Lerp(Color3.new(), q * 0.06))
+			-- Seen from below it is all shade, so its faces are lit earth, each a tone of its own.
+			local p = corner(V(thick / 2, long, thick / 2), look.ink[3]:Lerp(look.ink[2], 0.12 + 0.16 * ((q * 2 + #more) % 5)))
+			p.Material = Enum.Material.Ground
 			table.insert(more, { p = p, cf = at * CFrame.Angles(math.pi, 0, 0) * CFrame.new(0, long / 2, 0) * CFrame.Angles(0, q * math.pi / 2, 0) * CFrame.new(-thick / 4, 0, thick / 4) })
 		end
 	end
 	spike(CFrame.new(0, -size * 0.12, 0), size * 0.8, size * (Stone.ROOT - 0.12))
 	for i = 1, if Quality.at(2) then 4 else 2 do
 		spike(CFrame.Angles(0, i * 1.6 + 0.5, 0) * CFrame.new(0, -size * 0.1, -size * 0.27) * CFrame.Angles(0.14, 0, 0), size * (0.3 + rnd() * 0.1), size * (0.42 + rnd() * 0.2))
+	end
+	-- Roots that were torn off with it still hang round the edge.
+	for i = 1, Quality.n(9) do
+		local l = size * (0.22 + rnd() * 0.3)
+		local a = CFrame.Angles(0, i * 0.7 + rnd() * 0.4, 0) * CFrame.new(0, -size * (0.1 + rnd() * 0.2), -size * (0.3 + rnd() * 0.1)) * CFrame.Angles(0.35 - rnd() * 0.6, 0, (rnd() - 0.5) * 0.6)
+		local root = Grand.part(V(0.35, l, 0.35), Color3.fromRGB(150, 112, 76), Enum.Material.Wood)
+		root.Parent = folder
+		table.insert(more, { p = root, cf = a * CFrame.new(0, -l / 2, 0) })
 	end
 	for i = 1, Quality.n(4) do
 		local a = CFrame.Angles(0, i * 1.7, 0) * CFrame.new(0, size * 0.4, -size * (0.1 + rnd() * 0.24))
@@ -370,6 +379,7 @@ function Stone.giant(look: Look, floor: Vector3, s: number): Giant
 	local all: { BasePart } = {}
 	local function add(size: Vector3): Part
 		local p = Stone.block(look, size * s)
+		p.Color, p.Material = look.ink[3]:Lerp(look.ink[2], 0.08 + rnd() * 0.42), Enum.Material.Slate -- lighter than loose rock: it stands against the sky
 		table.insert(all, p)
 		return p
 	end

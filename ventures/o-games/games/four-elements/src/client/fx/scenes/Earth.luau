@@ -63,7 +63,8 @@ Cine.add("Upheaval", {
 	victim = { { 0, 0.6, act = "UpheavalCaught" } },
 	shots = {
 		{ t = 0, cam = function(k, s) -- low in front of his fists, the enemy small behind them
-			return s.a + s.dir * (6.5 - k) + s.side * (5.5 - k) + V(0, 1 + 0.4 * k, 0), s.a + s.dir * 0.8 + V(0, 3.4 - 1.6 * k, 0), 4, -5
+			local close = math.max(0, 9 - s.gap) -- an enemy that near would stand in the lens
+			return s.a + s.dir * (6.5 - k - close * 0.7) + s.side * (5.5 - k + close * 0.5) + V(0, 1 + 0.4 * k, 0), s.a + s.dir * 0.8 + V(0, 3.4 - 1.6 * k, 0), 4, -5
 		end },
 		{ t = 0.4, cam = function(k, s) -- the crack runs away from the lens to them
 			return s.b - s.dir * (9 - 2 * k) + s.side * (7 + 2 * k) + V(0, 1.2, 0), s.to() + V(0, 1 + 1.5 * k, 0), 14, 6 - 4 * k
@@ -226,7 +227,7 @@ Cine.add("Colossus", {
 			return s.b + s.dir * (18 + 2 * k) + s.side * (5 - k) + V(0, 1.6, 0), s.b - s.dir * 5 + V(0, 13 - 2 * k, 0), 18, 4 * k
 		end },
 		{ t = 2.3, cam = function(k, s)
-			return s.b + s.side * (24 + 3 * k) + s.dir * 12 + V(0, 5 + 2 * k, 0), s.b - s.dir * 1.5 + V(0, 6.5 - 2 * k, 0), 10, 0
+			return s.b + s.side * (13 - k) + s.dir * (KNOCK + 13) + V(0, 8.5 - k, 0), s.b + s.dir * (KNOCK - 2) + V(0, 4.4 - 2 * k, 0), 14, 3
 		end },
 		{ t = 2.6, cam = function(k, s) -- what is left of them
 			return s.b + s.side * (15 - 2 * k) + s.dir * (KNOCK + 7) + V(0, 9 - k, 0), s.b + s.dir * (KNOCK - 1) + V(0, 1.4, 0), 6, -3
@@ -264,7 +265,7 @@ Cine.add("Colossus", {
 				if t > 1.7 then
 					at = at:Lerp(V(1.2 * w, 12.2, 0.6), smooth(part(t, 1.7, 2.1)))
 					local last = prey(math.max(t, 2.26))
-					at = at:Lerp(V(1.15 * w, (last.Y + 1.4) / SCALE + 1.1, -(15 + last.X) / SCALE), part(t, 2.18, 2.28) ^ 1.6)
+					at = at:Lerp(V(1.15 * w, (last.Y + 1.4) / SCALE + 1.1, -(12.8 + last.X) / SCALE), part(t, 2.18, 2.28) ^ 1.6)
 				end
 				return at
 			end
@@ -349,7 +350,7 @@ Cine.add("Mountainfall", {
 		end },
 		{ t = 0.62, cam = function(k, s) -- and the land comes
 			local at = s.from() * FLAT + V(0, s.a.Y, 0)
-			return at + s.dir * (15 + 8 * k) + s.side * (13 + 3 * k) + V(0, 1.4, 0), at + V(0, 5 + 13 * out(k), 0), 16, 5 - 6 * k
+			return at + s.dir * (11.5 + 1.5 * k) + s.side * (8 + 2 * k) + V(0, 1.2, 0), at - s.dir * 2 + V(0, 4 + 10 * smooth(k), 0), 20, 5 - 6 * k
 		end },
 		{ t = 1.36, cam = function(k, s) -- all of it on two hands
 			local at = s.from() * FLAT + V(0, s.a.Y, 0)
@@ -413,6 +414,10 @@ Cine.add("Mountainfall", {
 				rock.set(CFrame.new(p) * CFrame.Angles(0.05 * math.sin(t * 9) * (1 - part(t, 1.3, 1.9)), turn + t * 0.25, 0.04 * math.cos(t * 8)))
 				shed += dt; late += dt
 				if shed > 0.14 and t < 2 then shed = 0; Stone.shards(k, p + V((rnd() - 0.5) * 12, -8, (rnd() - 0.5) * 12), -UP, 2, 8, 0.6, 1.7, s.a.Y) end
+				if t > 0.9 and t < 2.3 and rnd() < dt * 18 then -- loose earth runs off its edges
+					local a = rnd() * math.pi * 2
+					Wind.dust(k, CFrame.new(p + V(math.cos(a) * 6, -5, math.sin(a) * 6)) * UPWARD:Inverse(), 2, 2.2, 14, 14, 0.9, 0.25)
+				end
 				if late > 0.2 and t > 1.3 and t < 1.9 then late = 0; Fx.kick(0.2) end
 			end)
 		end },

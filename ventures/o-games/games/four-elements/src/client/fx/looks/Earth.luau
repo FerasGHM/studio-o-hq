@@ -31,6 +31,15 @@ local FLAT = Stone.FLAT
 local function yours(m: Model?): boolean return m ~= nil and Players.LocalPlayer.Character == m end
 local function of(m: Model): Palette.Look return Palette.of("Earth", m) end
 local function facing(at: Vector3, dir: Vector3): CFrame return CFrame.lookAt(at, at + dir) end
+-- The floor under somebody, also when they are in the air.
+local function under(root: BasePart): number
+	for i = 0, 5 do -- Scars.ground looks eight studs down, and gives the height back when it finds nothing
+		local from = root.Position - V(0, i * 8, 0)
+		local _, _, y = Scars.ground(from)
+		if y ~= from.Y then return math.min(y, root.Position.Y - 2.6) end
+	end
+	return root.Position.Y - 3
+end
 local function underfoot(m: Model, floor: number): Vector3
 	local p = Anim.where(m)
 	return V(p.X, floor, p.Z)
@@ -63,6 +72,11 @@ return function(_: any)
 	local raised: { [Model]: Raised } = setmetatable({}, { __mode = "k" }) :: any
 	local answered: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any -- when a column last met a body or a guard
 	local TALL, WIDE = 11, 4.4
+	-- As tall as it has to be for a body in the air, and never up through the one who raises it.
+	local function tall(foe: Model?, floor: number): number return if foe then math.clamp(Anim.where(foe).Y - floor + 6, TALL, 17) else TALL end
+	local function clear(spot: Vector3, by: Model, dir: Vector3): Vector3
+		return spot + dir * math.clamp(4.4 - ((spot - Anim.where(by)) * FLAT):Dot(dir), 0, 1.4)
+	end
 	local function breakOut(look: Palette.Look, foot: CFrame)
 		local at = foot.Position
 		Stone.ring(at, 4.6, 5, 2.7, 0.42, rnd())
@@ -72,7 +86,7 @@ return function(_: any)
 	end
 	START.Pillar = function(model, root, dir, time)
 		local look = of(model)
-		local floor = root.Position.Y - 3
+		local floor = under(root)
 		local foot = V(root.Position.X, floor, root.Position.Z)
 		Sfx.play(look.sound.inhale, root.Position)
 		-- The fist goes in, and the floor cracks from it towards the enemy.
@@ -90,9 +104,9 @@ return function(_: any)
 		local dir = c.cf.LookVector * FLAT
 		local spot = (c.foot * CFrame.new(0, 0, -9)).Position
 		local foe = Stone.near(spot, 5.6, c.model)
-		if foe then spot = underfoot(foe, spot.Y) end
+		if foe then spot = clear(underfoot(foe, spot.Y), c.model, dir) end
 		local foot = facing(spot, dir)
-		local r: Raised = { col = Stone.column(look, foot, WIDE, TALL), foot = foot, t = 0, taken = false, foe = foe }
+		local r: Raised = { col = Stone.column(look, foot, WIDE, tall(foe, spot.Y)), foot = foot, t = 0, taken = false, foe = foe }
 		raised[c.model] = r
 		breakOut(look, foot)
 		-- Under somebody it waits, knee-high, for the blow to be confirmed; it never grows through them.
@@ -107,7 +121,7 @@ return function(_: any)
 	end
 	LAND.Pillar = function(by, at, dir, floor, victim, hold)
 		local look = of(by)
-		local spot = if victim then underfoot(victim, floor) else V(at.X, floor, at.Z)
+		local spot = if victim then clear(underfoot(victim, floor), by, dir) else V(at.X, floor, at.Z)
 		local r = raised[by]
 		answered[by] = os.clock()
 		local col: Stone.Column
@@ -116,7 +130,7 @@ return function(_: any)
 			col, foot, r.taken = r.col, r.foot, true
 		else
 			if r and not r.taken then r.taken = true; r.col.stop() end
-			col = Stone.column(look, foot, WIDE, TALL)
+			col = Stone.column(look, foot, WIDE, tall(victim, floor))
 			breakOut(look, foot)
 		end
 		raised[by] = nil
@@ -134,7 +148,8 @@ return function(_: any)
 			t += dt
 			local under = if victim then Anim.where(victim).Y - floor - 1.5 else TALL
 			if t < hold then top = math.max(top, math.clamp(under - 0.2, 1.2, 3)); col.set(top); return end
-			local want = math.min(TALL * 0.94, TALL * 0.94 * Stone.out(math.min(1, (t - hold) / 0.2)))
+			local most = tall(victim, floor) * 0.94
+			local want = math.min(most, most * Stone.out(math.min(1, (t - hold) / 0.2)))
 			top = math.max(top, if victim then math.min(want, math.max(top, under)) else want)
 			col.set(top)
 			if t > hold + 0.27 then
@@ -179,7 +194,7 @@ return function(_: any)
 	local held: { [Model]: Forms.Rock } = setmetatable({}, { __mode = "k" }) :: any
 	START.StoneShot = function(model, root, dir, time)
 		local look = of(model)
-		local floor = root.Position.Y - 3
+		local floor = under(root)
 		Sfx.play(look.sound.inhale, root.Position, 1.15)
 		-- The stamp, and the boulder jumps out of its own hole to the height of the fist.
 		Tempo.after(time * 0.34, function()
@@ -263,7 +278,7 @@ return function(_: any)
 	------------------------------------------------------------ Quake
 	START.Quake = function(model, root, dir, time)
 		local look = of(model)
-		local foot = V(root.Position.X, root.Position.Y - 3, root.Position.Z)
+		local foot = V(root.Position.X, under(root), root.Position.Z)
 		Sfx.play(look.sound.inhale, foot, 0.9)
 		Stone.loosen(look, foot, 11, 18, 4.5, time)
 		Tempo.after(time * 0.28, function() -- off the floor
@@ -336,7 +351,7 @@ return function(_: any)
 	------------------------------------------------------------ Fault Line
 	START.FaultLine = function(model, root, dir, time)
 		local look = of(model)
-		local foot = V(root.Position.X, root.Position.Y - 3, root.Position.Z)
+		local foot = V(root.Position.X, under(root), root.Position.Z)
 		Sfx.play(look.sound.inhale, foot, 0.85)
 		Stone.loosen(look, foot + dir * 6, 3, 8, 2, time)
 		-- The floor already knows where it will open.
@@ -370,7 +385,8 @@ return function(_: any)
 				local big = 0.8 + 0.5 * i / n
 				-- Both lips of the crack stand up and lean away from it.
 				local lip = if i % 2 == 0 then 1 else -1
-				Scars.slab((line * CFrame.new(lip * (2.1 + rnd() * 0.3), 0, rnd() - 0.5)).Position, line.RightVector * lip, 3.6 * big, 0.75)
+				-- (not beside a body: the slab would hide them when they come down)
+				if not Stone.near(at, 4.6, c.model) then Scars.slab((line * CFrame.new(lip * (2.1 + rnd() * 0.3), 0, rnd() - 0.5)).Position, line.RightVector * lip, 3.6 * big, 0.75) end
 				Wind.dust(look, CFrame.new(at + V(0, 0.4, 0)) * UPWARD, 2, 3 * big, 30, 26, 0.8, 0.15)
 				Stone.shards(look, at, UP, 2, 34 + i * 3, 0.35, 1, floor)
 				-- Teeth in the gap, but never through somebody: the blow on a body draws its own.
@@ -406,7 +422,7 @@ return function(_: any)
 	-- The wall itself belongs to the arena; this is the floor giving birth to it.
 	START.Bulwark = function(model, root, dir, time)
 		local look = of(model)
-		local foot = V(root.Position.X, root.Position.Y - 3, root.Position.Z)
+		local foot = V(root.Position.X, under(root), root.Position.Z)
 		Sfx.play(look.sound.inhale, foot, 1.2)
 		Stone.puff(look, foot + dir * 2, 4, 1.8, 14)
 		Scars.crack(facing(foot + dir * 2, dir), 4, 2, 60)
@@ -424,7 +440,7 @@ return function(_: any)
 		end
 		-- Splinters stand up along both faces and at the ends, like the frame of a gate.
 		Stone.teeth(look, foot, {
-			{ -6.4, 0.6, 2.8, 1.7, -0.6, 0.3 }, { 6.4, 0.6, 3.1, 1.7, 0.6, 0.3, 0.01 }, { -3.6, 2.2, 3.6, 1.7, -0.2, 0.7, 0.03 }, { 0.6, 2.4, 3, 1.6, 0.1, 0.75, 0.02 }, { 4.2, 2.2, 3.4, 1.7, 0.25, 0.7, 0.03 },
+			{ -6.4, 0.6, 2.8, 1.7, -0.6, 0.3 }, { 6.4, 0.6, 3.1, 1.7, 0.6, 0.3, 0.01 }, { -3.6, 2.2, 3.6, 1.7, -0.2, 0.7, 0.03 }, { 4.2, 2.2, 3.4, 1.7, 0.25, 0.7, 0.03 },
 			{ -2, -2, 1.9, 1.2, -0.1, -0.7, 0.04 }, { 2.6, -2, 2.1, 1.2, 0.1, -0.7, 0.04 },
 		}, 1.6)
 		Stone.heave(c.foot, 4.4, 1, 0.26, 70)
@@ -540,14 +556,16 @@ return function(_: any)
 			if yours(by) or yours(victim) then Fx.kick(1) end
 		end)
 	end
-	LAND.QuakeAir, STOPPED.QuakeAir = LAND.Quake, STOPPED.Quake
+	for _, id in { "Pillar", "StoneShot", "Quake", "FaultLine", "Bulwark" } do
+		START[id .. "Air"], LAND[id .. "Air"], STOPPED[id .. "Air"] = START[id], LAND[id], STOPPED[id]
+	end
 
 	------------------------------------------------------------ Ultimates
 	-- The films are in scenes/Earth.luau. Here: the breath before them, and the blow when nobody was there.
 	for id, name in { Upheaval = "Upheaval", Colossus = "Colossus", Mountainfall = "Mountainfall" } do
 		START[id] = function(model, root, dir, time)
 			local look = of(model)
-			local foot = V(root.Position.X, root.Position.Y - 3, root.Position.Z)
+			local foot = V(root.Position.X, under(root), root.Position.Z)
 			local near = Players.LocalPlayer.Character
 			local mine = yours(model) or (near and (near:GetPivot().Position - root.Position).Magnitude < 26)
 			Sfx.play(look.sound.inhale, root.Position, 0.7)
