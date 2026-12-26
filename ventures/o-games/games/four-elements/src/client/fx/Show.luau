@@ -35,6 +35,7 @@ local Show = {}
 -- Plays the last knock-out in a look of its own (client/looks): the event, both bodies, the floor's height.
 -- True = it did, and the usual win pose, slow motion and camera stay out of its way.
 Show.finisher = nil :: ((any, Model, Model, number) -> boolean)?
+Show.dashed = nil :: ((Model) -> ())? -- a dash was drawn: the trail a fighter wears shows behind it
 local match: any = nil -- { you, fighters by id, origin }
 
 local function rootOf(id: number): BasePart?
@@ -349,6 +350,7 @@ local handlers: { [string]: (any) -> () } = {
 		Anim.play(f.model, "dash", 0.05, 0.14, 0.14)
 		Fx.trails(f.model, e.element, 0.22)
 		Aura.ghosts(f.model, 5)
+		if Show.dashed then Show.dashed(f.model) end
 		if e.id == match.you then punch(-7) end
 		acting[e.id] = nil
 		local root = rootOf(e.id)

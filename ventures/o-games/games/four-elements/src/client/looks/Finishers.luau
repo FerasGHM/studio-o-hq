@@ -41,6 +41,7 @@ local function motes(at: CFrame, n: number, color: { Color3 }, size: number, spe
 	Grand.burst(at, n, { tex = tex or "dot", color = color, size = { size, size * 0.7, 0 }, life = { life * 0.5, life }, speed = { speed * 0.3, speed }, spread = spread, fall = V(0, fall, 0), drag = 1.2, turn = 120, glow = 0.8 })
 end
 
+local stands: { Props.Thing } = {} -- what stays until the next fight
 local ALL: { [string]: Finisher } = {
 	Statue = { time = 1.7, far = 12, turn = 1, play = function(s) -- stone climbs from the feet to the hair; a plinth lifts what is left
 		table.sort(s.h.bits, function(a, b) return a.p.Position.Y < b.p.Position.Y end)
@@ -70,7 +71,7 @@ local ALL: { [string]: Finisher } = {
 			end)
 		end)
 		Tempo.after(1.3, function() motes(CF(s.at + UP * 6.4), 3, { WHITE, C(255, 236, 180) }, 1.7, 2, 180, 0, 0.7, "star") end)
-		Tempo.after(14, function() plinth.stop() end)
+		table.insert(stands, plinth)
 	end },
 	WashedAway = { time = 2, far = 22, turn = -1, play = function(s) -- a great wave takes the loser along
 		local from = s.foot * CF(0, 0, 13)
@@ -400,6 +401,8 @@ function Finishers.free()
 	table.clear(gone)
 	for _, h in husks do h.stop() end
 	table.clear(husks)
+	for _, t in stands do t.stop() end
+	table.clear(stands)
 end
 function Finishers.play(id: string, winner: Model, loser: Model, floor: number): boolean
 	local f = ALL[id]
