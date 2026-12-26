@@ -484,7 +484,7 @@ local handlers: { [string]: (any) -> () } = {
 			acting[e.id] = nil
 			Anim.act(match.fighters[e.id].model, own, 0.02, if foe then foe.Position else nil)
 			local cf = CFrame.lookAt(root.Position, root.Position + dir)
-			Tempo.blow(function() Epic.contact(own, false, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = match.fighters[e.id].model, root = root, element = Moves.ById[e.move].element }) end)
+			Tempo.blow(function() Epic.contact(own, false, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = match.fighters[e.id].model, root = root, element = Moves.ById[e.move].element , foes = foesOf(e.id) }) end)
 			Sfx.play("parry", root.Position)
 			punch(5)
 			return
@@ -549,9 +549,15 @@ local handlers: { [string]: (any) -> () } = {
 		if os.clock() - (walled[e.id] or -9) > 1.2 then walled[e.id] = os.clock(); kick(0.4); Sfx.play("wall", root.Position); return end
 		local late = Epic.Extra.wallLate
 		if not late or not e.cells then return end
+		-- The event can come some pictures before the floor update that raises the cell: wait for it.
 		for _, cell in e.cells do
-			local at = Ground.wallAt(cell)
-			if at then late(Palette.of("Earth", f.model), floorAt(at)) end
+			local began = os.clock()
+			local function try()
+				local at = Ground.wallAt(cell)
+				if at then late(Palette.of("Earth", f.model), floorAt(at))
+				elseif os.clock() - began < 0.5 and match then task.delay(1 / 30, try) end
+			end
+			try()
 		end
 	end,
 	ko = function(e)
