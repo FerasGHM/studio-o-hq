@@ -26,6 +26,8 @@ do -- a new player
 	C.that("choosing twice changes nothing", a.ask(p, "choose", "Fire").data.start == "Water")
 	local paid = a.Data.finish(p, result({ won = true }))
 	C.that("a won match pays 200 and counts", paid.essence >= 200 and a.Data.get(p).fights == 1 and a.sent[p].data.essence == a.Data.get(p).essence)
+	a.Data.finish(p, result({ mode = "pc", botLevel = 0 }))
+	C.that("each match is reported once, the still dummy is not", #a.log == 1 and a.log[1].name == "match" and a.log[1].save == a.Data.get(p))
 	W.run(12)
 	C.that("written within seconds, without leaving", stored().essence == a.Data.get(p).essence and stored().fights == 1)
 	C.that("hidden fields are not sent", a.sent[p].data.skill == nil and a.sent[p].data.receipts == nil and a.sent[p].data.rivals == nil)

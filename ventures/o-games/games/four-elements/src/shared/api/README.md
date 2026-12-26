@@ -4,7 +4,7 @@ Read this before starting a stream. The rules of work are in `plan/build.md`; th
 
 ## Build branch and tests
 - Build branch: `claude/project-thread-bdtuva`. Cut your branch from it, push your own branch, and tell the integration owner when it passes. Nobody else merges.
-- `tests/all.sh` builds the three places and runs every `tests/<stream>/run*.luau`. `tests/all.sh economy` runs one stream. `selene src` finds misspelled names. Tools: `cargo install lune rojo`, and `cargo install selene --no-default-features`.
+- `tests/all.sh` builds the three places and runs every `tests/<stream>/run*.luau`. `tests/all.sh economy` runs one stream. `selene src` finds misspelled names. Tools: `cargo install lune rojo`, and `cargo install selene --no-default-features --features roblox` (without that feature it checks nothing and reports 0 errors).
 - `tests/foundation` fails when a require leads nowhere, when shared code uses Roblox, or when a remote, request or event is used without being listed here.
 
 ## Who owns what
@@ -35,13 +35,15 @@ Bold = differs from the first split, because two places need it.
 
 **Messages.** `Remotes.luau` lists every remote and every request with its argument checks and rate. Listen with `Guard.on(name, fn)`; answer requests with `Actions.on(name, fn)`. `Events.luau` lists fight events, fighter stats, screen events and analytics names.
 
+**Checks on what devices send.** A place that moves fighters calls `Guard.placed`, `Guard.push` and `Guard.moved` (how: `tests/platform/README.md`). Nothing calls them yet; stream 4 adds it in Session.
+
 **Moving between places.** `Travel.send(players, "match" | "story", ticket)`, `Travel.ticket()` on arrival, `Travel.home(players)`. A Brawl server that takes new players calls `Travel.open(ticket)` and `Travel.shut()`. Seats in a ticket name players by user id; their kit is read from their own save. Teleports need the published places: they cannot be checked in Studio or headlessly.
 
 **A place's server** starts with `Boot.start({ inFight, joined, leaving })` after registering its own actions.
 
 **The lobby and the story.** The Lobby place contains `server/story/gate` and `server/story/guardians/gate` at the same path as the Story place, and starts both with `Gate.start(Queue.party)`. They answer `chapter`, `guardian` and `times` there, check that it is open for everyone in the party, and call `Travel.send`. They may only require `common`, `shared` and their own folder.
 
-**Live numbers (once stream 3 lands).** Changed numbers are written into the content tables (Pay, Prices, Modes, FightRules, Skills, Scaling). Read the table at the moment you use the number; do not copy it into a local at load. If you must build something from it, rebuild it in `Flags.onChange(fn)`.
+**Live numbers.** Changed numbers are written into the content tables (Pay, Prices, Modes, FightRules, Skills, Scaling). Read the table at the moment you use the number; do not copy it into a local at load. If you must build something from it, rebuild it in `Flags.onChange(fn)`.
 
 **Words.** Text shown to players goes in `content/Strings/<Stream>.luau` and is read with `Text.get("stream.key", args)`.
 
@@ -51,7 +53,6 @@ Bold = differs from the first split, because two places need it.
 | Fight rules | Play by the old numbers, one tab per element. `server/fight/OldKit` turns sets into that shape. Skills and FightRules hold the final numbers but the rules do not read them yet | 1, then integration deletes `OldKit` |
 | Backdraft, Tide Shell, Deflect | Can be owned, bought and put in a set, but have no move | 1 |
 | Teams and 12 fighters | The host and client accept them; only two-fighter fights have been played. Arenas other than Plaza Ring have no ground, and the fight screen shows one opponent | 4 |
-| Live settings and analytics | Fixed defaults; events are checked but not sent | 3 |
 | Home screen | `client/match/Menu` is temporary so the game can be played in the Match place alone | 6 and 4 |
 | Place numbers | 0 in `content/Places`, so `Travel` refuses to move anyone until the places exist in Roblox | integration, with Feras |
 
