@@ -123,7 +123,11 @@ function World.new(seed: number): Any
 					for _, e in table.clone(w.messages) do if e.topic == topic and not e.server.dead then resume(e.server, coroutine.create(e.fn), { Data = copy(data) }) end end
 				end,
 			},
-			ReplicatedStorage = {},
+			ReplicatedStorage = { SetAttribute = function() end },
+			-- Live settings with nothing changed, and the numbers the platform code reads.
+			ConfigService = { GetConfigAsync = function() pause(server, 0.1); return { GetValue = function() return nil end, Refresh = function() end, UpdateAvailable = signal() } end },
+			Stats = { HeartbeatTimeMs = 1 },
+			AnalyticsService = setmetatable({}, { __index = function() return function() end end }),
 		}
 		local function node(path: string): Any
 			return setmetatable({ path = path }, { __index = function(_, k) return if k == "Parent" then node((string.gsub(path, "/[^/]+$", ""))) else node(path .. "/" .. k) end })
@@ -158,6 +162,7 @@ function World.new(seed: number): Any
 			return loaded[path]
 		end
 		env = {
+			workspace = { SetAttribute = function() end },
 			game = { PlaceId = place, JobId = server.job, GetService = function(_, n) return assert(services[n], n) end, BindToClose = function(_, fn) table.insert(server.closing, fn) end },
 			task = taskLib, warn = function() end, print = function() end,
 			os = { clock = function() return w.now end, time = function() return 1800000000 + math.floor(w.now) end, date = os.date },
