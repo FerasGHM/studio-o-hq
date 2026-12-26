@@ -4,6 +4,7 @@
 local Run = require("./Run")
 local Stage = {}
 Stage.__index = Stage
+local RING = 54
 
 -- opts: fight, rng, id = the Guardian's fighter, team = the players' fighter ids, level.
 -- lib = { Scaling, Build, Pattern }, handed in because this folder and shared are apart in Roblox.
@@ -25,6 +26,9 @@ function Stage.step(self: any, events: { any }, dt: number): { any }
 	local fight, run, boss = self.fight, self.run, self.boss
 	if run.result then return {} end
 	local out = boss:step(dt)
+	-- The arena is round and the pattern's limits are square: never outside the ring, where nobody can follow.
+	local far = math.sqrt(boss.f.x ^ 2 + boss.f.z ^ 2)
+	if far > RING then boss.f.x *= RING / far; boss.f.z *= RING / far end
 	local seen = {}
 	-- The pattern's own blows are appended to the fight's list after the step.
 	for _, list in if fight.events == events then { events } else { events, fight.events } do

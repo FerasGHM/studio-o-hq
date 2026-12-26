@@ -26,10 +26,10 @@ for _, id in { "EmberFox", "FrostStag", "SandWyrm", "ThunderRoc" } do
 	local place = Build.place(id)
 	local bad, k = Place.check(place)
 	C.that(id .. ": the arena builds and its starts are free " .. table.concat(bad, " "), #bad == 0)
-	-- Nothing solid may stand inside the arena: the fight's rules know no obstacles.
+	-- Nothing solid may stand inside the ring: the fight's rules know no obstacles.
 	local inside = 0
 	for _, p in if k then k.model:GetDescendants() else {} do
-		if p:IsA("BasePart") and p.CanCollide and p.Transparency < 1 and math.max(math.abs(p.Position.X), math.abs(p.Position.Z)) < 50 then inside += 1 end
+		if p:IsA("BasePart") and p.CanCollide and p.Transparency < 1 and math.sqrt(p.CFrame.Position.X ^ 2 + p.CFrame.Position.Z ^ 2) < 57 then inside += 1 end
 	end
 	C.that(id .. ": nothing to bump into inside", k ~= nil and inside == 0)
 	for _, i in place.islands or {} do C.that("island " .. i.n .. " can sink", k.model:FindFirstChild("Island" .. i.n) ~= nil) end
