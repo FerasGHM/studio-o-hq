@@ -2,8 +2,8 @@
 -- Every Guardian's health, per level, against 1, 2, 3 and 4 players. Chosen with bot parties: see
 -- tests/guardians/tune.py for the clear rates they aim at. Owner: Guardian Fights (stream 10).
 return {
-	EmberFox = { Challenger = { 950, 1120, 1670, 2090 }, Champion = { 880, 1080, 1720, 1950 }, Legend = { 820, 920, 1230, 1400 } },
-	FrostStag = { Challenger = { 870, 1110, 1720, 2210 }, Champion = { 950, 1140, 1850, 2400 }, Legend = { 840, 850, 1180, 1420 } },
-	SandWyrm = { Challenger = { 920, 1360, 1960, 2270 }, Champion = { 1110, 1650, 2520, 3090 }, Legend = { 1000, 1230, 1810, 2150 } },
-	ThunderRoc = { Challenger = { 740, 920, 1330, 1620 }, Champion = { 620, 730, 1420, 1770 }, Legend = { 520, 560, 940, 1230 } },
+	EmberFox = { Challenger = { 970, 1150, 1670, 2130 }, Champion = { 850, 1150, 1670, 2040 }, Legend = { 770, 940, 1250, 1390 } },
+	FrostStag = { Challenger = { 960, 1110, 1760, 2300 }, Champion = { 1050, 1250, 1850, 2410 }, Legend = { 920, 970, 1190, 1430 } },
+	SandWyrm = { Challenger = { 1060, 1360, 2010, 2390 }, Champion = { 1190, 1710, 2490, 3160 }, Legend = { 970, 1450, 1710, 2280 } },
+	ThunderRoc = { Challenger = { 700, 990, 1490, 1700 }, Champion = { 640, 790, 1520, 1850 }, Legend = { 600, 620, 990, 1210 } },
 } :: { [string]: { [string]: { number } } }
