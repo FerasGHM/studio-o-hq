@@ -16,8 +16,8 @@ Target: first hit landed within 60 seconds of joining, lobby reached within 5 mi
 |---|---|
 | Duel or Teams match | 60 for a loss, 120 for a win |
 | Performance bonuses in a Duel or Teams match, 10 each | 5 or more arena reactions; 2 or more perfect guards or defensive skills that worked; a combo of 8 or more hits; 3 or more different skills landed |
-| Versus PC | 60% of the two rows above |
-| Brawl | 25 per minute played, plus 15 per KO; at most 160 per 8-minute round |
+| Versus PC | 60% of the two rows above against a bot at or above the level the game suggests for the player; 20% against an easier bot |
+| Brawl | 25 for each minute in which the player landed a hit, plus 15 per KO; at most 160 per 8-minute round |
 | First win of the day | +200 |
 | Daily quests (3 a day) | 150 each |
 | Weekly quests (3 a week) | 600 each |
@@ -28,7 +28,7 @@ Target: first hit landed within 60 seconds of joining, lobby reached within 5 mi
 | Season pass, free track | 6,000 across a season |
 | Multipliers on match earnings | Party with a friend +10%; VIP +20%; Double Essence boost x2 (shop.md) |
 
-Target: about 2,000 an hour for an active player. Leaving early pays nothing. A player who does not move for 30 s is removed.
+Target: about 2,000 an hour for an active player, in every mode; no mode may pay more than 2,500 an hour in the economy run. Leaving early pays nothing. A player who does not move for 30 s is removed.
 
 ## Essence: prices
 Elements and the second set come from the story, so Essence is mainly for skills and ultimates.
@@ -42,6 +42,7 @@ Elements and the second set come from the story, so Essence is mainly for skills
 | Advanced skills (8 at launch, 8 more in drops), priced by how many the player already owns | 1,500, 2,000, 2,500, 3,000, 3,500, then 4,000 each | |
 | The second set slot without beating a temple Guardian | 5,000 | |
 | An element without beating its temple Guardian | 3,000 for the second, 10,000 for the third, 20,000 for the fourth | Third: Mastery 5 in one element. Fourth: Mastery 5 in two |
+| One look from the weekly shop shelf, marked with the Essence sign (shop.md) | 8,000 to 15,000 | |
 | A Guardian's ultimate without beating that Guardian. This is also how a player gets their own element's Guardian ultimate, on sale from the start | 6,000 | Owning that element |
 
 Every element arrives with its strike style and 2 of its basic skills (player's choice) and no basic ultimate. Won in the story, it also comes with its Guardian's ultimate. If a player already bought an element or the second set and then wins it in the story, the Guardian pays back the Essence they spent on it.

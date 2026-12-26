@@ -6,18 +6,18 @@ How a fight works. What a player owns and how they get it is in PLAN.md and prog
 Strike, guard, dash, jump, skill 1, skill 2, skill 3, ultimate, and the set tabs (the old element tabs, top right; two at launch). A player with one set sees no tabs.
 
 ## The six resources
-Every fighter has the same six, whatever they own. These are the existing values in `Fight.K`.
+Every fighter has the same six, whatever they own. These are the existing values in `Fight.K`, except energy refill, which drops from 11 to 6 per second.
 
 | Resource | Size | Refills | Spent by |
 |---|---|---|---|
 | Health | 120 | Not during a round (slowly out of combat in Brawl) | Being hit |
-| Energy | 100 | 11 per second | Skills (10 to 22 each), set switches (8, or 16 when used to cancel) |
+| Energy | 100 | 6 per second | Skills (10 to 22 each), set switches (8, or 16 when used to cancel) |
 | Cooldown | One timer per skill, 5 to 12 s | Runs whether or not that skill's set is the active one | Using that skill |
 | Guard meter | 60 | 14 per second while not guarding | Blocking hits. At zero the guard breaks and the fighter is staggered |
 | Ultimate meter | 100 | Dealing and taking damage; 30% faster below 35% health | Using any ultimate empties it, hit or miss |
 | Dash and escape | Dash every 1.6 s; escape (breaks out of a combo) every 16 s | Time | Dodging |
 
-Energy is the one that matters most for fairness: it is a single pool for all of a player's sets, so owning more sets gives more answers but not more skills per second.
+Energy is the one that matters most for fairness: it is a single pool for all of a player's sets, so owning more sets gives more answers but not more skills per second. That only holds if energy, not cooldowns, is what stops a player: one set used non-stop spends about 5.4 energy a second and two sets about 11, so the refill is set to 6. The headless run checks that a two-set player does not land more skills per minute than a one-set player.
 
 ## Sets
 - A set is 3 skills + 1 ultimate + a lead element. Skills and the ultimate may come from any elements the player owns. The lead element must be the element of one of the set's skills.
@@ -91,7 +91,7 @@ The 24 existing skills keep their numbers in `Moves.luau`. Four are new (marked 
 | Earth | Sandstorm (NEW) | Advanced | Drop 8 | Trap | Dust cloud, radius 9, 5 s. Fighters inside are hidden from players outside and lose target lock. 12 s cooldown, 16 energy. Air skills blow it away |
 | Air | Gust Palm | Basic | Day one | Push | Quick palm that throws the enemy far |
 | Air | Skystep | Basic | Day one | Launch | Leaping dash that carries you and the enemy up |
-| Air | Deflect (NEW) | Basic | Day one | Defend | Spinning gust for 0.8 s. Projectiles are sent back at their owner; a strike or rush that touches it is pushed away 20 studs with no damage. 10 s cooldown, 14 energy |
+| Air | Deflect (NEW) | Basic | Day one | Defend | Spinning gust for 0.8 s. Projectiles are sent back at their owner; a strike or rush that touches it is pushed away 20 studs with no damage. Does not stop guard-break skills. 10 s cooldown, 14 energy |
 | Air | Cyclone | Advanced | Drop 4 | Trap | Small tornado, three hits, lifts |
 | Air | Crescent | Advanced | Day one | Zone | Fastest projectile in the game |
 | Air | Downburst | Advanced | Day one | Break | Slams an airborne enemy into the ground |

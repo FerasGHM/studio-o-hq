@@ -69,7 +69,7 @@ If live data ever shows paying players winning more at the same skill, that is t
 |---|---|---|---|
 | Temple Drop | Every Friday 15:00 UTC, on sale for 7 days | One limited cosmetic shown on the pedestal in the Market with a countdown. It carries a "Limited" tag and its purchase number (for example No. 1,204). It does not return for at least 6 months, and if it ever does, the first run keeps a "First Edition" mark | Everyone, for Robux (249 to 699) |
 | VIP drop | First Friday of each month | One exclusive cosmetic, never sold. The first three: the Gold Koi trail, the Jade Crown finisher, the Midnight sash | VIP holders, free |
-| Rotating shelf | Every Friday | 6 regular catalogue items featured; two of them 20% off for the week | Everyone |
+| Rotating shelf | Every Friday | 6 regular catalogue items featured; two of them 20% off for the week; one of the six can also be bought with Essence (8,000 to 15,000), so players who own every skill still have something to earn toward | Everyone |
 | Founder items | The first 30 days after public launch | Title "Founder" and the Founder sash for playing 5 matches. Never available again | Everyone |
 
 ## Free rewards that bring players in

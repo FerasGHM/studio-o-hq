@@ -24,14 +24,14 @@ Five kinds of thing. Only the first four matter in a fight.
 | Skill | 28 (7 per element: 3 basic, 4 advanced). 20 at launch, then one new skill every two weeks | A move with a cooldown and an energy cost | Essence |
 | Ultimate | 12 (3 per element: 2 basic, 1 Guardian's) | A cinematic move that needs a full ultimate meter | Basic: Essence. Guardian's: beat that temple's Guardian in the story, or 6,000 Essence (the only way for the player's own element, whose temple they do not play) |
 | Set slot | 2 at launch | A set is 3 skills + 1 ultimate, mixed from any owned elements. Sets are switched mid-fight | Slot 1 at the start. Slot 2 free on beating the first temple the player plays in the story, or 5,000 Essence. Slots 3 and 4 are added later |
-| Look | Many | Effect themes, finishers, win poses, emotes, KO sounds, trails, sashes, name plates, auras, titles. No effect on a fight | Robux, or earned (story, Guardian Fights, mastery, season pass) |
+| Look | Many | Effect themes, finishers, win poses, emotes, KO sounds, trails, sashes, name plates, auras, titles. No effect on a fight | Robux, one a week for Essence, or earned (story, Guardian Fights, mastery, season pass) |
 
 ## 2. What a player earns
 Four counters. Each has one job.
 
 | Counter | How it grows | What it is for | Can Robux buy it |
 |---|---|---|---|
-| **Essence** | Every match in every mode, quests, first clears | The only currency for skills, ultimates and elements | Yes, in packs |
+| **Essence** | Every match in every mode, quests, first clears | The only currency for skills, ultimates, elements and the second set; also buys one look a week | Yes, in packs |
 | **Fights played** | Finishing a match in any battle mode, including against the PC | Opens the second and third story temples (15 and 30) | No |
 | **Mastery** (one per element) | Using that element in any mode | Earned colours, auras and a title for that element. Mastery 5 is also required to buy the third and fourth elements with Essence in place of winning them in the story | No |
 | **Season points** | Matches and weekly quests during a season | Season pass tiers (looks and some Essence) | Tiers can be bought |
