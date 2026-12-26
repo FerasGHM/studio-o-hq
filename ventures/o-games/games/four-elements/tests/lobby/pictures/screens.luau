@@ -1,0 +1,57 @@
+--!nocheck
+-- Writes what is on the screen as numbers, one file per screen, for drawing it without Roblox Studio.
+--   lune run tests/lobby/pictures/screens <folder> [width] [height]
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local serde = require("@lune/serde")
+local R = require("../roblox")
+local World = require("../world")
+local Saves = require("../saves")
+local out, W, H = process.args[1], tonumber(process.args[2] or "1280"), tonumber(process.args[3] or "720")
+fs.writeDir(out)
+
+local function plain(v)
+	local t = typeof(v)
+	if t == "UDim2" then return { v.X.Scale, v.X.Offset, v.Y.Scale, v.Y.Offset }
+	elseif t == "UDim" then return { v.Scale, v.Offset }
+	elseif t == "Vector2" then return { v.X, v.Y }
+	elseif t == "Color3" then return { math.round(v.R * 255), math.round(v.G * 255), math.round(v.B * 255) }
+	elseif t == "ColorSequence" then
+		local l = {}
+		for _, k in v.Keypoints do table.insert(l, { k.Time, math.round(k.Value.R * 255), math.round(k.Value.G * 255), math.round(k.Value.B * 255) }) end
+		return l
+	elseif t == "EnumItem" then return v.Name
+	elseif type(v) == "number" or type(v) == "string" or type(v) == "boolean" then return v end
+	return nil
+end
+local function tree(o)
+	local n = { c = o.ClassName, p = {}, k = {} }
+	for k, v in o.__props do n.p[k] = plain(v) end
+	for _, c in o:GetChildren() do table.insert(n.k, tree(c)) end
+	return n
+end
+local function write(w, name)
+	local guis = {}
+	for _, g in w.gui:GetChildren() do if g.ClassName == "ScreenGui" and g.Enabled then table.insert(guis, tree(g)) end end
+	fs.writeFile(out .. "/" .. name .. ".json", serde.encode("json", { w = W, h = H, guis = guis }))
+	for _, x in w.warnings do print("WARN", name, x) end
+end
+local function new(save)
+	local w = World.new(R, { touch = true, view = require("@lune/roblox").Vector2.new(W, H), save = save })
+	w.start(); w.pass(3)
+	return w
+end
+
+local w = new(nil)
+w.tap("Go_Fire"); w.pass(0.5); write(w, "choice-walk")
+w.tap("Choose"); w.pass(0.5); w.tap("Backdraft"); w.pass(0.3); write(w, "choice-skills")
+w.tap("EmberRush"); w.pass(0.2); w.tap("Next"); w.pass(0.5); write(w, "choice-ultimate")
+w = new(Saves.new); write(w, "mentor")
+w = new(Saves.middle)
+w.pass(5); write(w, "home")
+for _, name in { "menu", "play", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" } do
+	w.load("shared/api/Bus").fire("open", name); w.pass(0.3); write(w, name)
+	if name == "skills" then w.tap("Tab_Air"); w.pass(0.2); write(w, "skills-new-element") end
+end
+w.load("client/lobby/Panel").close()
+w.remotes.Queue.OnClientEvent:Fire("pad", { on = true, pad = "duel", places = 1, sides = { { "1" }, {} }, sets = {}, offer = true }); w.pass(0.5); write(w, "battle-spot")
