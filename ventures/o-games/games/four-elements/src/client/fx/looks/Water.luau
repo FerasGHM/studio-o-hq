@@ -985,7 +985,7 @@ return function(Epic: any)
 	end)
 	-- One hand on the floor; the rings under it answer, and something passes below.
 	call("Leviathan", "Leviathan", 0.45, function(look, model, foot, dir, time)
-		Tempo.after(time * 0.45, function()
+		Tempo.after(time * 0.7, function()
 			local h = hand(model, "Right")
 			local at = V(h.X, foot.Y, h.Z)
 			crown(look, CFrame.new(at), 2.2, 2.6, 0.5, 1.2)
@@ -1051,6 +1051,14 @@ return function(Epic: any)
 	-- What the films in scenes/Water.luau are drawn with.
 	Epic.water = { stream = stream, drops = drops, mist = mist, crown = crown, ripple = ripple, puddle = puddle, hand = hand, burst = burst, jet = jet, wave = wave, whirl = whirl }
 
+	-- A body hit high up has no floor within reach of the blow: look further down, so that puddles
+	-- and cracks lie on the ground and not in the air.
+	for id, land in table.clone(LAND) do
+		LAND[id] = function(by, at, dir, floor, victim, hold)
+			local root = (victim or by):FindFirstChild("HumanoidRootPart") :: BasePart?
+			land(by, at, dir, if root then math.min(floor, under(root)) else floor, victim, hold)
+		end
+	end
 	-- Used in the air, the rest look as they do on the ground.
 	for _, id in { "TideWhip", "Geyser", "Slipstream", "Undertow", "TideShell", "WaterStrike1", "WaterStrike2", "WaterStrike3", "WaterStrike4" } do
 		for _, list in { START, LAND, STOPPED } :: { any } do list[id .. "Air"] = list[id .. "Air"] or list[id] end
