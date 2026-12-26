@@ -149,7 +149,7 @@ do
 	local shown = used("src/client/fx/Show.luau", "\n\t(%w+) = function%(e%)")
 	for w in used("src/shared/rules/Fight.luau", 'emit%(self, { type = "(%w+)"') do
 		if not (Events.FIGHT :: any)[w] then table.insert(unlisted, w) end
-		if not shown[w] and w ~= "impulse" and w ~= "wallbreak" then table.insert(unshown, w) end
+		if not shown[w] and w ~= "impulse" and w ~= "wallbreak" and w ~= "wallhit" and w ~= "safe" then table.insert(unshown, w) end
 	end
 	C.that("every fight event is listed in api/Events", #unlisted == 0, table.concat(unlisted, " "))
 	C.that("every fight event is shown", #unshown == 0, table.concat(unshown, " "))

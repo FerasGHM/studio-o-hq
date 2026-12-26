@@ -50,6 +50,41 @@ do
 	if not pull or pull.x >= 0 then pull, a2 = struck("TideWhip", 9) end
 	C.that("a pull says that it is one", pull and pull.from == a2.id and pull.pull == true and pull.x < 0, pull and pull.x)
 
+	-- What a blow that hurts nobody met: someone who cannot be hurt, or a raised wall
+	local function seen(id, dist, set)
+		local arena = Arena.new(30, 30, function() return "Stone" end)
+		local fight = Fight.new(arena, function() return 0.5 end)
+		local kit = { sets = { { skills = { id }, ult = "", lead = Moves.ById[id].element, name = "" } } }
+		local a, b = fight:add(1, kit), fight:add(2, kit)
+		a.x, b.x = -dist / 2, dist / 2
+		a.fx, a.fz, b.fx, b.fz, a.grounded, b.grounded = 1, 0, -1, 0, true, true
+		local out = { safe = {}, wallhit = {}, wallbreak = {}, hit = {} }
+		for n = 1, 150 do
+			set(b, arena)
+			for _, e in fight:step(1 / 60, { { moveX = 0, moveZ = 0, faceX = 1, faceZ = 0, skill = if n == 2 then 1 else nil }, { moveX = 0, moveZ = 0, faceX = -1, faceZ = 0 } }) do
+				if out[e.type] then table.insert(out[e.type], e) end
+			end
+		end
+		return out, a, b
+	end
+	local got, a3, b3 = seen("GustPalm", 5, function(b) b.invuln = 1 end)
+	local e = got.safe[1]
+	C.that("a blow on someone who is safe is told once", #got.safe == 1 and e.id == b3.id and e.from == a3.id and e.move == "GustPalm" and #got.hit == 0, #got.safe)
+	got = seen("GustPalm", 5, function(b) b.invuln, b.state, b.t = 1, "down", 0 end)
+	C.that("not on someone who lies on the ground", #got.safe == 0, #got.safe)
+	got = seen("GustPalm", 5, function() end)
+	C.that("not on an ordinary hit", #got.safe == 0 and #got.wallhit == 0 and #got.hit > 0)
+	local function wall(hp) return function(_, arena) local c = arena:indexAt(0, 0); arena.cells[c].wall = hp end end
+	local shot = nil
+	for id, m in Moves.ById do if m.shape.kind == "proj" and not m.breaksGuard and not m.ultimate and (shot == nil or id < shot) then shot = id end end
+	for _, id in { "GustPalm", shot } do
+		got, a3 = seen(id, 9, wall(1000))
+		e = got.wallhit[1]
+		C.that(id .. ": a wall that stands is told", e and #got.wallhit == 1 and e.cell and e.from == a3.id and e.move == id and #got.wallbreak == 0 and #got.hit == 0, #got.wallhit)
+		got = seen(id, 9, wall(1))
+		C.that(id .. ": a wall that breaks is only told as broken", #got.wallbreak > 0 and #got.wallhit == 0, #got.wallbreak .. " " .. #got.wallhit)
+	end
+
 	-- A snapshot from before the blow
 	local Guess = w.server.load("shared/rules/Guess")
 	local g = Guess.new(1, { sets = { { skills = {}, ult = "", lead = "Fire", name = "" } } })

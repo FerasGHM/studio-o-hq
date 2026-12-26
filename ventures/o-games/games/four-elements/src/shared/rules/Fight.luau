@@ -29,7 +29,7 @@ export type Input = {
 }
 export type Event = { [string]: any }
 -- One use of a move. It outlives the move when a projectile is still flying.
-type Cast = { set: number, landed: boolean, counted: boolean }
+type Cast = { set: number, landed: boolean, counted: boolean, told: { [number]: boolean }? } -- told: who was already reported "safe" from it
 export type Fighter = {
 	id: number, team: number,
 	x: number, y: number, z: number, fx: number, fz: number, grounded: boolean,
@@ -356,8 +356,25 @@ local function answer(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, dx: nu
 	return 0
 end
 
+-- A blow or a shot stopped by a raised wall.
+local function strikeWall(self: Fight, f: Fighter, m: Moves.Move, wall: number)
+	if self.arena:damageWall(wall, m.damage * 2) then
+		emit(self, { type = "wallbreak", cell = wall })
+	else
+		emit(self, { type = "wallhit", cell = wall, from = f.id, move = m.id })
+	end
+end
+
 -- One blow arriving. Returns "hit" | "blocked" | "perfect" | "deflect" | "miss".
 local function hurt(self: Fight, f: Fighter, o: Fighter, m: Moves.Move, fromX: number, fromZ: number, cast: Cast): string
+	if o.state ~= "dead" and o.state ~= "down" and o.invuln > 0 then
+		local told = cast.told or {}
+		cast.told = told
+		if not told[o.id] then
+			told[o.id] = true
+			emit(self, { type = "safe", id = o.id, from = f.id, move = m.id })
+		end
+	end
 	if o.state == "dead" or o.invuln > 0 or (m.cine and o.ultSafe > 0) then return "miss" end
 	local dx, dz = norm(o.x - fromX, o.z - fromZ)
 	if dx == 0 and dz == 0 then dx, dz = f.fx, f.fz end
@@ -617,7 +634,7 @@ local function runMove(self: Fight, f: Fighter, dt: number)
 					local wall = if m.wall then nil else self.arena:wallBetween(f.x, f.z, o.x, o.z) -- a rising wall hits, it does not block itself
 					f.struck[o.id] = true
 					if wall and not m.breaksGuard then
-						if self.arena:damageWall(wall, m.damage * 2) then emit(self, { type = "wallbreak", cell = wall }) end
+						strikeWall(self, f, m, wall)
 					else
 						hurt(self, f, o, m, f.x, f.z, f.cast)
 					end
@@ -646,7 +663,7 @@ local function runShots(self: Fight, dt: number)
 		local done, back = false, false
 		local wall = self.arena:wallBetween(s.x, s.z, nx, nz)
 		if wall then
-			if self.arena:damageWall(wall, s.move.damage * 2) then emit(self, { type = "wallbreak", cell = wall }) end
+			strikeWall(self, f, s.move, wall)
 			done = true
 		end
 		if not done then
