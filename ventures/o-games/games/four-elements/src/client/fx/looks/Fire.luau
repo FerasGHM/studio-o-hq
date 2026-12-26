@@ -28,6 +28,7 @@ local Sky = require(Fx.Sky)
 local Tempo = require(Fx.Tempo)
 local Wind = require(Fx.Wind)
 local Players = game:GetService("Players")
+type Look = Palette.Look
 local V, rnd, UPWARD = Vector3.new, math.random, Grand.UPWARD
 
 local function yours(m: Model?): boolean return m ~= nil and Players.LocalPlayer.Character == m end
@@ -595,6 +596,165 @@ return function(Epic: any)
 			return last + dir * 34 * u + V(0, 34 * u * u, 0)
 		end, 1, 0.8)
 	end
+
+	---------------------------------------------------------------- In the air
+	-- Calls `fn` with the place on the floor when `m` gets there, if it does within `most` seconds.
+	local function touchdown(m: Model, floor: number, high: number, most: number, fn: (Vector3) -> ())
+		local done = false
+		Tempo.run(most, function()
+			if done or not m.Parent or Cine.active() then return end
+			local at = Anim.where(m)
+			if at.Y - floor < high then done = true; fn(level(at, floor)) end
+		end)
+	end
+	-- The floor under a body thrown straight down.
+	local function spiked(look: Look, at: Vector3, dir: Vector3, r: number)
+		Fire.crown(look, at, r * 0.6, 6, r * 1.5, r * 0.5, 0.34, 1)
+		Grand.shock(CFrame.new(at + V(0, 0.4, 0)) * UPWARD, "Fire", r * 5, 0.36)
+		Fire.scorch(look, at, r)
+		Scars.crack(facing(at, dir), r * 2, 6, 360)
+		for i = 1, 4 do local a = facing(at, dir) * CFrame.Angles(0, i * 1.57 + 0.5, 0); Scars.slab((a * CFrame.new(0, 0, -r * 1.1)).Position, a.LookVector, r * 0.5, 0.7) end
+		Scars.rubble(at, Vector3.yAxis, 4, 40, 1.4)
+		Wind.dust(look, CFrame.new(at + V(0, 0.4, 0)) * UPWARD, 9, 2.6, 30, 82, 0.8)
+		Sfx.play("EarthHeavy", at, 1, 0.9)
+	end
+	local function drop(by: Model, at: Vector3, dir: Vector3, floor: number, victim: Model?, hold: number, big: number)
+		local look = Palette.of("Fire", by)
+		Fire.through(look, at, (V(0, -1, 0) + dir * 0.6).Unit, hold, big, 4)
+		local mine = yours(by) or (victim ~= nil and yours(victim))
+		if mine then
+			Shake.kick(0.5)
+			Sky.dim(0.16, hold + 0.1, 0.35)
+		end
+		if not victim then return end
+		Tempo.after(hold, function()
+			Fire.stream(look, victim, "UpperTorso", 0.2, 1.2, Vector3.yAxis)
+			touchdown(victim, floor, 2.6, 0.7, function(foot)
+				spiked(look, foot, dir, 2 + big)
+				Epic.burn(foot, "Fire", 2.6, 1.5)
+				if mine then Shake.kick(1.2) end
+			end)
+		end)
+	end
+
+	START.EmberRushAir = function(model, root, dir, time)
+		local look = Palette.of("Fire", model)
+		Sfx.play(look.sound.inhale, root.Position, 1.3)
+		Fire.stream(look, model, "RightFoot", time, 0.8, Vector3.yAxis)
+	end
+	LOOK.EmberRushAir = function(c)
+		local look = Palette.of("Fire", c.model)
+		Aura.ghosts(c.model, 5)
+		Sfx.play(look.sound.rush, c.cf.Position, 1.1)
+		-- the half circle the heel came down on
+		local plane = c.cf * CFrame.new(0.4, 0.4, -0.4) * CFrame.Angles(0, -math.pi / 2, 0)
+		Wind.arc(look, plane, { r0 = 3.6, r1 = 5, from = 0.28, sweep = 0.44, spin = 0.9, wide = 2.2, time = 0.3, dark = true })
+		Wind.arc(look, plane * CFrame.new(0, 0, 0.1), { r0 = 3.5, r1 = 4.8, from = 0.28, sweep = 0.4, spin = 0.9, wide = 1, time = 0.28 })
+		Fire.stream(look, c.model, "RightFoot", 0.26, 1.2, (V(0, 1, 0) - c.cf.LookVector * 0.6).Unit)
+		touchdown(c.model, c.foot.Position.Y, 3.4, 0.6, function(foot)
+			Scars.crack(facing(foot, c.cf.LookVector), 5, 4, 360)
+			Wind.dust(look, CFrame.new(foot + V(0, 0.3, 0)) * UPWARD, 7, 2.2, 24, 82, 0.7)
+			Sfx.play("thump", foot, 1)
+		end)
+	end
+	LAND.EmberRushAir = function(by, at, dir, floor, victim, hold) drop(by, at, dir, floor, victim, hold, 1.5) end
+	STOPPED.EmberRushAir = STOPPED.EmberRush
+
+	START.FlareBurstAir = function(model, root, _, time)
+		local look = Palette.of("Fire", model)
+		Sfx.play(look.sound.inhale, root.Position)
+		local sun = Grand.sun("Fire", 0.9)
+		Tempo.run(time, function(k) sun.set((limb(model, "RightHand") + limb(model, "LeftHand")) / 2, k ^ 0.6) end, sun.stop)
+		for i = 0, 2 do
+			Tempo.after(i * time * 0.22, function()
+				Wind.arc(look, CFrame.new(root.Position) * CFrame.Angles(i * 1.3, i * 2, 0), { r0 = 7, r1 = 1.4, from = i / 3, sweep = 0.4, spin = 2.2, wide = 0.6, time = time * 0.5, dark = i == 1 }, function() return CFrame.new(limb(model, "UpperTorso")) * CFrame.Angles(i * 1.3, i * 2, 0) end)
+			end)
+		end
+	end
+	LOOK.FlareBurstAir = function(c)
+		local look = Palette.of("Fire", c.model)
+		local at = c.cf.Position
+		Aura.surge(c.model, 0.8)
+		Sfx.play(look.sound.rush, at, 0.8)
+		-- a flower of fire, open away from the lens, so that he stands in front of it
+		local back = facing(at, (at - workspace.CurrentCamera.CFrame.Position).Unit)
+		local n = Quality.n(9)
+		for i = 1, n do
+			local a = back * CFrame.Angles(0, 0, i / n * math.pi * 2 + math.random() * 0.3) * CFrame.Angles(1.25, 0, 0)
+			-- none towards the one who is hit: they stay in the clear
+			if a.LookVector:Dot(c.cf.LookVector) < 0.2 then Fire.tongue(look, a * CFrame.new(0, 0, -2.6), 7 + math.random() * 3, 2.4, 0.34, 0.6, math.random() * 0.03) end
+		end
+		-- the ring of the burst, standing behind him like the flower
+		Wind.arc(look, back * CFrame.new(0, 0, -2.5), { r0 = 2, r1 = 8, from = 0, sweep = 0.9, spin = 0.5, wide = 0.7, time = 0.26, dark = true })
+		Grand.sparks(c.cf * UPWARD, "Fire", 24, 100, 180, 20, 0.7)
+		Grand.light(at, look.ink[3], 44, 7, 0.5)
+		if c.cf.Position.Y - c.foot.Position.Y < 9 then
+			Fire.scorch(look, c.foot.Position, 4.5)
+			Scars.crack(c.foot, 6, 5, 360)
+			Wind.dust(look, CFrame.new(c.foot.Position + V(0, 0.4, 0)) * UPWARD, 9, 2.6, 38, 86, 0.8)
+		end
+	end
+	LAND.FlareBurstAir = LAND.FlareBurst
+	STOPPED.FlareBurstAir = STOPPED.FlareBurst
+
+	LOOK.CinderKickAir = function(c)
+		local look = Palette.of("Fire", c.model)
+		Aura.surge(c.model, 0.6)
+		Sfx.play(look.sound.rush, c.cf.Position, 1.3)
+		for i = 0, 2 do
+			Tempo.after(i * 0.13, function()
+				local function at() return CFrame.new(Anim.where(c.model) - V(0, 0.6, 0)) * c.cf.Rotation * UPWARD * CFrame.Angles(0.2, 0, 0) end
+				Wind.arc(look, at(), { r0 = 3.6, r1 = 5, from = i * 0.33, sweep = 0.7, spin = 2.4, wide = 1.7 - i * 0.2, time = 0.24, dark = i % 2 == 0 }, at)
+				Wind.arc(look, at() * CFrame.new(0, 0, 0.15), { r0 = 3.4, r1 = 4.7, from = i * 0.33, sweep = 0.6, spin = 2.4, wide = 0.7, time = 0.22 }, at)
+			end)
+		end
+		Fire.stream(look, c.model, "RightFoot", 0.4, 0.9, -c.cf.LookVector)
+	end
+	LAND.CinderKickAir = function(by, at, dir, _, _, hold) Fire.through(Palette.of("Fire", by), at, (dir + V(0, 0.3, 0)).Unit, hold, 0.9, 2) end
+	STOPPED.CinderKickAir = function(by, foe, at, dir, floor)
+		local look = Palette.of("Fire", by)
+		Wind.star(look, at, 3.6, 0.06)
+		Sfx.play(look.sound.crack, at, 1.3)
+		Anim.freeze(foe, 0.05, 0.2)
+		if yours(by) or yours(foe) then Shake.kick(0.3) end
+		apart(by, foe, dir, floor, look, 0.8, 0.8)
+	end
+
+	START.CometDriveAir = function(model, root, _, time)
+		local look = Palette.of("Fire", model)
+		Sfx.play(look.sound.inhale, root.Position, 0.85)
+		local sun = Grand.sun("Fire", 1.2)
+		Tempo.run(time, function(k) sun.set((limb(model, "RightFoot") + limb(model, "LeftFoot")) / 2 - V(0, 0.5, 0), k ^ 0.7) end, sun.stop)
+	end
+	LOOK.CometDriveAir = function(c)
+		local look = Palette.of("Fire", c.model)
+		local floor = c.foot.Position.Y
+		Aura.ghosts(c.model, 7)
+		Aura.surge(c.model, 0.8)
+		Sfx.play(look.sound.rush, c.cf.Position, 0.7)
+		local sun = Grand.sun("Fire", 1.6)
+		local down, owed = false, 0
+		Tempo.run(0.42, function(_, dt)
+			if down or not c.root.Parent then return end
+			local feet = (limb(c.model, "RightFoot") + limb(c.model, "LeftFoot")) / 2
+			sun.set(feet - V(0, 0.8, 0), 1)
+			owed += dt
+			if owed > 0.05 then
+				owed = 0
+				local back = -c.root.AssemblyLinearVelocity
+				back = if back.Magnitude > 5 then back.Unit else Vector3.yAxis
+				Fire.tongue(look, facing(Anim.where(c.model) + back * 1.5 + c.cf.RightVector * (math.random() - 0.5) * 2, back), 7, 2, 0.24, 0.4)
+			end
+		end, sun.stop)
+		touchdown(c.model, floor, 3.6, 0.42, function(foot)
+			down = true
+			sun.stop()
+			spiked(look, foot + c.cf.LookVector * 1.4, c.cf.LookVector, 4)
+			column(look, foot + c.cf.LookVector * 2, 2.4, 10, 0.36)
+			if yours(c.model) then Shake.kick(1.2) end
+		end)
+	end
+	LAND.CometDriveAir = function(by, at, dir, floor, victim, hold) drop(by, at, dir, floor, victim, hold, 1.8) end
 
 	return { LOOK = LOOK, AIR = AIR, START = START, LAND = LAND, STOPPED = STOPPED }
 end
