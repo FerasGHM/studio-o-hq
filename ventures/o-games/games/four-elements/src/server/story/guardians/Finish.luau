@@ -34,7 +34,8 @@ function Finish.done(guardian: string, level: string, stage: any, seats: { Seat 
 			local paid = Data.guardian(s.player, guardian, level, {
 				cleared = won, seconds = if won then run.time else nil, phase = stage.boss.phase, stats = f.stats, landed = f.landedBy, setsLanded = sets, used = used,
 			}, if won then Levels.look(guardian, level) else nil)
-			Net.Story:FireClient(s.player, "end", { won = won, why = run.why, seconds = run.time, guardian = guardian, level = level, look = if won then Levels.look(guardian, level) else nil, paid = paid, stats = f.stats })
+			Net.Story:FireClient(s.player, "end", { won = won, why = run.why, seconds = run.time, guardian = guardian, level = level, look = if won then Levels.look(guardian, level) else nil, paid = paid, phase = stage.boss.phase })
+			Data.saveSoon(s.player)
 			Analytics.log(s.player, if won then "guardian_clear" else "guardian_fail", { guardian = guardian, level = level, players = size, seconds = run.time })
 			if won then Times.write(s.player.UserId, guardian, level, run.time) end
 		end)

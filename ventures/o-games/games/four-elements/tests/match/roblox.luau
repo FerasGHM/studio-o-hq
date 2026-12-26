@@ -360,7 +360,7 @@ function World.new(options)
 	raw(workspace).own.Terrain, raw(workspace).props.CurrentCamera = terrain, camera
 	raw(camera).props.CFrame, raw(camera).props.CameraType = CF.new(0, 20, 40), roblox.Enum.CameraType.Custom
 	function methods.GetServerTimeNow() return 1798300000 + w.t end
-	service("Lighting"); service("SoundService"); service("StarterGui"); service("ReplicatedStorage"); service("ServerStorage"); service("GuiService"); service("CollectionService"); service("TextService")
+	service("Lighting"); service("SoundService"); service("StarterGui"); service("ReplicatedStorage"); service("ServerStorage"); service("GuiService", { IsTenFootInterface = function() return false end }); service("CollectionService"); service("TextService")
 	raw(services.StarterGui).own.SetCoreGuiEnabled = function() end
 	service("PhysicsService", { RegisterCollisionGroup = function() end, CollisionGroupSetCollidable = function() end })
 	service("ContentProvider", { PreloadAsync = function() end })

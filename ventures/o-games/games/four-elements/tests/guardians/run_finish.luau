@@ -11,7 +11,7 @@ local Rewards = require("../../src/shared/economy/Rewards")
 local saves: { [any]: any }, logged, shown, written = {}, {}, {}, {}
 local fails: any = nil
 local Finish = fake("Finish", {}, {
-	Data = { guardian = function(p: any, ...) if p == fails then error("save trouble") end return (Rewards :: any).guardian(saves[p], ...) end },
+	Data = { saveSoon = function() end, guardian = function(p: any, ...) if p == fails then error("save trouble") end return (Rewards :: any).guardian(saves[p], ...) end },
 	Analytics = { log = function(_: any, name: string, f: any) local row, bad = Measure.row(name, f); table.insert(logged, { name = name, bad = bad or not row }) end },
 	Net = { Story = { FireClient = function(_: any, p: any, kind: string, info: any) shown[p] = { kind = kind, info = info } end } },
 	Times = { write = function(id: number, guardian: string, level: string, s: number) table.insert(written, { id, guardian, level, s }) end },
