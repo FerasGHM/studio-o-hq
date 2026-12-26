@@ -127,19 +127,19 @@ function Arena.apply(self: Arena, element: string, px: number, pz: number, radiu
 	return counts
 end
 
--- Raise a three-cell wall across the facing direction.
-function Arena.raiseWall(self: Arena, px: number, pz: number, dirX: number, dirZ: number): { number }
+-- The three cells of a wall across the facing direction. raiseWall puts one of them up.
+function Arena.wallCells(self: Arena, px: number, pz: number, dirX: number, dirZ: number): { number }
 	local out = {}
 	for s = -1, 1 do
 		local i = self:indexAt(px - dirZ * s * Arena.CELL, pz + dirX * s * Arena.CELL)
-		if i and self.cells[i].base ~= "Pool" then
-			self.cells[i].wall = WALL_HP
-			self.cells[i].fire = 0
-			touch(self, i)
-			table.insert(out, i)
-		end
+		if i and self.cells[i].base ~= "Pool" and not table.find(out, i) then table.insert(out, i) end
 	end
 	return out
+end
+function Arena.raiseWall(self: Arena, i: number)
+	self.cells[i].wall = WALL_HP
+	self.cells[i].fire = 0
+	touch(self, i)
 end
 
 -- First wall between two points, or nil.

@@ -193,6 +193,23 @@ end
 Moves.refresh()
 if Flags.onChange then Flags.onChange(Moves.refresh) end -- live settings can change a number while the server runs
 
+-- How far ahead a move comes down when an enemy stands closer than its usual spot: on the nearest one
+-- in front. nil = nobody stands that close, so it lands shape.range ahead. Fight uses it for the hit;
+-- effects must use it too, or the picture and the hit are in different places.
+function Moves.ahead(m: Move, x: number, z: number, fx: number, fz: number, foes: { { x: number, z: number } }): number?
+	local s = m.shape
+	if s.kind ~= "sphere" then return nil end
+	local radius = s.radius or 4
+	local gap = s.range - radius
+	local out: number? = nil
+	for _, o in foes do
+		local dx, dz = o.x - x, o.z - z
+		local along, side = dx * fx + dz * fz, math.abs(dx * fz - dz * fx)
+		if along >= 0 and along < gap and side <= radius and (not out or along < out) then out = along end
+	end
+	return out
+end
+
 function Moves.resolve(m: Move, airborne: boolean): Move
 	if not airborne or not m.air then return m end
 	local hit = airCache[m.id]
