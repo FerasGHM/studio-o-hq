@@ -95,7 +95,7 @@ function Stage.new(chapter: Chapter, world: World, players: { any }, opts: any):
 	local self = setmetatable({
 		chapter = chapter, world = world, fight = world.fight, rng = world.rng, players = players, rank = rank, mine = o.mine,
 		course = Course.new(chapter.solids or {}, if chapter.ground then function(x, z) return if math.max(math.abs(x), math.abs(z)) <= (chapter.reach or 52) + 8 then 0 else nil end else nil),
-		t = 0, n = 0, step = nil :: any, since = 0, lives = 0, losses = 0, stuck = {} :: { [string]: number }, over = nil :: string?, checkpoint = 1, phase = o.phase or 1, pause = 0,
+		t = 0, n = 0, step = nil :: any, since = 0, lives = 0, losses = 0, stuck = {} :: { [string]: number }, over = nil :: string?, checkpoint = math.clamp(o.from or 1, 1, #chapter.steps), phase = o.phase or 1, pause = 0,
 		foes = {} :: { any }, gone = {} :: { any }, queue = {} :: { any }, wave = 0, nextFoe = 0, tokens = { free = 0 }, boss = nil :: any, bosses = {} :: { any }, reached = {} :: { number }, surface = nil :: any, aboard = 0, rival = nil :: any, allies = {} :: { any },
 		devices = {} :: { any }, byId = {} :: { [string]: any }, carry = {} :: { [number]: string }, blows = {} :: { any }, held = 0, progress = 0,
 		safe = {} :: { [number]: any }, down = {} :: { [number]: number }, flood = -1e3, chase = -1e3, riders = {} :: { [number]: any }, data = {} :: { [string]: any }, snap = nil :: any, clock = 0, quiet = 0, leaving = false, lesson = nil :: any,
