@@ -322,12 +322,14 @@ local handlers: { [string]: (any) -> () } = {
 	cine = function(e)
 		acting[e.id], acting[e.from] = nil, nil
 		if not yours then
-			-- Two others are in their scene. You keep your own camera and see them from outside.
+			-- Two others are in their scene. You keep your own camera and see all of it from where you stand.
 			local root = rootOf(e.id)
 			Anim.settle(match.fighters[e.id].model)
+			if root then Sfx.play(e.element .. "Ult", root.Position) end
+			if Cine.play(e.move, match.fighters, e.id, e.from, e.element, e.time, e.beats, match.origin.Y + 0.15, match.origin, true) then return end
 			Anim.play(match.fighters[e.id].model, "gut", 0.1, e.time, 0.3, true)
 			Aura.surge(match.fighters[e.from].model, e.time)
-			if root then Grand.blast(floorAt(root.Position) + Vector3.new(0, 1.5, 0), e.element, 7, floorAt(root.Position).Y); Sfx.play(e.element .. "Ult", root.Position) end
+			if root then Grand.blast(floorAt(root.Position) + Vector3.new(0, 1.5, 0), e.element, 7, floorAt(root.Position).Y) end
 			return
 		end
 		Cine.play(e.move, match.fighters, e.id, e.from, e.element, e.time, e.beats, match.origin.Y + 0.15, match.origin)
@@ -335,10 +337,10 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	beat = function(e)
 		local root = rootOf(e.id)
-		if yours then Cine.beat(e.n, e.of) end
+		local shown = Cine.beat(e.id, e.n, e.of)
 		if not root then return end
-		if not yours then
-			-- Seen from outside there is no scene: every blow throws the body the other way.
+		if not shown and not yours then
+			-- A blow without its scene (you came in the middle of it): every blow throws the body the other way.
 			local m = match.fighters[e.id].model
 			Anim.play(m, if e.n == e.of then "gut" elseif e.n % 2 == 1 then "hurtR" else "hurtL", 0.05, 0.14, 0.4, true)
 			Anim.freeze(m, 0.1, 0.35, 0.045)
@@ -347,11 +349,11 @@ local handlers: { [string]: (any) -> () } = {
 		end
 		local torso = match.fighters[e.id].model:FindFirstChild("UpperTorso") or root
 		Fx.number(torso.Position, tostring(math.max(1, math.floor(e.damage + 0.5))), if e.id == match.you then Color3.fromRGB(255, 120, 110) else Ui.PAPER, true)
-		Fx.flash(match.fighters[e.id].model, WHITE, 0.16, if yours then 1.4 else 4)
+		Fx.flash(match.fighters[e.id].model, WHITE, 0.16, if yours or shown then 1.4 else 4)
 		Sfx.play("slam", torso.Position, 0.85 + e.n * 0.05)
 	end,
 	cineend = function(e)
-		if yours then Cine.finish() end
+		Cine.finish(e.id)
 		Anim.play(match.fighters[e.id].model, "fly", 0.05, 0.4, 0.4, true)
 		local def = Moves.ById[e.move]
 		if def then push(e.id, e.from, def.push, def.lift) end
@@ -609,7 +611,7 @@ local function footfall(model: Model, you: boolean)
 		fall = math.min(fall, root.AssemblyLinearVelocity.Y)
 		if y > 5 and not up then
 			up, fall = true, 0
-			if not Cine.active() and not Anim.acting(model) then Aura.jump(model) end -- not for a body that was launched
+			if not Cine.active(model) and not Anim.acting(model) then Aura.jump(model) end -- not for a body that was launched
 		elseif up and y < 3.6 then
 			up = false
 			local force = math.clamp((-fall - 40) / 70, 0, 1)
@@ -653,7 +655,7 @@ function Show.leave(id: number)
 	acting[id], used[id], rose[id], burns[id] = nil, nil, nil, nil
 	local f = match and match.fighters[id]
 	if not f or not f.model then return end
-	if Cine.holds(id) then Cine.finish() end
+	Cine.finish(id)
 	undress(f.model)
 end
 function Show.close()
