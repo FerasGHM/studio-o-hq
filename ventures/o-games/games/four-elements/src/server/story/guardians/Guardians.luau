@@ -2,7 +2,7 @@
 -- Runs Guardian Fights in the Story place: waits for the party, builds the arena, joins the Guardian and the
 -- team's rules (Stage) to the fight (story/Room), and ends it (Finish). Owner: Guardian Fights (stream 10).
 local Players = game:GetService("Players")
-local ServerStorage = game:GetService("ServerStorage")
+local Maps = game:GetService("ServerStorage").Maps
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Build = require(Shared.content.Guardians.Build)
 local Levels = require(Shared.content.Guardians.Levels)
@@ -21,6 +21,11 @@ local Room = require(script.Parent.Parent.Room)
 local Finish = require(script.Parent.Finish)
 local Gate = require(script.Parent.gate.Gate)
 local Stage = require(script.Parent.Stage)
+local Kit = require(Maps.common.Kit)
+local ARENAS = {
+	EmberFox = require(Maps.guardians.EmberFox), FrostStag = require(Maps.guardians.FrostStag),
+	SandWyrm = require(Maps.guardians.SandWyrm), ThunderRoc = require(Maps.guardians.ThunderRoc),
+} :: { [string]: any }
 local Guardians = {}
 Guardians.WAIT = 25 -- seconds for the rest of the party to arrive
 Guardians.HOME = 90 -- seconds the result stays before everyone is sent back
@@ -28,8 +33,7 @@ local LIB = { Scaling = Scaling, Build = Build, Pattern = Pattern }
 local EDGE = 56
 
 local function build(place: any): Model
-	local maps = ServerStorage.Maps
-	local k = (require(maps.common.Kit) :: any).build(place, Vector3.zero, require(maps.guardians:FindFirstChild(place.id)) :: any)
+	local k = Kit.build(place, Vector3.zero, ARENAS[place.id])
 	local p = Instance.new("Part")
 	p.Name, p.Anchored, p.Transparency, p.CastShadow = "Ground", true, 1, false
 	p.Size, p.Position = Vector3.new(140, 6, 140), Vector3.new(0, -3, 0)
