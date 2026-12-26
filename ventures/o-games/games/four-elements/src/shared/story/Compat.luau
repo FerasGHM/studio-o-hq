@@ -86,7 +86,7 @@ local function step(self: any, dt: number, inputs: any): { any }
 			local k = (if from and not o.solid then from.power or 1 else 1)
 			if o.take then k *= o.take(from, { id = e.move }) end
 			if k ~= 1 then
-				o.hp -= e.damage * (k - 1)
+				o.hp = if o.state == "dead" then before[o.id] - e.damage * k else o.hp - e.damage * (k - 1)
 				if o.solid and o.state == "dead" and o.hp > 0 then o.state = "idle" end
 				e.damage *= k
 				if k == 0 then e = { type = "blocked", id = e.id, from = e.from } end
