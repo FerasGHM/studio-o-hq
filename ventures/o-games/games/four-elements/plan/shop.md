@@ -52,18 +52,17 @@ Each type lists what it is, its launch items and its price. Rarity is only a pri
 Fairness setting for everyone: "Show standard effects on opponents" (off by default) replaces any theme the opponent wears with the standard look.
 
 ## Essence packs and boosts
-Sold from day one, with a weekly cap (Feras, 26 Dec).
+Sold from day one. Buying is not capped (Feras, 26 Dec); what limits it is that there is only so much to spend Essence on at any time (skill drops, progression.md).
 
 | Pack | Robux | Roughly equal to |
 |---|---|---|
 | 500 Essence | 49 | 15 minutes of play |
 | 1,200 | 99 | 35 minutes |
 | 3,000 | 229 | 1.5 hours |
+| 7,000 | 499 | 3.5 hours |
 
-- **Weekly cap:** a player can buy at most 3,000 Essence in a week (resets Monday 00:00 UTC), in any mix of packs. That is about what a player earns in 1.5 hours, so buying can speed a player up but cannot replace playing. The shop shows how much of the cap is left.
-- **Double Essence from matches:** 1 hour for 59 Robux, at most 3 hours a week. The timer only runs while in matches.
-- The Starter Pack's 2,500 Essence counts toward the cap of the week it is bought in.
-- The cap is a config value. If live data ever shows paying players winning more at the same rating, that is treated as a bug.
+Double Essence from matches: 1 hour 59 Robux, 3 hours 149, 24 hours 399. The timer only runs while in matches.
+If live data ever shows paying players winning more at the same rating, that is treated as a bug.
 
 ## Drops (limited and VIP items)
 | Drop | When | What | Who |

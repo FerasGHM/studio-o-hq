@@ -10,7 +10,7 @@ How the game stays fair without banning things. Feras (26 Dec): the game should 
 | Street Fighter 6 and others (damage scaling) | Each further hit in a combo does less, so an 11-hit combo and a 69-hit combo can do about the same. Short combos stay worth learning and one mistake never costs a round | Keep damage scaling steep enough that long set-switch combos are for style and position, not for a one-touch KO |
 | Killer Instinct | The defender can break a combo by guessing right; guessing wrong locks them out for 3 seconds | An escape should be a decision with a cost, so the attacker can play around it |
 | Super Smash Bros. | A move used again and again gets weaker (stale moves), and the defender steers their own knockback to get out | Repeating the same move in one combo should stop working |
-| Pokemon Unite, Genshin Impact (paid speed-ups) | Both cap how much progress a week or a day can bring: Unite caps coins earned per week, Genshin limits paid energy refills to a few per day | Bought Essence gets a weekly cap (shop.md) |
+| Pokemon Unite, Genshin Impact (paid speed-ups) | Both cap how much progress a week or a day can bring: Unite caps coins earned per week, Genshin limits paid energy refills to a few per day | We considered a weekly cap on bought Essence; Feras chose to release fewer things to buy at a time (progression.md) |
 
 Sources are listed at the end.
 
@@ -40,7 +40,7 @@ Only where no natural answer exists, or where a wrong launch number could not be
 | 2 sets at launch | Feras's decision: each extra set multiplies what is possible in one fight, so sets 3 and 4 are added once the game is understood | Yes, by a config value |
 | Half a health bar at most from one combo | A backstop behind damage scaling. Ordinary combos never reach it | May rise |
 | 5 s protection after an ultimate | The team case above | No |
-| Weekly cap on bought Essence | Feras's decision: buying is allowed from day one but limited (shop.md) | May rise |
+| Skills released in drops | Feras's decision: buying Essence is not capped, but fewer things are on sale at launch. 20 of the 28 skills at launch, then one every two weeks, the trapping and pulling skills last (progression.md) | All 28 after 16 weeks |
 
 Not limited: how many elements a player owns, and how many defensive, guard-breaking or trapping skills go into one set.
 

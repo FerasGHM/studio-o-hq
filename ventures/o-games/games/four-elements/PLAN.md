@@ -21,7 +21,7 @@ Five kinds of thing. Only the first four matter in a fight.
 | Thing | How many exist | What it is | How it is obtained |
 |---|---|---|---|
 | Element | 4 | Opens that element's skills, ultimates and strike style for purchase. Owning an element does nothing by itself in a fight | First: chosen at the start. Second: free at the end of Story Act I, or 3,000 Essence. Third and fourth: Essence plus mastery (progression.md) |
-| Skill | 28 (7 per element: 3 basic, 4 advanced) | A move with a cooldown and an energy cost | Essence |
+| Skill | 28 (7 per element: 3 basic, 4 advanced). 20 at launch, then one new skill every two weeks | A move with a cooldown and an energy cost | Essence |
 | Ultimate | 12 (3 per element: 2 basic, 1 Guardian's) | A cinematic move that needs a full ultimate meter | Basic: Essence. Guardian's: beat that temple's Guardian in the story, or 6,000 Essence |
 | Set slot | 2 at launch | A set is 3 skills + 1 ultimate, mixed from any owned elements. Sets are switched mid-fight | Slot 1 at the start, slot 2 at 10 fights played. Never bought. Slots 3 and 4 are added later |
 | Look | Many | Effect themes, finishers, win poses, emotes, KO sounds, trails, sashes, name plates, auras, titles. No effect on a fight | Robux, or earned (story, Guardian Fights, mastery, rank, season pass, events) |
@@ -67,7 +67,7 @@ Mastery, quests and season points grow in all of them.
 |---|---|
 | Looks; VIP; Private Server Plus; the season pass; Essence packs and boosts | Set slots, mastery, rating, fights played, stars, story rewards, Guardian Fight rewards, event rewards, anything that changes a fight |
 
-Essence buys skills, ultimates and elements, so a pack skips time. Three things keep that fair: unlocks are options and not strength; bought Essence has a weekly cap; and the third and fourth elements also need mastery, which can only be played for.
+Essence buys skills, ultimates and elements, so a pack skips time. Buying is not capped. Three things keep it fair: unlocks are options and not strength; there is only so much to buy, because skills are released in drops and not all at once; and the third and fourth elements also need mastery, which can only be played for.
 
 ## 6. How it stays balanced
 Balance comes from the fight itself: everyone has the same defence, everything strong can be seen coming and has an answer, every combo ends by itself, and strong choices cost something else. Limits exist only for extreme cases. The reasoning, the answer to each threat and the process after launch are in plan/balance.md.
@@ -85,7 +85,7 @@ Balance comes from the fight itself: everyone has the same defence, everything s
 | [plan/build.md](plan/build.md) | Animation and feel, technical design, scale, all-ages, build streams, sources |
 
 ## Decisions by Feras (26 Dec)
-Sets are switched mid-fight. The story ships at launch, takes 3 to 4 hours, and unlocks only the second element; the third and fourth cost Essence and are expensive. Later story acts open after 5, 15 and 30 fights. Guardian Fights is its own mode, not linked to the story, open from day one, tough, with a fixed starting roster and a reward per Guardian, and it gets new Guardians regularly. The lobby has an empty area where limited-time events take place. Animation is done in-house. Styles are for later. Balance comes from the fight design, with limits only for extreme cases and a way out of every combo and trap; players have 2 sets at launch with the third and fourth added later; there is no limit on elements; Essence is sold from day one but capped. There are VIP items and limited items that drop regularly. Every item is spelled out.
+Sets are switched mid-fight. The story ships at launch, takes 3 to 4 hours, and unlocks only the second element; the third and fourth cost Essence and are expensive. Later story acts open after 5, 15 and 30 fights. Guardian Fights is its own mode, not linked to the story, open from day one, tough, with a fixed starting roster and a reward per Guardian, and it gets new Guardians regularly. The lobby has an empty area where limited-time events take place. Animation is done in-house. Styles are for later. Balance comes from the fight design, with limits only for extreme cases and a way out of every combo and trap; players have 2 sets at launch with the third and fourth added later; there is no limit on elements; Essence is sold from day one with no cap on buying; fewer things are on sale at launch and more arrive in drops. There are VIP items and limited items that drop regularly. Every item is spelled out.
 
 ## Later, in this order
 Set slots 3 and 4, Hidden Elements (hide and seek mode), skill Forms (two side-grade versions of each skill), styles (one trade-off perk per player), public 4v4 and 5v5 queues, Elemental Storm (30 to 50 player event).

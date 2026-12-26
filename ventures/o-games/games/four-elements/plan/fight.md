@@ -62,40 +62,40 @@ These apply to every sequence of hits, whatever it is made of, so they also stop
 - **Telegraph rule:** every skill with 10 or more damage has at least 0.35 s startup, a windup pose unique to it, and its own sound. Ultimates have at least 0.55 s.
 - **Triangle:** strike beats guard-break windup; guard beats strike; guard-break beats guard; dash escapes all three at the cost of its recharge.
 
-## Skills (28: 7 per element; 3 basic, 4 advanced)
+## Skills (28: 7 per element; 3 basic, 4 advanced; 20 at launch, 8 in drops)
 Jobs: Rush (close distance), Zone (hit from range), Launch (start air combos), Pull/Push (control position), Break (beats guard), Defend, Trap (control an area).
-The 24 existing skills keep their numbers in `Moves.luau`. Four are new (marked NEW).
+The 24 existing skills keep their numbers in `Moves.luau`. Four are new (marked NEW). Twenty are in the game at launch: every basic skill and two advanced per element, one of which breaks guard so every element has an answer to defence. The other eight arrive one at a time (drop schedule in progression.md); the trapping and pulling skills come last because they are the hardest to balance.
 
-| Element | Skill | Tier | Job | What it does |
-|---|---|---|---|---|
-| Fire | Ember Rush | Basic | Rush | Burning dash through the enemy; in the air becomes Meteor Heel, a slam |
-| Fire | Flare Burst | Basic | Push | Cone blast that knocks down and sets the ground alight |
-| Fire | Backdraft (NEW) | Basic | Defend | Counter stance for 0.8 s. If struck, the hit is cancelled and a burst knocks the attacker down (8 damage). 10 s cooldown, 14 energy. Does not stop guard-break skills |
-| Fire | Cinder Kick | Advanced | Launch | Rising kick; in the air a three-hit wheel |
-| Fire | Firebomb | Advanced | Zone | Thrown bomb, large burning blast where it lands |
-| Fire | Solar Ring | Advanced | Trap | Ring of fire around you, knocks down everyone close |
-| Fire | Comet Drive | Advanced | Break | Long charging dash that breaks guard |
-| Water | Tide Whip | Basic | Pull | Long whip that drags the enemy to you |
-| Water | Geyser | Basic | Launch | Water column under the enemy, high launch |
-| Water | Tide Shell (NEW) | Basic | Defend | Bubble for 0.8 s that absorbs one hit of any size, then bursts and soaks the ground (radius 6). 10 s cooldown, 14 energy. Guard-break skills pop it but deal half damage |
-| Water | Slipstream | Advanced | Rush | Fast slide that passes through attacks untouched |
-| Water | Undertow | Advanced | Break | Low sweep that breaks guard and knocks down |
-| Water | Frost Lance | Advanced | Zone | Fast ice projectile with a long stun |
-| Water | Maelstrom | Advanced | Trap | Whirlpool that hits four times and pulls inward |
-| Earth | Stone Shot | Basic | Zone | Thrown rock, strong push |
-| Earth | Pillar | Basic | Launch | Stone pillar under the enemy, high launch |
-| Earth | Bulwark | Basic | Defend | Raises a wall that blocks movement and projectiles and stays in the arena until broken (45 health) |
-| Earth | Quake | Advanced | Break | Ground slam around you, breaks guard; from the air becomes Crater Drop |
-| Earth | Fault Line | Advanced | Zone | Crack that travels in a line and launches |
-| Earth | Boulder Charge | Advanced | Rush | Rolling charge that breaks guard |
-| Earth | Sandstorm (NEW) | Advanced | Trap | Dust cloud, radius 9, 5 s. Fighters inside are hidden from players outside and lose target lock. 12 s cooldown, 16 energy. Air skills blow it away |
-| Air | Gust Palm | Basic | Push | Quick palm that throws the enemy far |
-| Air | Skystep | Basic | Launch | Leaping dash that carries you and the enemy up |
-| Air | Deflect (NEW) | Basic | Defend | Spinning gust for 0.8 s. Projectiles are sent back at their owner; a strike or rush that touches it is pushed away 20 studs with no damage. 10 s cooldown, 14 energy |
-| Air | Cyclone | Advanced | Trap | Small tornado, three hits, lifts |
-| Air | Crescent | Advanced | Zone | Fastest projectile in the game |
-| Air | Downburst | Advanced | Break | Slams an airborne enemy into the ground |
-| Air | Vacuum | Advanced | Pull | Line of wind that drags the enemy to you |
+| Element | Skill | Tier | Available | Job | What it does |
+|---|---|---|---|---|---|
+| Fire | Ember Rush | Basic | Launch | Rush | Burning dash through the enemy; in the air becomes Meteor Heel, a slam |
+| Fire | Flare Burst | Basic | Launch | Push | Cone blast that knocks down and sets the ground alight |
+| Fire | Backdraft (NEW) | Basic | Launch | Defend | Counter stance for 0.8 s. If struck, the hit is cancelled and a burst knocks the attacker down (8 damage). 10 s cooldown, 14 energy. Does not stop guard-break skills |
+| Fire | Cinder Kick | Advanced | Launch | Launch | Rising kick; in the air a three-hit wheel |
+| Fire | Firebomb | Advanced | Drop 1 | Zone | Thrown bomb, large burning blast where it lands |
+| Fire | Solar Ring | Advanced | Drop 5 | Trap | Ring of fire around you, knocks down everyone close |
+| Fire | Comet Drive | Advanced | Launch | Break | Long charging dash that breaks guard |
+| Water | Tide Whip | Basic | Launch | Pull | Long whip that drags the enemy to you |
+| Water | Geyser | Basic | Launch | Launch | Water column under the enemy, high launch |
+| Water | Tide Shell (NEW) | Basic | Launch | Defend | Bubble for 0.8 s that absorbs one hit of any size, then bursts and soaks the ground (radius 6). 10 s cooldown, 14 energy. Guard-break skills pop it but deal half damage |
+| Water | Slipstream | Advanced | Launch | Rush | Fast slide that passes through attacks untouched |
+| Water | Undertow | Advanced | Launch | Break | Low sweep that breaks guard and knocks down |
+| Water | Frost Lance | Advanced | Drop 2 | Zone | Fast ice projectile with a long stun |
+| Water | Maelstrom | Advanced | Drop 6 | Trap | Whirlpool that hits four times and pulls inward |
+| Earth | Stone Shot | Basic | Launch | Zone | Thrown rock, strong push |
+| Earth | Pillar | Basic | Launch | Launch | Stone pillar under the enemy, high launch |
+| Earth | Bulwark | Basic | Launch | Defend | Raises a wall that blocks movement and projectiles and stays in the arena until broken (45 health) |
+| Earth | Quake | Advanced | Launch | Break | Ground slam around you, breaks guard; from the air becomes Crater Drop |
+| Earth | Fault Line | Advanced | Launch | Zone | Crack that travels in a line and launches |
+| Earth | Boulder Charge | Advanced | Drop 3 | Rush | Rolling charge that breaks guard |
+| Earth | Sandstorm (NEW) | Advanced | Drop 8 | Trap | Dust cloud, radius 9, 5 s. Fighters inside are hidden from players outside and lose target lock. 12 s cooldown, 16 energy. Air skills blow it away |
+| Air | Gust Palm | Basic | Launch | Push | Quick palm that throws the enemy far |
+| Air | Skystep | Basic | Launch | Launch | Leaping dash that carries you and the enemy up |
+| Air | Deflect (NEW) | Basic | Launch | Defend | Spinning gust for 0.8 s. Projectiles are sent back at their owner; a strike or rush that touches it is pushed away 20 studs with no damage. 10 s cooldown, 14 energy |
+| Air | Cyclone | Advanced | Drop 4 | Trap | Small tornado, three hits, lifts |
+| Air | Crescent | Advanced | Launch | Zone | Fastest projectile in the game |
+| Air | Downburst | Advanced | Launch | Break | Slams an airborne enemy into the ground |
+| Air | Vacuum | Advanced | Drop 7 | Pull | Line of wind that drags the enemy to you |
 
 Balance rule for new players: a set made only of one element's three basic skills must win at least 45% against any other set at equal rating in the headless balance run and in live data.
 
@@ -104,17 +104,17 @@ One hit starts a short scene that holds both fighters (existing `cine` data). An
 
 | Element | Ultimate | Kind | What it is |
 |---|---|---|---|
-| Fire | Inferno | Basic | Wide cone of flame, four beats |
-| Fire | Sunfall | Basic | A small sun dropped on a point |
+| Fire | Inferno | Basic | Launch | Wide cone of flame, four beats |
+| Fire | Sunfall | Basic | Launch | A small sun dropped on a point |
 | Fire | Firebird | Guardian | You become a firebird and dive through the enemy |
-| Water | Great Wave | Basic | A wall of water down a wide lane |
-| Water | Abyss | Basic | Whirlpool around you that lifts everyone in it |
+| Water | Great Wave | Basic | Launch | A wall of water down a wide lane |
+| Water | Abyss | Basic | Launch | Whirlpool around you that lifts everyone in it |
 | Water | Leviathan | Guardian | A sea serpent rises under the enemy and drags them down |
-| Earth | Upheaval | Basic | The ground around you erupts |
-| Earth | Mountainfall | Basic | One enormous rock, the hardest single hit |
+| Earth | Upheaval | Basic | Launch | The ground around you erupts |
+| Earth | Mountainfall | Basic | Launch | One enormous rock, the hardest single hit |
 | Earth | Colossus | Guardian | A stone giant's fist comes down |
-| Air | Tempest | Basic | A storm in front of you, five beats |
-| Air | Skybreaker | Basic | You carry the enemy into the sky and throw them down |
+| Air | Tempest | Basic | Launch | A storm in front of you, five beats |
+| Air | Skybreaker | Basic | Launch | You carry the enemy into the sky and throw them down |
 | Air | Eye of the Storm | Guardian | A storm centred on you that throws everyone outward |
 
 Guardian ultimates deal the same total damage band as basic ones (29 to 39). They are a different tool and a trophy, not a stronger one. How ultimates are obtained is in PLAN.md section 1.

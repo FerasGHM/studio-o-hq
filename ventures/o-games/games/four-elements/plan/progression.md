@@ -40,7 +40,7 @@ Target: about 2,000 an hour for an active player. Leaving early pays nothing. A 
 | Fourth element | 20,000 | Mastery 5 in two elements |
 | Third basic skill of a later element | 500 | |
 | Each basic ultimate of a later element | 1,500 | |
-| Advanced skills (16), priced by how many the player already owns | 600, 900, 1,200, 1,600, 2,000, then 2,500 each | |
+| Advanced skills (8 at launch, 8 more in drops), priced by how many the player already owns | 600, 900, 1,200, 1,600, 2,000, then 2,500 each | |
 | A Guardian's ultimate without beating that Guardian in the story | 6,000 | |
 
 Every element arrives with its strike style and 2 of its basic skills (player's choice) and no ultimate.
@@ -58,9 +58,26 @@ Checked by the headless economy run, then by live data.
 | Second element | About 1 hour through Story Act I, or 1.5 hours of battles |
 | Third element | About 8 hours |
 | Fourth element | About 18 hours |
-| Every skill and ultimate | About 40 hours |
+| Everything on sale at launch | About 28 hours |
+| The eight dropped skills | About 10 more hours, spread over 16 weeks |
 
 After that the reasons to play are mastery, rank, seasons, Guardian Fights, events and limited drops.
+
+## Skill drops
+At launch 20 skills and all 12 ultimates are in the game. The other eight skills arrive one at a time, every second Friday, at that element's Altar of Skills, at the normal advanced-skill price. There is nothing else to spend Essence on in between, so nobody can buy far ahead of the game.
+
+| Drop | Week after launch | Skill | Element |
+|---|---|---|---|
+| 1 | 2 | Firebomb | Fire |
+| 2 | 4 | Frost Lance | Water |
+| 3 | 6 | Boulder Charge | Earth |
+| 4 | 8 | Cyclone | Air |
+| 5 | 10 | Solar Ring | Fire |
+| 6 | 12 | Maelstrom | Water |
+| 7 | 14 | Vacuum | Air |
+| 8 | 16 | Sandstorm | Earth |
+
+Each drop is switched on by a config value and can be held back a cycle if the balance numbers for the previous one are not settled. After drop 8 come set slots 3 and 4, and then new skills beyond the 28.
 
 ## Set slots
 Slot 1 at the start, slot 2 at 10 fights played. This is the only way to get it. Slots 3 and 4 are not in the game at launch.
