@@ -4,6 +4,7 @@
 -- in content/Skills and are filled in by Moves.refresh, so each number is written in one place.
 -- A move's `air` table overrides fields when it is used off the ground.
 local Skills = require("../content/Skills")
+local Flags = require("../content/Flags") :: any
 export type Shape = {
 	kind: "cone" | "sphere" | "line" | "proj" | "none",
 	range: number,
@@ -190,6 +191,7 @@ function Moves.refresh()
 	table.clear(airCache)
 end
 Moves.refresh()
+if Flags.onChange then Flags.onChange(Moves.refresh) end -- live settings can change a number while the server runs
 
 function Moves.resolve(m: Move, airborne: boolean): Move
 	if not airborne or not m.air then return m end

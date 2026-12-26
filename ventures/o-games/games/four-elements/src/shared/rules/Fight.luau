@@ -185,7 +185,7 @@ end
 
 -- Damage shrinks as a combo grows, so nothing loops forever.
 local function comboScale(o: Fighter): number
-	return if o.solid then 1 else math.max(0.3, 1 - 0.06 * (o.comboHits - 1))
+	return if o.solid then 1 else math.clamp(1 - 0.06 * (o.comboHits - 1), 0.3, 1)
 end
 
 -- One combo takes at most half of a full health bar, whatever it is made of.
@@ -806,7 +806,7 @@ function Fight.speed(self: Fight, f: Fighter): number
 end
 
 -- Gravity multiplier for the host: a fighter kept in the air falls faster and faster.
-function Fight.gravity(self: Fight, f: Fighter): number return 1 + K.FALL_FASTER * f.air end
+function Fight.gravity(self: Fight, f: Fighter): number return 1 + K.FALL_FASTER * math.max(0, f.air - K.FALL_AFTER) end
 
 function Fight.result(self: Fight): number?
 	local alive: { [number]: boolean } = {}
