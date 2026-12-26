@@ -80,15 +80,15 @@ local eyeWall = {
 	start = START, goal = {}, lines = {}, reward = { essence = 300, items = {} },
 	steps = {
 		{ objective = "story.Air5.1", say = { "story.Air5.a", { who = WREN, key = "story.Air5.b" } }, at = START, spawns = RIM, wind = Parts.turning(5, 12, SIDES), bend = 0.7, hint = "story.Air5.hint", waves = {
-			{ { kind = "Thrower", count = 2 }, { kind = "Brawler", count = 1 } },
-			{ { kind = "Thrower", count = 2 }, { kind = "Brawler", count = 2 } },
+			{ { kind = "Thrower", count = 1 }, { kind = "Brawler", count = 2 } },
+			{ { kind = "Thrower", count = 1 }, { kind = "Dancer", count = 1 }, { kind = "Brawler", count = 1 } },
 		} },
 		{ objective = "story.Air5.2", say = { "story.Air5.c" }, checkpoint = true, at = START, spawns = RIM, wind = Parts.turning(6.5, 12, SIDES), bend = 0.9, hint = "story.Air5.hint", waves = {
 			{ { kind = "Hawk", count = 2 }, { kind = "Brawler", count = 1 } },
-			{ { kind = "Warden", count = 1 }, { kind = "Thrower", count = 2 } },
+			{ { kind = "Warden", count = 1 }, { kind = "Thrower", count = 1 }, { kind = "Brawler", count = 1 } },
 		} },
 		{ objective = "story.Air5.3", say = { { who = WREN, key = "story.Air5.d" } }, checkpoint = true, at = START, spawns = RIM, wind = Parts.turning(8, 12, SIDES), bend = 1.1, hint = "story.Air5.hint2", waves = {
-			{ { kind = "WindDancer", count = 2 } },
+			{ { kind = "WindDancer", count = 2, hp = 42 } },
 			{ { kind = "Dancer", count = 1 }, { kind = "Hawk", count = 1 }, { kind = "Thrower", count = 1 } },
 		}, after = { "story.Air5.e" } },
 	},

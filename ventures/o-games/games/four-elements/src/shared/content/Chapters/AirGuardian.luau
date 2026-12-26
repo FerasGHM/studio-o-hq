@@ -49,7 +49,7 @@ local function outward(t: number, x: number, z: number): (number, number)
 	local d = math.max(1, math.sqrt(x * x + z * z))
 	return x / d * 7, z / d * 7
 end
-local CHARGED = { time = 5, dps = 3, element = "Air" }
+local CHARGED = { time = 5, dps = 2, element = "Air" }
 
 local eye: any = {
 	id = "StormEye", name = "story.guardian.Air", element = "Air", health = 1600, size = 5, walk = 0, floor = Y,
@@ -57,7 +57,7 @@ local eye: any = {
 	take = function(b, from, _move, k) return if b.phase == 1 and not calm(b, from.x, from.z, 1.5) then 0 else k end,
 	phases = {
 		{
-			untilHealth = 0.68, rest = 0.9, closed = 0.8, hint = "story.Air9.hint1", wind = outward,
+			untilHealth = 0.67, rest = 0.9, closed = 0.8, hint = "story.Air9.hint1", wind = outward,
 			enter = function(b) crack(b, false); b.reach, b.f.x, b.f.z = 30, 0, 0 end,
 			each = function(b) catch(b, function() return Parts.calm(b.stage.t) end) end,
 			attacks = {
@@ -67,19 +67,19 @@ local eye: any = {
 			},
 		},
 		{
-			untilHealth = 0.34, rest = 0.9, closed = 0.6, hint = "story.Air9.hint2",
+			untilHealth = 0.36, rest = 0.9, closed = 0.6, hint = "story.Air9.hint2",
 			enter = function(b) crack(b, false); b.reach, b.f.x, b.f.z = 32, 0, 0 end,
 			each = function(b) catch(b, function(p) return math.clamp(p.x, -24, 24), math.clamp(p.z, -24, 24) end) end,
 			attacks = {
-				{ id = "Bolts", aim = "target", follow = 0.5, count = 4, gap = 0.7, delay = 1, opening = 3, damage = 5, hit = circle(6), leave = CHARGED },
+				{ id = "Bolts", aim = "target", follow = 0.5, count = 4, gap = 0.7, delay = 1, opening = 3, damage = 4.5, hit = circle(6), leave = CHARGED },
 				-- A ring of bolts round the core: stand close, or well away.
-				{ id = "Crown", delay = 1.15, opening = 3.4, damage = 5.5, everyone = true, hit = circle(5.5), leave = CHARGED, aim = function()
+				{ id = "Crown", delay = 1.15, opening = 3.4, damage = 5, everyone = true, hit = circle(5.5), leave = CHARGED, aim = function()
 					local out = {}
 					for i = 0, 8 do local a = i / 9 * math.pi * 2; table.insert(out, { x = math.cos(a) * 18, z = math.sin(a) * 18 }) end
 					return out
 				end },
-				{ id = "Rain", aim = "random", marks = 6, count = 3, gap = 1.1, delay = 1, opening = 3.4, damage = 5, hit = circle(7), leave = CHARGED },
-				{ id = "Gale", delay = 0.9, active = 0.25, opening = 2.4, damage = 7, hit = { kind = "cone", range = 34, angle = 38 }, knock = { push = 34, lift = 14, stun = 0.6 } },
+				{ id = "Rain", aim = "random", marks = 6, count = 3, gap = 1.1, delay = 1, opening = 3.4, damage = 4.5, hit = circle(7), leave = CHARGED },
+				{ id = "Gale", delay = 0.9, active = 0.25, opening = 2.6, damage = 6, hit = { kind = "cone", range = 34, angle = 38 }, knock = { push = 26, lift = 10, stun = 0.5 } },
 			},
 		},
 		{
