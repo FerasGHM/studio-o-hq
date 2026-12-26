@@ -59,4 +59,9 @@ function Sky.clear()
 	turn += 1
 	if base then apply(base, 0.4) end
 end
+-- A new arena has its own light: what it looks like now is home.
+function Sky.forget()
+	turn += 1
+	base = nil
+end
 return Sky

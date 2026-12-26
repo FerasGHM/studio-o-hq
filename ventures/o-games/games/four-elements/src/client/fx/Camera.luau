@@ -25,7 +25,8 @@ function Camera.fight(me: BasePart, foe: BasePart, origin: Vector3, dt: number, 
 	local out = 7.5 + 4.5 * math.clamp(1 - (flat.Magnitude - 4) / 14, 0, 1)
 	local want = me.Position - dir * back + side * out + Vector3.new(0, 2.6 + flat.Magnitude * 0.14, 0)
 	want -= origin
-	want = Vector3.new(math.clamp(want.X, -72, 72), want.Y, math.clamp(want.Z, -72, 72)) + origin
+	local far = Director.reach - 2
+	want = Vector3.new(math.clamp(want.X, -far, far), want.Y, math.clamp(want.Z, -far, far)) + origin
 	camPos = if camPos then camPos:Lerp(want, 1 - math.exp(-dt * 7)) else want
 	cam.CFrame = CFrame.lookAt(camPos :: Vector3, me.Position:Lerp(foe.Position, 0.45) + Vector3.new(0, 1, 0) + side * 2) -- a little left of centre, clear of the buttons
 	cam.CFrame = Director.frame(cam.CFrame, { me = me.Position, foe = foe.Position, dir = dir, side = side, gap = flat.Magnitude, origin = origin }, dt)

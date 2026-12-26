@@ -1,14 +1,66 @@
-# Story rules (stream 9)
+# Story (stream 9): how to build a chapter
 
-Pure rules, no Roblox, used by the server, the client and the tests. Everything here is run from a hook that `Session` calls at each fixed step.
+Pure rules, no Roblox, used by the server, the client and the tests. `Session` runs them at each fixed step.
 
 | File | What it does |
 |---|---|
-| `Shapes` | Ground shapes of boss attacks. The same numbers draw the warning and decide who is hit |
-| `Pattern` | Phases, attacks, warnings, openings and what stays on the ground. For mid-bosses, temple Guardians and Guardian Fights |
-| `Compat` | Temporary. What bosses need from `rules/Fight` until stream 1 has it. Call `Compat.on(fight)` once per fight; it switches itself off |
+| `Stage` | Runs a chapter: its steps, enemies, devices, checkpoints. **The types at its top list every field a chapter can have** |
+| `Pattern`, `Shapes` | Boss attacks: phases, warnings, openings, what stays on the ground. Also for Guardian Fights |
+| `Foes` | The twelve ordinary enemies |
+| `Course` | Platforms, doors, crumbling and moving ledges, routes |
+| `Ride` | The mine cart and the glider |
+| `Palette` | Named surfaces (`look`) for maps, solids and creatures |
+
+## A temple agent's files
+You own one temple. Everything else on this page is the framework's: ask thread "Build the story framework" for a change, it answers fast.
+
+| What | Where |
+|---|---|
+| The nine chapters | `shared/content/Chapters/<Temple>.luau`. If it grows past about 400 lines, put parts beside it in `Chapters/<Temple>Parts.luau` |
+| Their text | `shared/content/Strings/Story<Temple>.luau` |
+| Their places | `places/story/maps/<Temple>/<Name>.luau`, named by the chapter: `map = "Fire/AshRun"` |
+| Bodies and special effects of your bosses | `client/story/bosses/<boss id>.luau` |
+| Tests | `lune run tests/story/run_<temple>.luau [Fire3]` plays your chapters with bot players at three levels |
+
+Finished means: the test passes, an average player needs about 90 minutes for the nine chapters together, the Guardian falls at attempt 4 to 8, and every map has been looked at in pictures (below). Do not add rewards or mechanics the plan does not name.
+
+## A chapter
+`Chapters/Around.luau` holds five finished ones; read Ash2 and Finale1 first. The smallest:
+
+```lua
+{ id = "Fire1", temple = "Fire", index = 1, kind = "run", name = "story.Fire1.name", map = "Fire/AshRun", sky = "evening",
+  start = { { x = 0, z = 14 }, { x = 5, z = 14 } },        -- two players at most
+  ground = function(x, z) return "Grass" end,              -- arena floor, cells 1 to 30 (as in rules/Map); leave out for a course of solids
+  reward = { essence = 300, items = {} }, goal = {}, lines = {},
+  steps = { { objective = "story.Fire1.1", say = { "story.Fire1.a" }, waves = { { { kind = "Hound", count = 3 } } } } } }
+```
+- **Coordinates**: studs from the middle of the place, `y` = height of the ground (0 = arena floor). An arena is 120 by 120; players stay within 57 of the middle. The first camera looks toward -z.
+- **`kind`** is one of fight, run, puzzle, midboss, guardian. Essence: 300; mid-boss 600; Guardian 1,500. `items` holds only a mid-boss's look (`look:Name`). Elements, ultimates and the second set are given by the save code; leave them out.
+- **Steps** run in order. One ends when everything it asks for is met: `waves`, `time`, `reach`, `hold`, `all` or `order` of devices, `solved(stage)`, `boss`, `rival`, or the end of a `ride`. Meanwhile it can have `stream` (enemies that keep coming), `hazards` (warned blows by the room, a boss phase without the boss), `flood`, `chase`, `wind`, `lifts`, `allies`, `lost(stage)`.
+- **Failing**: three knock-outs in a step group, or one against a boss or rival, and the attempt restarts at the last `checkpoint = true` step, in the boss phase reached. After three losses at one place the `hint` is shown. Give every boss phase and rival a hint.
+- **Text**: say the goal in one line (`objective`), at most three spoken lines before a step. `{ who = "ash", key = ... }` for another speaker; plain keys are the mentor.
+- **Your own code** in a step: `start(stage)`, `each(stage, dt)`, `done(stage)`, `used(stage, device, fighter)`. Useful: `stage.data` (yours; cleared by nobody, so set it in `start`), `stage.since`, `stage.t`, `stage:living()`, `stage:spawnFoe({ kind = "Wisp" }, { x, z })`, `stage:blast(x, z, radius, { delay, damage, element })`, `stage:set(id, on)`, `stage:on(id)`, `stage:solid(id, there)`, `stage:slip(f)` (small damage, back to the last safe spot), `stage:line(key)`, `stage:say(kind, info)` (to the screens), `stage.fight.arena:apply(element, x, z, radius, power)`.
+
+### Devices
+Levers, plates, braziers: things a player works by striking (any strike or skill), standing on, or bringing something to. `opens` and `closes` name a solid. A step with devices needs `solve(stage, me)`: what the test player should do next.
+
+```lua
+devices = { { id = "a", kind = "lever", x = 10, z = -8, opens = "door" },
+  { id = "fire", kind = "brazier", x = 0, z = 0, on = true, gives = "torch" }, { id = "kiln", kind = "brazier", x = 20, z = 0, takes = "torch" } }
+```
+Looks that exist: lever, wheel, plate, brazier, bell, mirror, post, trough, lantern, scale, chime, crystal, ball. For another one, draw it in the map and give the device `kind = "none"`.
+
+### Platforms and runs
+`solids = { { x, y, z, w, d, h?, look?, turn?, id?, off?, move?, crumble? } }`: `x, y, z` is the middle of the TOP face. The server, the client and the test player all use this list, so everything a player must stand on or be stopped by belongs here, not in the map. A level jump carries 13 studs, a jump rises 8.
+
+A run has a `route` (points from start to end; the test player follows it, `chase` moves along it) and `spots` (safe spots, in order). A course without arena ground needs `bottom`, 5 or more, and all its heights well above that: heights under 0 are not seen by the fight rules.
+
+### Enemies
+Everywhere: Brawler, Thrower, Warden, Dancer. Fire: Hound, Wisp. Water: Crab, Eel (comes up only in wet ground or a Pool). Earth: Sentinel (weak from behind), Burrower. Air: Hawk, WindDancer (heal near each other). They get stronger with the number of temples the player has finished, by themselves. No more than two attack at once at first. Six alive at a time is plenty for a phone. `quarry = "deviceId"` sends an enemy (for example a Wisp) to a device instead of a player.
 
 ## A boss
+In a chapter, a step's `boss = def` is enough: the runner adds it, scales it and restarts it. `def.id` names its body file.
+
 A boss is an ordinary fighter in the fight, on the enemy team, with a `Def` table:
 
 ```lua
@@ -51,5 +103,35 @@ Attacks come in the order written (`order = "cycle"`), so they can be learned; `
 ### Messages
 `telegraph` { id, shape, x, z, fx, fz, delay, active, element, jump, guard, follow, lock, pair } · `land` { id } · `unmark` { id } · `boss` { mode = rest, show, open, shift, dead; attack, phase, time } · `zone` { id, x, z, radius, time, element, slow } · `sweep` (all zones gone).
 
+## A place
+```lua
+-- places/story/maps/Fire/AshRun.luau
+return function(k, chapter)
+	k:court("basalt", 100)                                       -- ground around an arena, and invisible walls
+	k:block("stone", x, topY, z, w, h, d, { turn = 30 })          -- look, middle and TOP height, size
+	k:pillar("marble", x, baseY, z, across, height); k:gate("cloth", 0, 66, 26, 20); k:fire(x, y, z, 4); k:lamp(x, y, z)
+	k:around(12, 70, function(x, z, turn, i) end); k:peak("basalt", x, y, z, 90, 120)
+end
+```
+`maps/common/Kit.luau` lists everything; `maps/common/Plaza.luau` is an example. The chapter's `solids` are built for you with their `look`. Scenery nobody can touch gets `solid = false`. At most 1,500 parts, and 300 to 600 is usually enough. No scripts in maps.
+
+**Look at it** without Studio, shapes and colours only:
+```
+lune run tests/story/draw.luau Fire1
+THREE=<folder with npm three>/node_modules/three node tests/story/look.mjs Fire1 /tmp/a.png            four views
+... node tests/story/look.mjs Fire1 /tmp/a.png 0,10,34 0,8,-20                                         camera at, looking at
+```
+Green capsules are the starts, pink ones the devices.
+
+## A boss's body and effects
+`client/story/bosses/<boss id>.luau` returns `{ creature = <body>, on = { <message> = function(info, scene) end }, frame = function(scene, dt) end }`; `on` and `frame` are optional. The body is data: bones, parts, poses, swaying, walking; the format is at the top of `client/story/Creature.luau` and `client/story/Bodies.luau` has seven examples. Warnings, landings, burning ground, the health bar and poses are drawn by the framework from the pattern's messages, so `on` is only for messages you send yourself with `boss:say(kind, info)` or `stage:say(kind, info)`.
+Poses are named after the attack's `pose` or `id`; otherwise after the mode: rest, show, open, shift, dead.
+
+See all poses in a row (last number: studs between them):
+```
+lune run tests/story/draw.luau body src/client/story/bosses/Firebird && THREE=... node tests/story/look.mjs body /tmp/b.png 0,20,70 0,8,0
+```
+`scene`: `creature`, `at()` (the boss's position), `origin`, `prop(look, x, y, z, w, h, d, opts)` (a part only this client sees), `ring(x, z, radius, element)`, `burst(x, y, z, element, size)`, `shake(strength)`, `sound(name, x, z)`, `later(seconds, fn)`, `data`. Coordinates are the chapter's.
+
 ## Testing without Studio
-`tests/story/host.luau` runs a fight with any number of fighters, bosses and simple physics. `tests/story/pupil.luau` is a bot player who sees the warnings, sometimes fails to react, and learns each attack; its chances are the simulation's (level 3 beginner, 4.5 average, 6 good). Pass the same `memory` table to each attempt. `tests/story/run_pattern.luau` shows how to measure the number of attempts a boss takes.
+`tests/story/host.luau` runs a chapter or a single boss with simple physics; `tests/story/pupil.luau` is a bot player who sees the warnings, sometimes fails to react, and learns each attack. Its chances are the simulation's: level 3 a beginner, 4.5 average, 6 good. `run_<temple>.luau` uses them for you. For one boss alone, as in `run_pattern.luau`: `Host.new`, `h:add`, `h:boss(def)`.

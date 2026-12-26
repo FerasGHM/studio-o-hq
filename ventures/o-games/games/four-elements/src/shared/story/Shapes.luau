@@ -9,7 +9,7 @@
 --   all     range, safe?            everything within `range`, except the safe circles { x, z, radius }
 local Types = require("../api/Types")
 export type Shape = Types.Shape & { inner: number?, turn: number?, safe: { { x: number, z: number, radius: number } }? }
-export type Frame = { x: number, z: number, fx: number, fz: number }
+export type Frame = { x: number, z: number, fx: number, fz: number, y: number? } -- y: only reaches people at this height; nil = all
 local Shapes = {}
 Shapes.KINDS = { circle = { "radius" }, cone = { "range", "angle" }, lane = { "range", "width" }, ring = { "range", "width" }, sweep = { "range", "width", "turn" }, all = { "range" } } :: { [string]: { string } }
 local BODY = 1.2 -- how far a fighter's body reaches from its centre
