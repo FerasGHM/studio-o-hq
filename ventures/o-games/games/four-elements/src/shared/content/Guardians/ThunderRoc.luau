@@ -27,7 +27,7 @@ local part = { id = "ForkedBolt", hit = { kind = "circle", range = 0, radius = 1
 local hunt = with(dive, { id = "DiveTheFar", aim = "far", delay = 1.2 })
 
 return {
-	id = "ThunderRoc", name = "Thunder Roc", element = "Air", size = 5, walk = 12, near = 14, reach = 50, 
+	id = "ThunderRoc", name = "Thunder Roc", element = "Air", size = 5, walk = 12, near = 14, reach = 50,
 	-- A bare mountain top with a few patches of grass and one rain pool.
 	ground = function(x: number, z: number): string
 		if (x - 21) ^ 2 + (z - 10) ^ 2 < 5 then return "Pool" end

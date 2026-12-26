@@ -98,7 +98,7 @@ local part = { id = "TwinFlames", hit = { kind = "circle", range = 0, radius = 1
 local chase = { id = "HuntTheFar", hit = { kind = "lane", range = 70, width = 4.5 }, aim = "far", travel = "lane", delay = 1.1, active = 0.5, opening = 2.6, damage = 20, leave = FIRE }
 
 return {
-	id = "EmberFox", name = "Ember Fox", element = "Fire", size = 3, walk = 15, near = 8, reach = 50, 
+	id = "EmberFox", name = "Ember Fox", element = "Fire", size = 3, walk = 15, near = 8, reach = 50,
 	-- A dry meadow with a stone rim.
 	ground = function(x: number, z: number): string return if (x - 15.5) ^ 2 + (z - 15.5) ^ 2 > 169 then "Stone" else "Grass" end,
 	phases = {

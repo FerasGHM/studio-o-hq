@@ -52,6 +52,14 @@ function Build.def(id: string, level: string, players: number): Pattern.Def
 	end
 	return { id = g.id, name = g.name, element = g.element, size = g.size, walk = g.walk, near = g.near, take = g.take, health = Health[id][level][players], phases = phases }
 end
+-- The arena as a chapter, the form the story's Kit and runner build a place from. The players start opposite
+-- the Guardian, side by side.
+function Build.place(id: string): any
+	local g: any = Build.ById[id]
+	local start = {}
+	for n = 1, 4 do start[n] = { x = (n - 2.5) * 7, z = 34 } end
+	return { id = id, map = "guardians/" .. id, temple = g.element, start = start, boss = { x = 0, z = -14 }, steps = {}, ground = g.ground, islands = g.islands }
+end
 -- How much faster than Challenger every attack comes.
 function Build.speed(level: string): number return (Scaling :: any)[level].speed end
 return Build

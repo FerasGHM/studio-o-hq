@@ -19,7 +19,7 @@ local function crack(b: any, m: any)
 		if math.max(math.abs(x), math.abs(z)) > b.reach then break end
 		local ice = b:zone(x, z, 5.5, { time = 12, element = "Water" })
 		ice.crack = true
-		b:say("crack", { id = ice.id })
+		b:say("crack", { id = ice.id, x = x, z = z, time = 12 })
 	end
 end
 local function ice(b: any, dt: number)
@@ -33,7 +33,7 @@ local function ice(b: any, dt: number)
 			stood[o.id] = 0
 			table.remove(b.zones, table.find(b.zones, on) :: number)
 			b:say("zoneend", { id = on.id })
-			b:say("plunge", { id = o.id, x = on.x, z = on.z })
+			b:say("plunge", { id = o.id, ice = on.id, x = on.x, z = on.z })
 			b:strike(plunge, o, on.x, on.z)
 			b:zone(on.x, on.z, 5.5, { time = 6, slow = 0.5, element = "Water" }) -- open water
 		end
@@ -65,7 +65,7 @@ local part = { id = "FrostBond", hit = { kind = "circle", range = 0, radius = 13
 local hunt = with(charge, { id = "ChargeTheFar", aim = "far", delay = 1.2 })
 
 return {
-	id = "FrostStag", name = "Frost Stag", element = "Water", size = 5, walk = 8, near = 9, reach = 50, 
+	id = "FrostStag", name = "Frost Stag", element = "Water", size = 5, walk = 8, near = 9, reach = 50,
 	take = shield,
 	-- A frozen lake: hard ice to walk on (Stone in the rules, nothing burns), open water at two corners of the shore.
 	ground = function(x: number, z: number): string return if (x - 6) ^ 2 + (z - 24) ^ 2 < 6 or (x - 25) ^ 2 + (z - 7) ^ 2 < 6 then "Pool" else "Stone" end,

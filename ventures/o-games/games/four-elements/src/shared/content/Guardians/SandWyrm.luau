@@ -2,7 +2,7 @@
 -- The Sand Wyrm: travels under the sand and comes up where the sand ripples. Its eruptions cannot reach anyone on
 -- the stone islands, and it swallows one of the four islands in each phase. It can be hit only while it is up.
 -- Source: plan/modes.md. Owner: Guardian Fights (stream 10).
-local ISLANDS = { { x = 24, z = 24, radius = 9 }, { x = -24, z = 24, radius = 9 }, { x = -24, z = -24, radius = 9 }, { x = 24, z = -24, radius = 9 } }
+local ISLANDS = { { n = 1, x = 24, z = 24, radius = 9 }, { n = 2, x = -24, z = 24, radius = 9 }, { n = 3, x = -24, z = -24, radius = 9 }, { n = 4, x = 24, z = -24, radius = 9 } }
 
 local function islands(b: any): { any }
 	if not b.data.islands then b.data.islands = table.clone(ISLANDS); b.data.eaten = 0 end
@@ -41,7 +41,7 @@ local swallow = {
 	on = { land = function(b: any)
 		local i = table.remove(islands(b), b.data.chosen) :: any
 		b.data.eaten += 1
-		b:say("island", { x = i.x, z = i.z, radius = i.radius })
+		b:say("island", { n = i.n, x = i.x, z = i.z, radius = i.radius })
 	end },
 }
 local function with(a: any, more: any): any
@@ -55,13 +55,9 @@ local part = { id = "Quicksand", hit = { kind = "circle", range = 0, radius = 12
 local hunt = with(furrow, { id = "FurrowTheFar", aim = "far", count = 1, delay = 1.2 })
 
 return {
-	id = "SandWyrm", name = "Sand Wyrm", element = "Earth", size = 5, walk = 0, reach = 50, 
-	-- Dunes with four stone islands.
-	ground = function(x: number, z: number): string
-		local px, pz = (x - 15.5) * 4, (z - 15.5) * 4
-		for _, i in ISLANDS do if (px - i.x) ^ 2 + (pz - i.z) ^ 2 <= i.radius ^ 2 then return "Stone" end end
-		return "Sand"
-	end,
+	id = "SandWyrm", name = "Sand Wyrm", element = "Earth", size = 5, walk = 0, reach = 50, islands = ISLANDS,
+	-- Sand everywhere: the stone islands are part of the place, because each can sink.
+	ground = function(): string return "Sand" end,
 	phases = {
 		{ untilHealth = 0.66, hint = "guardians.SandWyrm1", y = -20, attacks = { erupt, spit, swallow, lash }, champion = { with(erupt, { id = "FalseRipple", count = 3, delay = 0.95 }) }, group = { hunt, sweep } },
 		{ untilHealth = 0.33, hint = "guardians.SandWyrm2", y = -20, attacks = { furrow, tide, erupt, spit, swallow }, champion = { with(spit, { id = "SandRain", aim = "random", marks = 7, count = 2, follow = nil }) }, group = { part, hunt } },
