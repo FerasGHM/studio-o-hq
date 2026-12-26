@@ -5,9 +5,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Net = require(Shared.api.Net)
 local Push = require(Shared.body.Push) -- registers the collision groups the practice rings use
-local Rules = require(Shared.content.Market)
 local Server = script.Parent.Parent
-local Actions = require(Server.common.Actions)
 local Boot = require(Server.common.Boot)
 local Data = require(Server.common.Data)
 local Queue = require(script.Parent.queue.Queue)
@@ -21,13 +19,6 @@ Queue.start()
 Chapters.start(Queue.party)
 Guardians.start(Queue.party)
 Spots.start()
--- Everyone sees an emote, so the server checks that it is owned.
-Actions.on("emote", function(p, id)
-	local d = Data.get(p)
-	if not d or not Rules.owns(d, id) then return false end
-	Net.Lobby:FireAllClients("emote", { userId = p.UserId, id = id })
-	return true
-end)
 -- Players walk through each other: thirty of them share one plaza.
 local function body(p: Player)
 	p.CharacterAdded:Connect(Push.group)

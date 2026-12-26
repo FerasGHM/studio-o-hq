@@ -537,6 +537,7 @@ local handlers: { [string]: (any) -> () } = {
 		yours = true
 		local floor = rootOf(e.id) and levelAt((rootOf(e.id) :: BasePart).Position) or match.origin.Y
 		if Show.finisher and Show.finisher(e, match.fighters[e.from].model, f.model, floor) then
+			Hud.watching(true) -- nothing left to press
 			Hud.banner("K.O.", Ui.GOLD, 2.4)
 			Sfx.play("ko")
 			Sfx.music(nil)

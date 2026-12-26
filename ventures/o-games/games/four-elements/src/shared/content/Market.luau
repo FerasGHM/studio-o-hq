@@ -45,9 +45,10 @@ function Market.bought(d: P, id: string): boolean
 	if l.from == "vip" then return d.passes.vip == true end -- lasts as long as the pass does
 	return d.looks.owned[id] == true
 end
--- What they may wear now. In the private test version that is every look, like every skill (content/Testing).
--- A player's own copy of the save has no receipts, and carries `tester` only where testing is open.
-function Market.testing(d: P): boolean return d.tester ~= nil and d.tester.on == true and (Testing.open or d.receipts == nil) end
+-- What they may wear now. In the private test version that is every look (content/Testing),
+-- from the start: the ALL POWERS button is about skills only. A player's own copy of the save has no receipts, and
+-- carries `tester` only where testing is open.
+function Market.testing(d: P): boolean return Testing.open or d.receipts == nil and d.tester ~= nil end
 function Market.owns(d: P, id: string): boolean
 	return Market.bought(d, id) or Looks.ById[id] ~= nil and Market.testing(d)
 end

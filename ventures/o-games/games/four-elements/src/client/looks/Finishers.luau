@@ -404,6 +404,8 @@ function Finishers.free()
 	for _, t in stands do t.stop() end
 	table.clear(stands)
 end
+-- The loser is wanted again (an emote after the match): its own body comes back.
+function Finishers.back(m: Model) if gone[m] then Finishers.free() end end
 function Finishers.play(id: string, winner: Model, loser: Model, floor: number): boolean
 	local f = ALL[id]
 	local root, by = loser:FindFirstChild("HumanoidRootPart") :: BasePart?, winner:FindFirstChild("HumanoidRootPart") :: BasePart?
