@@ -165,7 +165,8 @@ local function react(model: Model, r: Rig): boolean
 	perform(r, act.foe, 0.02)
 	local to = root.CFrame:VectorToObjectSpace((from.Position - root.Position) * Vector3.new(1, 0, 1))
 	if to.Magnitude > 0.1 then r.turn = math.atan2(-to.X, -to.Z) end
-	r.pinAt, r.pin = root.Position + r.led, act.stop or 0.1
+	-- Held where it is drawn, which in the middle of another throw is not where that throw would end.
+	r.pinAt, r.pin = root.Position + r.led + r.slip, act.stop or 0.1
 	return true
 end
 
