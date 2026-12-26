@@ -175,4 +175,203 @@ Cine.add("Inferno", {
 		{ 2.2, function(s: Set) ruin(s, 7) end },
 	},
 })
+
+---------------------------------------------------------------- Sunfall
+-- He goes up and holds a sun over his head. The enemy has to catch it, and is pressed into the
+-- floor under it until he comes down through the middle.
+local SUN = 8.5
+Cine.add("Sunfall", {
+	length = 2.8, beats = { 1.9, 2.5 }, stand = 34,
+	rise = { { 0, 0 }, { 1, 15 }, { 2.5, 0 } }, lift = { { 0, 0 }, { 2.8, 0 } },
+	path = function(who, t, s)
+		if who == "victim" then return Vector3.zero end
+		if t < 0.2 then return Vector3.zero end
+		if t < 2.26 then return V(0, 15 * out(span(t, 0.2, 0.95)) + 1.6 * span(t, 1.62, 2.1), 0) - s.dir * 1.5 * smooth(span(t, 1.3, 1.6)) end
+		local reach = (s.b - s.a) * FLAT - s.dir * 2.2
+		local k = span(t, 2.26, 2.5)
+		return (-s.dir * 1.5):Lerp(reach, k) + V(0, 16.6 * (1 - k ^ 1.8), 0)
+	end,
+	caster = { { 0, 0.2, act = "SunfallRise" }, { 1.24, 0.38, act = "SunfallThrow" } },
+	victim = { { 0, 1.9, act = "SunfallCaught" } },
+	shots = {
+		{ t = 0, cam = function(k, s) -- he leaves the floor
+			return s.a + s.side * (8 - k) + s.dir * (1 + 2 * k) + V(0, 1, 0), s.from() + V(0, 0.6, 0), 4, -6 + 3 * k
+		end },
+		{ t = 0.6, cam = function(k, s) -- the one below, and what stands over him
+			return s.b + s.dir * (12 + 1.5 * k) + s.side * (5.5 - 2 * k) + V(0, 1.1, 0), mix(s.a, s.b, 0.4) + V(0, 13 + 3 * k, 0), 22, 6 - 5 * k
+		end },
+		{ t = 1.28, cam = function(k, s) -- his face, before he lets it go
+			return s.from() + s.dir * (6 - 0.8 * k) + s.side * 2.4 - V(0, 1.2, 0), s.from() + V(0, 1.4, 0), -10, 7
+		end },
+		{ t = 1.58, cam = function(k, s) -- past his shoulder, all the way down
+			return s.from() - s.dir * (5 + k) + s.side * 15 + V(0, 2, 0), mix(s.from(), s.b, 0.35 + 0.4 * k) + V(0, 2, 0), 18, -8 + 4 * k
+		end },
+		{ t = 1.84, cam = function(k, s) -- under it with the one who holds it
+			return s.b + s.side * (10.5 - 1.5 * k) + s.dir * (4 - 3 * k) + V(0, 1.5, 0), s.b + V(0, 4.6 - 1.4 * k, 0), 6, 5 - 4 * k
+		end },
+		{ t = 2.28, cam = function(k, s) -- and he comes after it
+			return s.b + s.side * 19 - s.dir * 6 + V(0, 2.2, 0), s.b + V(0, 10 - 5 * k, 0), 14, -4
+		end },
+		{ t = 2.48, cam = function(k, s)
+			return s.b + s.side * (12 + 12 * out(k)) - s.dir * 6 + V(0, 1.6 + 3.4 * k, 0), s.b - s.dir + V(0, 2.4 + 2 * k, 0), 12 - 4 * k, 3 * (1 - k)
+		end },
+	},
+	acts = {
+		{ 0, function(s: Set)
+			s.bag.look = Palette.of("Fire", s.caster)
+			Sfx.play("FireGather", s.a, 0.7)
+			Fire.stream(s.bag.look, s.caster, "RightFoot", 0.6, 1.1, -Vector3.yAxis)
+		end },
+		{ 0.34, function(s: Set)
+			local look = s.bag.look
+			local sun = Grand.sun("Fire", SUN)
+			s.bag.sun = sun
+			Sky.veil(look.ink[4], 0.14, 0.5, 1.9, 0.6)
+			Sky.dim(0.12, 1.4, 0.2)
+			Tempo.run(2.2, function(k)
+				local t = 0.34 + k * 2.2
+				if s.bag.sun ~= sun then return end
+				local size = out(span(t, 0.34, 1.25)) * (1 - 0.42 * span(t, 1.66, 1.88)) * (1 - 0.55 * span(t, 2.3, 2.5))
+				local r = SUN * size
+				local over = s.from() + V(0, 3.4 + r, 0) - s.dir * 2.4 * smooth(span(t, 1.36, 1.56))
+				-- resting on his hands, lower and lower
+				local held = s.b + V(0, 5.4 + r - 3.8 * smooth(span(t, 2, 2.46)), 0)
+				local jolt = if t > 1.9 then V(math.random() - 0.5, 0, math.random() - 0.5) * 0.4 else Vector3.zero
+				sun.set(over:Lerp(held, span(t, 1.62, 1.9) ^ 1.7) + jolt, size)
+			end)
+			for i = 0, 5 do
+				Tempo.after(i * 0.13, function()
+					Wind.arc(look, CFrame.new(s.from() + V(0, 9, 0)) * CFrame.Angles(i * 0.9, i * 1.7, 0), { r0 = 17, r1 = 6, from = i / 6, sweep = 0.4, spin = 1.4, wide = 1.4, time = 0.4, dark = i % 2 == 1 }, function() return CFrame.new(s.from() + V(0, 9, 0)) * CFrame.Angles(i * 0.9, i * 1.7, 0) end)
+				end)
+			end
+		end },
+		{ 1.62, function(s: Set) Sfx.play("dash", s.b, 0.5); Sfx.play(s.bag.look.sound.rush, s.b, 0.6); Shake.kick(0.7) end },
+		{ 1.9, function(s: Set)
+			local look = s.bag.look
+			Sfx.play(look.sound.crack, s.b, 0.6); Sfx.play("EarthUlt", s.b, 1.1)
+			Grand.shock(CFrame.new(s.b + V(0, 0.5, 0)) * UPWARD, "Fire", 44, 0.45)
+			Scars.crack(facing(s.b, s.dir), 9, 7, 360)
+			Fire.scorch(look, s.b, 5)
+			Wind.dust(look, CFrame.new(s.b + V(0, 0.4, 0)) * UPWARD, 12, 3, 44, 86, 0.9)
+			Shake.kick(1.2)
+			-- the floor goes down with him, a ring at a time
+			for i = 1, 4 do
+				Tempo.after(i * 0.12, function()
+					local a = facing(s.b, s.dir) * CFrame.Angles(0, i * 2.4, 0)
+					for _, x in { 0, math.pi } do local q = a * CFrame.Angles(0, x, 0); Scars.slab((q * CFrame.new(0, 0, -3.4 - i * 0.4)).Position, q.LookVector, 2.6, 0.8) end
+					Wind.dust(look, CFrame.new(s.b + V(0, 0.3, 0)) * UPWARD, 4, 2, 30, 86, 0.6)
+					Shake.kick(0.35)
+				end)
+			end
+		end },
+		{ 2.28, function(s: Set)
+			Sfx.play("dash", s.b, 0.7)
+			Fire.stream(s.bag.look, s.caster, "RightFoot", 0.2, 1.4, Vector3.yAxis)
+			local at, look = s.from(), s.bag.look
+			Wind.arc(look, CFrame.new(at) * UPWARD, { r0 = 1.5, r1 = 6, from = 0, sweep = 0.86, spin = 0.6, wide = 0.8, time = 0.26 })
+		end },
+		{ 2.5, function(s: Set)
+			if s.bag.sun then s.bag.sun.stop(); s.bag.sun = nil end
+			ruin(s, 9)
+			Tempo.after(0.06, function() Fire.column(s.bag.look, s.b, 3, 20, 0.5) end)
+		end },
+	},
+	stop = function(s) if s.bag.sun then s.bag.sun.stop(); s.bag.sun = nil end end,
+})
+
+---------------------------------------------------------------- Firebird
+-- The wings are his and he is in them: out past the enemy, over and back, up through him from
+-- below, a breath against the sky, and straight down.
+-- { time, along the ground from the enemy, height of his chest }; the first two count from where he stands
+local FLIGHT = { { 0, 0, 3 }, { 0.2, -2.5, 4.2 }, { 0.4, -1.4, 3.4 }, { 0.54, 11, 6 }, { 0.66, 14, 12 }, { 0.78, 9, 15.5 }, { 0.9, 1.6, 11 }, { 1.04, -11, 7.5 }, { 1.16, -14, 4 }, { 1.28, -8, 3 }, { 1.4, -1, 9 }, { 1.6, 0, 23 }, { 1.76, -2.5, 29 }, { 2.04, -3, 30 }, { 2.14, -1.5, 23 }, { 2.3, -2, 2.8 }, { 2.6, -2.2, 2.8 } }
+local function flight(t: number, s: Set): Vector3
+	local i = 1
+	while FLIGHT[i + 2] and t > FLIGHT[i + 1][1] do i += 1 end
+	local function at(n: number): Vector3
+		local x = FLIGHT[math.clamp(n, 1, #FLIGHT)]
+		local from = if x[1] < 0.3 then s.a else s.b
+		return V(from.X, s.a.Y, from.Z) + s.dir * x[2] + V(0, x[3], 0)
+	end
+	local a, b = FLIGHT[i][1], FLIGHT[i + 1][1]
+	local u = span(t, a, b)
+	-- into the floor in a straight line, and no further
+	if a >= 2.04 then return at(i):Lerp(at(i + 1), if a < 2.3 and a >= 2.14 then u ^ 1.2 else u) end
+	return through({ at(i - 1), at(i), at(i + 1), at(i + 2) })((1 + u) / 3)
+end
+Cine.add("Firebird", {
+	length = 2.6, beats = { 0.4, 0.9, 1.4, 2.3 }, stand = 36,
+	rise = { { 0, 0 }, { 1.8, 28 }, { 2.3, 0 } }, lift = { { 0, 0 }, { 1.7, 20 }, { 2.3, 0 } },
+	path = function(who, t, s)
+		if who == "caster" then return flight(t, s) - s.a - V(0, 3 * (1 - span(t, 2.2, 2.32)) + 2.8 * span(t, 2.2, 2.32), 0) end
+		if t < 0.4 then return Vector3.zero end
+		if t < 0.9 then return V(0, 7.4 * out(span(t, 0.42, 0.88)), 0) + s.dir * 2.5 * math.sin(span(t, 0.4, 0.9) * math.pi) end
+		if t < 1.4 then local k = span(t, 0.9, 1.4); return V(0, 7.4 + 3 * math.sin(k * math.pi) * (1 - k) , 0) - s.dir * 2 * math.sin(k * math.pi) end
+		if t < 1.68 then return V(0, 7.4 + 13 * out(span(t, 1.4, 1.68)), 0) end
+		if t < 2.14 then return V(0, 20.4 + 0.6 * math.sin(span(t, 1.68, 2.14) * math.pi), 0) end
+		return V(0, 20.4 * (1 - span(t, 2.14, 2.3) ^ 1.2), 0)
+	end,
+	caster = { { 0, 0.4, act = "FirebirdFlight" } },
+	victim = { { 0, 0.4, act = "FirebirdCaught" } },
+	shots = {
+		{ t = 0, cam = function(k, s) -- it opens its wings and comes past the lens
+			return s.b + s.side * (8.5 - k) - s.dir * (1 - 3 * k) + V(0, 1.2, 0), mix(s.from() + V(0, 0.6, 0), s.to(), k * 0.7), 12, -6 + 3 * k
+		end },
+		{ t = 0.5, cam = function(k, s) -- the whole ring it flies
+			local a = -0.3 + 0.55 * k
+			return s.b + (s.side * math.cos(a) + s.dir * math.sin(a)) * (24 - 5 * k) + V(0, 4.5 + 2 * k, 0), mix(s.b + V(0, 8.5, 0), s.to(), 0.4 + 0.3 * k), 10, 6 - 8 * k
+		end },
+		{ t = 1.36, cam = function(k, s) -- up with the two of them
+			return s.to() + s.side * (10 + 3 * k) - s.dir * 4 - V(0, 4, 0), s.to() + V(0, 1, 0), 10, -5
+		end },
+		{ t = 1.7, cam = function(k, s) -- face to face, both wings open across the sky
+			return s.b + s.dir * (9.5 - 2 * k) + s.side * 1.5 + V(0, 25.5, 0), s.from() + V(0, 0.6, 0), 14, 3 * k
+		end },
+		{ t = 2.05, cam = function(k, s)
+			return s.b + s.side * 21 - s.dir * 5 + V(0, 2.2, 0), s.b + V(0, 14 - 9 * k, 0), 18, -4
+		end },
+		{ t = 2.28, cam = function(k, s)
+			return s.b + s.side * (11 + 9 * out(k)) - s.dir * 5 + V(0, 1.5 + 4 * k, 0), s.b - s.dir + V(0, 2.2 + 1.2 * k, 0), 12 - 4 * k, 3 * (1 - k)
+		end },
+	},
+	acts = {
+		{ 0, function(s: Set)
+			local look = Palette.of("Fire", s.caster)
+			s.bag.look = look
+			Sky.veil(look.ink[4], 0.1, 0.1, 2.3, 0.7)
+			Sfx.play("FireUlt", s.a, 1.25)
+			Grand.bird("Fire", function(k) return flight(k * 2.28, s) end, 2.28, 0.85)
+		end },
+		{ 0.4, function(s: Set)
+			local look = s.bag.look
+			blow(s, s.dir, 0.05, 1.7, 5)
+			Fire.scorch(look, s.b, 3.4)
+			for i = -1, 1 do local a = facing(s.b, s.dir) * CFrame.Angles(0, i * 0.8, 0); Scars.slab((a * CFrame.new(0, 0, -3)).Position, a.LookVector, 2.6, 0.75) end
+			Wind.dust(look, facing(s.b + V(0, 0.4, 0), s.dir + V(0, 0.4, 0)), 7, 2.4, 34, 40, 0.7)
+		end },
+		{ 0.9, function(s: Set) blow(s, (-s.dir - V(0, 0.4, 0)).Unit, 0.05, 1.6, 4) end },
+		{ 1.4, function(s: Set) blow(s, (V(0, 1, 0) + s.dir * 0.2).Unit, 0.06, 2, 5) end },
+		{ 1.74, function(s: Set) Sfx.play(s.bag.look.sound.inhale, s.from(), 0.7) end },
+		{ 2.06, function(s: Set)
+			Sfx.play("dash", s.b, 0.5); Sfx.play(s.bag.look.sound.rush, s.b, 0.7)
+			Fire.stream(s.bag.look, s.caster, "RightFoot", 0.22, 1.4, Vector3.yAxis)
+		end },
+		{ 2.3, function(s: Set)
+			ruin(s, 8)
+			-- the wings go on without him, burnt into the floor
+			local look = s.bag.look
+			Tempo.after(0.06, function()
+				for _, w in { -1, 1 } do
+					local go = (s.side * w - s.dir * 0.25).Unit
+					for i = 1, 4 do
+						local at = s.b + go * (4 + i * 3.6) - s.dir * i * i * 0.22
+						Tempo.after(i * 0.035, function()
+							Fire.scorch(look, at, 2.6 - i * 0.35, 4.6, go)
+							Fire.tongue(look, facing(at, (go * 0.8 + V(0, 1, 0)).Unit), 7 - i, 2.4 - i * 0.3, 0.4, 0.01)
+						end)
+					end
+				end
+			end)
+		end },
+	},
+})
 return Cine

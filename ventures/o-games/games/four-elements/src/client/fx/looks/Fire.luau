@@ -542,5 +542,59 @@ return function(Epic: any)
 		end
 	end
 
+	START.Sunfall = function(model, root, dir, time)
+		call("Sunfall", model, root, dir, time, 0.6)
+		-- a first small sun between his palms
+		local sun = Grand.sun("Fire", 0.32)
+		Tempo.run(time, function(k)
+			local at = (limb(model, "RightHand") + limb(model, "LeftHand")) / 2 + V(0, 0.2, 0)
+			sun.set(at, if k < 0.75 then math.min(1, k * 2) else math.max(0, 1 - (k - 0.75) * 6))
+		end, sun.stop)
+	end
+	LOOK.Sunfall = function(c)
+		local look = Palette.of("Fire", c.model)
+		Aura.surge(c.model, 1.6)
+		Fire.crown(look, c.foot.Position, 2, 7, 6, 2, 0.4, 0.9)
+		Fire.scorch(look, c.foot.Position, 3.4)
+		Grand.shock(CFrame.new(c.foot.Position + V(0, 0.4, 0)) * UPWARD, "Fire", 30, 0.45)
+		Scars.crack(c.foot, 7, 6, 360)
+		Wind.dust(look, CFrame.new(c.foot.Position + V(0, 0.4, 0)) * UPWARD, 10, 3, 34, 84, 0.9)
+		-- caught nobody: it falls all the same, on empty ground
+		Tempo.after(0.16, function()
+			if Cine.active() then return end
+			local at = (c.foot * CFrame.new(0, 0, -11)).Position
+			local sun = Grand.sun("Fire", 4)
+			Tempo.run(0.34, function(k) sun.set(at + V(0, 34 * (1 - k * k) + 2, 0), math.min(1, k * 3)) end, function()
+				sun.stop()
+				column(look, at, 4, 16, 0.5)
+				Fire.scorch(look, at, 7)
+				Scars.crack(facing(at, c.cf.LookVector), 10, 6, 360)
+				Grand.shock(CFrame.new(at + V(0, 0.5, 0)) * UPWARD, "Fire", 44, 0.5)
+				Sfx.play("EarthUlt", at, 1)
+				if yours(c.model) then Shake.kick(1.2) end
+			end)
+		end)
+	end
+	START.Firebird = function(model, root, dir, time)
+		call("Firebird", model, root, dir, time, 0.34)
+		local look = Palette.of("Fire", model)
+		for _, name in { "RightLowerArm", "LeftLowerArm" } do Fire.stream(look, model, name, time, 0.7, (V(0, 0.5, 0) - dir).Unit) end
+	end
+	LOOK.Firebird = function(c)
+		local look = Palette.of("Fire", c.model)
+		local dir = c.cf.LookVector
+		Aura.ghosts(c.model, 6)
+		Fire.fan(look, facing(c.foot.Position + V(0, 0.8, 0), (V(0, 0.5, 0) - dir).Unit), 4, 34, 6, 2, 0.3)
+		Fire.scorch(look, c.foot.Position, 3)
+		Scars.crack(c.foot, 6, 5, 360)
+		-- the wings are his; without a catch they carry on alone and up
+		local last = c.root.Position
+		Grand.bird("Fire", function(k)
+			if k < 0.45 then if c.root.Parent then last = c.root.Position end; return last end
+			local u = (k - 0.45) / 0.55
+			return last + dir * 34 * u + V(0, 34 * u * u, 0)
+		end, 1, 0.8)
+	end
+
 	return { LOOK = LOOK, AIR = AIR, START = START, LAND = LAND, STOPPED = STOPPED }
 end
