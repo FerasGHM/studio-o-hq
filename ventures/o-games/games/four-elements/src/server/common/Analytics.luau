@@ -135,7 +135,10 @@ function Analytics.leaving(p: Player)
 end
 
 -- Watches every save from here on: the first-visit milestones, and Essence earned and spent.
+local started = false
 function Analytics.start()
+	if started then return end
+	started = true
 	local Data = require(script.Parent.Data) -- here, not above: Data may itself report events
 	Data.onChange(function(p, d)
 		local new, old = Measure.mark(d), marks[p]
