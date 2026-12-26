@@ -12,6 +12,10 @@ Asked for by Feras on 8 Dec 2026: every day, 50 new game ideas and 20 new app id
 1. **Trend check (15 min):** web searches for what's rising on CrazyGames/Poki and in app grossing charts. crazygames.com and poki.com are blocked from cloud Bash, so use WebFetch or WebSearch.
 2. **Generate:** 50 original game concepts and 20 app concepts, each one sentence. No clones: name, mechanic and look must pass "is this a clone?" against the benchmarks.
 3. **Score games** 1-5 on Hook, Originality, Depth, Clip, Build feasibility and Trend. Pass = total >= 22, Originality >= 3 and Build >= 3. Every cut gets a one-line reason.
+   - **Taste bar (filter review, 26 Dec; widened the same day):** Feras likes two games so far, and each sets a reference. A pass also needs at least 2 of the 4 traits of EITHER one:
+     - *Echo Pip* (the sonar bat web game): a cute creature, an atmospheric world, one-touch control, acting on what you can't see.
+     - *The four-element Roblox fighter* (his own idea): epic, godly combat spectacle; a power fantasy; a build choice of skills and ultimates (he wants 1 ultimate and 3 skills); elemental powers.
+     Say in the reason which reference and traits it matches. Add a reference only when Feras says he likes a game. The 30-point score measures craft, not whether the owner would play it (playbooks/games/README.md, 25 Dec lesson).
    - Score with the games playbook in mind. Depth means a 10+ minute session, which is CrazyGames' playtime benchmark. Clip includes how the cover thumbnail would do, since click-through is now scored. Build includes whether the game works in portrait 390x844.
 4. **Filter apps** on four tests, all of which must hold:
    - paying demand proven with a source;
@@ -29,7 +33,7 @@ Asked for by Feras on 8 Dec 2026: every day, 50 new game ideas and 20 new app id
    Run physics on a fixed 1/60 s step so play matches the bot.
 6. **App business case** for each app survivor, per the template. A clean-context Auditor subagent checks the sources and facts before it goes to Feras. Apply the fixes.
 7. **Publish** `ideas/<date>/` (ideas.json, index.html, previews/) as one artifact ("Idea run <d Mon>"). Commit to the repo on a branch and open a PR.
-8. **Brief Feras in chat**, short: the survivors with one line each on why, the board link, and the GM's pick of which (if any) is catchy enough to build. Lead with the outcome. No docs.
+8. **Brief Feras in chat**, short, games only while O Apps is parked (24 Dec focus decision; the app list stays in the data): the survivors with one line each on why, the board link, and the GM's pick of which (if any) is catchy enough to build. Lead with the outcome. No docs.
 
 ## Bar for "build it"
 A survivor is promoted to a real build only when the GM judges it truly catchy: the preview is fun in the first 10 seconds, and the thumbnail and clip would stop a scroll. It also must not overlap a game in build or in test. Promotion follows the O Games plan (quality bar, Auditor gate). Nothing gets promoted just to fill the cadence. Build slots are capped at 2 (GM planning, 11 Dec 2026). Survivors join a ranked queue, and the top scorer is promoted when a slot frees. A promoted game's design file must cite the games playbook lessons it applies, which the Auditor checks at gate 1.

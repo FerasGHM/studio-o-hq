@@ -1,0 +1,830 @@
+{
+ "date": "2026-12-26",
+ "trend_note": "The 25 Dec scan found no trend change: the CrazyGames holiday pause runs to 10 Jan and the new-developer limits (one game in review at a time) are now in its FAQ. The 26 Dec filter review added a taste bar: Echo Pip is the only built game Feras likes, so each idea is also checked against its four traits (a cute creature, an atmospheric world, one-touch control, acting on what you can't see). Today's list leans into those traits. New ideas were checked against all earlier names, pitches and the queue's mechanics, including Pounce.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3. Taste bar (from 26 Dec): a pass must also have at least 2 of Echo Pip's 4 traits (cute creature, atmospheric world, one-touch control, acting on what you can't see).",
+ "app_rule": "Pass only if all hold: paying demand proven with a source, buildable to the market bar, money reaches us (web via Gumroad/Paddle, not Paddle's prohibited list), a marketing route we can run, and no free incumbent doing the core job.",
+ "games": [
+  [
+   "Sleepwalker",
+   "A child sleepwalks through a dark house. You can't touch them, only place sounds (a music box, a squeaky toy) that they turn toward, steering them back to bed past stairs and open doors.",
+   [
+    4,
+    4,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "21/30. Fresh indirect-steering verb and three of Echo Pip's four traits (cute lead, night atmosphere, one tap). Cut on trend, plus a child walking toward hazards is a portal-review and tone risk. Re-angle with an animal lead."
+  ],
+  [
+   "Sea Turtle Dash",
+   "Hatchlings race to the sea by moonlight while beach-hotel lights pull them the wrong way and crabs lurk in the dark.",
+   [
+    4,
+    3,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "21/30. Strong cover and a real-world hook, but at heart it's a dodge runner, and hatchling-dash games already exist on app stores."
+  ],
+  [
+   "Starling Cloud",
+   "Steer a murmuration of starlings as one shape at sunset; stretch it thin to slip past a falcon or bunch it to scare it off.",
+   [
+    4,
+    3,
+    3,
+    5,
+    3,
+    2
+   ],
+   "cut",
+   "20/30. Gorgeous clip, but a flock of hundreds is costly on low-end devices and it plays like a swarm dodger."
+  ],
+  [
+   "Penguin Huddle",
+   "In a blizzard, tap the coldest penguin on the edge of a huddle to shuffle it inward before anyone freezes.",
+   [
+    3,
+    4,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "20/30. Original and cute, but it is a rotation-management loop with little skill ceiling."
+  ],
+  [
+   "Squirrel Cache",
+   "Bury nuts in autumn while jays watch, then dig them up from memory in winter after snow hides everything. Bury where the jays can't see.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Clever two-phase memory game, but slow and hard to show in a 10-second clip."
+  ],
+  [
+   "Seal Breath Hole",
+   "A seal swims under sea ice in the dark; faint light through thin ice marks breathing holes. Surface before your breath runs out.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Atmospheric, but a dark under-ice flyer overlaps Echo Pip's look and loop."
+  ],
+  [
+   "Snowfall Tracks",
+   "Follow a lost pup's paw prints across a snowfield before fresh snow fills them in.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Nice fading-trail rule, but snow-hunt themes now overlap Pounce in the queue."
+  ],
+  [
+   "Hummingbird Hover",
+   "Hold to hover a hummingbird at flowers; drink until full, then dart away before a wasp arrives.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Hold-to-hover overlaps Puff and Hot Air Post."
+  ],
+  [
+   "Otter Raft",
+   "Two otters sleep holding hands while currents tug them apart. Tap to tighten their grip, but squeezing too long wakes them.",
+   [
+    3,
+    4,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Adorable and original, but one meter to manage gives no depth."
+  ],
+  [
+   "Tadpole to Frog",
+   "A tadpole grows legs as it eats; leave the pond before it dries out, but legs make you a slow swimmer.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Good growth trade-off, but the growth-swimmer loop is close to Puff's size rule."
+  ],
+  [
+   "Night Bobber",
+   "At night, watch your fishing bobber; fish nibble to fake you out. Strike only on the real bite.",
+   [
+    3,
+    3,
+    2,
+    3,
+    5,
+    2
+   ],
+   "cut",
+   "18/30. Clean read-the-signal idea, but a single-screen fishing toy has no depth."
+  ],
+  [
+   "Cuttlefish Flash",
+   "Flash colour patterns across a cuttlefish's skin to hypnotise crabs; the pattern must match each crab's rhythm.",
+   [
+    3,
+    4,
+    2,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. Striking look, but it plays as Simon-style pattern matching."
+  ],
+  [
+   "Schr\u00f6dinger's Kitten",
+   "A kitten hops between boxes whenever you look away; open boxes to find it, but each look freezes only the boxes you watch.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "18/30. Original rule, but hard to grasp in 10 seconds and box games repeat."
+  ],
+  [
+   "Caterpillar Cocoon",
+   "Eat leaves to grow, then spin a cocoon before the first frost; spinning too early makes a small butterfly.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Pleasant arc, but a one-decision timer game."
+  ],
+  [
+   "Spore Drift",
+   "A mushroom spore rides the forest air; brush past ferns to change course and land on rotting logs to sprout.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Drifter genre with weak stakes."
+  ],
+  [
+   "Snowflake Landing",
+   "Guide a single snowflake to land on a child's mitten; touching other flakes makes you heavier.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Calm and pretty, but a slow drifter."
+  ],
+  [
+   "Kiwi Sniff",
+   "A kiwi's nostrils are at its beak tip: sniff scent clouds rising from the ground to find worms at night.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Hidden prey revealed by signals overlaps Pounce."
+  ],
+  [
+   "Owl Glide",
+   "An owl glides silently over meadows; flapping is loud and warns the voles.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Overlaps Pounce's hunt-by-ear loop."
+  ],
+  [
+   "Platypus Sense",
+   "With eyes shut underwater, a platypus feels electric sparks from shrimp in the mud.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Same signal-hunt rule as Pounce."
+  ],
+  [
+   "Bumblebee Nap",
+   "A bumblebee must reach a flower before it closes at dusk, or sleep out in the cold.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Race-the-clock flyer."
+  ],
+  [
+   "Lyrebird Mimic",
+   "Copy forest sounds back in order to win a mate.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Simon in feathers; Originality 2 and audio-led."
+  ],
+  [
+   "Ant Lion Pit",
+   "Dig a sand pit, then flick sand at ants that tumble in.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Passive waiting."
+  ],
+  [
+   "Hare in White",
+   "A snow hare freezes still whenever a hawk's shadow passes; move only under falling snow.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Red-light-green-light timing; Originality 2."
+  ],
+  [
+   "Lamb Bell",
+   "Find a lost lamb in the hills by the direction of its bell.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Audio-led and the herding theme repeats."
+  ],
+  [
+   "Dandelion Puff",
+   "Blow a dandelion head and steer the seeds to bare patches of soil.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Pretty, but a single-throw toy."
+  ],
+  [
+   "Raven Decoy",
+   "A raven fakes food caches when other ravens watch, then hides the real one.",
+   [
+    3,
+    4,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Same deception idea as Squirrel Cache, weaker."
+  ],
+  [
+   "Chick Hatch",
+   "Peck out of an egg in the right rhythm before the hen returns.",
+   [
+    2,
+    3,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. One-screen tapper."
+  ],
+  [
+   "Moon Moth",
+   "A luna moth flies toward the moon while porch lights pull it off course.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Moths are Echo Pip's food, and pull-steering repeats."
+  ],
+  [
+   "Tortoise Race",
+   "A tortoise beats a hare by never stopping; plan a steady route while the hare naps.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Fable skin; tortoise used yesterday."
+  ],
+  [
+   "Mushroom Ring",
+   "Dance in a fairy ring at moonrise; each step lights a mushroom in a pattern.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Pattern-stepping toy."
+  ],
+  [
+   "Sloth Nap Spot",
+   "Find the shadiest branch before the midday heat.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Slow, and sloth was used yesterday."
+  ],
+  [
+   "Wind Chime Sail",
+   "Wind chimes ring to show gusts; trim a toy boat's sail to cross a pond.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Wind Chime came before."
+  ],
+  [
+   "Cave Diver Line",
+   "Lay a guide line through a flooded cave, then follow it back blind through silt.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Dark cave overlaps Echo Pip."
+  ],
+  [
+   "Bear Den Dream",
+   "A hibernating bear's dreams: dodge nightmares to keep it asleep until spring.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Dream-dodger with a weak link to the theme."
+  ],
+  [
+   "Puffer Parade",
+   "Lead a parade of baby ducks across a market square.",
+   [
+    2,
+    1,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Duckling Line came before; Originality 1."
+  ],
+  [
+   "Lantern Snail",
+   "A glowing snail lights a path for lost ants.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Glow themes repeat."
+  ],
+  [
+   "Snowman Melt",
+   "Keep a snowman cool by shuffling it into shade as the sun moves.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Slow; snow themes saturated."
+  ],
+  [
+   "Robin Worm Tug",
+   "Tug worms from soft ground without snapping them.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Tug-meter toy."
+  ],
+  [
+   "Hot Cocoa Stack",
+   "Stack marshmallows on cocoa before they melt.",
+   [
+    2,
+    1,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Stacker; Originality 1."
+  ],
+  [
+   "Sled Dog Team",
+   "Steer a team of sled dogs where each dog pulls a different way.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Multi-rope physics is costly."
+  ],
+  [
+   "Icicle Drip",
+   "Drip water to grow icicles that bridge a gap for a mouse.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Slow growth puzzle."
+  ],
+  [
+   "Feather Float",
+   "Keep a feather in the air by blowing from below.",
+   [
+    2,
+    1,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Keepy-uppy genre."
+  ],
+  [
+   "Nightjar Hide",
+   "A nightjar on the forest floor must stay hidden as hikers pass.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Passive hiding."
+  ],
+  [
+   "Beetle Roll Home",
+   "A beetle rolls a crumb home over garden obstacles.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Scarab Dung Ball came before."
+  ],
+  [
+   "Moonlit Fox Cubs",
+   "Guide fox cubs back to the den at dawn.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Escort genre; fox now in the queue as Pounce."
+  ],
+  [
+   "Glass Frog",
+   "A see-through glass frog hides on leaves by matching their shade as a snake searches the canopy.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Colour-hide repeats Chameleon Hide."
+  ],
+  [
+   "Woolly Bear",
+   "A fuzzy caterpillar freezes solid in winter and thaws in spring; time the thaws to cross a frozen garden.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Odd, true fact, but a freeze/thaw timer with thin play."
+  ],
+  [
+   "Pika Haystack",
+   "A pika gathers flowers into haystacks before snow; pick routes that dodge weasels.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Gather-and-return loop."
+  ],
+  [
+   "Axolotl Nursery",
+   "Keep axolotl eggs cool by shading the tank as the sun moves.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Slow care toy; axolotl used yesterday."
+  ],
+  [
+   "Dormouse Snore",
+   "A dormouse snores through winter; keep its nest quiet by hushing noisy forest creatures.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Whack-a-mole under a cosy skin."
+  ]
+ ],
+ "apps": [
+  [
+   "New Year Budget Reset",
+   "Guided January budget reset.",
+   "cut",
+   "Free in YNAB trials, banking apps and templates."
+  ],
+  [
+   "Gym Class Pass Tracker",
+   "Tracks class-pack credits across gyms.",
+   "cut",
+   "Gym apps track their own credits; no payers."
+  ],
+  [
+   "Dry January Counter",
+   "Day counter and savings for Dry January.",
+   "cut",
+   "Free apps (Try Dry by Alcohol Change UK)."
+  ],
+  [
+   "Thank-You Card Writer",
+   "Writes thank-you notes after the holidays.",
+   "cut",
+   "Content generation is prohibited on Paddle; free chat tools do it."
+  ],
+  [
+   "Snow Day Alerts",
+   "Predicts school snow days.",
+   "cut",
+   "Free sites (Snow Day Calculator) own it."
+  ],
+  [
+   "Tax Receipt Folder",
+   "Organises receipts for tax season.",
+   "cut",
+   "Free in banking and accounting apps."
+  ],
+  [
+   "Freelance Year Review",
+   "Year summary of freelance income.",
+   "cut",
+   "Built into invoicing tools."
+  ],
+  [
+   "Wedding Vow Coach",
+   "Help writing wedding vows.",
+   "cut",
+   "Content generation is prohibited on Paddle."
+  ],
+  [
+   "Closet Declutter Planner",
+   "Plans a closet clear-out with resale prices.",
+   "cut",
+   "Free in Vinted and eBay flows."
+  ],
+  [
+   "Garden Seed Calendar",
+   "Sowing calendar by region.",
+   "cut",
+   "Free seed company calendars."
+  ],
+  [
+   "Bike Commute Logger",
+   "Logs commutes and CO2 saved.",
+   "cut",
+   "Free in Strava."
+  ],
+  [
+   "Medication Travel Letter",
+   "Doctor-letter templates for flying with medicines.",
+   "cut",
+   "Medical-adjacent risk; free templates."
+  ],
+  [
+   "Habit Streak Wallpaper",
+   "Lock-screen wallpaper that shows your streak.",
+   "cut",
+   "Wallpaper is a saturated category Apple names; web can't set lock screens."
+  ],
+  [
+   "Group Gift Pool",
+   "Collect money from friends for a shared gift.",
+   "cut",
+   "Handling others' money needs licensing; free in PayPal pools."
+  ],
+  [
+   "Ice Rink Booking",
+   "Book public skate slots across rinks.",
+   "cut",
+   "Rinks sell through their own sites; tiny paying demand."
+  ],
+  [
+   "Sourcing Sheet for Etsy Makers",
+   "Tracks material costs per item for craft sellers.",
+   "cut",
+   "Free spreadsheets and Craftybase owns the paid end; we can't sell via Etsy from Jordan anyway."
+  ],
+  [
+   "Bird Song Journal",
+   "Log bird songs you hear on walks.",
+   "cut",
+   "Merlin (Cornell) does it free."
+  ],
+  [
+   "Wine Label Scanner",
+   "Scan a label to log and rate wines.",
+   "cut",
+   "Vivino does it free."
+  ],
+  [
+   "Hiking Gear Checklist",
+   "Packing lists by trip type.",
+   "cut",
+   "Free templates and apps (PackPoint)."
+  ],
+  [
+   "Parking Spot Reminder",
+   "Remembers where you parked.",
+   "cut",
+   "Free in Google Maps and Apple Maps."
+  ]
+ ]
+}
