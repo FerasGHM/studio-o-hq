@@ -62,6 +62,17 @@ w2.start(); w2.pass(3)
 w2.tap("Menu"); w2.tap("Door_play"); w2.tap("StartPc")
 C.that("Versus PC offers the suggested level", w2.called.pc == 1 and w2.last[2] == 6)
 
+-- Won an element and left before choosing: the lobby asks, and the choice counts.
+local function won(p) Saves.middle(p); p.learned["pick:Fire"] = true; p.skills.EmberRush = true end
+local w4 = World.new(R, { touch = true, save = won })
+w4.start(); w4.pass(3)
+C.that("an open choice is offered on arrival", w4.load("client/lobby/Panel").now() == "pick")
+w4.tap("Keep")
+C.that("not before two are chosen", w4.called.claim == nil)
+w4.tap("FlareBurst"); w4.tap("Backdraft"); w4.tap("Keep"); w4.pass(0.3)
+C.that("the choice is kept and the window goes", w4.called.claim == 1 and w4.save.skills.FlareBurst and w4.save.skills.Backdraft and not w4.save.skills.EmberRush and w4.load("client/lobby/Panel").now() == nil)
+C.that("no warnings from the choice", #w4.warnings == 0, w4.warnings[1])
+
 -- What the queue says is on the screen, and can be left.
 local w3 = World.new(R, { touch = true, save = Saves.middle })
 w3.start(); w3.pass(3)
