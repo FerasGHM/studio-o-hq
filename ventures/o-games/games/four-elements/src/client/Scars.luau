@@ -151,6 +151,16 @@ function Scars.groove(at: Vector3, wide: number): (Vector3) -> ()
 		p.CFrame = CFrame.lookAt(V(at.X, y + 0.01, at.Z) + go / 2, V(at.X, y + 0.01, at.Z) + go)
 	end
 end
+-- The hollow under a great blow: bare dark earth, darker towards the middle.
+function Scars.pit(at: Vector3, r: number)
+	local c, m, y = Scars.ground(at)
+	local color, made = torn(c, m)
+	for i = 0, 1 do
+		local p = Grand.part(V(0.05, r * (2 - i * 0.9), r * (2 - i * 0.9)), color:Lerp(Color3.fromRGB(52, 40, 32), 0.45 + i * 0.4), made, Enum.PartType.Cylinder)
+		p.CFrame, p.Parent = CFrame.new(at.X, y + 0.02 + i * 0.03, at.Z) * CFrame.Angles(0, 0, math.pi / 2), folder
+		keep(p)
+	end
+end
 function Scars.rubble(at: Vector3, dir: Vector3, n: number, speed: number, big: number)
 	for _ = 1, Quality.n(n) do
 		local side = V(rnd() - 0.5, 0, rnd() - 0.5) * 1.3

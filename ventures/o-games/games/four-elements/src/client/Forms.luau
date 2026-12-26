@@ -335,7 +335,7 @@ end
 
 -- Lightning from one point to another: a jagged line that holds and fades. Thin on purpose:
 -- it draws the eye without lighting the whole screen.
-function Forms.bolt(from: Vector3, to: Vector3, wide: number, time: number, forks: number?)
+function Forms.bolt(from: Vector3, to: Vector3, wide: number, time: number, forks: number?, glow: Color3?, core: Color3?)
 	local host = Grand.holder(CFrame.new(from))
 	local way = to - from
 	local n = math.max(4, math.floor(way.Magnitude / 6))
@@ -350,13 +350,13 @@ function Forms.bolt(from: Vector3, to: Vector3, wide: number, time: number, fork
 		local s = Grand.spot(host)
 		s.WorldPosition = p
 		table.insert(points, p)
-		table.insert(all, { x = strip(host, last, s, "solid", { C(120, 190, 255) }, wide * 3, wide * 3, 0.7, 0.6, 1, 0), w = wide * 3 })
-		table.insert(all, { x = strip(host, last, s, "solid", { C(236, 248, 255) }, wide, wide, 0, 0.8, 1, 0), w = wide })
+		table.insert(all, { x = strip(host, last, s, "solid", { glow or C(120, 190, 255) }, wide * 3, wide * 3, 0.7, 0.6, 1, 0), w = wide * 3 })
+		table.insert(all, { x = strip(host, last, s, "solid", { core or C(236, 248, 255) }, wide, wide, 0, 0.8, 1, 0), w = wide })
 		last = s
 	end
 	for i = 1, forks or 0 do
 		local p = points[math.random(2, #points - 1)]
-		Forms.bolt(p, p + way.Unit * way.Magnitude * 0.22 + V(math.random() - 0.5, 0, math.random() - 0.5) * way.Magnitude * 0.3, wide * 0.45, time * 0.8)
+		Forms.bolt(p, p + way.Unit * way.Magnitude * 0.22 + V(math.random() - 0.5, 0, math.random() - 0.5) * way.Magnitude * 0.3, wide * 0.45, time * 0.8, nil, glow, core)
 	end
 	Tempo.run(time, function(k)
 		local w = (1 - k) ^ 1.5

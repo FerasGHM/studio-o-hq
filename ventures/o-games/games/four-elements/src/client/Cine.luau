@@ -4,6 +4,7 @@
 -- film's own blows always fall on the beats the server deals damage on.
 -- Scenes live in Scenes.luau; add an ultimate there, not here.
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Anim = require(script.Parent.Anim)
 local Aura = require(script.Parent.Aura)
@@ -96,10 +97,14 @@ function Cine.white()
 	local f = Instance.new("Frame")
 	f.BorderSizePixel, f.BackgroundColor3, f.Size, f.BackgroundTransparency, f.ZIndex = 0, Color3.new(1, 1, 1), UDim2.fromScale(1, 1), if Quality.calm then 0.6 else 0.08, 5
 	f.Parent = bars
-	task.delay(0.034, function()
-		local t = TweenService:Create(f, TweenInfo.new(0.16), { BackgroundTransparency = 1 })
-		t.Completed:Once(function() f:Destroy() end)
-		t:Play()
+	-- Two drawn frames, however long they take, and gone.
+	local seen, con = 0, nil :: RBXScriptConnection?
+	con = RunService.PreRender:Connect(function()
+		seen += 1
+		if seen > 2 then
+			if con then con:Disconnect() end
+			f:Destroy()
+		end
 	end)
 end
 
@@ -195,7 +200,7 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 			if s >= x.t then shot = x; till = if scene.shots[i + 1] then scene.shots[i + 1].t else scene.length end
 		end
 		return shot.cam(math.clamp((s - shot.t) / (till - shot.t), 0, 1), set)
-	end, 99, 10, if still then 0.01 else 0.1, if still then 0.01 else 0.3, true)
+	end, 99, 10, 0.01, if still then 0.01 else 0.3, true)
 
 	local queue: { { at: number, fn: () -> () } } = {}
 	for _, x in scene.acts do table.insert(queue, { at = x[1], fn = function() x[2](set) end }) end

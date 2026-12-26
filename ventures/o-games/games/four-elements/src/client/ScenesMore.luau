@@ -1,5 +1,6 @@
 --!strict
 -- The ultimates of water, earth and air. Same rules as Scenes.luau, where Fire's are.
+local Anim = require(script.Parent.Anim)
 local Aura = require(script.Parent.Aura)
 local Cine = require(script.Parent.Cine)
 local Epic = require(script.Parent.Epic)
@@ -405,33 +406,62 @@ Cine.add("Mountainfall", {
 })
 
 ---------------------------------------------------------------- AIR: Tempest
--- One palm under the chin, held; then the fighter turns into the hub of a storm, carries
--- the enemy up through it and tears the whole thing down on top of them.
+-- One palm under the chin, held; then the storm goes up behind them and the fighter rides it:
+-- a kick, a cut and a knee, each from a new side and higher, and both hands down through the
+-- heart of it into the floor.
 local function part(t: number, a: number, b: number): number return math.clamp((t - a) / (b - a), 0, 1) end
 local function smooth(k: number): number return k * k * (3 - 2 * k) end
-local HIGH = 21
+local LAND, LET = 1.97, 2.44 -- the last blow meets the floor; the storm lets go
+local STILL = 0.08 -- both bodies stop on every blow in the air
+-- Where the enemy hangs when each blow lands (along the attack, height), and where it drifts
+-- to before the next; then where the attacker stands from it, and which way he faces.
+local BLOWS = {
+	{ t = 0.8, at = { 0, 6.5 }, to = { 5, 10.5 }, from = { -3, 0 }, way = 1, act = "TempestKick" },
+	{ t = 1.2, at = { 5.4, 12 }, to = { -2.4, 15 }, from = { 2.7, 0.2 }, way = -1, act = "TempestCut" },
+	{ t = 1.6, at = { -2.8, 16.5 }, to = { 0, 24 }, from = { -1.5, -1.9 }, way = 1, act = "TempestKnee" },
+}
+local AWAY = 13 -- the storm stands this far behind them, so they are seen against it
+local function victimAt(t: number): (number, number)
+	if t < 0.72 then return 0, 0.35 * part(t, 0.4, 0.46) + 0.2 * part(t, 0.46, 0.7) end
+	local x, y = 0, 0.55
+	local free = 0.72
+	for _, b in BLOWS do
+		if t < b.t then
+			local k = part(t, free, b.t)
+			return x + (b.at[1] - x) * k, y + (b.at[2] - y) * (if free < 0.75 then out(k) else k)
+		end
+		if t < b.t + STILL then return b.at[1], b.at[2] end
+		x, y, free = b.at[1], b.at[2], b.t + STILL
+		local next = BLOWS[table.find(BLOWS, b) :: number + 1]
+		local till = if next then next.t else 1.84
+		if t < till then
+			local k = out(part(t, free, till))
+			return x + (b.to[1] - x) * k, y + (b.to[2] - y) * k
+		end
+		x, y, free = b.to[1], b.to[2], till
+	end
+	return 0, 24 * (1 - part(t, 1.86, LAND) ^ 1.6)
+end
 Cine.add("Tempest", {
-	length = 2.5, beats = { 0.4, 0.8, 1.2, 1.6, 2.2 }, stand = 27,
-	rise = { { 0, 0 }, { 2.5, 0 } }, lift = { { 0, 0 }, { 1.7, HIGH }, { 2.2, 0 }, { 2.5, 0 } },
+	length = 2.5, beats = { 0.4, 0.8, 1.2, 1.6, 2.2 }, stand = 40,
+	rise = { { 0, 0 }, { 2.5, 0 } }, lift = { { 0, 0 }, { 1.7, 24 }, { 2, 0 }, { 2.5, 0 } },
 	path = function(who, t, s)
+		local x, y = victimAt(t)
+		if who == "victim" then return s.dir * x + V(0, y, 0) end
 		local reach = (s.b - s.a) * V(1, 0, 1)
-		if who == "caster" then
-			local touch = reach - s.dir * 1.9
-			if t < 0.92 then return touch * part(t, 0.24, 0.4) ^ 2 end
-			if t < 1.9 then return touch:Lerp(reach, smooth(part(t, 0.92, 1.06))) end
-			local off = reach - s.dir * 5.5
-			local k = part(t, 1.9, 2.18)
-			if t < 2.28 then return reach:Lerp(off, smooth(k)) + V(0, 3.4 * math.sin(k * math.pi), 0) end
-			return off * (1 - 0.5 * smooth(part(t, 2.28, 2.5)))
+		if t < 0.7 then return (reach - s.dir * 1.9) * part(t, 0.24, 0.4) ^ 2 end
+		for i, b in BLOWS do
+			local next = BLOWS[i + 1]
+			if t < (if next then next.t - 0.1 else 1.72) then
+				-- Comes in from further out, stops dead on the blow, drifts on after it.
+				local come, go = 1 - part(t, b.t - 0.1, b.t), out(part(t, b.t + STILL, b.t + 0.4))
+				local vx, vy = victimAt(math.min(t, b.t + STILL))
+				local side = b.from[1]
+				return reach + s.dir * (vx + side * (1 + 2.2 * come) - side * 0.5 * go) + V(0, vy + b.from[2] - 2.5 * come + 1.6 * go, 0)
+			end
 		end
-		if t < 0.92 then return V(0, 0.35 * part(t, 0.4, 0.46) + 0.3 * part(t, 0.46, 0.92), 0) end
-		if t < 1.95 then
-			local k = part(t, 0.92, 1.72)
-			local q = 2 * math.pi * 2.2 * k
-			local wide = 5 * math.sin(math.min(1, k * 2.5) * math.pi / 2) * (1 - smooth(part(t, 1.5, 1.9)))
-			return (s.dir * math.cos(q) + s.side * math.sin(q)) * wide + V(0, 1.5 + (HIGH - 1.5) * smooth(k) + part(t, 1.72, 1.95), 0)
-		end
-		return V(0, (HIGH + 1) * (1 - part(t, 1.95, 2.2) ^ 2.2), 0)
+		if t < LAND then return reach - s.dir * (0.3 + part(t, 1.86, LAND)) + V(0, y + 3.4 * (1 - part(t, 1.9, LAND)) + 0.5, 0) end
+		return reach - s.dir * 1.3 + V(0, 0.4, 0) * (1 - part(t, LET, 2.5))
 	end,
 	caster = { { 0, 0.4, act = "TempestCast" } },
 	victim = { { 0, 0.4, act = "TempestCaught" } },
@@ -443,69 +473,100 @@ Cine.add("Tempest", {
 			local mid = s.from():Lerp(s.to(), 0.55)
 			return mid + s.side * (9.4 - 2.6 * k) - s.dir * (0.6 + 0.8 * k) + V(0, -2 + 0.3 * k, 0), mid + V(0, 0.8, 0), -4 - 4 * k, -7 + 3 * k
 		end },
-		{ t = 0.94, cam = function(k, s) -- it goes up like a tower
-			return s.b + s.side * (12 + 9 * out(k)) - s.dir * 5 + V(0, 1.1 + 1.5 * k, 0), s.b + V(0, 3.4 + 8 * out(k), 0), 16, 6 - 4 * k
+		{ t = 0.71, cam = function(k, s) -- the whole of it, floor to cloud
+			return s.b + s.side * (20 + 3 * k) - s.dir * (6 - 3 * k) + V(0, 1.3 + 1.2 * k, 0), s.b + V(0, 10.5 + 2.5 * k, 0), 20, 5 - 3 * k
 		end },
-		{ t = 1.36, cam = function(k, s) -- round with the body in the wind
-			local a = 0.5 + 1.5 * k
-			return s.b + (s.side * math.cos(a) + s.dir * math.sin(a)) * (19 - 4 * k) + V(0, s.to().Y - s.b.Y - 5 + 4 * k, 0), s.to(), 4, 9 - 14 * k
+		{ t = 1.1, cam = function(k, s) -- close on the cut, then on the face as it spins
+			local at = s.to()
+			local x = part(k, 0.26, 0.42)
+			return at + s.side * (9 - 4.4 * x) - s.dir * (2 - 1.2 * x) + V(0, -2.6 + 3 * x, 0), at + V(0, 0.4 + 0.7 * x, 0), -6 - 12 * x, -10 + 16 * k
 		end },
-		{ t = 1.95, cam = function(k, s) -- down with them
-			return s.b + s.side * 8 - s.dir * 5 + V(0, math.max(3, s.to().Y - s.b.Y + 6), 0), s.to() - V(0, 5, 0), 14, -8
+		{ t = 1.5, cam = function(k, s) -- under the knee, looking up into the cloud
+			local at = s.to()
+			return at + s.side * (8.4 + 5 * k) - s.dir * 3.5 + V(0, -6.5 + 4 * k, 0), at + V(0, 1.5, 0), 8, 9 - 5 * k
 		end },
-		{ t = 2.17, cam = function(k, s)
-			return s.b + s.side * (11 + 8 * out(k)) - s.dir * 7 + V(0, 2 + 2.6 * k, 0), s.b - s.dir * 2 + V(0, 2.6, 0), 12 - 6 * k, 0
+		{ t = 1.84, cam = function(k, s) -- down with them
+			return s.b + s.side * 12 - s.dir * 4 + V(0, 2.4 + 15 * (1 - k) ^ 2, 0), s.to() - V(0, 1, 0), 14, -8
 		end },
-	},
-	acts = {
-		{ 0, function(s: Set)
-			s.bag.look = Palette.of("Air", s.caster)
-			Sky.veil(s.bag.look.ink[3], 0.06, 0.1, 2.2, 0.7)
-			Wind.streaks(s.bag.look, CFrame.lookAt(s.a + V(0, 2.4, 0) - s.dir * 4, s.b + V(0, 2.4, 0)), 9, 2.6, 8, 80, 0.3, 2)
-			Wind.dust(s.bag.look, CFrame.lookAt(s.a + V(0, 0.5, 0), s.a - s.dir + V(0, 0.9, 0)), 7, 2.6, 26, 40, 0.7)
+		{ t = LAND - 0.01, cam = function(k, s) -- held where they land, creeping in
+			return s.b + s.side * (11.5 - 3.6 * k) - s.dir * (3.4 - 0.8 * k) + V(0, 1.5 + 0.3 * k, 0), s.b - s.dir * 0.4 + V(0, 2.3 - 0.4 * k, 0), 0 - 6 * k, -5 + 2 * k
 		end },
-		{ 0.4, function(s: Set)
-			local look = s.bag.look
-			local at = s.to() + V(0, 1.2, 0) - s.dir * 0.7
-			Sfx.play(look.sound.crack, at); Sfx.play("slam", at, 0.8)
-			Wind.star(look, at, 9, 0.16)
-			for j = 0, 1 do Wind.arc(look, CFrame.new(at) * UPWARD, { r0 = 1, r1 = 5.5, from = j / 2, sweep = 0.5, spin = 0.3, wide = 0.5, time = 0.24 }) end
-			Wind.dust(look, CFrame.new(s.b + V(0, 0.3, 0)) * UPWARD, 6, 2, 16, 85, 0.6)
-			Scars.crack(CFrame.lookAt(s.b, s.b + s.dir), 4, 4, 360)
-			Sfx.play(look.sound.inhale, at, 0.7) -- the world draws breath while the blow is held
-			Fx.kick(0.5)
-		end },
-		{ 0.92, function(s: Set)
-			local look = s.bag.look
-			s.bag.storm = Storm.rise(look, s.b, 11, 27)
-			Wind.gust(s.dir, 70, 1.4)
-			for i = 1, 6 do Wind.dust(look, CFrame.lookAt(s.b + V(0, 0.6, 0), s.b + V(math.cos(i), 0.15, math.sin(i))), 3, 4, 60, 20, 0.9, 0.1) end
-			for i = 1, 4 do local a = CFrame.new(s.b) * CFrame.Angles(0, i * 1.6, 0); Scars.slab((a * CFrame.new(0, 0, -4)).Position, a.LookVector, 2.8, 0.7) end
-			Sfx.play("AirUlt", s.b); Sfx.play(look.sound.rush, s.b, 0.7); Fx.kick(1.2)
-		end },
-		{ 1.95, function(s: Set)
-			if s.bag.storm then s.bag.storm.pull(0.22) end
-			Sfx.play("dash", s.b, 0.6)
-		end },
-		{ 2.2, function(s: Set)
-			local look = s.bag.look
-			Cine.white()
-			if s.bag.storm then s.bag.storm.burst(); s.bag.storm = nil end
-			Wind.star(look, s.b + V(0, 2, 0), 15, 0.12)
-			Storm.wake(look, s.b, s.dir, 11)
-			Wind.gust(s.dir, 120, 1.8)
-			Sfx.play("EarthUlt", s.b, 0.9); Sfx.play(look.sound.crack, s.b, 0.8); Sfx.play(look.sound.rush, s.b, 0.8); Fx.kick(1.7)
+		{ t = LET, cam = function(k, s) -- and back, to see it let go
+			return s.b + s.side * (22 + 6 * k) - s.dir * 8 + V(0, 5.5 + 2 * k, 0), s.b + V(0, 3, 0), 16, 0
 		end },
 	},
-	stop = function(s) if s.bag.storm then s.bag.storm.stop(); s.bag.storm = nil end end,
-	beat = function(s, n, of)
-		if n ~= 3 and n ~= 4 then return end
-		-- Struck by the wind itself on the way up.
-		local look, at = s.bag.look or Palette.of("Air", s.caster), s.to()
-		Wind.star(look, at, 6, 0.09)
-		Wind.cuts(look, CFrame.lookAt(at, at + s.side) * CFrame.Angles(0, 0, n * 1.1), 3, 6, 0.9, 0.26, -2)
-		Sfx.play(look.sound.crack, s.b, 0.9 + n * 0.08); Fx.kick(0.6)
-	end,
+	acts = (function()
+		local list: { { any } } = {
+			{ 0, function(s: Set)
+				s.bag.look = Palette.of("Air", s.caster)
+				Sky.veil(s.bag.look.ink[3], 0.06, 0.1, 2.2, 0.7)
+				Wind.streaks(s.bag.look, CFrame.lookAt(s.a + V(0, 2.4, 0) - s.dir * 4, s.b + V(0, 2.4, 0)), 9, 2.6, 8, 80, 0.3, 2)
+				Wind.dust(s.bag.look, CFrame.lookAt(s.a + V(0, 0.5, 0), s.a - s.dir + V(0, 0.9, 0)), 7, 2.6, 26, 40, 0.7)
+			end },
+			{ 0.4, function(s: Set)
+				local look = s.bag.look
+				local at = s.to() + V(0, 1.2, 0) - s.dir * 0.7
+				Sfx.play(look.sound.crack, at); Sfx.play("slam", at, 0.8)
+				Wind.star(look, at, 9, 0.16)
+				for j = 0, 1 do Wind.arc(look, CFrame.new(at) * UPWARD, { r0 = 1, r1 = 5.5, from = j / 2, sweep = 0.5, spin = 0.3, wide = 0.5, time = 0.24 }) end
+				Wind.dust(look, CFrame.new(s.b + V(0, 0.3, 0)) * UPWARD, 6, 2, 16, 85, 0.6)
+				Sfx.play(look.sound.inhale, at, 0.7) -- the world draws breath while the blow is held
+				Fx.kick(0.5)
+			end },
+			{ 0.66, function(s: Set)
+				local look = s.bag.look
+				s.bag.storm = Storm.rise(look, s.b - s.side * AWAY, 14, 40)
+				Wind.gust(s.dir, 70, 1.6)
+				for i = 1, 6 do Wind.dust(look, CFrame.lookAt(s.b + V(0, 0.6, 0), s.b + V(math.cos(i), 0.15, math.sin(i))), 3, 4, 60, 20, 0.9, 0.1) end
+				Sfx.play("AirUlt", s.b); Sfx.play(look.sound.rush, s.b, 0.7); Fx.kick(1.2)
+			end },
+			-- The heart of it comes over them as they fall.
+			{ 1.72, function(s: Set)
+				if s.bag.storm then s.bag.storm.move(s.b - s.side * 5, 0.24); s.bag.storm.pull(0.3) end
+				Anim.act(s.caster, "TempestDrop", LAND - 1.72, s.a + s.dir * 9)
+				Aura.ghost(s.caster, "Air", 0.2)
+			end },
+			{ 1.86, function(s: Set)
+				local look = s.bag.look
+				Sfx.play("dash", s.b, 0.6)
+				Wind.streaks(look, CFrame.lookAt(s.b + V(0, 28, 0), s.b, s.dir), 12, 3.4, 12, 190, 0.16)
+			end },
+			{ LAND, function(s: Set)
+				local look = s.bag.look
+				Cine.white()
+				Wind.star(look, s.b + V(0, 1.6, 0), 13, 0.12)
+				Storm.crater(look, s.b, s.dir, 6)
+				Sfx.play("EarthUlt", s.b, 0.9); Sfx.play(look.sound.crack, s.b, 0.8); Sfx.play(look.sound.inhale, s.b, 0.55); Fx.kick(1.7)
+			end },
+			{ LET, function(s: Set)
+				local look = s.bag.look
+				if s.bag.storm then s.bag.storm.burst(); s.bag.storm = nil end
+				Storm.wake(look, s.b, s.dir, 11)
+				Wind.gust(s.dir, 120, 1.8)
+				Sfx.play(look.sound.rush, s.b, 0.75); Sfx.play("slam", s.b, 0.6); Fx.kick(1.4)
+			end },
+		}
+		for n, b in BLOWS do
+			table.insert(list, { b.t - 0.1, function(s: Set)
+				Aura.ghost(s.caster, "Air", 0.22) -- gone from there
+				Anim.act(s.caster, b.act, 0.1, s.a + s.dir * 9 * b.way)
+				Sfx.play("dash", s.to(), 1 + n * 0.1)
+			end })
+			table.insert(list, { b.t, function(s: Set)
+				local look, at = s.bag.look, s.to()
+				local go = s.dir * b.way
+				Wind.star(look, at - go * 0.6, 6.5, 0.1)
+				-- One long crescent along the path of the limb, a thin dark one behind it.
+				local plane = if n == 1 then CFrame.lookAt(at, at + V(0, 1, 0) + s.side * 0.35, go) elseif n == 2 then CFrame.lookAt(at, at + s.side + V(0, 0.8, 0)) else CFrame.lookAt(at, at + s.side)
+				Wind.arc(look, plane, { r0 = 3.6, r1 = 6.4, from = n * 0.3, sweep = 0.46, spin = 1.3 * b.way, wide = 1.5, time = 0.24 })
+				Wind.arc(look, plane * CFrame.Angles(0.2, 0, 0), { r0 = 3, r1 = 8, from = n * 0.3 - 0.08, sweep = 0.34, spin = 1.2 * b.way, wide = 0.8, time = 0.3, dark = true })
+				Wind.streaks(look, CFrame.lookAt(at, at + (if n == 3 then V(0, 1, 0) else go + V(0, 0.4, 0))), 7, 2, 6, 90, 0.2)
+				Sfx.play(look.sound.crack, s.b, 0.9 + n * 0.09); Sfx.play("slam", s.b, 1 + n * 0.08); Fx.kick(0.7)
+			end })
+		end
+		return list
+	end)(),
+	stop = function(s) if s.bag.storm then s.bag.storm.burst(); s.bag.storm = nil end end,
 })
 
 ---------------------------------------------------------------- AIR: Skybreaker
