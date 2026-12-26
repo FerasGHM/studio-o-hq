@@ -1,6 +1,5 @@
 --!strict
--- The lesson inside a new player's first fight, and the short one when a second
--- element unlocks. It watches the real fight and decides when a step is done.
+-- The lesson inside a new player's first fight, and the short one with a second set. It watches the real fight and decides when a step is done.
 local Moves = require("./Moves")
 local Lesson = {}
 Lesson.__index = Lesson
@@ -9,6 +8,7 @@ Lesson.Steps = {
 	fight = { "move", "strike", "guard", "dash", "skill", "react" },
 	swap = { "swap" },
 }
+Lesson.NoReaction = { "move", "strike", "guard", "dash", "skill" }
 Lesson.WALK = 14 -- studs to walk
 Lesson.COMBO = 3 -- hits in a row
 local FLOOR = 45 -- nobody can be knocked out during a lesson
@@ -34,11 +34,20 @@ function Lesson.new(kind: string, me: number, brain: any)
 end
 export type Lesson = typeof(Lesson.new("fight", 1, nil))
 
-local function slot(f: any): number return if f.loadout[f.element][2] then 2 else 1 end
+-- The skill used to show a reaction: the second one if it can, otherwise another. Skystep and the
+-- defensive skills change no ground, so a set made only of those has none.
+local function slot(f: any): number?
+	for _, n in { 2, 1, 3 } do
+		local m = Moves.ById[f.sets[f.set].skills[n]]
+		if m and m.react and not m.defend then return n end
+	end
+	return nil
+end
+local function skillAt(f: any, n: number): Moves.Move return Moves.ById[f.sets[f.set].skills[n]] end
 
 -- Fresh fuel, flames or water around one spot, so the reaction is always possible.
-local function prepare(fight: any, me: any, px: number, pz: number)
-	local a, lay = fight.arena, GROUND[me.element].lay
+local function prepare(fight: any, element: string, px: number, pz: number)
+	local a, lay = fight.arena, GROUND[element].lay
 	for dz = -8, 8, 4 do
 		for dx = -8, 8, 4 do
 			local i = a:indexAt(px + dx, pz + dz)
@@ -58,7 +67,8 @@ local function message(self: Lesson, fight: any): any
 	local me = fight.fighters[self.me]
 	local need = if step == "strike" then Lesson.COMBO else 1
 	local k = if step == "skill" then 1 elseif step == "react" then slot(me) else nil
-	return { step = step, n = self.at, of = #self.steps, got = math.min(self.got, need), need = need, element = me.element, slot = k, skill = if k then Moves.ById[me.loadout[me.element][k]].name else nil, other = me.elements[2] }
+	local m = if k then skillAt(me, k) else nil
+	return { step = step, n = self.at, of = #self.steps, got = math.min(self.got, need), need = need, element = if m then m.element else me.element, slot = k, skill = if m then m.name else nil, set = me.set, other = me.set % #me.sets + 1 }
 end
 
 local function finish(self: Lesson, fight: any): any
@@ -87,6 +97,7 @@ function Lesson.step(self: Lesson, fight: any, events: { any }, input: any, dt: 
 	if self.wait > 0 then
 		self.wait -= dt
 		if self.wait > 0 then return nil end
+		if self.at == 0 and self.kind == "fight" and not slot(me) then self.steps = Lesson.NoReaction end
 		self.at += 1
 		self.got = 0
 		local step = self.steps[self.at]
@@ -113,9 +124,10 @@ function Lesson.step(self: Lesson, fight: any, events: { any }, input: any, dt: 
 		if self.lay <= 0 and me.state == "idle" then
 			self.lay = 7
 			-- Under the opponent, and where the skill lands when they stand close.
-			local reach = Moves.ById[me.loadout[me.element][slot(me)]].shape.range
-			prepare(fight, me, me.x + me.fx * reach, me.z + me.fz * reach)
-			prepare(fight, me, foe.x, foe.z)
+			local m = skillAt(me, slot(me) :: number)
+			local reach = m.shape.range
+			prepare(fight, m.element, me.x + me.fx * reach, me.z + me.fz * reach)
+			prepare(fight, m.element, foe.x, foe.z)
 			table.clear(me.cds)
 			me.energy = 100
 		end
@@ -129,7 +141,7 @@ function Lesson.step(self: Lesson, fight: any, events: { any }, input: any, dt: 
 		elseif step == "swap" and e.type == "swap" and e.id == self.me then done = true
 		elseif step == "skill" and e.type == "move" and e.id == self.me and Moves.ById[e.move] then done = true
 		elseif step == "react" and e.type == "reaction" and e.id == self.me then
-			for _, name in GROUND[me.element].want do if e.counts[name] then done = true end end
+			for _, name in GROUND[e.element].want do if e.counts[name] then done = true end end
 		end
 	end
 	if done then
