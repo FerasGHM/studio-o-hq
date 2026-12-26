@@ -139,9 +139,16 @@ local kiteThief = {
 			{ { kind = "Dancer", count = 2, at = { near(-12, -12), near(12, -12) } }, { kind = "Brawler", at = { near(0, -14) } } },
 		} },
 		{
-			objective = "story.Air4.2", say = { { who = WREN, key = "story.Air4.c" } }, boss = thief, route = route,
+			objective = "story.Air4.2", boss = thief, route = route,
 			spots = { spot(1, 10), spot(2, 10), spot(3, 9), { x = 0, y = Y, z = 26, r = 9 } },
 			start = function(stage)
+				-- Somebody who comes back to a later phase starts in the yard, not at the far end of the chase.
+				if stage.phase > 1 then
+					for _, f in stage.players do
+						local at = stage.safe[f.id]
+						if not f.gone then stage.world.place(f.id, at.x, at.y, at.z) end
+					end
+				elseif stage.losses == 0 then stage:line({ who = WREN, key = "story.Air4.c" }) end
 				-- After a loss, the lines behind the player stay cut.
 				local s = stage.safe[stage.players[1].id]
 				local behind = Course.along(route, s.x, s.y or 0, s.z)
