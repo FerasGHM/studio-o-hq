@@ -44,6 +44,7 @@ Energy is the one that matters most for fairness: it is a single pool for all of
 
 ## Combo rules
 These apply to every sequence of hits, whatever it is made of, so they also stop combos nobody has found yet. Why they exist is in balance.md.
+- **Counted per victim:** every limit below is counted on the fighter being hit and is shared by everyone hitting them. A second attacker joining does not reset anything (the current code resets; that is a bug to fix).
 - **Shrinking stun and damage:** each further hit in a combo stuns for less time and does less damage (existing).
 - **Time limit:** a combo is forced to end in a knockdown after 6.5 s (existing).
 - **Faster falling:** a launched fighter falls faster the longer they are kept in the air.
@@ -68,7 +69,7 @@ Seventeen of these exist already and keep their numbers in `Moves.luau`. Three a
 
 | Element | Skill | Tier | Job | What it does |
 |---|---|---|---|---|
-| Fire | Ember Rush | Basic | Rush | Burning dash through the enemy; in the air becomes Meteor Heel, a slam |
+| Fire | Ember Rush | Basic | Rush | Burning dash through the enemy; in the air becomes Meteor Heel, a slam. Windup raised from 0.18 s to 0.35 s to obey the telegraph rule |
 | Fire | Flare Burst | Basic | Push | Cone blast that knocks down and sets the ground alight |
 | Fire | Backdraft (NEW) | Basic | Defend | Counter stance for 0.8 s. If struck, the hit is cancelled and a burst knocks the attacker down (8 damage). 10 s cooldown, 14 energy. Does not stop guard-break skills |
 | Fire | Cinder Kick | Advanced | Launch | Rising kick; in the air a three-hit wheel |
