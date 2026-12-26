@@ -115,5 +115,5 @@ Recalculated after every match from the player's last 50 fights. A title is earn
 | Wingmate | Assists per Teams match |
 
 ## Quests
-- **Daily, three drawn at 00:00 UTC, never two of the same kind:** win 2 matches; play 3 matches in any mode; land 15 skills of a named element; cause 20 arena reactions; perfect guard 5 times; land 3 ultimates; play 1 Teams match; play 1 story chapter or Guardian Fight; win a match using two sets; score 5 KOs in Brawl. One can be re-rolled each day for free.
-- **Weekly, three drawn on Monday:** win 15 matches; play 5 matches in each of two named modes; earn 3 stars in any 3 story chapters; reach a 12-hit combo; hold the Crown for 120 seconds in total; play 10 matches in a party; beat any Guardian at Champion level.
+- **Daily, three drawn at 00:00 UTC, never two of the same kind:** win 2 matches; play 3 matches in any mode; land 15 skills of a named element; cause 20 arena reactions; perfect guard 5 times; land 3 ultimates; play 1 Teams match; play 1 story chapter or Guardian Fight; win a match using two sets; score 5 KOs in Brawl.
+- **Weekly, three drawn on Monday:** win 15 matches; play 5 matches in each of two named modes; finish 3 story chapters or Guardian Fights; reach a 12-hit combo; hold the Crown for 120 seconds in total; play 10 matches in a party; beat any Guardian at Champion level.

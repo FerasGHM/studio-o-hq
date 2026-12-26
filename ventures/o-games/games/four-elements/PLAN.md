@@ -27,14 +27,13 @@ Five kinds of thing. Only the first four matter in a fight.
 | Look | Many | Effect themes, finishers, win poses, emotes, KO sounds, trails, sashes, name plates, auras, titles. No effect on a fight | Robux, or earned (story, Guardian Fights, mastery, season pass, events) |
 
 ## 2. What a player earns
-Five counters. Each has one job.
+Four counters. Each has one job.
 
 | Counter | How it grows | What it is for | Can Robux buy it |
 |---|---|---|---|
 | **Essence** | Every match in every mode, quests, first clears | The only currency for skills, ultimates and elements | Yes, in packs |
 | **Fights played** | Finishing a match in any battle mode, including against the PC | Opens the second and third story temples (15 and 30) | No |
 | **Mastery** (one per element) | Using that element in any mode | Earned colours, auras and a title for that element. Mastery 5 is also required to buy the third and fourth elements with Essence in place of winning them in the story | No |
-| **Stars** | Story chapter challenges | Story-only looks | No |
 | **Season points** | Matches and weekly quests during a season | Season pass tiers (looks and some Essence) | Tiers can be bought |
 
 How a player gets stronger: they do not. They get more options (skills, ultimates, sets), and they get better. What moves a player forward, in order of importance: the story opens the elements and the second set, Essence fills them with skills and ultimates, mastery shows commitment to an element.
@@ -64,7 +63,7 @@ Mastery, quests and season points grow in all of them.
 ## 5. What money buys
 | Robux buys | Robux never buys |
 |---|---|
-| Looks; VIP; Private Server Plus; the season pass; Essence packs and boosts | Set slots, mastery, fights played, stars, story rewards, Guardian Fight rewards, event rewards, anything that changes a fight |
+| Looks; VIP; Private Server Plus; the season pass; Essence packs and boosts | Set slots, mastery, fights played, story rewards, Guardian Fight rewards, event rewards, anything that changes a fight |
 
 Essence buys skills, ultimates and elements, so a pack skips time. Buying is not capped. Three things keep it fair: unlocks are options and not strength; there is only so much to buy, because skills are released in drops and not all at once; and the elements and the second set come from beating the temple Guardians, which are hard and cannot be paid past (the Essence route to an element needs mastery, which also cannot be bought).
 

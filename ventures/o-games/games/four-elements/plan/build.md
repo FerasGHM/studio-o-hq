@@ -44,7 +44,7 @@ The Auditor sees A, B and the reference side by side without labels and scores p
 
 ### Player data
 - One profile per player in a DataStore, loaded with session locking (ProfileStore) so two servers never write the same player.
-- Schema version 3: owned elements, skills, ultimates; sets (2 at launch, the schema allows 4: three skill ids, ultimate id, lead element, name); Essence; fights played; mastery points per element; story progress and stars per chapter; Guardian Fight clears per Guardian and level; event rewards claimed; cosmetics owned and equipped; passes; season points and claimed tiers; quest state; hidden skill number per mode family; stats window of the last 50 fights; settings. Migrations from v2 are written and tested.
+- Schema version 3: owned elements, skills, ultimates; sets (2 at launch, the schema allows 4: three skill ids, ultimate id, lead element, name); Essence; fights played; mastery points per element; story progress; Guardian Fight clears per Guardian and level; event rewards claimed; cosmetics owned and equipped; passes; season points and claimed tiers; quest state; hidden skill number per mode family; stats window of the last 50 fights; settings. Migrations from v2 are written and tested.
 - Purchases: every Robux product is granted inside `ProcessReceipt`, recorded by purchase id, and safe to run twice.
 - Leaderboards (Guardian Fight clear times) in ordered DataStores, refreshed at most once a minute per server.
 
