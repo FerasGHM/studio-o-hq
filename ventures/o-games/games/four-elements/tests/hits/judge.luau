@@ -473,6 +473,19 @@ function Judge.new(s, placed)
 			end
 			return false
 		end
+		-- The opponent the view faces must not flip there and back.
+		local past = {}
+		for _, f in frames do
+			local at = f.cam.at
+			if at and (#past == 0 or past[#past].at ~= at) then
+				count("opponents faced")
+				local two = past[#past - 1]
+				if two and two.at == at and f.t - past[#past].t < 1.2 and f.bodies[past[#past].at].state ~= "dead" then
+					fault("view flips between two opponents", "there and back", f.t, string.format("%d, %d, %d in %.2f s, screen of %d", at, past[#past].at, at, f.t - past[#past].t, seat.id))
+				end
+				table.insert(past, { at = at, t = f.t })
+			end
+		end
 		-- In the fight view the opponent has to stay in the picture.
 		local lost, gone = nil, 0
 		for _, f in frames do
