@@ -83,6 +83,13 @@ local function joined(route: { any }, p: any): { any }
 	return out
 end
 
+-- The test player leaves an island from its middle: from the side the first stone is out of reach.
+local function middle(p: any): any
+	return function(_stage: any, me: any): any
+		if math.abs(me.y - p.y) < 1.5 and math.abs(me.z - p.z) < 36 and math.abs(me.x - p.x) > 5 and me.grounded then return { x = p.x, z = me.z, act = "stand", now = true } end
+		return nil
+	end
+end
 local leap = {
 	id = "Air1", temple = "Air", index = 1, kind = "run", name = "story.Air1.name", map = "Air/LeapOfFaith", sky = "day", bottom = BOTTOM, solids = solids,
 	start = { on(gate, 0, 6), on(gate, 6, 6) }, goal = {}, lines = {}, reward = { essence = 300, items = {} },
@@ -98,7 +105,7 @@ local leap = {
 		} },
 		{
 			objective = "story.Air1.3", say = { { who = WREN, key = "story.Air1.c" } }, checkpoint = true, at = { on(isleA, 0, 0), on(isleA, 6, 0) }, wind = Parts.gusts(7, 6, { 90, -90 }), hint = "story.Air1.hint2",
-			route = joined(two, on(isleB, 0, 10)), reach = goal(isleB, 10), spots = { Parts.spot(two, 5), Parts.spot(two, 9), Parts.spot(two, 12), Parts.spot(two, 16), Parts.spot(two, 19), { x = isleB.x, y = isleB.y, z = isleB.z + 10, r = 8 } },
+			solve = middle(isleA), route = joined(two, on(isleB, 0, 10)), reach = goal(isleB, 10), spots = { Parts.spot(two, 5), Parts.spot(two, 9), Parts.spot(two, 12), Parts.spot(two, 16), Parts.spot(two, 19), { x = isleB.x, y = isleB.y, z = isleB.z + 10, r = 8 } },
 		},
 		{ objective = "story.Air1.2", checkpoint = true, at = { on(isleB, 0, 10), on(isleB, 6, 10) }, each = Parts.within(isleB, 40, 36), wind = Parts.gusts(6, 6, { 90, -90 }), hint = "story.Air1.hint1", waves = {
 			{ { kind = "Dancer", at = { on(isleB, 0, -10) } }, { kind = "Brawler", at = { on(isleB, 12, -4) } } },
@@ -114,7 +121,7 @@ local leap = {
 		} },
 		{
 			objective = "story.Air1.7", checkpoint = true, at = { on(isleC, 0, 0), on(isleC, 6, 0) }, wind = Parts.gusts(8, 6, { 90, -90, 0 }), hint = "story.Air1.hint2",
-			route = joined(four, on(isleD, 0, 10)), reach = goal(isleD, 10), spots = { Parts.spot(four, 5), Parts.spot(four, 9), Parts.spot(four, 14), Parts.spot(four, 19), { x = isleD.x, y = isleD.y, z = isleD.z + 10, r = 8 } },
+			solve = middle(isleC), route = joined(four, on(isleD, 0, 10)), reach = goal(isleD, 10), spots = { Parts.spot(four, 5), Parts.spot(four, 9), Parts.spot(four, 14), Parts.spot(four, 19), { x = isleD.x, y = isleD.y, z = isleD.z + 10, r = 8 } },
 		},
 		{ objective = "story.Air1.2", checkpoint = true, at = { on(isleD, 0, 10), on(isleD, 6, 10) }, each = Parts.within(isleD, 42, 38), hint = "story.Air1.hint1", waves = {
 			{ { kind = "Warden", at = { on(isleD, 0, -8) } }, { kind = "Hawk", count = 2, at = { on(isleD, -14, -12), on(isleD, 14, -12) } } },
@@ -122,11 +129,11 @@ local leap = {
 		} },
 		{
 			objective = "story.Air1.8", say = { { who = WREN, key = "story.Air1.g" } }, checkpoint = true, at = { on(isleD, 0, 0), on(isleD, 6, 0) }, hint = "story.Air1.hint5",
-			route = joined(five, on(isleE, 0, 4)), reach = goal(isleE, 4), spots = { Parts.spot(five, 4), Parts.spot(five, 8), Parts.spot(five, 11), Parts.spot(five, 16), { x = isleE.x, y = isleE.y, z = isleE.z + 4, r = 8 } },
+			solve = middle(isleD), route = joined(five, on(isleE, 0, 4)), reach = goal(isleE, 4), spots = { Parts.spot(five, 4), Parts.spot(five, 8), Parts.spot(five, 11), Parts.spot(five, 16), { x = isleE.x, y = isleE.y, z = isleE.z + 4, r = 8 } },
 		},
 		{
 			objective = "story.Air1.6", say = { "story.Air1.h" }, checkpoint = true, at = { on(isleE, 0, 0), on(isleE, 6, 0) }, hazards = DIVES, hint = "story.Air1.hint6",
-			route = joined(six, on(door, 0, 4)), reach = goal(door, 4), spots = { Parts.spot(six, 6), Parts.spot(six, 10), Parts.spot(six, 14), Parts.spot(six, 18) },
+			solve = middle(isleE), route = joined(six, on(door, 0, 4)), reach = goal(door, 4), spots = { Parts.spot(six, 6), Parts.spot(six, 10), Parts.spot(six, 14), Parts.spot(six, 18) },
 			after = { { who = WREN, key = "story.Air1.f" } },
 		},
 	},
