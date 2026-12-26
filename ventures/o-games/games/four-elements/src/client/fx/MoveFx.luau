@@ -424,9 +424,9 @@ function MoveFx.impact(at: Vector3, dir: Vector3, el: string, heavy: boolean)
 	x.wave(cf * UP, el, 0.3, if heavy then 4.4 else 2.4, if heavy then 0.8 else 0.45, if heavy then 0.24 else 0.16)
 	if heavy then x.jet(cf, el, 7, 1.8, 26, 40, 0.34) end
 end
--- A body meeting the floor.
+-- A body meeting the floor at this place.
 function MoveFx.land(at: Vector3, hard: boolean)
-	local foot = CFrame.new(at.X, 0.4, at.Z)
+	local foot = CFrame.new(at + Vector3.new(0, 0.25, 0))
 	x.wave(foot, "Earth", 0.8, if hard then 6 else 3.4, if hard then 0.9 else 0.5, 0.3)
 	x.jet(foot * UP, "Earth", if hard then 8 else 4, 2, 9, 80, 0.5)
 	if hard then x.chips(foot.Position, ROCK, 6, 18) end

@@ -173,8 +173,8 @@ KIND.sweep = {
 }
 KIND.all = {
 	build = function(m, s)
-		table.insert(m.parts, slab(m.tint, 0.8, "Disc"))
-		table.insert(m.fill, slab(m.tint, 0.62, "Disc"))
+		table.insert(m.parts, slab(m.tint, 0.86, "Disc"))
+		table.insert(m.fill, slab(m.tint, 0.72, "Disc"))
 		for _, c in s.safe or {} do
 			table.insert(m.parts, slab(Draw.COLORS.safe, 0.55, "Disc"))
 			for _ = 1, hoopSize(c.radius) do table.insert(m.parts, slab(Draw.COLORS.safe, 0)) end

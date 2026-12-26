@@ -65,14 +65,14 @@ local function one(class: string): any
 end
 local function light()
 	Lighting.ClockTime, Lighting.GeographicLatitude = 16.4, 28
-	Lighting.Brightness, Lighting.ExposureCompensation = 2.7, 0
+	Lighting.Brightness, Lighting.ExposureCompensation = 2.3, 0
 	Lighting.Ambient, Lighting.OutdoorAmbient = C(96, 88, 112), C(128, 120, 142)
 	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = 0.75, 0.6
 	Lighting.GlobalShadows, Lighting.ShadowSoftness = Quality.at(2), 0.35
 	local air = one("Atmosphere")
 	air.Density, air.Offset, air.Color, air.Decay, air.Glare, air.Haze = 0.3, 0.15, C(206, 212, 232), C(236, 160, 120), 0.25, 1.4
 	local bloom = one("BloomEffect")
-	bloom.Intensity, bloom.Size, bloom.Threshold = 0.5, 26, 1.5
+	bloom.Intensity, bloom.Size, bloom.Threshold = 0.3, 24, 1.8
 	local grade = one("ColorCorrectionEffect")
 	grade.Brightness, grade.Contrast, grade.Saturation, grade.TintColor = 0, 0.08, 0.12, C(255, 249, 240)
 	if Quality.at(2.5) then

@@ -33,6 +33,7 @@ type Bench = {
 	calm: { number }, walls: { [number]: BasePart }, show: { { t: number, at: number } }, gone: boolean,
 }
 local now: Bench? = nil
+local moved = -100 -- when the player last used a move
 local holding: { skills: { string }, ult: string?, lead: string }? = nil
 local listeners: { (boolean) -> () } = {}
 Trial.used = {} :: { [string]: number } -- how often each move was used, for the first five minutes
@@ -78,7 +79,7 @@ local function take(b: Bench, e: any)
 	if e.type == "wall" then for _, c in e.cells do wallAt(b, c, true) end
 	elseif e.type == "wallbreak" then wallAt(b, e.cell, false)
 	elseif e.type == "hit" and e.id > 1 then b.calm[e.id - 1] = 0
-	elseif e.type == "move" and e.id == 1 then Trial.used[e.move] = (Trial.used[e.move] or 0) + 1 end
+	elseif e.type == "move" and e.id == 1 then moved = os.clock(); Trial.used[e.move] = (Trial.used[e.move] or 0) + 1 end
 	Show.event(e)
 end
 
@@ -184,6 +185,11 @@ local function press(kind: string, value: any)
 	q[kind] = value
 end
 Trial.press = press
+-- While a move is running, and a moment after it.
+function Trial.busy(): boolean
+	local b = now
+	return b ~= nil and (b.fight.fighters[1].state ~= "idle" or Cine.active() or Push.active(b.body) or os.clock() - moved < 1.5)
+end
 
 ---------------------------------------------------------------- Buttons
 local gui: ScreenGui? = nil

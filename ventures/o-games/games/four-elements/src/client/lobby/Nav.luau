@@ -217,7 +217,7 @@ function Nav.open()
 		end)
 	end
 	for _, p in Layout.Pads do
-		local l = sign("Pad_" .. p.id, padText(p.id), if p.id == "quick" then Panel.GO else Ui.PAPER, 2.6, 110)
+		local l = sign("Pad_" .. p.id, padText(p.id), if p.id == "quick" then Panel.GO else Ui.PAPER, 2.6, if p.id == "quick" then 110 else 64)
 		if l then padSigns[p.id] = l end
 	end
 	local turn = 0
