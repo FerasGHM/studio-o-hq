@@ -98,6 +98,9 @@ function Talk.title(chapter: any, own: string)
 	local g = screen()
 	local f = Ui.make("Frame", g, { Name = "Title", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(900, 130) })
 	Ui.scale(f)
+	-- A dark band, fading out to the sides, so that it reads over snow and clouds too.
+	local band = Ui.make("Frame", f, { Name = "Band", BackgroundColor3 = Ui.INK, BackgroundTransparency = 0, BorderSizePixel = 0, Position = UDim2.fromOffset(0, -14), Size = UDim2.new(1, 0, 1, 4) })
+	Ui.make("UIGradient", band, { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.4), NumberSequenceKeypoint.new(0.75, 0.4), NumberSequenceKeypoint.new(1, 1) }) })
 	Ui.text(f, if temple then t("temple." .. temple) .. "   " .. t("chapter", { n = chapter.index }) else t("temple." .. own), 22, { TextColor3 = Ui.TINT[temple or own], TextStrokeTransparency = 0.5 })
 	Ui.text(f, Text.get(chapter.name), 54, { Font = Enum.Font.GothamBlack, Position = UDim2.fromOffset(0, 34), TextStrokeTransparency = 0.4 })
 	hush = 3.1
