@@ -4,6 +4,7 @@
 -- A chapter is a table (types below); how to write one is in README.md here.
 local Types = require("../api/Types")
 local Brain = require("../rules/Brain")
+local Lesson = require("../rules/Lesson")
 local Course = require("./Course")
 local Foes = require("./Foes")
 local Pattern = require("./Pattern")
@@ -24,10 +25,16 @@ export type Device = {
 	closes: string?, -- a named solid that is gone while this is on
 }
 export type FoeSpec = { kind: string, count: number?, at: { Spot }?, level: number?, quarry: string? } -- quarry: a device id it goes for instead of the players
-export type Rival = { name: string, level: number, hp: number, kit: ((Stage_) -> any)?, look: string?, each: ((Stage_, any, number) -> ())? }
+-- A fighter with a real player's moves: Ash, the Hush, a mentor at your side. `phases`: its health is cut
+-- into that many equal parts; a lost attempt starts again at the part reached, and turn(stage, rival, n)
+-- runs when part n begins. power: share of a player's damage, default 0.6.
+export type Rival = {
+	name: string, level: number, hp: number, power: number?, kit: ((Stage_) -> any)?, look: string?,
+	phases: number?, turn: ((Stage_, any, number) -> ())?, each: ((Stage_, any, number) -> ())?,
+}
 export type Step = {
 	objective: string?, say: { Line }?, after: { Line }?, hint: string?,
-	checkpoint: boolean?, -- where a failed attempt starts again; the first step always is one
+	checkpoint: boolean?, -- where a failed attempt starts again; the first step, a boss and a rival always are one
 	at: { Spot }?, -- where players stand when the step starts from a checkpoint
 	-- What ends the step. Several together must all be met.
 	waves: { { FoeSpec } }?, time: number?, reach: { x: number, y: number?, z: number, r: number }?, hold: { x: number, z: number, r: number, time: number }?,
@@ -44,6 +51,8 @@ export type Step = {
 	ride: Ride.Ride?,
 	wind: ((number, number, number) -> (number, number))?, -- (clock, x, z) -> drift in studs a second; only of the clock, the client computes it too
 	lifts: { { x: number, z: number, r: number, from: number, to: number, speed: number } }?, -- updrafts
+	lesson: string?, -- a lesson from rules/Lesson, taught in the fight with this step's rival
+	quiet: number?, -- seconds before the next step; default: time to read `after`
 	lost: ((Stage_) -> boolean)?, -- true = this attempt has failed
 	start: ((Stage_) -> ())?, each: ((Stage_, number) -> ())?, done: ((Stage_) -> ())?,
 	used: ((Stage_, any, any) -> ())?, -- a device was worked: (stage, device, fighter)
@@ -69,7 +78,7 @@ Stage.__index = Stage
 Stage.LIVES, Stage.BACK, Stage.FALL = 3, 3, 12 -- knock-outs an attempt; seconds until you return; health a fall costs
 Stage.FRIEND = 1.6 -- enemy health with two players
 -- How enemies grow with the number of temples already finished (the story's order, not the temple).
-Stage.RANK = { health = { 1, 1.2, 1.4, 1.5 }, power = { 1, 1.12, 1.25, 1.3 }, attackers = { 2, 2, 3, 3 }, speed = { 1, 1.08, 1.16, 1.16 } }
+Stage.RANK = { health = { 1, 1.15, 1.3, 1.35 }, power = { 1, 1.1, 1.2, 1.25 }, attackers = { 2, 2, 3, 3 }, speed = { 1, 1.08, 1.16, 1.16 } }
 
 -- opts: rank 1 to 4, from = step to start at, phase = boss phase to start at, mine = the first player's kit
 function Stage.new(chapter: Chapter, world: World, players: { any }, opts: any): Stage_
@@ -81,7 +90,7 @@ function Stage.new(chapter: Chapter, world: World, players: { any }, opts: any):
 		t = 0, n = 0, step = nil :: any, since = 0, lives = 0, losses = 0, stuck = {} :: { [string]: number }, over = nil :: string?, checkpoint = 1, phase = o.phase or 1, pause = 0,
 		foes = {} :: { any }, gone = {} :: { any }, queue = {} :: { any }, wave = 0, nextFoe = 0, tokens = { free = 0 }, boss = nil :: any, rival = nil :: any, allies = {} :: { any },
 		devices = {} :: { any }, byId = {} :: { [string]: any }, carry = {} :: { [number]: string }, blows = {} :: { any }, held = 0, progress = 0,
-		safe = {} :: { [number]: any }, down = {} :: { [number]: number }, flood = -1e3, chase = -1e3, riders = {} :: { [number]: any }, data = {} :: { [string]: any }, snap = nil :: any, clock = 0,
+		safe = {} :: { [number]: any }, down = {} :: { [number]: number }, flood = -1e3, chase = -1e3, riders = {} :: { [number]: any }, data = {} :: { [string]: any }, snap = nil :: any, clock = 0, quiet = 0, leaving = false, lesson = nil :: any,
 	}, Stage)
 	-- The room's own attacks come from nobody.
 	self.nature = Pattern.new(self.fight, { id = 0, team = 2, x = 0, y = 0, z = 0, fx = 0, fz = 1, hp = 1, set = 1, solid = true, grounded = true, state = "idle", invuln = 0, ult = 0, energy = 0, guard = 0, stats = setmetatable({}, { __index = function() return 0 end }), landedBy = {}, setsHit = {} },
@@ -208,7 +217,7 @@ function Stage.clear(self: Stage_)
 	table.clear(self.allies)
 	if self.boss then self.boss:clear(); self.world.remove(self.boss.f.id) end
 	if self.rival then self.world.remove(self.rival.f.id) end
-	self.boss, self.rival = nil, nil
+	self.boss, self.rival, self.lesson = nil, nil, nil
 	local n = self.nature
 	n:clear(); table.clear(n.loose); table.clear(n.zones)
 	self:say("sweep", {})
@@ -223,15 +232,15 @@ function Stage.fighter(self: Stage_, what: string, r: Rival, team: number, i: nu
 	local f = self.world.spawn({ what = what, name = r.name, team = team, kit = kit, at = p, look = r.look, brain = brain })
 	f.maxHp = r.hp * (if team == 2 then Stage.RANK.health[self.rank] * (if #self.players > 1 then Stage.FRIEND else 1) else 1)
 	f.hp = f.maxHp
-	if team == 1 then f.power = 0.6 end
-	return { f = f, r = r, brain = brain, away = 0 }
+	f.power = r.power or 0.6 -- it has more health than you, so it hits less hard
+	return { f = f, r = r, brain = brain, away = 0, phase = 1 }
 end
 
 -- Starts step n. again = after a loss, or when the chapter opens: everyone is put in place.
 function Stage.begin(self: Stage_, n: number, again: boolean?)
 	local st = self.chapter.steps[n]
 	self.n, self.step, self.since, self.held, self.wave, self.progress = n, st, 0, 0, 0, 0
-	if st.checkpoint or n == 1 or again then
+	if st.checkpoint or st.boss or st.rival or n == 1 or again then
 		if self.checkpoint ~= n then self.phase = 1 end
 		self.checkpoint = n
 		if again and self.snap then
@@ -274,7 +283,15 @@ function Stage.begin(self: Stage_, n: number, again: boolean?)
 	end
 	if st.rival then
 		self.rival = self:fighter("rival", st.rival, 2, 1)
-		self:say("bossbar", { id = self.rival.f.id, name = st.rival.name, phases = 1, phase = 1 })
+		local r = self.rival
+		r.phase = math.min(self.phase, st.rival.phases or 1)
+		r.f.hp = r.f.maxHp * (1 - (r.phase - 1) / (st.rival.phases or 1))
+		self:say("bossbar", { id = r.f.id, name = st.rival.name, phases = st.rival.phases or 1, phase = r.phase })
+		if st.rival.turn then for n = 1, r.phase do st.rival.turn(self, r, n) end end
+		if st.lesson then
+			r.brain.p, r.brain.drill = Brain.Gentle, "stand"
+			self.lesson = Lesson.new(st.lesson, self.players[1].id, r.brain)
+		end
 	end
 	if st.start then st.start(self) end
 end
@@ -308,9 +325,9 @@ end
 function Stage.fail(self: Stage_)
 	self.losses += 1
 	local st = self.step
-	local where = self.n .. "." .. (if self.boss then self.boss.phase else 0)
+	local where = self.n .. "." .. (if self.boss then self.boss.phase elseif self.rival then self.rival.phase else 0)
 	self.stuck[where] = (self.stuck[where] or 0) + 1
-	if self.boss then self.phase = self.boss.phase end
+	if self.boss then self.phase = self.boss.phase elseif self.rival then self.phase = self.rival.phase end
 	local hint = if self.boss then self.boss.def.phases[self.boss.phase].hint else st.hint
 	self.pause = 2
 	self:say("failed", { losses = self.losses, back = Stage.BACK })
@@ -481,6 +498,32 @@ local function runRoom(self: Stage_, dt: number)
 	end
 end
 
+local function runRival(self: Stage_, events: { any }, dt: number)
+	local r = self.rival
+	local spec, parts = r.r, r.r.phases or 1
+	if self.lesson then
+		local me = self.players[1]
+		local said = self.lesson:step(self.fight, events, self.inputs[me.id] or { moveX = 0, moveZ = 0 }, dt)
+		if said then self:taught(said) end
+	end
+	-- Between two parts of its health it is safe for a moment; no burst skips one.
+	local floor = r.f.maxHp * (1 - r.phase / parts)
+	if r.phase < parts and r.f.hp <= floor then
+		r.phase += 1
+		if r.f.state == "dead" then r.f.state, r.f.t = "idle", 0 end
+		r.f.hp, r.f.invuln = floor, 1.5
+		self:say("bossbar", { id = r.f.id, name = spec.name, phases = parts, phase = r.phase })
+		if spec.turn then spec.turn(self, r, r.phase) end
+	end
+	if spec.each then spec.each(self, r, dt) end
+end
+function Stage.taught(self: Stage_, said: any)
+	self:say("lesson", said)
+	if said.step == "end" then self.lesson = nil end
+end
+-- The player skips the lesson.
+function Stage.skip(self: Stage_) if self.lesson then local said = self.lesson:skip(self.fight); if said then self:taught(said) end end end
+
 local function runKnockouts(self: Stage_, dt: number)
 	local up = 0
 	for _, f in self.players do
@@ -508,6 +551,7 @@ end
 
 -- Session's hook, before each fight step.
 function Stage.before(self: Stage_, _fight: any, inputs: any, _dt: number)
+	self.inputs = inputs
 	if self.step.ride then
 		for _, f in self.players do local b, i = self.riders[f.id], inputs[f.id]; if b and i then b.duck = i.guard == true end end
 	end
@@ -523,32 +567,48 @@ function Stage.after(self: Stage_, fight: any, events: { any }, dt: number)
 		if self.pause <= 0 then self:clear(); self:begin(self.checkpoint, true) end
 		return
 	end
-	self.since += dt
 	local st = self.step
-	if st.wind then self.nature.data.wind = true end
+	if self.leaving then
+		self.quiet -= dt
+		if self.quiet > 0 then return end
+		self:advance()
+		return
+	end
+	self.since += dt
 	runDevices(self, events, dt)
 	runFoes(self, events, dt)
 	runRoom(self, dt)
 	for _, m in self.nature:step(dt) do if m.kind ~= "boss" then self:say(m.kind, m.info) end end
 	if self.boss then for _, m in self.boss:step(dt) do self:say(m.kind, m.info) end end
-	if self.rival and st.rival.each then st.rival.each(self, self.rival, dt) end
+	if self.rival then runRival(self, events, dt) end
 	if st.each then st.each(self, dt) end
 	if st.lost and st.lost(self) then self:fail(); return end
 	runKnockouts(self, dt)
 	if self.pause > 0 then return end
-	if self:met() then
+	if not self.leaving and self:met() then
 		if st.done then st.done(self) end
 		for _, l in st.after or {} do self:line(l) end
+		self.leaving, self.quiet = true, st.quiet or 3 * #(st.after or {})
 		self:clear()
-		self.phase = 1
-		if self.n >= #self.chapter.steps then
-			self.over = "won"
-			self:say("end", { won = true, time = self.t, losses = self.losses })
-		else
-			for _, f in self.players do if f.state == "dead" and not f.gone then local s = self.safe[f.id]; fight:respawn(f.id, s.x, s.z); self:back(f); self.down[f.id] = nil end end
-			self:begin(self.n + 1)
-		end
+		if self.quiet <= 0 then self:advance() end
 	end
+end
+function Stage.advance(self: Stage_)
+	self.leaving, self.phase = false, 1
+	if self.n >= #self.chapter.steps then
+		self.over = "won"
+		self:say("end", { won = true, time = self.t, losses = self.losses })
+		return
+	end
+	for _, f in self.players do
+		if f.state == "dead" and not f.gone then
+			local s = self.safe[f.id]
+			self.fight:respawn(f.id, s.x, s.z)
+			self:back(f)
+		end
+		self.down[f.id] = nil
+	end
+	self:begin(self.n + 1)
 end
 -- Nobody wins until the chapter says so.
 function Stage.result(self: Stage_): number? return if self.over then 1 else nil end

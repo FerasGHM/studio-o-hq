@@ -64,7 +64,7 @@ Foes.KINDS = {
 	Burrower = { name = "story.foe.Burrower", hp = 38, power = 0.8, style = "dive", body = "Burrower", special = diver("Surface", 5.5, { element = "Earth" }) },
 	-- Skyhaven
 	Hawk = { name = "story.foe.Hawk", hp = 24, power = 0.7, style = "dive", body = "Hawk", special = diver("Dive", 4.5, { element = "Air", delay = 1.1, damage = 16, opening = 2.2 }) },
-	WindDancer = { name = "story.foe.WindDancer", hp = 52, power = 0.75, style = "dance", string = 3, rest = 1.2 },
+	WindDancer = { name = "story.foe.WindDancer", hp = 52, power = 0.65, style = "dance", string = 3, rest = 1.2 },
 } :: { [string]: Kind }
 Foes.TEMPLE = { Fire = { "Hound", "Wisp" }, Water = { "Crab", "Eel" }, Earth = { "Sentinel", "Burrower" }, Air = { "Hawk", "WindDancer" } }
 local SHOT = { Fire = "Crescent", Water = "Crescent", Earth = "StoneShot", Air = "Crescent" }
@@ -85,7 +85,7 @@ function Foes.new(kind: string, level: number, fight: any, f: any, opts: any): a
 	}, Foes)
 	f.maxHp = Foes.health(kind, level) * (opts.scale or 1)
 	f.hp, self.last = f.maxHp, f.maxHp
-	f.power = k.power * (0.7 + 0.06 * level) * (opts.power or 1)
+	f.power = k.power * (0.5 + 0.05 * level) * (opts.power or 1)
 	f.size = k.size
 	if k.front or k.back then
 		f.take = function(from: any): number
@@ -157,9 +157,9 @@ function Foes.step(self: any, dt: number, events: { any })
 	if self.k.style == "drift" and f.hp < self.last then
 		-- An Ash Wisp bursts into fire when struck, unless the ground under it is wet.
 		f.hp = 0
-	elseif self.kind == "WindDancer" then
+	elseif self.kind == "WindDancer" and f.state == "idle" then
 		for _, o in self.fight.fighters do
-			if o ~= f and o.kin == "WindDancer" and o.state ~= "dead" and (o.x - f.x) ^ 2 + (o.z - f.z) ^ 2 < 14 ^ 2 then f.hp = math.min(f.maxHp, f.hp + f.maxHp * 0.05 * dt) end
+			if o ~= f and o.kin == "WindDancer" and o.state ~= "dead" and (o.x - f.x) ^ 2 + (o.z - f.z) ^ 2 < 14 ^ 2 then f.hp = math.min(f.maxHp, f.hp + f.maxHp * 0.03 * dt) end
 		end
 	end
 	self.last = f.hp

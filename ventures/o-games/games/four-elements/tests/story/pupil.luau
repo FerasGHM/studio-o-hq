@@ -2,6 +2,7 @@
 -- A stand-in for a player who learns. It sees what is drawn on the ground, sometimes fails to react, and
 -- gets better at each attack it has met. The chances are the ones the simulation used for Guardian Fights
 -- (sim/guardian.py): level 3 is a beginner, 4.5 an average player, 6 a good one.
+local Brain = require("../../src/shared/rules/Brain")
 local Course = require("../../src/shared/story/Course")
 local Shapes = require("../../src/shared/story/Shapes")
 local Moves = require("../../src/shared/rules/Moves")
@@ -11,7 +12,7 @@ Pupil.LEVELS = { beginner = 3, average = 4.5, good = 6 }
 
 -- memory: shared between attempts, so knowledge of the attacks is kept.
 function Pupil.new(level: number, rng: () -> number, memory: any?): any
-	return setmetatable({ level = level, rng = rng, met = memory or {}, plans = {}, press = 0, side = if rng() < 0.5 then 1 else -1, react = 0.42 - 0.03 * level, pause = 0 }, Pupil)
+	return setmetatable({ level = level, rng = rng, met = memory or {}, plans = {}, press = 0, side = if rng() < 0.5 then 1 else -1, brain = Brain.new(math.clamp(math.floor(level + 0.5), 1, 8), rng), react = 0.42 - 0.03 * level, pause = 0 }, Pupil)
 end
 function Pupil.chance(self: any, id: string): number
 	return math.min(0.95, 0.42 + 0.035 * self.level + 0.2 * (1 - 0.8 ^ ((self.met[id] or 0) / 3)))
@@ -48,6 +49,23 @@ end
 -- What the chapter asks for apart from fighting. True when it is busy with that.
 function Pupil.duty(self: any, stage: any, me: any, foe: any, gap: number, out: any, dt: number): boolean
 	local st = stage.step
+	if stage.lesson then
+		-- Does what the prompt says, after reading it.
+		local step = stage.lesson.steps[stage.lesson.at]
+		self.pause -= dt
+		if stage.lesson.wait > 0 then self.pause = 3; return true end
+		if foe then out.faceX, out.faceZ = (foe.x - me.x) / math.max(0.1, gap), (foe.z - me.z) / math.max(0.1, gap) end
+		if self.pause > 0 then return true end
+		if step == "move" then out.moveX = self.side
+		elseif step == "guard" then out.guard = true
+		elseif step == "dash" then out.dash = true
+		else
+			if gap > 4 then walk(me, out, foe.x, foe.z)
+			elseif step == "strike" then self.press -= dt; if self.press <= 0 then self.press = 0.3; out.strike = true end
+			elseif step == "skill" or step == "react" then self.press -= dt; if self.press <= 0 then self.press = 1.5; out.skill = if step == "react" and me.sets[1].skills[2] then 2 else 1 end end
+		end
+		return true
+	end
 	if st.ride then
 		local b = stage.riders[me.id]
 		for _, o in st.ride.obstacles do
@@ -205,7 +223,20 @@ function Pupil.input(self: any, _fight: any, me: any, _foe: any, dt: number): an
 		return out
 	end
 	if host.stage and self:duty(host.stage, me, foe, d0, out, dt) then return out end
-	if foe then Pupil.fight(self, me, foe, d0, out, dt) end
+	if not foe then return out end
+	-- Against fighters it is the bot the battles were balanced with; a boss needs no duelling.
+	if foe.take and not foe.solid and foe.y < 9 and foe.y > -4 then -- armoured in front: get behind it
+		local dx, dz = (me.x - foe.x) / math.max(0.1, d0), (me.z - foe.z) / math.max(0.1, d0)
+		if dx * foe.fx + dz * foe.fz > 0 and d0 < 12 then
+			local s = if dx * foe.fz - dz * foe.fx > 0 then 1 else -1
+			out.moveX, out.moveZ, out.faceX, out.faceZ = dz * s - dx * (d0 - 6) * 0.2, -dx * s - dz * (d0 - 6) * 0.2, -dx, -dz
+			return out
+		end
+		Pupil.fight(self, me, foe, d0, out, dt)
+		return out
+	end
+	if not foe.solid and foe.y < 9 and foe.y > -4 and foe.invuln <= 0.6 then return self.brain:input(host.fight, me, foe, dt) end
+	Pupil.fight(self, me, foe, d0, out, dt)
 	return out
 end
 

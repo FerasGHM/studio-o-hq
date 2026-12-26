@@ -391,7 +391,11 @@ function Pattern.step(self: Boss_, dt: number): { { kind: string, info: any } }
 				if a.opening > 0 then
 					self.openFor, self.openK = a.opening, a.open or 1
 					self:turn("open")
-				else self:turn("rest"); self.t = p.rest or 0.8 end
+				else
+					-- The next attack follows at once. The room (fighter 0) has no openings, so it always rests.
+					self:turn("rest")
+					if f.id ~= 0 then self.t = p.rest or 0.8 end
+				end
 			end
 		end
 	elseif self.mode == "open" then
