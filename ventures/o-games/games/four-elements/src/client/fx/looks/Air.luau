@@ -122,6 +122,16 @@ local function skid(look: Look, model: Model, floor: number, dir: Vector3, time:
 		end
 	end)
 end
+-- Your own wind-up: low and from beside, so the one it is meant for stands next to you, not behind your back.
+local function ready(by: Model, dir: Vector3, time: number)
+	local side = dir:Cross(UP)
+	Director.play(function(k, s)
+		local at = Anim.where(by)
+		local far = math.clamp(s.gap, 3, 12)
+		local mid = at + dir * far * 0.4
+		return mid + side * (9 + far * 0.6 - 0.8 * k) - dir * (4 + far * 0.5) + UP * (0.4 + 0.2 * k), mid + UP * 0.8, -2 * k, -3 * k
+	end, time + 0.12, 4, math.min(0.08, time * 0.5), 0.25)
+end
 -- Both slide back from a guard that held.
 local function part(by: Model, foe: Model, dir: Vector3, mine: number, theirs: number, time: number)
 	Tempo.run(time, function(k)
@@ -394,7 +404,7 @@ return function(Epic: any)
 			Wind.dust(look, CFrame.lookAt(a.Position, foot + UP * 7), 2, 1.7, 26, 16, time * 1.1, 0.25)
 		end
 		if yours(model) then
-			Director.coil(model, dir, time)
+			ready(model, dir, time)
 			Sky.dim(0.2, time, 0.3)
 		end
 	end
@@ -476,7 +486,7 @@ return function(Epic: any)
 			end)
 		end
 		skirt(look, root.Position - UP * 2.9, 5, 1.7, 18, 0.5)
-		if yours(model) then Director.coil(model, dir, time) end
+		if yours(model) then ready(model, dir, time) end
 	end
 	LOOK.Crescent = function(c)
 		local look = Palette.of("Air", c.model)
@@ -516,8 +526,9 @@ return function(Epic: any)
 			Director.play(function(k)
 				local a, b = Anim.where(by), Anim.where(victim)
 				local q = out(k)
-				return a:Lerp(b, 0.5) + side * (8 + 3 * q) - dir * (2.5 + 2 * q) + UP * (0.2 + 1.6 * q), a:Lerp(b, 0.6), -5 + 9 * q, -6 * (1 - q)
-			end, hold + 0.4, 4, 0.03, 0.34)
+				local far = math.max(0, ((b - a) * FLAT).Magnitude - 5) * 0.6
+				return a:Lerp(b, 0.5) + side * (8 + far + 3 * q) - dir * (2.5 + far * 0.5 + 2 * q) + UP * (0.2 + 1.6 * q), a:Lerp(b, 0.6), -5 + 9 * q, -6 * (1 - q)
+			end, hold + 0.4, 5, 0.03, 0.34) -- over the wind-up's own
 		end
 	end
 	-- In flight: the shared code moves a plain bar; it is hidden and a crescent rides on it.

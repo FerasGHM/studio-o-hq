@@ -39,7 +39,8 @@ local function high(t: number): number
 	return (TOP - 0.8) * (1 - part(t, 2.05, 2.5) ^ 1.7)
 end
 Cine.add("Skybreaker", {
-	length = 2.8, beats = { 0.4, 1.3, 2.5 }, stand = 34,
+	length = 2.8, beats = { 0.4, 1.3, 2.5 },
+	stills = { { t = 0, high = 3.4, far = 15 }, { t = 0.98, high = TOP + 5, far = 16.5 }, { t = 2.24, high = 4, far = 17 } },
 	rise = { { 0, 0 }, { 0.75, 0 }, { 1.12, TOP + 8 }, { 2.05, TOP }, { 2.5, 0 }, { 2.8, 0 } }, lift = { { 0, 0 }, { 0.53, 0 }, { 1.12, TOP }, { 2.05, TOP }, { 2.5, 0 }, { 2.8, 0 } },
 	path = function(who, t, s)
 		if who == "victim" then return V(0, high(t), 0) end
