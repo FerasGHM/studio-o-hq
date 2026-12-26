@@ -160,7 +160,8 @@ Cine.add("GreatWave", {
 		{ 1.5, function(s: Set) -- the real one
 			local k = look(s)
 			local foot = CFrame.lookAt(s.b - s.dir * 21, s.b)
-			water.wave(k, foot, { wide = 56, time = 0.76, n = 13, fade = 0.14, open = 0.6,
+			-- Narrower for an onlooker, who has their own fight to see beside it.
+			water.wave(k, foot, { wide = if Tempo.quiet() then 30 else 56, time = 0.76, n = 13, fade = 0.14, open = 0.6,
 				high = function(t) return 3 + 27 * smooth(span(t, 0, 0.42)) + 3 * span(t, 0.42, 0.52) - 25 * span(t, 0.56, 0.72) ^ 1.6 end,
 				go = function(t) return 4 * span(t, 0, 0.5) + 9 * span(t, 0.5, 0.64) end,
 				curl = function(t) return 0.12 + 0.3 * span(t, 0.2, 0.5) + 0.58 * span(t, 0.5, 0.62) ^ 1.5 end })
@@ -397,7 +398,9 @@ Cine.add("Abyss", {
 			local host = Grand.holder(CFrame.identity)
 			s.bag.deep = host
 			local dark, shafts = {}, {}
-			for i = 1, 2 do
+			-- (an onlooker gets one, no bigger than the ball: the great one would darken the fights behind it)
+			local alone = Tempo.quiet()
+			for i = 1, if alone then 1 else 2 do
 				local p = Grand.part(Vector3.one, k.ink[4]:Lerp(Color3.new(), 0.72), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
 				p.Transparency, p.CastShadow, p.Parent = 1, false, host
 				dark[i] = p
@@ -431,7 +434,7 @@ Cine.add("Abyss", {
 				-- The dark of deep water, always behind the bodies as the lens sees them.
 				local away = (mid - workspace.CurrentCamera.CFrame.Position).Unit
 				for i, p in dark do
-					local wide = d * (0.8 + 0.45 * i)
+					local wide = d * (if alone then 0.92 else 0.8 + 0.45 * i)
 					p.Size, p.CFrame = V(wide, wide, wide), CFrame.new(mid + away * (wide / 2 + d * 0.16))
 					p.Transparency = 1 - 0.5 * span(t, 0.7, 0.95) * (1 - span(t, 2.26, 2.34))
 				end

@@ -699,7 +699,7 @@ return function(Epic: any)
 		Anim.freeze(foe, 0.08, 0.3)
 		crown(look, CFrame.new(at.X, floor, at.Z), 3, 4.5, 0.45, 1.6)
 		-- Held down by the guard: it lifts them a little and spills out sideways.
-		Tempo.run(0.5, function(k) if not Cine.active() then Anim.offset(foe, V(0, 1.7 * math.sin(k * PI), 0)) end end, function() if not Cine.active() then Anim.offset(foe, Vector3.zero) end end)
+		Tempo.run(0.5, function(k) if not Cine.active(foe) then Anim.offset(foe, V(0, 1.7 * math.sin(k * PI), 0)) end end, function() if not Cine.active(foe) then Anim.offset(foe, Vector3.zero) end end)
 		if yours(by) or yours(foe) then Shake.kick(0.5) end
 	end
 
@@ -958,7 +958,8 @@ return function(Epic: any)
 			local foot = V(root.Position.X, under(root), root.Position.Z)
 			Sfx.play(look.sound.inhale, root.Position, pitch)
 			move(look, model, foot, dir, time)
-			if yours(model) or (me and (me:GetPivot().Position - root.Position).Magnitude < 26) then
+			-- In a fight of two the other one looks too; with more, nobody else's camera is taken.
+			if yours(model) or (me and #Anim.bodies() <= 2 and (me:GetPivot().Position - root.Position).Magnitude < 26) then
 				Director.face(model, dir, time + 0.06, math.min(0.42, time * 0.7))
 				Cine.open(time + 0.3)
 				Card.show(name, look.ink[3], time)
