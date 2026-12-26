@@ -43,7 +43,8 @@ local function floorAt(at: Vector3): Vector3 return Vector3.new(at.X, match.orig
 function Show.mine(e: any): boolean
 	return not match.many or e.id == match.you or e.from == match.you
 end
-local yours = true -- the answer for the event being played
+-- The answer for the event being played. An effect that comes later must keep its own copy, as `own` does in the move handler.
+local yours = true
 local function kick(n: number) if yours then Fx.kick(n) end end
 local function punch(n: number) if yours then Fx.punch(n) end end
 local shot: any = {} -- the Director's shots, for your own events only
