@@ -5,10 +5,11 @@
 ---------------------------------------------------------------- Player data (schema 3)
 export type Element = string -- "Fire" | "Water" | "Earth" | "Air"
 -- `lead` must be the element of one of the skills. `ult` is "" only while the player owns none.
-export type Set = { skills: { string }, ult: string, lead: Element, name: string }
+export type Set = { skills: { string }, ult: string, lead: Element, name: string } -- name: a key from Strings "economy.set.<name>"; others are refused
 export type Quest = { id: string, group: string, need: number, got: number, paid: boolean, arg: string? }
 export type Profile = {
 	v: number,
+	visit: string?, -- tells one visit's writes from another's; written by Data only
 	start: Element,
 	elements: { Element }, -- in the order they were won
 	skills: { [string]: boolean }, ults: { [string]: boolean }, -- owned
@@ -27,13 +28,13 @@ export type Profile = {
 	quests: { day: number, list: { Quest } },
 	played: { [string]: { [string]: number } }, -- mode -> day number -> matches
 	rivals: { day: number, count: { [string]: number } }, -- battles today against each user id
-	skill: { [string]: number }, -- hidden skill number per queue: "duel" | "teams" | "brawl"
+	skill: { [string]: number }, -- hidden skill number per queue: "duel" | "teams" | "brawl"; "pc" = the suggested bot level's number
 	quits: { number }, -- unix times of recent early leaves
 	stats: { [string]: number }, -- lifetime totals shown on the Profile page
 	learned: { [string]: boolean }, -- lessons finished
 	settings: { [string]: any },
 }
--- What the owning client is sent. Never contains receipts, skill numbers or quits.
+-- What the owning client is sent. Never contains receipts, skill numbers or quits. data.botLevel = the level suggested in Versus PC.
 export type View = { data: { [string]: any }?, choose: boolean?, unsaved: boolean }
 
 ---------------------------------------------------------------- Items
@@ -78,6 +79,7 @@ export type Result = {
 	setsLanded: number, -- how many different sets landed a skill
 	used: { string }, -- skill and ultimate ids in the player's sets
 }
+-- lines: label is a Strings key such as "economy.match".
 export type Paid = { essence: number, lines: { { label: string, essence: number } }, quests: { Quest }, fights: number }
 
 ---------------------------------------------------------------- Story and Guardians

@@ -8,9 +8,11 @@
 export type Look = { id: string, name: string, place: string, from: string, robux: number?, limited: boolean?, product: number, ready: boolean }
 local PRODUCT: { [string]: number } = {} -- look id -> developer product number
 local READY: { [string]: boolean } = {} -- look id -> true
--- Unix time at which the limited items leave the shop for good. 0 = not decided, so they are not sold:
--- Roblox does not allow calling something limited when it is not.
-local LIMITED_UNTIL = 0
+-- Limited items and the free Founder looks end this many days after the public launch, for good.
+-- LAUNCH = unix time of the launch. While it is 0 the limited items are not sold: Roblox does not allow
+-- calling something limited when it is not.
+local LAUNCH, LIMITED_DAYS = 0, 30
+local LIMITED_UNTIL = if LAUNCH > 0 then LAUNCH + LIMITED_DAYS * 86400 else 0
 local GROUP = 0 -- the number of our Roblox group, for the joining reward; 0 = no group yet
 local L: { Look } = {}
 local function add(place: string, from: string, robux: number?, names: { { string } }, limited: boolean?)
