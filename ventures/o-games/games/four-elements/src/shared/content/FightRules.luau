@@ -12,7 +12,7 @@ return {
 	DEFLECT_PUSH = 36, -- speed; about 8 studs
 	COMBO_MAX_TIME = 6.5, COMBO_DAMAGE_CAP = 60, -- both counted on the victim, shared by all attackers
 	REPEAT_STUN = 0.5, -- a skill landing twice in one combo; it also loses its pull, push and lift
-	FALL_FASTER = 0.4, FALL_AFTER = 1.2, -- extra gravity for each second airborne in a combo, once the first launch, chase and slam have had their time
+	FALL_FASTER = 0.4, FALL_AFTER = 0.6, -- extra gravity for each second airborne in a combo, once the first launch, chase and slam have had their time
 	ULT_SAFE = 5, -- seconds after an ultimate scene in which no other ultimate can catch the victim
 	WAKE_IFRAMES = 0.5, MISS_RECOVERY = 0.3, MISS_RECOVERY_FROM = 10, -- skills with this much damage or more
 	LOW_HP = 0.35, LOW_HP_ULT = 1.3,

@@ -127,7 +127,7 @@ Moves.Skills = {
 	},
 	Air = {
 		{ id = "GustPalm", name = "Gust Palm", element = "Air", active = 0.1,
-			stun = 0.6, push = 62, lift = 12, shape = cone(14, 40), react = { radius = 9, power = 0.8, at = "front" } },
+			stun = 0.9, push = 90, lift = 12, shape = cone(14, 40), react = { radius = 9, power = 0.8, at = "front" } },
 		{ id = "Skystep", name = "Skystep", element = "Air", active = 0.2,
 			stun = 0.7, push = 4, lift = 30, shape = sphere(3, 6), travel = 70, rise = 46 },
 		{ id = "Deflect", name = "Deflect", element = "Air", active = 0.8,

@@ -18,7 +18,7 @@ scale = float(option("--scale", 1)); only = option("--jobs", None)
 sets = "--sets" in args
 if sets: args.remove("--sets")
 rules, CORES = args, os.cpu_count() or 4
-COUNT = dict(pop=6400, sets=3200, basic=2400, elements=2400, styles=3200, theme=1600, ladder=1600, team2=640, team3=480, brawl=48, quick=1600, open=1600)
+COUNT = dict(pop=6400, sets=3200, basic=2400, elements=2400, styles=3200, theme=1600, ladder=1600, team2=640, team3=480, brawl=48, quick=1600, open=1600, far=1600, mirror=3200)
 SIM = {
     "pop": dict(round=35.5, gap1=68.7, gap2=78.1, gap3=84.7, TideWhip=54.7, Slipstream=54.6, CometDrive=52.2, Crescent=52.1, Skystep=51.9, GustPalm=51.4, StoneShot=51.3, EmberRush=50.8, Undertow=50.5, FlareBurst=50.3, CinderKick=50.3, Geyser=49.9, FaultLine=49.4, Downburst=49.2, Pillar=48.5, Quake=47.8, Bulwark=46.8, TideShell=46.6, Backdraft=46.6, Deflect=45.2),
     "sets": {"2v1": 55.1}, "basic": dict(Water=51.7, Earth=52.0, Air=42.2, Fire=49.0),
