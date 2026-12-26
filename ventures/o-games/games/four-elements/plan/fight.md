@@ -3,7 +3,7 @@
 How a fight works. What a player owns and how they get it is in PLAN.md and progression.md, not here. Builds on `src/shared/Fight.luau`, `Moves.luau`, `Arena.luau`. Existing combo limits, damage scaling, escape dash, air chase and slam rules stay.
 
 ## Buttons
-Strike, guard, dash, jump, skill 1, skill 2, skill 3, ultimate, and the set tabs (the old element tabs, top right; two at launch). A player with one set sees no tabs.
+Strike, guard, dash, jump, skill 1, skill 2, skill 3, ultimate, and the set tabs (the old element tabs, top right; two). A player with one set sees no tabs.
 
 ## The six resources
 Every fighter has the same six, whatever they own. These are the existing values in `Fight.K`, except energy refill, which drops from 11 to 6 per second.
@@ -62,40 +62,32 @@ These apply to every sequence of hits, whatever it is made of, so they also stop
 - **Telegraph rule:** every skill with 10 or more damage has at least 0.35 s startup, a windup pose unique to it, and its own sound. Ultimates have at least 0.55 s.
 - **Triangle:** strike beats guard-break windup; guard beats strike; guard-break beats guard; dash escapes all three at the cost of its recharge.
 
-## Skills (28: 7 per element; 3 basic, 4 advanced; 20 at launch, 8 in drops)
-Jobs: Rush (close distance), Zone (hit from range), Launch (start air combos), Pull/Push (control position), Break (beats guard), Defend, Trap (control an area).
-The 24 existing skills keep their numbers in `Moves.luau`. Four are new (marked NEW). Twenty are in the game at launch: every basic skill and two advanced per element, one of which breaks guard so every element has an answer to defence. The other eight arrive one at a time (drop schedule in progression.md); the trapping and pulling skills come last because they are the hardest to balance.
+## Skills (20: 5 per element; 3 basic, 2 advanced)
+Jobs: Rush (close distance), Zone (hit from range), Launch (start air combos), Pull/Push (control position), Break (beats guard), Defend.
+Seventeen of these exist already and keep their numbers in `Moves.luau`. Three are new (marked NEW). Each element has three basic skills, one of them defensive, and two advanced skills, one of which breaks guard so every element has an answer to defence. Seven skills that exist in the current build are not in this version: Firebomb, Solar Ring, Frost Lance, Maelstrom, Boulder Charge, Cyclone, Vacuum.
 
-| Element | Skill | Tier | Available | Job | What it does |
-|---|---|---|---|---|---|
-| Fire | Ember Rush | Basic | Day one | Rush | Burning dash through the enemy; in the air becomes Meteor Heel, a slam |
-| Fire | Flare Burst | Basic | Day one | Push | Cone blast that knocks down and sets the ground alight |
-| Fire | Backdraft (NEW) | Basic | Day one | Defend | Counter stance for 0.8 s. If struck, the hit is cancelled and a burst knocks the attacker down (8 damage). 10 s cooldown, 14 energy. Does not stop guard-break skills |
-| Fire | Cinder Kick | Advanced | Day one | Launch | Rising kick; in the air a three-hit wheel |
-| Fire | Firebomb | Advanced | Drop 1 | Zone | Thrown bomb, large burning blast where it lands |
-| Fire | Solar Ring | Advanced | Drop 5 | Trap | Ring of fire around you, knocks down everyone close |
-| Fire | Comet Drive | Advanced | Day one | Break | Long charging dash that breaks guard |
-| Water | Tide Whip | Basic | Day one | Pull | Long whip that drags the enemy to you |
-| Water | Geyser | Basic | Day one | Launch | Water column under the enemy, high launch |
-| Water | Tide Shell (NEW) | Basic | Day one | Defend | Bubble for 0.8 s that absorbs one hit of any size, then bursts and soaks the ground (radius 6). 10 s cooldown, 14 energy. Guard-break skills pop it but deal half damage |
-| Water | Slipstream | Advanced | Day one | Rush | Fast slide that passes through attacks untouched |
-| Water | Undertow | Advanced | Day one | Break | Low sweep that breaks guard and knocks down |
-| Water | Frost Lance | Advanced | Drop 2 | Zone | Fast ice projectile with a long stun |
-| Water | Maelstrom | Advanced | Drop 6 | Trap | Whirlpool that hits four times and pulls inward |
-| Earth | Stone Shot | Basic | Day one | Zone | Thrown rock, strong push |
-| Earth | Pillar | Basic | Day one | Launch | Stone pillar under the enemy, high launch |
-| Earth | Bulwark | Basic | Day one | Defend | Raises a wall that blocks movement and projectiles and stays in the arena until broken (45 health) |
-| Earth | Quake | Advanced | Day one | Break | Ground slam around you, breaks guard; from the air becomes Crater Drop |
-| Earth | Fault Line | Advanced | Day one | Zone | Crack that travels in a line and launches |
-| Earth | Boulder Charge | Advanced | Drop 3 | Rush | Rolling charge that breaks guard |
-| Earth | Sandstorm (NEW) | Advanced | Drop 8 | Trap | Dust cloud, radius 9, 5 s. Fighters inside are hidden from players outside and lose target lock. 12 s cooldown, 16 energy. Air skills blow it away |
-| Air | Gust Palm | Basic | Day one | Push | Quick palm that throws the enemy far |
-| Air | Skystep | Basic | Day one | Launch | Leaping dash that carries you and the enemy up |
-| Air | Deflect (NEW) | Basic | Day one | Defend | Spinning gust for 0.8 s. Projectiles are sent back at their owner; a strike or rush that touches it is pushed away 20 studs with no damage. Does not stop guard-break skills. 10 s cooldown, 14 energy |
-| Air | Cyclone | Advanced | Drop 4 | Trap | Small tornado, three hits, lifts |
-| Air | Crescent | Advanced | Day one | Zone | Fastest projectile in the game |
-| Air | Downburst | Advanced | Day one | Break | Slams an airborne enemy into the ground |
-| Air | Vacuum | Advanced | Drop 7 | Pull | Line of wind that drags the enemy to you |
+| Element | Skill | Tier | Job | What it does |
+|---|---|---|---|---|
+| Fire | Ember Rush | Basic | Rush | Burning dash through the enemy; in the air becomes Meteor Heel, a slam |
+| Fire | Flare Burst | Basic | Push | Cone blast that knocks down and sets the ground alight |
+| Fire | Backdraft (NEW) | Basic | Defend | Counter stance for 0.8 s. If struck, the hit is cancelled and a burst knocks the attacker down (8 damage). 10 s cooldown, 14 energy. Does not stop guard-break skills |
+| Fire | Cinder Kick | Advanced | Launch | Rising kick; in the air a three-hit wheel |
+| Fire | Comet Drive | Advanced | Break | Long charging dash that breaks guard |
+| Water | Tide Whip | Basic | Pull | Long whip that drags the enemy to you |
+| Water | Geyser | Basic | Launch | Water column under the enemy, high launch |
+| Water | Tide Shell (NEW) | Basic | Defend | Bubble for 0.8 s that absorbs one hit of any size, then bursts and soaks the ground (radius 6). 10 s cooldown, 14 energy. Guard-break skills pop it but deal half damage |
+| Water | Slipstream | Advanced | Rush | Fast slide that passes through attacks untouched |
+| Water | Undertow | Advanced | Break | Low sweep that breaks guard and knocks down |
+| Earth | Stone Shot | Basic | Zone | Thrown rock, strong push |
+| Earth | Pillar | Basic | Launch | Stone pillar under the enemy, high launch |
+| Earth | Bulwark | Basic | Defend | Raises a wall that blocks movement and projectiles and stays in the arena until broken (45 health) |
+| Earth | Quake | Advanced | Break | Ground slam around you, breaks guard; from the air becomes Crater Drop |
+| Earth | Fault Line | Advanced | Zone | Crack that travels in a line and launches |
+| Air | Gust Palm | Basic | Push | Quick palm that throws the enemy far |
+| Air | Skystep | Basic | Launch | Leaping dash that carries you and the enemy up |
+| Air | Deflect (NEW) | Basic | Defend | Spinning gust for 0.8 s. Projectiles are sent back at their owner; a strike or rush that touches it is pushed away 20 studs with no damage. Does not stop guard-break skills. 10 s cooldown, 14 energy |
+| Air | Crescent | Advanced | Zone | Fastest projectile in the game |
+| Air | Downburst | Advanced | Break | Slams an airborne enemy into the ground |
 
 Balance rule for new players: a set made only of one element's three basic skills must win at least 45% against any other set at equal skill in the headless balance run and in live data.
 

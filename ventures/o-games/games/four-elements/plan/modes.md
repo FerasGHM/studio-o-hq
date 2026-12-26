@@ -12,11 +12,11 @@ A finished match in any of these counts as one fight played.
 | Teams 2v2 and 3v3 | 4 or 6 | A knocked-out player watches until the next round. No friendly fire | Best of 3 rounds, 120 s each; a round ends when one team is out |
 | Brawl (free for all) | 12 | A large arena that stays open; players join and leave at any time. Respawn after 3 s with 2 s of protection | Scoring rounds of 8 minutes. KO 2 points, assist 1, ending someone's streak of 3 or more +2. Podium for the top three, then the next round starts. Playing a full round counts as one fight |
 
-- **4v4 and 5v5** use the Teams rules. They are playable in private servers from launch and become public queues by a config flag when the median wait for 3v3 is under 20 s at peak.
-- **Free for all size.** Roblox allows up to 200 players in a server. Brawl starts at 12 because 100 fighters with effects will not hold 30 fps on phones and stops being a fight. The size is a config value, raised in steps (16, 20) only after bot load tests hold the frame budget.
+- **4v4 and 5v5** use the Teams rules and are played in private servers only.
+- **Free for all size.** Roblox allows up to 200 players in a server. Brawl is 12 because 100 fighters with effects will not hold 30 fps on phones and stops being a fight.
 
 ## Guardian Fights
-A separate, permanent mode. It is not part of the story and needs no story progress. Open from day one.
+A separate mode. It is not part of the story and needs no story progress. Open from the start.
 
 - **What it is:** one very large Guardian against 1 to 4 players. Each Guardian has three phases and its own way of fighting, built from the same pattern system as the story's temple Guardians (story.md) but with different creatures.
 - **Tough by design.** There is no easy level. Challenger is tuned so that an average player alone needs several attempts.
@@ -36,24 +36,23 @@ A separate, permanent mode. It is not part of the story and needs no story progr
 
 | Level | What changes | Opens |
 |---|---|---|
-| Challenger | The numbers above | Day one |
+| Challenger | The numbers above | From the start |
 | Champion | New attacks in every phase, faster telegraphs (never under 0.35 s) | After beating that Guardian at Challenger |
 | Legend | Champion rules with one knock-out fewer per player, half the shared revives, and a 6-minute limit | After beating that Guardian at Champion |
 
-- **Launch roster (four, one per element):**
+- **The four Guardians (one per element):**
 
 | Guardian | Arena | How it fights | Rewards for beating it (Challenger / Champion / Legend) |
 |---|---|---|---|
-| The Ember Fox | A dry meadow that burns | Fast and small for a Guardian. Splits into three foxes, only one real (the real one leaves burning footprints). Sets fires that it then runs through to heal | Fox-tail sash / Ember Fox aura / Foxfire finisher |
-| The Frost Stag | A frozen lake | Charges in straight lines that crack the ice; cracked ice breaks under anyone standing on it. Its antlers shield its front, so it must be hit from the side or after a missed charge | Antler sash / Frost Stag aura / Shatter finisher |
-| The Sand Wyrm | Dunes with four stone islands | Travels under the sand and erupts where the sand ripples. Only the stone islands are safe from it, and it swallows one island each phase | Dune sash / Sand Wyrm aura / Sinkhole finisher |
-| The Thunder Roc | A mountain top in a storm | Stays in the air. Its lightning marks the ground a second early; struck ground stays charged. It can only be hit when it dives, or when a player is launched or air-comboing next to it | Feather sash / Thunder Roc aura / Thunderclap finisher |
+| The Ember Fox | A dry meadow that burns | Fast and small for a Guardian. Splits into three foxes, only one real (the real one leaves burning footprints). Sets fires that it then runs through to heal | Ember-paw trail / Ember Fox aura / Foxfire finisher |
+| The Frost Stag | A frozen lake | Charges in straight lines that crack the ice; cracked ice breaks under anyone standing on it. Its antlers shield its front, so it must be hit from the side or after a missed charge | Frost-hoof trail / Frost Stag aura / Shatter finisher |
+| The Sand Wyrm | Dunes with four stone islands | Travels under the sand and erupts where the sand ripples. Only the stone islands are safe from it, and it swallows one island each phase | Dune trail / Sand Wyrm aura / Sinkhole finisher |
+| The Thunder Roc | A mountain top in a storm | Stays in the air. Its lightning marks the ground a second early; struck ground stays charged. It can only be hit when it dives, or when a player is launched or air-comboing next to it | Storm-feather trail / Thunder Roc aura / Thunderclap finisher |
 
 - **Rewards can only be won.** Every Guardian has its own three looks. They are never sold for Robux or Essence. Guardian Fights give no skills, ultimates or anything else that affects a fight.
-- **New Guardians** join the roster permanently about every 6 weeks, each with its own three looks.
 - Clear times are shown on a board per Guardian and level at the Guardian Gate.
 
-## Arenas at launch
+## Arenas
 Each battle arena is a 30 by 30 grid of 4-stud cells (Brawl 60 by 60) with a different mix of ground, so the same set plays differently.
 
 | Arena | Ground | Character |
@@ -76,6 +75,3 @@ Each battle arena is a 30 by 30 grid of 4-stud cells (Brawl 60 by 60) with a dif
 - **Parties:** up to 3 in public queues, 5 in private servers, 4 in Guardian Fights. A party is matched on its average skill number, raised slightly for each extra member.
 - **Leavers:** leaving a Duel or Teams match counts as a loss and pays nothing; three in an hour gives a 5-minute queue pause. A bot takes the leaver's seat in Teams.
 - **Bots:** the existing `Brain` with 8 levels, using real sets under the same rules as players.
-
-## Later
-Limited-time events on the Event Ground in the lobby: a special Guardian that appears for ten days with a reward that can only be earned then, and seasonal festivals. Crown of Elements: one player holds a Crown that gives all four elements, everyone else has strikes only, and whoever lands the last hit takes it. Hidden Elements: hide and seek using the reactions. Hiders become a flame, a puddle, a rock or a breeze; seekers reveal them with the opposite element. Elemental Storm: a 30 to 50 player event on a shrinking arena, if load tests pass.

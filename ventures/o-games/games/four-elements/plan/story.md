@@ -1,4 +1,4 @@
-# Story mode (ships at launch)
+# Story mode
 
 Length (Feras, 26 Dec): each temple is about 1.5 hours of play. A player does not play their own element's temple, because they already have that element, so a play-through is three temples, about 4.5 hours, plus a 30-minute finale: 32 chapters. All four temples are built, 9 chapters each: 6 ordinary, 2 mid-bosses and the Guardian. Chapters stay short, 6 to 9 minutes, because the median Roblox session is under 7 minutes (GameAnalytics 2025 report, cited by the coordinator); every chapter ends on a reward.
 
@@ -112,14 +112,14 @@ Each temple runs from the way in, through the temple itself, to the Guardian.
 | Moment | Reward |
 |---|---|
 | Any chapter, first clear | Essence (amounts in progression.md) |
-| Each mid-boss beaten | A look in that boss's style. The 8 temple mid-bosses and the Ash duels each have their own: emotes, trails, win poses and KO sounds |
+| Each mid-boss beaten | A look in that boss's style. The 8 temple mid-bosses and the Ash duels each have their own: emotes, trails and win poses |
 | First temple played, Guardian beaten | That temple's element with 2 of its basic skills, its Guardian's ultimate, and the second set slot |
 | Second temple played, Guardian beaten | That temple's element with 2 of its basic skills, and its Guardian's ultimate |
 | Third temple played, Guardian beaten | That temple's element with 2 of its basic skills, and its Guardian's ultimate |
 | Every Guardian beaten | A 20-second scene of the temple waking, and that temple in the lobby lit and alive from then on for this player |
-| Finish the finale | The Harmony aura (all four elements orbiting the player, in the first element's style), the title "Voice of the Temples", the mentor's sash, and the plaza bell rings for everyone in the lobby with the player's name |
+| Finish the finale | The Harmony aura (all four elements orbiting the player, in the first element's style), the title "Voice of the Temples", the mentor's win pose, and the plaza bell rings for everyone in the lobby with the player's name |
 
-Because the player chooses the order of the three temples, they choose which element they get next. The story is the main way to the elements and the only way to the second set. A player who skips it can still buy elements with Essence (progression.md).
+Because the player chooses the order of the three temples, they choose which element they get next. The story is the main way to the elements and the second set. A player who skips it can still buy them with Essence (progression.md).
 
 ## The temple Guardians are really tough
 They guard the biggest rewards in the game, so they are the hardest fights in the story (Feras, 26 Dec).
