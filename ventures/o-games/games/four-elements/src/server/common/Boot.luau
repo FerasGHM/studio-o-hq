@@ -9,10 +9,12 @@ local Data = require(script.Parent.Data)
 local Guard = require(script.Parent.Guard)
 local Receipts = require(script.Parent.Receipts)
 local Saves = require(script.Parent.Saves)
+local Where = require(script.Parent.Where)
 local Boot = {}
 export type Hooks = { inFight: ((Player) -> boolean)?, joined: ((Player) -> ())?, leaving: ((Player) -> ())? }
 
 function Boot.start(hooks: Hooks)
+	Where.start()
 	Config.start(hooks.inFight)
 	Analytics.start()
 	Saves.start(hooks.inFight or function() return false end)

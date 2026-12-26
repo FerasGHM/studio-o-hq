@@ -127,6 +127,7 @@ function World.new(seed: number): Any
 			-- Live settings with nothing changed, and the numbers the platform code reads.
 			ConfigService = { GetConfigAsync = function() pause(server, 0.1); return { GetValue = function() return nil end, Refresh = function() end, UpdateAvailable = signal() } end },
 			Stats = { HeartbeatTimeMs = 1 },
+			AssetService = {},
 			AnalyticsService = setmetatable({}, { __index = function() return function() end end }),
 		}
 		local function node(path: string): Any
@@ -163,7 +164,7 @@ function World.new(seed: number): Any
 		end
 		env = {
 			workspace = { SetAttribute = function() end },
-			game = { PlaceId = place, JobId = server.job, GetService = function(_, n) return assert(services[n], n) end, BindToClose = function(_, fn) table.insert(server.closing, fn) end },
+			game = { GameId = 0, PlaceId = place, JobId = server.job, GetService = function(_, n) return assert(services[n], n) end, BindToClose = function(_, fn) table.insert(server.closing, fn) end },
 			task = taskLib, warn = function() end, print = function() end,
 			os = { clock = function() return w.now end, time = function() return 1800000000 + math.floor(w.now) end, date = os.date },
 			Enum = setmetatable({}, { __index = function(_, e) return setmetatable({}, { __index = function(_, v) return e .. "." .. v end }) end }),

@@ -47,6 +47,35 @@ for _, f in files do
 end
 C.that("shared code uses no Roblox and loads", #dirty == 0, if #dirty > 0 then table.concat(dirty, "\n") else nil)
 
+-- The match and story places are found by their names, page by page, even when they are added later.
+do
+	local Places = require("../../src/shared/content/Places")
+	local set = Places.of(7)
+	set.lobby = 1
+	local pages: any, waits = nil, 0
+	local where: any = luau.load(luau.compile(fs.readFile("src/server/common/Where.luau")), { environment = {
+		game = { GameId = 7, GetService = function(_, name)
+			if name == "AssetService" then return { GetGamePlacesAsync = function()
+				local n = 1
+				return setmetatable({
+					GetCurrentPage = function() return pages[n] end,
+					AdvanceToNextPageAsync = function() n += 1 end,
+				}, { __index = function(_, k) return if k == "IsFinished" then n == #pages else nil end })
+			end } end
+			return { Shared = { content = { Places = "Places" } } }
+		end },
+		require = function() return Places end, print = function() end,
+		task = { spawn = function(fn) fn() end, wait = function()
+			waits += 1
+			pages = { { { Name = "Story match test", PlaceId = 1 }, { Name = "Four MATCH", PlaceId = 2 } }, { { Name = "Story", PlaceId = 3 } } }
+		end },
+	}, injectGlobals = true } :: any)()
+	pages = { { { Name = "Story match test", PlaceId = 1 } } }
+	where.start()
+	C.that("places are found by name, also when added later", waits == 1 and set.match == 2 and set.story == 3 and Places.of(7) == set, `match {set.match} story {set.story}`)
+	C.that("the test experience knows its lobby", Places.of(10794475950).lobby == 75213009679455)
+end
+
 -- Without a lighting technology in the file, Studio takes it for one from before 2024, converts it on
 -- every opening and says so in a window. Voxel with the Retro tone is what that conversion gives.
 do
