@@ -8,8 +8,9 @@ local A: { [string]: any } = {}
 
 ---------------------------------------------------------------- Pillar
 -- Drives a fist into the floor and leans on it while the rock grows; as the column peaks, the other fist goes up after it.
+-- `late`: with a slow connection the answer to a blow comes up to 0.4 s after it, and it is still this blow.
 A.Pillar = {
-	stop = 0.1, foe = "PillarThrown", melt = 1.02, over = 0.42,
+	stop = 0.1, foe = "PillarThrown", late = 0.5, melt = 1.02, over = 0.42,
 	keys = {
 		T(-0.35, "out", { 12, -44, -8, 0, 0.1, 0.4 }, { 16, -30, -8 }, { 196, 20, 70, 0, -20 }, { 66, 8, 70, 0, 10 }, { 4, 20, 30 }, { 92, 20, 104 }, { -8, 10 }),
 		T(-0.13, "io", { 18, -52, -10, 0, 0.25, 0.5 }, { 24, -34, -10 }, { 212, 22, 56, 0, -30 }, { 80, 6, 50, 0, 10 }, { -4, 18, 22 }, { 112, 20, 116 }, { -12, 12 }),
@@ -103,7 +104,7 @@ A.StoneStruck = {
 ---------------------------------------------------------------- Quake
 -- Leaps with both fists over the head, bent like a bow, and beats the arena like a drum.
 A.Quake = {
-	stop = 0.13, foe = "QuakeTossed", melt = 0.95, over = 0.45,
+	stop = 0.13, foe = "QuakeTossed", late = 0.5, melt = 0.95, over = 0.45,
 	keys = {
 		T(-0.4, "out", { -30, 0, 0, 0, 0, -0.2 }, { -30, 0, 0 }, { -58, 30, 30 }, { -58, 30, 30 }, { 86, 26, 128 }, { 86, 26, 128 }, { 0, 0 }),
 		T(-0.3, "in", { -34, 0, 0, 0, 0, -0.2 }, { -34, 0, 0 }, { -70, 32, 24 }, { -70, 32, 24 }, { 90, 26, 132 }, { 90, 26, 132 }, { -4, 0 }),
@@ -119,7 +120,7 @@ A.Quake = {
 }
 -- From the air (Crater Drop): one fist first, the whole body behind it.
 A.QuakeAir = {
-	stop = 0.13, foe = "QuakeTossed", melt = 0.8, over = 0.45,
+	stop = 0.13, foe = "QuakeTossed", late = 0.5, melt = 0.8, over = 0.45,
 	keys = {
 		T(-0.35, "out", { 14, -44, -6, 0, 0.5, 0, 1 }, { 20, -30, -6 }, { 196, 24, 84, 0, -20 }, { 84, 14, 20, 0, -30 }, { 24, 16, 104, 0, -40 }, { 70, 18, 110, 0, -30 }, { -20, 10 }),
 		T(-0.1, "io", { -30, -50, -4, 0, 0.6, 0, 1 }, { 6, -36, -4 }, { 214, 26, 70, 0, -30 }, { 74, 10, 8, 0, -30 }, { -20, 14, 84, 0, -50 }, { 20, 18, 100, 0, -50 }, { 10, 14 }),
@@ -140,13 +141,13 @@ A.QuakeStopped = {
 -- The floor kicks both feet out from under it: laid flat in the air, dropped, thrown again by the second wave.
 A.QuakeTossed = {
 	melt = 9, over = 0.3, lies = true, loose = 0.8,
-	way = { { 0, 0 }, { 0.12, 0 }, { 0.2, 0.4 }, { 0.45, 0.9 }, { 0.7, 1 } },
+	way = { { 0, 0 }, { 0.1, 0 }, { 0.15, 0.35 }, { 0.32, 0.9 }, { 0.5, 1 } },
 	keys = {
 		T(-0.04, "lin", { 0, 8, 0 }, { 0, 0 }, { 40, 14, 50 }, { 40, 14, 50 }, { 4, 10, 20 }, { 10, 10, 24 }),
 		T(0.03, "out", { 6, 0, 8, 0, -0.5, 0.4 }, { -30, 0, 10 }, { 60, 60, 30 }, { 30, 76, 30 }, { 60, 30, 110, 0, 0 }, { 30, 34, 96, 0, 0 }, { -20, 10 }),
-		T(0.12, "lin", { 10, 0, 12, 0, -0.4, 0.6 }, { -36, 0, 14 }, { 70, 66, 26 }, { 34, 84, 26 }, { 70, 32, 116, 0, 0 }, { 34, 36, 100, 0, 0 }, { -24, 12 }),
+		T(0.1, "lin", { 10, 0, 12, 0, -0.4, 0.6 }, { -36, 0, 14 }, { 70, 66, 26 }, { 34, 84, 26 }, { 70, 32, 116, 0, 0 }, { 34, 36, 100, 0, 0 }, { -24, 12 }),
 		-- feet first into the air, head below them
-		T(0.3, "out", { 118, 20, 26, 0, 1.7, 0, 1 }, { 26, 10, 12 }, { 150, 70, 16, 0, -30 }, { 120, 84, 20, 0, -30 }, { -10, 26, 20, 0, -50 }, { 24, 30, 46, 0, -50 }, { 20, 16 }),
+		T(0.28, "out", { 118, 20, 26, 0, 2.6, 0, 1 }, { 26, 10, 12 }, { 150, 70, 16, 0, -30 }, { 120, 84, 20, 0, -30 }, { -10, 26, 20, 0, -50 }, { 24, 30, 46, 0, -50 }, { 20, 16 }),
 		T(0.48, "in", { 92, 12, 6 }, { 6, 4, 4 }, { 160, 62, 10, 0, -30 }, { 126, 74, 18, 0, -30 }, { -4, 22, 10, 0, -40 }, { 16, 24, 30, 0, -40 }, { 18, 10 }),
 		T(0.58, "out", { 80, 16, -14, 0, 1.3, 0, 1 }, { -24, 8, -8 }, { 116, 54, 20, 0, -30 }, { 92, 62, 26, 0, -30 }, { 50, 20, 40, 0, -40 }, { 66, 24, 66, 0, -40 }, { -20, -10 }),
 		T(0.74, "in", { 90, 18, 0 }, { 4, 6, 0 }, { 150, 64, 12, 0, -20 }, { 118, 74, 20, 0, -20 }, { 4, 22, 14, 0, -40 }, { 24, 24, 44, 0, -30 }, { 10, 16 }),
@@ -158,7 +159,7 @@ A.QuakeTossed = {
 ---------------------------------------------------------------- Fault Line
 -- One leg as high as the shoulder, like a wrestler before the bout; it comes down and both hands tear the floor open.
 A.FaultLine = {
-	stop = 0.1, foe = "FaultThrown", melt = 0.8, over = 0.42,
+	stop = 0.1, foe = "FaultThrown", late = 0.5, melt = 0.8, over = 0.42,
 	keys = {
 		T(-0.38, "out", { 6, 20, 14, 0.3, 0, 0.2 }, { 4, 10, 10 }, { 40, 60, 40 }, { 30, 50, 60 }, { 40, 60, 76, 0, 0 }, { 14, 14, 30 }, { 0, 0 }),
 		T(-0.2, "io", { 10, 26, 30, 0.7, 0, 0.2 }, { 6, 12, 18 }, { 120, 60, 30 }, { 50, 70, 40 }, { 86, 74, 22, 0, 0 }, { 6, 10, 18 }, { 4, 0 }),
@@ -202,7 +203,7 @@ A.FaultThrown = {
 ---------------------------------------------------------------- Bulwark
 -- Sinks to the floor, gets both hands under it and heaves it up like a gate.
 A.Bulwark = {
-	stop = 0.08, foe = "BulwarkBumped", melt = 0.6, over = 0.4,
+	stop = 0.08, foe = "BulwarkBumped", late = 0.5, melt = 0.6, over = 0.4,
 	keys = {
 		T(-0.16, "out", { -36, 0, 0, 0, 0, -0.3 }, { -40, 0, 0 }, { 66, 20, 20, 0, -60 }, { 66, 20, 20, 0, -60 }, { 92, 40, 132 }, { 92, 40, 132 }, { 0, 0 }),
 		T(-0.05, "io", { -42, 0, 0, 0, 0, -0.4 }, { -46, 0, 0 }, { 76, 22, 14, 0, -70 }, { 76, 22, 14, 0, -70 }, { 98, 42, 138 }, { 98, 42, 138 }, { 0, 0 }),
@@ -242,7 +243,7 @@ A.BulwarkBumped = {
 ---------------------------------------------------------------- Strikes: a mason's four blows
 -- One: the whole arm falls like a hammer on the collarbone.
 A.EarthStrike1 = {
-	stop = 0.06, foe = "EarthHammered", melt = 0.34, over = 0.3,
+	stop = 0.06, foe = "EarthHammered", late = 0.5, melt = 0.34, over = 0.3,
 	keys = {
 		T(-0.18, "out", { 14, -40, -6, 0, 0.1, 0.4 }, { 18, -28, -6 }, { 206, 18, 60, 0, -20 }, { 76, 10, 60, 0, 10 }, { 6, 20, 24 }, { 74, 20, 90 }, { -6, 10 }),
 		T(0, "snap", { -22, 44, 6, 0, 0, -0.5 }, { -30, 28, 6 }, { 82, 2, 10, 0, 20 }, { -30, 32, 112, 0, 20 }, { -28, 24, 16 }, { 82, 24, 100 }, { 12, 0 }),
@@ -253,7 +254,7 @@ A.EarthStrike1 = {
 }
 -- Two: comes back round the other way with the point of the elbow.
 A.EarthStrike2 = {
-	stop = 0.06, foe = "EarthElbowed", melt = 0.34, over = 0.3,
+	stop = 0.06, foe = "EarthElbowed", late = 0.5, melt = 0.34, over = 0.3,
 	keys = {
 		T(-0.18, "out", { -10, 74, 6, 0, 0, -0.1 }, { -8, 40, 6 }, { 30, 20, 100 }, { 90, -60, 130, 40, 0 }, { -14, 26, 40 }, { 70, 26, 100 }, { 0, -10 }),
 		T(0, "snap", { -12, -76, -6, 0, 0, -0.8 }, { -8, -34, -6 }, { -34, 30, 116, 0, 20 }, { 96, 34, 150, 88, 0 }, { -30, 34, 10 }, { 76, 32, 90 }, { 0, 10 }),
@@ -264,7 +265,7 @@ A.EarthStrike2 = {
 }
 -- Three: a stamp that shakes the floor and both fists straight from the hips.
 A.EarthStrike3 = {
-	stop = 0.08, foe = "EarthRammed", melt = 0.4, over = 0.32,
+	stop = 0.08, foe = "EarthRammed", late = 0.5, melt = 0.4, over = 0.32,
 	keys = {
 		T(-0.18, "out", { 12, 0, 0, 0, 0.1, 0.6 }, { 16, 0, 0 }, { -50, 22, 126, 0, 20 }, { -50, 22, 126, 0, 20 }, { 116, 20, 116, 0, 10 }, { 10, 14, 24 }, { -4, 0 }),
 		T(0, "snap", { -18, 0, 0, 0, 0, -0.85 }, { -20, 0, 0 }, { 100, 8, 0, 0, 0 }, { 100, 8, 0, 0, 0 }, { 88, 26, 92 }, { -42, 28, 6 }, { 8, 0 }),
@@ -275,7 +276,7 @@ A.EarthStrike3 = {
 }
 -- Four: both hands go down to the floor and come up through the jaw with a piece of it.
 A.EarthStrike4 = {
-	stop = 0.11, foe = "EarthUprooted", melt = 0.62, over = 0.4,
+	stop = 0.11, foe = "EarthUprooted", late = 0.5, melt = 0.62, over = 0.4,
 	keys = {
 		T(-0.18, "out", { -44, -44, -8, 0, 0, -0.3 }, { -44, -30, -6 }, { 24, 14, 40, 0, 40 }, { 40, 20, 40, 0, 40 }, { 102, 30, 138 }, { 96, 28, 134 }, { 6, 14 }),
 		T(0, "snap", { 14, 46, 8, 0, 0.2, -0.7 }, { 22, 30, 8 }, { 164, 6, 12, 0, 20 }, { 146, -10, 40, 0, 20 }, { -34, 22, 4, 0, -30 }, { 44, 26, 60 }, { 14, 0 }),
@@ -363,7 +364,7 @@ A.EarthStrike3Air = aloft(A.EarthStrike3, "EarthRammedAir", 0.1)
 for _, id in { "Pillar", "StoneShot", "FaultLine", "Bulwark" } do A[id .. "Air"] = aloft(A[id], A[id].foe, 0.1) end
 -- The last one: both fists locked over the head, the body bent back like a bow, and straight down.
 A.EarthStrike4Air = {
-	stop = 0.12, foe = "EarthSpiked", melt = 0.6, over = 0.4,
+	stop = 0.12, foe = "EarthSpiked", late = 0.5, melt = 0.6, over = 0.4,
 	keys = {
 		T(-0.18, "out", { 24, 0, 0, 0, 0.5, 0.2, 1 }, { 34, 0, 0 }, { 206, 4, 50, 0, -30 }, { 206, 4, 50, 0, -30 }, { -40, 12, 92, 0, -50 }, { -30, 14, 80, 0, -50 }, { -16, 0 }),
 		T(0, "snap", { -44, 0, 0, 0, 0.2, -0.6, 1 }, { -46, 0, 0 }, { 104, -8, 0, 0, 10 }, { 104, -8, 0, 0, 10 }, { 40, 14, 70, 0, -50 }, { 8, 16, 40, 0, -50 }, { 18, 0 }),
