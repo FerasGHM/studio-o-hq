@@ -160,9 +160,11 @@ function Pupil.go(self: any, stage: any, me: any, out: any, goal: any, nextAt: a
 	-- Is there ground one step ahead?
 	local ahead = stage:floor(me.x + dx * 1.6, me.z + dz * 1.6, me.y)
 	local higher = stage.course:blocked(me.x + dx * 1.6, me.z + dz * 1.6, stage.t, me.y)
-	if ahead and ahead > me.y - 6 and not higher then out.moveX, out.moveZ = dx, dz; return end
-	-- care: only jumps that leave this much room, for real bodies, which catch on a ledge's side (film/).
+	-- care: jumps that leave this much room and start that much before the edge, for real bodies (film/).
 	local care = self.care or 0
+	local onward = ahead and ahead > me.y - 6 and not higher
+	local far = if onward and care > 0 then stage:floor(me.x + dx * (1.6 + care), me.z + dz * (1.6 + care), me.y) else ahead
+	if onward and far and far > me.y - 6 then out.moveX, out.moveZ = dx, dz; return end
 	-- A jump: where would it land? 58 up against 196 down carries 0.59 s, 13 studs on the level.
 	for try = 4, 13 do
 		local x, z = me.x + dx * try, me.z + dz * try
@@ -181,6 +183,7 @@ function Pupil.go(self: any, stage: any, me: any, out: any, goal: any, nextAt: a
 			return
 		end
 	end
+	if onward then out.moveX, out.moveZ = dx, dz; return end
 	if higher and care == 0 then out.jump, out.moveX, out.moveZ = true, dx, dz end
 end
 

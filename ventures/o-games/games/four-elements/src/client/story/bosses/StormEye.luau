@@ -5,7 +5,7 @@ local Y = 40 -- the platform
 local CLOUD, DARK = { 150, 152, 186 }, { 82, 82, 116 }
 local parts: { any } = {
 	-- the eye looks along -z
-	{ "storm", 0, 0, 0, 7, 7, 7, on = "Core", shape = "Ball", name = "Core" }, { "glow", 0, 0, -0.55, 6.5, 6.5, 6.5, on = "Core", shape = "Ball", color = { 246, 244, 255 } }, { "crystal", 0, 0, -2.45, 3.3, 3.3, 3.3, on = "Core", shape = "Ball", color = { 116, 92, 224 } }, { "hush", 0, 0, -3.5, 1.5, 2, 1.4, on = "Core", shape = "Ball", color = { 26, 20, 52 } }, { "glow", -0.65, 0.8, -4, 0.5, 0.5, 0.3, on = "Core", shape = "Ball" },
+	{ "storm", 0, 0, 0, 7, 7, 7, on = "Core", shape = "Ball", name = "Core" }, { "glow", 0, 0, -0.55, 6.5, 6.5, 6.5, on = "Core", shape = "Ball", color = { 188, 184, 232 } }, { "crystal", 0, 0, -2.45, 3.3, 3.3, 3.3, on = "Core", shape = "Ball", color = { 116, 92, 224 } }, { "hush", 0, 0, -3.5, 1.5, 2, 1.4, on = "Core", shape = "Ball", color = { 26, 20, 52 } }, { "glow", -0.65, 0.8, -4, 0.5, 0.5, 0.3, on = "Core", shape = "Ball" },
 	-- lids: each a brow of three blocks
 	{ "cloud", 0, 3, -1.7, 5, 2, 4.4, on = "LidT", color = DARK }, { "cloud", -2.9, 2.6, -1, 2.6, 1.9, 4, on = "LidT", color = DARK, turn = { 0, 26, 24 } }, { "cloud", 2.9, 2.6, -1, 2.6, 1.9, 4, on = "LidT", color = DARK, turn = { 0, -26, -24 } }, { "storm", 0, 2.1, -3.95, 3.6, 0.22, 0.22, on = "LidT" },
 	{ "cloud", 0, -3.1, -1.4, 4.6, 1.7, 4, on = "LidB", color = CLOUD }, { "cloud", -2.7, -2.7, -0.8, 2.4, 1.6, 3.6, on = "LidB", color = CLOUD, turn = { 0, 26, -24 } }, { "cloud", 2.7, -2.7, -0.8, 2.4, 1.6, 3.6, on = "LidB", color = CLOUD, turn = { 0, -26, 24 } },
@@ -30,7 +30,7 @@ local SPIN: { [string]: number } = { Ring1 = 1.1, Ring2 = -0.8, Ring3 = 1.7 }
 return {
 	creature = {
 		bones = { Core = { at = { 0, 0, 0 } }, LidT = { at = { 0, 0, 0 }, on = "Core" }, LidB = { at = { 0, 0, 0 }, on = "Core" }, ArmL = { at = { -4.6, 0.8, 0 } }, ArmR = { at = { 4.6, 0.8, 0 } }, Ring1 = { at = { 0, 0, 0 } }, Ring2 = { at = { 0, 0, 0 } }, Ring3 = { at = { 0, 0, 0 } } },
-		parts = parts, hover = 8.4,
+		parts = parts, scale = 0.8, hover = 10.8, -- high enough that whoever strikes it from below stays in view
 		poses = {
 			rest = {}, show = { LidT = { -16, 0, 0 }, LidB = { 12, 0, 0 } },
 			Lance = { LidT = { -26, 0, 0 }, LidB = { 22, 0, 0 }, ArmL = { 0, -50, 0 }, ArmR = { 0, 50, 0 }, Core = { 0, 0, 0, on = -1.4 } }, LanceHit = { LidT = { 26, 0, 0 }, LidB = { -14, 0, 0 }, Core = { 0, 0, 0, on = 2 }, ArmL = { 0, 40, 0 }, ArmR = { 0, -40, 0 } },

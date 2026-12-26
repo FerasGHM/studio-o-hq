@@ -50,13 +50,14 @@ local random = Random.new(setting("Seed", 1))
 -- It has met every attack often: a film shows a player who knows the game.
 local pupil = Pupil.new(7, function() return random:NextNumber() end, setmetatable({}, { __index = function() return 20 end }))
 local host: any = { bosses = {} }
-pupil.host, pupil.care = host, 2.2
+pupil.host, pupil.care = host, 1.6
 local seen: { [Player]: any } = {} -- where the player's own screen has the body
 line.OnServerEvent:Connect(function(p, at: Vector3, speed: Vector3, grounded: boolean, stamp: number?)
 	if stamp then lead += (math.clamp(os.clock() - stamp, 0, 0.4) - lead) * 0.05 end
 	seen[p] = { at = at + (if grounded then speed * Vector3.new(1, 0, 1) else speed) * lead, grounded = grounded, t = os.clock() }
 end)
 
+local leap: any = nil -- a jump keeps its direction until the body is well in the air
 local said, told = "", 0
 RunService.Heartbeat:Connect(function(dt: number)
 	local p = Players:GetPlayers()[1]
@@ -74,6 +75,8 @@ RunService.Heartbeat:Connect(function(dt: number)
 	end
 	local out = pupil:input(stage.fight, me, nil, dt)
 	local x, z = out.moveX, out.moveZ
+	if out.jump then leap = { x = x, z = z, t = os.clock() } end
+	if leap and os.clock() - leap.t < 0.35 then x, z = leap.x, leap.z else leap = nil end
 	local st = stage.step
 	local _, wayX, wayZ = nil, nil, nil
 	if st.ride then -- sideways and up become the stick's two directions
