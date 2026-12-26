@@ -27,3 +27,4 @@ end
 ```
 
 7. **Load time**: seconds from Play to the Choice Room, and from BEGIN to the plaza, in the emulator.
+8. **After the first check (26 Dec)**: the X on every window; the message and the quest card side by side on a phone; "BATTLE GATE" clear of the swords, no two spot names on top of each other from the Bell; the player's whole fighter visible in the Choice Room; Skystep and Ember Rush across the room keep the element; the Water, Fire and Air colours no longer burnt out; the tree crowns smooth; the mentor's name visible from each temple's door.

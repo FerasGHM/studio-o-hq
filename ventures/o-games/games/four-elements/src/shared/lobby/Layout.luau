@@ -26,7 +26,7 @@ Layout.Temples = {
 } :: { [string]: Temple }
 
 -- Distances outward from the centre inside every temple.
-Layout.MENTOR = { side = -15, out = 113 }
+Layout.MENTOR = { side = -12, out = 118 }
 Layout.RING = { side = 0, out = 134, radius = 13 } -- where skills are tried on a dummy
 Layout.ALTAR = { side = 0, out = 162 }
 Layout.ROOST = { side = 0, out = 206 }

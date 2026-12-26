@@ -171,11 +171,20 @@ local function save()
 	if not d then return end
 	ref.essence.Text = Panel.money(d.essence)
 	for _, c in ref.quests:GetChildren() do if c.Name == "Line" then c:Destroy() end end
-	for i, q in d.quests.list do
+	-- A phone shows only the next one; the rest are one tap away.
+	local list = d.quests.list
+	if workspace.CurrentCamera.ViewportSize.Y < 500 then
+		local first = list[1]
+		for _, q in list do if not q.paid then first = q; break end end
+		list = if first then { first } else {}
+	end
+	ref.quests.Size = UDim2.fromOffset(352, 40 + #list * 42)
+	for i, q in list do
 		local l = Ui.make("Frame", ref.quests, { Name = "Line", BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 34 + (i - 1) * 42), Size = UDim2.new(1, -32, 0, 38) })
 		Panel.words(l, Quests.text(q), 14, if q.paid then Panel.GO else Ui.PAPER, { Size = UDim2.new(1, 0, 0, 18), TextTruncate = Enum.TextTruncate.AtEnd, TextWrapped = false })
 		Panel.bar(l, q.got / q.need, if q.paid then Panel.GO else Ui.GOLD, { Position = UDim2.fromOffset(0, 25), Size = UDim2.new(1, -64, 0, 7) })
-		Ui.text(l, if q.paid then "✓" else say("of", { got = q.got, n = q.need }), 14, { TextColor3 = if q.paid then Panel.GO else Ui.GOLD, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 19), Size = UDim2.fromOffset(60, 18), TextXAlignment = Enum.TextXAlignment.Right })
+		if q.paid then Panel.tick(l, Panel.GO, 18, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 18) }); continue end
+		Ui.text(l, say("of", { got = q.got, n = q.need }), 14, { TextColor3 = Ui.GOLD, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 19), Size = UDim2.fromOffset(60, 18), TextXAlignment = Enum.TextXAlignment.Right })
 	end
 	questCard()
 end
