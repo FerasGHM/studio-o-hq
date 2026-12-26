@@ -13,9 +13,9 @@ Guess.__index = Guess
 type Play = { [string]: any }
 local HELD = { stun = true, knocked = true, down = true, dead = true, held = true, cine = true }
 
-function Guess.new(id: number, element: string, loadout: { [string]: { string } }, ults: { [string]: string }?)
+function Guess.new(id: number, kit: Fight.Kit)
 	return setmetatable({
-		id = id, element = element, loadout = loadout, ults = ults or {},
+		id = id, sets = kit.sets, set = 1, element = kit.sets[1].lead,
 		state = "wait", energy = 0, ult = 0, cds = {} :: { [string]: number }, dash = 0, seen = -1,
 		busy = 0, chain = 0, chainUntil = 0, swapped = -9, dashed = -9,
 		cur = nil :: Play?, landed = false, opensAt = 0,
@@ -23,15 +23,16 @@ function Guess.new(id: number, element: string, loadout: { [string]: { string } 
 		pending = {} :: { Play }, swallow = false,
 	}, Guess)
 end
-export type Guess = typeof(Guess.new(1, "Fire", {}))
+export type Guess = typeof(Guess.new(1, { sets = {} }))
 
 function Guess.snapshot(self: Guess, s: any, now: number)
 	self.state, self.energy, self.ult, self.cds, self.dash, self.seen = s.state, s.energy, s.ult, s.cds, s.dash, now
-	if not self.pending[1] then self.element = s.element end
+	if not self.pending[1] then self.set, self.element = s.set, s.element end
 end
 
 local function begin(self: Guess, e: Play, now: number)
 	local strike = Moves.ById[e.move] == nil
+	if not strike and not Moves.ById[e.move].ultimate then self.element = e.element end -- strikes follow the last skill
 	self.cur, self.landed = e, false
 	self.opensAt = now + e.startup + e.active
 	self.busy = self.opensAt + e.recovery
@@ -45,7 +46,7 @@ local function stop(self: Guess, state: string)
 end
 
 local function swap(self: Guess, e: Play, now: number)
-	self.element, self.swapped = e.element, now
+	self.set, self.element, self.swapped = e.set, e.element, now
 	if e.cancel then self.busy, self.cur, self.chain, self.chainUntil = 0, nil, 0, 0 end
 end
 
@@ -62,7 +63,7 @@ function Guess.event(self: Guess, e: Play, now: number): boolean
 		return swallow
 	elseif e.type == "move" or e.type == "dash" or e.type == "swap" then
 		for n, p in self.pending do
-			if p.type == e.type and p.move == e.move and p.element == e.element then
+			if p.type == e.type and p.move == e.move and p.element == e.element and p.set == e.set then
 				for _ = 1, n do table.remove(self.pending, 1) end
 				self.swallow = e.type == "dash"
 				return true
@@ -77,6 +78,8 @@ function Guess.event(self: Guess, e: Play, now: number): boolean
 		stop(self, "dash")
 		self.busy, self.dashed, self.swallow = now + K.DASH_TIME, now, false
 		self.chain, self.chainUntil = 1, now + K.CHAIN_WINDOW + K.CHASE_TIME
+	elseif e.type == "defend" then
+		if e.kind ~= "deflect" then stop(self, "idle") end -- a counter or a shell is over once it has been struck
 	elseif e.type == "guardbreak" then stop(self, "stun")
 	elseif e.type == "down" or e.type == "ko" then stop(self, "down")
 	elseif e.type == "escape" then stop(self, "idle"); self.busy = now + K.DASH_TIME
@@ -103,19 +106,20 @@ function Guess.step(self: Guess, now: number, grounded: boolean, x: number, z: n
 	local cancel = self.landed and self.cur ~= nil and now >= self.opensAt and not free
 	local e: Play? = nil
 	if w.kind == "swap" then
-		if w.value ~= self.element and self.loadout[w.value] and now - self.swapped > K.SWAP_CD and (free or cancel) and self.energy >= (if cancel then K.SWAP_CANCEL_COST else K.SWAP_COST) then
-			e = { type = "swap", id = self.id, element = w.value, cancel = cancel }
+		local to = self.sets[w.value]
+		if to and w.value ~= self.set and now - self.swapped > K.SWAP_CD and (free or cancel) and self.energy >= (if cancel then K.SWAP_CANCEL_COST else K.SWAP_COST) then
+			e = { type = "swap", id = self.id, element = to.lead, set = w.value, cancel = cancel }
 		end
 	elseif w.kind == "strike" and free then
 		local n = if now < self.chainUntil and self.chain < 4 then self.chain + 1 else 1
 		e = moveEvent(self, Moves.resolve(Moves.Strikes[self.element][n], not grounded), grounded)
 	elseif w.kind == "skill" then
-		local list = self.loadout[self.element]
-		local id = list and list[w.value]
+		local id = self.sets[self.set].skills[w.value]
 		local base = id and Moves.ById[id]
 		if base and not self.cds[id] and self.energy >= base.energy and (free or (cancel and self.chain > 0)) then e = moveEvent(self, Moves.resolve(base, not grounded), grounded) end
 	elseif w.kind == "ult" and free and grounded and self.ult >= K.ULT_MAX then
-		e = moveEvent(self, Moves.ultimate(self.element, self.ults), grounded)
+		local m = Moves.ById[self.sets[self.set].ult]
+		if m then e = moveEvent(self, m, grounded) end
 	elseif w.kind == "dash" and free and self.dash <= 0 and now - self.dashed > K.DASH_CD then
 		e = { type = "dash", id = self.id, x = x, z = z, element = self.element }
 	end
