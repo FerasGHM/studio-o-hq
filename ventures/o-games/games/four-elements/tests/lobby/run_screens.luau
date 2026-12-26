@@ -85,6 +85,34 @@ w4.tap("FlareBurst"); w4.tap("Backdraft"); w4.tap("Keep"); w4.pass(0.3)
 C.that("the choice is kept and the window goes", w4.called.claim == 1 and w4.save.skills.FlareBurst and w4.save.skills.Backdraft and not w4.save.skills.EmberRush and w4.load("client/lobby/Panel").now() == nil)
 C.that("no warnings from the choice", #w4.warnings == 0, w4.warnings[1])
 
+-- The private test version: one button, everything open, nothing owned by it.
+C.that("no test button in any other version", not w.seen(w.find("Test")) and w.load("client/common/Save").data().tester == nil)
+local w5 = World.new(R, { touch = true, save = Saves.new, testing = true })
+w5.start(); w5.pass(3)
+local Free = require("../../src/shared/economy/Profile")
+local function plain() local p = Free.copy(w5.save); p.tester = nil; return p end
+local own, ownKit = plain(), Free.kit(w5.save)
+C.that("own set until the button is pressed", #ownKit.sets == 1 and w5.seen(w5.find("Test")))
+w5.tap("Test"); w5.pass(0.2)
+C.that("the button opens two sets", w5.load("client/lobby/Panel").now() == "test" and #Free.kit(w5.save).sets == 2)
+local count = 0
+for _, e in { "Fire", "Water", "Earth", "Air" } do
+	w5.tap("Tab_" .. e); w5.pass(0.1)
+	for _, c in w5.find("Scroll"):GetChildren() do if c.ClassName == "TextButton" then count += 1 end end
+end
+C.that("all 20 skills and 12 ultimates are there", count == 32, tostring(count))
+w5.tap("Set2"); w5.pass(0.1)
+for _, id in table.clone(Free.kit(w5.save).sets[2].skills) do if #Free.kit(w5.save).sets[2].skills > 1 then w5.tap("Tab_" .. Free.kit(w5.save).sets[2].lead); w5.pass(0.1); w5.tap(id); w5.pass(0.1) end end
+w5.tap("Tab_Air"); w5.pass(0.1); w5.tap("Crescent"); w5.pass(0.1); w5.tap("Tempest"); w5.pass(0.1)
+local two = Free.kit(w5.save).sets[2]
+C.that("skills and ultimates nobody owns can be taken", table.find(two.skills, "Crescent") ~= nil and two.ult == "Tempest", table.concat(two.skills, " ") .. " " .. two.ult)
+C.that("what the player owns did not change", Free.same(plain(), own))
+w5.tap("TestOff"); w5.pass(0.2)
+C.that("back to the own sets", Free.same(Free.kit(w5.save), ownKit) and w5.load("client/lobby/Panel").now() == nil)
+w5.tap("Test"); w5.pass(0.2)
+C.that("the free sets are remembered", Free.kit(w5.save).sets[2].ult == "Tempest")
+C.that("no warnings from the test version", #w5.warnings == 0, w5.warnings[1])
+
 -- What the queue says is on the screen, and can be left.
 local w3 = World.new(R, { touch = true, save = Saves.middle })
 w3.start(); w3.pass(3)

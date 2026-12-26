@@ -4,6 +4,7 @@
 local Economy = require("../../src/shared/economy/Economy")
 local Profile = require("../../src/shared/economy/Profile")
 local Picks = require("../../src/shared/story/Picks")
+local Testing = require("../../src/shared/content/Testing")
 local World = {}
 
 local JOINTS = { "UpperTorso", "LowerTorso", "Head", "RightUpperArm", "LeftUpperArm", "RightHand", "LeftHand" }
@@ -51,6 +52,7 @@ function World.new(R, o)
 
 	-- The server's side of the requests.
 	w.save = nil
+	Testing.open = o.testing == true
 	if o.save then w.save = Profile.new("Fire"); if type(o.save) == "function" then o.save(w.save) end end
 	local function view()
 		local d = if w.save then Profile.view(Profile.copy(w.save)) else nil
@@ -62,6 +64,8 @@ function World.new(R, o)
 		choose = function(e, picks, ult) w.save = w.save or Profile.new(e, picks, ult); return view() end,
 		buy = function(item, picks) Economy.buy(w.save, item, 1000, picks); return view() end,
 		setSave = function(slot, set) Economy.saveSet(w.save, slot, set); return view() end,
+		test = function(on) Profile.test(w.save, on); return view() end,
+		testSave = function(slot, set) Profile.testSave(w.save, slot, set); return view() end,
 		setting = function(k, v) w.save.settings[k] = v; return true end,
 		claim = function(e, two) if not Picks.claim(w.save, e, two) then return false end w.remotes.Profile.OnClientEvent:Fire(view()) return true end, -- as the server does: true, and the save by itself
 		wear = view, play = function() return true end, pc = function() return true end, cancel = function() return true end, pad = function() return true end,

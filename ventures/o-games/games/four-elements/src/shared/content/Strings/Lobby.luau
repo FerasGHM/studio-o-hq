@@ -28,6 +28,7 @@ return {
 
 	-- Sets and skills
 	setN = "Set {n}", secondSet = "Second set: {n}", needSkill = "A set needs at least one skill.", ultimate = "Ultimate", skillN = "Skill {n}", empty = "Empty", strikes = "Strikes: {element}", rename = "NEXT NAME",
+	screen_test = "Tap your powers", testOpen = "ALL POWERS", testOff = "BACK TO MY OWN",
 	job_Rush = "Rush: gets you close", job_Push = "Push: makes room", job_Pull = "Pull: brings them to you", job_Launch = "Launch: air combos", job_Zone = "Range: hits from far", job_Break = "Break: beats a guard", job_Defend = "Defend: stops an attack",
 	pick = "PICK", picked = "PICKED", elementPick = "Pick 2 of the first 3 skills to start {element} with. Or win {element} in the story at {temple}.", elementReady = "{element} comes with its strikes and your 2 skills. It can also be won in the story at {temple}.",
 

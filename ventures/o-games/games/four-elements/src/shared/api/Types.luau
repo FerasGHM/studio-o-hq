@@ -33,6 +33,7 @@ export type Profile = {
 	stats: { [string]: number }, -- lifetime totals shown on the Profile page
 	learned: { [string]: boolean }, -- lessons finished
 	settings: { [string]: any },
+	tester: { on: boolean, sets: { Set } }?, -- free sets of the private test version; ignored everywhere else (content/Testing)
 }
 -- What the owning client is sent. Never contains receipts, skill numbers or quits. data.botLevel = the level suggested in Versus PC.
 export type View = { data: { [string]: any }?, choose: boolean?, unsaved: boolean }

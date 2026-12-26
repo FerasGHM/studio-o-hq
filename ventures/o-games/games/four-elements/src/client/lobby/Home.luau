@@ -22,6 +22,7 @@ local Panel = require(script.Parent.Panel)
 local Party = require(script.Parent.screens.Party)
 
 local Quests = require(script.Parent.screens.Quests)
+local Sets = require(script.Parent.screens.Sets)
 local Trial = require(script.Parent.Trial)
 local Home = {}
 local say = Panel.say
@@ -170,6 +171,7 @@ local function save()
 	local d = Save.data()
 	if not d then return end
 	ref.essence.Text = Panel.money(d.essence)
+	ref.test.Visible = d.tester ~= nil
 	for _, c in ref.quests:GetChildren() do if c.Name == "Line" then c:Destroy() end end
 	-- A phone shows only the next one; the rest are one tap away.
 	local list = d.quests.list
@@ -212,6 +214,10 @@ function Home.start()
 	ref.party.Position, ref.party.TextSize, ref.party.Name = UDim2.fromOffset(0, 120), 14, "Party"
 	local emote = Panel.button(left, say("emote"), Ui.PAPER, 74, 46, function() Panel.open("emotes") end, true)
 	emote.Position, emote.TextSize, emote.Name = UDim2.fromOffset(82, 120), 14, "Emotes"
+
+	-- Only in the private test version: every skill and ultimate, free to choose.
+	ref.test = Panel.button(left, say("testOpen"), Color3.fromRGB(186, 150, 255), 156, 54, Sets.openAll)
+	ref.test.Position, ref.test.Name, ref.test.Visible = UDim2.fromOffset(0, 174), "Test", false
 
 	local quests = Ui.make("TextButton", gui, { Name = "Quests", Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 62), Size = UDim2.fromOffset(352, 166), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.18, Visible = false })
 	Panel.scale(quests, 1000, 540, 1.2)

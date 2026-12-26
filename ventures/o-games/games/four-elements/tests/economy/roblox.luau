@@ -169,7 +169,7 @@ function W.server(name)
 		end
 		return loaded[path]
 	end
-	env.game = { PlaceId = 1, JobId = name, GetService = function(_, s) return assert(services[s], "no service " .. s) end, BindToClose = function(_, fn) table.insert(sv.closers, fn) end }
+	env.game = { GameId = W.game or 1, PlaceId = 1, JobId = name, GetService = function(_, s) return assert(services[s], "no service " .. s) end, BindToClose = function(_, fn) table.insert(sv.closers, fn) end }
 	for _, name in { "assert", "error", "getmetatable", "ipairs", "next", "pairs", "pcall", "print", "rawequal", "rawget", "rawset", "select", "setmetatable", "tonumber", "tostring", "type", "typeof", "xpcall", "bit32", "buffer", "coroutine", "debug", "math", "string", "table", "utf8" } do env[name] = (getfenv())[name] end
 	env.task = task
 	env.os = { clock = function() return W.t end, time = function() return math.floor(W.epoch + W.t) end }
@@ -183,7 +183,7 @@ function W.server(name)
 	env.require = function(n) return load(n()) end
 
 	local Data, Saves = load("server/common/Data"), load("server/common/Saves")
-	sv.Data = Data
+	sv.Data, sv.load = Data, load
 	sv.fighting = {}
 	Saves.start(function(p) return sv.fighting[p] == true end)
 	local function beat() for _, fn in beats do task.spawn(fn) end; later(1, beat) end

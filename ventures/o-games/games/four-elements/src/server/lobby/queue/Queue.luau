@@ -21,6 +21,7 @@ local Net = require(Shared.api.Net)
 local Arenas = require(Shared.content.Arenas)
 local Modes = require(Shared.content.Modes)
 local Skills = require(Shared.content.Skills)
+local Profile = require(Shared.economy.Profile)
 local Moves = require(Shared.rules.Moves)
 local Server = script.Parent.Parent.Parent
 local Actions = require(Server.common.Actions)
@@ -51,7 +52,7 @@ local desk = Desk.new({
 	info = function(p)
 		local d = Data.get(p)
 		if not d then return nil end
-		return { sets = math.max(1, math.min(d.slots, #d.sets)), quick = d.stats.quick or 0, fights = d.fights, pause = Standing.pause(d, os.time(), rules) }
+		return { sets = math.max(1, #Profile.kit(d).sets), quick = d.stats.quick or 0, fights = d.fights, pause = Standing.pause(d, os.time(), rules) }
 	end,
 	skill = function(p, mode)
 		local d = Data.get(p)

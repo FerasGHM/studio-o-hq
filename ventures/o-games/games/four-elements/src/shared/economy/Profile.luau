@@ -4,6 +4,7 @@
 local Types = require("../api/Types")
 local Skills = require("../content/Skills")
 local Pay = require("../content/Pay")
+local Testing = require("../content/Testing")
 local OldProgress = require("./OldProgress")
 local Profile = {}
 Profile.VERSION = 3
@@ -58,7 +59,42 @@ function Profile.validSet(p: P, s: any): boolean
 	return p.ults[s.ult] == true and Skills.UltById[s.ult] ~= nil
 end
 
+-- The test version (content/Testing): everything counts as owned, and two sets stand beside the player's own.
+local ALL = { skills = {}, ults = {} } :: any
+for _, s in Skills.List do ALL.skills[s.id] = true end
+for _, u in Skills.Ultimates do ALL.ults[u.id] = true end
+local function copySet(s: any): Types.Set return { skills = table.clone(s.skills), ult = s.ult, lead = s.lead, name = "" } end
+-- The tester's two sets. Until they are changed: the player's own, and another element for the second.
+function Profile.testSets(p: P): { Types.Set }
+	local out = {}
+	for i = 1, 2 do
+		local mine = if p.tester and p.tester.sets then p.tester.sets[i] else nil
+		if not (mine and Profile.validSet(ALL, mine) and mine.ult ~= "") then mine = p.sets[i] end
+		if mine then out[i] = copySet(mine); continue end
+		local e = Profile.ELEMENTS[1]
+		for _, x in Profile.ELEMENTS do if x ~= out[1].lead then e = x; break end end
+		out[i] = { skills = Skills.of("skill", e, "basic"), ult = Skills.of("ult", e, "basic")[1], lead = e, name = "" }
+	end
+	return out
+end
+function Profile.testing(p: P): boolean return Testing.open and p.tester ~= nil and p.tester.on == true end
+-- Switches a tester's free sets on or off. Never touches what the player owns.
+function Profile.test(p: P, on: boolean): boolean
+	if not Testing.open then return false end
+	p.tester = { on = on, sets = Profile.testSets(p) }
+	return true
+end
+function Profile.testSave(p: P, slot: number, set: any): boolean
+	if not Testing.open or (slot ~= 1 and slot ~= 2) or not Profile.validSet(ALL, set) or not ALL.ults[set.ult or ""] then return false end
+	local sets = Profile.testSets(p)
+	sets[slot] = copySet(set)
+	p.tester = { on = true, sets = sets }
+	return true
+end
+
+-- The sets a player fights with now.
 function Profile.kit(p: P): Types.Kit
+	if Profile.testing(p) then return { sets = Profile.testSets(p) } end
 	local sets = {}
 	for i = 1, math.min(p.slots, #p.sets) do
 		local s = p.sets[i]
@@ -171,6 +207,7 @@ end
 function Profile.view(p: P): { [string]: any }
 	local v = table.clone(p) :: any
 	v.receipts, v.skill, v.quits, v.rivals, v.visit = nil, nil, nil, nil, nil
+	v.tester = if Testing.open then { on = Profile.testing(p), sets = Profile.testSets(p) } else nil
 	return v
 end
 return Profile

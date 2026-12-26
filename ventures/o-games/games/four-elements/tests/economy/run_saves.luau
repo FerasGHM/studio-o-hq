@@ -193,6 +193,46 @@ do -- everything at once: a flaky store, crashes, and fast rejoining, for many v
 	end
 	C.that("a flaky store, crashes and quick rejoins: nothing lost, nothing doubled", #wrong == 0 and kept > 200, #wrong > 0 and table.concat(wrong, "; ") or `{visits} visits, {kept} kept`)
 end
+do -- the private test version: free sets that never touch what is owned
+	reset(); W.fail = nil
+	local SET = { skills = { "Crescent", "Quake", "Geyser" }, ult = "Tempest", lead = "Air" }
+	W.game = 777 -- any other experience
+	local a = open()
+	local p = a.join(ID); W.run(5)
+	a.ask(p, "choose", "Fire")
+	local v = a.ask(p, "test", true)
+	a.ask(p, "testSave", 1, SET)
+	C.that("another experience: refused, and nothing is offered", v.data.tester == nil and a.Data.get(p).tester == nil and #Profile.kit(a.Data.get(p)).sets == 1)
+	a.leave(p); W.run(20)
+	W.game = 10794475950
+	local b = open()
+	p = b.join(ID); W.run(5)
+	-- The rules on this server are the server's own copy, as in Roblox.
+	local Real = b.load("shared/economy/Profile")
+	local function own() local d = Profile.copy(b.Data.get(p)); d.tester, d.visit = nil, nil; return d end
+	local before = own()
+	C.that("the test version: own set until switched on", b.ask(p, "hello").data.tester.on == false and #Real.kit(b.Data.get(p)).sets == 1)
+	b.ask(p, "test", true); b.ask(p, "testSave", 1, SET)
+	local kit = Real.kit(b.Data.get(p))
+	C.that("then two sets of anything go into battle", #kit.sets == 2 and kit.sets[1].ult == "Tempest" and kit.sets[1].skills[2] == "Quake")
+	b.ask(p, "testSave", 1, { skills = { "Nonsense" }, ult = "Tempest", lead = "Air" })
+	b.ask(p, "testSave", 1, { skills = { "Quake" }, ult = "Nonsense", lead = "Earth" })
+	b.ask(p, "testSave", 1, { skills = { "Quake" }, ult = "Tempest", lead = "Fire" })
+	C.that("only real skills and ultimates", Real.kit(b.Data.get(p)).sets[1].skills[1] == "Crescent")
+	C.that("nothing owned changed", Profile.same(own(), before))
+	b.leave(p); W.run(20)
+	local c = open()
+	p = c.join(ID); W.run(5)
+	C.that("the battle server finds the same sets", c.load("shared/economy/Profile").kit(c.Data.get(p)).sets[1].ult == "Tempest")
+	c.ask(p, "test", false)
+	C.that("switched off: the own set again", #c.load("shared/economy/Profile").kit(c.Data.get(p)).sets == 1)
+	c.ask(p, "test", true); c.leave(p); W.run(20)
+	W.game = 777
+	local d = open()
+	p = d.join(ID); W.run(5)
+	C.that("the same save elsewhere: own set, nothing shown", #d.load("shared/economy/Profile").kit(d.Data.get(p)).sets == 1 and d.ask(p, "hello").data.tester == nil)
+	W.game = nil
+end
 W.fail = nil
 W.run(200)
 C.that("no errors in any server", #W.errors == 0, W.errors[1])

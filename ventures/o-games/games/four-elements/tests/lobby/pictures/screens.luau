@@ -48,6 +48,9 @@ w.tap("Choose"); w.pass(0.5); w.tap("Backdraft"); w.pass(0.3); write(w, "choice-
 w.tap("EmberRush"); w.pass(0.2); w.tap("Next"); w.pass(0.5); write(w, "choice-ultimate")
 w = new(Saves.new); write(w, "mentor")
 w = new(function(p) Saves.middle(p); p.learned["pick:Fire"] = true end); w.tap("Backdraft"); w.pass(0.2); write(w, "pick")
+local t = World.new(R, { touch = true, view = require("@lune/roblox").Vector2.new(W, H), save = Saves.new, testing = true })
+t.start(); t.pass(3); t.w = 0; t.load("client/lobby/Home").hush(); t.pass(4); write(t, "test-button")
+t.tap("Test"); t.pass(0.3); t.tap("Set2"); t.pass(0.2); t.tap("Tab_Water"); t.pass(0.2); t.tap("Geyser"); t.pass(0.2); write(t, "test-sets")
 w = new(Saves.middle)
 w.pass(5); write(w, "home")
 for _, name in { "menu", "play", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" } do
