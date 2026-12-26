@@ -45,7 +45,7 @@ w.run(12)
 C.that("the next round starts by itself", count(w, P[1], "start") == before + 1)
 w.run(20)
 for i, p in P do w.leave(p) end
-w.run(3)
+w.run(12)
 C.that("when the last one leaves Quick Match stops sending", w.shut == true)
 clean("Brawl", w)
 C.done()

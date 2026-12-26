@@ -39,6 +39,10 @@ end
 function Room.clean(name, w)
 	local first = w.errors[1] or w.warnings[1]
 	C.that(name .. ": no errors, no warnings", first == nil, first and string.sub(first, 1, 1200))
+	local Guard = w.server.load("server/common/Guard")
+	local worst = 0
+	for _, p in w.people do local a, b = Guard.points(p); worst = math.max(worst, a, b) end
+	C.that(name .. ": honest players are not taken for cheats", worst < 50, math.floor(worst))
 	C.that(name .. ": every snapshot fits", w.biggest <= 900, w.biggest .. " bytes")
 end
 function Room.over(w, p) return function() return Hands.count(w, p, "end") > 0 end end

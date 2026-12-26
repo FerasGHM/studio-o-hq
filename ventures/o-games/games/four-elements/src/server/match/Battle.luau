@@ -14,7 +14,7 @@ local Net = require(Shared.api.Net)
 local Profile = require(Shared.economy.Profile)
 local Types = require(Shared.api.Types)
 local Server = script.Parent.Parent
-local Analytics = require(Server.common.Analytics)
+local Config = require(Server.common.Config)
 local Data = require(Server.common.Data)
 local Bodies = require(Server.fight.Bodies)
 local Session = require(Server.fight.Session)
@@ -414,6 +414,7 @@ function Battle.next(self: any)
 		self.tally = Tally.new()
 		self.board = Score.board(Modes.Brawl)
 		self:unpedestal()
+		Config.settle() -- a Brawl never empties, so changed fight numbers take effect here
 	end
 	self.state = "fight"
 	self.session:again()
@@ -505,8 +506,6 @@ function Battle.pay(self: any, s: Seat, winner: number, left: boolean, why: stri
 			})
 		end)
 		paid = Data.finish(p, result)
-		Analytics.log(p, "match", { mode = self.mode.id, source = self.spec.source, arena = self.spec.arena.id, seconds = line.seconds, won = won, left = left, sets = #s.kit.sets, place = place })
-		for _, id in result.used do Analytics.log(p, "pick", { id = id, won = won, mode = self.mode.id }) end
 	end
 	if left then return end
 	Net.Match:FireClient(p, "end", {

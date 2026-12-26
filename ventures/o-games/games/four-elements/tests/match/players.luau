@@ -10,6 +10,7 @@ function Players.listen(w)
 	w.heard = function(p, remote, kind, info)
 		if remote == "Events" and p == w.me then for _, e in kind do if e.type == "respawn" then w.stood = (w.stood or 0) + 1 end end end
 		if remote ~= "Match" then return end
+		if kind == "seat" then local start = Players.last(w, p, "start"); if start then start.fighters[tostring(info.id)] = info end end
 		w.said[p] = w.said[p] or {}
 		table.insert(w.said[p], { kind = kind, info = info, t = w.t })
 	end

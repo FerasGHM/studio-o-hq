@@ -18,13 +18,15 @@ local Net = require(Shared.api.Net)
 local Types = require(Shared.api.Types)
 local Push = require(Shared.body.Push)
 local Snap = require(Shared.body.Snap)
+local Guard = require(script.Parent.Parent.common.Guard)
 
 local Session = {}
 Session.__index = Session
 local STEP = 1 / 60
 local WALK = 22
 local PAST = 0.15 -- how far back a player's hit may look, seconds
-local JUMPED = 60 -- studs in one frame that no move and no bad connection can explain
+local LOST = 40 -- studs between a body and where the rules can follow it; beyond that it is put back
+local SETTLE = 0.7 -- seconds a player's machine has to hear where its body was put
 
 export type Entry = {
 	player: Player?, brain: any?, model: Model?, name: string,
@@ -32,6 +34,7 @@ export type Entry = {
 	info: { [string]: any }?, -- extra fields for this player's "start" message
 	active: number?, -- when the player last did something (os.clock)
 	safeUntil: number?, -- fight time until which a respawned fighter cannot be hurt
+	put: number?, -- fight time at which the server last placed this body
 	grouped: boolean?, root: BasePart?, hum: Humanoid?, x: number?, z: number?, past: { { number } }?,
 }
 export type Hook = { before: ((any, any, { any }, number) -> ())?, after: ((any, any, { any }, number) -> ())?, result: ((any, any) -> number?)? }
@@ -90,6 +93,10 @@ function Session.put(self: any, id: number, at: Vector3)
 	f.x, f.z = at.X, at.Z
 	f.fx, f.fz = if at.X > 0 then -1 else 1, 0
 	e.x, e.z, e.past = at.X, at.Z, nil
+	if e.player then
+		e.put = self.fight.time
+		Guard.placed(e.player, at.X, at.Z)
+	end
 	if e.model and e.hum then
 		e.model:PivotTo(CFrame.lookAt(self.origin + at, self.origin + look))
 		if e.root then e.root.AssemblyLinearVelocity = Vector3.zero end
@@ -304,25 +311,37 @@ function Session.clean(self: any)
 	for i in self.walls do self:wallAt(i, false) end
 end
 
--- Copies where the bodies are into the rules. A player's body is moved by their own machine, so a
--- jump no move can explain, or a body outside the walls, is put back.
-function Session.pull(self: any)
-	local now = self.fight.time
-	local far = self.fight.edge + 12
+-- Copies where the bodies are into the rules. A player's body is moved by their own machine, so the
+-- rules follow it no faster than it can really move (Guard), and one that is far off is put back.
+function Session.pull(self: any, dt: number)
+	local fight = self.fight
+	local now = fight.time
+	local far = fight.edge + 12
 	for i, e in self.entries do
 		local root, hum = e.root, e.hum
-		local f = self.fight.fighters[i]
+		local f = fight.fighters[i]
 		if e.gone or not root or not hum or not root.Parent then continue end
 		local p = root.Position - self.origin
-		local jumped = e.player and e.x and (p.X - e.x) ^ 2 + (p.Z - e.z) ^ 2 > JUMPED ^ 2
-		if jumped or math.max(math.abs(p.X), math.abs(p.Z)) > far or p.Y < -12 then
-			local k = self.fight.edge - 4
-			self:put(i, Vector3.new(math.clamp(if jumped then e.x else p.X, -k, k), 4, math.clamp(if jumped then e.z else p.Z, -k, k)))
+		local x, z = p.X, p.Z
+		f.y = math.max(0, p.Y - 3)
+		f.grounded = hum.FloorMaterial ~= Enum.Material.Air or p.Y < 3.4
+		local lost = false
+		if e.player then
+			-- Just put somewhere: until their machine has heard of it, the old place still arrives.
+			local late = now - (e.put or -1) < SETTLE and (x - e.x) ^ 2 + (z - e.z) ^ 2 > 144
+			if late then x, z = e.x, e.z
+			else
+				x, z = Guard.moved(e.player, x, z, f.grounded, WALK * fight:speed(f), dt)
+				lost = Guard.gap(e.player) > LOST
+			end
+		end
+		if lost or math.max(math.abs(p.X), math.abs(p.Z)) > far or p.Y < -12 then
+			local k = fight.edge - 4
+			self:put(i, Vector3.new(math.clamp(x, -k, k), 4, math.clamp(z, -k, k)))
 			continue
 		end
-		e.x, e.z = p.X, p.Z
-		f.x, f.z, f.y = p.X, p.Z, math.max(0, p.Y - 3)
-		f.grounded = hum.FloorMaterial ~= Enum.Material.Air or p.Y < 3.4
+		e.x, e.z = x, z
+		f.x, f.z = x, z
 		local past = e.past or {}
 		e.past = past
 		table.insert(past, { now, f.x, f.y, f.z })
@@ -392,7 +411,7 @@ function Session.step(self: any, dt: number)
 	end
 	local fight, hook, options = self.fight, self.options.hook, self.options
 	self.acc = math.min(self.acc + dt, 0.1)
-	self:pull()
+	self:pull(dt)
 	local batch: { any } = self.said
 	self.said = {}
 	local winner: number? = nil
@@ -420,7 +439,8 @@ function Session.step(self: any, dt: number)
 		if hook and hook.result then winner = hook:result(fight) elseif not options.open then winner = fight:result() end
 		for _, e in ev do
 			local entry = self.entries[e.id]
-			if e.type == "impulse" and entry and not entry.player and entry.model and entry.hum then Push.hit(entry.model, e.x, e.y, e.z) end
+			if e.type == "impulse" and entry and entry.player then Guard.push(entry.player, e.x, e.y, e.z)
+			elseif e.type == "impulse" and entry and entry.model and entry.hum then Push.hit(entry.model, e.x, e.y, e.z) end
 			if e.type == "ko" and winner then e.last = true end
 			table.insert(batch, e)
 		end

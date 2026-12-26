@@ -87,7 +87,7 @@ function Room.start(ticket: Types.Ticket): { [string]: any }
 	end)
 	if brawl and ticket.setCount then
 		Travel.open(ticket)
-		task.spawn(function() while task.wait(10) do Travel.open(ticket) end end)
+		task.spawn(function() while task.wait(10) do if next(here) then Travel.open(ticket) end end end)
 	end
 	task.spawn(function()
 		while not opened do
