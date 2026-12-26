@@ -33,12 +33,12 @@ local folder = Instance.new("Folder")
 folder.Name = "Epic"
 folder.Parent = workspace
 
--- Fire left on the floor after a blow.
+-- Fire left on the floor after a blow: low enough to see the legs of whoever stands in it.
 function Epic.burn(at: Vector3, el: string, r: number, time: number)
 	local p = Grand.part(V(r * 1.5, 0.1, r * 1.5), Color3.new(), Enum.Material.Plastic)
 	p.Transparency, p.CFrame, p.Parent = 1, CFrame.new(at), folder
 	local ink = Grand.INK[el]
-	local e = Grand.emitter(p, { tex = if el == "Fire" then "flame" else "smoke", color = { ink[1], ink[2], ink[4] }, size = { 0.6, 2.1, 0.3 }, clear = { 0.4, 0.15, 1 }, life = { 0.35, 0.75 }, speed = { 2, 6 }, spread = 8, rate = math.min(60, 7 * r), turn = 90, fall = V(0, 7, 0), bright = 2.2, front = -1.5, glow = if el == "Earth" then 0 else 1 })
+	local e = Grand.emitter(p, { tex = if el == "Fire" then "flame" else "smoke", color = { ink[1], ink[2], ink[4] }, size = { 0.45, 1.1, 0.15 }, clear = { 0.4, 0.15, 1 }, life = { 0.3, 0.55 }, speed = { 0.6, 1.8 }, spread = 8, rate = math.min(36, 4.5 * r), turn = 90, fall = V(0, 1, 0), bright = 2.2, front = -1.5, glow = if el == "Earth" then 0 else 1 })
 	e.EmissionDirection = Enum.NormalId.Top
 	Tempo.after(time, function() e.Enabled = false; Tempo.clean(p, 0.9) end)
 end

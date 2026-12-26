@@ -2,6 +2,7 @@
 -- What a fight leaves behind: torn slabs, rubble, cracks and flattened ground. Everything is
 -- made of the floor it came from, stays eight seconds and then sinks away. There are never
 -- more than forty pieces in an arena: the oldest goes first.
+local RunService = game:GetService("RunService")
 local Grand = require(script.Parent.Grand)
 local Quality = require(script.Parent.Quality)
 local Tempo = require(script.Parent.Tempo)
@@ -32,6 +33,18 @@ local function keep(part: Part): Piece
 	return p
 end
 function Scars.count(): number return #pieces end
+-- What lies right in front of the lens would hide the fight, so it turns to glass; the bigger it
+-- is, the sooner. Cracks and grooves lie flat and hide nothing.
+RunService.RenderStepped:Connect(function()
+	local cam = workspace.CurrentCamera
+	if not cam then return end
+	local eye = cam.CFrame.Position
+	for _, p in pieces do
+		if p.part.Size.Y < 0.3 then continue end
+		local clear = math.min(14, 3 + p.part.Size.Magnitude * 3.4)
+		p.part.LocalTransparencyModifier = math.clamp((clear - (eye - p.part.Position).Magnitude) / 3, 0, 1)
+	end
+end)
 
 -- The colour and material of the floor under a point, and its height.
 local look = RaycastParams.new()
@@ -52,10 +65,12 @@ function Scars.ground(at: Vector3): (Color3, Enum.Material, number)
 	end
 	return (hit.Instance :: BasePart).Color, hit.Material, hit.Position.Y
 end
--- Under grass there is earth, and torn-up earth is brown and lighter than the shade it lies in.
+-- Under grass there is brown earth; where the floor burnt, it is charred. Never the glow of the
+-- burning floor itself, which makes pale pink stones.
 local GRASS = { [Enum.Material.Grass] = true, [Enum.Material.LeafyGrass] = true }
 local function torn(c: Color3, m: Enum.Material): (Color3, Enum.Material)
-	if GRASS[m] then return Color3.fromRGB(150, 118, 84):Lerp(Color3.fromRGB(118, 90, 62), rnd()), Enum.Material.Sand end
+	if GRASS[m] then return Color3.fromRGB(122, 95, 67):Lerp(Color3.fromRGB(94, 72, 51), rnd()), Enum.Material.Ground end
+	if m == Enum.Material.CrackedLava or m == Enum.Material.Ground then return Color3.fromRGB(94, 72, 54):Lerp(Color3.fromRGB(62, 49, 41), rnd()), Enum.Material.Ground end
 	return c:Lerp(Color3.fromRGB(128, 110, 92), 0.35 + rnd() * 0.25), m
 end
 
@@ -68,7 +83,7 @@ function Scars.slab(at: Vector3, away: Vector3, size: number, tip: number)
 	local c, m, y = Scars.ground(at)
 	local thick = size * (0.28 + rnd() * 0.14)
 	local color, made = torn(c, m)
-	if rnd() < 0.45 then color, made = c:Lerp(Color3.fromRGB(214, 226, 150), 0.34), m end -- some still wear their grass
+	if GRASS[m] and rnd() < 0.45 then color, made = c:Lerp(Color3.fromRGB(214, 226, 150), 0.12), m end -- some still wear their grass
 	local p = Grand.part(V(size * (0.9 + rnd() * 0.5), thick, size * (0.7 + rnd() * 0.4)), color, made)
 	local base = CFrame.lookAt(V(at.X, y, at.Z), V(at.X, y, at.Z) + away) * CFrame.Angles(0, (rnd() - 0.5) * 0.7, 0)
 	local up = base * CFrame.Angles(tip * (0.8 + rnd() * 0.4), 0, (rnd() - 0.5) * 0.4) * CFrame.new(0, thick * 0.1, 0)
@@ -95,9 +110,7 @@ function Scars.chunk(at: Vector3, v: Vector3, size: number)
 		end
 		turn *= CFrame.Angles(spin.X * dt, spin.Y * dt, spin.Z * dt)
 		p.CFrame = CFrame.new(pos) * turn
-		-- A rock right in front of the lens would hide the fight.
-		p.LocalTransparencyModifier = math.clamp((7 - (workspace.CurrentCamera.CFrame.Position - pos).Magnitude) / 3, 0, 1)
-	end, function() p.LocalTransparencyModifier = 0 end)
+	end)
 	keep(p)
 end
 -- Jagged dark lines in the floor, from `foot` forwards inside `wide` degrees.
