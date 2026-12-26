@@ -19,5 +19,8 @@ return {
 	ThunderRoc1 = "Lightning is marked a second early. Hit the Roc after it dives.",
 	ThunderRoc2 = "Struck ground stays charged. Do not stand on it.",
 	ThunderRoc3 = "When the whole sky lights up, run to the calm circle.",
-	won = "Guardian beaten in {time}",
+	EmberFox = "Ember Fox", FrostStag = "Frost Stag", SandWyrm = "Sand Wyrm", ThunderRoc = "Thunder Roc",
+	left = "Knock-outs left: {n}", revives = "Revives left: {n}", needed = "Bring {name} back", back = "Back in {n}",
+	waiting = "Your team can bring you back", won = "Guardian beaten", lost = "The Guardian won", time = "Time {time}", phase = "You reached part {n} of 3",
+	reward = "+{n} Essence", look = "New look: {name}", again = "Fight again", next = "Fight {level}", home = "Back to the lobby",
 } :: { [string]: string }

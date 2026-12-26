@@ -58,7 +58,7 @@ return {
 			for n = 1, 5 do
 				local a = info.id * 1.7 + n * math.pi * 0.4
 				local long = 2.6 + (n * 37 + info.id * 13) % 5 * 0.55
-				table.insert(list, scene.prop("snow", info.x + math.cos(a) * long * 0.5, 0.22, info.z + math.sin(a) * long * 0.5, long, 0.06, 0.28, { turn = { 0, -math.deg(a), 0 } }))
+				table.insert(list, scene.prop("snow", info.x + math.cos(a) * long * 0.5, 0.22, info.z + math.sin(a) * long * 0.5, long, 0.06, 0.28, { turn = -math.deg(a) }))
 			end
 			cracks[info.id] = list
 			scene.later(info.time, function() for _, p in list do p:Destroy() end; cracks[info.id] = nil end)

@@ -61,12 +61,12 @@ local function frame(scene: any, dt: number)
 		local x, z = math.cos(a) * (s.ring - run), math.sin(a) * (s.ring - run)
 		local fx, fz = -math.sin(a) * s.way, math.cos(a) * s.way
 		if s.k >= 1 then fx, fz = -math.cos(a), -math.sin(a) end
-		scene.data.fakes[n].step(x, 0, z, fx, fz, dt)
+		scene.data.fakes[n]:step(x, 0, z, fx, fz, dt)
 	end
 	if s.k * s.show > s.show + 0.7 then -- a puff of sparks, and only the real one is left
 		for _, f in scene.data.fakes do
 			scene.burst(f.x, 3, f.z, "Fire", 6)
-			f.destroy()
+			f:destroy()
 		end
 		scene.data.fakes, scene.data.split = nil, nil
 	end

@@ -101,7 +101,7 @@ function Host.chapter(chapter: any, opts: any): any
 		fight = h.fight, rng = h.rng,
 		spawn = function(s: any): any
 			local f = h:add(s.team, s.kit, s.brain, { s.at.x, s.at.z })
-			f.y = h.stage and h.stage:floor(s.at.x, s.at.z, 1e3) or 0
+			f.y = s.at.y or 0
 			if s.what == "foe" then f.brainOf = function(b) h.brains[f.id] = b end end
 			return f
 		end,

@@ -126,6 +126,7 @@ function Kit.build(chapter: any, origin: Vector3, map: ((Kit, any) -> ())?, elem
 	for i, s in chapter.solids or {} do
 		local p = k:block(s.look or "stone", s.x, s.y, s.z, s.w, s.h or 4, s.d, { turn = s.turn, parent = solids })
 		p.Name = tostring(i)
+		if s.water then p.CanCollide, p.CanQuery, p.CastShadow = false, false, false end
 		if s.off then p.CanCollide, p.CanQuery, p.Transparency = false, false, 1 end
 	end
 	if map then map(k, chapter) end
