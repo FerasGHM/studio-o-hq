@@ -180,7 +180,7 @@ local function padText(p: Layout.Pad): string
 	if p.mode == "quick" or p.mode == "pc" then return name end
 	if not s or s.count == 0 then return name .. "\n" .. say("padEmpty") end
 	if s.ends then return name .. "\n" .. Text.get("queue.spotStarts", { got = s.count, n = math.max(0, math.ceil(s.ends - workspace:GetServerTimeNow())) }) end
-	return name .. "\n" .. Text.get("queue.spotWait", { n = math.max(1, s.need) })
+	return name .. "\n" .. Text.get("queue.spotWait", { got = s.count, name = Home.nameOf(s.starter) })
 end
 -- On a challenge spot everyone sees how many sets each fighter brings.
 local function setCounts()

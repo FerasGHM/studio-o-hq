@@ -63,4 +63,4 @@ for _, name in { "menu", "more", "play", "versus", "sets", "skills", "story", "g
 	if name == "skills" then w.tap("Tab_Air"); w.pass(0.2); write(w, "skills-new-element") end
 end
 w.load("client/lobby/Panel").close()
-w.remotes.Queue.OnClientEvent:Fire("pad", { on = true, pad = "duel2", mode = "duel", places = 1, sides = { { "1" }, {} }, sets = {}, count = 1, most = 2, need = 1, ready = 0, offer = true }); w.pass(0.5); write(w, "battle-spot")
+w.remotes.Queue.OnClientEvent:Fire("pad", { on = true, pad = "duel2", mode = "duel", places = 1, sides = { { "1" }, {} }, sets = {}, count = 1, most = 2, need = 1, starter = 1, offer = true }); w.pass(0.5); write(w, "battle-spot")
