@@ -138,6 +138,8 @@ function Pupil.follow(self: any, stage: any, me: any, out: any, dt: number)
 		from += math.sqrt((b.x - a.x) ^ 2 + (b.y - a.y) ^ 2 + (b.z - a.z) ^ 2)
 		if from > s + 1.2 then goal, nextAt = b, i; break end
 	end
+	-- Somebody a fight has put before the start of the way goes to its first point.
+	if s < 1.2 and math.sqrt((me.x - route[1].x) ^ 2 + (me.z - route[1].z) ^ 2) > 3 then goal, nextAt = route[1], 1 end
 	self:go(stage, me, out, goal, nextAt)
 	-- Nobody walks into a mark they have already seen.
 	if out.moveX ~= 0 or out.moveZ ~= 0 then
