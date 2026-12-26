@@ -250,6 +250,19 @@ function Stone.dent(look: Look, foot: Vector3, dir: Vector3, size: number)
 	Stone.ring(foot, 3 + size * 0.2, 3, 1.4 + size * 0.2, 0.42, rnd() * 6) -- low, so that the body in it can be seen
 	Stone.shards(look, foot + V(0, 0.5, 0), Vector3.yAxis, 4 + size, 20 + size * 3, 0.7, 0.8, foot.Y)
 end
+-- A blow or shot stopped by a raised wall: chips fly back at whoever struck. `at` is on the face of the
+-- wall, `back` points from the wall to them.
+function Stone.chipped(look: Look, at: Vector3, back: Vector3, floor: number)
+	Sfx.play(look.sound.crack, at, 1.3)
+	Stone.shards(look, at, back + Vector3.yAxis * 0.5, 6, 32, 0.4, 0.8, floor)
+	Wind.dust(look, CFrame.lookAt(at, at + back), 5, 1.8, 16, 50, 0.5, 0.2)
+end
+-- A piece of a wall that comes up later than the rest, because somebody stood there: crumbs and a little
+-- dust at its foot, no shake and no loud sound; the wall has had those already.
+function Stone.late(look: Look, foot: Vector3)
+	Stone.puff(look, foot, 4, 2, 14)
+	Stone.shards(look, foot + V(0, 1, 0), Vector3.yAxis, 2, 26, 0.35, 0.8, foot.Y)
+end
 -- Both bodies give way along the blow and slide back a little: a guard that held.
 function Stone.both(by: Model, foe: Model, dir: Vector3, back: number, away: number, busy: (Model?) -> boolean)
 	Tempo.run(0.62, function(k)
@@ -258,11 +271,11 @@ function Stone.both(by: Model, foe: Model, dir: Vector3, back: number, away: num
 		if not busy(foe) then Anim.offset(foe, dir * away * far) end
 	end, function() for _, m in { by, foe } do if not busy(m) then Anim.offset(m, Vector3.zero) end end end)
 end
--- The body nearest to a spot on the floor, other than `not_`.
-function Stone.near(at: Vector3, reach: number, not_: Model): Model?
+-- The body nearest to a spot on the floor, other than `not_`; one of `only`, when that is given.
+function Stone.near(at: Vector3, reach: number, not_: Model, only: { Model }?): Model?
 	local best, who = reach, nil
 	for _, m in Anim.bodies() do
-		if m == not_ then continue end
+		if m == not_ or (only and not table.find(only, m)) then continue end
 		local d = ((Anim.where(m) - at) * FLAT).Magnitude
 		if d < best and Anim.where(m).Y - at.Y < 14 then best, who = d, m end
 	end

@@ -9,6 +9,7 @@
 -- An entry here replaces the older one of the same id in Epic.luau.
 -- The shapes (columns, teeth, waves of floor, falling pieces) are in Stone.luau beside this file.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Fxs = script.Parent.Parent
 local Anim = require(Fxs.Anim)
 local Card = require(Fxs.Card)
@@ -17,6 +18,7 @@ local Director = require(Fxs.Director)
 local Forms = require(Fxs.Forms)
 local Fx = require(Fxs.Fx)
 local Grand = require(Fxs.Grand)
+local Moves = require(ReplicatedStorage.Shared.rules.Moves)
 local Palette = require(Fxs.Palette)
 local Quality = require(Fxs.Quality)
 local Scars = require(Fxs.Scars)
@@ -43,6 +45,20 @@ end
 local function underfoot(m: Model, floor: number): Vector3
 	local p = Anim.where(m)
 	return V(p.X, floor, p.Z)
+end
+
+-- How far ahead of the striker a move comes down: on an enemy who stands closer than its usual spot, as in
+-- the rules. Asked when the blow lands. c.foes are the enemies' bodies; without them, everybody else.
+local function ahead(id: string, c: any): number
+	local m, foes = Moves.ById[id], {}
+	for _, body in Anim.bodies() do
+		if body ~= c.model and (not c.foes or table.find(c.foes, body)) then
+			local p = Anim.where(body)
+			table.insert(foes, { x = p.X, z = p.Z })
+		end
+	end
+	local at, dir = c.cf.Position, c.cf.LookVector
+	return Moves.ahead(m, at.X, at.Z, dir.X, dir.Z, foes) or m.shape.range
 end
 
 local made: any = nil
@@ -102,8 +118,8 @@ return function(_: any)
 		if os.clock() - (answered[c.model] or -9) < 0.3 then return end -- the server's answer came first and drew it
 		local look = of(c.model)
 		local dir = c.cf.LookVector * FLAT
-		local spot = (c.foot * CFrame.new(0, 0, -9)).Position
-		local foe = Stone.near(spot, 5.6, c.model)
+		local spot = (c.foot * CFrame.new(0, 0, -ahead("Pillar", c))).Position
+		local foe = Stone.near(spot, 5.6, c.model, c.foes)
 		if foe then spot = clear(underfoot(foe, spot.Y), c.model, dir) end
 		local foot = facing(spot, dir)
 		local r: Raised = { col = Stone.column(look, foot, WIDE, tall(foe, spot.Y)), foot = foot, t = 0, taken = false, foe = foe }
@@ -639,7 +655,7 @@ return function(_: any)
 	end
 	LOOK.Mountainfall = function(c)
 		local look = of(c.model)
-		local at = c.foot * CFrame.new(0, 0, -18)
+		local at = c.foot * CFrame.new(0, 0, -ahead("Mountainfall", c))
 		nobody(c, function()
 			local rock = Stone.hill(look, at.Position, 13)
 			local gone = false
