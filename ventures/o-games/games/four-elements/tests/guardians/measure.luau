@@ -6,10 +6,10 @@
 local process = require("@lune/process")
 local Host = require("../story/host")
 local Party = require("./party")
-local Build = require("../../src/shared/content/Guardians/Build")
+local Health = require("../../src/shared/content/Guardians/Health")
 local a = process.args
 local guardian, level, n, tries, fights, spread, skill = a[1], a[2], tonumber(a[3]) :: number, tonumber(a[4]) :: number, tonumber(a[5]) :: number, tonumber(a[6]) :: number, tonumber(a[7] or "4.5") :: number
-local list = Build.ById[guardian].health[level]
+local list = Health[guardian][level]
 local usual = list[n]
 local rng = Host.rng(n * 100 + tries)
 for i = 1, fights do

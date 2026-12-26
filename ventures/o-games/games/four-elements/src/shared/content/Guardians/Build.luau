@@ -2,6 +2,7 @@
 -- Puts one Guardian Fight together: a Guardian's table, its level and the number of players -> what
 -- story/Pattern runs. Owner: Guardian Fights (stream 10).
 local Pattern = require("../../story/Pattern")
+local Health = require("./Health")
 local Scaling = require("./Scaling")
 local Build = {}
 export type Phase = Pattern.Phase & {
@@ -10,7 +11,6 @@ export type Phase = Pattern.Phase & {
 }
 export type Guardian = {
 	id: string, name: string, element: string, size: number, walk: number?, near: number?, reach: number,
-	health: { [string]: { number } }, -- per level, against 1, 2, 3 and 4 players
 	phases: { Phase }, take: any?,
 	ground: (number, number) -> string, -- the arena, as in content/Arenas: what each cell of the 30 by 30 grid is
 }
@@ -50,7 +50,7 @@ function Build.def(id: string, level: string, players: number): Pattern.Def
 		copy.attacks, copy.champion, copy.group = weave(list, group), nil, nil
 		phases[n] = copy
 	end
-	return { id = g.id, name = g.name, element = g.element, size = g.size, walk = g.walk, near = g.near, take = g.take, health = g.health[level][players], phases = phases }
+	return { id = g.id, name = g.name, element = g.element, size = g.size, walk = g.walk, near = g.near, take = g.take, health = Health[id][level][players], phases = phases }
 end
 -- How much faster than Challenger every attack comes.
 function Build.speed(level: string): number return (Scaling :: any)[level].speed end

@@ -28,7 +28,6 @@ local hunt = with(dive, { id = "DiveTheFar", aim = "far", delay = 1.2 })
 
 return {
 	id = "ThunderRoc", name = "Thunder Roc", element = "Air", size = 5, walk = 12, near = 14, reach = 50, 
-	health = { Challenger = { 740, 920, 1330, 1620 }, Champion = { 620, 730, 1420, 1770 }, Legend = { 520, 560, 940, 1230 } },
 	-- A bare mountain top with a few patches of grass and one rain pool.
 	ground = function(x: number, z: number): string
 		if (x - 21) ^ 2 + (z - 10) ^ 2 < 5 then return "Pool" end

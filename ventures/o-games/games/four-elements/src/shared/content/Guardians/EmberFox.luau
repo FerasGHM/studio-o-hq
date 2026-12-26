@@ -99,7 +99,6 @@ local chase = { id = "HuntTheFar", hit = { kind = "lane", range = 70, width = 4.
 
 return {
 	id = "EmberFox", name = "Ember Fox", element = "Fire", size = 3, walk = 15, near = 8, reach = 50, 
-	health = { Challenger = { 950, 1120, 1670, 2090 }, Champion = { 880, 1080, 1720, 1950 }, Legend = { 820, 920, 1230, 1400 } },
 	-- A dry meadow with a stone rim.
 	ground = function(x: number, z: number): string return if (x - 15.5) ^ 2 + (z - 15.5) ^ 2 > 169 then "Stone" else "Grass" end,
 	phases = {

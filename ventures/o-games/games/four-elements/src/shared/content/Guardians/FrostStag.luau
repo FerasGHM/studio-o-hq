@@ -66,7 +66,7 @@ local hunt = with(charge, { id = "ChargeTheFar", aim = "far", delay = 1.2 })
 
 return {
 	id = "FrostStag", name = "Frost Stag", element = "Water", size = 5, walk = 8, near = 9, reach = 50, 
-	health = { Challenger = { 870, 1110, 1720, 2210 }, Champion = { 950, 1140, 1850, 2400 }, Legend = { 840, 850, 1180, 1420 } }, take = shield,
+	take = shield,
 	-- A frozen lake: hard ice to walk on (Stone in the rules, nothing burns), open water at two corners of the shore.
 	ground = function(x: number, z: number): string return if (x - 6) ^ 2 + (z - 24) ^ 2 < 6 or (x - 25) ^ 2 + (z - 7) ^ 2 < 6 then "Pool" else "Stone" end,
 	phases = {

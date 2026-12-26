@@ -56,7 +56,6 @@ local hunt = with(furrow, { id = "FurrowTheFar", aim = "far", count = 1, delay =
 
 return {
 	id = "SandWyrm", name = "Sand Wyrm", element = "Earth", size = 5, walk = 0, reach = 50, 
-	health = { Challenger = { 920, 1360, 1960, 2270 }, Champion = { 1110, 1650, 2520, 3090 }, Legend = { 1000, 1230, 1810, 2150 } },
 	-- Dunes with four stone islands.
 	ground = function(x: number, z: number): string
 		local px, pz = (x - 15.5) * 4, (z - 15.5) * 4
