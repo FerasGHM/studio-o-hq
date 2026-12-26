@@ -22,7 +22,9 @@ You own one temple. Everything else on this page is the framework's: ask thread 
 | Bodies and special effects of your bosses | `client/story/bosses/<boss id>.luau` |
 | Tests | `lune run tests/story/run_<temple>.luau [Fire3]` plays your chapters with bot players at three levels |
 
-Finished means: the test passes, an average player needs about 90 minutes for the nine chapters together, the Guardian falls at attempt 4 to 8, and every map has been looked at in pictures (below). Do not add rewards or mechanics the plan does not name.
+Finished means: the test passes, the nine chapters take the average test player about 60 minutes (see Length), the Guardian falls at attempt 4 to 8, and every map has been looked at in pictures (below). Do not add rewards or mechanics the plan does not name.
+
+**Length.** Feras wants about 90 minutes a temple. The test reports 60 minutes of test-player time as that, a factor of 1.5. Counted: everything the average test player lives through between a chapter's first and last second, failed attempts included. Not counted, and the reason for the factor: it reads no dialogue, never looks around or loses the way, already knows every puzzle's answer, and spends no time on results and loading between chapters. The 1.5 is an estimate made before anybody has played; the first real playtest replaces it (`Read.FACTOR`). Do not stretch a chapter to reach the number.
 
 ## A chapter
 `Chapters/Around.luau` holds five finished ones; read Ash2 and Finale1 first. The smallest:
@@ -58,7 +60,14 @@ Looks that exist: lever, wheel, plate, brazier, bell, mirror, post, trough, lant
 A run has a `route` (points from start to end; the test player follows it, `chase` moves along it) and `spots` (safe spots, in order). A course without arena ground needs `bottom`, 5 or more, and all its heights well above that: heights under 0 are not seen by the fight rules.
 
 ### Enemies
-Everywhere: Brawler, Thrower, Warden, Dancer. Fire: Hound, Wisp. Water: Crab, Eel (comes up only in wet ground or a Pool). Earth: Sentinel (weak from behind), Burrower. Air: Hawk, WindDancer (heal near each other). They get stronger with the number of temples the player has finished, by themselves. No more than two attack at once at first. `name`, `body` and `hp` in an enemy's line replace its kind's. Six alive at a time is plenty for a phone. They do not walk off an edge by themselves. In a ride, `boarders = { { kind = "Brawler", s = 60, side = 2 } }` jump onto the first player's cart; one blow throws them off. `quarry = "deviceId"` sends an enemy (for example a Wisp) to a device instead of a player.
+Everywhere: Brawler, Thrower, Warden, Dancer. Fire: Hound, Wisp. Water: Crab, Eel (comes up only in wet ground or a Pool). Earth: Sentinel (weak from behind), Burrower. Air: Hawk, WindDancer (heal near each other). They get stronger with the number of temples the player has finished, by themselves. No more than two attack at once at first. `name`, `body` and `hp` in an enemy's line replace its kind's. Six alive at a time is plenty for a phone. They do not walk off an edge by themselves; only one thrown up onto a ledge, out of reach of everybody, comes down after two seconds. In a ride, `boarders = { { kind = "Brawler", s = 60, side = 2 } }` jump onto the first player's cart; one blow throws them off. `quarry = "deviceId"` sends an enemy (for example a Wisp) to a device instead of a player.
+
+## The whole thing on screen, without Studio
+`lune run tests/story/run_place.luau Ash1` plays a chapter through the real server and screens with a test player at the controls; add your own in `tests/story/whole.luau`. `tests/story/trial.luau` is a made-up chapter with every platform, device, ride and attack shape. Pictures of its moments, as a phone shows them: `lune run tests/story/shots.luau <folder> 812 375 Ash2 5`, then `node tests/story/shots.mjs <folder>` (needs the `three` package; its folder in `THREE`). Read both files' heads.
+- `sky` is one of day, evening, dusk, night, storm, cave, deep, high, ash, hush.
+- In a ride the screens draw the cart or glider and the obstacles; the track belongs in the map.
+- Places with several storeys: give `start`, `at` and spots their `y`, or people land on the highest floor.
+- A step with `checkpoint = true` needs `at`, where players stand when they come back to it.
 
 ## A boss
 In a chapter, a step's `boss = def` is enough: the runner adds it, scales it and restarts it. `def.id` names its body file. Two or more at once: `bosses = { defA, defB }` instead. Each has its own bar and phases, the step ends when all are beaten, `stage.bosses[i]` reaches them, and a new attempt keeps each one's phase and leaves out the beaten ones. `spawns` says where they start.
