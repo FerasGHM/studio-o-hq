@@ -165,7 +165,7 @@ return {
 						-- An element's colour and sound come back, and its Guardian strikes once.
 						local e = guardianOf(stage, n - 1)
 						stage:say("colour", { element = e, n = n - 1 })
-						stage:line({ who = "guardian", key = "story.Finale2." .. e })
+						stage:line({ who = "story.guardian." .. e, key = "story.Finale2." .. e })
 						r.f.hp = math.max(1, r.f.hp - 30)
 					end,
 				},

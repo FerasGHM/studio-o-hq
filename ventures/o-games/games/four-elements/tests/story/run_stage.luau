@@ -48,6 +48,20 @@ do
 	C.that("two players together", h.stage.over == "won", string.format("%.0f s", h.t))
 end
 
+-- An enemy thrown up onto a ledge comes down again; one that belongs up there stays.
+do
+	for name, x in { ["thrown up"] = { y = 0, up = true }, ["posted there"] = { y = 12 } } do
+		local c = chapter({ solids = { { x = 0, y = 12, z = -20, w = 14, d = 14, h = 12 } }, steps = { { waves = { { { kind = "Brawler" } } }, spawns = { { x = 0, z = -20 + (if x.up then 20 else 0), y = x.y } } } } })
+		local h = Host.chapter(c, { seed = 3 })
+		h.brains[h.players[1].id] = nil
+		h:run(2, function() return false end)
+		local f = h.stage.foes[1].f
+		if x.up then h.stage.world.place(f.id, 0, 12, -20) end
+		h:run(12, function() return false end)
+		C.that("an enemy " .. name .. (if x.up then " comes down" else " stays"), (f.y < 3) == (x.up == true), f.y)
+	end
+end
+
 -- Losing: three knock-outs, then back to the checkpoint; one against a boss, back at the phase
 do
 	local c = chapter({ steps = { { time = 1 }, { checkpoint = true, hint = "story.hint", solved = function() return false end } } })

@@ -58,6 +58,7 @@ local function hear(kind: string, info: any)
 		local mine = chapter
 		task.wait(1.6)
 		FightClient.stop()
+		Cast.clear()
 		if info.guardian then Talk.clear(); Team.results(info) else Talk.results(info, mine) end
 		return
 	end

@@ -29,6 +29,7 @@ local gui: ScreenGui? = nil
 local ref: any = {}
 local queue: { any } = {} -- lines still to be said
 local left = 0 -- seconds the current line stays
+local hush = 0 -- seconds until the next line may start, while a title or a banner is read
 local bosses: { [any]: any } = {}
 local lives: number? = nil
 local wave: any = nil
@@ -63,7 +64,7 @@ local function screen(): ScreenGui
 	Ui.round(ref.done, 4)
 	ref.doneBack = back
 	-- What somebody says: a card at the top, clear of the thumbs.
-	local card = Ui.make("Frame", g, { Name = "Line", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 104), Size = UDim2.fromOffset(560, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.1, Visible = false })
+	local card = Ui.make("Frame", g, { Name = "Line", Position = UDim2.new(0.5, 0, 0, 104), Size = UDim2.fromOffset(530, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.1, Visible = false })
 	Ui.round(card, 14)
 	Ui.scale(card, 0.7)
 	Ui.make("UIPadding", card, { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 20), PaddingRight = UDim.new(0, 20) })
@@ -73,7 +74,7 @@ local function screen(): ScreenGui
 	ref.who = Ui.text(card, "", 15, { Size = UDim2.new(1, 0, 0, 18), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, LayoutOrder = 1 })
 	ref.says = Ui.text(card, "", 19, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamMedium, LayoutOrder = 2 })
 	-- The parts of a boss, in the middle between the two health bars.
-	ref.plates = Ui.make("Frame", g, { Name = "Bosses", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(100, 80) })
+	ref.plates = Ui.make("Frame", g, { Name = "Bosses", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(84, 80) })
 	Ui.make("UIListLayout", ref.plates, { Padding = UDim.new(0, 5), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder })
 	return g
 end
@@ -99,6 +100,7 @@ function Talk.title(chapter: any, own: string)
 	Ui.scale(f)
 	Ui.text(f, if temple then t("temple." .. temple) .. "   " .. t("chapter", { n = chapter.index }) else t("temple." .. own), 22, { TextColor3 = Ui.TINT[temple or own], TextStrokeTransparency = 0.5 })
 	Ui.text(f, Text.get(chapter.name), 54, { Font = Enum.Font.GothamBlack, Position = UDim2.fromOffset(0, 34), TextStrokeTransparency = 0.4 })
+	hush = 3.1
 	task.delay(2.6, function() if f.Parent then gone(f, 0.6) end end)
 end
 
@@ -107,7 +109,7 @@ local function speaker(who: string): (string, Color3)
 	if who == "mentor" then return t("mentor." .. (temple or element)), Ui.TINT[temple or element] end
 	if who == "guardian" then return t("guardian." .. (temple or element)), Ui.TINT[temple or element] end
 	if who == "ash" or who == "hush" then return t(who), GREY end
-	return Text.get(who), Ui.PAPER
+	return Text.get(who), Ui.TINT[string.match(who, "%a+$") or ""] or Ui.PAPER
 end
 local function say()
 	local l = table.remove(queue, 1)
@@ -129,7 +131,7 @@ function Talk.line(l: any)
 	-- An old line nobody has seen yet is worth less than a new one.
 	if #queue >= 4 then table.remove(queue, 1) end
 	table.insert(queue, l)
-	if left <= 0 then say() end
+	if left <= 0 and hush <= 0 then say() end
 end
 
 ---------------------------------------------------------------- Bosses
@@ -137,7 +139,7 @@ local function plate(m: any)
 	screen()
 	local b = bosses[m.id]
 	if not b then
-		local f = Ui.make("Frame", ref.plates, { BackgroundTransparency = 1, Size = UDim2.fromOffset(100, if (m.of or 1) > 1 then 30 else 34), LayoutOrder = m.i or 1 })
+		local f = Ui.make("Frame", ref.plates, { BackgroundTransparency = 1, Size = UDim2.fromOffset(84, if (m.of or 1) > 1 then 30 else 34), LayoutOrder = m.i or 1 })
 		b = { frame = f, pips = {}, phase = 0 }
 		if (m.of or 1) > 1 then
 			Ui.text(f, Text.get(m.name), 11, { Size = UDim2.new(1, 0, 0, 13), TextWrapped = false, TextStrokeTransparency = 0.5, TextTruncate = Enum.TextTruncate.AtEnd })
@@ -158,6 +160,7 @@ local function plate(m: any)
 	for n, p in b.pips do p.BackgroundColor3 = if m.phase > 0 and n > #b.pips - (#b.pips - m.phase + 1) and n >= m.phase then Ui.GOLD else Ui.PANEL end
 	if b.phase > 0 and m.phase > b.phase then
 		Hud.banner(t("phase", { n = m.phase }), Ui.GOLD, 1.4)
+		hush = 1.5
 		Sfx.play("count", nil, 0.8)
 	end
 	b.phase = m.phase
@@ -208,7 +211,10 @@ end
 local tick = 0
 function Talk.step(dt: number)
 	if not gui then return end
-	if left > 0 then
+	if hush > 0 then
+		hush -= dt
+		if hush <= 0 and left <= 0 then say() end
+	elseif left > 0 then
 		left -= dt
 		if left <= 0 then say() end
 	end
@@ -221,7 +227,10 @@ function Talk.step(dt: number)
 	local coach = Players.LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("Coach")
 	local _, top = Hud.clear()
 	local y = top * workspace.CurrentCamera.ViewportSize.Y
-	ref.card.Position = UDim2.new(0.5, 0, 0, if coach then 180 else math.max(84, y + 10))
+	-- In the middle where there is room, else beside the goal.
+	local wide, k = workspace.CurrentCamera.ViewportSize.X, (ref.card:FindFirstChildOfClass("UIScale") :: UIScale).Scale
+	local x = math.max((wide - 530 * k) / 2, if ref.goal.Visible then 34 + 330 * k else 0)
+	ref.card.Position = UDim2.fromOffset(math.min(x, wide - 530 * k - 12), if coach then 180 else math.max(84, y + 10))
 	ref.goal.Position = UDim2.fromOffset(24, math.max(70, y + 10))
 	-- Tries, waves, how far the goal is: only what is true now.
 	local st, said = now.step, {}
@@ -241,7 +250,7 @@ end
 function Talk.clear()
 	table.clear(queue)
 	table.clear(bosses)
-	left, lives, wave = 0, nil, nil
+	left, hush, lives, wave = 0, 0, nil, nil
 	if gui then gui:Destroy(); gui = nil end
 	table.clear(ref)
 end

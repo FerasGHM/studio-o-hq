@@ -140,7 +140,7 @@ function World.new(options)
 	local SIGNALS = {
 		"Changed", "ChildAdded", "ChildRemoved", "DescendantAdded", "Destroying", "Activated", "Completed", "Ended", "InputBegan", "InputEnded", "InputChanged", "OnClientEvent", "OnServerEvent",
 		"PlayerAdded", "PlayerRemoving", "CharacterAdded", "Heartbeat", "PreRender", "RenderStepped", "PreAnimation", "PreSimulation", "PostSimulation", "TouchTapInWorld", "TouchTap", "Jumping", "Died", "StateChanged",
-		"TeleportInitFailed", "PromptGamePassPurchaseFinished", "PromptProductPurchaseFinished", "MouseEnter", "MouseLeave", "MouseButton1Click", "Event", "Idled", "LocalPlayerArrivedFromTeleport", "AncestryChanged", "Touched",
+		"TeleportInitFailed", "PromptGamePassPurchaseFinished", "PromptProductPurchaseFinished", "MouseEnter", "MouseLeave", "MouseButton1Click", "Event", "Idled", "LocalPlayerArrivedFromTeleport", "JumpRequest", "AncestryChanged", "Touched",
 	}
 	local isSignal = {}
 	for _, n in SIGNALS do isSignal[n] = true end
@@ -338,6 +338,8 @@ function World.new(options)
 	function methods.FillBall(_, at, r, m) table.insert(w.terrain, { kind = "ball", cf = CF.new(at), size = V3.new(r * 2, r * 2, r * 2), m = m.Name }) end
 	function methods.WriteVoxels(_, region, size, mats, occ) table.insert(w.terrain, { kind = "voxels", cf = region.CFrame, size = region.Size, grain = size, mats = mats, occ = occ }) end
 	function methods.SetMaterialColor() end
+	function methods.GetPartsObscuringTarget() return {} end
+	function methods.GetPartBoundsInRadius() return {} end
 	-- Screens
 	function methods.WorldToViewportPoint(o, at)
 		local p = o.CFrame:PointToObjectSpace(at)
