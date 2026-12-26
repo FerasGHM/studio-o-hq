@@ -8,7 +8,7 @@ local RunService = game:GetService("RunService")
 local Push = {}
 Push.HOLD, Push.NEAR, Push.APART = 0.22, 4, 3.6
 
-type Body = { root: BasePart, hum: Humanoid, drive: LinearVelocity, t: number, on: boolean, foe: BasePart? }
+type Body = { root: BasePart, hum: Humanoid, drive: LinearVelocity, t: number, on: boolean, foe: BasePart?, crowd: { BasePart }, weight: VectorForce? }
 local bodies: { [Model]: Body } = {}
 
 if RunService:IsServer() then
@@ -37,9 +37,34 @@ function Push.attach(model: Model, foe: Model?)
 	d.PrimaryTangentAxis, d.SecondaryTangentAxis = Vector3.xAxis, Vector3.zAxis
 	d.ForceLimitsEnabled, d.Enabled = false, false
 	d.Parent = root
-	bodies[model] = { root = root, hum = model:FindFirstChildOfClass("Humanoid") :: Humanoid, drive = d, t = 0, on = false, foe = if foe then foe:FindFirstChild("HumanoidRootPart") :: BasePart? else nil }
+	Push.detach(model)
+	bodies[model] = { root = root, hum = model:FindFirstChildOfClass("Humanoid") :: Humanoid, drive = d, t = 0, on = false, foe = if foe then foe:FindFirstChild("HumanoidRootPart") :: BasePart? else nil, crowd = {}, weight = nil }
 end
--- Changes which opponent this body stops in front of.
+-- Everyone in the fight. This body keeps a step away from each of them, not only from its opponent.
+function Push.crowd(model: Model, all: { Model })
+	local b = bodies[model]
+	if not b then return end
+	b.crowd = {}
+	for _, m in all do
+		local root = m ~= model and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then table.insert(b.crowd, root) end
+	end
+end
+-- 1 = ordinary. More makes a body fall faster: a long juggle comes down (rules/Fight.gravity).
+function Push.gravity(model: Model, times: number)
+	local b = bodies[model]
+	if not b then return end
+	local w = b.weight
+	if not w then
+		if times == 1 then return end
+		w = Instance.new("VectorForce")
+		w.Attachment0, w.RelativeTo, w.ApplyAtCenterOfMass = b.drive.Attachment0, Enum.ActuatorRelativeTo.World, true
+		w.Parent = b.root
+		b.weight = w
+	end
+	(w :: VectorForce).Force = Vector3.new(0, -workspace.Gravity * (times - 1) * b.root.AssemblyMass, 0)
+end
+-- Changes which opponent this body's lunges stop in front of.
 function Push.aim(model: Model, foe: Model?)
 	local b = bodies[model]
 	if b then b.foe = if foe then foe:FindFirstChild("HumanoidRootPart") :: BasePart? else nil end
@@ -48,6 +73,8 @@ function Push.detach(model: Model)
 	local b = bodies[model]
 	if not b then return end
 	bodies[model] = nil
+	if b.weight then b.weight:Destroy() end
+	if b.drive.Attachment0 then b.drive.Attachment0:Destroy() end
 	b.drive:Destroy()
 end
 function Push.active(model: Model): boolean return bodies[model] ~= nil and bodies[model].on end
@@ -76,9 +103,13 @@ RunService.PreSimulation:Connect(function(dt)
 				b.on, b.drive.Enabled = false, false
 				b.root.AssemblyLinearVelocity = Vector3.new(0, b.root.AssemblyLinearVelocity.Y, 0)
 			end
-		elseif gap and d < Push.APART and math.abs((b.foe :: BasePart).Position.Y - b.root.Position.Y) < 5 then
-			local away = if d > 0.05 then -gap.Unit else Vector3.xAxis
-			b.root.CFrame += away * math.min(Push.APART - d, dt * 18)
+		else
+			for _, other in b.crowd do
+				if not other.Parent or math.abs(other.Position.Y - b.root.Position.Y) >= 5 then continue end
+				local to = flat(other.Position - b.root.Position)
+				local near = to.Magnitude
+				if near < Push.APART then b.root.CFrame += (if near > 0.05 then -to.Unit else Vector3.xAxis) * math.min(Push.APART - near, dt * 18) end
+			end
 		end
 	end
 end)

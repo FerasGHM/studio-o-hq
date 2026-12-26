@@ -174,7 +174,7 @@ do
 	local n = 0
 	for _ in Looks.ById do n += 1 end
 	C.that("no two looks share an id", n == #Looks.List, n)
-	C.that("Guardian numbers for 1 to 4 players", #Scaling.Challenger.health == 4 and #Scaling.Legend.health == 4 and Scaling.Legend.revives[1] == 0)
+	C.that("Guardian numbers for 1 to 4 players", #Scaling.Challenger.player == 4 and #Scaling.Legend.player == 4 and Scaling.Legend.revives[1] == 0)
 	C.that("text falls back to its key", Text.get("lobby.nothing") == "lobby.nothing")
 end
 C.done()

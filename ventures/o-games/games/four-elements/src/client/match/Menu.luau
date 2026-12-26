@@ -1,6 +1,6 @@
 --!strict
 -- TEMPORARY home screen: first element, skills and sets, results. It lets the whole game be played in
--- the Match place alone until the lobby (stream 6) and the match screens (stream 4) replace it.
+-- the Match place alone until the lobby (stream 6) replaces it.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -8,6 +8,8 @@ local Bus = require(Shared.api.Bus)
 local Economy = require(Shared.economy.Economy)
 local Skills = require(Shared.content.Skills)
 local Moves = require(Shared.rules.Moves)
+local Arenas = require(Shared.content.Arenas)
+local Brain = require(Shared.rules.Brain)
 local Client = script.Parent.Parent
 local Quality = require(Client.fx.Quality)
 local Sfx = require(Client.fx.Sfx)
@@ -15,6 +17,7 @@ local Save = require(Client.common.Save)
 local Ui = require(Client.common.Ui)
 local Menu = {}
 local gui = Ui.make("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "Menu", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets })
+local shown: (() -> ())? = nil -- the screen to draw again when the save changes
 local ABOUT: { [string]: string } = { Fire = "Fast pressure. Sets the ground alight.", Water = "Pulls and control. Douses fire into steam.", Earth = "Slow, heavy hits. Raises walls, makes mud.", Air = "Launches and chases. Fans flames, clears steam." }
 
 local function sheet(width: number): Frame
@@ -52,9 +55,10 @@ local function warnLost(f: Instance)
 	Ui.text(box, "Anything you saved before is safe. Leave and rejoin to get it back. Nothing from this visit is saved.", 16, { Font = Enum.Font.GothamMedium, AutomaticSize = Enum.AutomaticSize.Y })
 end
 
-function Menu.hide() gui.Enabled = false end
+function Menu.hide() gui.Enabled, shown = false, nil end
 
 local function pickElement(title: string, owned: { string }, choose: (string) -> ())
+	shown = nil
 	local f = sheet(760)
 	warnLost(f)
 	Ui.text(f, title, 28, { Font = Enum.Font.GothamBlack })
@@ -69,8 +73,10 @@ local function price(item: string): string
 end
 
 -- One set at a time: tap an owned skill to take it or leave it, tap another one to buy it.
+local BUSY = "Every arena is busy. Try again in a moment."
 local slot, tab = 1, nil :: string?
 function Menu.skills()
+	shown = Menu.skills
 	local d = Save.data()
 	slot = math.min(slot, d.slots)
 	local set = d.sets[slot] or { skills = {}, ult = d.sets[1].ult, lead = d.start, name = "" }
@@ -136,6 +142,39 @@ local function on(kind: string): boolean
 	local d = Save.data()
 	return d == nil or d.settings[kind] ~= false
 end
+-- Versus PC: the bot's level and the arena. Level 0 is the still dummy.
+local level, arena = 1, 0
+function Menu.versus()
+	shown = nil
+	local f = sheet(620)
+	Ui.text(f, "Fight the PC", 28, { Font = Enum.Font.GothamBlack })
+	local levels = row(f, 48)
+	for n = 0, #Brain.Levels do
+		local b = Ui.button(levels, if n == 0 then "DUMMY" else tostring(n), if n == level then Ui.GOLD else Ui.INK, function() level = n; Menu.versus() end)
+		b.Size, b.TextSize = UDim2.fromOffset(if n == 0 then 84 else 48, 48), 16
+		if n ~= level then b.TextColor3 = Ui.PAPER end
+	end
+	Ui.text(f, if level == 0 then "Stands still and shows your damage. Does not count as a fight." else Brain.Levels[level].name, 15, { TextColor3 = Ui.MUTE, Font = Enum.Font.GothamMedium })
+	local list: { any } = { { name = "Any arena" } }
+	for _, a in Arenas do if table.find(a.modes, "pc") then table.insert(list, a) end end
+	for line = 0, 1 do
+		local r = row(f, 48)
+		for n = 1, 3 do
+			local at = line * 3 + n - 1
+			local a = list[at + 1]
+			if not a then continue end
+			local b = Ui.button(r, a.name, if at == arena then Ui.GOLD else Ui.INK, function() arena = at; Menu.versus() end)
+			b.Size, b.TextSize = UDim2.fromOffset(182, 48), 14
+			if at ~= arena then b.TextColor3 = Ui.PAPER end
+		end
+	end
+	local status
+	Ui.button(f, "START", Ui.TINT[Save.data().start], function()
+		if Save.call("pc", level, list[arena + 1].id) ~= true then status.Text = BUSY end
+	end)
+	Ui.button(f, "BACK", Ui.PAPER, Menu.home)
+	status = Ui.text(f, "", 13, { TextColor3 = Ui.MUTE, Font = Enum.Font.GothamMedium })
+end
 function Menu.home()
 	gui.Enabled = true
 	Sfx.music("menu")
@@ -143,17 +182,21 @@ function Menu.home()
 	Quality.calm = not on("motion")
 	local d = Save.data()
 	if not d then return pickElement("Choose your first element", {}, function(e) Save.call("choose", e) end) end
-	local f = sheet(420)
+	shown = Menu.home
+	local f = sheet(460)
 	Ui.text(f, "FOUR ELEMENTS", 36, { Font = Enum.Font.GothamBlack })
 	warnLost(f)
 	Ui.text(f, d.essence .. " Essence  ·  " .. d.fights .. " fights", 16, { TextColor3 = Ui.GOLD })
 	local status
-	Ui.button(f, "FIGHT", Ui.TINT[d.start], function()
-		if Save.call("pc", 1) ~= true then status.Text = "Every arena is busy. Try again in a moment." end
-	end)
-	Ui.button(f, "DUEL A PLAYER", Ui.PAPER, function()
-		if Save.call("play", "duel") == "waiting" then status.Text = "Waiting for another player. You can still press Fight." end
-	end)
+	Ui.button(f, "FIGHT THE PC", Ui.TINT[d.start], Menu.versus)
+	local modes = row(f, 48)
+	for _, m in { { "duel", "1V1" }, { "2v2", "2V2" }, { "3v3", "3V3" }, { "brawl", "BRAWL" } } do
+		local b = Ui.button(modes, m[2], Ui.PAPER, function()
+			local got = Save.call("play", m[1])
+			status.Text = if got == "waiting" then "Waiting for another player. You can still press anything else." elseif got ~= true then BUSY else ""
+		end)
+		b.Size = UDim2.new(0.25, -9, 1, 0)
+	end
 	Ui.button(f, "SKILLS", Ui.MUTE, Menu.skills)
 	if #d.elements < 4 then
 		Ui.button(f, "NEW ELEMENT: " .. string.upper(price("element:" .. (if table.find(d.elements, "Fire") then if table.find(d.elements, "Water") then if table.find(d.elements, "Earth") then "Air" else "Earth" else "Water" else "Fire"))), Ui.MUTE, function()
@@ -177,17 +220,9 @@ function Menu.home()
 	status = Ui.text(f, "", 13, { TextColor3 = Ui.MUTE, Font = Enum.Font.GothamMedium })
 end
 
-function Menu.result(r: any)
-	gui.Enabled = true
-	Sfx.play(if r.won then "win" else "lose")
-	local f = sheet(420)
-	Ui.text(f, if r.won then "VICTORY" else "DEFEATED", 40, { Font = Enum.Font.GothamBlack, TextColor3 = if r.won then Ui.GOLD else Ui.PAPER })
-	Ui.text(f, string.format("Best combo %d  ·  Reactions %d  ·  Perfect guards %d", r.stats.maxCombo, r.stats.reactions, r.stats.perfect), 14, { TextColor3 = Ui.MUTE })
-	Ui.text(f, "+" .. r.paid.essence .. " Essence", 22, { TextColor3 = Ui.GOLD })
-	Ui.button(f, "CONTINUE", Ui.TINT[Save.data().start], Menu.home)
-end
 function Menu.boot()
 	Bus.on("fight", function(what) if what == "start" then Menu.hide() end end)
+	Bus.on("profile", function() if gui.Enabled and shown then shown() end end)
 	local f = sheet(320)
 	Ui.text(f, "Loading", 24)
 	Save.load()

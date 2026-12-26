@@ -5,6 +5,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Profile = require(Shared.economy.Profile)
 local Economy = require(Shared.economy.Economy)
 local Skills = require(Shared.content.Skills)
+local Fight = require(Shared.rules.Fight)
 
 return function(host: { Data: any, matchOf: { [Player]: any } })
 	local dev = Instance.new("BindableFunction")
@@ -45,7 +46,9 @@ return function(host: { Data: any, matchOf: { [Player]: any } })
 			local last, up = os.clock(), false
 			for i, e in m.entries do
 				if e.brain then
-					e.brain.input = function(_, _, f, o)
+					e.brain.input = function(_, fight, f)
+						local foe = m:foe(f.id)
+						local o = if foe then fight.fighters[foe] else f
 						local dx, dz = o.x - f.x, o.z - f.z
 						local d = math.max(0.1, math.sqrt(dx * dx + dz * dz))
 						if parry then
@@ -62,15 +65,27 @@ return function(host: { Data: any, matchOf: { [Player]: any } })
 		end,
 		-- Full bars, neutral states, clean ground.
 		fill = function(_, _, m)
+			local K = Fight.K
 			for _, f in m.fight.fighters do
-				f.hp, f.energy, f.guard, f.ult, f.state, f.invuln, f.move, f.dashCd, f.swapCd, f.escapeCd, f.comboHits, f.comboTime = 120, 100, 60, 100, "idle", 0, nil, 0, 0, 0, 0, 0
+				if f.gone then continue end
+				f.hp, f.energy, f.guard, f.ult, f.state, f.invuln, f.move, f.dashCd, f.swapCd, f.escapeCd = f.maxHp or K.HP, K.ENERGY, K.GUARD, 100, "idle", 0, nil, 0, 0, 0
+				f.comboHits, f.comboTime, f.comboDmg, f.air, f.ultSafe, f.cine = 0, 0, 0, 0, 0, nil
+				table.clear(f.comboSkills)
 				table.clear(f.cds)
 			end
 			return true
 		end,
 		element = function(value, _, m) m.fight.fighters[1].element = value; return true end,
-		loadout = function(value, _, m) m.fight.fighters[1].loadout[value[1]] = { value[2] }; return true end,
-		ult = function(value, _, m) m.fight.fighters[value[1]].ults[m.fight.fighters[value[1]].element] = value[2]; return true end,
+		-- value = { skill or ultimate id, button 1 to 3 }: into the set in use of the first fighter
+		take = function(value, _, m)
+			local f = m.fight.fighters[1]
+			local sets = table.clone(f.sets)
+			local set = table.clone(sets[f.set])
+			if Skills.UltById[value[1]] then set.ult = value[1]
+			else set.skills = table.clone(set.skills); set.skills[value[2] or 1] = value[1] end
+			sets[f.set], f.sets = set, sets
+			return true
+		end,
 		place = function(value, _, m)
 			for _, e in m.entries do
 				if e.brain then
@@ -83,7 +98,7 @@ return function(host: { Data: any, matchOf: { [Player]: any } })
 		end,
 		press = function(value, p, m) m:press(p, value[1], value[2]) return true end,
 		-- Perform one move on a still target and measure what happened.
-		-- value = { element, "strike" | "ult" | skill id, distance, airborne }
+		-- value = { element, "strike" | "ult" | ultimate id | skill id, distance, airborne }
 		try = function(value, p, m)
 			local e, what, dist, air = value[1], value[2], value[3], value[4]
 			local fight = m.fight
@@ -99,8 +114,10 @@ return function(host: { Data: any, matchOf: { [Player]: any } })
 			actionsRef.place({ dist / 2, 0 }, p, m)
 			task.wait(if air then 0.12 else 0.5)
 			if what == "strike" then m:press(p, "strike", true)
-			elseif what == "ult" then m:press(p, "ult", true)
-			else me.loadout[e] = { what }; m:press(p, "skill", 1) end
+			elseif what == "ult" or Skills.UltById[what] then
+				actionsRef.take({ if what == "ult" then Skills.of("ult", e, "basic")[1] else what }, p, m)
+				m:press(p, "ult", true)
+			else actionsRef.take({ what, 1 }, p, m); m:press(p, "skill", 1) end
 			local x0, fx0, seen, foeSeen, peak, myPeak, walls, name = me.x, foe.x, {}, {}, 0, 0, 0, ""
 			for _ = 1, 100 do
 				task.wait()
@@ -114,7 +131,7 @@ return function(host: { Data: any, matchOf: { [Player]: any } })
 			for _, c in m.arena.cells do for k in n do if (c :: any)[k] > 0.05 and not (k == "wet" and c.base == "Pool") then n[k] += 1 end end end
 			local ground = {}
 			for k, v in n do if v > 0 then table.insert(ground, k .. v) end end
-			return string.format("%-7s %-13s %-13s me %-34s foe %-28s dmg %4.1f up %4.1f push %5.1f moved %5.1f  %s", e, what, name, table.concat(seen, ">"), table.concat(foeSeen, ">"), 120 - foe.hp, peak, foe.x - fx0, me.x - x0, table.concat(ground, " "))
+			return string.format("%-7s %-13s %-13s me %-34s foe %-28s dmg %4.1f up %4.1f push %5.1f moved %5.1f  %s", e, what, name, table.concat(seen, ">"), table.concat(foeSeen, ">"), (foe.maxHp or Fight.K.HP) - foe.hp, peak, foe.x - fx0, me.x - x0, table.concat(ground, " "))
 		end,
 		hp = function(value, _, m) for i, v in value do m.fight.fighters[i].hp = v end return true end,
 	}

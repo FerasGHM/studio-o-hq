@@ -14,10 +14,10 @@ end
 do
 	local g = server()
 	local F = g.Flags
-	local modes, numbers, bad = F.check({ brawl = false }, { ["Pay.win"] = 180, ["Prices.elements.2"] = 7000, ["Skills.Quake.damage"] = 16, ["Skills.Strikes.Fire.1"] = 5, ["Modes.duel.seconds"] = 90, ["Modes.Queue.botsAfter"] = 15, ["FightRules.ESCAPE_CD"] = 14, ["Scaling.Legend.health.3"] = 1.6 })
+	local modes, numbers, bad = F.check({ brawl = false }, { ["Pay.win"] = 180, ["Prices.elements.2"] = 7000, ["Skills.Quake.damage"] = 16, ["Skills.Strikes.Fire.1"] = 5, ["Modes.duel.seconds"] = 90, ["Modes.Queue.botsAfter"] = 15, ["FightRules.ESCAPE_CD"] = 14, ["Scaling.Legend.player.3"] = 0.7 })
 	C.that("every kind of number can be changed", #bad == 0, table.concat(bad, "; "))
 	F.apply(modes, numbers)
-	C.that("a change lands in the table the game reads", g.Pay.win == 180 and g.load("src/shared/content/Prices").elements[2] == 7000 and g.Skills.ById.Quake.set.damage == 16 and g.load("src/shared/content/Modes").ById.duel.seconds == 90 and g.load("src/shared/content/Guardians/Scaling").Legend.health[3] == 1.6 and not g.Config.on("brawl") and g.Config.on("duel"))
+	C.that("a change lands in the table the game reads", g.Pay.win == 180 and g.load("src/shared/content/Prices").elements[2] == 7000 and g.Skills.ById.Quake.set.damage == 16 and g.load("src/shared/content/Modes").ById.duel.seconds == 90 and g.load("src/shared/content/Guardians/Scaling").Legend.player[3] == 0.7 and not g.Config.on("brawl") and g.Config.on("duel"))
 	local Moves = g.load("src/shared/rules/Moves")
 	if Moves.refresh then C.that("the moves in a fight follow", Moves.ById.Quake.damage == 16, Moves.ById.Quake.damage) end -- arrives with stream 1
 	F.apply(F.check(nil, { ["Pay.win"] = 220 }))
@@ -31,8 +31,11 @@ do
 	local _, good, why = F.check({ nope = true, duel = "off" }, junk)
 	C.that("typing mistakes are refused, each with a reason", next(good) == nil and #why == n + 2, #why .. " of " .. n + 2)
 	C.that("a heavy attack cannot be made too quick to read, however it is written", #select(3, F.check(nil, { ["Skills.CinderKick.damage"] = 5, ["Skills.Undertow.startup"] = 0.34 })) == 1)
-	local _, same = F.check(nil, { ["Scaling.Challenger.health.2"] = 1.3, ["Scaling.Champion.health.2"] = 1.4 })
-	C.that("two paths to one number cannot fight each other", same["Scaling.Challenger.health.2"] == nil or same["Scaling.Champion.health.2"] == nil)
+	local _, _, half = F.check(nil, { ["Scaling.Legend.revives.2"] = 2.5 })
+	C.that("revives stay whole", #half == 1)
+	local Scaling = g.load("src/shared/content/Guardians/Scaling")
+	local _, same = F.check(nil, { ["Scaling.Challenger.player.2"] = 0.8, ["Scaling.Champion.player.2"] = 0.9 })
+	C.that("two paths to one number cannot fight each other", Scaling.Challenger.player ~= Scaling.Champion.player or same["Scaling.Challenger.player.2"] == nil or same["Scaling.Champion.player.2"] == nil)
 	local _, _, odd = F.check("x", 5)
 	C.that("a config of the wrong kind is survived", #odd == 2)
 	local calls = 0
