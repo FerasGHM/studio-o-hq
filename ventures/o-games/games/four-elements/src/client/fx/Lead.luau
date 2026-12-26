@@ -8,13 +8,13 @@
 --   Lead.off(l, body, now)            how far from the real body to draw it; nil once it is over
 local Lead = {}
 Lead.HOLD = 0.22 -- as Push.HOLD
-Lead.PATIENCE = 0.6 -- a body that has not followed by then is not going to
+Lead.PATIENCE = 0.8 -- a body that has not followed by then is not going to
 local LONGEST = 1 -- never away from the real body longer than this
 local EASE = 9 -- how quickly it lets go
 local FAR, HIGH, FALL = 20, 10, 196.2 -- most studs ahead, level and up; gravity
 local REACH = 26 -- the longest throw
 
-export type Lead = { at: Vector3, v: Vector3, drop: number, stop: number, from: number, went: boolean, wentAt: number?, first: Vector3?, let: number? }
+export type Lead = { at: Vector3, v: Vector3, drop: number, stop: number, from: number, went: boolean, wentAt: number?, first: Vector3?, let: number?, quick: boolean?, patience: number? }
 
 function Lead.new(at: Vector3, v: Vector3, drop: number, room: number, now: number): Lead
 	local flat = Vector3.new(v.X, 0, v.Z).Magnitude
@@ -39,10 +39,10 @@ function Lead.off(l: Lead, body: Vector3, now: number): Vector3?
 	if off.Magnitude > REACH * 1.5 then return nil end -- put somewhere else meanwhile
 	local flat = Vector3.new(off.X, 0, off.Z)
 	if flat.Magnitude > FAR then off = flat.Unit * FAR + Vector3.new(0, off.Y, 0) end
-	if not l.let and ((l.went and t > Lead.HOLD and off.Magnitude < 0.8) or t > (if l.went then LONGEST else Lead.PATIENCE) or (l.wentAt and now - l.wentAt > l.stop + 0.05)) then l.let = now end
+	if not l.let and ((l.went and t > Lead.HOLD and off.Magnitude < 0.8) or t > (if l.went then LONGEST else l.patience or Lead.PATIENCE) or (l.wentAt and now - l.wentAt > l.stop + 0.05)) then l.let = now end
 	if l.let then
-		off *= math.exp(-(now - l.let) * EASE)
-		if off.Magnitude < 0.05 or now - l.let > 0.5 then return nil end
+		off *= math.exp(-(now - l.let) * (if l.quick then 24 else EASE))
+		if off.Magnitude < 0.05 or now - l.let > (if l.quick then 0.18 else 0.5) then return nil end
 	end
 	return off
 end

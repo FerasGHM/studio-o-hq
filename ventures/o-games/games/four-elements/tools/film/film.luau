@@ -109,6 +109,7 @@ w.run(20, function() return film.session and film.session.ready end)
 local s = film.session
 local brain = s.entries[2].brain
 local ask = {}
+brain.foe = 1 -- or its lunges run through the player instead of stopping in front
 brain.input = function(_, fight, f)
 	local you = fight.fighters[1]
 	local dx, dz = you.x - f.x, you.z - f.z
