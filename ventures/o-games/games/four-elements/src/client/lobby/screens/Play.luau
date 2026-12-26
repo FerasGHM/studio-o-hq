@@ -3,7 +3,6 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Arenas = require(Shared.content.Arenas)
 local Modes = require(Shared.content.Modes)
-local Economy = require(Shared.economy.Economy)
 local Text = require(Shared.api.Text)
 local Save = require(script.Parent.Parent.Parent.common.Save)
 local Ui = require(script.Parent.Parent.Parent.common.Ui)
@@ -20,10 +19,6 @@ function Play.mode(): string
 	local d = Save.data()
 	local last = chosen or (d and d.settings.mode)
 	return if last and table.find(Play.Modes, last) then last else "duel"
-end
--- The level the game suggests. The hidden number stays on the server; until it is sent along, fights played decide.
-function Play.suggested(d: any): number
-	return d.suggested or Economy.botLevel({ fights = d.fights, skill = {} } :: any)
 end
 function Play.find(mode: string)
 	if Save.call("play", mode) == true then Panel.close() else Panel.redraw() end
@@ -50,7 +45,7 @@ function Play.draw(body: Frame, args: any)
 	right.Position, right.Size = UDim2.new(1, -352, 0, 0), UDim2.new(0, 352, 1, -8)
 	Panel.pad(right, 18)
 	Panel.heading(right, say("pc"), 24, Ui.GOLD)
-	local best = Play.suggested(d)
+	local best = d.botLevel or 1 -- the server works it out
 	local at = level or best
 	Panel.words(right, if at == 0 then say("dummySays") elseif at < best then say("pcEasy") else say("pcSays"), 17, Ui.MUTE, { Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 0, 68) })
 	for n = 0, 8 do

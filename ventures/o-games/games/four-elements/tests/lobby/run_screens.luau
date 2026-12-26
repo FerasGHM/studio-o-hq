@@ -56,6 +56,12 @@ path("the settings", { "Door_settings" }, function() return w.load("client/lobby
 path("the shop", { "Door_shop" }, function() local g = w.gui:FindFirstChild("Shop"); return g ~= nil and g.Enabled end)
 C.that("no warnings on the way", #w.warnings == 0, w.warnings[1])
 
+-- Versus PC starts at the level the server suggests.
+local w2 = World.new(R, { touch = true, save = Saves.middle, botLevel = 6 })
+w2.start(); w2.pass(3)
+w2.tap("Menu"); w2.tap("Door_play"); w2.tap("StartPc")
+C.that("Versus PC offers the suggested level", w2.called.pc == 1 and w2.last[2] == 6)
+
 -- What the queue says is on the screen, and can be left.
 local w3 = World.new(R, { touch = true, save = Saves.middle })
 w3.start(); w3.pass(3)

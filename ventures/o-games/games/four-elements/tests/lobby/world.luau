@@ -51,7 +51,11 @@ function World.new(R, o)
 	-- The server's side of the requests.
 	w.save = nil
 	if o.save then w.save = Profile.new("Fire"); if type(o.save) == "function" then o.save(w.save) end end
-	local function view() return { data = if w.save then Profile.view(Profile.copy(w.save)) else nil, unsaved = false } end
+	local function view()
+		local d = if w.save then Profile.view(Profile.copy(w.save)) else nil
+		if d then d.botLevel = o.botLevel or Economy.botLevel(w.save) end
+		return { data = d, unsaved = false }
+	end
 	w.answers = {
 		hello = view,
 		choose = function(e, picks, ult) w.save = w.save or Profile.new(e, picks, ult); return view() end,
