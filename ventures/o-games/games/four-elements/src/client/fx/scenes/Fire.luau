@@ -182,7 +182,10 @@ Cine.add("Sunfall", {
 	length = 2.8, beats = { 1.9, 2.5 }, stand = 34,
 	rise = { { 0, 0 }, { 1, 15 }, { 2.5, 0 } }, lift = { { 0, 0 }, { 2.8, 0 } },
 	path = function(who, t, s)
-		if who == "victim" then return Vector3.zero end
+		if who == "victim" then -- bounced off the floor by the last blow, and down again
+			local k = span(t, 2.52, 2.8)
+			return V(0, 3.2 * math.sin(k * math.pi), 0)
+		end
 		if t < 0.2 then return Vector3.zero end
 		if t < 2.26 then return V(0, 15 * out(span(t, 0.2, 0.95)) + 1.6 * span(t, 1.62, 2.1), 0) - s.dir * 1.5 * smooth(span(t, 1.3, 1.6)) end
 		local reach = (s.b - s.a) * FLAT - s.dir * 2.2

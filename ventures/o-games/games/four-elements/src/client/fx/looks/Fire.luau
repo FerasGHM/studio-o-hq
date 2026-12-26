@@ -553,7 +553,7 @@ return function(Epic: any)
 		Wind.dust(look, CFrame.new(c.foot.Position + V(0, 0.4, 0)) * UPWARD, 10, 3, 34, 84, 0.9)
 		-- caught nobody: it falls all the same, on empty ground
 		Tempo.after(0.16, function()
-			if Cine.active() then return end
+			if Cine.active(c.model) then return end
 			local at = (c.foot * CFrame.new(0, 0, -11)).Position
 			local sun = Grand.sun("Fire", 4)
 			Tempo.run(0.34, function(k) sun.set(at + V(0, 34 * (1 - k * k) + 2, 0), math.min(1, k * 3)) end, function()
@@ -585,7 +585,7 @@ return function(Epic: any)
 			if k < 0.45 then if c.root.Parent then last = c.root.Position end; return last end
 			local u = (k - 0.45) / 0.55
 			return last + dir * 34 * u + V(0, 34 * u * u, 0)
-		end, 1, 0.8, Cine.active)
+		end, 1, 0.8, function() return Cine.active(c.model) end)
 	end
 
 	---------------------------------------------------------------- In the air
@@ -593,7 +593,7 @@ return function(Epic: any)
 	local function touchdown(m: Model, floor: number, high: number, most: number, fn: (Vector3) -> ())
 		local done = false
 		Tempo.run(most, function()
-			if done or not m.Parent or Cine.active() then return end
+			if done or not m.Parent or Cine.active(m) then return end
 			local at = Anim.where(m)
 			if at.Y - floor < high then done = true; fn(level(at, floor)) end
 		end)
