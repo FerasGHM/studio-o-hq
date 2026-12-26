@@ -89,6 +89,74 @@ do
 	C.that("the boost doubles", pay({ won = true }) == 480)
 end
 
+-- The end of a match, a chapter and a Guardian Fight
+do
+	local Rewards = require("../../src/shared/economy/Rewards")
+	local Temples = require("../../src/shared/economy/Temples")
+	local DAY = 86400
+	local function match(p: any, change: any, now: number?): any
+		local r: any = { mode = "duel", source = "pad", won = true, left = false, seconds = 100, rivals = {}, friend = false, kos = 0, hitMinutes = 0, stats = {}, landed = {}, setsLanded = 0, used = {} }
+		for k, v in change do r[k] = v end
+		return Rewards.match(p, r, now or 20000 * DAY)
+	end
+	local p = Profile.new("Fire") :: any
+	local got = {}
+	for i = 1, 7 do got[i] = match(p, { rivals = { 7 } }).essence end
+	C.that("five battles a day with one person pay, the sixth does not", table.concat(got, " ") == "200 200 200 200 200 0 0" and p.fights == 7)
+	C.that("others still pay, also in a team with that person", match(p, { rivals = { 8 } }).essence == 200 and match(p, { mode = "2v2", rivals = { 9, 7 } }).essence == 0 and match(p, { mode = "brawl", rivals = { 7 }, kos = 2, hitMinutes = 3 }).essence == 70)
+	C.that("and tomorrow it starts again", match(p, { rivals = { 7 } }, 20001 * DAY).essence == 200)
+	local fights = p.fights
+	C.that("the still dummy and leaving count for nothing", match(p, { mode = "pc", botLevel = 0 }).essence == 0 and match(p, { left = true }).essence == 0 and p.fights == fights)
+	C.that("a Brawl joined late pays but is no fight", match(p, { mode = "brawl", partial = true, hitMinutes = 4 }).essence == 40 and p.fights == fights)
+	p.boost = 150
+	C.that("the boost runs only in matches", match(p, {}).essence == 400 and p.boost == 50 and match(p, {}).essence == 400 and p.boost == 0 and match(p, {}).essence == 200)
+
+	local b = Profile.new("Air") :: any
+	C.that("a beginner is offered bot level 1", Economy.botLevel(b) == 1)
+	Economy.learnBot(b, 1, true); Economy.learnBot(b, 1, true)
+	C.that("two wins raise it, weaker bots do not", Economy.botLevel(b) == 2 and (function() for _ = 1, 9 do Economy.learnBot(b, 1, true) end; return Economy.botLevel(b) == 2 end)())
+	Economy.learnBot(b, 2, false); local one = Economy.botLevel(b); Economy.learnBot(b, 2, false)
+	C.that("two losses lower it", one == 2 and Economy.botLevel(b) == 1)
+	for _ = 1, 60 do Economy.learnBot(b, 8, true) end
+	C.that("it stops at 8", Economy.botLevel(b) == 8)
+
+	-- A whole story, in the player's own order
+	local s = Profile.new("Earth") :: any
+	s.essence = 3000 + 5000 + 6000
+	Economy.buy(s, "element:Air", 0); Economy.buy(s, "slot:2", 0); Economy.buy(s, "ult:StormEye", 0)
+	local function go(id: string, kind: string?, picks: any?): any return Rewards.chapter(s, { id = id, kind = kind or "fight" }, { cleared = true, picks = picks }) end
+	C.that("only the prologue is open at first", table.concat(Temples.open(s), " ") == "Prologue" and go("Fire1").essence == 50 and not s.story.done.Fire1)
+	C.that("the prologue pays for the third basic skill", go("Prologue").essence == 150 and Economy.buy(s, "skill:Bulwark", 0))
+	C.that("then any temple but the player's own", table.concat(Temples.open(s), " ") == "Fire1 Water1 Air1")
+	local function temple(e: string, picks: any?): any
+		for i = 1, 8 do go(e .. i, if i == 3 or i == 7 then "midboss" else "fight") end
+		return go(e .. 9, "guardian", picks)
+	end
+	s.essence = 0
+	go("Air1")
+	C.that("a temple once begun is finished first", table.concat(Temples.open(s), " ") == "Air2" and s.essence == 300)
+	C.that("losing gives nothing", Rewards.chapter(s, { id = "Air2", kind = "fight" }, { cleared = false }).essence == 0 and not s.story.done.Air2)
+	C.that("the first Guardian pays back element, ultimate and second set", temple("Air").essence == 1500 + 14000 and s.essence == 1500 + 14000 + 6 * 300 + 2 * 600 + 50 and Economy.owns(s, "slot:2"), s.essence)
+	C.that("beating it again pays only the replay", go("Air9", "guardian").essence == 50 and #s.story.temples == 1)
+	C.that("the second temple waits for 15 fights", table.concat(Temples.open(s), " ") == "Ash1")
+	s.fights = 15; go("Ash1", "midboss")
+	local w = temple("Water", { "TideShell", "Geyser" })
+	C.that("the second gives its element with the chosen skills, and its ultimate", w.essence == 1500 and s.skills.TideShell and not s.skills.TideWhip and s.ults.Leviathan and s.slots == 2)
+	go("Ash2", "midboss")
+	C.that("the third waits for 30", #Temples.open(s) == 0)
+	s.fights = 30; temple("Fire")
+	go("Finale1")
+	C.that("the finale pays 2,000 and its items", Rewards.chapter(s, { id = "Finale2", kind = "guardian", items = { "look:Harmony" } }, { cleared = true }).essence == 2000 and s.looks.owned.Harmony and Temples.finished(s))
+	local before = s.essence
+	C.that("the own temple is an extra: looks, no Essence", table.concat(Temples.open(s), " ") == "Earth1" and go("Earth1").essence == 0 and s.essence == before)
+	C.that("the save is valid after the story", clean(s) and #s.elements == 4, why(s))
+
+	local g = Rewards.guardian(s, "EmberFox", "Challenger", { cleared = true, seconds = 300 }, "EmberPaw")
+	local h = Rewards.guardian(s, "EmberFox", "Challenger", { cleared = true, seconds = 250 }, "EmberPaw")
+	C.that("a Guardian pays 1,000 once, then 120, and keeps the best time", g.essence == 1000 and h.essence == 120 and s.guardians["EmberFox:Challenger"] == 250 and s.looks.owned.EmberPaw)
+	C.that("each level opens the next", Rewards.guardianOpen(s, "EmberFox", "Champion") and not Rewards.guardianOpen(s, "EmberFox", "Legend") and not Rewards.guardianOpen(s, "SandWyrm", "Champion"))
+end
+
 -- Saves from the first test version
 do
 	local old: any = { v = 1, level = 13, xp = 5, start = "Air", elements = { "Air", "Fire", "Earth" }, skills = { GustPalm = true, Cyclone = true, Skystep = true, Crescent = true, EmberRush = true, FlareBurst = true, CinderKick = true, Firebomb = true, StoneShot = true, Pillar = true, Bulwark = true, Quake = true }, loadout = { Air = { "GustPalm", "Cyclone" }, Fire = { "EmberRush" }, Earth = { "Quake" } } }
