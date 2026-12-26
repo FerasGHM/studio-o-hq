@@ -162,19 +162,19 @@ local function bite(delay: number): any
 	return { id = "Bite", hit = { kind = "cone", range = 15, angle = 50 }, delay = delay, opening = 1.6, damage = 10, when = close(16) }
 end
 Parts.KennelMaster = {
-	id = "KennelMaster", name = "story.Fire3.boss", element = "Fire", health = 440, size = 4, walk = 13, near = 9,
+	id = "KennelMaster", name = "story.Fire3.boss", element = "Fire", health = 500, size = 4, walk = 13, near = 9,
 	-- Its coat burns too hot to strike, except where the ground is wet.
 	take = function(b, _, _, k) return if b.stage and Parts.isWet(b.stage, b.f.x, b.f.z) then k else k * 0.25 end,
 	phases = {
 		{ untilHealth = 0.5, hint = "story.Fire3.h1", rest = 1, attacks = {
-			{ id = "Charge", aim = charge, hit = lane(46, 4.5), delay = 1.1, active = 0.4, travel = "lane", opening = 4, damage = 11, on = tracks(4) },
+			{ id = "Charge", aim = charge, hit = lane(46, 4.5), delay = 1.1, active = 0.4, travel = "lane", opening = 4, damage = 9, on = tracks(4) },
 			bite(0.75),
 			{ id = "Howl", hit = { kind = "ring", range = 34, width = 2.5, inner = 4 }, delay = 1.1, active = 1.1, opening = 2, damage = 7, jump = true, on = { done = howl } },
 		} },
 		{ untilHealth = 0, hint = "story.Fire3.h2", rest = 0.8, attacks = {
-			{ id = "Hunt", pose = "Charge", aim = charge, hit = lane(46, 4.5), count = 3, delay = 0.85, active = 0.35, travel = "lane", opening = 5, damage = 11, on = tracks(6) },
+			{ id = "Hunt", pose = "Charge", aim = charge, hit = lane(46, 4.5), count = 3, delay = 0.85, active = 0.35, travel = "lane", opening = 5, damage = 9, on = tracks(6) },
 			bite(0.6),
-			{ id = "Shake", aim = "random", marks = 9, hit = circle(6), delay = 1.2, opening = 2.2, damage = 10, leave = { time = 4, dps = 4 } },
+			{ id = "Shake", aim = "random", marks = 9, hit = circle(6), delay = 1.2, opening = 2.2, damage = 9, leave = { time = 4, dps = 4 } },
 			{ id = "Howl", hit = { kind = "ring", range = 40, width = 2.5, inner = 4 }, count = 2, gap = 0.8, delay = 1, active = 1.1, opening = 2, damage = 7, jump = true, on = { done = howl } },
 		} },
 	},
@@ -202,15 +202,15 @@ end
 local function smith(id: string, name: string, health: number, first: boolean): Pattern.Def
 	-- The one with the hammer hits hard and slowly, the other quickly and lightly.
 	local function throw(delay: number, opening: number): any
-		return { id = "Throw", aim = throwLane, hit = lane(40, 3.5), delay = delay, active = 0.4, opening = opening, damage = 12, guard = "perfect",
+		return { id = "Throw", aim = throwLane, hit = lane(40, 3.5), delay = delay, active = 0.4, opening = opening, damage = 10, guard = "perfect",
 			when = function(b) return holds(b) and brother(b) ~= nil end,
 			on = { land = function(b) local o = brother(b); if o then pass(b, o) end end } }
 	end
-	local slam: any = { id = "Slam", aim = "target", follow = 0.6, hit = circle(8), delay = 1.3, travel = "mark", opening = 3, damage = 18, guard = "perfect", when = holds, leave = { time = 4, dps = 5 }, knock = { down = true, lift = 26, push = 30 } }
-	local swing: any = { id = "Swing", hit = { kind = "cone", range = 15, angle = 75 }, delay = 1, opening = 2.4, damage = 15, when = function(b) return holds(b) and close(17)(b) end }
+	local slam: any = { id = "Slam", aim = "target", follow = 0.6, hit = circle(8), delay = 1.3, travel = "mark", opening = 3, damage = 15, guard = "perfect", when = holds, leave = { time = 4, dps = 5 }, knock = { down = true, lift = 26, push = 30 } }
+	local swing: any = { id = "Swing", hit = { kind = "cone", range = 15, angle = 75 }, delay = 1, opening = 2.4, damage = 12, when = function(b) return holds(b) and close(17)(b) end }
 	local jab: any = { id = "Jab", hit = { kind = "cone", range = 11, angle = 40 }, delay = 0.7, opening = 1.6, damage = 7, when = function(b) return bare(b) and close(13)(b) end }
 	local coals: any = { id = "Coals", aim = "target", hit = circle(5), count = 2, gap = 0.7, delay = 1.1, opening = 1.6, damage = 7, when = bare, leave = { time = 3, dps = 4 } }
-	local wave: any = { id = "Anvil", hit = { kind = "ring", range = 40, width = 2.5, inner = 4 }, delay = 1.2, active = 1.2, opening = 2.6, damage = 10, jump = true, when = holds }
+	local wave: any = { id = "Anvil", hit = { kind = "ring", range = 40, width = 2.5, inner = 4 }, delay = 1.2, active = 1.2, opening = 2.6, damage = 9, jump = true, when = holds }
 	local one, two = { slam, swing, throw(1, 2) }, { wave, slam, swing, throw(0.8, 1.6) }
 	for _, list in { one, two } do table.insert(list, jab); table.insert(list, coals) end
 	return {
@@ -220,7 +220,7 @@ local function smith(id: string, name: string, health: number, first: boolean): 
 		phases = { { untilHealth = 0.5, hint = "story.Fire6.h1", rest = if first then 1.6 else 2.4, attacks = one }, { untilHealth = 0, hint = "story.Fire6.h2", rest = if first then 1.2 else 1.8, attacks = two } },
 	}
 end
-Parts.Twins = { smith("SmithBram", "story.Fire6.bram", 650, true), smith("SmithBryn", "story.Fire6.bryn", 650, false) }
+Parts.Twins = { smith("SmithBram", "story.Fire6.bram", 700, true), smith("SmithBryn", "story.Fire6.bryn", 700, false) }
 Parts.pass, Parts.brother = pass, brother
 
 ---------------------------------------------------------------- The Firebird

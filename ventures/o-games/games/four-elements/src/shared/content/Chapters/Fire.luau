@@ -91,6 +91,8 @@ local function ashRun(): any
 	t:slab(9, 9, { gap = 8, side = -7, look = "dark", move = { x = 14, time = 6 } }):slab(9, 9, { gap = 8, side = 7, up = 2 }):slab(9, 9, { gap = 8, side = -7, up = 1, look = "dark", move = { x = 14, time = 5, at = 0.5 } })
 	t:slab(14, 14, { gap = 8, side = 7, up = 2, look = "stone", safe = true })
 	t:slab(9, 9, { gap = 7, up = 3, crumble = 0.8, look = "roof", side = 4 }):slab(9, 9, { gap = 7, up = 3, crumble = 0.8, look = "roof", side = -8 }):slab(9, 9, { gap = 7, up = 3, crumble = 0.8, look = "roof" }):slab(9, 9, { gap = 7, up = 3, crumble = 0.8, look = "roof", side = 4 })
+	t:slab(14, 14, { gap = 7, up = 2, look = "stone", safe = true })
+	t:slab(24, 5, { gap = 6, look = "dark" }):slab(9, 9, { gap = 8, look = "dark", move = { y = 8, time = 6 } }):slab(9, 9, { gap = 8, up = 6, crumble = 0.8, look = "roof", side = 5 }):slab(9, 9, { gap = 8, side = -7, look = "dark", move = { x = 12, time = 5 } }):slab(9, 9, { gap = 8, up = 3, crumble = 0.8, look = "roof" })
 	t:slab(40, 36, { gap = 7, up = 2, look = "stone", safe = true })
 	local door = t.last
 	local r3, s3 = t:cut()
@@ -453,7 +455,7 @@ return {
 		},
 	}),
 	chapter(3, "midboss", "Kennels", "dusk", {
-		ground = stone, devices = TROUGHS, reward = { essence = 600, items = { "look:HoundTrail" } },
+		ground = stone, devices = TROUGHS, reward = { essence = 600, items = { "look:CinderTrail" } },
 		steps = {
 			{ objective = "story.Fire3.1", say = { "story.Fire3.a" }, hint = "story.Fire3.h0", used = splash, spawns = { { x = -44, z = -20 }, { x = 44, z = -20 }, { x = 0, z = -46 } }, waves = { { { kind = "Hound", count = 3 } }, { { kind = "Brawler", count = 1 }, { kind = "Hound", count = 3 } }, { { kind = "Warden", count = 1 }, { kind = "Hound", count = 2 } } }, after = { "story.Fire3.b", "story.Fire3.c" } },
 			{ objective = "story.Fire3.2", boss = Parts.KennelMaster, used = splash, each = running, solve = lure, after = { "story.Fire3.d", "story.Fire3.e" } },
@@ -491,7 +493,7 @@ return {
 			blowing(3, { objective = "story.Fire5.3", say = { "story.Fire5.d" }, hint = "story.Fire5.h3", spawns = { { x = -44, z = -30 }, { x = 44, z = -30 } }, stream = { of = { { kind = "Wisp" }, { kind = "Wisp" }, { kind = "Brawler" } }, alive = 2, every = 11, first = 8 }, after = { "story.Fire5.e", "story.Fire5.f" } }),
 		},
 	}),
-	chapter(6, "midboss", "Forge", "evening", { ground = stone, reward = { essence = 600, items = { "look:HammerPass" } },
+	chapter(6, "midboss", "Forge", "evening", { ground = stone, reward = { essence = 600, items = { "look:HammerPose" } },
 		steps = {
 			{ objective = "story.Fire6.1", say = { "story.Fire6.a", "story.Fire6.b" }, hint = "story.Fire6.h0", start = mentor, spawns = { { x = -40, z = -36 }, { x = 40, z = -36 }, { x = 0, z = -46 } }, waves = { { { kind = "Brawler", count = 3 } }, { { kind = "Warden", count = 1 }, { kind = "Dancer", count = 2 }, { kind = "Thrower", count = 1 } } } },
 			{ objective = "story.Fire6.2", say = { "story.Fire6.c" }, bosses = Parts.Twins, spawns = { { x = -18, z = -20 }, { x = 18, z = -20 } }, start = function(stage) mentor(stage); stage.data.hammer = ""; hammer(stage) end, each = hammer, after = { "story.Fire6.d", "story.Fire6.e" } },
