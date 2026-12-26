@@ -168,8 +168,6 @@ end
 -- A limit that is broken today by a file another stream owns. It is shown on every run and does not
 -- stop the others' work; when it holds, the entry has to come out.
 local WAITING = {
-	["3v3: every snapshot is under the 1,000 bytes above which Roblox drops it"] = "stream 4, server/fight/Session",
-	["brawl: every snapshot is under the 1,000 bytes above which Roblox drops it"] = "stream 4, server/fight/Session",
 }
 local function limit(name, value, most)
 	local good, detail = value <= most, string.format("about %.0f of %.0f", value, most)

@@ -23,8 +23,8 @@ local function spot(at: Vector3): Attachment
 	return a
 end
 
-local shots: { [number]: { part: BasePart, dir: Vector3, speed: number, element: string, sun: Grand.Sun?, rock: Forms.Rock?, at: Vector3 } } = {}
-function Fx.shot(id: number, at: Vector3, dir: Vector3, speed: number, element: string)
+local shots: { [number]: { part: BasePart, dir: Vector3, speed: number, element: string, sun: Grand.Sun?, rock: Forms.Rock?, at: Vector3, wind: Vector3? } } = {}
+function Fx.shot(id: number, at: Vector3, dir: Vector3, speed: number, element: string, wind: Vector3?)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
 	p.Color = (Fx.COLOR :: any)[element]
@@ -59,9 +59,11 @@ function Fx.shot(id: number, at: Vector3, dir: Vector3, speed: number, element: 
 	elseif element == "Water" then -- a lance of ice
 		p.Shape, p.Material, p.Size, p.Color, p.Transparency = Enum.PartType.Block, Enum.Material.Ice, Vector3.new(0.7, 0.7, 8), Color3.fromRGB(176, 230, 255), 0.1
 	end
-	shots[id] = { rock = rock, part = p, dir = dir, speed = speed, element = element, sun = sun, at = at }
+	shots[id] = { rock = rock, part = p, dir = dir, speed = speed, element = element, sun = sun, at = at, wind = wind }
 	Debris:AddItem(p, 3)
 end
+-- Deflect sent it back.
+function Fx.turnShot(id: number, dir: Vector3) if shots[id] then shots[id].dir = dir end end
 -- Returns the shot's element so the caller can draw the burst.
 function Fx.endShot(id: number): string?
 	local s = shots[id]
@@ -160,6 +162,7 @@ RunService:BindToRenderStep("FxCamera", Enum.RenderPriority.Camera.Value + 5, fu
 	punch *= math.exp(-dt * 8)
 	cam.FieldOfView = math.clamp(61 - punch + Director.fov, 35, 86)
 	for _, s in shots do
+		if s.wind then s.dir = (s.dir + s.wind * dt * Tempo.rate / s.speed).Unit end
 		if s.part.Parent then s.part.CFrame += s.dir * s.speed * dt * Tempo.rate end
 		if s.sun then s.sun.set(s.part.Position, 1) end
 		if s.rock then s.rock.set(s.part.CFrame * CFrame.Angles(-os.clock() * 14, 0, 0.3)) end
