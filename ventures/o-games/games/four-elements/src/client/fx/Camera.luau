@@ -7,6 +7,7 @@ local Quality = require(script.Parent.Quality)
 local Camera = {}
 local camPos: Vector3? = nil
 local lastFoe: BasePart?, lastAt: Vector3? = nil, nil
+local TURN = math.rad(225) -- a second, at most
 local shift, shiftT = Vector3.zero, 1
 local lastMe: Vector3? = nil
 local aim: Vector3? = nil -- the direction the view is built on; it follows the true one
@@ -39,7 +40,9 @@ function Camera.fight(me: BasePart, foe: BasePart, origin: Vector3, dt: number, 
 		local rate = if flat.Magnitude < 5 then 2.5 elseif flat.Magnitude < 10 then 6 else 14
 		-- Turned by an angle, not blended: blending towards the exact opposite never turns at all.
 		local angle = math.atan2(aim:Cross(dir).Y, aim:Dot(dir))
-		dir = CFrame.Angles(0, angle * (1 - math.exp(-dt * rate)), 0):VectorToWorldSpace(aim)
+		-- Never faster than half a turn in 0.8 s: an opponent who runs past must not whip the view round.
+		local step = math.clamp(angle * (1 - math.exp(-dt * rate)), -TURN * dt, TURN * dt)
+		dir = CFrame.Angles(0, step, 0):VectorToWorldSpace(aim)
 		dir = (dir * Vector3.new(1, 0, 1)).Unit
 	end
 	aim = dir
