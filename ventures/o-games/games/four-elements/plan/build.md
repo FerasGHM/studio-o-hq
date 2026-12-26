@@ -78,27 +78,70 @@ Events sent to Roblox analytics: funnel (joined, element chosen, prologue finish
 - Mild can reach ages 5 and up. A new game is first shown only to age-checked players of 16 and over. It opens to younger players after 100 plays from highly engaged players within 60 days and a safety review, and the owner needs ID verification, 2FA and either a refundable fee or two months of Roblox Plus. So the launch has to win teenagers and adults first.
 - Things Feras does himself when the time comes: ID verification, 2FA, the fee or subscription, the maturity questionnaire, turning on public access.
 
-## Build order
-Agents on a lower model build this. Each agent owns one folder, works from the written interfaces, ships headless tests with its work, and never edits another stream's folder.
+## Build order and work split
+Feras gave the go-ahead to build on 26 Dec, in parallel, with a clear split. Agents on a lower model build this. This thread keeps the plan; it does not build.
 
-**Stage 0, one agent, nothing else starts first.** Split into three places and the folder layout above; schema v3 with migration; the content tables as empty typed shells; written interfaces between streams (rules API, data API, remote list, UI events); CI that runs syntax, rules and balance tests on every push.
+### Rules for every stream
+- A stream changes only the folders listed for it. Anything it needs changed elsewhere goes to that folder's owner as a request.
+- The shared interfaces (`src/shared/api`) and the Rojo project files belong to the foundation and then to the integration owner. A stream that needs an interface changed asks; it does not edit.
+- Every stream works on its own git branch from the foundation branch, ships headless tests (Lune) with its work, and builds its place file in the cloud with Rojo. Nothing is merged with failing tests.
+- Numbers come from the plan pages and `sim/final.rules`. A stream that thinks a number is wrong reports it; it does not change it.
+- Maps and stations are written as code or Rojo model files, never placed by hand in Studio, so they merge in git.
 
-**Stage 1, in parallel.**
-| Stream | Delivers | Done when |
-|---|---|---|
-| A. Fight | Sets, mid-fight switching and its fairness rules, attunement, three new skills, telegraph rule, combo rules, team and many-fighter rules, the infinite-search test (balance.md) | Headless: balance run within the 45 to 55% band for basic-only sets; the infinite search finds nothing over 6.5 s or half a health bar; 1-set versus 2-set win rate reported |
-| B. Progression | Essence earn and spend, fights-played gates, tailored daily quests, save and migration | Economy run hits the pace table within 15% |
-| C. Lobby | Plaza, four temples, the empty Event Ground, all stations, menu, Choice Room | Every station reachable in 3 taps from the menu; 30 players at 30 fps on the lowest tier |
-| D. Modes | Queues, reserved servers, bots fill, Duel, Teams, Brawl, Quick Match and the challenge pads, arenas | Bot load test per mode inside the frame budget; a match always starts within 25 s |
-| E. Shop | Passes, catalogue, try-on mirror, limited items, Essence packs and boost, receipts | Every product grants exactly once under repeated and interrupted receipts |
-| F. Animation and feel | First the benchmark skill and ultimate, and nothing else until they pass. Then every other move, old ones included, brought to that bar; feel features | Auditor's blind comparison against the reference for the benchmark, then against the benchmark for every other move |
-| G. Platform | Analytics events, live config, anti-cheat checks, staging, load-test harness | Dashboards show the funnel and balance tables from a bot run |
-| H. Story | Chapter framework and the Guardian pattern system (shared with stream I), the Fight, Run and Puzzle chapter kinds and the enemy kit, then the 41 chapters (9 per temple and 5 around them). After the framework lands this splits into one agent per temple | Bot players at three skill levels finish every chapter; each temple measures about 1.5 hours |
-| I. Guardian Fights | The four Guardians at three levels, scaling for 1 to 4 players | Bot players clear Challenger in under 10% of first attempts and over 60% by the tenth; four players at 30 fps on the lowest tier |
+### Folder layout the foundation creates
+| Folder | Holds |
+|---|---|
+| `src/shared/api` | The written interfaces: rules API, data API, the list of remote calls, UI events, the data handed over when players move between places |
+| `src/shared/rules` | Pure fight rules: Fight, Moves, Arena, Guess, Brain. No Roblox APIs |
+| `src/shared/economy` | Pure pay, prices, gates and quest rules |
+| `src/shared/content` | Data tables, one file or folder per owner: `Skills`, `Pay`, `Prices`, `Quests`, `Modes`, `Arenas`, `Shop`, `Looks`, `Chapters/<temple>`, `Guardians/<name>`, `Strings/<stream>` |
+| `src/server/common` | Player data, receipts, live config, analytics, input checks |
+| `src/server/lobby`, `src/server/match`, `src/server/story` | Server code per place |
+| `src/client/common` | Input, screen controls, shared UI parts, quality tiers |
+| `src/client/fx` | Animation, effects, camera, sound |
+| `src/client/lobby`, `src/client/match`, `src/client/story`, `src/client/looks` | Client code per place, and the sold looks |
+| `places/lobby`, `places/match`, `places/story` | Maps and place project files |
+| `tests/<stream>` | Each stream's headless tests |
 
-**Stage 2.** Integration; the Auditor's gate with a clean context; a private test with real players (Feras, his niece, invited friends); tuning from the numbers.
+### Stage 0: foundation (one agent, already started in its own thread)
+Splits the current game into the layout above without changing how it plays; schema v3 with migration from v2; the content tables as empty typed shells; the interfaces in `src/shared/api`; the three place project files; CI that runs syntax and every `tests/` folder on each push. Done when the current game still passes its tests in the new layout and every stream below has a folder, an interface and a passing empty test.
 
-**Stage 3.** Public launch to 16+, then the push for the 100 engaged plays that open the game to all ages.
+### Stage 1: ten streams at the same time
+"Needs" is what must exist before a stream can start. Everything else it gets from the interfaces.
+
+| Stream | Builds | Only it may change | Needs | Done when | Studio |
+|---|---|---|---|---|---|
+| **1. Fight rules** | Two sets and mid-fight switching, strikes following the last skill, the 20 skills and 12 ultimates with the tested numbers, the three new defensive skills, combo rules counted per victim, perfect guard 0.8 s, the turn-order fix, team and many-fighter rules, bots that use sets | `src/shared/rules`, `src/shared/content/Skills`, `tests/rules` | Foundation | Its headless run reproduces `sim/RESULTS.md` within 3 points; the infinite search finds nothing over 6.5 s or half a health bar; the turn-order test shows 50% for even fights | None |
+| **2. Economy and save** | Pay, prices, the 15 and 30 fight gates, refunds, the same-person pay rule, daily quests picked per player, player data and migration | `src/shared/economy`, `src/shared/content/Pay`, `Prices`, `Quests`, `src/server/common/Data`, `tests/economy` | Foundation | Economy run hits the pace table within 15%; no quest is ever offered that the player cannot do (checked over 10,000 generated players); old saves migrate | None |
+| **3. Platform** | Live config, analytics events, checks on every remote call, staging copy, the bot load-test tool | `src/server/common` except `Data` and `Receipts`, `tests/platform` | Foundation | A bot run fills the funnel and balance tables; an impossible input is dropped and counted; a config change reaches a running server in 60 s | None |
+| **4. Match** | The Match place: Duel, Teams, Brawl, Versus PC, round flow, results and pay-out calls, set tabs and the fight screen (three bars in the first fight), target lock, the six arenas | `src/server/match`, `src/client/match`, `src/client/common`, `places/match`, `src/shared/content/Modes`, `Arenas`, `tests/match` | Foundation. Uses the existing fight rules until stream 1 lands, then switches | A full match of every mode runs with bots in the cloud build; in Studio, 12 fighters in Brawl hold 30 fps on the lowest tier | Yes, second in line |
+| **5. Matchmaking** | Quick Match queues across servers by skill and number of sets, bots filling after 20 s, the challenge pads' logic, parties, newcomer matches, leavers, moving players between places | `src/server/lobby/queue`, `tests/queue` | Foundation | In a simulated population a match always starts within 25 s; Duel never mixes set counts; a pad that is full starts in 5 s and one that is not offers the two buttons after 20 s | None until integration |
+| **6. Lobby** | The plaza and its seven stations, the four temples and their three stations, the empty Event Ground, the Play button, the menu, the Choice Room and the first five minutes | `src/server/lobby` except `queue`, `src/client/lobby`, `places/lobby`, `tests/lobby` | Foundation | Everything reachable in 3 taps from the menu; a new player reaches the lobby in under 5 minutes in a bot walk-through; in Studio, 30 players at 30 fps on the lowest tier | Yes, third in line |
+| **7. Shop and looks** | Receipts, VIP, Essence packs, the boost, the limited items with purchase numbers, the Market screens and try-on, and the looks themselves: effect themes, finishers, win poses, emotes, trails | `src/server/common/Receipts`, `src/shared/content/Shop`, `Looks`, `src/client/looks`, `tests/shop` | Foundation for the commerce. The looks wait for the animation benchmark to pass, so they are built to the same bar | Every product grants exactly once under repeated and interrupted receipts; every look can be tried on and worn; themes change no shape, size or timing (checked by test) | Yes, late, short |
+| **8. Animation and feel** | The benchmark (Gust Palm and Tempest), then every strike, skill and ultimate reworked to it, movement, guard, hit reactions, KO, and the feel features | `src/client/fx`, `media` | Nothing; it works on the current build and is already running in "Build four-element Roblox fighting game" | The Auditor's blind side-by-side against the reference for the benchmark, then against the benchmark for every other move | Yes, first in line and the main user throughout |
+| **9. Story** | First one agent: the chapter framework, the five chapter kinds, the enemy kit, the Guardian pattern system, and the chapters around the temples (prologue, two Ash duels, two-part finale). Then four agents at once, one per temple, 9 chapters each | Framework agent: `src/server/story`, `src/client/story`, `places/story/common`, `tests/story`. Temple agents: `src/shared/content/Chapters/<temple>` and `places/story/<temple>` only | Foundation. Temple agents need the framework and one finished sample chapter | Bot players at three skill levels finish every chapter; each temple measures about 1.5 hours; each temple Guardian takes an average bot several attempts | Yes, fourth in line, one temple at a time |
+| **10. Guardian Fights** | The four Guardians at three levels with the tested scaling for 1 to 4 players, revives, group attacks, clear-time boards, their rewards | `src/shared/content/Guardians`, `src/server/story/guardians`, `places/story/guardians`, `tests/guardians` | The Guardian pattern system from stream 9's framework agent. Until then it builds the scaling and revive rules headlessly | Bot players clear Challenger in under 10% of first attempts and over 60% by the tenth; group clear rates match `sim/RESULTS.md` within 5 points; four players at 30 fps on the lowest tier | Yes, after the first temple |
+
+### One owner for putting it together and testing: the integration owner
+One agent, in its own thread, from the day the foundation lands. It builds no features.
+- Owns `src/shared/api`, the Rojo project files, CI and the main build branch after the foundation hands them over. It is the only one who merges stream branches and the only one who changes an interface.
+- Every day: merges what passes, builds the three places in the cloud, runs every stream's tests together and a bot play-through from the Choice Room to a finished match. What breaks goes back to the stream that owns the folder.
+- Keeps the Studio queue (below) and runs the combined build in Studio.
+- Brings each finished piece to the Auditor, who judges it with a clean context against the plan and the reference.
+- Updating Feras's private game is done only with File > Publish As > Overwrite, never plain Publish, and saving into his Roblox account needs his own typed words or his own clicks.
+
+### Roblox Studio: one Mac, one session at a time
+Studio runs only on Feras's Mac, so Studio time is the scarce thing. Rules:
+- Streams 1, 2, 3 and 5 never need it. Everything that can be proved with numbers is proved headlessly in the cloud.
+- A stream asks the integration owner for a slot only for what cannot be judged headlessly: how it looks, how it feels, and frame rate in the phone emulator. It arrives with a built place file and a written checklist, and leaves when the checklist is done.
+- Order of first slots: (1) Animation, for the Gust Palm and Tempest benchmark, which also holds Studio whenever nobody else has a slot; (2) Match, as soon as a two-set fight runs; (3) Lobby; (4) Story, the sample chapter and then one temple at a time; (5) Guardian Fights; (6) Shop and looks; (7) the integration owner's combined build, which then takes a slot every day.
+- The Mac has to be awake with Studio open and signed in. When it is not, Studio work waits and headless work carries on.
+
+### Stage 2: the gate
+The integration owner's combined build passes every test; the Auditor's blind check passes; a private test with real players (Feras, his niece, invited friends); numbers tuned from what they do. The four weak points listed in fight.md and modes.md are re-measured here.
+
+### Stage 3: release
+Feras's own steps (ID verification, 2FA, the fee or subscription, the maturity questionnaire, turning on public access), then public to 16+ and the 100 engaged plays that open the game to all ages.
 
 ## Sources
 - TSB passes and prices: roonby.com/2026/05/26/the-strongest-battlegrounds-all-game-pass-tier-list-and-best-ones-to-buy
