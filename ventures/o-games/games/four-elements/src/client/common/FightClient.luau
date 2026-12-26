@@ -133,8 +133,9 @@ end
 UserInputService.TouchTapInWorld:Connect(function(at: Vector2, handled: boolean) if not handled then tap(at) end end)
 
 ---------------------------------------------------------------- Controls
--- Jumping is for a free fighter only. Roblox's space bar and gamepad ask nobody, so the body itself is told.
-local function mayJump(): boolean return (match.state == "idle" or match.state == nil) and not (guess and guess:held()) end
+-- Nobody jumps while stunned, thrown or lying. Roblox's space bar and gamepad ask nobody, so the body
+-- itself is told. During your own move you may: a Guardian's wave does not wait for its end.
+local function mayJump(): boolean return not (guess and guess:held()) end
 local jumper: Humanoid?, jumps = nil, true
 local function jumping(hum: Humanoid?, on: boolean)
 	if not hum or hum == jumper and on == jumps then return end
