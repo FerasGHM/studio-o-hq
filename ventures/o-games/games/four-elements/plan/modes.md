@@ -72,7 +72,7 @@ Both are at the Battle Gate in the lobby (lobby.md) and both pay the same Essenc
 - The game searches every lobby server for players of similar skill **with the same number of sets**. Friends standing on the pad together go in as one party.
 - **Skill number:** a hidden estimate of how good a player is, kept separately for Duel and for Teams and used only by Quick Match. It is never shown, and there is no ranked play, ladder or tier.
 - **Search:** starts close to the player's skill number and widens every 5 s. It never mixes set counts in Duel. In Teams, if it has to mix after 10 s, the teams are arranged so both have the same total number of sets. Brawl servers are filled with players of the same set count.
-- **Never stuck:** in Duel and Teams, empty places are filled by bots after 20 s, so a match always starts. Bots carry the tag "Trainee" and a bot icon and use the same number of sets as the player. A Brawl server opens at once and bots keep it at 6 fighters or more until players arrive.
+- **Never stuck:** in Duel and Teams, empty places are filled by bots after 20 s, so a match always starts. Bots carry the tag "Trainee" and a bot icon and use the same number of sets as the player. A Brawl server opens at once and bots keep it at 6 fighters or more until players arrive. A Brawl started on a battle spot is filled to 4 at most.
 - **Newcomers:** a player's first 3 Quick Matches are against Trainees at a gentle level, and matches 4 to 10 prefer other players in their first 10 fights.
 
 ### Challenge pads (you fight whoever stands there)

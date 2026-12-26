@@ -36,6 +36,7 @@ export type Seat = {
 }
 export type Spec = {
 	mode: any, arena: any, origin: Vector3, source: string, seats: { Seat }, setCount: number?, level: number?, -- level: of the Trainees that fill a Brawl
+	least: number?, -- Brawl: Trainees join while there are fewer fighters than this
 	lesson: ((any, any) -> ())?, -- called with the session and the first bot's brain before the start
 	home: number?, -- seconds until the server sends everyone back, shown on the result
 	onOver: ((any) -> ())?, -- the match is decided and paid (never for Brawl)
@@ -178,12 +179,12 @@ function Battle.turnToBot(self: any, s: Seat)
 		if self.closed or self.state == "over" then e.model:Destroy() else self.session:replace(s.id, e) end
 	end
 end
--- Brawl: bots keep the arena at six fighters until players arrive.
+-- Brawl: bots keep the arena at `least` fighters until players arrive.
 function Battle.fill(self: any)
 	local all, bots = #self.seats, 0
 	for _, s in self.seats do if not s.player then bots += 1 end end
 	local people = all - bots
-	for _ = 1, Modes.Brawl.bots - all do
+	for _ = 1, (self.spec.least or Modes.Brawl.bots) - all do
 		if people == 0 then break end -- nobody to fight for
 		local level = self.spec.level or 2
 		local s: Seat = { team = 0, kit = Bots.kit(level, self.spec.setCount or 1, self.rng), name = "", level = level }
@@ -198,7 +199,7 @@ end
 ---------------------------------------------------------------- Players come and go
 -- The corner of the ring farthest from everyone alive.
 function Battle.spot(self: any): Vector3
-	local r = self.session.grid * 0.95
+	local r = self.session:reach()
 	local best, most = Vector3.new(r, 4, 0), -1
 	for i = 0, 11 do
 		local at = Vector3.new(math.cos(i * math.pi / 6) * r, 4, math.sin(i * math.pi / 6) * r)
@@ -228,7 +229,7 @@ function Battle.admit(self: any)
 		local s: Seat = { team = 0, player = p, kit = kit or Bots.kit(1, 1, self.rng), name = p.DisplayName }
 		table.remove(self.waiting, 1)
 		if not kit or not p.Parent then continue end
-		if #self.seats >= Modes.Brawl.bots then
+		if #self.seats >= (self.spec.least or Modes.Brawl.bots) then
 			for i, o in self.seats do
 				if not o.player then self:unseat(o); break end
 			end
@@ -263,7 +264,9 @@ function Battle.leave(self: any, p: Player)
 	if not s then return end
 	if self.mode.id == "brawl" then
 		self:unseat(s)
-		if #self:humans() > 0 and self.state == "fight" then task.spawn(self.fill, self) end
+		if #self:humans() > 0 and self.state == "fight" then
+			task.spawn(function() self:fill(); self:tell() end) -- again once the Trainee stands there
+		end
 		self:tell()
 		return
 	end
