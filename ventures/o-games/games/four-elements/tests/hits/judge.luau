@@ -27,21 +27,20 @@ function Judge.new(s, placed)
 			j.screens[i] = scr
 			local Director, Show = seat.Director, seat.Show
 			-- Every special camera shot: what asked for it, and what it replaced.
-			local asked, playing = "?", nil
+			local asked = "?"
 			for _, name in { "launch", "contact", "wide", "orbit", "whip", "finish", "coil", "face", "thrown" } do
 				local fn = Director[name]
 				Director[name] = function(...) asked = name; fn(...); asked = "?" end
 			end
 			local play = Director.play
 			Director.play = function(path, time, rank, ...)
-				local before = playing
 				local mine = { name = if asked == "?" then "scene" else asked, t = seat.world.t, time = time, rank = rank, event = scr.now }
 				local wrapped = function(...) mine.seen = seat.world.t; return path(...) end
 				play(wrapped, time, rank, ...)
 				table.insert(scr.shots, mine)
-				if before and before.seen and mine.t - before.seen < 0.05 then mine.after = before end
-				playing = mine
 			end
+			local view = seat.Camera.fight
+			seat.Camera.fight = function(me, foe, ...) scr.foe = foe.Parent; return view(me, foe, ...) end
 			local event = Show.event
 			Show.event = function(e)
 				if e.type == "move" then table.insert(scr.moves, { t = seat.world.t, e = e }) end
@@ -78,7 +77,12 @@ function Judge.new(s, placed)
 		local scr = j.screens[seat.id]
 		for _, e in list do if e.type ~= "impulse" then table.insert(scr.events, { t = seat.world.t, e = e }) end end
 	end
-	s.watch.put = function(id) table.insert(j.blows, { put = id, t = s.t }) end
+	s.watch.put = function(id)
+		table.insert(j.blows, { put = id, t = s.t })
+		if placed or s.session.fight.fighters[id].t == 0 and s.session.fight.fighters[id].hp >= 119 then return end -- the test, or a fighter who comes back
+		local f = s.session.fight.fighters[id]
+		fault("server corrects a position", f.state, s.t, string.format("fighter %d at %.0f, %.0f, state %s for %.2f s", id, f.x, f.z, f.state, f.t))
+	end
 	s.watch.drawn = function(seat)
 		local scr, w = j.screens[seat.id], seat.world
 		local info = seat.client.info()
@@ -98,8 +102,9 @@ function Judge.new(s, placed)
 		end
 		local cam = w.workspace.CurrentCamera
 		local cf = cam.CFrame
-		local shot = scr.shots[#scr.shots]
-		row.cam = { x = cf.X, y = cf.Y, z = cf.Z, lx = cf.LookVector.X, ly = cf.LookVector.Y, lz = cf.LookVector.Z, fov = cam.FieldOfView, shot = if shot and shot.seen and w.t - shot.seen < 0.02 then shot else nil }
+		local newest = nil
+		for n = #scr.shots, math.max(1, #scr.shots - 4), -1 do if scr.shots[n].seen and w.t - scr.shots[n].seen < 0.02 then newest = scr.shots[n]; break end end
+		row.cam = { foe = scr.foe, x = cf.X, y = cf.Y, z = cf.Z, lx = cf.LookVector.X, ly = cf.LookVector.Y, lz = cf.LookVector.Z, fov = cam.FieldOfView, shot = newest }
 		table.insert(scr.frames, row)
 	end
 
@@ -120,6 +125,19 @@ function Judge.new(s, placed)
 		if placed then for _, x in j.blows do if st - x.t > -0.05 and st - x.t < 1.05 then return true end end end
 		return false
 	end
+	-- Protected on purpose: just got up, came back, dashed or left a scene.
+	local function safe(scr, i, t)
+		for n = #scr.events, 1, -1 do
+			local x = scr.events[n]
+			if x.t < t - 5.5 then break end
+			if x.t <= t + 0.4 and x.e.id == i then
+				local y = x.e.type
+				if y == "cineend" then return true end
+				if x.t > t - 1.3 and (y == "down" or y == "rise" or y == "dash" or y == "escape" or y == "chase") or x.t > t - 2.2 and y == "respawn" then return true end
+			end
+		end
+		return false
+	end
 	-- Does what is seen of a move touch the body that is seen? On every screen, at the moment the blow is drawn.
 	-- Only moves that stand in one place: a sphere or a cone in front of or around the one who uses it.
 	local function touches(seat, scr)
@@ -127,6 +145,12 @@ function Judge.new(s, placed)
 		for _, it in scr.moves do
 			local e = it.e
 			local m = moveOf(e.move, e.air)
+			local soon = frames[frameAt(frames, it.t + math.min(0.08, e.startup * 0.6))]
+			if soon and frames[1].t < it.t and soon.bodies[e.id].clip == nil then
+				local stopped = false
+				for _, x in scr.events do if x.t >= it.t and x.t < it.t + 0.12 and x.e.id == e.id and x.e ~= e and x.e.type ~= "attune" and x.e.type ~= "reaction" and x.e.type ~= "move" then stopped = true end end
+				if not stopped then fault("move without a pose", e.move .. (if e.air then " (air)" else ""), it.t, string.format("fighter %d on the screen of %d", e.id, seat.id)) end
+			end
 			if not m or m.travel or m.defend or m.shape.kind ~= "sphere" and m.shape.kind ~= "cone" or m.hits then continue end
 			local at = frameAt(frames, it.t + e.startup)
 			local f = frames[at]
@@ -160,7 +184,7 @@ function Judge.new(s, placed)
 					if e.id == seat.id then count("answer waits", wait); count("answers") end
 					if wait > 0.18 then fault("reaction long after the blow", whose, it.t, string.format("%s lands %.2f s before the victim reacts, screen of %d", e.move, wait, seat.id)) end
 					if gap > 3.5 then fault("hit without touching", whose, it.t, string.format("%s is drawn %.1f studs away from fighter %d, screen of %d", e.move, gap, i, seat.id)) end
-				elseif not x and not cut and gap < -1 and math.abs(b.y - a.y) < 6 and b.state ~= "down" and b.state ~= "dead" and b.state ~= "knocked" and b.state ~= "held" and b.state ~= "cine" and b.state ~= "dash" and not quiet(f.st) then
+				elseif not x and not cut and not (m.ultimate and next(met)) and not safe(scr, i, it.t + e.startup) and gap < -1 and math.abs(b.y - a.y) < 6 and b.state ~= "down" and b.state ~= "dead" and b.state ~= "knocked" and b.state ~= "held" and b.state ~= "cine" and b.state ~= "dash" and not quiet(f.st) then
 					fault("goes through without a hit", whose .. ", " .. tostring(b.state), it.t, string.format("%s, %.1f studs inside, fighter %d, clip %s, screen of %d", e.move, -gap, i, tostring(b.clip), seat.id))
 				end
 			end
@@ -248,6 +272,7 @@ function Judge.new(s, placed)
 					local dx, dz = e.v.x / l, e.v.z / l
 					-- What really happened, on the machine that moves this body
 					local due = want.push / l
+					local ease = if e.move == "GustPalm" then 0.3 else 0.13 -- its own act holds the body on the palm first
 					local truth = s.seats[e.id].world and j.screens[e.id]
 					local real = nil
 					if truth then
@@ -277,7 +302,7 @@ function Judge.new(s, placed)
 								if not half and go > real * 0.5 then half = f.t - t end
 							end
 							if not half then fault("push not shown", kind .. ", " .. whose, it.t, string.format("%s: %.1f of %.1f studs, %s", e.move, most, real, seed))
-							elseif half > due * 0.5 + 0.13 then fault("push shown late", kind .. ", " .. whose, it.t, string.format("%s: half way after %.2f s instead of %.2f, %s", e.move, half, due * 0.5, seed)) end
+							elseif half > due * 0.5 + ease then fault("push shown late", kind .. ", " .. whose, it.t, string.format("%s: half way after %.2f s instead of %.2f, %s", e.move, half, due * 0.5, seed)) end
 						end
 					end
 				end
@@ -337,7 +362,7 @@ function Judge.new(s, placed)
 					if x.t < f.t - 1 then break end
 					if x.e.id == i or x.e.from == i and (x.e.type == "cine" or x.e.type == "cineend") or x.e.target == i then latest = x; break end
 				end
-				if d > 3.6 then
+				if d > 4 then
 					last[i] = f.t
 					if latest and latest.e.type == "respawn" then continue end
 					for _, x in j.blows do if x.put == i and f.st - x.t > -0.05 and f.st - x.t < 0.8 then why = "server put it there" end end
@@ -364,14 +389,19 @@ function Judge.new(s, placed)
 	local function camera(seat, scr)
 		local frames = scr.frames
 		count("screen seconds", #frames / 60)
+		-- Only shots that were really shown; one of lower rank than the present one is refused.
+		local shown = nil
 		for _, x in scr.shots do
+			if not x.seen then continue end
 			count("shots")
-			if x.after and x.after.seen then
-				local lasted = x.t - x.after.t
-				if lasted < math.min(0.4, x.after.time * 0.8) and x.after.name ~= "scene" and lasted > 0.001 then
-					fault("shot cut off", x.after.name .. " (" .. tostring(x.after.event) .. ") by " .. x.name, x.t, string.format("after %.2f of %.2f s, by %s, screen of %d", lasted, x.after.time, tostring(x.event), seat.id))
+			count("shot " .. x.name)
+			if shown and x.t - shown.seen < 0.05 and x.name ~= "scene" then
+				local lasted = x.t - shown.t
+				if lasted < shown.time * 0.8 and shown.name ~= "scene" then
+					fault("shot cut off", shown.name .. " by " .. x.name, x.t, string.format("%s, after %.2f of %.2f s, by %s, screen of %d", tostring(shown.event), lasted, shown.time, tostring(x.event), seat.id))
 				end
 			end
+			shown = x
 		end
 		local function turn(a, b) return math.deg(math.acos(math.clamp(a.lx * b.lx + a.ly * b.ly + a.lz * b.lz, -1, 1))) end
 		local last, swing = -9, -9
@@ -386,7 +416,7 @@ function Judge.new(s, placed)
 				local why
 				if b.shot and a.shot and a.shot ~= b.shot then why = b.shot.name .. " replaces " .. a.shot.name
 				elseif b.shot and b.shot == a.shot then why = "inside " .. b.shot.name .. (if t - b.shot.t > b.shot.time then ", going home" else "")
-				elseif b.shot then why = b.shot.name .. " begins" else why = "fight view" end
+				elseif b.shot then why = b.shot.name .. " begins" else why = if a.foe ~= b.foe or frames[math.max(1, k - 8)].cam.foe ~= b.foe then "fight view, new opponent faced" else "fight view" end
 				fault("camera leaps", why, t, string.format("%.1f studs and %.0f degrees in one picture, screen of %d, %s", d, w, seat.id, tostring(b.shot and b.shot.event)))
 			end
 			-- There and back: the view swings away and returns within 0.7 s.

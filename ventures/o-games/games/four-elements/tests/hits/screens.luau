@@ -153,10 +153,13 @@ function Screens.new(o)
 		floor.Raycast = function(_, from, way)
 			if way.Y <= -4 then return { Instance = w.workspace.Terrain, Material = Material.Grass, Position = from + way * (4 / -way.Y), Normal = V3.new(0, 1, 0), Distance = way.Magnitude * 4 / -way.Y } end
 			local d, long = way.Unit, way.Magnitude
+			local inside = wallAt(from.X, from.Z) -- a ray does not meet the part it starts in
 			for k = 0, long, 0.5 do
 				local p = from + d * k
 				local x, z = edge(p.X, p.Z, far + 1)
-				if x ~= p.X or z ~= p.Z or wallAt(p.X, p.Z) then return { Instance = w.workspace.Terrain, Material = Material.Rock, Position = p, Normal = -d, Distance = k } end
+				local wall = wallAt(p.X, p.Z)
+				if not wall then inside = false end
+				if x ~= p.X or z ~= p.Z or wall and not inside then return { Instance = w.workspace.Terrain, Material = Material.Rock, Position = p, Normal = -d, Distance = k } end
 			end
 			return nil
 		end
@@ -189,7 +192,9 @@ function Screens.new(o)
 		function seat.press(kind, value)
 			if kind == "strike" then uis.InputBegan:Fire({ UserInputType = E.UserInputType.MouseButton1, KeyCode = E.KeyCode.World0 }, false)
 			elseif kind == "guard" then uis[if value then "InputBegan" else "InputEnded"]:Fire({ UserInputType = E.UserInputType.Keyboard, KeyCode = E.KeyCode.F }, false)
-			elseif kind == "jump" then seat.localHum:ChangeState(E.HumanoidStateType.Jumping)
+			elseif kind == "jump" then -- as the jump button does; Roblox's own space bar does not ask for the state
+				local info = Client.info()
+				if info and (info.state == "idle" or info.state == nil) then seat.localHum:ChangeState(E.HumanoidStateType.Jumping) end
 			else uis.InputBegan:Fire({ UserInputType = E.UserInputType.Keyboard, KeyCode = E.KeyCode[KEY[kind][if type(value) == "number" then value else 1]] }, false) end
 		end
 		function seat.move(x, z)
