@@ -55,4 +55,22 @@ do
 	C.that("and they still get in later", last(w, late, "start") ~= nil and #last(w, P[1], "score").rows == 4, #last(w, P[1], "score").rows)
 	clean("a late friend", w)
 end
+-- One of three arrives while the bodies of the others are still loading
+do
+	local w, P = open({ mode = "brawl", source = "pad", people = 3, seed = 41, absent = { [3] = true }, frame = 1 / 30 })
+	local Bodies = w.server.load("server/fight/Bodies")
+	local make, loading = Bodies.player, false
+	function Bodies.player(p)
+		loading = true
+		w.server.env.task.wait(4)
+		return make(p)
+	end
+	w.run(40, function() return loading end)
+	local late = w.arrive(3)
+	w.run(3)
+	C.that("the others are still loading when the last friend arrives", last(w, P[1], "start") == nil)
+	w.run(12)
+	C.that("who arrives while the Brawl loads is in it at once", last(w, late, "start") ~= nil)
+	clean("a friend who arrives while it loads", w)
+end
 C.done()

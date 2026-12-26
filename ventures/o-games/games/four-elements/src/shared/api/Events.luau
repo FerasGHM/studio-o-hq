@@ -21,6 +21,8 @@ Events.FIGHT = {
 	shotback = "shot id dx dz", -- NEW, stream 1: Deflect turned a projectile round; id is its new owner
 	slam = "id from element x z radius counts", splat = "id x z damage",
 	wall = "id cells", wallbreak = "cell",
+	wallhit = "cell from move", -- NEW, stream 4: a blow or shot was stopped by a wall that still stands
+	safe = "id from move", -- NEW, stream 4: a blow reached someone who cannot be hurt right now; once per victim and use of a move
 	respawn = "id x z", -- NEW, stream 4: Brawl
 }
 -- Fields of Fighter.stats. Quests and results read these.

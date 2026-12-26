@@ -341,6 +341,7 @@ function World.new(options)
 	-- Terrain keeps what was drawn, so a scenery can be looked at outside Studio.
 	function methods.GetMaterialColor() return roblox.Color3.fromRGB(106, 127, 63) end
 	-- A ray that goes down meets the floor four studs below its start, a ray to the side meets nothing.
+	function methods.Blockcast() return nil end -- the walls here stop bodies by themselves
 	function methods.Raycast(o, from, way)
 		-- A test that knows where the floor is (w.floorY) gets the true height, whatever the ray starts from.
 		if w.floorY and way.Y < 0 and from.Y >= w.floorY and from.Y + way.Y <= w.floorY then
