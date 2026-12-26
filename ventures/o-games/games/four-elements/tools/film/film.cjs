@@ -13,7 +13,8 @@ const W=${+o.width},H=Math.round(W*9/16),CAM='${o.cam}',ZOOM=${+o.zoom||1};
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);
 r.outputColorSpace=T.LinearSRGBColorSpace;T.ColorManagement.enabled=false;
 const S=new T.Scene();S.background=new T.Color(0x8fb8d8);S.fog=new T.Fog(0x8fb8d8,90,240);
-const hemi=new T.HemisphereLight(0xffffff,0x707860,2.0),sun=new T.DirectionalLight(0xfff0d8,1.7);sun.position.set(-30,50,25);S.add(hemi,sun);
+// nearest last; layers of one beam by their ZOffset
+const eyeAt=new T.Vector3();const hemi=new T.HemisphereLight(0xffffff,0x707860,2.0),sun=new T.DirectionalLight(0xfff0d8,1.7);sun.position.set(-30,50,25);r.setTransparentSort((a,b)=>{const q=o=>o.object.userData.d??eyeAt.distanceTo(o.object.position);return q(b)-q(a)||a.id-b.id});S.add(hemi,sun);
 const cam=new T.PerspectiveCamera(61,W/H,.1,600);
 function cv(n,fn){const c=document.createElement('canvas');c.width=c.height=n;fn(c.getContext('2d'),n);const t=new T.CanvasTexture(c);return t}
 const grass=cv(256,(x,n)=>{x.fillStyle='#6a8646';x.fillRect(0,0,n,n);for(let i=0;i<5000;i++){x.fillStyle=['#5b7a3a','#7a9652','#688444'][i%3];x.fillRect(Math.random()*n,Math.random()*n,2,3)}x.strokeStyle='#56703a';x.lineWidth=2;x.strokeRect(0,0,n,n)});
@@ -44,14 +45,14 @@ function draw(f){for(const m of live){S.remove(m);if(m.own)m.geometry.dispose();
  // camera
  if(CAM==='game'){const m=mat4(f.cam);m.decompose(cam.position,cam.quaternion,new T.Vector3());cam.fov=f.fov}
  else{const a=f.bodies[0][1],b=f.bodies[1][1];const mid=new T.Vector3((a[0]+b[0])/2,D.floor+4+Math.max(0,(a[1]+b[1])/2-D.floor-4)*.6,(a[2]+b[2])/2);const gap=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);const d=Math.max(15,gap*.9+8)*ZOOM;cam.position.copy(mid).add(CAM==='front'?new T.Vector3(d*.7,d*.35,d*.7):new T.Vector3(0,d*.12,d));cam.lookAt(mid);cam.fov=55}
- cam.updateProjectionMatrix();cam.updateMatrixWorld();const eye=cam.position;
+ cam.updateProjectionMatrix();cam.updateMatrixWorld();const eye=cam.position;eyeAt.copy(eye);
  // beams
  for(const b of f.beams){const A=mat4(b.a),B=mat4(b.b);const p0=new T.Vector3().setFromMatrixPosition(A),p3=new T.Vector3().setFromMatrixPosition(B);const xa=new T.Vector3().setFromMatrixColumn(A,0),xb=new T.Vector3().setFromMatrixColumn(B,0),za=new T.Vector3().setFromMatrixColumn(A,2);
   const p1=p0.clone().addScaledVector(xa,b.c0),p2=p3.clone().addScaledVector(xb,-b.c1);const n=Math.max(1,Math.min(20,b.n)),pos=[],col=[],uv=[],idx=[];const curve=new T.CubicBezierCurve3(p0,p1,p2,p3);
   for(let i=0;i<=n;i++){const k=i/n,p=curve.getPoint(k),t=curve.getTangent(k);if(t.lengthSq()<1e-6)t.set(0,1,0);const s=b.face?new T.Vector3().crossVectors(t,eye.clone().sub(p)).normalize():new T.Vector3().crossVectors(t,za).normalize();const w=(b.w0+(b.w1-b.w0)*k)/2;
    const c=at(b.color,k),a=1-at(b.clear,k)[0];for(const q of[-1,1]){pos.push(p.x+s.x*w*q,p.y+s.y*w*q,p.z+s.z*w*q);col.push(c[0]/255,c[1]/255,c[2]/255,a);uv.push(k,(q+1)/2)}if(i<n){const j=i*2;idx.push(j,j+1,j+2,j+1,j+3,j+2)}}
   const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(pos,3));G.setAttribute('color',new T.Float32BufferAttribute(col,4));G.setAttribute('uv',new T.Float32BufferAttribute(uv,2));G.setIndex(idx);
-  add(new T.Mesh(G,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,map:texOf(b.tex)})),true)}
+  add(new T.Mesh(G,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,map:texOf(b.tex)})),true).userData.d=p0.clone().add(p3).multiplyScalar(.5).distanceTo(eye)-(b.z||0)}
  // particles
  const R=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0),U=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,1),by={};
  for(const p of f.puffs)(by[p[0]]??=[]).push(p);
@@ -63,7 +64,7 @@ function draw(f){for(const m of live){S.remove(m);if(m.own)m.geometry.dispose();
    const su=s*(sq>0?1/(1+sq):1-sq),sv=s*(sq>0?1+sq:1/(1-sq));P.addScaledVector(eye.clone().sub(P).normalize(),K.front);const j=pos.length/3;
    for(const [e,w] of[[-1,-1],[1,-1],[1,1],[-1,1]]){pos.push(P.x+u.x*su*e+v.x*sv*w,P.y+u.y*su*e+v.y*sv*w,P.z+u.z*su*e+v.z*sv*w);col.push(c[0]/255,c[1]/255,c[2]/255,a);uv.push((e+1)/2,(w+1)/2)}idx.push(j,j+1,j+2,j,j+2,j+3)}
   const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(pos,3));G.setAttribute('color',new T.Float32BufferAttribute(col,4));G.setAttribute('uv',new T.Float32BufferAttribute(uv,2));G.setIndex(idx);
-  add(new T.Mesh(G,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,map:texOf(K.tex),blending:K.glow>.75?T.AdditiveBlending:T.NormalBlending})),true)}
+  add(new T.Mesh(G,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,map:texOf(K.tex),blending:K.glow>.75?T.AdditiveBlending:T.NormalBlending})),true).userData.d=new T.Vector3(...by[id][0].slice(1,4)).distanceTo(eye)-K.front}
  const dim=1+Math.min(0,f.dim)*2.2;hemi.intensity=2.0*dim;sun.intensity=1.7*dim;
  r.render(S,cam)}
 window.shot=t=>{let b=D.frames[0];for(const f of D.frames)if(Math.abs(f.t-t)<Math.abs(b.t-t))b=f;draw(b);return [r.domElement.toDataURL('image/jpeg',.88),b.t,b.text]};
