@@ -128,7 +128,7 @@ function Anim.act(model: Model, name: string, lead: number, to: Vector3?)
 end
 -- The body that was hit: turned to face the blow, and drawn stuck on it for `stop` seconds
 -- while the rules already move it, then let go so it catches up in one burst.
-local HURTS = { hurtR = true, hurtL = true, gut = true, launch = true }
+local HURTS = { hurtR = true, hurtL = true, gut = true, launch = true, fly = true }
 local function react(model: Model, r: Rig): boolean
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then return false end
@@ -148,6 +148,7 @@ function Anim.play(model: Model, name: string, startup: number, active: number, 
 	local clip = Clips.Moves[name]
 	if not r or not clip then return end
 	if HURTS[name] and react(model, r) then return end
+	if name == "lie" and r.act and r.act.lies then return end -- it is on its way to the floor by itself
 	free(r)
 	r.clip, r.t, r.a, r.b, r.c, r.hold = clip, 0, math.max(0.01, startup), math.max(0.01, active), math.max(0.01, recovery), hold == true
 	r.from, r.name, r.snap = table.clone(r.cur), name, false
@@ -395,8 +396,9 @@ RunService.PreSimulation:Connect(function(dt)
 			-- The first key is reached from wherever the body was, in the first third of the startup.
 			intro = EASE.out(math.clamp(r.t / math.max(0.02, r.a * 0.45), 0, 1))
 			-- Walking off ends the performance early.
-			if now > (if act.loose then 0.7 else 0.25) and speed > 6 then r.ran += dt end
-			melt = EASE.io(math.clamp(math.max((now - act.melt) / act.over, r.ran / 0.2), 0, 1))
+			if not act.lies and now > (if act.loose then 0.7 else 0.25) and speed > 6 then r.ran += dt end
+			-- An act that ends lying down holds its last pose until the body rises or is struck again.
+			melt = if act.lies then 0 else EASE.io(math.clamp(math.max((now - act.melt) / act.over, r.ran / 0.2), 0, 1))
 			if melt >= 1 then free(r) end
 		end
 		local stance = if r.guard then GUARD else STANCE[r.element]
