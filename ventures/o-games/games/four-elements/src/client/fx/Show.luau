@@ -464,6 +464,7 @@ function Show.close()
 	local over = match
 	match = nil
 	table.clear(waiting)
+	table.clear(acting) -- what a move still had to show is dropped
 	Cine.finish()
 	Director.stop()
 	Tempo.reset()

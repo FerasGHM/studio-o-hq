@@ -12,7 +12,6 @@ local roblox = require("@lune/roblox")
 local db = roblox.getReflectionDatabase()
 local World = {}
 local kind = typeof
-World.FRAME = 1 / 60
 
 local source = {}
 local function readAll(dir)
@@ -58,6 +57,7 @@ end
 
 function World.new(options)
 	options = options or {}
+	local frameTime = options.frame or 1 / 60
 	local w = { t = 100, errors = {}, warnings = {}, frames = {}, sent = {}, made = 0, options = options, homes = {}, opened = 0, terrain = {}, biggest = 0, logged = {} }
 	local V3, CF = roblox.Vector3, roblox.CFrame
 
@@ -105,7 +105,7 @@ function World.new(options)
 	end
 	function task.wait(s)
 		local co, from = coroutine.running(), w.t
-		push(w.t + math.max(s or 0, World.FRAME), function() resume(co, w.t - from) end)
+		push(w.t + math.max(s or 0, frameTime), function() resume(co, w.t - from) end)
 		return coroutine.yield()
 	end
 	function task.delay(s, f, ...)
@@ -648,7 +648,7 @@ function World.new(options)
 		if w.me then task.delay(0.1, function() client.on = true; w.client.load("client/match/Main.client") end) end
 	end
 	local function frame()
-		local dt = World.FRAME
+		local dt = frameTime
 		for _, fn in w.frames do fn(dt) end
 		run.PreRender:Fire(dt); run.RenderStepped:Fire(dt)
 		for _, b in table.clone(binds) do task.spawn(b.fn, dt) end
@@ -668,7 +668,7 @@ function World.new(options)
 				e.run()
 			else
 				w.t = nextFrame
-				nextFrame += World.FRAME
+				nextFrame += frameTime
 				frame()
 				if stop and stop() then return true end
 			end
