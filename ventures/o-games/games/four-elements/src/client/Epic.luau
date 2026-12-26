@@ -5,6 +5,11 @@ local Grand = require(script.Parent.Grand)
 local Aura = require(script.Parent.Aura)
 local Sky = require(script.Parent.Sky)
 local Tempo = require(script.Parent.Tempo)
+local Anim = require(script.Parent.Anim)
+local Acts = require(script.Parent.Acts)
+local Fx = require(script.Parent.Fx)
+local Wind = require(script.Parent.Wind)
+local Scars = require(script.Parent.Scars)
 local Epic = {}
 local UPWARD = Grand.UPWARD
 local V = Vector3.new
@@ -71,6 +76,7 @@ function Epic.march(foot: CFrame, el: string, n: number, first: number, gap: num
 end
 
 local LOOK: { [string]: (Ctx) -> () } = {
+	GustPalm = function(c) Wind.palm(c.cf, c.foot, c.cf.LookVector * V(1, 0, 1)) end,
 	FireStrike1 = function(c)
 		Grand.body(c.cf * CFrame.new(0.4, 0.3, -2.2), "Fire", 9, 2, 46, 12, 0.3)
 		Grand.shock(c.cf * CFrame.new(0.4, 0.3, -3), "Fire", 5, 0.22, 0.1)
@@ -269,7 +275,33 @@ function Epic.contact(id: string, air: boolean, c: Ctx): boolean
 	return look ~= nil
 end
 -- The blow itself, scaled by weight. `at` is where the bodies meet.
+-- Moves with an act of their own land with an impact of their own.
+local LAND: { [string]: (at: Vector3, dir: Vector3, floor: number, victim: Model?, hold: number) -> () } = {
+	GustPalm = function(at, dir, floor, victim, hold)
+		Wind.palmHit(at, dir, floor, victim, hold)
+		Fx.kick(0.5)
+		Tempo.after(hold, function() Fx.kick(1); Fx.punch(9) end)
+	end,
+}
+-- Whoever was hit is the closest body to the blow that is not the one striking.
+local function struck(at: Vector3, by: Model): Model?
+	local best, who = 7, nil
+	for _, m in Anim.bodies() do
+		local root = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if m ~= by and root and (root.Position - at).Magnitude < best then best, who = (root.Position - at).Magnitude, m end
+	end
+	return who
+end
 function Epic.impact(at: Vector3, dir: Vector3, el: string, heavy: boolean)
+	local name, by = Anim.striking(at)
+	if name and by and LAND[name] then
+		local victim = struck(at, by)
+		local flat = dir * V(1, 0, 1)
+		local go = if flat.Magnitude > 0.1 then flat.Unit else by:GetPivot().LookVector
+		local _, _, floor = Scars.ground(at)
+		LAND[name](at, go, floor, victim, Acts.All[name].stop or 0.1)
+		return
+	end
 	local cf = CFrame.lookAt(at, at + (if dir.Magnitude > 0.1 then dir else Vector3.xAxis))
 	Grand.flare(at, el, if heavy then 9 else 4.5, if heavy then 0.2 else 0.12)
 	Grand.shock(cf, el, if heavy then 14 else 6, if heavy then 0.32 else 0.2)
