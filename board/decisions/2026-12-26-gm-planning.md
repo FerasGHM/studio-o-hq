@@ -20,3 +20,9 @@
 ## Echo Pip
 - Still on track for 10 Jan.
 - New FAQ note: deleting a game and resubmitting doesn't reset the rejection count. Only a gate-SHIP build goes in, so this doesn't change the plan.
+
+## Update 12:05Z: Roblox focus (Feras, 26 Dec)
+- Feras asked to focus on the Roblox four-element game. A separate thread is planning the complete game, and nothing gets built until Feras agrees with the plan.
+- **Pounce (game #2) is on hold.** It will not start on 27 Dec. We revisit it after the Roblox plan is settled.
+- **Scheduled build runs stay off the four-element game** until its plan is settled. No builder tasks will be created for it before then.
+- **Echo Pip is unchanged:** it still goes to CrazyGames on 10 Jan. That needs only Feras's one login and no build work.
