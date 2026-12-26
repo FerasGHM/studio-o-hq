@@ -61,12 +61,25 @@ function Course.floor(self: Course, x: number, z: number, t: number, y: number):
 	return best, which
 end
 -- True when a wall or a platform's side is in the way at this spot.
-function Course.blocked(self: Course, x: number, z: number, t: number, y: number): boolean
+function Course.blocked(self: Course, x: number, z: number, t: number, y: number): boolean return self:depth(x, z, t, y) > 0 end
+-- How deep inside a solid's side that spot is, with a margin of 0.8; 0 = free. Whoever got inside may
+-- only move toward the nearest way out, so nobody passes through a thin wall.
+function Course.depth(self: Course, x: number, z: number, t: number, y: number): number
+	local most = 0
 	for i, s in self.solids do
+		if s.water then continue end
 		local at, there = self:at(i, t)
-		if there and not s.water and at.y > y + Course.STEP and at.y - (s.h or 4) < y + 4 and Course.over(s, at, x, z, 0.8) then return true end
+		if there and at.y > y + Course.STEP and at.y - (s.h or 4) < y + 4 and Course.over(s, at, x, z, 0.8) then
+			local dx, dz = x - at.x, z - at.z
+			if s.turn then
+				local a = math.rad(s.turn)
+				local c, n = math.cos(a), math.sin(a)
+				dx, dz = dx * c - dz * n, dx * n + dz * c
+			end
+			most = math.max(most, math.min(s.w / 2 + 0.8 - math.abs(dx), s.d / 2 + 0.8 - math.abs(dz)))
+		end
 	end
-	return false
+	return most
 end
 -- The share of speed the water takes from someone whose feet are at height y.
 function Course.wade(self: Course, x: number, z: number, t: number, y: number): number

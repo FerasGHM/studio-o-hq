@@ -28,11 +28,6 @@ function Walk.step(room: Room, f: any, v: Body, i: any, dt: number, npc: boolean
 		local sp = fight:speed(f) * Walk.SPEED
 		local l = if i then math.max(1, math.sqrt(i.moveX ^ 2 + i.moveZ ^ 2)) else 1
 		v.x, v.z = if i then i.moveX / l * sp else 0, if i then i.moveZ / l * sp else 0
-		if v.round and v.round ~= 0 then -- on its way around something it ran into
-			local c, s = 0.17, if v.round > 0 then 0.98 else -0.98
-			v.x, v.z = v.x * c - v.z * s, v.x * s + v.z * c
-			v.round = if math.abs(v.round) <= dt then 0 else v.round - math.sign(v.round) * dt
-		end
 	end
 	if i and i.jump and f.grounded and f.state == "idle" then v.y, v.jumped = Walk.JUMP, true end
 	local ax, az = 0, 0
@@ -64,8 +59,10 @@ function Walk.step(room: Room, f: any, v: Body, i: any, dt: number, npc: boolean
 		local there = (stage :: any):floor(x, z, f.y)
 		return there ~= nil and there >= f.y - 6
 	end
-	-- Someone a lunge has put inside a wall may still walk out of it.
-	if free(f.x + mx, f.z + mz) or blocked(room, f, f.x, f.z) then
+	-- Someone a lunge has put inside a wall may still walk out of it, but not through it.
+	local course = stage and stage.course
+	local inside = if course and course.depth then course:depth(f.x, f.z, stage.t, f.y) else 0
+	if free(f.x + mx, f.z + mz) or inside > 0 and course:depth(f.x + mx, f.z + mz, stage.t, f.y) < inside then
 		f.x += mx; f.z += mz
 		v.along = math.max(0, v.along - dt)
 	elseif mx ~= 0 or mz ~= 0 then
