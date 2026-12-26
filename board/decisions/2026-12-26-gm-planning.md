@@ -1,7 +1,7 @@
 # GM planning 2026-12-26
 
 ## Idea-filter review (due today)
-- **Yield:** 950 game ideas across 19 runs (8 to 26 Dec) produced 19 passes. The pass rate fell from 2-4 a day in week 1 to 1 in the last 9 runs (Pounce, 25 Dec).
+- **Yield:** 950 game ideas across 19 runs (8 to 26 Dec) produced 16 passes. The pass rate fell from 2-4 a day in week 1 to 1 in the last 9 runs (Pounce, 25 Dec).
 - **Where cuts come from:** 67 of 349 cuts since 20 Dec (19%) were overlaps with earlier ideas. The generator keeps circling the same space.
 - **Taste result:** of the 4 games we built, Feras likes only Echo Pip. The score measures craft, not whether he'd play it.
 
