@@ -484,7 +484,7 @@ local handlers: { [string]: (any) -> () } = {
 			acting[e.id] = nil
 			Anim.act(match.fighters[e.id].model, own, 0.02, if foe then foe.Position else nil)
 			local cf = CFrame.lookAt(root.Position, root.Position + dir)
-			Tempo.blow(function() Epic.contact(own, false, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = match.fighters[e.id].model, root = root, element = Moves.ById[e.move].element }) end)
+			Tempo.blow(function() Epic.contact(own, false, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = match.fighters[e.id].model, root = root, element = Moves.ById[e.move].element , foes = foesOf(e.id) }) end)
 			Sfx.play("parry", root.Position)
 			punch(5)
 			return
