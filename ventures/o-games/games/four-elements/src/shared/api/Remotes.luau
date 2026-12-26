@@ -16,7 +16,7 @@ Remotes.Events = {
 	-- Fights (Match and Story places)
 	Press = { class = "RemoteEvent", from = "client", owner = "match", rate = 40, args = { Check.text(8), Check.maybe(Check.any(Check.bool, Check.whole(1, 12), ELEMENT)) }, says = "kind, value. Kinds: Events.PRESS" },
 	Steer = { class = "UnreliableRemoteEvent", from = "client", owner = "match", rate = 70, args = { unit, unit, unit, unit }, says = "moveX, moveZ, faceX, faceZ" },
-	Events = { class = "RemoteEvent", from = "server", owner = "match", says = "list of fight events, see Events.FIGHT" },
+	Events = { class = "RemoteEvent", from = "server", owner = "match", says = "list of fight events, see Events.FIGHT; the fight's time in seconds" },
 	Snapshot = { class = "UnreliableRemoteEvent", from = "server", owner = "match", says = "today a table per fighter id: hp energy guard ult element state cds dash escape combo burn. Stream 4 turns it into a packed buffer, because an unreliable message over about 1,000 bytes is dropped" },
 	Ground = { class = "RemoteEvent", from = "server", owner = "match", says = "buffer of changed cells, six bytes each" },
 	Match = { class = "RemoteEvent", from = "server", owner = "match", says = "\"start\", { you, fighters = { { id, team, name, model, bot, kit, elements, loadout, ults } }, origin, countdown } | \"lesson\", step | \"round\", info | \"seat\", a fighter joined | \"gone\", a fighter left | \"score\", info | \"clock\", info | \"away\" (left out for doing nothing) | \"end\", { won, paid, stats }" },

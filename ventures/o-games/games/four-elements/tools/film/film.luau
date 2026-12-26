@@ -2,13 +2,15 @@
 -- Plays one move in the real Match place on the pretend Roblox (tests/match) and writes every body, effect
 -- and camera of every frame as JSON, for film.cjs to draw. The whole client runs, so poses, throws, hit stop,
 -- effects and camera are the game's own.
---   lune run tools/film/film.luau <move> <out.json> [who=me|foe] [gap=6] [air=0] [guard=0] [before=0.15] [time=2] [miss=0] [then=<move>,<seconds>]
+--   lune run tools/film/film.luau <move> <out.json> [who=me|foe|third] [gap=6] [air=0] [guard=0] [before=0.15] [time=2] [miss=0] [then=<move>,<seconds>]
 --     move    a skill or ultimate id, or strikes such as "AirStrikes" (all four)
---     who     whose screen it is: the one who strikes (me) or the one who is struck (foe)
+--     quality 1, 2 or 3: how much is drawn, as on slower devices (3)
+--     who     whose screen it is: the one who strikes (me) or the one who is struck (foe),
+--             or somebody else's, 24 studs to the side (third): bots 2 and 3 of a 2v2 fight, bot 4 waits far off
 --     air     studs both start above the floor; air=me only the attacker, air=foe only the victim
 --     guard   1 = the victim blocks;  miss = 1: nobody is in reach
 --     then    a second press, for a combo
---     quality 1, 2 or 3: how much is drawn, as on slower devices (3)
+--     foe     seconds after the press: the other one throws a strike then, on either screen (to see a defensive skill answer)
 local fs, process, serde = require("@lune/fs"), require("@lune/process"), require("@lune/serde")
 local Room = require("../../tests/match/room")
 local World = require("../../tests/match/roblox")
@@ -18,7 +20,7 @@ local args = process.args
 local move, out = args[1], args[2]
 local o = { who = "me", gap = "6", air = "0", guard = "0", before = "0.15", time = "2", miss = "0", mode = "duel" }
 for i = 3, #args do local k, v = string.match(args[i], "^(%w+)=(.+)$"); o[k] = v end
-local mine = o.who == "me"
+local mine, third = o.who == "me", o.who == "third"
 
 ---------------------------------------------------------------- Particles are thrown here, because the pretend Roblox draws nothing
 local film = {}
@@ -105,23 +107,28 @@ end
 ---------------------------------------------------------------- The match
 local def = Moves.ById[move]
 local element = if def then def.element else string.match(move, "^(%a+)Strike")
-local w = Room.open({ mode = "duel", arena = "PlazaRing", people = 1, sets = 1, seed = 3, still = { true }, screen = require("@lune/roblox").Vector2.new(1280, 720) })
+local w = Room.open({ mode = if third then "2v2" else "duel", arena = "PlazaRing", people = 1, sets = 1, seed = 3, still = { true }, screen = require("@lune/roblox").Vector2.new(1280, 720) })
+if o.quality then w.client.load("client/fx/Quality").level = tonumber(o.quality) end
 w.run(20, function() return film.session and film.session.ready end)
 local s = film.session
-local brain = s.entries[2].brain
+local striker, victim = if third then 2 elseif mine then 1 else 2, if third then 3 elseif mine then 2 else 1
 local ask = {}
-brain.foe = 1 -- or its lunges run through the player instead of stopping in front
+for id, foe in if third then { [2] = 3, [3] = 2, [4] = 3 } else { [2] = 1 } do
+local brain = s.entries[id].brain
+brain.foe = foe -- or its lunges run through the player instead of stopping in front
 brain.input = function(_, fight, f)
-	local you = fight.fighters[1]
+	local you = fight.fighters[foe]
 	local dx, dz = you.x - f.x, you.z - f.z
 	local d = math.max(0.1, math.sqrt(dx * dx + dz * dz))
-	local i = { moveX = 0, moveZ = 0, faceX = dx / d, faceZ = dz / d, guard = mine and o.guard == "1" }
-	for k, v in ask do i[k] = v end
-	table.clear(ask)
+	local i = { moveX = 0, moveZ = 0, faceX = dx / d, faceZ = dz / d, guard = id == victim and o.guard == "1" }
+	if id == striker or mine then
+		for k, v in ask do i[k] = v end
+		table.clear(ask)
+	end
 	return i
 end
+end
 s.countdown = 0
-local striker, victim = if mine then 1 else 2, if mine then 2 else 1
 local function arm(id, skills, ult)
 	for _, f in { s.fight.fighters[id] } do
 		f.sets = { { skills = skills, ult = ult, lead = Moves.ById[skills[1]].element } }
@@ -135,7 +142,6 @@ local list = { if def and not def.ultimate then move else basic[1], basic[2], if
 if list[1] == list[2] then list[2] = basic[1] end
 arm(striker, list, if def and def.ultimate then move else Skills.of("ult", element, "basic")[1])
 arm(victim, Skills.of("skill", if element == "Fire" then "Earth" else "Fire", "basic"), if element == "Fire" then "Upheaval" else "Inferno")
-if o.quality then w.client.load("client/fx/Quality").level = tonumber(o.quality) end
 local Fx = { Anim = w.client.load("client/fx/Anim"), Aura = w.client.load("client/fx/Aura") }
 for _, id in { striker, victim } do
 	local f, m = s.fight.fighters[id], s.entries[id].model
@@ -159,6 +165,15 @@ local Guard = w.server.load("server/common/Guard")
 Guard.moved = function(_, x, z) return x, z end
 Guard.gap = function() return 0 end
 put(striker, -gap / 2, 0); put(victim, gap / 2, 0)
+if third then
+	local R, root = w.roblox, s.entries[1].model.HumanoidRootPart
+	local at = s.origin + R.Vector3.new(0, 3.1, 24)
+	root.CFrame = R.CFrame.lookAt(at, s.origin + R.Vector3.new(0, 3.1, 0))
+	local e = s.entries[1]
+	if e.x then e.x, e.z = 0, 24 end
+	e.put = s.fight.time
+	put(4, 60, 0)
+end
 if mine and o.guard == "1" then w.run(0.5) end
 w.run(0.9)
 for _, f in s.fight.fighters do f.ult, f.energy, f.guard = 100, 100, 100; table.clear(f.cds) end
@@ -168,13 +183,17 @@ if o.air ~= "0" then
 	put(striker, -gap / 2, if o.air == "foe" then 0 else high); put(victim, gap / 2, if o.air == "me" then 0 else high)
 	w.run(0.06)
 end
+local function click() -- the player's own strike
+	local uis, E = w.services.UserInputService, w.roblox.Enum
+	uis.InputBegan:Fire({ UserInputType = E.UserInputType.MouseButton1, KeyCode = E.KeyCode.World0 }, false)
+end
 local function press(id)
 	local d = Moves.ById[id]
 	local what, value = "strike", true
 	if d and d.ultimate then what = "ult" elseif d then what, value = "skill", table.find(s.fight.fighters[striker].sets[1].skills, id) end
 	if mine then
 		local uis, E = w.services.UserInputService, w.roblox.Enum
-		if what == "strike" then uis.InputBegan:Fire({ UserInputType = E.UserInputType.MouseButton1, KeyCode = E.KeyCode.World0 }, false)
+		if what == "strike" then click()
 		else uis.InputBegan:Fire({ UserInputType = E.UserInputType.Keyboard, KeyCode = E.KeyCode[if what == "ult" then "G" else ({ "E", "R", "C" })[value]] }, false) end
 	else ask[what] = value end
 end
@@ -261,7 +280,11 @@ if string.find(move, "Strikes") then
 	w.each(function() if w.t - last > 0.1 and w.t - start < 1.6 then last = w.t; press(move) end end)
 else press(move) end
 -- foe=<seconds after the key>: the other one throws a strike then (to see a defensive skill answer)
-if o.foe and mine then w.task.delay(tonumber(o.foe), function() ask.strike = true end) end
+if o.foe then
+	w.task.delay(tonumber(o.foe), function()
+		if mine then ask.strike = true else click() end
+	end)
+end
 if second then w.task.delay(tonumber(second[2]), function() press(second[1]) end) end
 w.run(tonumber(o.time) + contact)
 rec = false

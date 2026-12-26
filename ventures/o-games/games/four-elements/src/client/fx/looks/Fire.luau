@@ -505,7 +505,7 @@ return function(Epic: any)
 		for i = 0, 2 do
 			Tempo.after(i * time * 0.22, function() Wind.arc(look, CFrame.new(root.Position - V(0, 2.4 - i * 1.2, 0)) * UPWARD, { r0 = 8 - i, r1 = 1.4, from = i / 3, sweep = 0.42, spin = 1.8, wide = 0.6, time = time * 0.55, dark = i == 1 }) end)
 		end
-		if yours(model) or (near and (near:GetPivot().Position - root.Position).Magnitude < 26) then
+		if yours(model) or (near and #Anim.bodies() <= 2 and (near:GetPivot().Position - root.Position).Magnitude < 26) then -- a bystander in a bigger fight keeps their own camera
 			Director.face(model, dir, time + 0.06, insert)
 			Cine.open(time + 0.3)
 			Card.show(name, look.ink[3], time)
@@ -746,24 +746,6 @@ return function(Epic: any)
 		end)
 	end
 	LAND.CometDriveAir = function(by, at, dir, floor, victim, hold) drop(by, at, dir, floor, victim, hold, 1.8) end
-
-	-- The floor these are told is searched for only 8 studs down. For a body hit higher up they get its
-	-- own height instead, and broken ground would hang in the air: look further.
-	local function under(at: Vector3, floor: number): number
-		if math.abs(floor - at.Y) > 0.01 then return floor end
-		for i = 1, 6 do
-			local p = at - V(0, i * 7.5, 0)
-			local _, _, y = Scars.ground(p)
-			if y ~= p.Y then return y end
-		end
-		return floor
-	end
-	for id, land in table.clone(LAND) do
-		LAND[id] = function(by, at, dir, floor, victim, hold) land(by, at, dir, under(at, floor), victim, hold) end
-	end
-	for id, stopped in table.clone(STOPPED) do
-		STOPPED[id] = function(by, foe, at, dir, floor) stopped(by, foe, at, dir, under(at, floor)) end
-	end
 
 	return { LOOK = LOOK, AIR = AIR, START = START, LAND = LAND, STOPPED = STOPPED }
 end

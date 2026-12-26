@@ -11,11 +11,12 @@ local Fight = require("./Fight")
 local Brain = {}
 Brain.__index = Brain
 
+-- dodge: how often it tries to avoid an ultimate it has seen coming
 local ANCHORS = { -- the four levels of the first test version; the eight are spread between them
-	{ react = 0.55, guard = 0.12, combo = 0.25, swap = 0.05, escape = 0.1, rest = 0.9 },
-	{ react = 0.42, guard = 0.3, combo = 0.5, swap = 0.25, escape = 0.35, rest = 0.5 },
-	{ react = 0.32, guard = 0.48, combo = 0.75, swap = 0.55, escape = 0.6, rest = 0.25 },
-	{ react = 0.25, guard = 0.62, combo = 0.95, swap = 0.9, escape = 0.85, rest = 0.08 },
+	{ react = 0.55, guard = 0.12, combo = 0.25, swap = 0.05, escape = 0.1, rest = 0.9, dodge = 0.03 },
+	{ react = 0.42, guard = 0.3, combo = 0.5, swap = 0.25, escape = 0.35, rest = 0.5, dodge = 0.22 },
+	{ react = 0.32, guard = 0.48, combo = 0.75, swap = 0.55, escape = 0.6, rest = 0.25, dodge = 0.45 },
+	{ react = 0.25, guard = 0.62, combo = 0.95, swap = 0.9, escape = 0.85, rest = 0.08, dodge = 0.68 },
 }
 local function level(l: number): any
 	local x = math.clamp((l - 1) / 7 * 3, 0, 3)
@@ -30,7 +31,7 @@ for l, name in { "Novice", "Learner", "Fighter", "Skilled", "Veteran", "Expert",
 	Brain.Levels[l].name = name
 end
 -- The first opponent anyone meets: slow, rarely guards, only strikes, leaves long pauses.
-Brain.Gentle = { name = "Novice", react = 0.7, guard = 0.03, combo = 0.08, swap = 0, escape = 0, rest = 3, plain = true }
+Brain.Gentle = { name = "Novice", react = 0.7, guard = 0.03, combo = 0.08, swap = 0, escape = 0, rest = 3, dodge = 0, plain = true }
 
 -- Style changes habits, not ability.
 Brain.Styles = {
@@ -41,7 +42,7 @@ Brain.Styles = {
 	striker = { guard = 1, rest = 0.6, near = 4, far = 0.05, neutral = 0.03 }, -- hardly uses skills
 }
 
-type Snap = { x: number, y: number, z: number, state: string, move: any, invuln: number, hp: number }
+type Snap = { x: number, y: number, z: number, state: string, move: any, t: number, invuln: number, hp: number }
 type Past = { at: number, rows: { { Snap } } }
 -- One record of the past per fight, shared by its bots; each looks back by its own reaction time.
 local pasts: { [any]: Past } = setmetatable({}, { __mode = "k" }) :: any
@@ -56,7 +57,7 @@ local function remember(fight: any): { { Snap } }
 		past.at = fight.time
 		local row = {}
 		for i, f in fight.fighters do
-			row[i] = { x = f.x, y = f.y, z = f.z, state = f.state, move = f.move, invuln = f.invuln, hp = f.hp }
+			row[i] = { x = f.x, y = f.y, z = f.z, state = f.state, move = f.move, t = f.t, invuln = f.invuln, hp = f.hp }
 		end
 		table.insert(past.rows, row)
 		if #past.rows > LONGEST then table.remove(past.rows, 1) end
@@ -70,6 +71,7 @@ function Brain.new(level: number, rng: () -> number, style: string?)
 		level = level, drill = nil :: string?,
 		p = p, s = (Brain.Styles :: any)[style or "balanced"], rng = rng, time = 0, think = 0, rest = 0.6 * rng(), plan = "approach",
 		side = if rng() < 0.5 then 1 else -1, guardUntil = 0, judged = {} :: any, escapeFor = 0, escapeSaid = false, press = 0, brace = 0.5, punish = 0, openSeen = nil :: string?, hurtNow = false, wasHurt = false, gx = 0, gz = 1, retarget = 0, foe = nil :: number?,
+		dodge = nil :: { at: number, block: boolean, vx: number, vz: number, over: number }?,
 	}, Brain)
 end
 export type Brain = typeof(Brain.new(1, math.random))
@@ -95,6 +97,20 @@ local function pick(self: any, me: any, set: number, d: number, test: (any) -> b
 		end
 	end
 	return out
+end
+
+-- Plans to dash through an ultimate as it lands, or to raise the guard, which it breaks unless the
+-- guard went up at the last moment. Better levels time the dash better.
+function Brain.evade(self: any, w: Snap, ax: number, az: number, ad: number)
+	local m, p, rng = w.move, self.p, self.rng
+	local lands = self.time - p.react - w.t + m.startup
+	if m.travel then lands += math.max(0, ad - m.shape.range - (m.shape.radius or 0)) / m.travel end
+	local off = (rng() + rng() - 1) * p.react * 0.4
+	local block = rng() < 0.3
+	self.dodge = {
+		at = if block then self.time + rng() * 0.35 else lands - 0.09 + off, over = lands + m.active, block = block,
+		vx = ax / math.max(ad, 0.01), vz = az / math.max(ad, 0.01),
+	}
 end
 
 function Brain.input(self: any, fight: any, me: any, chosen: any?, dt: number): any
@@ -164,6 +180,10 @@ function Brain.input(self: any, fight: any, me: any, chosen: any?, dt: number): 
 		local ad = math.sqrt(ax * ax + az * az)
 		if ad > w.move.shape.range + (w.move.shape.radius or 0) + (w.move.travel or 0) * 0.2 + 3 then continue end
 		self.judged[i] = w.move
+		if w.move.ultimate then
+			if me.ultSafe <= 0 and rng() < p.dodge then self:evade(w, ax, az, ad) end
+			continue
+		end
 		if rng() < math.min(0.92, p.guard * st.guard) then
 			local vx, vz = ax / math.max(ad, 0.01), az / math.max(ad, 0.01)
 			if w.move.breaksGuard then
@@ -178,6 +198,19 @@ function Brain.input(self: any, fight: any, me: any, chosen: any?, dt: number): 
 			end
 			self.guardUntil = self.time + w.move.startup + w.move.active + 0.1
 			self.gx, self.gz = vx, vz
+		end
+	end
+	local e = self.dodge
+	if e then
+		if self.time > e.over then self.dodge = nil
+		elseif me.state == "idle" or me.state == "guard" then
+			-- Waits for the right moment, facing the attacker and doing nothing else.
+			out.faceX, out.faceZ = e.vx, e.vz
+			if self.time < e.at then return out end
+			if e.block or me.dashCd > 0 then out.guard = true; return out end
+			self.dodge = nil
+			out.dash, out.moveX, out.moveZ = true, -e.vz * self.side, e.vx * self.side
+			return out
 		end
 	end
 	if self.time < self.guardUntil and (me.state == "idle" or me.state == "guard") then

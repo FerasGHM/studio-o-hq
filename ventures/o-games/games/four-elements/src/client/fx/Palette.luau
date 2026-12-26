@@ -11,6 +11,12 @@ export type Look = {
 	spark: Color3, -- the star of a clean hit
 	tex: { [string]: string },
 	sound: { [string]: string }, -- role to a name in Sfx
+	-- Only in themes (client/looks/Themes):
+	puff: string?, -- the texture of its flames, spray, dust or wind
+	mote: { [string]: any }?, -- small things that fly along with them: a Grand.Spray without life, speed and spread
+	dust: Color3?, -- smoke and dust are tinted towards it
+	solid: { [Enum.Material]: { any } }?, -- rock and ice: material -> { colour, material }
+	swap: { [string]: { any } }?, -- a name in Sfx -> { another name, pitch? }
 }
 local TEX = {
 	flame = P .. "explosion01_core_main.dds", glow = P .. "explosion01_implosion_main.dds", ring = P .. "explosion01_shockwave_main.dds",
@@ -35,5 +41,31 @@ end
 function Palette.of(element: string, model: Model?): Look
 	local own = model and worn[model]
 	return own and own[element] or Palette.Base[element]
+end
+-- Whose effects are being drawn right now, and which element's; nil is nobody's, the standard look.
+-- Show sets it for each event and Tempo carries it into everything the event starts later, so an effect
+-- needs to know nothing about themes: Grand, MoveFx, Fx and Sfx ask here.
+export type Hand = { model: Model, element: string? }
+Palette.hand = nil :: Hand?
+function Palette.now(element: string): Look
+	local h = Palette.hand
+	return Palette.of(element, if h then h.model else nil)
+end
+-- The theme in use, or nil when the look is the standard one.
+function Palette.theme(): Look?
+	local h = Palette.hand
+	local own = h and h.element and worn[h.model]
+	return if own then own[(h :: any).element] else nil
+end
+function Palette.with(model: Model?, element: string?, fn: () -> ())
+	local was = Palette.hand
+	Palette.hand = if model then { model = model, element = element } else nil
+	local good, why = pcall(fn)
+	Palette.hand = was
+	if not good then error(why, 0) end
+end
+-- A table by element that always answers for the fighter at hand.
+function Palette.table(pick: (Look, string) -> any): any
+	return setmetatable({}, { __index = function(_, element) return if Palette.Base[element] then pick(Palette.now(element), element) else nil end })
 end
 return Palette

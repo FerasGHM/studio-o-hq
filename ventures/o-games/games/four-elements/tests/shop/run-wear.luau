@@ -1,0 +1,166 @@
+--!nocheck
+-- Who wears what, and when: the server says it, the lobby shows it, a fight shows only what belongs there, and
+-- the shop's try-on stage leaves everything as it was. Pretend Roblox: tests/shop/stand.luau.
+local C = require("../lib/check")
+local Stand = require("./stand")
+local rbx = require("@lune/roblox")
+local V3, CF = rbx.Vector3, rbx.CFrame
+
+-- A place with players in it: names -> bodies. The first one is this device's.
+local function place(names, settings)
+	local s = Stand.new()
+	local w = s.w
+	w.warnings = {}
+	local save = { settings = settings or {}, elements = { "Water" }, looks = { worn = {}, owned = {}, emotes = {}, numbers = {} }, passes = {} }
+	w.fake["client/common/Save"] = { data = function() return save end, call = function() return false end }
+	local Players = w.game:GetService("Players")
+	local people = {}
+	for i, name in names do
+		local p = if i == 1 then w.player else w.make("Player", name)
+		p.UserId, p.DisplayName = i, name
+		if i > 1 then p.Parent = Players end
+		p.Character = s.body(name, CF.new(i * 6, 0, 0))
+		people[i] = p
+	end
+	w.workspace.CurrentCamera.CFrame = CF.new(0, 6, 16)
+	return s, w, people, save
+end
+local function wears(w, id, worn) w.remotes.Looks.OnClientEvent:Fire(id, worn) end
+local function inkOf(w, model, e) return w.load("client/fx/Palette").of(e, model) end
+
+---------------------------------------------------------------- The lobby
+do
+	local s, w, p = place({ "Ann", "Ben" })
+	local Looks = w.load("client/looks/Looks")
+	Looks.start(true)
+	wears(w, 2, { ["theme:Fire"] = "SolarFlare", trail = "Petals", aura = "FrostStagAura", title = "Founder", vip = "on" })
+	wears(w, 1, { ["theme:Fire"] = "NoSuchTheme", trail = "NoSuchTrail" })
+	s.pass(1)
+	local ben = p[2].Character
+	C.that("a theme sent by the server is worn", Looks.theme(ben, "Fire") == "SolarFlare" and inkOf(w, ben, "Fire") ~= inkOf(w, p[1].Character, "Fire"))
+	C.that("a title and VIP stand over the head", ben.Head:FindFirstChild("Tag") ~= nil and ben.Head.Tag:FindFirstChild("Crown") ~= nil and not p[1].Character.Head:FindFirstChild("Tag"))
+	local function flying() for _, d in ben.HumanoidRootPart:GetDescendants() do if d.ClassName == "ParticleEmitter" and d.Enabled and string.find(d.Texture, "Square") then return true end end return false end
+	local before = flying()
+	ben.HumanoidRootPart.AssemblyLinearVelocity = V3.new(16, 0, 0)
+	s.pass(0.5)
+	C.that("the trail shows while walking", not before and flying())
+	ben.HumanoidRootPart.AssemblyLinearVelocity = V3.zero
+	s.pass(0.5)
+	C.that("and rests when its owner does", not flying())
+	w.remotes.Lobby.OnClientEvent:Fire("emote", { userId = 2, id = "Flex" })
+	s.pass(0.3)
+	C.that("everyone sees an emote", w.load("client/looks/Play").now(ben))
+	wears(w, 2, { vip = "off" })
+	s.pass(3)
+	C.that("what is taken off goes", Looks.theme(ben, "Fire") == nil and not ben.Head:FindFirstChild("Tag") and #w.load("client/looks/Props").folder:GetChildren() == 0, #w.load("client/looks/Props").folder:GetChildren())
+	local new = s.body("BenAgain", CF.new(3, 0, 3))
+	wears(w, 2, { ["theme:Air"] = "RoseWind" })
+	p[2].Character = new
+	p[2].CharacterAdded:Fire(new)
+	C.that("a new body is dressed again", Looks.theme(new, "Air") == "RoseWind")
+	C.that("nothing goes wrong in the lobby", #w.warnings == 0, w.warnings[1])
+end
+
+---------------------------------------------------------------- A match
+local function fight(settings, mode, wins, more)
+	local s, w, p, save = place({ "Ann", "Ben", "Cleo" }, settings)
+	local Looks = w.load("client/looks/Looks")
+	Looks.start()
+	wears(w, 1, { ["theme:Water"] = "Glacier", finisher = "Statue", pose = "ArmsCrossed", trail = "GoldKoi", aura = "Harmony", title = "Founder" })
+	wears(w, 2, { ["theme:Fire"] = "DragonLantern", finisher = "Bubble" })
+	wears(w, 3, { ["theme:Air"] = "Thunderhead" })
+	local info = { you = 1, mode = mode, wins = wins, rounds = 3, origin = V3.zero, fighters = {
+		{ id = 1, team = 1, userId = 1, name = "Ann", model = p[1].Character, elements = { "Water" } },
+		{ id = 2, team = 2, userId = 2, name = "Ben", model = p[2].Character, elements = { "Fire" } },
+		{ id = 3, team = 1, userId = 3, name = "Cleo", model = p[3].Character, elements = { "Air" } },
+		{ id = 4, team = 2, name = "Trainee", model = s.body("Trainee", CF.new(0, 0, -8)), elements = { "Earth" } },
+	} }
+	for k, v in more or {} do info[k] = v end
+	local Bus = w.load("shared/api/Bus")
+	Bus.fire("fight", "start", info)
+	return s, w, p, info, Looks, w.load("client/fx/Show"), Bus
+end
+do
+	local s, w, p, info, Looks, Show, Bus = fight({}, "2v2", { 2, 0 })
+	local ann, ben = p[1].Character, p[2].Character
+	s.pass(0.5)
+	C.that("themes are worn by both sides", Looks.theme(ann, "Water") == "Glacier" and Looks.theme(ben, "Fire") == "DragonLantern")
+	local Props = w.load("client/looks/Props").folder
+	C.that("no aura, title or companion in a fight", #Props:GetChildren() == 0 and not ann.Head:FindFirstChild("Tag"))
+	Show.dashed(ann)
+	s.pass(0.2)
+	local out = #Props:GetChildren()
+	s.pass(3)
+	C.that("a trail shows behind a dash, and only then", out > 0 and #Props:GetChildren() == 0, out .. " " .. #Props:GetChildren())
+	C.that("a round that does not win the match has no finisher", not Show.finisher({ id = 1, from = 2, last = true }, ben, ann, 0))
+	C.that("nor does falling by one's own hand", not Show.finisher({ id = 1, from = 1, last = true }, ann, ann, 0))
+	C.that("the blow that wins it does", Show.finisher({ id = 2, from = 1, last = true }, ann, ben, 0) == true)
+	s.pass(2.6)
+	C.that("the loser's body is taken over", ben.Head.LocalTransparencyModifier == 1)
+	Bus.fire("fight", "end", { won = true, wins = { 3, 0 } })
+	local results = w.make("ScreenGui", "Results")
+	results.Parent = w.gui
+	s.pass(1)
+	local cam = w.workspace.CurrentCamera
+	local seen = cam.CFrame:PointToObjectSpace(ann.HumanoidRootPart.Position)
+	C.that("the winner poses beside the results", w.load("client/looks/Play").now(ann) and seen.Z < -8 and seen.X < -4, tostring(seen))
+	C.that("with aura and title", #Props:GetChildren() > 0 and ann.Head:FindFirstChild("Tag") ~= nil)
+	results:Destroy()
+	s.pass(4)
+	C.that("and all of it goes with the results", not w.load("client/looks/Play").now(ann) and not ann.Head:FindFirstChild("Tag") and cam.CameraType.Name == "Custom")
+	Bus.fire("fight", "start", info)
+	s.pass(2.5)
+	C.that("the next fight finds every body whole", ben.Head.LocalTransparencyModifier == 0 and #Props:GetChildren() == 0, #Props:GetChildren())
+	C.that("nothing goes wrong in a fight", #w.warnings == 0, w.warnings[1])
+end
+do
+	local _, _, p, _, Looks = fight({ standardLooks = true }, "2v2", { 0, 0 })
+	C.that("standard looks: opponents show the usual effects, your side its own", Looks.theme(p[2].Character, "Fire") == nil and Looks.theme(p[1].Character, "Water") == "Glacier" and Looks.theme(p[3].Character, "Air") == "Thunderhead")
+	local _, _, q, _, _, Show = fight({}, "brawl", { 0, 0 })
+	C.that("Brawl has no finishers", not Show.finisher({ id = 2, from = 1, last = true }, q[1].Character, q[2].Character, 0))
+	local _, _, r, _, _, Story = fight({}, nil, nil)
+	C.that("nor has the story", not Story.finisher({ id = 2, from = 1, last = true }, r[1].Character, r[2].Character, 0))
+end
+do -- time ran out and the other side won; nobody struck last
+	local s, w, p, _, _, _, Bus = fight({}, "duel", { 0, 2 })
+	Bus.fire("fight", "end", { won = false, wins = { 0, 3 } })
+	w.make("ScreenGui", "Results").Parent = w.gui
+	s.pass(1)
+	local at = w.workspace.CurrentCamera.CFrame:PointToObjectSpace(p[2].Character.HumanoidRootPart.Position)
+	C.that("without a last blow the winning side still stands there", at.Z < -8 and at.X < -4 and at.X > -12, tostring(at))
+	C.that("nothing goes wrong then", #w.warnings == 0, w.warnings[1])
+end
+
+---------------------------------------------------------------- The try-on stage
+do
+	local s, w, p = place({ "Ann" })
+	local Rules, Tryon = w.load("shared/content/Market"), w.load("client/looks/Tryon")
+	local cam = w.workspace.CurrentCamera
+	cam.CameraType = rbx.Enum.CameraType.Custom
+	local home = w.make("ScreenGui", "Home")
+	home.Enabled, home.Parent = true, w.gui
+	local items = {}
+	for _, i in Rules.Items do if Tryon.can(i) then table.insert(items, i) end end
+	local was, closed = cam.CFrame, 0
+	local parts = #w.workspace:GetDescendants()
+	Tryon.open(items, 1, function(i) return i.name, nil end, function() closed += 1 end)
+	C.that("the lobby's buttons step aside", home.Enabled == false and p[1].Character.HumanoidRootPart.Anchored == true)
+	local empty, wrong = {}, {}
+	for n, i in items do
+		s.pass(if n % 6 == 0 then 4 else 1.4)
+		local bodies = 0
+		for _, m in w.workspace.Tryon:GetChildren() do if m.ClassName == "Model" then bodies += 1 end end
+		local bar = w.gui.Tryon.Bar
+		if bodies == 0 or bar.Go.Text ~= i.name or bar.Look.Text ~= i.name then table.insert(empty, i.id) end
+		if #w.warnings > 0 then table.insert(wrong, i.id .. " " .. w.warnings[1]); w.warnings = {} end
+		bar.Next.Activated:Fire()
+	end
+	C.that("every look on sale can be tried on (" .. #items .. ")", #empty == 0, table.concat(empty, " "))
+	C.that("without an error", #wrong == 0, wrong[1])
+	Tryon.close()
+	s.pass(6)
+	C.that("afterwards everything is as it was", closed == 1 and cam.CFrame == was and home.Enabled and not p[1].Character.HumanoidRootPart.Anchored and not w.gui:FindFirstChild("Tryon") and not w.workspace:FindFirstChild("Tryon"))
+	local rest = #w.workspace:GetDescendants() - parts
+	C.that("and nothing is left behind", rest <= 2, rest)
+end
+C.done()

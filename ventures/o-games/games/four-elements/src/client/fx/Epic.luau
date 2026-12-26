@@ -287,7 +287,7 @@ local START: { [string]: (model: Model, root: BasePart, dir: Vector3, time: numb
 	Tempest = function(model, root, dir, time)
 		local look = Palette.of("Air", model)
 		local near = Players.LocalPlayer.Character
-		local mine = yours(model) or (near and (near:GetPivot().Position - root.Position).Magnitude < 26)
+		local mine = yours(model) or (near and #Anim.bodies() <= 2 and (near:GetPivot().Position - root.Position).Magnitude < 26) -- a bystander in a bigger fight keeps their own camera
 		Sfx.play(look.sound.inhale, root.Position, 0.8)
 		Wind.palmIn(look, root, dir, time)
 		Wind.gust(-dir, 40, time)
