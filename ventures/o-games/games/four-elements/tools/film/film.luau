@@ -251,6 +251,8 @@ if string.find(move, "Strikes") then
 	local last = w.t
 	w.each(function() if w.t - last > 0.1 and w.t - start < 1.6 then last = w.t; press(move) end end)
 else press(move) end
+-- foe=<seconds after the key>: the other one throws a strike then (to see a defensive skill answer)
+if o.foe and mine then w.task.delay(tonumber(o.foe), function() ask.strike = true end) end
 if second then w.task.delay(tonumber(second[2]), function() press(second[1]) end) end
 w.run(tonumber(o.time) + contact)
 rec = false
