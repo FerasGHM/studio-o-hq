@@ -67,7 +67,7 @@ return {
 			scene.sound("crumble", info.x, info.z)
 			scene.burst(info.x, 7, info.z, "Earth", 7)
 			local at = scene.at()
-			scene.later(0.35, function() scene.ring(at.x, at.z, 14, "Water"); scene.burst(at.x, 2, at.z, "Water", 6) end)
+			scene.later(0.35, function() scene.ring(at.X, at.Z, 14, "Water"); scene.burst(at.X, 2, at.Z, "Water", 6) end)
 		end,
 		dig = function(info: any, scene: any)
 			scene.ring(info.x, info.z, 10, "Earth")

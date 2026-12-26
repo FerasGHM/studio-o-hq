@@ -200,6 +200,17 @@ do
 	g.brains[g.players[1].id] = nil
 	g:run(8, function() return false end)
 	C.that("enemies do not walk off an edge", #g.stage.foes == 1 and g.stage.foes[1].f.state ~= "dead" and g.stage.foes[1].f.y > 39)
+	-- Falling while the last words of a step are spoken
+	local words = chapter({ bottom = 10, start = { { x = 0, y = 40, z = 0 } }, solids = { { x = 0, y = 40, z = 0, w = 20, d = 20 } }, steps = { { time = 0.5, quiet = 4 }, { time = 99 } } })
+	words.ground = nil
+	local q = Host.chapter(words, { seed = 1 })
+	local faller = q.players[1]
+	local full = faller.hp
+	q.brains[faller.id] = nil
+	q:run(20, function() return q.stage.leaving end)
+	faller.x, faller.y, faller.grounded = 60, 11, false
+	q:run(q.t + 1.5, function() return false end)
+	C.that("a fall during the last words ends on firm ground, for free", q.stage.leaving and faller.y > 39 and faller.hp == full, string.format("%s %.0f %.0f", tostring(q.stage.leaving), faller.y, faller.hp))
 	local b = Host.chapter(chapter({ steps = { { time = 99, bend = 1 } } }), { seed = 1, kit = Host.kit("Fire") })
 	table.insert(b.fight.shots, { id = 1, owner = b.players[1].id, x = 0, y = 0, z = 0, dx = 1, dz = 0, left = 500, move = require("../../src/shared/rules/Moves").ById.FlameJab or { shape = {}, damage = 1 }, cast = {} })
 	b.brains[b.players[1].id] = nil
