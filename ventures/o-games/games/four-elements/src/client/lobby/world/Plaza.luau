@@ -135,7 +135,8 @@ local function furnish(k: Kit.Kit)
 			Kit.box(k, f, s * 10, 10.7, o, 0.7, 0.5, 0.7, GOLD, M.Metal, { solid = false, d = 2 })
 		end end
 	end
-	for i, a in { 22, 68, 112, 158, 202, 248, 292, 338 } do
+	-- None in the battle quarter (0 to 90 degrees), whose ground stays open.
+	for i, a in { 112, 158, 202, 248, 292, 338 } do
 		local r = 45
 		local f = CFrame.Angles(0, -math.rad(a), 0) * CFrame.new(0, 0, -r)
 		Kit.pillar(k, f, 0, 0, 0, 5.4, 1.5, STONE, M.Marble)
@@ -198,7 +199,7 @@ local function battle(k: Kit.Kit)
 	Kit.pillar(k, f, 0, 28.6, 86.4, 4.2, 1, GOLD, M.Metal, { rx = math.pi / 2, solid = false })
 	Kit.pillar(k, f, 0, 28.6, 86, 3.3, 1, green, M.Neon, { rx = math.pi / 2, solid = false })
 	for _, p in Layout.Pads do
-		local tint = if p.id == "quick" then green elseif p.id == "pc" then C(150, 162, 190) elseif p.id == "brawl" then C(255, 150, 60) else C(240, 90, 84)
+		local tint = if p.mode == "quick" then green elseif p.mode == "pc" then C(150, 162, 190) elseif p.mode == "brawl" then C(255, 150, 60) else C(240, 90, 84)
 		Kit.box(k, f, p.side, 0, p.out, p.wide + 1.6, 0.7, p.deep + 1.6, GOLD, M.Metal, { shadow = false })
 		Kit.box(k, f, p.side, 0, p.out, p.wide + 0.6, 0.85, p.deep + 0.6, night, M.Slate, { shadow = false })
 		if p.sides == 2 then
@@ -221,10 +222,10 @@ local function battle(k: Kit.Kit)
 			Kit.pillar(k, f, x, 0, o, 1.35, 1.12, C(250, 244, 232), M.Marble, { shadow = false })
 		end
 		for sx = -1, 1, 2 do
-			Kit.box(k, f, p.side + sx * (p.wide / 2 + 0.4), 0.7, p.out + p.deep / 2 + 0.4, 1, 3.4, 1, GOLD, M.Metal, { d = 2 })
-			Kit.ball(k, f, p.side + sx * (p.wide / 2 + 0.4), 4.7, p.out + p.deep / 2 + 0.4, 0.8, tint, M.Neon, { d = 2 })
+			Kit.box(k, f, p.side + sx * (p.wide / 2 + 0.4), 0.7, p.out + p.deep / 2 + 0.4, 0.8, 3.4, 0.8, GOLD, M.Metal, { d = 2 })
+			Kit.ball(k, f, p.side + sx * (p.wide / 2 + 0.4), 4.5, p.out + p.deep / 2 + 0.4, 0.5, tint, M.Neon, { d = 2 })
 		end
-		Kit.spot(k, f, p.side, if p.id == "quick" then 5.8 else 8.8, p.out).Name = "Pad_" .. p.id
+		Kit.spot(k, f, p.side, 6 + (p.out - 39) * 0.09, p.out).Name = "Pad_" .. p.id
 	end
 	Kit.spot(k, f, 0, 48, 90).Name = "Sign_battle"
 end
@@ -308,11 +309,11 @@ local function stall(k: Kit.Kit, f: CFrame, wide: number, a: Color3, b: Color3)
 		Kit.box(k, f, x, 7.5, -4.8, each, 1.4, 0.25, c, M.Fabric, { solid = false, d = 2 })
 	end
 end
--- E. Two rows of stalls beside the way to Skyhaven.
+-- SW. Stalls on both sides of the way to the Event Ground.
 local function market(k: Kit.Kit)
-	local w = Layout.Ways.east
+	local w = Layout.Ways.event
 	local cream = C(250, 238, 214)
-	local f = Plaza.frame(w, -31, 64) * CFrame.Angles(0, math.pi / 2 - 0.25, 0)
+	local f = Plaza.frame(w, -22, 68) * CFrame.Angles(0, math.pi / 2 - 0.12, 0)
 	stall(k, f * CFrame.new(-8.6, 0, 0), 14, C(224, 92, 84), cream)
 	stall(k, f * CFrame.new(8.6, 0, 0), 14, C(70, 160, 190), cream)
 	-- Goods on the counters: small treasures in every colour.
@@ -324,7 +325,7 @@ local function market(k: Kit.Kit)
 	end
 	Kit.spot(k, f, 0, 15, 0).Name = "Sign_market"
 	-- The mirror.
-	f = Plaza.frame(w, 25, 62) * CFrame.Angles(0, -math.pi / 2 + 0.1, 0)
+	f = Plaza.frame(w, 20, 60) * CFrame.Angles(0, -math.pi / 2 + 0.1, 0)
 	Kit.pillar(k, f, 0, 0.2, -3, 5, 0.7, PALE, M.Marble)
 	Kit.box(k, f, 0, 0.4, 2, 8.4, 1.4, 3, STONE, M.Marble)
 	Kit.egg(k, f, 0, 8, 2, 8.4, 13.4, 0.9, GOLD, M.Metal, { solid = false })
@@ -332,7 +333,7 @@ local function market(k: Kit.Kit)
 	Kit.ball(k, f, 0, 15.2, 2, 1, C(255, 226, 150), M.Neon, { solid = false })
 	Kit.spot(k, f, 0, 17.4, 0).Name = "Sign_mirror"
 	-- The pedestal of limited items.
-	f = Plaza.frame(w, 37, 60) * CFrame.Angles(0, -math.pi / 2, 0)
+	f = Plaza.frame(w, 26, 75) * CFrame.Angles(0, -math.pi / 2, 0)
 	Kit.pillar(k, f, 0, 0, 0, 4.4, 1, STONE, M.Marble)
 	Kit.pillar(k, f, 0, 1, 0, 2.6, 3, PALE, M.Marble)
 	Kit.pillar(k, f, 0, 4, 0, 3.1, 0.6, GOLD, M.Metal)
@@ -343,7 +344,7 @@ local function market(k: Kit.Kit)
 	end
 	Kit.spot(k, f, 0, 11.4, 0).Name = "Sign_limited"
 	-- The VIP chest.
-	f = Plaza.frame(w, 41, 74) * CFrame.Angles(0, -math.pi / 2 - 0.3, 0)
+	f = Plaza.frame(w, 39, 73) * CFrame.Angles(0, -math.pi / 2 - 0.3, 0)
 	Kit.box(k, f, 0, 0, 0, 9, 0.9, 7, C(104, 40, 70), M.Fabric)
 	Kit.box(k, f, 0, 0.9, 0, 6, 2.8, 4, C(150, 60, 84), M.Wood)
 	Kit.pillar(k, f, 0, 0.7, 0, 2, 6, C(170, 70, 94), M.Wood, { rz = math.pi / 2, solid = false })

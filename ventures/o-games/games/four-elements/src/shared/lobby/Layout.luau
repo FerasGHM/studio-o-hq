@@ -43,10 +43,11 @@ local W = Layout.Ways
 station("table", W.east, 14, 30, 8, 9, "sets")
 station("story", W.story, 0, 78, 13, 34, "story")
 station("guardian", W.guardian, 0, 78, 13, 32, "guardians")
-station("market", W.east, -31, 64, 10, 17, "shop")
-station("mirror", W.east, 25, 62, 6, 15, "tryon")
-station("limited", W.east, 37, 60, 5, 12, "shop")
-station("vip", W.east, 41, 74, 5, 10, "shop")
+-- The shops share one quarter of the plaza, well away from the battle spots.
+station("market", W.event, -22, 68, 10, 17, "shop")
+station("mirror", W.event, 20, 60, 6, 15, "tryon")
+station("limited", W.event, 26, 75, 5, 12, "shop")
+station("vip", W.event, 39, 73, 5, 10, "shop")
 for _, e in { "Fire", "Air", "Water", "Earth" } do
 	local t = Layout.Temples[e]
 	station("altar", t.way, Layout.ALTAR.side, Layout.ALTAR.out, 10, 13, "skills", e)
@@ -55,20 +56,27 @@ for _, e in { "Fire", "Air", "Water", "Earth" } do
 end
 Layout.Stations = list
 
--- The Battle Gate's six pads. A pad with two sides is split down the middle; `id` "quick" and "pc" open
--- a screen, the other four are challenge pads and are Modes ids.
-export type Pad = { id: string, side: number, out: number, wide: number, deep: number, sides: number, places: number, x: number, z: number }
-local function pad(id: string, side: number, out: number, wide: number, deep: number, sides: number, places: number): Pad
+-- The battle spots: the whole quarter before the Battle Gate belongs to them, with an open aisle up the
+-- middle. `mode` is a Modes id; "quick" and "pc" open a screen instead. A spot with two sides is split down
+-- the middle. tests/lobby checks that nothing stands on, over or in front of any of them.
+export type Pad = { id: string, mode: string, side: number, out: number, wide: number, deep: number, sides: number, places: number, x: number, z: number }
+local function pad(id: string, mode: string, side: number, out: number, wide: number, deep: number, sides: number, places: number): Pad
 	local x, z = Layout.at(W.battle, side, out)
-	return { id = id, side = side, out = out, wide = wide, deep = deep, sides = sides, places = places, x = x, z = z }
+	return { id = id, mode = mode, side = side, out = out, wide = wide, deep = deep, sides = sides, places = places, x = x, z = z }
 end
 Layout.Pads = {
-	pad("quick", 0, 53, 15, 11, 1, 0),
-	pad("duel", -25, 60, 14, 8, 2, 2),
-	pad("pc", 25, 60, 11, 9, 1, 1),
-	pad("2v2", -26, 77, 17, 11, 2, 4),
-	pad("3v3", 0, 74, 20, 13, 2, 6),
-	pad("brawl", 26, 77, 17, 13, 1, 12),
+	pad("quick", "quick", -9.5, 39.5, 11, 9, 1, 0),
+	pad("pc", "pc", 9.5, 39.5, 11, 9, 1, 1),
+	pad("duel", "duel", -9.25, 53, 12.5, 8, 2, 2),
+	pad("duel2", "duel", 9.25, 53, 12.5, 8, 2, 2),
+	pad("duel3", "duel", -24.25, 53, 12.5, 8, 2, 2),
+	pad("duel4", "duel", 24.25, 53, 12.5, 8, 2, 2),
+	pad("brawl", "brawl", 0, 67, 16, 12, 1, 12),
+	pad("3v3", "3v3", -19, 67, 16, 12.5, 2, 6),
+	pad("3v3b", "3v3", 19, 67, 16, 12.5, 2, 6),
+	pad("2v2", "2v2", -36, 67, 12.5, 9, 2, 4),
+	pad("2v2b", "2v2", 36, 67, 12.5, 9, 2, 4),
+	pad("brawl2", "brawl", 0, 81, 16, 11, 1, 12),
 } :: { Pad }
 
 -- Which pad a spot on the ground belongs to, and which side of it (1 = left when facing the gate).

@@ -141,12 +141,14 @@ local function sign(name: string, text: string, tint: Color3, size: number, far:
 	local at = find(name)
 	return if at then Kit.sign(World.kit :: any, at, text, tint, size, far) else nil
 end
-local function padText(id: string): string
-	local s = pads[id]
-	local name = if id == "quick" then say("quick") elseif id == "pc" then say("pc") else Modes.ById[id].name
-	if not s then return name end
-	if s.ends then return say("padSoon", { mode = name, n = math.max(0, math.ceil(s.ends - workspace:GetServerTimeNow())) }) end
-	return say("padCount", { mode = name, got = #s.sides[1] + #s.sides[2], n = if id == "brawl" then s.places else s.places * 2 })
+-- Two lines a child can read from the Bell: what it is, and how many are in or when it starts.
+local function padText(p: Layout.Pad): string
+	local s = pads[p.id]
+	local name = string.upper(if p.mode == "quick" then say("quick") elseif p.mode == "pc" then say("pc") else Modes.ById[p.mode].name)
+	if p.mode == "quick" or p.mode == "pc" then return name end
+	if not s or s.count == 0 then return name .. "\n" .. say("padEmpty") end
+	if s.ends then return name .. "\n" .. say("padSoon", { got = s.count, n = math.max(0, math.ceil(s.ends - workspace:GetServerTimeNow())) }) end
+	return name .. "\n" .. say("padHere", { got = s.count })
 end
 -- On a challenge spot everyone sees how many sets each fighter brings.
 local function setCounts()
@@ -217,7 +219,7 @@ function Nav.open()
 		end)
 	end
 	for _, p in Layout.Pads do
-		local l = sign("Pad_" .. p.id, padText(p.id), if p.id == "quick" then Panel.GO else Ui.PAPER, 2.6, if p.id == "quick" then 110 else 64)
+		local l = sign("Pad_" .. p.id, padText(p), if p.id == "quick" then Panel.GO else Ui.PAPER, if p.sides > 1 or p.places > 1 then 3 else 2, 110)
 		if l then padSigns[p.id] = l end
 	end
 	local turn = 0
@@ -229,7 +231,12 @@ function Nav.open()
 				stations(r.Position)
 				spots(r.Position)
 			end
-			for id, l in padSigns do l.Text = padText(id) end
+			for _, p in Layout.Pads do
+				local l, s = padSigns[p.id], pads[p.id]
+				if not l then continue end
+				l.Text = padText(p)
+				l.TextColor3 = if s and s.ends then Ui.GOLD elseif p.id == "quick" or (s and s.count > 0) then Panel.GO else Ui.PAPER
+			end
 			turn += 1
 			if r and turn % 20 == 1 then
 				setCounts()
