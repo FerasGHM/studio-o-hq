@@ -5,6 +5,7 @@ local Types = require("../api/Types")
 local Skills = require("../content/Skills")
 local Prices = require("../content/Prices")
 local Pay = require("../content/Pay")
+local SetNames = require("../content/Strings/Economy")
 local Profile = require("./Profile")
 local Economy = {}
 type P = Types.Profile
@@ -110,13 +111,16 @@ function Economy.award(p: P, item: string, picks: { string }?): number
 	return back
 end
 
+-- A set's name is a key from the word list in Strings/Economy ("set.<name>"), or "" for none.
 function Economy.saveSet(p: P, slot: number, set: any): boolean
+	local name = set.name or ""
+	if name ~= "" and not SetNames["set." .. name] then return false end
 	if slot < 1 or slot > p.slots or slot > #p.sets + 1 or not Profile.validSet(p, set) then return false end
-	p.sets[slot] = { skills = table.clone(set.skills), ult = set.ult or "", lead = set.lead, name = set.name or "" }
+	p.sets[slot] = { skills = table.clone(set.skills), ult = set.ult or "", lead = set.lead, name = name }
 	return true
 end
 
--- What one finished match pays. Does not change the save: Data.finish does that.
+-- What one finished match pays. Does not change the save: Rewards.match does that.
 -- opts: suggested = the bot level the game suggests; paidRivals = battles today against the
 -- most-met opponent, before this one.
 function Economy.matchPay(p: P, r: Types.Result, opts: { suggested: number?, paidRivals: number? }): number
@@ -134,8 +138,18 @@ function Economy.matchPay(p: P, r: Types.Result, opts: { suggested: number?, pai
 	return math.floor(pay + 0.5)
 end
 
-function Economy.templeOpen(p: P): boolean
-	local played = #p.story.temples
-	return played < 3 and p.fights >= Prices.templeFights[played + 1]
+-- The bot level the game suggests in Versus PC, 1 to 8. It starts from fights played and then follows
+-- results: two wins at or above it raise it by one, two losses at or below it lower it by one, and a
+-- loss cancels a win. Kept with the hidden skill numbers as skill.pc: 3.5 is the middle of level 3.
+function Economy.botLevel(p: P): number
+	local start = if p.fights < 4 then 1 elseif p.fights < 15 then 2 elseif p.fights < 50 then 3 else 4
+	return math.clamp(math.floor(p.skill.pc or start), 1, 8)
+end
+function Economy.learnBot(p: P, level: number, won: boolean)
+	local now = Economy.botLevel(p)
+	local exact = p.skill.pc or now + 0.5
+	if won and level >= now then exact += 0.3 elseif not won and level <= now then exact -= 0.3 end
+	local new = math.clamp(math.floor(exact), 1, 8)
+	p.skill.pc = if new ~= now then new + 0.5 else math.clamp(exact, 1.2, 8.8)
 end
 return Economy
