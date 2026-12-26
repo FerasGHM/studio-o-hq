@@ -300,4 +300,5 @@ L.StormEye = function(c)
 end
 
 for id, look in { TideWhip = "TideWhipAir", Quake = "QuakeAir", Maelstrom = "MaelstromAir", BoulderCharge = "BoulderChargeAir" } do Epic.AIR[id] = look end
+Epic.own() -- the elements' own looks win over the old ones above
 return nil
