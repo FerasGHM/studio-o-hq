@@ -49,7 +49,7 @@ function Anim.push(model: Model, v: Vector3, drop: number, room: number)
 	local r = rigs[model]
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not r or not root or root.Anchored then return end
-	r.lead = Lead.new(root.Position + r.led, v, drop, room, os.clock())
+	r.lead = Lead.new(root.Position + r.led, v, drop + r.led.Y, room, os.clock()) -- the floor is that much further below a body still drawn above itself
 end
 -- The body is where it is: nothing drawn ahead any more.
 function Anim.settle(model: Model)
