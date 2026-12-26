@@ -71,7 +71,7 @@ env.game = { GetService = function(_, name)
 end }
 local function load(path: string, modules: { [string]: Any }): Any
 	local e = table.clone(env)
-	e.script = { Parent = { Parent = { common = { Save = "save", Ui = "ui" }, fx = { Sfx = "sfx" }  } } }
+	e.script = { Parent = { Looks = "dress", Tryon = "tryon", Parent = { common = { Save = "save", Ui = "ui" }, fx = { Sfx = "sfx" }  } } }
 	e.require = function(want: string) return assert(modules[want], want) end
 	return (luau.load(fs.readFile(path), { debugName = path, environment = e }) :: any)()
 end
@@ -84,8 +84,10 @@ local Words = { get = function(key: string, args: Any): string
 	if s == key or string.find(s, "{%w+}") then table.insert(lost, key) end
 	return s
 end }
+local tried: Any = nil
+local Tryon = { can = function(i) return i.look ~= nil and i.look.ready or i.id == "vip" end, open = function(items, at, act, done) tried = { items = items, at = at, act = act, done = done } end, close = function() end, refresh = function() end }
 local Panel = load("src/client/lobby/Panel.luau", { bus = Bus, text = Words, save = Save, ui = Ui, sfx = sfx })
-local Screen = load("src/client/looks/Market.luau", { bus = Bus, net = net, text = Words, looks = Looks, rules = Rules, save = Save, ui = Ui })
+local Screen = load("src/client/looks/Market.luau", { bus = Bus, net = net, text = Words, looks = Looks, rules = Rules, save = Save, ui = Ui, dress = { start = function(lobby) assert(lobby == true) end }, tryon = Tryon })
 
 local function shop(name: string?) Bus.fire("open", "shop", name); settle() end
 local function window(): Any return bare(home):FindFirstChild("Panel") end
@@ -101,6 +103,7 @@ local ROBUX = utf8.char(0xE002) .. " "
 Panel.start()
 Screen.start(Panel)
 for _, i in Rules.Items do i.product = 0 end
+for _, l in Looks.List do l.ready = false end
 shop()
 C.that("before anything is on sale the shop says so", Panel.now() == "shop" and has("Nothing is on sale"))
 for n, i in Rules.Items do i.product = 1000 + n end
@@ -143,6 +146,46 @@ C.that("emotes already paid for can be taken", has("already paid for") and has("
 press("TakePack")
 C.that("without paying again", asked[#asked][2] == "emotes5" and asked[#asked][3][1] == "Stretch")
 save.looks.owed = 0
+
+---------------------------------------------------------------- Trying on, and the wheel
+shop("trail")
+clicks[find("Item_Petals").Try](); settle()
+C.that("a look can be tried on before it is bought", tried ~= nil and tried.items[tried.at].id == "Petals" and Panel.now() == nil)
+local text, press_ = tried.act(tried.items[tried.at])
+press_()
+C.that("and bought from there", string.find(text, ROBUX, 1, true) ~= nil and asked[#asked][2] == "Petals", text)
+tried.done(); settle()
+C.that("the way back leads to the same shelf", Panel.now() == "shop" and find("Item_Petals") ~= nil)
+shop("emote")
+clicks[find("Item_Bow").Try](); settle()
+local all = true
+for _, i in tried.items do if i.look == nil then all = false end end
+C.that("going on to the next look never meets the emote pack", all and tried.items[tried.at].id == "Bow")
+save.looks.owned.Bow = true
+Bus.fire("open", "wheel"); settle()
+C.that("the wheel shows only emotes the player has", find("Wheel_Bow") ~= nil and find("Wheel_Wave") ~= nil and not find("Wheel_Flex"))
+local calls = #asked
+press("Wheel_Bow")
+C.that("a full wheel takes no fifth", #asked == calls and has("The wheel is full"))
+press("Wheel_Wave")
+C.that("taking one off asks the server", asked[#asked][1] == "emotes" and #asked[#asked][2] == 3)
+table.remove(save.looks.emotes, 1)
+Bus.fire("profile", save); press("Wheel_Bow")
+C.that("then there is room", #asked[#asked][2] == 4 and asked[#asked][2][4] == "Bow")
+
+-- The private test version: everything can be worn, nothing counts as bought.
+for _, i in Rules.Items do if i.look then i.product = 0 end end
+save.receipts = nil
+shop("theme")
+local hidden = not find("Item_KoiStream")
+save.tester = { on = true, sets = {} }
+shop("theme")
+C.that("testers see every look, others only what is on sale", hidden and find("Item_KoiStream") ~= nil and find("Item_KoiStream").Go.Text == "Wear")
+C.that("and still have bought nothing", not Rules.bought(save, "KoiStream") and #Rules.missing(save) > 5)
+save.receipts = {}
+C.that("on a server that is not a test one they own nothing", not Rules.owns(save, "KoiStream"))
+save.tester, save.receipts = nil, nil
+shop("essence")
 
 onShop("granted", { item = "Sunbeam", number = 12 })
 C.that("the purchase number is shown", has("Your Sunbeam is No. 12"))

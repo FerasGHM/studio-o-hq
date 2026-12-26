@@ -6,15 +6,19 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Anim = require(script.Parent.Anim)
+local Palette = require(script.Parent.Palette)
 local MoveFx = {}
 
 -- { core, body, dark }
-local INK = {
+local PLAIN = {
 	Fire = { Color3.fromRGB(255, 232, 150), Color3.fromRGB(255, 122, 36), Color3.fromRGB(196, 38, 16) },
 	Water = { Color3.fromRGB(214, 246, 255), Color3.fromRGB(66, 172, 250), Color3.fromRGB(22, 84, 190) },
 	Earth = { Color3.fromRGB(226, 200, 142), Color3.fromRGB(148, 122, 88), Color3.fromRGB(84, 68, 54) },
 	Air = { Color3.fromRGB(255, 255, 255), Color3.fromRGB(190, 232, 226), Color3.fromRGB(120, 176, 178) },
 }
+local INK = Palette.table(function(look, element)
+	return if look == Palette.Base[element] then (PLAIN :: any)[element] else { look.ink[1], look.ink[3], look.ink[4] }
+end)
 local P = "rbxasset://textures/particles/"
 local PUFF = { Fire = P .. "fire_main.dds", Water = P .. "smoke_main.dds", Earth = P .. "smoke_main.dds", Air = P .. "smoke_main.dds" }
 local GLOW = { Fire = 0.75, Water = 0.25, Earth = 0, Air = 0.1 }
@@ -252,6 +256,11 @@ function MoveFx.chips(at: Vector3, color: Color3, n: number, speed: number)
 	end
 end
 
+-- Later, with the theme of the one who does it now.
+local function later(seconds: number, fn: () -> ())
+	local h = Palette.hand
+	task.delay(seconds, function() Palette.with(h and h.model, h and h.element, fn) end)
+end
 local ROCK = Color3.fromRGB(120, 104, 88)
 local DOWN = CFrame.Angles(-math.pi / 2, 0, 0) -- aims a jet at the floor
 local UP = CFrame.Angles(math.pi / 2, 0, 0)
@@ -272,7 +281,7 @@ local LOOK: { [string]: Look } = {
 	end,
 	EmberRush = function(cf)
 		x.jet(cf * CFrame.new(0, -0.6, 1) * CFrame.Angles(0, math.pi, 0), "Fire", 16, 2.2, 40, 12, 0.45) -- exhaust behind
-		for i = 1, 3 do task.delay(i * 0.05, function() ringForward(cf, "Fire", 2 + i * 3, 2.6 - i * 0.4, 0.5, 0.25) end) end
+		for i = 1, 3 do later(i * 0.05, function() ringForward(cf, "Fire", 2 + i * 3, 2.6 - i * 0.4, 0.5, 0.25) end) end
 	end,
 	EmberRushAir = function(_, foot)
 		x.wave(foot * CFrame.new(0, 0.3, -2), "Fire", 1, 9, 1.4, 0.35)
@@ -280,7 +289,7 @@ local LOOK: { [string]: Look } = {
 		x.chips(foot.Position, ROCK, 6, 22)
 	end,
 	FlareBurst = function(cf)
-		for i = 0, 2 do task.delay(i * 0.04, function() x.jet(cf * CFrame.new(0, 0, -2 - i * 2), "Fire", 12, 2.6 + i * 0.7, 62, 20, 0.45) end) end
+		for i = 0, 2 do later(i * 0.04, function() x.jet(cf * CFrame.new(0, 0, -2 - i * 2), "Fire", 12, 2.6 + i * 0.7, 62, 20, 0.45) end) end
 		x.sparks(cf * CFrame.new(0, 0, -2), "Fire", 18, 90, 24)
 	end,
 	FlareBurstAir = function(cf)
@@ -289,12 +298,12 @@ local LOOK: { [string]: Look } = {
 	end,
 	CinderKick = function(cf) x.slash(cf * CFrame.new(0, 0.5, 0) * CFrame.Angles(0, 0, math.pi / 2), "Fire", 4.6, 2.2, 0.34, 0.6) end,
 	CinderKickAir = function(cf)
-		for i = 0, 2 do task.delay(i * 0.07, function() x.slash(cf * CFrame.new(0, -0.2 - i * 0.3, 0) * CFrame.Angles(0, i * 2.1, 0.3), "Fire", 4.4, 1.6, 0.24, 0.2) end) end
+		for i = 0, 2 do later(i * 0.07, function() x.slash(cf * CFrame.new(0, -0.2 - i * 0.3, 0) * CFrame.Angles(0, i * 2.1, 0.3), "Fire", 4.4, 1.6, 0.24, 0.2) end) end
 	end,
 	Firebomb = function(cf) x.jet(cf * CFrame.new(0.5, 0.5, -2), "Fire", 10, 1.6, 26, 26, 0.35) end,
 	Inferno = function(cf, foot)
 		for i = 0, 11 do
-			task.delay(i * 0.05, function()
+			later(i * 0.05, function()
 				x.jet(cf * CFrame.new(0, 0, -2) * CFrame.Angles(0, math.sin(i * 1.3) * 0.35, 0), "Fire", 10, 4.4, 95, 13, 0.55)
 				if i % 3 == 0 then x.sparks(cf * CFrame.new(0, 0, -3), "Fire", 10, 120, 20); ringForward(cf, "Fire", 3 + i, 4 + i * 0.4, 1.2, 0.3) end
 			end)
@@ -340,8 +349,8 @@ local LOOK: { [string]: Look } = {
 	end,
 	GreatWave = function(cf, foot)
 		x.surge(foot, "Water", 26, 13, 38, 0.95)
-		task.delay(0.12, function() x.surge(foot * CFrame.new(0, 0, 3), "Water", 20, 8, 34, 0.9) end)
-		for i = 1, 5 do task.delay(i * 0.12, function() x.sparks(foot * CFrame.new(math.random(-9, 9), 7, -i * 7) * CFrame.Angles(0.5, 0, 0), "Water", 14, 50, 45, 110) end) end
+		later(0.12, function() x.surge(foot * CFrame.new(0, 0, 3), "Water", 20, 8, 34, 0.9) end)
+		for i = 1, 5 do later(i * 0.12, function() x.sparks(foot * CFrame.new(math.random(-9, 9), 7, -i * 7) * CFrame.Angles(0.5, 0, 0), "Water", 14, 50, 45, 110) end) end
 	end,
 
 	EarthStrike1 = function(_, foot) x.chips((foot * CFrame.new(0, 0.2, -3)).Position, ROCK, 5, 16) end,
@@ -361,7 +370,7 @@ local LOOK: { [string]: Look } = {
 	Quake = function(_, foot)
 		-- Three rings of rock run outward.
 		for ring = 1, 3 do
-			task.delay((ring - 1) * 0.07, function()
+			later((ring - 1) * 0.07, function()
 				local n = 4 + ring * 3
 				for i = 1, n do
 					local a = i / n * math.pi * 2 + ring
@@ -381,7 +390,7 @@ local LOOK: { [string]: Look } = {
 	Upheaval = function(_, foot)
 		-- Rows of huge teeth race out in every direction.
 		for ring = 1, 5 do
-			task.delay((ring - 1) * 0.06, function()
+			later((ring - 1) * 0.06, function()
 				local n = 5 + ring * 2
 				for i = 1, n do
 					local a = i / n * math.pi * 2 + ring * 0.5
@@ -396,10 +405,10 @@ local LOOK: { [string]: Look } = {
 
 	AirStrike1 = function(cf) x.slash(cf * CFrame.new(0, 0.6, -0.8) * CFrame.Angles(0, 0, 1.3), "Air", 2.8, 0.7, 0.2) end,
 	AirStrike2 = function(cf) x.slash(cf * CFrame.new(0, 0.6, -0.5), "Air", 3.2, 0.7, 0.22) end,
-	AirStrike3 = function(cf) ringForward(cf, "Air", 3, 2.2, 0.35, 0.2); task.delay(0.05, function() ringForward(cf, "Air", 4.4, 3, 0.35, 0.22) end) end,
+	AirStrike3 = function(cf) ringForward(cf, "Air", 3, 2.2, 0.35, 0.2); later(0.05, function() ringForward(cf, "Air", 4.4, 3, 0.35, 0.22) end) end,
 	AirStrike4 = function(cf, foot) x.slash(cf * CFrame.new(0, 1, -0.6) * CFrame.Angles(0, 0, 1.57), "Air", 4, 1, 0.3); x.whirl((foot * CFrame.new(0, 0, -3.5)).Position, "Air", 2.6, 7, 0.4, 4) end,
 	GustPalm = function(cf)
-		for i = 0, 3 do task.delay(i * 0.04, function() ringForward(cf, "Air", 2.5 + i * 3, 1.8 + i * 1.1, 0.5, 0.26) end) end
+		for i = 0, 3 do later(i * 0.04, function() ringForward(cf, "Air", 2.5 + i * 3, 1.8 + i * 1.1, 0.5, 0.26) end) end
 		x.sparks(cf * CFrame.new(0, 0, -2), "Air", 20, 110, 16, 0)
 	end,
 	Cyclone = function(_, foot) x.whirl((foot * CFrame.new(0, 0, -5)).Position, "Air", 5, 11, 0.7, 8) end,
@@ -409,7 +418,7 @@ local LOOK: { [string]: Look } = {
 		local at = (foot * CFrame.new(0, 0, -8)).Position
 		x.whirl(at, "Air", 9.5, 22, 1.3, 14)
 		x.whirl(at, "Air", 6, 28, 1.3, 8)
-		for i = 0, 3 do task.delay(i * 0.2, function() x.wave(CFrame.new(at + Vector3.new(0, 0.5, 0)), "Air", 17, 3, 0.8, 0.4) end) end
+		for i = 0, 3 do later(i * 0.2, function() x.wave(CFrame.new(at + Vector3.new(0, 0.5, 0)), "Air", 17, 3, 0.8, 0.4) end) end
 	end,
 }
 local AIR: { [string]: string } = { EmberRush = "EmberRushAir", FlareBurst = "FlareBurstAir", CinderKick = "CinderKickAir", TideWhip = "TideWhipAir", Quake = "QuakeAir" }
@@ -440,7 +449,7 @@ end
 -- An ultimate gathering: rings close in on the user.
 function MoveFx.gather(root: BasePart, el: string, time: number)
 	for i = 0, 3 do
-		task.delay(i * time / 5, function()
+		later(i * time / 5, function()
 			if root.Parent then x.wave(CFrame.new(root.Position + Vector3.new(0, -2.4 + i * 1.4, 0)), el, 10 - i, 1, 0.9, time / 2.5) end
 		end)
 	end
