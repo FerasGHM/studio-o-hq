@@ -4,7 +4,6 @@
 -- to its own players' share, so the game stays under the limit at any size. When there is too much
 -- the most important goes first, the rest waits, and the least important is let go and counted.
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Events = require(Shared.api.Events)
 local Pay = require(Shared.content.Pay)
@@ -36,8 +35,8 @@ local function send(w: Waiting)
 	local r, p = w.row, w.p
 	Analytics.calls += 1
 	Analytics.sent[r.name] = (Analytics.sent[r.name] or 0) + 1
-	if RunService:IsStudio() then return end -- Roblox takes events from published games only
 	local good, err = pcall(function()
+		if game:GetService("RunService"):IsStudio() then return end -- Roblox takes events from published games only
 		local AnalyticsService = game:GetService("AnalyticsService")
 		if r.kind == "step" then AnalyticsService:LogFunnelStepEvent(p, Measure.Milestones[r.name], nil :: any, 2, Measure.Milestones[r.name])
 		elseif r.kind == "start" then AnalyticsService:LogFunnelStepEvent(p, r.text[1], nil :: any, 1, "Joined")

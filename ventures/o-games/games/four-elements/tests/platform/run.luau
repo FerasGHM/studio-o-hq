@@ -18,6 +18,8 @@ do
 	C.that("every kind of number can be changed", #bad == 0, table.concat(bad, "; "))
 	F.apply(modes, numbers)
 	C.that("a change lands in the table the game reads", g.Pay.win == 180 and g.load("src/shared/content/Prices").elements[2] == 7000 and g.Skills.ById.Quake.set.damage == 16 and g.load("src/shared/content/Modes").ById.duel.seconds == 90 and g.load("src/shared/content/Guardians/Scaling").Legend.health[3] == 1.6 and not g.Config.on("brawl") and g.Config.on("duel"))
+	local Moves = g.load("src/shared/rules/Moves")
+	if Moves.refresh then C.that("the moves in a fight follow", Moves.ById.Quake.damage == 16, Moves.ById.Quake.damage) end -- arrives with stream 1
 	F.apply(F.check(nil, { ["Pay.win"] = 220 }))
 	C.that("a number taken off the list goes back to the released one", g.Pay.win == 220 and g.Skills.ById.Quake.set.damage == 17 and g.Config.on("brawl"))
 	F.apply(F.check(nil, { ["Pay.win"] = 800 }))
@@ -233,7 +235,7 @@ do -- far more events than Roblox accepts
 	C.that("important events are never the ones let go", g.Analytics.sent.chapter_start == 10 and not g.Analytics.lost.chapter_start and g.Analytics.lost.performance > 1000)
 	local warned = #g.warnings
 	g.Analytics.log(ps[1], "chapter_start", { chaptr = "Fire1" })
-	g.Analytics.log(ps[1], "queue_wait", { mode = "duel", seconds = 0 / 0, with = "bots" })
+	g.Analytics.log(ps[1], "queue_wait", { mode = "duel", seconds = 0 / 0 })
 	C.that("a wrong field name or number is pointed out", #g.warnings == warned + 2)
 	C.that("an unlisted event is an error", not pcall(g.Analytics.log, ps[1], "made_up"))
 end

@@ -23,7 +23,7 @@ Other streams call:
 - `Analytics.match(player, save, result)` once per player where the match is paid (`Data.finish`). It gives match length and results, and pick and win rate per skill.
 - `Analytics.log(player, "chapter_start", { chapter = "Fire1" })` and the like, for story, Guardian Fights, shop views and queue waits.
 
-Do not log Essence; it would be counted twice.
+Milestones and Essence are read from the save. Calls that report them again are accepted and ignored.
 
 ## Checks on what devices send
 A fight host uses the returned position in the rules:

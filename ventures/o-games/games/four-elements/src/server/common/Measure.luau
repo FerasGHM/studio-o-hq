@@ -6,7 +6,7 @@
 --     chapter_start / _clear / _fail   { chapter, seconds?, tries? }
 --     guardian_start / _clear / _fail  { guardian, level, players, seconds? }
 --     shop_view / shop_buy             { item, robux? }
---     queue_wait                       { mode, seconds, with = "players" | "bots" }
+--     queue_wait                       { mode, seconds, with? = "players" | "bots" }
 --   Everything else is logged by the platform itself; fromSave = read from the player's save, and a
 --   call from elsewhere is accepted and ignored.
 local Measure = {}
@@ -39,7 +39,7 @@ Measure.Events = {
 	shop_view = { kind = "shop", rank = 3, text = { "item" } }, shop_buy = { kind = "shop", rank = 1, text = { "item", "robux" }, optional = opt("robux") },
 	performance = { kind = "count", rank = 4, value = "slow", text = { "device", "usual", "ping" } },
 	input_dropped = { kind = "count", rank = 4, value = "times", text = { "remote", "why" } },
-	queue_wait = { kind = "count", rank = 2, value = "seconds", text = { "mode", "with" } },
+	queue_wait = { kind = "count", rank = 2, value = "seconds", text = { "mode", "with" }, optional = opt("with") },
 } :: { [string]: Spec }
 
 -- The first-visit milestones. Each is a funnel of its own from "Joined": in one long funnel Roblox

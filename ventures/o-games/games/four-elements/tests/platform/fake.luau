@@ -213,6 +213,7 @@ function Fake.new(opts)
 		for _, n in fs.readDir(path) do
 			local full = path .. "/" .. n
 			if fs.isDir(full) then folder(full, n, f)
+			elseif n == "init.luau" then rawset(f, "file", path .. "/init") -- the folder itself is a script
 			elseif string.match(n, "%.luau$") then
 				local s = make("ModuleScript", string.match(n, "^([^%.]+)"))
 				rawset(s, "file", string.sub(full, 1, -6))
