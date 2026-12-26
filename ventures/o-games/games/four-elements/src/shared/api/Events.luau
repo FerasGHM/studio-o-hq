@@ -5,7 +5,7 @@ local Events = {}
 -- Events a Fight step returns; the server sends them on Net.Events and Show.luau plays them.
 -- id = the fighter it happens to, from = the fighter who caused it. Fields marked ? may be nil.
 Events.FIGHT = {
-	impulse = "id x y z set", -- velocity for a body; the client that owns the body applies it
+	impulse = "id x y z set from? pull?", -- velocity for a body; the client that owns the body applies it. from: whose blow it was, nil = its own movement; pull: it draws the body towards `from`
 	move = "id move name element startup active recovery air",
 	reaction = "id element x z radius counts",
 	hit = "id from move element damage combo heavy stun lift down launch slam air",
