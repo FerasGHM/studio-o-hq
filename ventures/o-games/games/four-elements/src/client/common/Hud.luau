@@ -416,7 +416,10 @@ function Hud.clear(): (number, number, boolean)
 end
 -- For whoever writes in the strip under the bars, in points of this screen: where the bars end, and the left edge of the
 -- first button that reaches above `bottom`.
-function Hud.under(): number return if gui then ref.me.ult.Parent.Position.Y.Offset + ref.me.ult.Parent.Size.Y.Offset + ref.top.Position.Y.Offset else 0 end
+function Hud.under(): number
+	local last = gui and ref.me.ult.Parent -- none once Roblox has cleared the screen of somebody who leaves
+	return if last then last.Position.Y.Offset + last.Size.Y.Offset + ref.top.Position.Y.Offset else 0
+end
 function Hud.free(bottom: number): number
 	local g = gui
 	if not g then return workspace.CurrentCamera.ViewportSize.X end
