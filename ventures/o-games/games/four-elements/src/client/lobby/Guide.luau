@@ -12,6 +12,7 @@ local Save = require(Client.common.Save)
 local Ui = require(Client.common.Ui)
 local Home = require(script.Parent.Home)
 local Panel = require(script.Parent.Panel)
+local School = require(script.Parent.School)
 local World = require(script.Parent.World)
 local Plaza = require(script.Parent.world.Plaza)
 local Guide = {}
@@ -36,7 +37,16 @@ function Guide.spawn(d: any): CFrame
 	return CFrame.lookAt(at, at + Vector3.new(w.x, 0, w.z))
 end
 
+-- First the guide, for everyone who has not seen it; then the third skill.
 function Guide.start()
+	local d = Save.data()
+	if d.settings.guided or d.fights >= Home.NEW then Guide.skill(); return end
+	Home.speak(Layout.Temples[d.start].mentor, Ui.TINT[d.start], say("schoolOffer"), {
+		{ text = say("showMe"), main = true, fn = function() School.start(if d.learned.fight or d.story.done.Prologue then "short" else "full", Guide.skill) end },
+		{ text = say("skip"), fn = function() Home.hush(); School.seen(); Guide.skill() end },
+	})
+end
+function Guide.skill()
 	local d = Save.data()
 	local id = Guide.third(d)
 	if not id then

@@ -1,6 +1,7 @@
 --!strict
--- Play: Quick Match in the mode played last, and Versus PC with its eight levels and the still dummy.
+-- Play: tap a way to fight and it starts. Versus PC and the Guardian Fights are one tap further.
 local Shared = game:GetService("ReplicatedStorage").Shared
+local Bus = require(Shared.api.Bus)
 local Arenas = require(Shared.content.Arenas)
 local Modes = require(Shared.content.Modes)
 local Text = require(Shared.api.Text)
@@ -11,58 +12,69 @@ local Play = {}
 local say = Panel.say
 Play.Modes = { "duel", "2v2", "3v3", "brawl" }
 local TINT: { [string]: Color3 } = { duel = Ui.TINT.Fire, ["2v2"] = Ui.TINT.Water, ["3v3"] = Ui.TINT.Earth, brawl = Ui.TINT.Air }
-local chosen: string? = nil
-local level: number? = nil
+local RED = Color3.fromRGB(255, 92, 92)
 local arena = 0 -- 0 = any
 
-function Play.mode(): string
-	local d = Save.data()
-	local last = chosen or (d and d.settings.mode)
-	return if last and table.find(Play.Modes, last) then last else "duel"
-end
-function Play.find(mode: string)
-	if Save.call("play", mode) == true then Panel.close() else Panel.redraw() end
+-- One dot per fighter: how big the fight is, without reading.
+local function people(c: Instance, id: string, tint: Color3)
+	local function dots(x: number, n: number, color: Color3)
+		for i = 1, n do
+			local at = UDim2.fromOffset(x + (i - 1) * 22, 74)
+			Ui.round(Ui.make("Frame", c, { Position = at, Size = UDim2.fromOffset(14, 14), BackgroundColor3 = color }), 7)
+			Ui.round(Ui.make("Frame", c, { Position = at + UDim2.fromOffset(-2, 17), Size = UDim2.fromOffset(18, 16), BackgroundColor3 = color }), 7)
+		end
+	end
+	if id == "brawl" then dots(22, 8, tint); return end
+	local n = Modes.ById[id].size
+	dots(22, n, Ui.TINT.Water)
+	Panel.heading(c, "VS", 18, Ui.MUTE, { Position = UDim2.fromOffset(28 + n * 22, 80), Size = UDim2.fromOffset(34, 22) })
+	dots(70 + n * 22, n, RED)
 end
 
-function Play.draw(body: Frame, args: any)
-	local d = Save.data()
-	local mode = Play.mode()
-	local left = Ui.make("Frame", body, { BackgroundTransparency = 1, Size = UDim2.new(0, 580, 1, 0) })
-	Panel.heading(left, say("quick"), 24)
-	Panel.words(left, say("quickSays"), 17, Ui.MUTE, { Position = UDim2.fromOffset(0, 32), Size = UDim2.new(1, 0, 0, 24) })
+function Play.draw(body: Frame)
 	for i, id in Play.Modes do
-		local m, on = Modes.ById[id], id == mode
-		local c = Panel.card(left, TINT[id], on, function() chosen = id; Panel.redraw() end)
+		local c = Panel.card(body, TINT[id], true, function()
+			if Save.call("play", id) == true then Panel.close() else Panel.redraw() end
+		end)
 		c.Name = "Mode_" .. id
-		c.Position, c.Size = UDim2.fromOffset((i - 1) % 2 * 294, 66 + (i - 1) // 2 * 142), UDim2.fromOffset(284, 132)
-		Panel.heading(c, m.name, 27, TINT[id], { Position = UDim2.fromOffset(18, 12) })
-		Panel.words(c, say("mode_" .. id), 17, Ui.PAPER, { Position = UDim2.fromOffset(18, 50), Size = UDim2.new(1, -36, 0, 70) })
+		c.Position, c.Size = UDim2.fromOffset((i - 1) % 2 * 298, (i - 1) // 2 * 198), UDim2.fromOffset(286, 186)
+		Panel.heading(c, Modes.ById[id].name, 32, TINT[id], { Position = UDim2.fromOffset(20, 16), Size = UDim2.new(1, -30, 0, 40) })
+		people(c, id, TINT[id])
+		Panel.words(c, say("mode_" .. id), 18, Ui.PAPER, { Position = UDim2.fromOffset(20, 124), Size = UDim2.new(1, -34, 0, 50) })
 	end
-	local go = Panel.button(left, say("find"), Panel.GO, 578, 84, function() Play.find(mode) end)
-	go.Name, go.Position, go.TextSize = "Find", UDim2.fromOffset(0, 384), 32
+	local friends = Panel.button(body, say("withFriends"), Ui.TINT.Water, 584, 72, function() Bus.fire("open", "party") end, true)
+	friends.Name, friends.Position, friends.TextSize = "Friends", UDim2.fromOffset(0, 398), 24
+	for i, x in { { "versus", Ui.GOLD, "pc", "pcSays" }, { "guardians", RED, "screen_guardians", "door_guardians" } } :: { { any } } do
+		local c = Panel.card(body, x[2], true, function() Bus.fire("open", x[1]) end)
+		c.Name = "Open_" .. x[1]
+		c.Position, c.Size = UDim2.fromOffset(612, (i - 1) * 242), UDim2.fromOffset(336, 228)
+		Panel.heading(c, say(x[3]), 32, x[2], { Position = UDim2.fromOffset(20, 40), Size = UDim2.new(1, -30, 0, 40) })
+		Panel.words(c, say(x[4]), 20, Ui.PAPER, { Position = UDim2.fromOffset(20, 92), Size = UDim2.new(1, -40, 0, 100) })
+	end
+end
 
-	local right = Panel.card(body, Ui.GOLD, args == "pc")
-	right.Position, right.Size = UDim2.new(1, -352, 0, 0), UDim2.new(0, 352, 1, -8)
-	Panel.pad(right, 18)
-	Panel.heading(right, say("pc"), 24, Ui.GOLD)
-	local best = d.botLevel or 1 -- the server works it out
-	local at = level or best
-	Panel.words(right, if at == 0 then say("dummySays") elseif at < best then say("pcEasy") else say("pcSays"), 17, Ui.MUTE, { Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 0, 68) })
-	for n = 0, 8 do
-		local b = Panel.button(right, if n == 0 then say("dummy") else tostring(n), if n == at then Ui.GOLD else Ui.INK, if n == 0 then 312 else 72, 54, function() level = n; Panel.redraw() end)
-		b.Name = "Level" .. n
-		b.Position = if n == 0 then UDim2.fromOffset(0, 230) else UDim2.fromOffset((n - 1) % 4 * 80, 108 + (n - 1) // 4 * 61)
-		if n ~= at then b.TextColor3 = if n == best then Ui.GOLD else Ui.PAPER; Ui.line(b, if n == best then Ui.GOLD else Ui.MUTE, 1.5) end
-	end
+-- Versus PC: the level that suits the player is one big button; the others start with one tap too.
+Play.Versus = {}
+function Play.Versus.draw(body: Frame)
 	local ready = {} :: { Arenas.Arena }
 	for _, a in Arenas do if a.ready and table.find(a.modes, "pc") then table.insert(ready, a) end end
 	if arena > #ready then arena = 0 end
-	if #ready > 1 then
-		Panel.button(right, say("arena", { name = if arena == 0 then say("anyArena") else ready[arena].name }), Ui.PAPER, 312, 48, function() arena = (arena + 1) % (#ready + 1); Panel.redraw() end, true).Position = UDim2.fromOffset(0, 298)
+	local function fight(level: number)
+		if Save.call("pc", level, if arena > 0 then ready[arena].id else nil) == true then Panel.close() else Panel.tell(Text.get("queue.why_travel")) end
 	end
-	local start = Panel.button(right, if at == 0 then say("practise") else say("fightPc", { n = at }), Ui.GOLD, 312, 70, function()
-		if Save.call("pc", at, if arena > 0 then ready[arena].id else nil) == true then Panel.close() else Panel.tell(Text.get("queue.why_travel")) end
-	end)
-	start.Name, start.AnchorPoint, start.Position, start.TextSize = "StartPc", Vector2.new(0, 1), UDim2.fromScale(0, 1), 24
+	local best = Save.data().botLevel or 1 -- the server works it out
+	local go = Panel.button(body, say("fightPc", { n = best }), Panel.GO, 948, 112, function() fight(best) end)
+	go.Name, go.TextSize = "StartPc", 38
+	Panel.words(body, say("pcLevels"), 21, Ui.PAPER, { Position = UDim2.fromOffset(0, 134), Size = UDim2.new(1, 0, 0, 28) })
+	for n = 1, 8 do
+		local b = Panel.button(body, tostring(n), if n == best then Panel.GO else Ui.GOLD, 228, 78, function() fight(n) end, true)
+		b.Name, b.TextSize, b.Position = "Level" .. n, 34, UDim2.fromOffset((n - 1) % 4 * 240, 172 + (n - 1) // 4 * 90)
+	end
+	local dummy = Panel.button(body, say("dummy"), Ui.PAPER, 468, 84, function() fight(0) end, true)
+	dummy.Name, dummy.TextSize, dummy.Position = "Level0", 23, UDim2.fromOffset(0, 372)
+	if #ready > 1 then
+		local b = Panel.button(body, say("arena", { name = if arena == 0 then say("anyArena") else ready[arena].name }), Ui.PAPER, 468, 84, function() arena = (arena + 1) % (#ready + 1); Panel.redraw() end, true)
+		b.Name, b.TextSize, b.Position = "Arena", 23, UDim2.fromOffset(480, 372)
+	end
 end
 return Play

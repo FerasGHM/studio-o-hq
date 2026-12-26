@@ -23,6 +23,7 @@ local frame: Frame? = nil
 local open: string? = nil
 local args: any = nil
 local note: string? = nil
+local path: { { any } } = {} -- the screens behind this one, for the arrow back
 
 function Panel.say(key: string, more: { [string]: any }?): string return Text.get("lobby." .. key, more) end
 local say = Panel.say
@@ -168,7 +169,11 @@ function Panel.redraw()
 	Ui.round(f, 20)
 	Ui.line(f, Ui.GOLD, 2).Transparency = 0.5
 	Panel.scale(f, Panel.WIDTH + 30, Panel.HEIGHT + 8)
-	Panel.heading(f, say("screen_" .. name), 32, nil, { Position = UDim2.fromOffset(26, 10), Size = UDim2.fromOffset(500, 48) })
+	if #path > 0 then
+		local b = Panel.button(f, "<", Ui.GOLD, 58, 50, Panel.back)
+		b.Name, b.Position, b.TextSize = "PageBack", UDim2.fromOffset(20, 9), 30
+	end
+	Panel.heading(f, say("screen_" .. name), 32, nil, { Position = UDim2.fromOffset(if #path > 0 then 94 else 26, 10), Size = UDim2.fromOffset(500, 48) })
 	local purse = Ui.make("Frame", f, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -94, 0, 12), Size = UDim2.fromOffset(190, 44), BackgroundColor3 = Panel.DEEP })
 	Ui.round(purse, 22)
 	Ui.round(Ui.make("Frame", purse, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(24, 22), Size = UDim2.fromOffset(16, 16), Rotation = 45, BackgroundColor3 = Ui.GOLD }), 4)
@@ -194,11 +199,19 @@ function Panel.open(name: string, more: any)
 		back.Activated:Connect(function() Panel.close() end)
 		TweenService:Create(back, TweenInfo.new(0.15), { BackgroundTransparency = 0.45 }):Play()
 	end
+	if open and open ~= name then table.insert(path, { open, args }) end
 	open, args, note, asking = name, more, nil, nil
 	if frame then frame:Destroy(); frame = nil end
 	Panel.redraw()
 end
+function Panel.back()
+	local last = table.remove(path)
+	if not last then Panel.close(); return end
+	open = nil
+	Panel.open(last[1], last[2])
+end
 function Panel.close()
+	table.clear(path)
 	local was = open
 	if not was then return end
 	open, args, note, asking = nil, nil, nil, nil

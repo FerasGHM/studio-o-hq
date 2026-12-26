@@ -7,7 +7,7 @@ local Profile = require(Shared.economy.Profile)
 local Actions = require(script.Parent.Actions)
 local Data = require(script.Parent.Data)
 local Saves = {}
-local SETTINGS = { music = "boolean", sound = "boolean", motion = "boolean", flashes = "boolean", standardLooks = "boolean", quality = "number", controls = "number" }
+local SETTINGS = { music = "boolean", sound = "boolean", motion = "boolean", flashes = "boolean", standardLooks = "boolean", guided = "boolean", quality = "number", controls = "number" }
 
 -- `inFight` tells whether the player is in a fight now; saves are not changed during one.
 function Saves.start(inFight: (Player) -> boolean)

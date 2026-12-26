@@ -7,6 +7,9 @@ Lesson.__index = Lesson
 Lesson.Steps = {
 	fight = { "move", "strike", "guard", "dash", "skill", "react" },
 	swap = { "swap" },
+	-- The guide in the lobby: all of it from the menu, or only what the first fight has not taught.
+	guide = { "move", "strike", "guard", "skill", "ult", "swap", "escape" },
+	rest = { "ult", "swap", "escape" },
 }
 Lesson.NoReaction = { "move", "strike", "guard", "dash", "skill" }
 Lesson.WALK = 14 -- studs to walk
@@ -102,11 +105,13 @@ function Lesson.step(self: Lesson, fight: any, events: { any }, input: any, dt: 
 		self.got = 0
 		local step = self.steps[self.at]
 		if not step then return finish(self, fight) end
-		self.brain.drill = if step == "guard" then "jab" else "stand"
+		self.brain.drill = if step == "guard" then "jab" elseif step == "escape" then "combo" else "stand"
 		self.lay = 0
 		self.x, self.z = me.x, me.z
 		me.energy = 100
 		if step == "dash" then me.dashCd = 0 end
+		if step == "ult" then me.ult = 100 end
+		if step == "escape" then me.escapeCd = 0 end
 		if step == "skill" or step == "react" then table.clear(me.cds) end
 		return message(self, fight)
 	end
@@ -139,6 +144,8 @@ function Lesson.step(self: Lesson, fight: any, events: { any }, input: any, dt: 
 		elseif step == "guard" and (e.type == "blocked" or e.type == "perfect") and e.id == self.me then done = true
 		elseif step == "dash" and (e.type == "dash" or e.type == "escape") and e.id == self.me then done = true
 		elseif step == "swap" and e.type == "swap" and e.id == self.me then done = true
+		elseif step == "ult" and e.type == "move" and e.id == self.me and Moves.ById[e.move] and Moves.ById[e.move].ultimate then done = true
+		elseif step == "escape" and e.type == "escape" and e.id == self.me then done = true
 		elseif step == "skill" and e.type == "move" and e.id == self.me and Moves.ById[e.move] then done = true
 		elseif step == "react" and e.type == "reaction" and e.id == self.me then
 			for _, name in GROUND[e.element].want do if e.counts[name] then done = true end end

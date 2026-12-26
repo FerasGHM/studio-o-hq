@@ -6,25 +6,32 @@ return {
 	tryAgain = "That did not work. Please try again.", notOpen = "This is not open yet.",
 
 	-- Names of the screens, and one line for each door of the menu
-	screen_menu = "Menu", screen_play = "Play", screen_sets = "Sets", screen_skills = "Skills", screen_story = "Story", screen_guardians = "Guardians", screen_shop = "Shop",
-	screen_quests = "Daily quests", screen_profile = "Profile", screen_settings = "Settings", screen_party = "Party", screen_emotes = "Emotes",
-	door_play = "Find a battle now", door_sets = "Choose what you fight with", door_skills = "Try and buy new moves", door_story = "Wake the silent temples",
-	door_guardians = "Fight a giant, alone or with friends", door_shop = "Looks, Essence and VIP", door_quests = "Three a day", door_profile = "Your record and your looks", door_settings = "Sound, camera and effects",
+	menu_play = "FIGHT", menu_story = "STORY", menu_sets = "POWERS", menu_shop = "SHOP", menu_how = "HOW TO PLAY", menu_more = "MORE",
+	menu_quests = "Daily quests", menu_profile = "Profile", menu_party = "Friends", menu_emotes = "Emotes", menu_settings = "Settings",
+	door_how = "Learn it in a minute", door_more = "Quests, friends and more", door_party = "Fight side by side", door_emotes = "Wave, clap, dance",
+	screen_more = "More", screen_versus = "Versus PC", powers = "POWERS", moreSkills = "GET MORE SKILLS", withFriends = "PLAY WITH FRIENDS", pcLevels = "Or tap a level. 1 is easy, 8 is very hard.",
+	schoolOffer = "Welcome! Shall I show you how to fight? It takes one minute.", showMe = "SHOW ME", skip = "SKIP", goOn = "OK",
+	schoolDone = "Well done! To fight, press PLAY or step on a coloured spot. To change your skills, press POWERS.",
+	schoolSkipped = "To fight, press PLAY or step on a coloured spot. To change your skills, press POWERS. You can learn more in the MENU.",
+	screen_menu = "Menu", screen_play = "Tap to fight", screen_sets = "Powers", screen_skills = "Skills", screen_story = "Story", screen_guardians = "Guardians", screen_shop = "Shop",
+	screen_quests = "Daily quests", screen_profile = "Profile", screen_settings = "Settings", screen_party = "Friends", screen_emotes = "Emotes",
+	door_play = "Find a battle now", door_sets = "Choose what you fight with", door_story = "Wake the silent temples",
+	door_guardians = "Fight a giant, alone or with friends", door_shop = "Looks, Essence and VIP", door_profile = "Your record and your looks", door_settings = "Sound, camera and effects",
 
 	-- Always on the screen
 	menu = "MENU", play = "PLAY", party = "PARTY", partyN = "PARTY {n}", emote = "EMOTE", of = "{got} / {n}", yours = "Yours", try = "TRY",
 	travelling = "Battle found! Taking you there", searching = "Looking for {mode}   {time}", cancel = "CANCEL",
-	padEmpty = "Step here", padHere = "{got} here", padSoon = "{got} in, starts in {n}", spotWaits = "{mode}: you are in!", spotStarts = "{mode}: {got} in. Starts in {n}", oneSet = "1 set", twoSets = "2 sets",
+	padEmpty = "Step here", spotWaits = "{mode}: you are in!", spotStarts = "{mode}: {got} in. Starts in {n}", oneSet = "1 set", twoSets = "2 sets",
 	invitedBy = "{name} invites you to their party", join = "JOIN", no = "NOT NOW",
 	welcome = "Press the green PLAY button for your first battle", bell = "{name} has woken every temple!",
 	screen_pick = "New element", pickWon = "{element} is yours. Keep 2 of these 3 skills   ({n} / 2)", pickWonSays = "The third one can be bought later at the Altar of Skills.", keep = "KEEP THESE",
 	buy = "BUY {n}", sure = "Sure? {n}",
 
 	-- Play
-	quick = "Quick Match", quickSays = "The game finds players like you. Friends in your party come along.", find = "FIND A BATTLE",
+	quick = "Quick Match", 
 	mode_duel = "One against one. Two rounds win it.", mode_2v2 = "You and one teammate against two others.", mode_3v3 = "Three on each side. Stay close to your team.", mode_brawl = "Everyone for themselves. Come and go as you like.",
-	pc = "Versus PC", pcSays = "Starts at once. The gold number suits you best.", pcEasy = "Starts at once. Levels below the gold number pay less.", dummySays = "A dummy that stands still. Nothing is won or lost.",
-	dummy = "STILL DUMMY", arena = "Arena: {name}", anyArena = "Any", practise = "PRACTISE", fightPc = "FIGHT LEVEL {n}",
+	pc = "Versus PC", pcSays = "Fight the computer. Starts at once.", 
+	dummy = "STILL DUMMY", arena = "Arena: {name}", anyArena = "Any", fightPc = "FIGHT LEVEL {n}",
 
 	-- Sets and skills
 	setN = "Set {n}", secondSet = "Second set: {n}", needSkill = "A set needs at least one skill.", ultimate = "Ultimate", skillN = "Skill {n}", empty = "Empty", strikes = "Strikes: {element}", rename = "NEXT NAME",

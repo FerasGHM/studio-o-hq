@@ -14,6 +14,7 @@ function World.new(R, o)
 	o = o or {}
 	local w = R.new({ touch = o.touch, view = o.view })
 	w.called = {}
+	if o.touch then w.game:GetService("UserInputService").PreferredInput = w.env.Enum.PreferredInput.Touch end
 	-- Effects: only what the lobby asks them.
 	w.fake["client/fx/Sfx"] = quietly()
 	w.hits = 0

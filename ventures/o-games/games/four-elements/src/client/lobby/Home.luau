@@ -100,7 +100,7 @@ local function status(text: string?, buttons: { { any } }?)
 	ref.statusText.Text = text
 	for _, c in ref.statusRow:GetChildren() do if c:IsA("GuiButton") then c:Destroy() end end
 	for i, b in buttons or {} do
-		local x = Panel.button(ref.statusRow, b[1], b[2], 176, 46, b[3], b[2] ~= Panel.GO)
+		local x = Panel.button(ref.statusRow, b[1], b[2], 250, 46, b[3], b[2] ~= Panel.GO)
 		x.Name, x.LayoutOrder, x.TextSize = b[4], i, 17
 	end
 	ref.statusText.Size = UDim2.new(1, -24, 0, if buttons and #buttons > 0 then 44 else 60)
@@ -130,6 +130,7 @@ local function refresh(force: boolean?)
 	end
 	local key = tostring(travelling) .. (if seek then seek.mode else "") .. (if pad then pad.pad .. tostring(pad.offer) .. tostring(pad.pressed) .. tostring(pad.ends ~= nil) .. pad.count else "")
 	if key ~= shown or force then shown = key; status(text, buttons) elseif text then ref.statusText.Text = text end
+	ref.left.Visible = not ref.quiet
 	ref.play.Visible = not (seek or pad or travelling or ref.quiet)
 end
 
@@ -146,7 +147,6 @@ local function onQueue(kind: string, info: any)
 		pad = if info.on then info else nil
 	elseif kind == "party" then
 		Party.members = info.members or {}
-		ref.party.Text = if #Party.members > 1 then say("partyN", { n = #Party.members }) else say("party")
 		if ref.invite then ref.invite:Destroy(); ref.invite = nil end
 		if info.from then
 			local f = Ui.make("Frame", gui, { Name = "Invite", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 190), Size = UDim2.fromOffset(520, 120), BackgroundColor3 = Ui.PANEL })
@@ -161,7 +161,7 @@ local function onQueue(kind: string, info: any)
 			Panel.button(r, say("no"), Ui.PAPER, 190, 48, shut, true)
 			task.delay(20, function() if f.Parent then shut() end end)
 		end
-		if Panel.now() == "party" then Panel.redraw() end
+		if Panel.now() == "party" or Panel.now() == "more" then Panel.redraw() end
 	end
 	refresh()
 end
@@ -170,7 +170,7 @@ local function save()
 	local d = Save.data()
 	if not d then return end
 	ref.essence.Text = Panel.money(d.essence)
-	ref.test.Visible = d.tester ~= nil
+	ref.powers.Text = say(if d.tester then "testOpen" else "powers")
 	for _, c in ref.quests:GetChildren() do if c.Name == "Line" then c:Destroy() end end
 	-- A phone shows only the next one; the rest are one tap away.
 	local list = d.quests.list
@@ -202,6 +202,7 @@ function Home.start()
 	-- Left column, under Roblox's own bar.
 	local left = Ui.make("Frame", gui, { BackgroundTransparency = 1, Position = UDim2.fromOffset(14, 62), Size = UDim2.fromOffset(170, 240) })
 	Panel.scale(left, 1000, 500, 1.2)
+	ref.left = left
 	local menu = Panel.button(left, say("menu"), Ui.GOLD, 156, 62, function() Panel.open("menu") end)
 	menu.Name, menu.TextSize = "Menu", 25
 	local purse = Ui.make("TextButton", left, { Name = "Purse", Text = "", Position = UDim2.fromOffset(0, 70), Size = UDim2.fromOffset(156, 42), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.12 })
@@ -209,14 +210,9 @@ function Home.start()
 	purse.Activated:Connect(function() Sfx.play("click"); Bus.fire("open", "shop", "essence") end)
 	Ui.round(Ui.make("Frame", purse, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(24, 21), Size = UDim2.fromOffset(15, 15), Rotation = 45, BackgroundColor3 = Ui.GOLD }), 4)
 	ref.essence = Ui.text(purse, "0", 20, { TextColor3 = Ui.GOLD, Position = UDim2.fromOffset(44, 0), Size = UDim2.new(1, -52, 1, 0), TextXAlignment = Enum.TextXAlignment.Left })
-	ref.party = Panel.button(left, say("party"), Ui.PAPER, 74, 46, function() Panel.open("party") end, true)
-	ref.party.Position, ref.party.TextSize, ref.party.Name = UDim2.fromOffset(0, 120), 14, "Party"
-	local emote = Panel.button(left, say("emote"), Ui.PAPER, 74, 46, function() Panel.open("emotes") end, true)
-	emote.Position, emote.TextSize, emote.Name = UDim2.fromOffset(82, 120), 14, "Emotes"
-
-	-- Only in the private test version: every skill and ultimate, free to choose.
-	ref.test = Panel.button(left, say("testOpen"), Color3.fromRGB(186, 150, 255), 156, 54, Sets.openAll)
-	ref.test.Position, ref.test.Name, ref.test.Visible = UDim2.fromOffset(0, 174), "Test", false
+	-- In the private test version this opens every skill and ultimate, free to choose.
+	ref.powers = Panel.button(left, say("powers"), Color3.fromRGB(186, 150, 255), 156, 58, function() if Save.data().tester then Sets.openAll() else Sets.openMine() end end)
+	ref.powers.Position, ref.powers.Name = UDim2.fromOffset(0, 122), "Powers"
 
 	local quests = Ui.make("TextButton", gui, { Name = "Quests", Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 62), Size = UDim2.fromOffset(352, 166), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.18, Visible = false })
 	Panel.scale(quests, 1000, 540, 1.2)
