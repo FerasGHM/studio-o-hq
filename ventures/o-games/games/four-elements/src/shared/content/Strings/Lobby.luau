@@ -13,7 +13,7 @@ return {
 	schoolOffer = "Welcome! Shall I show you how to fight? It takes one minute.", showMe = "SHOW ME", skip = "SKIP", goOn = "OK",
 	schoolDone = "Well done! To fight, press PLAY or step on a coloured spot. To change your skills, press POWERS.",
 	schoolSkipped = "To fight, press PLAY or step on a coloured spot. To change your skills, press POWERS. You can learn more in the MENU.",
-	screen_menu = "Menu", screen_play = "Tap to fight", screen_sets = "Powers", screen_skills = "Skills", screen_story = "Story", screen_guardians = "Guardians", screen_shop = "Shop",
+	screen_menu = "Menu", screen_play = "Tap to fight", screen_sets = "Powers", screen_skills = "Skills", screen_story = "Story", screen_guardians = "Guardians", screen_shop = "Shop", screen_wheel = "My emotes",
 	screen_quests = "Daily quests", screen_profile = "Profile", screen_settings = "Settings", screen_party = "Friends", screen_emotes = "Emotes",
 	door_play = "Find a battle now", door_sets = "Choose what you fight with", door_story = "Wake the silent temples",
 	door_guardians = "Fight a giant, alone or with friends", door_shop = "Looks, Essence and VIP", door_profile = "Your record and your looks", door_settings = "Sound, camera and effects",
@@ -21,7 +21,7 @@ return {
 	-- Always on the screen
 	menu = "MENU", play = "PLAY", party = "PARTY", partyN = "PARTY {n}", emote = "EMOTE", of = "{got} / {n}", yours = "Yours", try = "TRY",
 	travelling = "Battle found! Taking you there", searching = "Looking for {mode}   {time}", cancel = "CANCEL",
-	padEmpty = "Step here", spotWaits = "{mode}: you are in!", spotStarts = "{mode}: {got} in. Starts in {n}", oneSet = "1 set", twoSets = "2 sets",
+	padEmpty = "Step here", someone = "The first player", spotStarts = "{mode}: {got} in. Starts in {n}", oneSet = "1 set", twoSets = "2 sets",
 	invitedBy = "{name} invites you to their party", join = "JOIN", no = "NOT NOW",
 	welcome = "Press the green PLAY button for your first battle", bell = "{name} has woken every temple!",
 	screen_pick = "New element", pickWon = "{element} is yours. Keep 2 of these 3 skills   ({n} / 2)", pickWonSays = "The third one can be bought later at the Altar of Skills.", keep = "KEEP THESE",

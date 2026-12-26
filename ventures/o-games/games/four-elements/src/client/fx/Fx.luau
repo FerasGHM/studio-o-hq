@@ -7,10 +7,12 @@ local Forms = require(script.Parent.Forms)
 local Grand = require(script.Parent.Grand)
 local Quality = require(script.Parent.Quality)
 local Anim = require(script.Parent.Anim)
+local Palette = require(script.Parent.Palette)
 local Director = require(script.Parent.Director)
 local Tempo = require(script.Parent.Tempo)
 local Fx = {}
-Fx.COLOR = { Fire = Color3.fromRGB(255, 116, 44), Water = Color3.fromRGB(64, 172, 255), Earth = Color3.fromRGB(176, 150, 92), Air = Color3.fromRGB(222, 244, 255) }
+local PLAIN = { Fire = Color3.fromRGB(255, 116, 44), Water = Color3.fromRGB(64, 172, 255), Earth = Color3.fromRGB(176, 150, 92), Air = Color3.fromRGB(222, 244, 255) }
+Fx.COLOR = Palette.table(function(look, element) return if look == Palette.Base[element] then (PLAIN :: any)[element] else look.ink[3] end)
 
 local folder = Instance.new("Folder")
 folder.Name = "Fx"
@@ -59,6 +61,8 @@ function Fx.shot(id: number, at: Vector3, dir: Vector3, speed: number, element: 
 		task.delay(3, rock.stop)
 	elseif element == "Water" then -- a lance of ice
 		p.Shape, p.Material, p.Size, p.Color, p.Transparency = Enum.PartType.Block, Enum.Material.Ice, Vector3.new(0.7, 0.7, 8), Color3.fromRGB(176, 230, 255), 0.1
+		local theme = Palette.theme()
+		if theme then p.Color = theme.ink[2] end
 	end
 	shots[id] = { rock = rock, part = p, dir = dir, speed = speed, element = element, sun = sun, at = at, wind = wind }
 	Debris:AddItem(p, 3)
@@ -124,10 +128,10 @@ function Fx.unline(model: Model)
 	rims[model] = nil
 	if r then for _, l in r.lights do if l.Parent then l.Parent:Destroy() end end end
 end
-function Fx.flash(model: Model, color: Color3, time: number)
+function Fx.flash(model: Model, color: Color3, time: number, strong: number?)
 	local r = rims[model]
 	if not r then return end
-	for _, l in r.lights do l.Color, l.Brightness = color, 1.4 end
+	for _, l in r.lights do l.Color, l.Brightness = color, strong or 1.4 end
 	rest(r, TweenInfo.new(math.max(time, 0.12)))
 end
 -- Keeps the fighters readable while an ultimate darkens the arena.

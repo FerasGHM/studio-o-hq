@@ -244,7 +244,7 @@ function Fake.new(opts)
 		BindToClose = function(_, fn) g.closing = fn end }, { __index = function(_, k) return getService(nil, k) end })
 	local warnings = g.warnings
 	env = {
-		game = game_, workspace = services.Workspace, task = task, Enum = EnumLike, Vector3 = roblox.Vector3, Vector2 = roblox.Vector2, CFrame = roblox.CFrame, Color3 = roblox.Color3,
+		game = game_, RaycastParams = { new = function() return {} end }, workspace = services.Workspace, task = task, Enum = EnumLike, Vector3 = roblox.Vector3, Vector2 = roblox.Vector2, CFrame = roblox.CFrame, Color3 = roblox.Color3,
 		Instance = { new = function(class) local o = make(class); rawset(o, "lenient", string.match(class, "Options$") ~= nil); return o end },
 		Random = { new = function(seed) local r = roblox.Random and roblox.Random.new; if r then return r(seed or 1) end; return { NextNumber = function(_, a, b) return (a or 0) + math.random() * ((b or 1) - (a or 0)) end, NextInteger = function(_, a, b) return math.random(a, b) end, Shuffle = function() end } end },
 		warn = function(...) local t = {}; for _, v in { ... } do table.insert(t, tostring(v)) end; table.insert(warnings, table.concat(t, " ")) end,

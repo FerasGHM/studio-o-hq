@@ -392,4 +392,20 @@ function Epic.impact(at: Vector3, dir: Vector3, el: string, heavy: boolean)
 		Grand.light(at, Grand.INK[el][3], 26, 6, 0.35)
 	end
 end
+-- Each element keeps its own moves in looks/<Element>.luau; an entry there replaces the older one.
+-- Looks.luau writes its old entries after this file has loaded, so it calls Epic.own() again at its end.
+local OWN: { any } = {}
+for _, make in { require(script.Parent.looks.Fire), require(script.Parent.looks.Water), require(script.Parent.looks.Earth), require(script.Parent.looks.Air) } :: { any } do
+	table.insert(OWN, make(Epic))
+end
+function Epic.own()
+	for _, own in OWN do
+		for id, fn in own.LOOK do LOOK[id] = fn end
+		for id, name in own.AIR do AIR[id] = name end
+		for id, fn in own.START do START[id] = fn end
+		for id, fn in own.LAND do LAND[id] = fn end
+		for id, fn in own.STOPPED do STOPPED[id] = fn end
+	end
+end
+Epic.own()
 return Epic

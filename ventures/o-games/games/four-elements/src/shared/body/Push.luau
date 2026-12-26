@@ -8,7 +8,7 @@ local RunService = game:GetService("RunService")
 local Push = {}
 Push.HOLD, Push.NEAR, Push.APART = 0.22, 4, 3.6
 
-type Body = { root: BasePart, hum: Humanoid, drive: LinearVelocity, t: number, on: boolean, foe: BasePart?, crowd: { BasePart }, weight: VectorForce? }
+type Body = { root: BasePart, hum: Humanoid, drive: LinearVelocity, t: number, on: boolean, foe: BasePart?, stop: BasePart?, crowd: { BasePart }, weight: VectorForce? }
 local bodies: { [Model]: Body } = {}
 
 if RunService:IsServer() then
@@ -38,7 +38,7 @@ function Push.attach(model: Model, foe: Model?)
 	d.ForceLimitsEnabled, d.Enabled = false, false
 	d.Parent = root
 	Push.detach(model)
-	bodies[model] = { root = root, hum = model:FindFirstChildOfClass("Humanoid") :: Humanoid, drive = d, t = 0, on = false, foe = if foe then foe:FindFirstChild("HumanoidRootPart") :: BasePart? else nil, crowd = {}, weight = nil }
+	bodies[model] = { root = root, hum = model:FindFirstChildOfClass("Humanoid") :: Humanoid, drive = d, t = 0, on = false, foe = if foe then foe:FindFirstChild("HumanoidRootPart") :: BasePart? else nil, stop = nil, crowd = {}, weight = nil }
 end
 -- Everyone in the fight. This body keeps a step away from each of them, not only from its opponent.
 function Push.crowd(model: Model, all: { Model })
@@ -79,9 +79,12 @@ function Push.detach(model: Model)
 end
 function Push.active(model: Model): boolean return bodies[model] ~= nil and bodies[model].on end
 
-function Push.hit(model: Model, x: number, y: number, z: number)
+-- Moves a body. Its own lunge or dash (no `by`) stops in front of the opponent it faces. A blow is
+-- stopped by nobody, whoever stands in the way; only a pull ends in front of the fighter who pulls.
+function Push.hit(model: Model, x: number, y: number, z: number, by: Model?, pull: boolean?)
 	local b = bodies[model]
 	if not b then return end
+	b.stop = if not by then b.foe elseif pull then by:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
 	b.drive.PlaneVelocity = Vector2.new(x, z)
 	b.drive.Enabled, b.on, b.t = true, true, 0
 	local v = b.root.AssemblyLinearVelocity
@@ -89,16 +92,41 @@ function Push.hit(model: Model, x: number, y: number, z: number)
 	if y > 4 then b.hum:ChangeState(Enum.HumanoidStateType.Freefall) end -- lets go of the floor
 end
 
+-- The drive never gives way, so a body driven into a wall was spun by it and shot back across the
+-- arena. It goes up to the wall and along it instead, and is not turned while it is thrown.
+local solid = RaycastParams.new()
+solid.CollisionGroup, solid.RespectCanCollide = "Fighters", true
+local function meet(b: Body, dt: number)
+	local v = Vector3.new(b.drive.PlaneVelocity.X, 0, b.drive.PlaneVelocity.Y)
+	b.root.AssemblyAngularVelocity = Vector3.zero
+	if v.Magnitude < 20 then return end
+	local model = b.root.Parent :: Instance
+	solid.FilterDescendantsInstances = { model }
+	local dir = v.Unit
+	local size = b.root.Size * 0.9
+	local hit = workspace:Blockcast(b.root.CFrame - dir * 0.5, size, dir * (v.Magnitude * math.max(dt, 1 / 60) + 1), solid)
+	if not hit or hit.Normal.Y > 0.6 then return end
+	local n = flat(hit.Normal)
+	if n.Magnitude < 0.1 then return end
+	n = n.Unit
+	local into = -v:Dot(n)
+	if into <= 0 then return end
+	-- What is left of the way this step, then only along the wall.
+	local rest = math.max(0, hit.Distance - 0.5) / math.max(dt, 1 / 60)
+	v += n * (into - math.min(into, rest))
+	b.drive.PlaneVelocity = Vector2.new(v.X, v.Z)
+	b.root.AssemblyLinearVelocity = Vector3.new(v.X, b.root.AssemblyLinearVelocity.Y, v.Z)
+end
+
 RunService.PreSimulation:Connect(function(dt)
 	for model, b in bodies do
 		if not model.Parent or not b.root.Parent then bodies[model] = nil; continue end
-		local gap = if b.foe and b.foe.Parent then flat(b.foe.Position - b.root.Position) else nil
-		local d = if gap then gap.Magnitude else 99
 		if b.on then
 			b.t += dt
 			local v = Vector3.new(b.drive.PlaneVelocity.X, 0, b.drive.PlaneVelocity.Y)
-			-- Lunges and pulls stop in front of the other fighter.
-			if gap and d < Push.NEAR and v:Dot(gap) > 0 then b.drive.PlaneVelocity = Vector2.zero end
+			local gap = if b.stop and b.stop.Parent then flat(b.stop.Position - b.root.Position) else nil
+			if gap and gap.Magnitude < Push.NEAR and v:Dot(gap) > 0 then b.drive.PlaneVelocity = Vector2.zero end
+			meet(b, dt)
 			if b.t >= Push.HOLD and (b.hum.FloorMaterial ~= Enum.Material.Air or b.t > 1.6) then
 				b.on, b.drive.Enabled = false, false
 				b.root.AssemblyLinearVelocity = Vector3.new(0, b.root.AssemblyLinearVelocity.Y, 0)

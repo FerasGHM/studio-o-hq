@@ -6,14 +6,15 @@
 --   Queue.stand(player, pad, side) -> false when there is no place; Queue.step(player)
 --     pad: an id from shared/lobby/Layout.Pads, or "quick" for the Quick Match pad. side: 1 or 2.
 --   Queue.onPad(fn), Queue.pads(): { pad, mode, places, sides = { { userId }, { userId } }, sets = { ["userId"] = n }, ends?,
---       count, most, need, ready }   people there, most that fit, how many more start the countdown, how many pressed START NOW
+--       count, most, need, starter? }   people there, most that fit, how many more until it counts down by itself,
+--       userId of who came first and may start now (nil on a full or empty spot)
 --     ends: server time (workspace:GetServerTimeNow) at which the battle starts
 --   Queue.party(player): everyone in the party, the player included
 --   Boot.start({ joined = Queue.joined, leaving = Queue.leave })
 -- What the client gets on Net.Queue: kind, info
 --   "searching" { mode, since, players = { { id, name } } }    "found" { mode }
 --   "cancelled" { why = "player" | "party" | "travel" }
---   "pad" { on, offer, pressed, and the state above }           offer: show START NOW (action pad "fill") and Quick Match
+--   "pad" { on, offer, and the state above }   offer: this player is the starter: show START NOW (action pad "fill")
 --   "party" { members = { { id, name } }, from = { id, name }? }  empty = no party; from: who invites
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")

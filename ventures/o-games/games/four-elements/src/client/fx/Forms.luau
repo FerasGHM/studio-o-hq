@@ -2,6 +2,7 @@
 -- The great shapes of water, earth and air: walls of water, whirlwinds, spikes, boulders,
 -- a stone giant, lightning. Fire's own (serpent, bird, sun, pillar) are in Grand.
 local Grand = require(script.Parent.Grand)
+local Palette = require(script.Parent.Palette)
 local Quality = require(script.Parent.Quality)
 local Tempo = require(script.Parent.Tempo)
 local Forms = {}
@@ -142,6 +143,7 @@ function Forms.spike(at: Vector3, lean: Vector3, long: number, thick: number, el
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 			p.Size, p.Color, p.Material = V(w * 0.5, l, w * 0.5), color:Lerp(Color3.new(), q * 0.05), if ice then Enum.Material.Ice else Enum.Material.Slate
 			if ice then p.Transparency = 0.12; p.Reflectance = 0.12 end
+			Grand.skin(p)
 			local cf = face * CFrame.new(i * w * 0.5, 0, i * w * 0.3) * CFrame.Angles(i * 0.25, q * math.pi / 2 + 0.5, 0) * CFrame.new(-w * 0.25, 0, w * 0.25)
 			p.Parent = folder
 			table.insert(set, { p = p, cf = cf, l = l })
@@ -227,6 +229,7 @@ function Forms.rock(size: number, green: boolean?, bits: number?): Rock
 			local p = Instance.new("CornerWedgePart")
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
 			p.Size, p.Color, p.Material = V(size * 0.46, size * 0.9, size * 0.46), C(120, 98, 78), Enum.Material.Ground
+			Grand.skin(p)
 			p.Parent = host
 			table.insert(set, { p = p, cf = CFrame.Angles(math.pi, 0, 0) * CFrame.new(0, size * 0.66, 0) * CFrame.Angles(0, q * math.pi / 2, 0) * CFrame.new(-size * 0.23, 0, size * 0.23), size = p.Size })
 		end
@@ -367,7 +370,7 @@ end
 -- A ball of deep water. Set its place and size; bodies inside show through.
 export type Orb = { set: (Vector3, number) -> (), stop: () -> () }
 function Forms.orb(): Orb
-	local p = Grand.part(Vector3.one, C(36, 128, 226), Enum.Material.Neon, Enum.PartType.Ball)
+	local p = Grand.part(Vector3.one, if Palette.theme() then INK.Water[3] else C(36, 128, 226), Enum.Material.Neon, Enum.PartType.Ball)
 	p.Transparency, p.Parent = 0.74, folder
 	local skin = Grand.emitter(p, { tex = "smoke", color = { INK.Water[2], INK.Water[3] }, size = { 1.5, 4, 2 }, clear = { 1, 0.6, 1 }, life = { 0.5, 0.9 }, speed = { 0, 1 }, rate = 40 * Quality.level / 3, turn = 160, glow = 0.3 })
 	skin.Shape, skin.ShapeStyle = Enum.ParticleEmitterShape.Sphere, Enum.ParticleEmitterShapeStyle.Surface
