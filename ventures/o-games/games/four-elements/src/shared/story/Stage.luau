@@ -24,7 +24,7 @@ export type Device = {
 	opens: string?, -- a named solid that is there while this is on
 	closes: string?, -- a named solid that is gone while this is on
 }
-export type FoeSpec = { kind: string, count: number?, at: { Spot }?, level: number?, quarry: string? } -- quarry: a device id it goes for instead of the players
+export type FoeSpec = { kind: string, count: number?, at: { Spot }?, level: number?, quarry: string?, name: string?, body: string?, hp: number? } -- quarry: a device id it goes for instead of the players; name, body, hp: in place of its kind's
 -- A fighter with a real player's moves: Ash, the Hush, a mentor at your side. `phases`: its health is cut
 -- into that many equal parts; a lost attempt starts again at the part reached, and turn(stage, rival, n)
 -- runs when part n begins. power: share of a player's damage, default 0.6.
@@ -61,7 +61,8 @@ export type Step = {
 	lost: ((Stage_) -> boolean)?, -- true = this attempt has failed
 	start: ((Stage_) -> ())?, each: ((Stage_, number) -> ())?, done: ((Stage_) -> ())?,
 	used: ((Stage_, any, any) -> ())?, -- a device was worked: (stage, device, fighter)
-	-- For the test player: what to do next. { x, z, act = "strike" | "stand" | "fight" | "hit", now? }
+	-- For the test player: what to do next. { x, z, act = "strike" | "stand" | "fight" | "hit" | "jump", now? }
+	-- jump: go to x, z over the gaps on the way.
 	-- hit: strike from x, z in the direction fx, fz. now: even with an enemy or a boss close by.
 	solve: ((Stage_, any) -> any)?,
 }
@@ -123,6 +124,12 @@ function Stage.weather(st: Step, phase: number): (any, any)
 	local p: any = def and def.phases[phase]
 	return p and p.flood or st.flood, p and p.wind or st.wind
 end
+-- How far along a route a place is, and which way it goes there.
+function Stage.way(route: { Course.Point }, x: number, y: number, z: number): (number, number, number)
+	local s = Course.along(route, x, y, z)
+	local _, dx, dz = Course.point(route, s)
+	return s, dx, dz
+end
 function Stage.tide(flood: any, risen: number, t: number): number
 	local w = flood.wave
 	return if w then w.low + (w.high - w.low) * (0.5 - 0.5 * math.cos(2 * math.pi * t / w.every)) else risen
@@ -144,10 +151,10 @@ function Stage.spawnFoe(self: Stage_, s: FoeSpec, at: Spot?): any
 	local k = Foes.KINDS[s.kind]
 	assert(k, "unknown enemy " .. s.kind)
 	local level = (s.level or 1) + (self.rank - 1)
-	local f = self.world.spawn({ what = "foe", kind = s.kind, name = k.name, team = 2, kit = Foes.kit(s.kind, element), at = p, body = k.body, element = element })
+	local f = self.world.spawn({ what = "foe", kind = s.kind, name = s.name or k.name, team = 2, kit = Foes.kit(s.kind, element), at = self:stand(p), body = s.body or k.body, element = element })
 	f.kin = s.kind
 	local foe = Foes.new(s.kind, level, self.fight, f, {
-		rng = self.rng, scale = Stage.RANK.health[self.rank] * (if #self.players > 1 then Stage.FRIEND else 1), power = Stage.RANK.power[self.rank], tokens = self.tokens,
+		rng = self.rng, hp = s.hp, scale = Stage.RANK.health[self.rank] * (if #self.players > 1 then Stage.FRIEND else 1), power = Stage.RANK.power[self.rank], tokens = self.tokens,
 		place = function(id, x, z)
 			local y = self.course:floor(x, z, self.t, 1e3) or 0
 			self.world.place(id, x, y, z)
@@ -232,6 +239,8 @@ function Stage.spot(self: Stage_, list: { Spot }, i: number): any
 	local s = list[(i - 1) % #list + 1]
 	return { x = s.x, y = s.y or 0, z = s.z }
 end
+-- A place to appear at, on the ground there.
+function Stage.stand(self: Stage_, p: Spot): any return { x = p.x, z = p.z, y = p.y or self.course:floor(p.x, p.z, self.t, 1e3) or 0 } end
 function Stage.around(self: Stage_): Spot
 	local reach, up = (self.chapter.reach or 52) - 4, self:living()
 	local c = up[1] or self.safe[self.players[1].id]
@@ -263,9 +272,10 @@ end
 
 function Stage.fighter(self: Stage_, what: string, r: Rival, team: number, i: number): any
 	local kit = r.kit and r.kit(self) or { sets = { { skills = { Skills.of("skill", "Air", "basic")[1] }, ult = "", lead = "Air", name = "" } } }
-	local p = self:spot(self.step.spawns or { { x = 16 * (if team == 1 then -1 else 1), z = 8 * (i - 1) } }, i)
+	local list = self.step.spawns or { { x = 16 * (if team == 1 then -1 else 1), z = 8 * (i - 1) } }
+	local p = list[(i - 1) % #list + 1]
 	local brain: any = Brain.new(math.clamp(r.level + (if team == 2 then self.rank - 1 else 0), 1, 8), self.rng)
-	local f = self.world.spawn({ what = what, name = r.name, team = team, kit = kit, at = p, look = r.look, brain = brain })
+	local f = self.world.spawn({ what = what, name = r.name, team = team, kit = kit, at = self:stand(p), look = r.look, brain = brain })
 	f.maxHp = r.hp * (if team == 2 then Stage.RANK.health[self.rank] * (if #self.players > 1 then Stage.FRIEND else 1) else 1)
 	f.hp = f.maxHp
 	f.power = r.power or 0.6 -- it has more health than you, so it hits less hard
@@ -301,6 +311,7 @@ function Stage.begin(self: Stage_, n: number, again: boolean?)
 	self.nature.last, self.nature.mode, self.nature.t = 0, "rest", 0
 	self.nextFoe = st.stream and st.stream.first or 1
 	self.surface, self.aboard = nil, 0
+	for _, s in self.safe do s.n, s.spot = nil, nil end
 	self.flood = st.flood and st.flood.from or -1e3
 	if st.chase then self.chase = -st.chase.lead end
 	table.clear(self.riders)
@@ -312,8 +323,8 @@ function Stage.begin(self: Stage_, n: number, again: boolean?)
 	local defs = st.bosses or (if st.boss then { st.boss } else {})
 	for i, def in defs do
 		local phase = self.reached[i] or self.phase
-		local at = if st.spawns then self:spot(st.spawns, i) else { x = 24 * (i - (#defs + 1) / 2), z = -20 }
-		local f = self.world.spawn({ what = "boss", name = def.name, team = 2, kit = Foes.kit("Brawler", def.element), at = at, body = def.id, element = def.element })
+		local at = if st.spawns then st.spawns[(i - 1) % #st.spawns + 1] else { x = 24 * (i - (#defs + 1) / 2), z = -20 }
+		local f = self.world.spawn({ what = "boss", name = def.name, team = 2, kit = Foes.kit("Brawler", def.element), at = if def.floor then { x = at.x, y = def.floor, z = at.z } else self:stand(at), body = def.id, element = def.element })
 		f.maxHp = def.health * Stage.RANK.health[self.rank] * (if #self.players > 1 then Stage.FRIEND else 1)
 		f.power = Stage.RANK.power[self.rank]
 		local b = Pattern.new(self.fight, f, def, { rng = self.rng, players = #self.players, speed = Stage.RANK.speed[self.rank], phase = math.clamp(phase, 1, #def.phases), reach = self.chapter.reach, stage = self })
@@ -513,6 +524,7 @@ end
 function Stage.board(self: Stage_, st: Step)
 	local r = self.riders[self.players[1].id]
 	local list = st.boarders :: any
+	if not r then return end
 	while list[self.aboard + 1] and r.s >= list[self.aboard + 1].s do
 		self.aboard += 1
 		local b = list[self.aboard]

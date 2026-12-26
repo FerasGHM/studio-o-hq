@@ -15,6 +15,8 @@ local out = {
 	cleared = "Chapter cleared", time = "Time {t}", continue = "Continue", again = "Play again", home = "Back to the lobby",
 	pick = "{name} is yours. Choose two skills to start with", take = "Take these two", refund = "You had already bought this: {n} Essence back",
 	carrying = "Carrying: {what}", ["carry.flame"] = "a flame", wrong = "Wrong order. Start again",
+	many = "A chapter is for one or two players", notYet = "{name} cannot play this chapter yet", chapter = "Chapter {n}", losses = "Tries: {n}", reward = "+{n} Essence", next = "Next chapter",
+	won = "{name} is yours", slot = "You can now carry two sets", ult = "New ultimate: {name}", skip = "Skip", friend = "{name} left",
 	locked = "Clear the chapter before this one first", gate = "{have} of {need} fights played",
 	-- Prologue
 	["Prologue.name"] = "The Day the Bells Stopped",

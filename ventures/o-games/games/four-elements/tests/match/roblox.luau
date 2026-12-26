@@ -4,7 +4,9 @@
 -- Property names and types are checked against Roblox's own class list, so a misspelt one fails here.
 --   local w = World.new({ ticket = nil | Ticket, seed = 1 })
 --   local p = w.player("Dana", { local = true })   the first local player also runs the client's code
---   w.boot()    w.run(seconds)    w.errors    w.each(fn)  called every frame before anything else
+--   w.boot(server?, client?)   the main files to run; default the Match place
+--   w.ground = function(x, y, z) -> height or nil   what there is to stand on; default flat at 0
+--   w.run(seconds)    w.errors    w.each(fn)  called every frame before anything else
 -- What it is not: bodies are simple boxes that walk, fall and are pushed; nothing is drawn.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -13,14 +15,15 @@ local db = roblox.getReflectionDatabase()
 local World = {}
 local kind = typeof
 
-local source = {}
-local function readAll(dir)
+local source, folders = {}, {}
+local function readAll(dir, as) -- as: the name it gets in place of "src"
 	for _, name in fs.readDir(dir) do
 		local path = dir .. "/" .. name
-		if fs.isDir(path) then readAll(path) elseif string.match(name, "%.luau$") then source[string.gsub(string.sub(path, 5), "%.luau$", "")] = fs.readFile(path) end
+		if fs.isDir(path) then folders[if as then as .. "/" .. name else string.sub(path, 5)] = true; readAll(path, as and as .. "/" .. name) elseif string.match(name, "%.luau$") then source[string.gsub(if as then as .. "/" .. name else string.sub(path, 5), "%.luau$", "")] = fs.readFile(path) end
 	end
 end
 readAll("src")
+readAll("places/story/maps", "maps")
 local compiled = {}
 
 ---------------------------------------------------------------- What Roblox knows about each class
@@ -309,7 +312,9 @@ function World.new(options)
 		r.watch[k] = r.watch[k] or signal()
 		return r.watch[k]
 	end
-	function methods.SetAttribute(o, k, v) raw(o).attributes[k] = v end
+	function methods.SetAttribute(o, k, v) raw(o).attributes[k] = v; if raw(o).watch then changed(o, "@" .. k) end end
+	function methods.GetAttributeChangedSignal(o, k) return o:GetPropertyChangedSignal("@" .. k) end
+	function methods.BulkMoveTo(_, parts, cfs) for i, p in parts do p.CFrame = cfs[i] end end
 	function methods.GetAttribute(o, k) return raw(o).attributes[k] end
 	function methods.GetFullName(o) return tostring(o) end
 	function methods.PivotTo(o, cf) if raw(o).class.is.BasePart then o.CFrame = cf else local root = o:FindFirstChild("HumanoidRootPart"); assert(root, "PivotTo needs a root"); root.CFrame = cf end end
@@ -395,8 +400,11 @@ function World.new(options)
 	service("AnalyticsService", { LogCustomEvent = function() end, LogEconomyEvent = function() end, LogOnboardingFunnelStepEvent = function() end, LogFunnelStepEvent = function() end, LogProgressionEvent = function() end })
 	service("ConfigService", { GetConfigAsync = function() task.wait(0.2); return { GetValue = function() return nil end, Refresh = function() end, UpdateAvailable = signal() } end })
 	-- Travel between places is tested by the matchmaking stream; here it only hands over the ticket and notes the rest.
-	w.trips = {}
-	local travel = {
+	w.trips, w.tickets = {}, {}
+	local travel
+	travel = {
+		moving = function() return false end,
+		send = function(players, place, ticket) table.insert(w.tickets, { place = place, ticket = ticket }); travel.home(players); return true end,
 		ticket = function() task.wait(0.2); return options.ticket end,
 		home = function(players)
 			for _, p in players do table.insert(w.trips, p); task.delay(1, function() w.leave(p) end) end
@@ -504,12 +512,13 @@ function World.new(options)
 				if n == "LinearVelocity" and x.Enabled then drive = x.PlaneVelocity elseif n == "VectorForce" then force = x.Force end
 			end
 			local go = h.props.MoveDirection * (h.props.WalkSpeed or 16)
-			local floor = at.Y <= 3.02 and v.Y <= 0.1
+			local base = if w.ground then (w.ground(at.X, at.Y - 3, at.Z) or -1e3) + 3 else 3
+			local floor = at.Y <= base + 0.02 and v.Y <= 0.1
 			if h.jump then h.jump = nil; if floor then v = V3.new(v.X, 58, v.Z); floor = false; c.hum.Jumping:Fire(true) end end
 			local vx, vz = if drive then drive.X else go.X, if drive then drive.Y else go.Z
 			local vy = if floor then 0 else v.Y - (workspace.Gravity - (if force then force.Y / 12 else 0)) * dt
 			local x, y, z = at.X + vx * dt, at.Y + vy * dt, at.Z + vz * dt
-			if y < 3 then y, vy = 3, 0 end
+			if y < base then y, vy = base, math.max(0, vy) end
 			for _, g in arenas do
 				local o = g.Position
 				local half = (g.Size.X - 20) / 2 - 1.5
@@ -517,7 +526,7 @@ function World.new(options)
 			end
 			r.velocity = V3.new(vx, vy, vz)
 			r.props.CFrame = cf - at + V3.new(x, y, z)
-			h.props.FloorMaterial = if y <= 3.02 and vy <= 0.1 then roblox.Enum.Material.Plastic else roblox.Enum.Material.Air
+			h.props.FloorMaterial = if y <= base + 0.02 and vy <= 0.1 then roblox.Enum.Material.Plastic else roblox.Enum.Material.Air
 		end
 	end
 
@@ -584,7 +593,7 @@ function World.new(options)
 		return setmetatable({}, {
 			__index = function(_, k)
 				if k == "Name" then return path[#path] end
-				if k == "FindFirstChild" then return function(_, n) if n == "Dev" then return if options.dev then node({ "server", "Dev" }) else nil end; local at = table.concat(path, "/") .. "/" .. n; return if source[at] or source[at .. "/init"] then node(string.split(at, "/")) else nil end end
+				if k == "FindFirstChild" then return function(_, n) if n == "Dev" then return if options.dev then node({ "server", "Dev" }) else nil end; local at = table.concat(path, "/") .. "/" .. n; return if source[at] or source[at .. "/init"] or folders[at] then node(string.split(at, "/")) else nil end end
 				local at = table.clone(path)
 				if k == "Parent" then table.remove(at) else table.insert(at, k) end
 				return node(at)
@@ -593,6 +602,7 @@ function World.new(options)
 		})
 	end
 	raw(services.ReplicatedStorage).own.Shared = node({ "shared" })
+	raw(services.ServerStorage).own.Maps = node({ "maps" })
 	local G = getfenv()
 	local function side(isServer)
 		local env, loaded = {}, {}
@@ -651,10 +661,10 @@ function World.new(options)
 	end
 	w.server, w.client = side(true), side(false)
 
-	function w.boot()
+	function w.boot(serverMain, clientMain)
 		w.booted = true
-		task.spawn(function() w.server.load("server/match/Main.server") end)
-		if w.me then task.delay(0.1, function() client.on = true; w.client.load("client/match/Main.client") end) end
+		task.spawn(function() w.server.load(serverMain or "server/match/Main.server") end)
+		if w.me then task.delay(0.1, function() client.on = true; w.client.load(clientMain or "client/match/Main.client") end) end
 	end
 	local function frame()
 		local dt = frameTime

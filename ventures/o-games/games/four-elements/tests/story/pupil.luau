@@ -95,6 +95,7 @@ function Pupil.duty(self: any, stage: any, me: any, foe: any, gap: number, out: 
 		-- A person looks around before the next move.
 		self.pause -= dt
 		local want = st.solve(stage, me)
+		if want and want.act == "jump" then self:go(stage, me, out, want, math.floor(want.x) .. "," .. math.floor(want.z)); return true end
 		if want and want.act ~= "fight" and (want.now or not (foe and gap < 9 and foe.y - me.y < 9)) then
 			local d = walk(me, out, want.x, want.z)
 			if want.act == "hit" then
@@ -137,6 +138,10 @@ function Pupil.follow(self: any, stage: any, me: any, out: any, dt: number)
 		from += math.sqrt((b.x - a.x) ^ 2 + (b.y - a.y) ^ 2 + (b.z - a.z) ^ 2)
 		if from > s + 1.2 then goal, nextAt = b, i; break end
 	end
+	self:go(stage, me, out, goal, nextAt)
+end
+-- Towards one place, jumping where the ground ends. key: what a misjudged jump is remembered by.
+function Pupil.go(self: any, stage: any, me: any, out: any, goal: any, nextAt: any)
 	local dx, dz = goal.x - me.x, goal.z - me.z
 	local d = math.sqrt(dx * dx + dz * dz)
 	if d < 0.3 then return end
@@ -168,7 +173,19 @@ function Pupil.follow(self: any, stage: any, me: any, out: any, dt: number)
 	if higher then out.jump, out.moveX, out.moveZ = true, dx, dz end
 end
 
-function Pupil.input(self: any, _fight: any, me: any, _foe: any, dt: number): any
+-- What it does this step, as a brain. Nobody walks off a roof while fighting.
+function Pupil.input(self: any, fight: any, me: any, foe: any, dt: number): any
+	self.busy = false
+	local out = self:decide(fight, me, foe, dt)
+	local stage = self.host.stage
+	if stage and not self.busy and me.grounded and (out.moveX ~= 0 or out.moveZ ~= 0) then
+		local l = math.max(1, math.sqrt(out.moveX ^ 2 + out.moveZ ^ 2))
+		local there = stage:floor(me.x + out.moveX / l * 2.5, me.z + out.moveZ / l * 2.5, me.y)
+		if (not there or there < me.y - 6) and stage:floor(me.x, me.z, me.y) then out.moveX, out.moveZ, out.dash = 0, 0, nil end
+	end
+	return out
+end
+function Pupil.decide(self: any, _fight: any, me: any, _foe: any, dt: number): any
 	local host = self.host
 	local rng = self.rng
 	local out = { moveX = 0, moveZ = 0, faceX = me.fx, faceZ = me.fz } :: any
@@ -235,7 +252,7 @@ function Pupil.input(self: any, _fight: any, me: any, _foe: any, dt: number): an
 		end
 		return out
 	end
-	if host.stage and self:duty(host.stage, me, foe, d0, out, dt) then return out end
+	if host.stage and self:duty(host.stage, me, foe, d0, out, dt) then self.busy = true; return out end
 	if not foe then return out end
 	-- Against fighters it is the bot the battles were balanced with; a boss needs no duelling.
 	if foe.take and not foe.solid and foe.y - me.y < 9 and foe.y - me.y > -4 then -- armoured in front: get behind it
