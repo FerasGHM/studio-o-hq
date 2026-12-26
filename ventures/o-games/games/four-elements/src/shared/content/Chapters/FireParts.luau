@@ -6,7 +6,7 @@ local Parts = {}
 
 ---------------------------------------------------------------- Courses
 -- Lays a run slab by slab, so its solids, route and safe spots always agree. North is -z.
--- slab(length, width, opts): opts.gap = jump before it, up = higher than the last, side = shifted to the
+-- slab(length, width, opts): opts.gap = jump before it, rail = low side walls, up = higher than the last, side = shifted to the
 -- right; safe = a safe spot; anything else is a field of the solid (look, crumble, move, id, h).
 local WAY = { north = { 0, -1 }, east = { 1, 0 }, south = { 0, 1 }, west = { -1, 0 } } :: { [string]: { number } }
 local Trail = {}
@@ -25,6 +25,9 @@ function Trail.slab(self: any, long: number, wide: number, opts: any?): any
 	local cx, cz = self.x + hx * long / 2, self.z + hz * long / 2
 	local s = { x = cx, y = self.y, z = cz, w = if hx ~= 0 then long else wide, d = if hx ~= 0 then wide else long, h = o.h or 3, look = o.look or "basalt", crumble = o.crumble, move = o.move, id = o.id, off = o.off }
 	table.insert(self.solids, s)
+	if o.rail then -- low walls on both sides
+		for _, e in { -1, 1 } do table.insert(self.solids, { x = cx - hz * e * (wide / 2 - 0.6), y = self.y + 3, z = cz + hx * e * (wide / 2 - 0.6), w = if hx ~= 0 then long else 1.2, d = if hx ~= 0 then 1.2 else long, h = 3, look = o.look or "basalt" }) end
+	end
 	if long > 9 then point(self, cx - hx * (long / 2 - 2), cz - hz * (long / 2 - 2)); point(self, cx + hx * (long / 2 - 2), cz + hz * (long / 2 - 2)) else point(self, cx, cz) end
 	if o.safe then table.insert(self.spots, { x = cx, y = self.y, z = cz, r = math.max(5, math.min(long, wide) / 2) }) end
 	self.x, self.z, self.last = cx + hx * long / 2, cz + hz * long / 2, s
@@ -55,7 +58,7 @@ end
 
 ---------------------------------------------------------------- The arena
 -- Water over a round patch of floor.
-function Parts.wet(stage: any, x: number, z: number, radius: number) stage.fight.arena:apply("Water", x, z, radius, 1) end
+function Parts.wet(stage: any, x: number, z: number, radius: number) stage.fight.arena:apply("Water", x, z, radius, 2) end
 function Parts.isWet(stage: any, x: number, z: number): boolean
 	local c = stage.fight.arena:at(x, z)
 	return c ~= nil and c.wet > 0.15
@@ -65,7 +68,8 @@ function Parts.near(a: any, b: any, r: number): boolean return (a.x - b.x) ^ 2 +
 function Parts.nearest(list: { any }, at: any, test: ((any) -> boolean)?): any
 	local best, d0 = nil, math.huge
 	for _, o in list do
-		local d = (o.x - at.x) ^ 2 + (o.z - at.z) ^ 2
+		local p = o.f or o -- an enemy's brain knows its fighter as f
+		local d = (p.x - at.x) ^ 2 + (p.z - at.z) ^ 2
 		if d < d0 and (not test or test(o)) then best, d0 = o, d end
 	end
 	return best
@@ -137,29 +141,39 @@ local function charge(b: any): { any }
 	local x, z, d = toward(b, b.f.x, b.f.z, o)
 	return { { x = b.f.x, z = b.f.z, fx = x, fz = z, shape = lane(math.max(14, d + 3), 4.5) } }
 end
+-- Its paws leave fire behind, but not on wet ground.
+local function tracks(time: number): any
+	return { land = function(b, m)
+		for d = 5, m.shape.range - 4, 7 do
+			local x, z = m.at.x + m.at.fx * d, m.at.z + m.at.fz * d
+			if not Parts.isWet(b.stage, x, z) then b:zone(x, z, 3.5, { time = time, dps = 5 }) end
+		end
+	end }
+end
 local function howl(b: any)
 	local s = b.stage
 	if not s then return end
-	for n = 1, math.min(2, 3 - s:enemies()) do s:spawnFoe({ kind = "Hound" }, { x = if n == 1 then -46 else 46, z = -30 }) end
+	-- One for each player, as weak in the third temple as in the first.
+	for n = 1, b.players - s:enemies() do s:spawnFoe({ kind = "Hound", level = 1 - s.rank }, { x = if n == 1 then -46 else 46, z = -30 }) end
 end
 local function bite(delay: number): any
-	return { id = "Bite", hit = { kind = "cone", range = 15, angle = 50 }, delay = delay, opening = 1.6, damage = 18, when = close(16) }
+	return { id = "Bite", hit = { kind = "cone", range = 15, angle = 50 }, delay = delay, opening = 1.6, damage = 10, when = close(16) }
 end
 Parts.KennelMaster = {
-	id = "KennelMaster", name = "story.Fire3.boss", element = "Fire", health = 620, size = 4, walk = 13, near = 9,
+	id = "KennelMaster", name = "story.Fire3.boss", element = "Fire", health = 440, size = 4, walk = 13, near = 9,
 	-- Its coat burns too hot to strike, except where the ground is wet.
-	take = function(b, _, _, k) return if b.stage and Parts.isWet(b.stage, b.f.x, b.f.z) then k else k * 0.15 end,
+	take = function(b, _, _, k) return if b.stage and Parts.isWet(b.stage, b.f.x, b.f.z) then k else k * 0.25 end,
 	phases = {
 		{ untilHealth = 0.5, hint = "story.Fire3.h1", rest = 1, attacks = {
-			{ id = "Charge", aim = charge, hit = lane(46, 4.5), delay = 1.1, active = 0.4, travel = "lane", opening = 4, damage = 20, leave = { time = 3, dps = 4, radius = 3.5 } },
+			{ id = "Charge", aim = charge, hit = lane(46, 4.5), delay = 1.1, active = 0.4, travel = "lane", opening = 4, damage = 11, on = tracks(4) },
 			bite(0.75),
-			{ id = "Howl", hit = { kind = "ring", range = 34, width = 2.5, inner = 4 }, delay = 1.1, active = 1.1, opening = 2, damage = 12, jump = true, on = { done = howl } },
+			{ id = "Howl", hit = { kind = "ring", range = 34, width = 2.5, inner = 4 }, delay = 1.1, active = 1.1, opening = 2, damage = 7, jump = true, on = { done = howl } },
 		} },
 		{ untilHealth = 0, hint = "story.Fire3.h2", rest = 0.8, attacks = {
-			{ id = "Hunt", pose = "Charge", aim = charge, hit = lane(46, 4.5), count = 3, delay = 0.85, active = 0.35, travel = "lane", opening = 5, damage = 20, leave = { time = 4, dps = 5, radius = 3.5 } },
+			{ id = "Hunt", pose = "Charge", aim = charge, hit = lane(46, 4.5), count = 3, delay = 0.85, active = 0.35, travel = "lane", opening = 5, damage = 11, on = tracks(6) },
 			bite(0.6),
-			{ id = "Shake", aim = "random", marks = 9, hit = circle(6), delay = 1.2, opening = 2.2, damage = 15, leave = { time = 4, dps = 4 } },
-			{ id = "Howl", hit = { kind = "ring", range = 40, width = 2.5, inner = 4 }, count = 2, gap = 0.8, delay = 1, active = 1.1, opening = 2, damage = 12, jump = true, on = { done = howl } },
+			{ id = "Shake", aim = "random", marks = 9, hit = circle(6), delay = 1.2, opening = 2.2, damage = 10, leave = { time = 4, dps = 4 } },
+			{ id = "Howl", hit = { kind = "ring", range = 40, width = 2.5, inner = 4 }, count = 2, gap = 0.8, delay = 1, active = 1.1, opening = 2, damage = 7, jump = true, on = { done = howl } },
 		} },
 	},
 } :: Pattern.Def
@@ -186,15 +200,15 @@ end
 local function smith(id: string, name: string, health: number, first: boolean): Pattern.Def
 	-- The one with the hammer hits hard and slowly, the other quickly and lightly.
 	local function throw(delay: number, opening: number): any
-		return { id = "Throw", aim = throwLane, hit = lane(40, 3.5), delay = delay, active = 0.4, opening = opening, damage = 20, guard = "perfect",
+		return { id = "Throw", aim = throwLane, hit = lane(40, 3.5), delay = delay, active = 0.4, opening = opening, damage = 12, guard = "perfect",
 			when = function(b) return holds(b) and brother(b) ~= nil end,
 			on = { land = function(b) local o = brother(b); if o then pass(b, o) end end } }
 	end
-	local slam: any = { id = "Slam", aim = "target", follow = 0.6, hit = circle(8), delay = 1.3, travel = "mark", opening = 3, damage = 30, guard = "perfect", when = holds, leave = { time = 4, dps = 5 }, knock = { down = true, lift = 26, push = 30 } }
-	local swing: any = { id = "Swing", hit = { kind = "cone", range = 15, angle = 75 }, delay = 1, opening = 2.4, damage = 26, when = function(b) return holds(b) and close(17)(b) end }
-	local jab: any = { id = "Jab", hit = { kind = "cone", range = 11, angle = 40 }, delay = 0.7, opening = 1.6, damage = 11, when = function(b) return bare(b) and close(13)(b) end }
-	local coals: any = { id = "Coals", aim = "target", hit = circle(5), count = 2, gap = 0.7, delay = 1.1, opening = 1.6, damage = 11, when = bare, leave = { time = 3, dps = 4 } }
-	local wave: any = { id = "Anvil", hit = { kind = "ring", range = 40, width = 2.5, inner = 4 }, delay = 1.2, active = 1.2, opening = 2.6, damage = 18, jump = true, when = holds }
+	local slam: any = { id = "Slam", aim = "target", follow = 0.6, hit = circle(8), delay = 1.3, travel = "mark", opening = 3, damage = 18, guard = "perfect", when = holds, leave = { time = 4, dps = 5 }, knock = { down = true, lift = 26, push = 30 } }
+	local swing: any = { id = "Swing", hit = { kind = "cone", range = 15, angle = 75 }, delay = 1, opening = 2.4, damage = 15, when = function(b) return holds(b) and close(17)(b) end }
+	local jab: any = { id = "Jab", hit = { kind = "cone", range = 11, angle = 40 }, delay = 0.7, opening = 1.6, damage = 7, when = function(b) return bare(b) and close(13)(b) end }
+	local coals: any = { id = "Coals", aim = "target", hit = circle(5), count = 2, gap = 0.7, delay = 1.1, opening = 1.6, damage = 7, when = bare, leave = { time = 3, dps = 4 } }
+	local wave: any = { id = "Anvil", hit = { kind = "ring", range = 40, width = 2.5, inner = 4 }, delay = 1.2, active = 1.2, opening = 2.6, damage = 10, jump = true, when = holds }
 	local one, two = { slam, swing, throw(1, 2) }, { wave, slam, swing, throw(0.8, 1.6) }
 	for _, list in { one, two } do table.insert(list, jab); table.insert(list, coals) end
 	return {
@@ -204,7 +218,7 @@ local function smith(id: string, name: string, health: number, first: boolean): 
 		phases = { { untilHealth = 0.5, hint = "story.Fire6.h1", rest = if first then 1.6 else 2.4, attacks = one }, { untilHealth = 0, hint = "story.Fire6.h2", rest = if first then 1.2 else 1.8, attacks = two } },
 	}
 end
-Parts.Twins = { smith("SmithBram", "story.Fire6.bram", 330, true), smith("SmithBryn", "story.Fire6.bryn", 330, false) }
+Parts.Twins = { smith("SmithBram", "story.Fire6.bram", 680, true), smith("SmithBryn", "story.Fire6.bryn", 680, false) }
 Parts.pass, Parts.brother = pass, brother
 
 ---------------------------------------------------------------- The Firebird
@@ -245,21 +259,21 @@ local function feathers(count: number): (any, number) -> { any }
 		return out
 	end
 end
-local BURN = { time = 7, dps = 6 }
+local BURN = { time = 7, dps = 2.5 }
 Parts.Firebird = {
-	id = "Firebird", name = "story.guardian.Fire", element = "Fire", health = 900, size = 4.5,
+	id = "Firebird", name = "story.guardian.Fire", element = "Fire", health = 1080, size = 4.5,
 	phases = {
 		{ untilHealth = 0.67, y = HIGH, hint = "story.Fire9.h1", rest = 1.2, each = circling, attacks = {
-			{ id = "Dive", aim = dive(84, 5), hit = lane(84, 5), y = HIGH, count = 3, delay = 1, active = 0.5, travel = "lane", opening = 6, damage = 26, leave = BURN },
-			{ id = "QuickDive", pose = "Dive", aim = dive(84, 5), hit = lane(84, 5), y = HIGH, count = 3, delay = 0.8, active = 0.45, travel = "lane", opening = 6, damage = 26, leave = BURN },
+			{ id = "Dive", aim = dive(84, 5), hit = lane(84, 5), y = HIGH, count = 3, delay = 1, active = 0.5, travel = "lane", opening = 6, damage = 13, leave = BURN },
+			{ id = "QuickDive", pose = "Dive", aim = dive(84, 5), hit = lane(84, 5), y = HIGH, count = 3, delay = 0.8, active = 0.45, travel = "lane", opening = 6, damage = 13, leave = BURN },
 		} },
 		{ untilHealth = 0.34, y = HIGH, hint = "story.Fire9.h2", rest = 1.2, each = middle, attacks = {
-			{ id = "Feathers", aim = feathers(8), hit = circle(7), y = HIGH, count = 4, gap = 0.9, delay = 1.2, opening = 5, damage = 20, leave = BURN },
-			{ id = "Wings", aim = function(b, n) return { { x = b.f.x, z = b.f.z, shape = { kind = "circle", range = 0, radius = n * 17, inner = (n - 1) * 17 } } } end, hit = circle(17), y = HIGH, count = 3, gap = 0.9, delay = 1.3, opening = 4, damage = 24, everyone = true },
+			{ id = "Feathers", aim = feathers(8), hit = circle(7), y = HIGH, count = 4, gap = 0.9, delay = 1.2, opening = 5, damage = 10, leave = BURN },
+			{ id = "Wings", aim = function(b, n) return { { x = b.f.x, z = b.f.z, shape = { kind = "circle", range = 0, radius = n * 17, inner = (n - 1) * 17 } } } end, hit = circle(17), y = HIGH, count = 3, gap = 0.9, delay = 1.3, opening = 4, damage = 12, everyone = true },
 		} },
 		{ untilHealth = 0, y = HIGH, hint = "story.Fire9.h3", rest = 1, each = circling, attacks = {
-			{ id = "LongDive", aim = dive(116, 13), hit = lane(116, 13), y = HIGH, delay = 1.3, active = 0.6, travel = "lane", opening = 7, damage = 48, guard = "perfect", leave = { time = 6, dps = 6, radius = 6 } },
-			{ id = "Embers", aim = feathers(5), hit = circle(7), y = HIGH, count = 2, gap = 0.9, delay = 1.1, opening = 0, damage = 20, leave = BURN },
+			{ id = "LongDive", aim = dive(116, 13), hit = lane(116, 13), y = HIGH, delay = 1.3, active = 0.6, travel = "lane", opening = 7, damage = 25, guard = "perfect", leave = { time = 6, dps = 2.5, radius = 6 } },
+			{ id = "Embers", aim = feathers(5), hit = circle(7), y = HIGH, count = 2, gap = 0.9, delay = 1.1, opening = 0, damage = 10, leave = BURN },
 		} },
 	},
 } :: Pattern.Def

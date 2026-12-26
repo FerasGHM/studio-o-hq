@@ -13,12 +13,12 @@ for _, c in Fire do
 		for seed = 1, runs do
 			local h = Host.chapter(c, { seed = seed, level = who.level, rank = i, kit = kit, memory = {} })
 			local n, at = 1, 0
-			h:run(1500, function()
+			h:run(tonumber(args[3]) or 700, function()
 				if h.stage.n ~= n then steps[n] = (steps[n] or 0) + (h.t - at) / runs; n, at = h.stage.n, h.t end
 				return h.stage.over ~= nil end)
 			steps[n] = (steps[n] or 0) + (h.t - at) / runs
 			r.won += if h.stage.over == "won" then 1 else 0
-			r[seed] = h.stage.losses .. (if h.stage.over then "" else " STUCK n" .. h.stage.n .. string.format(" at %.0f,%.0f,%.0f", h.players[1].x, h.players[1].y, h.players[1].z))
+			r[seed] = h.stage.losses .. (if h.stage.over then "" else " STUCK n" .. h.stage.n .. string.format(" at %.0f,%.0f,%.0f", h.players[1].x, h.players[1].y, h.players[1].z) .. (function() local t = "" for _, e in h.stage.foes do t ..= string.format(" %s@%.0f,%.0f,%.0f", e.kind, e.f.x, e.f.y, e.f.z) end for _, b in h.stage.bosses do t ..= " boss" .. b.phase .. string.format(":%.0f", b.f.hp) end return t end)())
 		end
 		local t = {}
 		local sum = 0
