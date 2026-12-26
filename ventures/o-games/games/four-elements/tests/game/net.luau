@@ -9,6 +9,7 @@
 --   net:ask(who, "buy", "skill:Quake")   a request, as their machine sends it; waits for the answer
 --   net:save(who)           the live save where they are     net:stored(who)   what Roblox has kept
 --   net.skipped += 86400    another day          net.slow = 5   seconds a store takes to answer
+--   net.leaving = function(who)   called while they are still there, just before they go
 --   net:crash(place)        a server that dies at once, with nothing saved
 local World = require("../match/roblox")
 local Net = {}
@@ -207,7 +208,8 @@ end
 function Net.out(self, who, late)
 	local at, p = who.at, who.p
 	if not at then return end
-	who.at, who.p = nil, nil
+	if self.leaving then self.leaving(who) end
+	who.at, who.p, who.leftAt = nil, nil, self.t
 	at.people[who] = nil
 	if next(at.people) == nil then at.empty = self.t end
 	if late then at.empty = nil; self:at(0.4, function() if not at.dead then at.w.leave(p); at.empty = self.t end end) else at.w.leave(p) end

@@ -154,6 +154,8 @@ local function check(who)
 	end
 	if not h or h.essence ~= d.essence or h.fights ~= d.fights or h.job ~= at.job or who.dirty ~= nil or net.t > h.t + 0.1 then who.had = { job = at.job, d = Life.copy(d), essence = d.essence, fights = d.fights, t = net.t } end
 end
+-- What was earned or bought since the last look counts too.
+net.leaving = check
 -- Nobody may wait anywhere for ever.
 local function stuck(who)
 	local at = who.at
@@ -170,14 +172,24 @@ end
 local clock = os.clock()
 local trouble = net.t + 60
 local till = net.t + minutes * 60
+-- A new day moves every clock at once, which real time never does to a save on its way between two servers. So
+-- everybody stands still until the last journey is over.
+local day = false
+local function settled()
+	for _, who in people do
+		if who.moving or who.at and not net:data(who).loaded(who.p) or who.leftAt and net.t - who.leftAt < 15 then return false end
+	end
+	return true
+end
 while net.t < till do
 	net:run(0.2)
 	for _, who in people do
 		check(who)
 		stuck(who)
-		if net.t >= who.nextAt then who.nextAt = net.t + 0.4 + roll(40) / 10; act(who) end
+		if not day and net.t >= who.nextAt then who.nextAt = net.t + 0.4 + roll(40) / 10; act(who) end
 	end
-	if net.t > trouble and net.t < till - 120 then
+	if day and settled() then day = false; net.skipped += 86400; count("trouble: a new day") end
+	if not day and net.t > trouble and net.t < till - 120 then
 		trouble = net.t + 30 + roll(40)
 		local kind, from, long = roll(6), net.t, 5 + roll(25)
 		net.slow, net.fail, net.refuse, net.early = 0.1, nil, nil, false
@@ -189,7 +201,7 @@ while net.t < till do
 			count("trouble: failing stores")
 		elseif kind == 3 then net.refuse = function() return if net.t - from < long then "refused" else nil end; count("trouble: refused journeys")
 		elseif kind == 4 then net.early = true; count("trouble: early arrivals")
-		elseif kind == 5 then net.skipped += 86400; count("trouble: a new day")
+		elseif kind == 5 then day = true
 		else
 			local x = any(net.places)
 			for who in x.people do who.risk = math.huge end
