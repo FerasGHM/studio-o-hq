@@ -219,10 +219,32 @@ function Grand.cracks(at: Vector3, el: string, reach: number, arms: number, stay
 	end
 end
 -- Rocks torn loose: thrown up, or lifted to hang in the air and then dropped.
+-- The colour of the floor under a point: what is thrown up out of it is made of it.
+local GRASS = { [Enum.Material.Grass] = true, [Enum.Material.LeafyGrass] = true }
+local under = RaycastParams.new()
+under.FilterType = Enum.RaycastFilterType.Exclude
+local function soil(at: Vector3): Color3
+	local skip: { Instance } = { folder }
+	for _, name in { "Fighters", "Epic", "Scars", "Fx" } do
+		local f = workspace:FindFirstChild(name)
+		if f then table.insert(skip, f) end
+	end
+	for _, m in workspace:GetChildren() do if m:FindFirstChildOfClass("Humanoid") then table.insert(skip, m) end end
+	under.FilterDescendantsInstances = skip
+	local hit = workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -12, 0), under)
+	if not hit then return C(104, 92, 80) end
+	if hit.Instance == workspace.Terrain then
+		local good, c = pcall(function() return workspace.Terrain:GetMaterialColor(hit.Material) end)
+		return if GRASS[hit.Material] or not good then C(134, 104, 73) else c
+	end
+	return if GRASS[hit.Material] then C(134, 104, 73) else (hit.Instance :: BasePart).Color -- under grass there is earth
+end
+
 function Grand.debris(at: Vector3, n: number, spread: number, speed: number, hang: number?, hot: string?)
+	local earth = soil(at):Lerp(C(84, 70, 58), 0.35) -- the floor's colour, a little darker as broken ground is
 	for _ = 1, Quality.n(n) do
 		local s = 0.35 + math.random() ^ 3 * 1.3
-		local p = part(Vector3.new(s, s * 0.7, s * 0.85), C(94, 80, 72):Lerp(C(60, 52, 50), math.random()), Enum.Material.Slate)
+		local p = part(Vector3.new(s, s * 0.7, s * 0.85), earth:Lerp(C(60, 52, 50), math.random() * 0.3), Enum.Material.Slate)
 		local a, r = math.random() * math.pi * 2, math.sqrt(math.random()) * spread
 		local from = at + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
 		local v = Vector3.new(math.cos(a) * speed * 0.55, speed * (0.7 + math.random() * 0.8), math.sin(a) * speed * 0.55)
