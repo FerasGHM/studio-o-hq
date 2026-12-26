@@ -27,7 +27,7 @@ Five kinds. Rarity is only a price band and how much is changed.
 Fairness setting for everyone: "Show standard effects on opponents" (off by default) replaces any theme the opponent wears with the standard look.
 
 ## Limited items
-These belong to the first version of the game. They stand on one pedestal in the Market with a "Limited" tag, and each one bought carries its purchase number (for example No. 1,204).
+They stand on one pedestal in the Market with a "Limited" tag, and each one bought carries its purchase number (for example No. 1,204). They are available until 30 days after the public launch. The pedestal shows that last day, and after it they are never sold or given again. The Gold Koi trail is the exception: it is not dated and stays part of VIP.
 
 | Item | Kind | How it is obtained |
 |---|---|---|
