@@ -1032,9 +1032,9 @@ return function(Epic: any)
 		local side = c.cf.RightVector
 		Grand.serpent("Water", function(k)
 			local q = k * PI
-			return at + side * (-7 * math.cos(q)) + UP * (-10 + 34 * math.sin(q)) + c.cf.LookVector * 3 * math.sin(q * 2)
-		end, 1.05, 2.2)
-		Tempo.after(0.86, function() crown(look, CFrame.new(at + side * 7), 5, 6, 0.6, 1.1); Sfx.play(look.sound.rush, at, 0.8) end)
+			return at + side * (-9 * math.cos(q)) + UP * (-24 + 46 * math.sin(q)) + c.cf.LookVector * 3 * math.sin(q * 2)
+		end, 1.05, 3.2)
+		Tempo.after(0.86, function() crown(look, CFrame.new(at + side * 8), 6, 7, 0.6, 1.1); Sfx.play(look.sound.rush, at, 0.8) end)
 	end
 	LOOK.Abyss = function(c)
 		local look = Palette.of("Water", c.model)

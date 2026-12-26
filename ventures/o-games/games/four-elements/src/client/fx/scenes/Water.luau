@@ -184,39 +184,45 @@ Cine.add("GreatWave", {
 ---------------------------------------------------------------- Leviathan
 -- Something old lives under the floor. It takes them in its jaws, shows them the sky, and goes
 -- home with them.
-local JAW = 2.1 -- its size
-local HOLDS = JAW * 2.75 -- from the middle of its head to what it holds between its teeth
+local JAW = 3.6 -- its size
+local HOLDS = JAW * 3 -- from the middle of its head to what it holds between its teeth
 -- Where its head is, from the enemy's floor.
+local TOP = 19 -- how high it carries its head
 local function beast(t: number, s: Set): Vector3
 	local c, side, dir = s.b, s.side, s.dir
 	if t < 1.42 then
 		-- up through the floor, and once round
 		local k = span(t, 0.6, 1.42)
-		local h = -13 + 36 * (1 - (1 - k) ^ 1.6)
+		local h = -24 + (TOP + 24) * (1 - (1 - k) ^ 1.6)
 		local q = -0.5 + 5.2 * k
-		local r = 8.5 * smooth(span(h, 4, 17))
+		local r = 10 * smooth(span(h, 2, 16))
 		return c + (dir * -math.cos(q) + side * math.sin(q)) * r + UP * h
 	end
-	local from = c + (dir * -math.cos(4.7) + side * math.sin(4.7)) * 8.5 + UP * 23
-	if t < 1.64 then return from + dir * 1.5 * span(t, 1.42, 1.64) end
-	from += dir * 1.5
-	if t < 1.98 then
-		-- shaken: one way, and the other
-		local k = span(t, 1.64, 1.98)
-		return from:Lerp(c + UP * 26, k) + dir * 9 * math.sin(k * PI * 2) + UP * 3 * math.sin(k * PI)
-	end
+	-- It never turns back on itself: slower round while the jaws are shown, then whipped round
+	-- with a plunge and a jerk upwards, and wound in to the top of its climb.
 	if t < 2.26 then
-		local k = span(t, 1.98, 2.26)
-		return c + UP * (26 + 11 * math.sin(k * PI / 2)) + side * 5 * math.sin(k * PI) - dir * 3 * math.sin(k * PI)
+		local q, r, h = 4.7, 10, TOP
+		if t < 1.64 then
+			local k = span(t, 1.42, 1.64)
+			q, h = 4.7 + 0.45 * k, TOP + k
+		elseif t < 1.98 then
+			local k = span(t, 1.64, 1.98)
+			q, r, h = 5.15 + 3.4 * k, 10 - 4 * k, TOP + 1 - 6 * math.sin(k * PI * 2)
+		else
+			local k = span(t, 1.98, 2.26)
+			q, r, h = 8.55 + 1.8 * k, 6 * (1 - k), TOP + 1 + 14 * math.sin(k * PI / 2)
+		end
+		return c + (dir * -math.cos(q) + side * math.sin(q)) * r + UP * h
 	end
 	-- What it holds touches the floor on the blow.
-	return c + UP * (37 - (37 - HOLDS) * span(t, 2.26, 2.6) ^ 1.7 - 20 * span(t, 2.6, 2.84))
+	return c + UP * (TOP + 15 - (TOP + 15 - HOLDS) * span(t, 2.26, 2.6) ^ 1.7 - 34 * span(t, 2.6, 2.84))
 end
 local function bite(t: number, s: Set): (Vector3, Vector3)
 	local p = beast(t, s)
 	local go = p - beast(t - 0.04, s)
 	local way = if go.Magnitude > 0.05 then go.Unit else UP
-	return p + way * HOLDS, way
+	-- between the jaws, not in the snout
+	return p + way * HOLDS - (UP - way * way.Y) * JAW * 0.4, way
 end
 Cine.add("Leviathan", {
 	length = 2.9, beats = { 0.8, 1.7, 2.6 }, stand = 38,
@@ -234,24 +240,25 @@ Cine.add("Leviathan", {
 		{ t = 0, cam = function(k, s) -- something passes under the floor
 			return s.b + s.dir * (9 - 2 * k) + s.side * (5 - k) + V(0, 1.4, 0), s.to():Lerp(s.b, 0.35 + 0.3 * k), 6, -5
 		end },
-		{ t = 0.68, cam = function(k, s) -- it arrives
-			return s.b + s.side * (20 + 5 * k) - s.dir * 9 + V(0, 1.6 + 3 * k, 0), s.b + V(0, 5 + 10 * out(k), 0), 16, 6 - 5 * k
+		{ t = 0.68, cam = function(k, s) -- it stands up over the lens like a tower
+			return s.b + s.side * (15 + 2 * k) - s.dir * (8 - 3 * k) + V(0, 1.1, 0), s.b + V(0, 4 + 13 * smooth(k), 0), 18, 8 - 5 * k
 		end },
-		{ t = 1.2, cam = function(k, s) -- beside its jaws, going round
-			local at = s.to()
-			return at + s.side * (19 - 2 * k) + s.dir * (8 - 10 * k) - UP * (3 - 2 * k), at:Lerp(beast(1.4, s), 0.3), 6, -7 + 6 * k
+		{ t = 1.2, cam = function(k, s) -- the jaws, shut on them
+			local at, way = bite(1.2 + 0.44 * k, s)
+			local across = way:Cross(UP)
+			across = if across.Magnitude > 0.1 then across.Unit else s.side
+			if across:Dot(s.side) < 0 then across = -across end
+			return at + way * (5.5 - k) + across * (9 - 2 * k) - UP * (1.5 - k), at - way * 2.5, 4, -7 + 6 * k
 		end },
-		{ t = 1.52, cam = function(k, s) -- the fist closes
-			return s.from() + s.dir * (6.4 - 1.2 * k) + s.side * 3 - UP * 0.6, s.from() + UP * 0.7, -10, 6
+		{ t = 1.64, cam = function(k, s) -- shaken like a rag
+			return s.b + s.side * 21 + s.dir * 5 + UP * (TOP - 4 + 3 * k), s.to():Lerp(s.b + UP * (TOP + 1), 0.5), 6, 8 - 14 * k
 		end },
-		{ t = 1.72, cam = function(k, s) -- shaken like a rag
-			return s.b + s.side * (21 - 2 * k) + s.dir * 4 + UP * (20 + 5 * k), s.to():Lerp(s.b + UP * 27, 0.6), 8, 8 - 14 * k
-		end },
-		{ t = 2.1, cam = function(k, s) -- and it dives
-			return s.b + s.side * (24 - 5 * k) - s.dir * 8 + V(0, 3 + k, 0), s.to():Lerp(s.b + UP * 6, 0.35), 18, 5 * (1 - k)
+		{ t = 1.93, cam = function(k, s) -- over the caller's shoulder: the arms come down, and so does it
+			local gap = math.max(s.gap, 10)
+			return s.b - s.dir * (gap + 6.5 - k) + s.side * 3.6 + V(0, 2 - 0.4 * k, 0), s.b + UP * (19 - 12 * k ^ 1.6), 24, 4 * (1 - k)
 		end },
 		{ t = 2.58, cam = function(k, s)
-			return s.b + s.side * (21 + 9 * out(k)) - s.dir * 7 + V(0, 4 + 3 * k, 0), s.b + V(0, 5 - k, 0), 12, 0
+			return s.b + s.side * (23 + 9 * out(k)) - s.dir * 7 + V(0, 3 + 3 * k, 0), s.b + V(0, 7 - 2 * k, 0), 14, 0
 		end },
 	},
 	acts = {
@@ -286,11 +293,11 @@ Cine.add("Leviathan", {
 		{ 0.8, function(s: Set)
 			local k = look(s)
 			Wind.star(k, s.b + UP * 2, 12, 0.1)
-			water.crown(k, CFrame.new(s.b), 7.5, 10, 0.85, 1)
+			water.crown(k, CFrame.new(s.b), 10, 11, 0.85, 1)
 			water.ripple(k, s.b, 22, 1.6, 0.6)
 			water.mist(k, CFrame.new(s.b + UP) * UPWARD, 12, 5, 40, 85, 1.2)
 			water.puddle(k, s.b, 7)
-			broken(s.b, 5.5, 6, 3.2)
+			broken(s.b, 8, 7, 3.6)
 			Sfx.play("WaterUlt", s.b, 0.85); Sfx.play(k.sound.crack, s.b, 0.8)
 			Shake.kick(1.4)
 		end },
@@ -313,7 +320,7 @@ Cine.add("Leviathan", {
 
 ---------------------------------------------------------------- Abyss
 -- A piece of the deep sea with someone inside it, and a hunter who swims better than they do.
-local DEEP, LOOP = 10, 6 -- how high the ball hangs, how wide the hunter turns
+local DEEP, LOOP = 10, 4.6 -- how high the ball hangs, how wide the hunter turns
 local function prey(t: number, s: Set): Vector3
 	local q = 2 * PI * 1.6 * smooth(span(t, 0, 0.7))
 	local r = 2.6 * math.sin(span(t, 0.05, 0.7) * PI)
@@ -361,18 +368,18 @@ Cine.add("Abyss", {
 		{ t = 0, cam = function(k, s) -- the floor turns under them
 			return s.b + s.dir * (9 + 4 * k) + s.side * (9 + 4 * k) + V(0, 6 - 4 * k, 0), s.b + UP * (1.6 + 4 * k ^ 2), 8, -8 + 5 * k
 		end },
-		{ t = 0.56, cam = function(k, s) -- the leap
-			return s.b + s.side * (24 - 4 * k) - s.dir * (7 - 3 * k) + UP * (3 + 4 * k), s.b + UP * (7.5 + 4 * k) - s.dir * 3 * (1 - k), 10, 5 - 3 * k
+		{ t = 0.52, cam = function(k, s) -- up beside it as it fills, and the leap comes in
+			return s.b + s.side * (17 - 4 * k) - s.dir * (5 - 3 * k) + UP * (4 + 6 * k), s.b + UP * (6 + 6.4 * smooth(math.min(1, k * 1.6))), 8, 5 - 3 * k
 		end },
-		{ t = 1.06, cam = function(k, s) -- through, over, and through
-			local a = 0.35 - 0.7 * k
-			return s.b + (s.side * math.cos(a) + s.dir * math.sin(a)) * 21 + UP * (9 + 2 * k), s.b + UP * (DEEP + 4.5), 6, -5 + 10 * k
+		{ t = 1.0, cam = function(k, s) -- at the glass: through, over, and through
+			local a = 0.4 - 0.8 * k
+			return s.b + (s.side * math.cos(a) + s.dir * math.sin(a)) * (13 - 0.8 * k) + UP * (10.5 + 2 * k), s.to():Lerp(s.b + UP * (DEEP + 4), 0.55), 4, -5 + 10 * k
 		end },
-		{ t = 1.72, cam = function(k, s) -- behind the shoulder: the ball above, the fists shut
-			return s.b - s.dir * (12 - k) + s.side * 5 + V(0, 1.2, 0), s.b - s.dir * 1.5 + UP * (7.6 - k), 14, -4
+		{ t = 1.76, cam = function(k, s) -- behind the shoulder: the ball above, the fists shut
+			return s.b - s.dir * (10 - k) + s.side * 4 + V(0, 1.1, 0), s.b - s.dir * 0.5 + UP * (9 - 1.4 * k), 16, -4
 		end },
-		{ t = 2.18, cam = function(k, s) -- no light left in it
-			return s.b + s.dir * 10 + s.side * 8 + UP * 6.5, s.to():Lerp(s.b + UP * 9, 0.4), 2 - 5 * k, 5
+		{ t = 2.16, cam = function(k, s) -- no light left in it
+			return s.to() + s.dir * (7 - 2 * k) + s.side * (5.5 - 1.5 * k) - UP * 2.4, s.to(), 2 - 5 * k, 5
 		end },
 		{ t = 2.36, cam = function(k, s)
 			return s.b + s.side * (16 + 9 * out(k)) - s.dir * 5 + V(0, 5 + 3 * k, 0), s.b + UP * (13 - 2 * k), 12, 0
@@ -387,29 +394,69 @@ Cine.add("Abyss", {
 			Sfx.play("WaterGather", s.b, 0.7)
 			local orb = Forms.orb()
 			s.bag.orb = orb
+			local host = Grand.holder(CFrame.identity)
+			s.bag.deep = host
+			local dark, shafts = {}, {}
+			for i = 1, 2 do
+				local p = Grand.part(Vector3.one, k.ink[4]:Lerp(Color3.new(), 0.72), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+				p.Transparency, p.CastShadow, p.Parent = 1, false, host
+				dark[i] = p
+			end
+			for i = 1, if Quality.at(3) then 3 else 0 do
+				local a, b = Grand.spot(host), Grand.spot(host)
+				local beam = Grand.ribbon(host, a, b, "solid", { k.ink[1], k.ink[2] }, 0, 0, 1, 0, 1, 1.6)
+				beam.LightEmission, beam.Segments, beam.FaceCamera = 0.8, 1, true
+				shafts[i] = { a = a, b = b, beam = beam }
+			end
+			-- Bodies in it are dark shapes with a bright edge.
+			for _, m in { s.caster, s.victim } do
+				local rim = Instance.new("Highlight")
+				rim.Adornee, rim.DepthMode = m, Enum.HighlightDepthMode.Occluded
+				rim.FillColor, rim.OutlineColor = k.ink[4]:Lerp(Color3.new(), 0.6), k.ink[1]
+				rim.FillTransparency, rim.OutlineTransparency, rim.Parent = 1, 1, host
+				Tempo.run(2.38, function(q)
+					local t = q * 2.38
+					local on = span(t, if m == s.caster then 0.8 else 0.5, if m == s.caster then 0.95 else 0.75) * (1 - (if m == s.caster then span(t, 1.84, 1.92) else span(t, 2.3, 2.38)))
+					rim.FillTransparency, rim.OutlineTransparency = 1 - 0.35 * on, 1 - 0.9 * on
+				end)
+			end
 			Tempo.run(2.42, function(q)
 				if s.bag.orb ~= orb then return end
 				local t = q * 2.42
 				local d = 17 * out(span(t, 0.3, 0.75))
 				for _, b in { 1.1, 1.6 } do d += 2.2 * math.max(0, 1 - math.abs(t - b - 0.06) / 0.1) end
 				d *= 1 - 0.7 * smooth(span(t, 2.08, 2.2)) - 0.08 * span(t, 2.2, 2.38)
-				orb.set(s.b + UP * 2.6 + UP * DEEP * smooth(span(t, 0.36, 0.86)), d)
-			end)
+				local mid = s.b + UP * 2.6 + UP * DEEP * smooth(span(t, 0.36, 0.86))
+				orb.set(mid, d)
+				-- The dark of deep water, always behind the bodies as the lens sees them.
+				local away = (mid - workspace.CurrentCamera.CFrame.Position).Unit
+				for i, p in dark do
+					local wide = d * (0.8 + 0.45 * i)
+					p.Size, p.CFrame = V(wide, wide, wide), CFrame.new(mid + away * (wide / 2 + d * 0.16))
+					p.Transparency = 1 - 0.5 * span(t, 0.7, 0.95) * (1 - span(t, 2.26, 2.34))
+				end
+				for i, x in shafts do
+					local from = mid + V(math.cos(i * 2.1) * 0.35, 0.93, math.sin(i * 2.1) * 0.35) * d / 2
+					x.a.Position, x.b.Position = from, from + V(math.sin(t * 1.5 + i) * 0.12 - 0.1, -0.72, math.cos(i) * 0.1) * d
+					x.beam.Width0, x.beam.Width1 = d * 0.05, d * 0.2
+					local c = 1 - 0.42 * span(t, 0.6, 0.9) * (1 - span(t, 2.05, 2.2))
+					x.beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, c), NumberSequenceKeypoint.new(1, 1) })
+				end
+			end, function() host:Destroy() end)
 			-- Two currents wound round it, that tighten with it.
-			for i = 0, 1 do
-				water.stream(k, { n = 8, time = 2.38, thin = true, flow = 30, long = 5,
+			for i = 0, if Quality.at(3) then 1 else 0 do
+				water.stream(k, { n = 6, time = 2.38, thin = true, flow = 30, long = 5,
 					path = function(u, t)
 						local r = 8.6 * out(span(t, 0.3, 0.75)) * (1 - 0.72 * smooth(span(t, 2.08, 2.2)))
 						local q = u * 4.6 + t * (5 + i) + i * PI
 						local tilt = CFrame.Angles(0.5 - i * 1.1, i, 0.35)
 						return s.b + UP * 2.6 + UP * DEEP * smooth(span(t, 0.36, 0.86)) + tilt:VectorToWorldSpace(V(math.cos(q) * r, 0, math.sin(q) * r))
 					end,
-					wide = function(u, t) return 1.5 * math.sin(math.clamp(u, 0.04, 0.96) * PI) ^ 0.7 * out(span(t, 0.3, 0.7)) end })
+					wide = function(u, t) return 0.85 * math.sin(math.clamp(u, 0.04, 0.96) * PI) ^ 0.7 * out(span(t, 0.3, 0.7)) end })
 			end
 		end },
 		{ 0.6, function(s: Set)
 			local k = look(s)
-			Wind.star(k, s.to(), 7, 0.08)
 			water.stream(k, { n = 3, time = 0.6, flow = 50, -- the stalk it was drawn up by
 				path = function(u, t) return s.b + V(math.sin(u * 5 - t * 15) * 0.7 * u, (8 * out(math.min(1, t * 5)) - 7 * span(t, 0.35, 0.6)) * u - 0.3, math.cos(u * 4 - t * 13) * 0.7 * u) end,
 				wide = function(u, _) return 2.4 * (1 + 1.2 * (1 - u) ^ 3) end,
@@ -444,7 +491,7 @@ Cine.add("Abyss", {
 		{ 2.12, function(s: Set) Sfx.play(look(s).sound.inhale, s.b, 0.5); Sfx.play("dash", s.b, 0.45); Sky.dim(0.18, 0.2, 0.4) end },
 		{ 2.4, function(s: Set)
 			local k = look(s)
-			if s.bag.orb then s.bag.orb.stop(); s.bag.orb = nil end
+			if s.bag.orb then s.bag.orb.stop(); s.bag.orb = nil; s.bag.deep:Destroy() end
 			local at = s.to()
 			Cine.white()
 			Wind.star(k, at, 16, 0.12)
@@ -461,14 +508,17 @@ Cine.add("Abyss", {
 			Shake.kick(1.7)
 		end },
 	},
-	stop = function(s) if s.bag.orb then s.bag.orb.stop(); s.bag.orb = nil end end,
+	stop = function(s) if s.bag.orb then s.bag.orb.stop(); s.bag.orb = nil; s.bag.deep:Destroy() end end,
 	beat = function(s, n)
-		if n ~= 2 and n ~= 3 then return end
-		-- Run through by the hunter.
+		if n == 4 then return end
+		-- Shut in by the sea, then run through by the hunter, twice: seen on the body each time.
 		local k, at = look(s), s.to()
-		Wind.star(k, at, 9, 0.1)
-		water.burst(k, at, s.dir, 6)
-		Grand.shock(CFrame.lookAt(at, at + s.dir), "Water", 20, 0.35, 0.2)
+		local way = if n == 1 then UP else s.dir
+		Wind.star(k, at, if n == 1 then 7 else 9, 0.12)
+		water.burst(k, at, way, if n == 1 then 4.5 else 6)
+		if n > 1 then Grand.shock(CFrame.lookAt(at, at + way), "Water", 13, 0.3, 0.35) end
+		-- the air is knocked out of them, and rises
+		Grand.burst(CFrame.lookAt(at, at + way), 26, { tex = "glow", color = { k.ink[1], k.ink[2] }, size = { 0.3, 0.75, 0.3 }, clear = { 0, 0.1, 1 }, life = { 0.4, 0.9 }, speed = { 6, 30 }, spread = 50, drag = 5, fall = V(0, 26, 0), glow = 0.6, bright = 1.6 })
 		Sfx.play(k.sound.crack, at, 0.85 + n * 0.06); Sfx.play("WaterHeavy", at, 0.9)
 		Shake.kick(0.9)
 	end,
