@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local Fxs = script.Parent.Parent
 local Anim = require(Fxs.Anim)
 local Aura = require(Fxs.Aura)
+local Card = require(Fxs.Card)
 local Cine = require(Fxs.Cine)
 local Director = require(Fxs.Director)
 local Fx = require(Fxs.Fx)
@@ -20,8 +21,9 @@ local Quality = require(Fxs.Quality)
 local Scars = require(Fxs.Scars)
 local Sfx = require(Fxs.Sfx)
 local Sky = require(Fxs.Sky)
+local Storm = require(Fxs.Storm)
 local Tempo = require(Fxs.Tempo)
-local Wind = require(Fxs.Wind)
+local Wind = require(Fxs.Breath)
 type Look = Palette.Look
 type Ctx = { cf: CFrame, foot: CFrame, model: Model, root: BasePart, element: string }
 local V, rnd, UP = Vector3.new, math.random, Vector3.yAxis
@@ -412,9 +414,13 @@ return function(Epic: any)
 		end
 		Tempo.after(0.05, function()
 			-- it hits the floor and has nowhere to go but out
+			-- A lens near the floor would have the rings pass in front of both bodies.
+			local lens = workspace.CurrentCamera.CFrame.Position - foot
+			local low = lens.Y < 5
+			local most, thin = if low then math.max(4, (lens * FLAT).Magnitude - 4) else 17, if low then 0.3 else 1
 			for i = 0, 2 do
 				for j = 0, 1 do
-					Wind.arc(look, CFrame.new(foot + UP * (0.7 + i * 0.9)) * LEFT, { r0 = 2.4, r1 = 17 - i * 4, from = j / 2 + i * 0.2, sweep = 0.52, spin = 0.2, wide = 1.3 - i * 0.3, time = 0.42, dark = i == 1 })
+					Wind.arc(look, CFrame.new(foot + UP * (0.7 + i * 0.9) * thin) * LEFT, { r0 = 2.4, r1 = math.min(most, 17 - i * 4), from = j / 2 + i * 0.2, sweep = 0.52, spin = 0.2, wide = (1.3 - i * 0.3) * thin, time = 0.42, dark = i == 1 })
 				end
 			end
 			skirt(look, foot, 16, 3.8, 92, 1.1)
@@ -642,6 +648,78 @@ return function(Epic: any)
 			end, function() if not Cine.active() then Anim.offset(who, Vector3.zero) end end)
 		end
 		if felt(c.model, who) then Fx.kick(0.6); Sky.dim(0.14, 0.14, 0.3) end
+	end
+
+	---------------------------------------------------------------- Ultimates: the breath before, and a miss (a hit is a film in scenes/Air.luau)
+	local function overture(title: string, model: Model, root: BasePart, dir: Vector3, time: number, insert: number?)
+		local look = Palette.of("Air", model)
+		local me = Players.LocalPlayer.Character
+		Sfx.play(look.sound.inhale, root.Position, 0.7)
+		if yours(model) or (me and (me:GetPivot().Position - root.Position).Magnitude < 26) then
+			if insert then
+				Director.face(model, dir, time + 0.06, math.min(insert, time * 0.7))
+			else -- flat on the floor beside the hand that is about to push off
+				local side = dir:Cross(UP)
+				Director.play(function(k)
+					local at = Anim.where(model)
+					return at + side * (6.8 - 1.2 * k) + dir * (3 - 1.6 * k) - UP * (2.2 - 0.2 * k), at + dir * 0.7 - UP * (0.9 + 0.3 * k), -6 - 8 * k, 7 - 5 * k
+				end, time + 0.06, 8, 0.01, 0.12)
+			end
+			Cine.open(time + 0.3)
+			Card.show(title, look.ink[3], time)
+			Sky.veil(look.ink[3], 0.06, 0.16, time + 0.4, 0.5)
+		end
+	end
+	START.Skybreaker = function(model, root, dir, time)
+		local look = Palette.of("Air", model)
+		overture("Skybreaker", model, root, dir, time)
+		local foot = root.Position - UP * 2.9
+		-- The wind runs in along the floor and lies down under his feet.
+		for i = 0, 3 do
+			Tempo.after(i * time * 0.18, function()
+				for j = 0, 1 do Wind.arc(look, CFrame.new(foot + UP * 0.15) * LEFT, { r0 = 8 - i, r1 = 1.6, from = j / 2 + i * 0.2, sweep = 0.45, spin = 1.2, wide = 0.35, time = time * 0.6, dark = i % 2 == 1 }) end
+			end)
+		end
+		skirt(look, foot, 6, 1.6, 14, 0.6)
+		Scars.crack(facing(foot, dir), 3.6, 4, 330)
+	end
+	START.StormEye = function(model, root, dir, time)
+		local look = Palette.of("Air", model)
+		overture("Eye of the Storm", model, root, dir, time, 0.6)
+		local foot = root.Position - UP * 2.9
+		for i = 0, 4 do
+			Tempo.after(i * time * 0.16, function()
+				Wind.arc(look, CFrame.new(foot + UP * (0.6 + i * 0.8)) * LEFT, { r0 = 5, r1 = 3.4, from = i * 0.37, sweep = 0.5, spin = 1.1, wide = 0.6, time = time * 0.7, dark = i % 2 == 1 })
+			end)
+		end
+		Tempo.after(time * 0.4, function() Wind.leaves(foot + UP * 3, 12, 8) end)
+	end
+	LOOK.Skybreaker = function(c)
+		local look = Palette.of("Air", c.model)
+		local dir = c.cf.LookVector * FLAT
+		Aura.ghosts(c.model, 9)
+		skirt(look, c.foot.Position, 10, 2.8, 50, 0.9)
+		Scars.crack(c.foot, 5, 5, 330)
+		Scars.swept(c.foot, 30, 5)
+		for i = 0, 3 do Tempo.after(i * 0.06, function() if c.root.Parent then Wind.streaks(look, facing(c.root.Position - dir * 4, dir), 8, 2, 11, 120, 0.2, 2) end end) end
+		Tempo.after(0.24, function()
+			if not c.root.Parent then return end
+			local at = c.root.Position
+			cut(look, facing(at + UP, dir) * RISE, 5, 0.05, 0.5, 0.4, 1.3, 0.32, 1.5)
+			Wind.streaks(look, CFrame.lookAt(at - UP * 2, at + UP, -dir), 18, 2, 14, 110, 0.3)
+			for i = 0, 2 do Tempo.after(i * 0.05, function() for j = 0, 1 do Wind.arc(look, CFrame.new(at + UP * (4 + i * 7)) * LEFT, { r0 = 1, r1 = 6 + i, from = j / 2 + i * 0.2, sweep = 0.52, spin = 0.3, wide = 1, time = 0.36 }) end end) end
+			Sfx.play(look.sound.rush, at, 1.2)
+		end)
+	end
+	LOOK.StormEye = function(c)
+		local look = Palette.of("Air", c.model)
+		local s = Storm.rise(look, c.foot.Position, 16, 24)
+		Wind.reserve(if Quality.at(3) then 52 elseif Quality.at(2) then 36 else 24, 0.56)
+		Tempo.after(0.4, function() s.pull(0.14) end)
+		Tempo.after(0.56, s.burst)
+		skirt(look, c.foot.Position, 12, 3, 60, 0.9)
+		Scars.crack(c.foot, 8, 6, 360)
+		Wind.haze(look, c.foot.Position, 10, 6)
 	end
 
 	---------------------------------------------------------------- A guard that holds

@@ -15,7 +15,8 @@ export type Storm = { pull: (number) -> (), burst: () -> (), stop: () -> () }
 
 local function out(k: number): number return 1 - (1 - k) ^ 3 end
 
-function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number): Storm
+-- `eye`: how wide the foot is against the top (0.2 is a funnel; near 1 leaves room to stand inside).
+function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, eye: number?): Storm
 	local host = Grand.holder(CFrame.new(foot))
 	local rows = if Quality.at(3) then 13 elseif Quality.at(2) then 9 else 6
 	local dark = look.shade:Lerp(Color3.fromRGB(24, 40, 58), 0.6)
@@ -47,8 +48,9 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number):
 	end
 	local live, t, tight, dusty = true, 0, 0, 0
 	local pulling: number? = nil
+	local foot0 = eye or 0.2
 	-- Wide at the top, and never quite round or straight.
-	local function wide(u: number): number return r * (0.2 + 0.8 * u ^ 1.25) * (1 - 0.72 * tight) end
+	local function wide(u: number): number return r * (foot0 + (1 - foot0) * u ^ 1.25) * (1 - 0.72 * tight) end
 	local function sway(u: number): Vector3 return V(math.sin(t * 5 + u * 4), 0, math.cos(t * 4.3 + u * 4)) * r * 0.13 * u * (1 - tight) end
 	local function stop()
 		if not live then return end
@@ -60,7 +62,7 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number):
 		t += dt
 		if pulling then tight = math.min(1, tight + dt / pulling) end
 		local open = out(math.min(1, t / 0.4))
-		local eye = workspace.CurrentCamera.CFrame.Position
+		local lens = workspace.CurrentCamera.CFrame.Position
 		for _, s in arcs do
 			-- The floor of it opens first and the top follows.
 			local up = math.clamp(open * 1.6 - s.u * 0.6, 0, 1)
@@ -77,7 +79,7 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number):
 			s.one.Width0, s.one.Width1, s.two.Width0, s.two.Width1 = 0, w, w, 0
 			-- The near side is thin, so the bodies inside stay in sight.
 			local side = V(math.cos(s.q), 0, math.sin(s.q))
-			local toward = side:Dot(((eye - foot) * V(1, 0, 1)).Unit)
+			local toward = side:Dot(((lens - foot) * V(1, 0, 1)).Unit)
 			local clear = 0.04 + 0.6 * math.clamp(toward * 1.4 + 0.1, 0, 1)
 			if Grand.covers(s.m.WorldPosition, 6) then clear = 0.92 end
 			local k = NumberSequence.new(clear + (1 - clear) * (1 - up))
