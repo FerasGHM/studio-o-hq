@@ -1049,6 +1049,14 @@ return function(Epic: any)
 			Sfx.play(look.sound.rush, at, 0.7)
 		end)
 	end
+	-- These are for an ultimate that catches nobody. Whether it did is told a moment after contact, so they
+	-- wait for that: otherwise the wave of a miss stands in the first pictures of the film.
+	for _, id in { "GreatWave", "Leviathan", "Abyss" } do
+		local miss = LOOK[id]
+		LOOK[id] = function(c)
+			Tempo.after(0.1, function() if not Cine.active(c.model) then miss(c) end end)
+		end
+	end
 	-- What the films in scenes/Water.luau are drawn with.
 	Epic.water = { stream = stream, drops = drops, mist = mist, crown = crown, ripple = ripple, puddle = puddle, hand = hand, burst = burst, jet = jet, wave = wave, whirl = whirl }
 
