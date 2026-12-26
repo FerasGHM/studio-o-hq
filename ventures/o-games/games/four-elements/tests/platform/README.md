@@ -44,8 +44,9 @@ f.x, f.z = Guard.moved(player, x, z, f.grounded, 22 * fight:speed(f), dt) -- eac
 | `run.luau` | Settings, requests, input checks and events, on the real server files |
 | `run-movement.luau` | Honest bots on good, phone and bad connections are never removed; cheating bots gain little and mostly are |
 | `run-load.luau [seconds]` | Every battle mode at full size with real messages: script time per step, message sizes, calls to Roblox, against Roblox's limits. Before a release run it alone with `60`: only then is the 8 ms step judged strictly |
+| `run-load-story.luau [all] [text]` | The same for chapters with 2 players and Guardian Fights with 4. `all` plays every step of every chapter in the book and every Guardian on Legend, judged at 8 ms; run it again when a temple's chapters arrive |
 | `fake.luau` | The stand-in for a Roblox server they run on |
 
 **Tested in the cloud:** script time, message sizes (estimated from the values sent), calls to saves and analytics per player.
 **Worked out only:** 100,000 and 1,000,000 players. Roblox's limits grow with players online, so the share used stays the same.
-**Not tested yet:** Roblox's physics, frame rate on phones, real network traffic, and story and Guardian fights, whose hosts do not exist yet. In Studio or a live server, read `ServerMs` and `ServerMsSlow` on Workspace.
+**Not tested yet:** Roblox's physics, frame rate on phones, real network traffic. In Studio or a live server, read `ServerMs` and `ServerMsSlow` on Workspace.

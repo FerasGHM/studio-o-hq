@@ -30,7 +30,8 @@ local JUMP = 25 -- most points one leap can cost, so a single glitch never remov
 type Window = { t: number, n: number, flood: boolean }
 type Watch = {
 	windows: { [string]: Window }, t: number,
-	points: number, moving: number, -- for messages, and for movement; judged apart dropped: number, removed: boolean,
+	points: number, moving: number, -- for messages, and for movement; judged apart
+	dropped: number, removed: boolean,
 	why: { [string]: { [string]: number } }, -- reason -> remote -> times, for analytics
 	track: Motion.Track?, owed: number, -- movement points not charged yet
 }
