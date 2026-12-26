@@ -7,9 +7,18 @@ local last, count, open, clean, over = Hands.last, Hands.count, Room.open, Room.
 
 -- Someone leaves
 do
-	local w, P = open({ mode = "duel", people = 2, seed = 11 })
+	local w, P = open({ mode = "duel", people = 2, seed = 11, big = true })
 	w.run(60, function() return last(w, P[1], "start") ~= nil end)
 	w.run(12)
+	local gui = P[1].PlayerGui
+	local pad = gui.FightHud.Pad:FindFirstChildOfClass("Frame"):FindFirstChildOfClass("UIScale")
+	C.that("buttons are larger with the setting on Big, and stay on the screen", pad.Scale > 1.1 and pad.Scale <= 1.2, pad.Scale)
+	w.server.load("shared/api/Net").Toast:FireClient(P[1], "platform.modeOff")
+	w.run(1)
+	local toast = gui:FindFirstChild("Toasts") and gui.Toasts:FindFirstChildOfClass("Frame"):FindFirstChildOfClass("TextLabel")
+	C.that("a message from the server is shown", toast ~= nil and #toast.Text > 20)
+	w.run(4)
+	C.that("and goes away", gui.Toasts:FindFirstChildOfClass("Frame"):FindFirstChildOfClass("TextLabel") == nil)
 	w.leave(P[2])
 	w.run(2)
 	local r = last(w, P[1], "end")

@@ -29,6 +29,7 @@ function Room.open(o)
 		local d = Profile.new(({ "Fire", "Water", "Earth", "Air" })[p.UserId % 4 + 1])
 		d.fights, d.learned = 20, { fight = true, swap = true }
 		if (o.sets or 1) == 2 then d.slots = 2; d.sets[2] = Profile.copy(d.sets[1]) end
+		if o.big then d.settings.controls = 1 end
 		assert(#Profile.problems(d) == 0, table.concat(Profile.problems(d), ", "))
 		Data.create(p, d)
 	end

@@ -5,6 +5,7 @@ local Client = script.Parent.Parent
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Arenas = require(Shared.content.Arenas)
 local Save = require(Client.common.Save)
+local Toast = require(Client.common.Toast)
 local FightClient = require(Client.common.FightClient)
 local Ground = require(Client.fx.Ground)
 local Menu = require(script.Parent.Menu)
@@ -23,6 +24,7 @@ FightClient.ground = function(info)
 	return nil
 end
 FightClient.leave = leave
+Toast.start()
 FightClient.start(function(info) Results.show(info, leave) end)
 
 -- The server says which kind it is once it has read its ticket.
