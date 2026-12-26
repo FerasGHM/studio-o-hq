@@ -8,8 +8,7 @@ local Grand = {}
 local Palette = require(script.Parent.Palette)
 local C = Color3.fromRGB
 -- white-hot, core, body, deep, ash
-Grand.INK = {} :: { [string]: { Color3 } }
-for element, look in Palette.Base do Grand.INK[element] = look.ink end
+Grand.INK = Palette.table(function(look) return look.ink end) :: { [string]: { Color3 } }
 local TEX = Palette.TEX
 Grand.TEX = TEX
 local GLOWS = { Fire = 1, Water = 0.6, Earth = 0.15, Air = 0.25 }
@@ -26,6 +25,9 @@ function Grand.part(size: Vector3, color: Color3, material: Enum.Material, shape
 	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	p.Shape = shape or Enum.PartType.Block
 	p.Size, p.Color, p.Material = size, color, material
+	local theme = Palette.theme()
+	local other = theme and theme.solid and theme.solid[material]
+	if other then p.Color, p.Material = color:Lerp(other[1], 0.8), other[2] or material end
 	return p
 end
 local part = Grand.part
@@ -63,7 +65,7 @@ export type Spray = {
 }
 function Grand.emitter(parent: Instance, o: Spray): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
-	e.Texture, e.Color, e.Size = (TEX :: any)[o.tex], colors(o.color), curve(o.size)
+	e.Texture, e.Color, e.Size = (TEX :: any)[o.tex] or o.tex, colors(o.color), curve(o.size)
 	e.Transparency = curve(o.clear or { 0, 0, 1 })
 	e.Lifetime = NumberRange.new(o.life[1], o.life[2] or o.life[1])
 	local s = o.speed or { 0 }
@@ -166,13 +168,21 @@ function Grand.sparks(cf: CFrame, el: string, count: number, speed: number, spre
 end
 -- The body of the element: flame, spray, dust or wind.
 function Grand.body(cf: CFrame, el: string, count: number, size: number, speed: number, spread: number, life: number, rise: number?)
-	local ink = Grand.INK[el]
+	local look = Palette.now(el)
+	local ink, plain = look.ink, look == Palette.Base[el]
 	local fire = el == "Fire"
 	size = math.max(0.8, near(cf.Position, size * 2.2) / 2.2)
-	burst(cf, count, { tex = if fire then "flame" else "smoke", color = if fire then { C(255, 222, 140), C(255, 156, 66), C(196, 48, 18) } else { ink[1], ink[2], ink[3] }, size = { size * 0.3, size * 0.9, size * 0.5 }, clear = { { 0, if fire then 0 else 0.3 }, { 0.5, if fire then 0.1 else 0.5 }, { 1, 1 } }, life = { life * 0.55, life }, speed = { speed * 0.35, speed }, spread = spread, drag = 3.4, fall = Vector3.new(0, rise or 8, 0), turn = 120, glow = GLOWS[el], bright = if fire then 2.4 else 1, front = -1.5 })
+	burst(cf, count, { tex = look.puff or if fire then "flame" else "smoke", color = if fire and plain then { C(255, 222, 140), C(255, 156, 66), C(196, 48, 18) } else { ink[1], ink[2], ink[3] }, size = { size * 0.3, size * 0.9, size * 0.5 }, clear = { { 0, if fire then 0 else 0.3 }, { 0.5, if fire then 0.1 else 0.5 }, { 1, 1 } }, life = { life * 0.55, life }, speed = { speed * 0.35, speed }, spread = spread, drag = 3.4, fall = Vector3.new(0, rise or 8, 0), turn = 120, glow = GLOWS[el], bright = if fire then 2.4 else 1, front = -1.5 })
+	if look.mote then
+		local mote = table.clone(look.mote) :: any
+		mote.life, mote.speed, mote.spread, mote.drag = { life * 0.6, life * 1.3 }, { speed * 0.4, speed * 1.1 }, spread, 3
+		burst(cf, math.ceil(count * 0.6), mote)
+	end
 end
 function Grand.smoke(cf: CFrame, count: number, size: number, speed: number, spread: number, life: number, color: Color3?)
 	if not Quality.at(2) then count *= 0.5 end
+	local theme = Palette.theme()
+	if theme and theme.dust then color = (color or C(70, 52, 48)):Lerp(theme.dust, 0.65) end
 	burst(cf, count, { tex = "smoke", color = { color or C(70, 52, 48), C(38, 32, 34) }, size = { size * 0.4, size, size * 1.5 }, clear = { { 0, 1 }, { 0.15, 0.45 }, { 1, 1 } }, life = { life * 0.6, life }, speed = { speed * 0.4, speed }, spread = spread, drag = 2, fall = Vector3.new(0, 5, 0), turn = 40, glow = 0, front = -1 })
 end
 

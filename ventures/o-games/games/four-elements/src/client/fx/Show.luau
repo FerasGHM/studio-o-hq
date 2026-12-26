@@ -21,6 +21,7 @@ local Forms = require(script.Parent.Forms)
 local Fx = require(script.Parent.Fx)
 local Grand = require(script.Parent.Grand)
 local MoveFx = require(script.Parent.MoveFx)
+local Palette = require(script.Parent.Palette)
 local Sfx = require(script.Parent.Sfx)
 local Sky = require(script.Parent.Sky)
 local Tempo = require(script.Parent.Tempo)
@@ -31,6 +32,9 @@ local Hud = require(script.Parent.Parent.common.Hud)
 local Ui = require(script.Parent.Parent.common.Ui)
 
 local Show = {}
+-- Plays the last knock-out in a look of its own (client/looks): the event, both bodies, the floor's height.
+-- True = it did, and the usual win pose, slow motion and camera stay out of its way.
+Show.finisher = nil :: ((any, Model, Model, number) -> boolean)?
 local match: any = nil -- { you, fighters by id, origin }
 
 local function rootOf(id: number): BasePart?
@@ -160,7 +164,7 @@ local handlers: { [string]: (any) -> () } = {
 		local token = {}
 		acting[e.id] = token
 		local own = yours
-		task.delay(e.startup, function()
+		local function land()
 			yours = own
 			if acting[e.id] ~= token or not root.Parent then return end
 			local flat = root.CFrame.LookVector * Vector3.new(1, 0, 1)
@@ -171,7 +175,8 @@ local handlers: { [string]: (any) -> () } = {
 			end)
 			if def and not ultimate and def.react and def.react.radius >= 10 then shot.wide(0.34) end
 			if ultimate then Sfx.play(e.element .. "Ult", root.Position) elseif not strike then Sfx.play(e.move, root.Position) end
-		end)
+		end
+		task.delay(e.startup, function() Palette.with(f.model, e.element, land) end)
 	end,
 	reaction = function(e)
 		local at = match.origin + Vector3.new(e.x, 0.6, e.z)
@@ -410,6 +415,7 @@ local handlers: { [string]: (any) -> () } = {
 		local at = match.origin + Vector3.new(e.x, 2.6, e.z)
 		local el = Fx.endShot(e.shot)
 		if not el then return end
+		if Palette.hand then Palette.hand.element = el end
 		if el == "Fire" then
 			local foot = floorAt(at)
 			Grand.blast(at, "Fire", 10, foot.Y)
@@ -443,6 +449,13 @@ local handlers: { [string]: (any) -> () } = {
 			return
 		end
 		yours = true
+		local floor = rootOf(e.id) and levelAt((rootOf(e.id) :: BasePart).Position) or match.origin.Y
+		if Show.finisher and Show.finisher(e, match.fighters[e.from].model, f.model, floor) then
+			Hud.banner("K.O.", Ui.GOLD, 2.4)
+			Sfx.play("ko")
+			Sfx.music(nil)
+			return
+		end
 		Anim.play(match.fighters[e.from].model, "win", 0.5, 0.4, 1, true)
 		kick(1.4)
 		Tempo.slow(0.22, 0.9)
@@ -459,7 +472,11 @@ local function play(e: any)
 	local fn = handlers[e.type]
 	if not fn then return end
 	yours = Show.mine(e)
+	-- Everything this event draws wears the theme of whoever did it.
+	local by = match.fighters[e.from or owners[e.shot] or e.id]
+	Palette.hand = if by and by.model then { model = by.model, element = e.element or Moves.ById[e.move or ""] and Moves.ById[e.move].element } else nil
 	local good, err = pcall(fn, e)
+	Palette.hand = nil
 	if not good then warn("event", e.type, err) end
 end
 function Show.hold(seconds: number) held = math.max(held, os.clock() + seconds) end
