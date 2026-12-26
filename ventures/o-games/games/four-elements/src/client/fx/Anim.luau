@@ -51,10 +51,10 @@ function Anim.push(model: Model, v: Vector3, drop: number, room: number, own: bo
 	local r = rigs[model]
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not r or not root or root.Anchored then return end
-	-- A second push before the body has answered the first (two blows a moment apart): the stronger one
-	-- stands, the body is not thrown twice on screen.
+	-- A second push the same way before the body has answered the first (two blows a moment apart): the
+	-- stronger one stands, the body is not thrown twice on screen. Another way: the body obeys the last one.
 	local old = r.lead
-	if old and not old.went and not old.let and os.clock() - old.from < 0.35 and v.Magnitude <= old.v.Magnitude * 1.15 then return end
+	if old and not old.went and not old.let and os.clock() - old.from < 0.35 and v.Magnitude <= old.v.Magnitude * 1.15 and v:Dot(old.v) > 0.7 * v.Magnitude * old.v.Magnitude then return end
 	r.lead = Lead.new(root.Position + r.led, v, drop + r.led.Y, room, os.clock()) -- the floor is that much further below a body still drawn above itself
 	if own then r.lead.patience = 0.3 end
 end
@@ -385,6 +385,8 @@ RunService.PreSimulation:Connect(function(dt)
 		if r.clip and r.clip.land and r.t > 0.3 and v.Y < 2 and hum.FloorMaterial ~= Enum.Material.Air and r.led.Y < 1 then -- not while it is still drawn in the air
 			Anim.play(model, r.clip.land, 0.06, 0.14, 0.26)
 		end
+		-- A body thrown forward late, when its dash or rush has already played out, still needs the pose.
+		if speed > 48 and not r.clip and not r.act and not r.guard and not flying and not HURTS[r.name or ""] then Anim.play(model, "dash", 0.05, 0.12, 0.14) end
 		local clip = r.clip
 		local rushing = speed > 40 and os.clock() - r.dashed < 0.6 and r.name ~= "dash" and (r.clip ~= nil or r.act ~= nil) and not HURTS[r.name or ""]
 		r.rush += ((if rushing then 1 else 0) - r.rush) * math.min(1, dt * 22)

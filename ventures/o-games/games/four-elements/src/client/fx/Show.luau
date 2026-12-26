@@ -549,9 +549,15 @@ local handlers: { [string]: (any) -> () } = {
 		if os.clock() - (walled[e.id] or -9) > 1.2 then walled[e.id] = os.clock(); kick(0.4); Sfx.play("wall", root.Position); return end
 		local late = Epic.Extra.wallLate
 		if not late or not e.cells then return end
+		-- The event can come some pictures before the floor update that raises the cell: wait for it.
 		for _, cell in e.cells do
-			local at = Ground.wallAt(cell)
-			if at then late(Palette.of("Earth", f.model), floorAt(at)) end
+			local began = os.clock()
+			local function try()
+				local at = Ground.wallAt(cell)
+				if at then late(Palette.of("Earth", f.model), floorAt(at))
+				elseif os.clock() - began < 0.5 and match then task.delay(1 / 30, try) end
+			end
+			try()
 		end
 	end,
 	ko = function(e)
