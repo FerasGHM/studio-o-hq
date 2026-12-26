@@ -94,17 +94,17 @@ local bridge = {
 		-- Notches count the order.
 		raise("story.Earth2.1", "story.Earth2.hint1", { "p1", "p2", "p3" }, ledge(140), { say = { "story.Earth2.b", "story.Earth2.c" }, stream = { of = { { kind = "Burrower" } }, alive = 1, every = 16, first = 9 }, spawns = ledge(126) }),
 		cross({ { 0, 106 }, { 0, 94.5 }, { 5, 82.5 }, { 0, 70.5 }, { 0, 56 } }),
-		{ objective = "story.Earth2.2", say = { "story.Earth2.d" }, checkpoint = true, at = ledge(54), start = function(stage: any) Parts.arrive(stage, ledge(54)) end, spawns = { { x = -12, y = TOP, z = 28 }, { x = 12, y = TOP, z = 28 }, { x = 0, y = TOP, z = 26 } },
+		{ objective = "story.Earth2.2", say = { "story.Earth2.d" }, checkpoint = true, at = ledge(54), start = function(stage: any) Parts.arrive(stage, ledge(54)) end, each = function(stage: any) Parts.behind(stage, { "a1", "a2", "a3" }) end, spawns = { { x = -12, y = TOP, z = 28 }, { x = 12, y = TOP, z = 28 }, { x = 0, y = TOP, z = 26 } },
 			waves = { { { kind = "Thrower", count = 2 }, { kind = "Brawler", count = 1 } }, { { kind = "Warden", count = 1 }, { kind = "Thrower", count = 1 } } } },
 		-- The order is carved over the gap.
 		raise("story.Earth2.3", "story.Earth2.hint2", { "q1", "q2", "q3", "q4" }, ledge(54), { say = { "story.Earth2.e" }, stream = { of = { { kind = "Burrower" } }, alive = 1, every = 12, first = 5 }, spawns = ledge(41) }),
 		cross({ { 0, 23 }, { 0, 11.5 }, { -7, 0 }, { 0, -12 }, { 6, -25 }, { 4, -42 } }),
-		{ objective = "story.Earth2.4", say = { "story.Earth2.f" }, checkpoint = true, at = ledge(-44), start = function(stage: any) Parts.arrive(stage, ledge(-44)) end, spawns = { { x = -12, y = TOP, z = -70 }, { x = 12, y = TOP, z = -70 } },
+		{ objective = "story.Earth2.4", say = { "story.Earth2.f" }, checkpoint = true, at = ledge(-44), start = function(stage: any) Parts.arrive(stage, ledge(-44)) end, each = function(stage: any) Parts.behind(stage, { "b1", "b2", "b3", "b4" }) end, spawns = { { x = -12, y = TOP, z = -70 }, { x = 12, y = TOP, z = -70 } },
 			waves = { { { kind = "Dancer", count = 2 }, { kind = "Warden", count = 1 } } } },
 		-- First to the small rock in the middle, and from there the rest of the way.
 		raise("story.Earth2.5", "story.Earth2.hint1", { "r1", "r2" }, ledge(-44), { stream = { of = { { kind = "Burrower" } }, alive = 2, every = 9, first = 3 }, spawns = ledge(-57) }),
 		cross({ { 0, -75 }, { 0, -85.5 }, { -4, -97.5 }, { 0, -114 } }),
-		raise("story.Earth2.6", "story.Earth2.hint2", { "s1", "s2", "s3" }, ledge(-116), { say = { "story.Earth2.g" }, stream = { of = { { kind = "Burrower" } }, alive = 2, every = 9, first = 4 }, spawns = ledge(-120) }),
+		raise("story.Earth2.6", "story.Earth2.hint2", { "s1", "s2", "s3" }, ledge(-116), { each = function(stage: any) Parts.dig(stage); Parts.behind(stage, { "c1", "c2" }) end, say = { "story.Earth2.g" }, stream = { of = { { kind = "Burrower" } }, alive = 2, every = 9, first = 4 }, spawns = ledge(-120) }),
 		cross({ { 0, -132 }, { 0, -142.5 }, { 6, -154.5 }, { 0, -166.5 }, { 0, -190 } }, { after = { "story.Earth2.h" } }),
 	},
 }
@@ -246,7 +246,8 @@ climb:go(12, 4, -11, 9, 9):go(12, 4, -10, 9, 9):go(6, 5, -12, 9, 9, { spot = tru
 local mesaRoute, mesaSpots = climb:cut()
 table.insert(mesaRoute, { x = 0, y = MESA, z = 24 })
 local mesaSolids: { any } = { { x = 0, y = MESA, z = 0, w = 38, d = 38, h = 40, look = "sand" } }
-for _, s in climb.solids do table.insert(mesaSolids, s) end
+local CLIMB: { string } = {}
+for i, s in climb.solids do s.id = "climb" .. i; table.insert(CLIMB, s.id); table.insert(mesaSolids, s) end
 -- The rim, eight pieces that break away.
 for i, r in { { 0, 24.5, 38, 11 }, { 24.5, 0, 11, 38 }, { 0, -24.5, 38, 11 }, { -24.5, 0, 11, 38 }, { 24.5, 24.5, 11, 11 }, { 24.5, -24.5, 11, 11 }, { -24.5, -24.5, 11, 11 }, { -24.5, 24.5, 11, 11 } } do
 	table.insert(mesaSolids, { id = "rim" .. i, x = r[1], y = MESA, z = r[2], w = r[3], d = r[4], h = 14, look = "sand" })
@@ -272,7 +273,7 @@ local mesa = {
 	steps = {
 		{ objective = "story.Earth5.1", say = { "story.Earth5.a" }, route = mesaRoute, spots = mesaSpots, reach = { x = 0, y = MESA, z = 18, r = 10 } },
 		{ objective = "story.Earth5.2", say = { "story.Earth5.b", "story.Earth5.c" }, hint = "story.Earth5.hint", checkpoint = true, at = TOPSIDE, start = function(stage: any) Parts.arrive(stage, TOPSIDE); for i = 1, 8 do stage:solid("rim" .. i, true) end end,
-			hold = { x = 0, z = 0, r = 13, time = 75 }, spawns = RIM, stream = { of = { { kind = "Brawler" }, { kind = "Dancer" }, { kind = "Brawler" }, { kind = "Thrower" } }, alive = 3, every = 4 }, each = shove },
+			hold = { x = 0, z = 0, r = 13, time = 75 }, spawns = RIM, stream = { of = { { kind = "Brawler" }, { kind = "Dancer" }, { kind = "Brawler" }, { kind = "Thrower" } }, alive = 3, every = 4 }, each = function(stage: any) shove(stage); Parts.behind(stage, CLIMB) end },
 		-- The second half: the rim goes, piece by piece, and the rock itself shakes.
 		{ objective = "story.Earth5.3", say = { "story.Earth5.d" }, hint = "story.Earth5.hint2", checkpoint = true, at = TOPSIDE, start = function(stage: any) Parts.arrive(stage, TOPSIDE); stage.data.gone = 0; for i = 1, 8 do stage:solid("rim" .. i, true) end end,
 			hold = { x = 0, z = 0, r = 13, time = 75 }, spawns = CORE, stream = { of = { { kind = "Brawler" }, { kind = "Warden" }, { kind = "Burrower" }, { kind = "Dancer" } }, alive = 3, every = 4 }, hazards = phase(7, { TREMOR }),

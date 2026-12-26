@@ -14,6 +14,12 @@ function Parts.arrive(stage: any, spots: { any })
 	for i, f in stage.players do stage.safe[f.id] = stage:spot(spots, i) end
 end
 
+-- The way behind them is gone a few seconds after a step begins, so nobody goes back or stays there.
+function Parts.behind(stage: any, ids: { string })
+	if stage.since < 4 or not stage.course.on[ids[1]] then return end
+	for _, id in ids do stage:solid(id, false) end
+end
+
 -- On a high place: whoever is thrown over the side is out.
 function Parts.fence(stage: any, x: number, z: number, w: number, d: number)
 	for _, e in stage.foes do

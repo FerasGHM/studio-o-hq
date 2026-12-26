@@ -48,10 +48,10 @@ Bosses.Keeper = {
 			-- Standing behind it for long is answered too.
 			{ id = "Whirl", hit = circle(10), delay = 1.2, opening = 1.6, damage = 18, when = function(b: any) return b.data.behind > 2.6 end },
 		} },
-		{ untilHealth = 0, rest = 0.5, hint = "story.Earth4.hint2", attacks = {
-			{ id = "Quake", hit = quake, active = quakeTime, delay = 1, opening = 1.4, damage = 12, jump = true, guard = "no", when = function(b: any) local o = target(b); return o ~= nil and dist(o.x, o.z, b.f.x, b.f.z) < 34 end },
+		{ untilHealth = 0, rest = 0.9, hint = "story.Earth4.hint2", attacks = {
+			{ id = "Quake", hit = quake, active = quakeTime, delay = 1, opening = 1.6, damage = 9, jump = true, guard = "no", when = function(b: any) local o = target(b); return o ~= nil and dist(o.x, o.z, b.f.x, b.f.z) < 34 end },
 			SLAM,
-			{ id = "Whirl", hit = circle(10), delay = 1.1, opening = 1.6, damage = 18, when = function(b: any) return b.data.behind > 2.2 end },
+			{ id = "Whirl", hit = circle(10), delay = 1.2, opening = 1.8, damage = 14, when = function(b: any) return b.data.behind > 2.6 end },
 		} },
 	},
 } :: Pattern.Def
@@ -267,7 +267,7 @@ Bosses.Colossus = {
 	phases = {
 		{ untilHealth = 0.66, rest = 0.9, closed = 0.8, hint = "story.Earth9.hint1", enter = enter, attacks = { FIST, STOMP, with(FIST, { id = "FistThree", pose = "Fist", count = 3 }), HAMMER } },
 		{ untilHealth = 0.34, rest = 0.9, closed = 0, hint = "story.Earth9.hint2", enter = enter, attacks = {
-			with(HAMMER, { opening = 1.6 }), with(STOMP, { count = 2, opening = 1 }), with(FIST, { count = 3, opening = 1.4 }),
+			with(HAMMER, { pose = "LowHammer", opening = 1.6 }), with(STOMP, { pose = "LowStomp", count = 2, opening = 1 }), with(FIST, { pose = "LowFist", count = 3, opening = 1.4 }),
 		} },
 		{ untilHealth = 0, rest = 1, y = BROW.y, closed = 0, hint = "story.Earth9.hint3", enter = enter, attacks = {
 			-- The free hand hunts you. After the last blow it stays down, and the arm is a way up.
@@ -400,7 +400,7 @@ end
 function Bosses.body(): { Course.Solid }
 	local out: { any } = {}
 	for i, p in Bosses.PILLARS do table.insert(out, { id = "pillar" .. i, off = true, x = p[1], y = 22, z = p[2], w = 6, d = 6, h = 22, look = "slate" }) end
-	for i, s in Bosses.ARM do table.insert(out, { id = "arm" .. i, off = true, x = s[1], y = s[2], z = s[3], w = s[4], d = s[5], h = 3, look = "rock" }) end
+	for i, s in Bosses.ARM do table.insert(out, { id = "arm" .. i, off = true, x = s[1], y = s[2], z = s[3], w = s[4], d = s[5], h = 3, look = "stone" }) end
 	return out
 end
 return Bosses
