@@ -63,7 +63,7 @@ Bosses.CrabKing = {
 			untilHealth = 0, hint = "story.Water4.hint2", rest = 0.9, each = posts,
 			attacks = {
 				-- Dug in: rings to jump, then three waves side by side.
-				{ id = "Wave", hit = { kind = "ring", range = 62, width = 2.2, inner = 7 }, delay = 1.1, active = 1.9, count = 2, gap = 1.5, opening = 0, damage = 18, jump = true, everyone = true, on = { show = dig } },
+				{ id = "Wave", hit = { kind = "ring", range = 62, width = 2.2, inner = 7 }, delay = 1.1, active = 1.9, count = 2, gap = 1.5, opening = 0, damage = 15, jump = true, everyone = true, on = { show = dig } },
 				{ id = "Breakers", hit = { kind = "lane", range = 66, width = 4 }, delay = 1.15, active = 0.6, opening = 0, damage = 18, on = { show = dig },
 					aim = function(b)
 						local o, f = prey(b), b.f
@@ -103,7 +103,7 @@ local function bombs(marks: number): Pattern.Attack
 	return { id = "Bombs", aim = "target", hit = circle(6.5), delay = 1.15, count = marks, gap = 0.65, opening = 0.6, damage = 16 }
 end
 Bosses.BellDiver = {
-	id = "BellDiver", name = "story.Water7.boss", element = "Water", health = 520, size = 2.5, walk = 11, near = 7,
+	id = "BellDiver", name = "story.Water7.boss", element = "Water", health = 580, size = 2.5, walk = 11, near = 7,
 	phases = {
 		{
 			untilHealth = 0.5, closed = 0.12, hint = "story.Water7.hint1", rest = 1.1, each = bells,
@@ -155,10 +155,10 @@ local function pool(b: any, n: number): any
 end
 local HEAD = { x = 0, z = -42 } -- where it rests its head in the last phase
 Bosses.Leviathan = {
-	id = "Leviathan", name = "story.guardian.Water", element = "Water", health = 900, size = 6,
+	id = "Leviathan", name = "story.guardian.Water", element = "Water", health = 1100, size = 6,
 	phases = {
 		{
-			untilHealth = 0.64, closed = 0, y = -20, rest = 1, hint = "story.Water9.hint1", enter = function(b) platforms(b, true) end,
+			untilHealth = 0.62, closed = 0, y = -20, rest = 1, hint = "story.Water9.hint1", enter = function(b) platforms(b, true) end,
 			attacks = {
 				{ id = "Surface", aim = function(b) local p = pool(b, 1); return { { x = p.x, z = p.z } } end, hit = circle(14), delay = 1.5, travel = "mark", y = -20, opening = 5, damage = 26, knock = { down = true, lift = 44, push = 40 } },
 				-- Water shot from all the outer pools at once, crossing where you stand.
@@ -175,22 +175,22 @@ Bosses.Leviathan = {
 					end },
 				-- Through three pools in a row; the third time it stays up.
 				{ id = "Leaps", aim = function(b, n) local p = pool(b, if n == 1 then 2 elseif n == 2 then 1 else 3); return { { x = p.x, z = p.z } } end, hit = circle(14), delay = 1.1, count = 3, travel = "mark", y = -20, opening = 5, damage = 22, knock = { lift = 34, push = 40 } },
-				{ id = "Breach", aim = "target", follow = 0.65, hit = circle(10), delay = 1.6, travel = "mark", y = -20, opening = 4, damage = 28, guard = "perfect", knock = { down = true, lift = 30, push = 40 } },
+				{ id = "Breach", aim = "target", follow = 0.75, hit = circle(9), delay = 1.7, travel = "mark", y = -20, opening = 4, damage = 28, guard = "perfect", knock = { down = true, lift = 30, push = 40 } },
 			},
 		},
 		{
-			untilHealth = 0.32, closed = 0.1, rest = 0.9, hint = "story.Water9.hint2", flood = Bosses.TIDE, wind = drag,
+			untilHealth = 0.28, closed = 0.1, rest = 0.9, hint = "story.Water9.hint2", flood = Bosses.TIDE, wind = drag,
 			enter = function(b) platforms(b, true); b.f.x, b.f.z = 0, 0 end,
 			attacks = {
-				{ id = "Bite", hit = { kind = "lane", range = 46, width = 5 }, delay = 1.05, active = 0.3, opening = 4.5, damage = 26, guard = "perfect", knock = { down = true, lift = 26, push = 44 } },
+				{ id = "Bite", hit = { kind = "lane", range = 46, width = 5 }, delay = 1.05, active = 0.3, opening = 4.5, open = 1.4, damage = 26, guard = "perfect", knock = { down = true, lift = 26, push = 44 } },
 				{ id = "Spouts", aim = function(b, n)
 					local o = prey(b)
 					local out = { { x = o.x, z = o.z } }
-					for i = 1, 5 do local x, z = turned(0, 13, i * 72 + n * 36); table.insert(out, { x = o.x + x, z = o.z + z }) end
+					for i = 1, 4 do local x, z = turned(0, 16, i * 90 + n * 45); table.insert(out, { x = o.x + x, z = o.z + z }) end
 					return out
-				end, hit = circle(5.5), delay = 1.2, count = 2, gap = 1.3, opening = 0, damage = 18 },
-				{ id = "Swallow", aim = { { x = 0, z = 0, fx = 0, fz = 1 } }, hit = circle(21), delay = 1.7, active = 0.5, opening = 4.5, damage = 34, guard = "no", when = high, knock = { down = true, lift = 40, push = 50 } },
-				{ id = "Lash", aim = { { x = 0, z = 0, fx = 0, fz = 1 } }, hit = { kind = "ring", range = 56, width = 2.4, inner = 8 }, delay = 1, active = 1.8, opening = 4, damage = 20, jump = true, everyone = true, when = function(b) return not high(b) end },
+				end, hit = circle(5.5), delay = 1.2, count = 2, gap = 1.5, opening = 0, damage = 15 },
+				{ id = "Swallow", aim = { { x = 0, z = 0, fx = 0, fz = 1 } }, hit = circle(21), delay = 1.7, active = 0.5, opening = 4.5, open = 1.4, damage = 32, guard = "no", when = high, knock = { down = true, lift = 40, push = 50 } },
+				{ id = "Lash", aim = { { x = 0, z = 0, fx = 0, fz = 1 } }, hit = { kind = "ring", range = 56, width = 2.4, inner = 8 }, delay = 1, active = 1.8, opening = 4, open = 1.4, damage = 17, jump = true, everyone = true, when = function(b) return not high(b) end },
 			},
 		},
 		{
@@ -198,11 +198,11 @@ Bosses.Leviathan = {
 			enter = function(b) platforms(b, false); b.f.x, b.f.z, b.f.fx, b.f.fz = HEAD.x, HEAD.z, 0, 1; b:say("coil", { on = true }) end,
 			each = function(b) if b.mode ~= "dead" then b.f.x, b.f.z = HEAD.x, HEAD.z end end,
 			attacks = {
-				{ id = "Tail", y = 10, aim = { { x = 0, z = 0, fx = 0, fz = -1 } }, hit = { kind = "sweep", range = 58, width = 2.6, turn = 360 }, delay = 1.2, active = 3.2, opening = 0, damage = 22, jump = true, everyone = true, knock = { down = true, lift = 30, push = 40 } },
-				{ id = "Rain", y = 10, aim = "target", hit = circle(7), delay = 1, count = 4, gap = 0.7, opening = 0, damage = 18 },
-				{ id = "TailBack", y = 10, aim = { { x = 0, z = 0, fx = 0, fz = -1 } }, hit = { kind = "sweep", range = 58, width = 2.6, turn = -720 }, delay = 1.1, active = 4.6, opening = 0, damage = 22, jump = true, everyone = true, knock = { down = true, lift = 30, push = 40 } },
+				{ id = "Tail", y = 10, aim = { { x = 0, z = 0, fx = 0, fz = -1 } }, hit = { kind = "sweep", range = 58, width = 2.6, turn = 360 }, delay = 1.3, active = 3.2, opening = 0, damage = 18, jump = true, everyone = true, knock = { down = true, lift = 30, push = 40 } },
+				{ id = "Rain", y = 10, aim = "target", hit = circle(7), delay = 1, count = 3, gap = 0.75, opening = 0, damage = 16 },
+				{ id = "TailBack", y = 10, aim = { { x = 0, z = 0, fx = 0, fz = -1 } }, hit = { kind = "sweep", range = 58, width = 2.6, turn = -360 }, delay = 1.2, active = 2.4, opening = 0, damage = 18, jump = true, everyone = true, knock = { down = true, lift = 30, push = 40 } },
 				{ id = "Slam", y = 10, aim = function(b) local o = prey(b); local dx, dz = o.x - HEAD.x, o.z - HEAD.z; local d = math.max(1, math.sqrt(dx * dx + dz * dz)); return { { x = HEAD.x, z = HEAD.z, fx = dx / d, fz = dz / d } } end,
-					hit = { kind = "lane", range = 70, width = 7 }, delay = 1.15, active = 0.35, opening = 8, damage = 34, guard = "perfect", knock = { down = true, lift = 30, push = 50 } },
+					hit = { kind = "lane", range = 70, width = 7 }, delay = 1.15, active = 0.35, opening = 8, open = 1.8, damage = 30, guard = "perfect", knock = { down = true, lift = 30, push = 50 } },
 			},
 		},
 	},

@@ -26,7 +26,8 @@ for _, c in require("../../src/shared/content/Chapters/Water") :: any do
 		total += h.t / n / 60
 		if not h.stage.over then
 			local me = h.players[1]
-			line ..= string.format("  seed %d stopped in step %s at %.0f %.0f %.0f", seed, at, me.x, me.y, me.z)
+			line ..= string.format("  \n      seed %d stopped in step %s at %.0f %.0f %.0f", seed, at, me.x, me.y, me.z)
+			for _, e in h.stage.foes do line ..= string.format(" %s(%.0f %.0f %.0f hp%.0f %s)", e.kind, e.f.x, e.f.y, e.f.z, e.f.hp, if e.hidden then "hidden" else e.f.state) end
 		end
 	end
 	local out = {}

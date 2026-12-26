@@ -23,6 +23,24 @@ function Parts.soak(stage: any, deep: (number, number) -> boolean)
 	end)
 end
 function Parts.within(r: { number }, x: number, z: number): boolean return x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4] end
+-- An enemy thrown up onto a ledge or a shelf hops down to the nearest player after a moment: enemies do not
+-- walk off an edge by themselves, and nobody could reach it there.
+function Parts.fetch(stage: any, dt: number)
+	for _, e in stage.foes do
+		local f = e.f
+		local near, d0 = nil, math.huge
+		for _, o in stage:living() do
+			local d = (o.x - f.x) ^ 2 + (o.z - f.z) ^ 2
+			if d < d0 then near, d0 = o, d end
+		end
+		e.above = if near and f.state == "idle" and f.grounded and f.y > near.y + 6 then (e.above or 0) + dt else 0
+		if e.above > 2 and near then
+			local d = math.max(1, math.sqrt(d0))
+			stage.world.place(f.id, f.x + (near.x - f.x) / d * 1.5, f.y + 0.6, f.z + (near.z - f.z) / d * 1.5)
+			e.above = 1.8
+		end
+	end
+end
 -- What the test player does with a row of devices: the first one that is not on.
 function Parts.next(stage: any, ids: { string }): any
 	for _, id in ids do
@@ -125,13 +143,13 @@ end
 -- The koi swims from door to door. Its way through each room, and who waits there, at which part of it.
 Parts.ROOMS = {
 	{ way = { { x = 30, z = 46 }, { x = 44, z = 30 }, { x = 18, z = 20 }, { x = 30, z = 5 } }, at = { { x = 24, z = 48 }, { x = 18, z = 48 } },
-		wait = { { s = 0.08, foes = { "Brawler", "Brawler" }, x = 30, z = 24 }, { s = 0.5, foes = { "Dancer", "Brawler" }, x = 34, z = 14 }, { s = 0.85, foes = { "Dancer" }, x = 14, z = 12 } } },
+		wait = { { s = 0.08, foes = { "Brawler", "Brawler" }, x = 30, z = 24 }, { s = 0.6, foes = { "Dancer" }, x = 14, z = 12 } } },
 	{ way = { { x = 30, z = 5 }, { x = 30, z = -10 }, { x = 46, z = -26 }, { x = 28, z = -44 }, { x = 5, z = -30 } }, at = { { x = 28, z = 6 }, { x = 33, z = 6 } },
-		wait = { { s = 0.15, foes = { "Thrower", "Thrower" }, x = 18, z = -44 }, { s = 0.5, foes = { "Warden", "Thrower" }, x = 20, z = -34 }, { s = 0.85, foes = { "Brawler", "Dancer" }, x = 14, z = -18 } } },
+		wait = { { s = 0.15, foes = { "Thrower", "Thrower" }, x = 18, z = -44 }, { s = 0.65, foes = { "Warden" }, x = 14, z = -18 } } },
 	{ way = { { x = 5, z = -30 }, { x = -14, z = -30 }, { x = -30, z = -46 }, { x = -46, z = -28 }, { x = -30, z = -5 } }, at = { { x = 6, z = -28 }, { x = 6, z = -33 } },
-		wait = { { s = 0.15, foes = { "Eel", "Eel" }, x = -30, z = -30 }, { s = 0.5, foes = { "Eel", "Crab" }, x = -40, z = -46 }, { s = 0.85, foes = { "Eel", "Dancer" }, x = -20, z = -14 } } },
+		wait = { { s = 0.15, foes = { "Eel", "Eel" }, x = -30, z = -30 }, { s = 0.65, foes = { "Crab", "Eel" }, x = -20, z = -14 } } },
 	{ way = { { x = -30, z = -5 }, { x = -30, z = 12 }, { x = -46, z = 26 }, { x = -16, z = 34 }, { x = -30, z = 48 } }, at = { { x = -28, z = -6 }, { x = -33, z = -6 } },
-		wait = { { s = 0.12, foes = { "Warden", "Thrower" }, x = -20, z = 26 }, { s = 0.45, foes = { "Brawler", "Brawler", "Thrower" }, x = -18, z = 46 }, { s = 0.8, foes = { "Warden", "Dancer" }, x = -44, z = 46 } } },
+		wait = { { s = 0.12, foes = { "Warden", "Thrower" }, x = -20, z = 26 }, { s = 0.6, foes = { "Brawler", "Dancer" }, x = -44, z = 46 } } },
 } :: { any }
 function Parts.library(): { any }
 	local out: { any } = {}
