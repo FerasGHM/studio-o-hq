@@ -21,7 +21,7 @@ local picks: { string } = {}
 function Screen.face(c: Instance, it: any)
 	local tint = Ui.TINT[it.element]
 	Panel.heading(c, it.name, 21, tint, { Position = UDim2.fromOffset(14, 10), Size = UDim2.new(1, -28, 0, 26) })
-	Panel.words(c, if it.job then say("job_" .. it.job) else say("ultimate"), 14, Ui.GOLD, { Position = UDim2.fromOffset(14, 38), Size = UDim2.new(1, -28, 0, 18) })
+	Panel.words(c, if it.job then say("job_" .. it.job) else say("ultimate"), 16, Ui.GOLD, { Position = UDim2.fromOffset(14, 38), Size = UDim2.new(1, -28, 0, 18) })
 	Panel.words(c, it.says, 16, Ui.PAPER, { Position = UDim2.fromOffset(14, 60), Size = UDim2.new(1, -28, 0, 62) })
 end
 
@@ -56,7 +56,7 @@ function Screen.draw(body: Frame, args: any)
 		Panel.words(body, say(if ready then "elementReady" else "elementPick", { element = e, temple = Layout.Temples[e].name }), 17, Ui.MUTE, { Position = UDim2.fromOffset(0, 62), Size = UDim2.new(1, 0, 0, 24) })
 	end
 	local top = if owned then 66 else 94
-	local grid = Panel.scroll(body, UDim2.fromOffset(227, if owned then 192 else 178), 9, { Position = UDim2.fromOffset(0, top), Size = UDim2.new(1, 6, 1, -top) })
+	local grid = Panel.scroll(body, UDim2.fromOffset(227, if owned then 199 else 185), 9, { Position = UDim2.fromOffset(0, top), Size = UDim2.new(1, 6, 1, -top) })
 	local n = 0
 	local function item(it: any, id: string)
 		n += 1
@@ -65,15 +65,15 @@ function Screen.draw(body: Frame, args: any)
 		local c = Panel.card(grid, Ui.TINT[e], have or picked)
 		c.Name, c.LayoutOrder = it.id, n
 		Screen.face(c, it)
-		local foot = Panel.row(c, 46, 8, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -10), Size = UDim2.new(1, -24, 0, 46) })
-		local try = Panel.button(foot, say("try"), Ui.PAPER, 74, 46, function() Screen.try(it.id) end, true)
+		local foot = Panel.row(c, 50, 8, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -10), Size = UDim2.new(1, -24, 0, 50) })
+		local try = Panel.button(foot, say("try"), Ui.PAPER, 64, 50, function() Screen.try(it.id) end, true)
 		try.Name = "Try"
 		if have then
-			Ui.text(foot, say("yours"), 18, { TextColor3 = Ui.TINT[e], Size = UDim2.fromOffset(118, 46) })
+			Ui.text(foot, say("yours"), 18, { TextColor3 = Ui.TINT[e], Size = UDim2.fromOffset(130, 50) })
 		elseif owned then
-			Panel.buy(foot, id, Ui.GOLD, 118, 46, nil, function() Screen.take(it) end).Name = "Buy"
+			Panel.buy(foot, id, Ui.GOLD, 131, 50, nil, function() Screen.take(it) end).Name = "Buy"
 		elseif table.find(basics, it.id) then
-			Panel.button(foot, say(if picked then "picked" else "pick"), Ui.TINT[e], 118, 46, function()
+			Panel.button(foot, say(if picked then "picked" else "pick"), Ui.TINT[e], 131, 50, function()
 				local at = table.find(picks, it.id)
 				if at then table.remove(picks, at) else
 					if #picks == 2 then table.remove(picks, 1) end

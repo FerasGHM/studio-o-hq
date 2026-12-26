@@ -49,7 +49,7 @@ local function title(text: string)
 	local old = gui:FindFirstChild("Title")
 	if old then old:Destroy() end
 	local f = Ui.make("Frame", gui, { Name = "Title", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(760, 52), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.2 })
-	Panel.scale(f, 1000, 600, 1.2)
+	Panel.scale(f, 1000, 520, 1.2)
 	Ui.round(f, 26)
 	Ui.text(f, text, 25, { Font = Enum.Font.GothamBlack, Size = UDim2.fromScale(1, 1) })
 end
@@ -57,7 +57,7 @@ local function walk()
 	title(say("chooseElement"))
 	-- The four names on the left are also the quick way there.
 	local side = fresh("Elements", { BackgroundTransparency = 1, Position = UDim2.fromOffset(14, 74), Size = UDim2.fromOffset(250, 460) })
-	Panel.scale(side, 1000, 600, 1.2)
+	Panel.scale(side, 1000, 520, 1.2)
 	for i, e in Room.Order do
 		local on = e == element
 		local b = Panel.button(side, e, Ui.TINT[e], 150, 50, function() go(e) end, not on)
@@ -66,7 +66,7 @@ local function walk()
 	if not element then return end
 	local e = element :: string
 	local f = Ui.make("Frame", gui, { Name = "About", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.42, 0, 1, -14), Size = UDim2.fromOffset(430, 156), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.04 })
-	Panel.scale(f, 1000, 600, 1.2)
+	Panel.scale(f, 1000, 520, 1.2)
 	Ui.round(f, 18)
 	Ui.line(f, Ui.TINT[e], 2.5)
 	Panel.heading(f, e, 28, Ui.TINT[e], { Position = UDim2.fromOffset(20, 10) })
@@ -102,7 +102,7 @@ local function pick(list: { any }, chosen: (string) -> boolean, tap: (string) ->
 	title(head)
 	local n = #list
 	local f = fresh("Pick", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 26), Size = UDim2.fromOffset(440, 82 + n * 122) })
-	Panel.scale(f, 1000, 560, 1.2)
+	Panel.scale(f, 1000, 540, 1.2)
 	Ui.line(f, Ui.TINT[e], 2)
 	for i, it in list do
 		local on = chosen(it.id)

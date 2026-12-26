@@ -245,6 +245,7 @@ function R.new(options: { [string]: any }?)
 	end
 	mount(game_:GetService("ReplicatedStorage"), "Shared", "src/shared")
 	w.client = mount(ws, "Client", "src/client")
+	w.server = mount(ws, "Server", "src/server")
 	local remotes = make("Folder", "Remotes")
 	remotes.Parent = game_:GetService("ReplicatedStorage")
 	for name, spec in require("../../src/shared/api/Remotes").Events do make(spec.class, name).Parent = remotes end
@@ -288,7 +289,7 @@ function R.new(options: { [string]: any }?)
 		return loaded[node][1]
 	end
 	function w.load(path)
-		local at = if string.match(path, "^client/") then w.client else game_:GetService("ReplicatedStorage").Shared
+		local at = if string.match(path, "^client/") then w.client elseif string.match(path, "^server/") then w.server else game_:GetService("ReplicatedStorage").Shared
 		for i, part in string.split(path, "/") do if i > 1 then at = at:FindFirstChild(part); assert(at, "no file " .. path) end end
 		return load(at)
 	end

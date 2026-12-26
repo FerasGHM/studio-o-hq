@@ -50,7 +50,7 @@ function Story.draw(body: Frame)
 		Panel.heading(c, t.name, 24, Ui.TINT[e], { Position = UDim2.fromOffset(16, 14), Size = UDim2.new(1, -32, 0, 30) })
 		Panel.words(c, if home then say("homeSays", { mentor = t.mentor }) elseif awake then say("awake", { guardian = t.guardian }) else say("templeSays", { guardian = t.guardian, element = e }), 16, Ui.PAPER, { Position = UDim2.fromOffset(16, 50), Size = UDim2.new(1, -32, 0, 106) })
 		if not home or Temples.finished(d) then
-			Panel.words(c, say("chapters", { n = n }), 15, Ui.MUTE, { Position = UDim2.fromOffset(16, 172), Size = UDim2.new(1, -32, 0, 20) })
+			Panel.words(c, say("chapters", { n = n }), 17, Ui.MUTE, { Position = UDim2.fromOffset(16, 172), Size = UDim2.new(1, -32, 0, 20) })
 			Panel.bar(c, n / Temples.LENGTH, Ui.TINT[e], { Position = UDim2.fromOffset(16, 196), Size = UDim2.new(1, -32, 0, 14) })
 		end
 		for _, id in open do

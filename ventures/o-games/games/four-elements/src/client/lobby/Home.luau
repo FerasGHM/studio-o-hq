@@ -55,15 +55,22 @@ function Home.banner(text: string)
 	end)
 end
 
+-- The quest card makes room for anything that is happening now; on a phone they would cover each other.
+local function questCard()
+	local d = Save.data()
+	if ref.quests then ref.quests.Visible = d ~= nil and #d.quests.list > 0 and not (ref.quiet or ref.speech or ref.busy) end
+end
 function Home.hush()
 	if ref.speech then ref.speech:Destroy(); ref.speech = nil end
+	questCard()
 end
 export type Reply = { text: string, fn: () -> (), main: boolean? }
 function Home.speak(who: string, tint: Color3, text: string, replies: { Reply })
 	Home.hush()
 	local f = Ui.make("Frame", gui, { Name = "Speech", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -112), Size = UDim2.fromOffset(700, 168), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.04, ZIndex = 5 })
 	ref.speech = f
-	Panel.scale(f, 1000, 600, 1.2)
+	questCard()
+	Panel.scale(f, 1000, 500, 1.2)
 	Ui.round(f, 18)
 	Ui.line(f, tint, 2.5)
 	Panel.heading(f, who, 22, tint, { Position = UDim2.fromOffset(22, 12), Size = UDim2.new(1, -44, 0, 28), ZIndex = 5 })
@@ -86,7 +93,8 @@ end
 ---------------------------------------------------------------- What is going on
 local function status(text: string?, buttons: { { any } }?)
 	local s = ref.status
-	s.Visible = text ~= nil
+	s.Visible, ref.busy = text ~= nil, text ~= nil
+	questCard()
 	if not text then return end
 	ref.statusText.Text = text
 	for _, c in ref.statusRow:GetChildren() do if c:IsA("GuiButton") then c:Destroy() end end
@@ -142,7 +150,7 @@ local function onQueue(kind: string, info: any)
 		if ref.invite then ref.invite:Destroy(); ref.invite = nil end
 		if info.from then
 			local f = Ui.make("Frame", gui, { Name = "Invite", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 190), Size = UDim2.fromOffset(520, 120), BackgroundColor3 = Ui.PANEL })
-			Panel.scale(f, 1000, 600, 1.2)
+			Panel.scale(f, 1000, 500, 1.2)
 			Ui.round(f, 18)
 			Ui.line(f, Ui.GOLD, 2)
 			ref.invite = f
@@ -157,7 +165,6 @@ local function onQueue(kind: string, info: any)
 	end
 	refresh()
 end
-
 ---------------------------------------------------------------- Always there
 local function save()
 	local d = Save.data()
@@ -166,11 +173,11 @@ local function save()
 	for _, c in ref.quests:GetChildren() do if c.Name == "Line" then c:Destroy() end end
 	for i, q in d.quests.list do
 		local l = Ui.make("Frame", ref.quests, { Name = "Line", BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 34 + (i - 1) * 42), Size = UDim2.new(1, -32, 0, 38) })
-		Panel.words(l, Quests.text(q), 14, if q.paid then Panel.GO else Ui.PAPER, { Size = UDim2.new(1, -48, 0, 18), TextTruncate = Enum.TextTruncate.AtEnd, TextWrapped = false })
-		Ui.text(l, if q.paid then "✓" else say("of", { got = q.got, n = q.need }), 14, { TextColor3 = if q.paid then Panel.GO else Ui.GOLD, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(60, 18), TextXAlignment = Enum.TextXAlignment.Right })
-		Panel.bar(l, q.got / q.need, if q.paid then Panel.GO else Ui.GOLD, { Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 0, 7) })
+		Panel.words(l, Quests.text(q), 14, if q.paid then Panel.GO else Ui.PAPER, { Size = UDim2.new(1, 0, 0, 18), TextTruncate = Enum.TextTruncate.AtEnd, TextWrapped = false })
+		Panel.bar(l, q.got / q.need, if q.paid then Panel.GO else Ui.GOLD, { Position = UDim2.fromOffset(0, 25), Size = UDim2.new(1, -64, 0, 7) })
+		Ui.text(l, if q.paid then "✓" else say("of", { got = q.got, n = q.need }), 14, { TextColor3 = if q.paid then Panel.GO else Ui.GOLD, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 19), Size = UDim2.fromOffset(60, 18), TextXAlignment = Enum.TextXAlignment.Right })
 	end
-	ref.quests.Visible = #d.quests.list > 0 and not ref.quiet
+	questCard()
 end
 -- Steps aside while practising, when the attack buttons need the room.
 function Home.quiet(on: boolean)
@@ -184,7 +191,7 @@ function Home.start()
 	gui = Ui.make("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "Home", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, DisplayOrder = 2 })
 	-- Left column, under Roblox's own bar.
 	local left = Ui.make("Frame", gui, { BackgroundTransparency = 1, Position = UDim2.fromOffset(14, 62), Size = UDim2.fromOffset(170, 240) })
-	Panel.scale(left, 1000, 600, 1.2)
+	Panel.scale(left, 1000, 500, 1.2)
 	local menu = Panel.button(left, say("menu"), Ui.GOLD, 156, 62, function() Panel.open("menu") end)
 	menu.Name, menu.TextSize = "Menu", 25
 	local purse = Ui.make("TextButton", left, { Name = "Purse", Text = "", Position = UDim2.fromOffset(0, 70), Size = UDim2.fromOffset(156, 42), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.12 })
@@ -197,8 +204,8 @@ function Home.start()
 	local emote = Panel.button(left, say("emote"), Ui.PAPER, 74, 46, function() Panel.open("emotes") end, true)
 	emote.Position, emote.TextSize, emote.Name = UDim2.fromOffset(82, 120), 14, "Emotes"
 
-	local quests = Ui.make("TextButton", gui, { Name = "Quests", Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 62), Size = UDim2.fromOffset(268, 166), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.18, Visible = false })
-	Panel.scale(quests, 1000, 600, 1.2)
+	local quests = Ui.make("TextButton", gui, { Name = "Quests", Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 62), Size = UDim2.fromOffset(352, 166), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.18, Visible = false })
+	Panel.scale(quests, 1000, 540, 1.2)
 	Ui.round(quests, 16)
 	quests.Activated:Connect(function() Sfx.play("click"); Bus.fire("open", "quests") end)
 	Panel.heading(quests, say("screen_quests"), 16, Ui.GOLD, { Position = UDim2.fromOffset(16, 9) })
@@ -212,11 +219,11 @@ function Home.start()
 	ref.play = play
 	local prompt = Panel.button(gui, "", Ui.GOLD, 340, 58, function() if action then action() end end)
 	prompt.Name, prompt.AnchorPoint, prompt.Position, prompt.Visible, prompt.TextSize = "Prompt", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -112), false, 23
-	Panel.scale(prompt, 1000, 600, 1.2)
+	Panel.scale(prompt, 1000, 500, 1.2)
 	ref.prompt = prompt
 
 	local s = Ui.make("Frame", gui, { Name = "Status", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(580, 62), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.06, Visible = false })
-	Panel.scale(s, 1000, 600, 1.2)
+	Panel.scale(s, 1000, 500, 1.2)
 	Ui.round(s, 18)
 	Ui.line(s, Panel.GO, 2)
 	ref.status = s
@@ -226,7 +233,7 @@ function Home.start()
 
 	local toasts = Panel.column(gui, 8, { Name = "Toasts", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 130), Size = UDim2.fromOffset(700, 200) });
 	(toasts:FindFirstChildOfClass("UIListLayout") :: UIListLayout).HorizontalAlignment = Enum.HorizontalAlignment.Center
-	Panel.scale(toasts, 1000, 600, 1.2)
+	Panel.scale(toasts, 1000, 500, 1.2)
 	ref.toasts = toasts
 	ref.banner = Ui.text(gui, "", 40, { Name = "Banner", Font = Enum.Font.GothamBlack, TextColor3 = Ui.GOLD, Position = UDim2.fromScale(0.1, 0.24), Size = UDim2.new(0.8, 0, 0, 100), TextTransparency = 1 })
 	ref.bannerLine = Ui.make("UIStroke", ref.banner, { Color = Ui.INK, Thickness = 3, Transparency = 1 })
@@ -247,7 +254,7 @@ function Home.start()
 		local d = Save.data()
 		local pulse = d ~= nil and d.fights < Home.NEW
 		local cam = workspace.CurrentCamera
-		local fit = math.clamp(math.min(cam.ViewportSize.Y / 600, cam.ViewportSize.X / 1000), 0.6, 1.2)
+		local fit = math.clamp(math.min(cam.ViewportSize.Y / 540, cam.ViewportSize.X / 1000), 0.6, 1.2)
 		holder.Scale = fit * (if pulse then 1 + 0.05 * math.sin(os.clock() * 4) else 1)
 		wait += dt
 		if wait > 0.25 then wait = 0; if seek or pad or travelling then refresh() end end

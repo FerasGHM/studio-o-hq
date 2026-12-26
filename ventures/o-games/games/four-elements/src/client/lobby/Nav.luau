@@ -203,7 +203,6 @@ function Nav.start()
 end
 -- Once the plaza stands.
 function Nav.open()
-	local d = Save.data()
 	for _, x in { { "battle", 9 }, { "story", 8 }, { "guardian", 8 }, { "market", 5 }, { "mirror", 2.6 }, { "limited", 2.6 }, { "vip", 2.6 } } :: { { any } } do
 		sign("Sign_" .. x[1], say("sign_" .. x[1]), Ui.GOLD, x[2], if x[2] > 4 then 260 else 60)
 	end
@@ -221,7 +220,6 @@ function Nav.open()
 		local l = sign("Pad_" .. p.id, padText(p.id), if p.id == "quick" then Panel.GO else Ui.PAPER, 2.6, 110)
 		if l then padSigns[p.id] = l end
 	end
-	if d.fights < Home.NEW then Home.toast(say("welcome")) end
 	local turn = 0
 	task.spawn(function()
 		while World.showing == "lobby" do

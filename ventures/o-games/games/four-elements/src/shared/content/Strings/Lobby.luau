@@ -17,7 +17,7 @@ return {
 	padWaits = "{mode}: {got} of {n} fighters here", padStarts = "{mode} starts in {n}", padCount = "{mode}  {got}/{n}", padSoon = "{mode}  starts in {n}", oneSet = "1 set", twoSets = "2 sets",
 	invitedBy = "{name} invites you to their party", join = "JOIN", no = "NOT NOW",
 	welcome = "Press the green PLAY button for your first battle", bell = "{name} has woken every temple!",
-	sure = "Buy for {n}?",
+	buy = "BUY {n}", sure = "Sure? {n}",
 
 	-- Play
 	quick = "Quick Match", quickSays = "The game finds players like you. Friends in your party come along.", find = "FIND A BATTLE",
@@ -27,7 +27,7 @@ return {
 
 	-- Sets and skills
 	setN = "Set {n}", secondSet = "Second set: {n}", needSkill = "A set needs at least one skill.", ultimate = "Ultimate", skillN = "Skill {n}", empty = "Empty", strikes = "Strikes: {element}", rename = "NEXT NAME",
-	job_Rush = "Rush: gets you close", job_Push = "Push: makes room", job_Pull = "Pull: brings them to you", job_Launch = "Launch: starts air combos", job_Zone = "Range: hits from far", job_Break = "Break: beats a guard", job_Defend = "Defend: stops an attack",
+	job_Rush = "Rush: gets you close", job_Push = "Push: makes room", job_Pull = "Pull: brings them to you", job_Launch = "Launch: air combos", job_Zone = "Range: hits from far", job_Break = "Break: beats a guard", job_Defend = "Defend: stops an attack",
 	pick = "PICK", picked = "PICKED", elementPick = "Pick 2 of the first 3 skills to start {element} with. Or win {element} in the story at {temple}.", elementReady = "{element} comes with its strikes and your 2 skills. It can also be won in the story at {temple}.",
 
 	-- Story

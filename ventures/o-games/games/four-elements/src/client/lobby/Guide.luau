@@ -39,7 +39,10 @@ end
 function Guide.start()
 	local d = Save.data()
 	local id = Guide.third(d)
-	if not id then return end
+	if not id then
+		if d.fights < Home.NEW then Home.toast(say("welcome")) end
+		return
+	end
 	local e = d.start
 	local t, tint = Layout.Temples[e], Ui.TINT[e]
 	-- Lights on the floor, running to the altar.

@@ -56,7 +56,7 @@ function Screen.draw(body: Frame)
 		end)
 		c.LayoutOrder = i
 		Panel.heading(c, l.name, 19, nil, { Position = UDim2.fromOffset(12, 12), Size = UDim2.new(1, -24, 0, 24) })
-		Panel.words(c, say("kind_" .. kind), 15, Ui.MUTE, { Position = UDim2.fromOffset(12, 40) })
+		Panel.words(c, say("kind_" .. kind), 17, Ui.MUTE, { Position = UDim2.fromOffset(12, 40) })
 		Panel.words(c, say(if on then "worn" else "wear"), 17, Ui.GOLD, { Position = UDim2.fromOffset(12, 80) })
 	end
 end

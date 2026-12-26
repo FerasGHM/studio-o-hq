@@ -58,7 +58,7 @@ function Sets.draw(body: Frame)
 		local it = if id then (if i == 4 then Skills.UltById[id] else Skills.ById[id]) :: any else nil
 		local c = Panel.card(left, if it then Ui.TINT[it.element] else Ui.MUTE, it ~= nil and i == 4)
 		c.Position, c.Size = UDim2.fromOffset(0, 66 + (i - 1) * 74), UDim2.new(1, 0, 0, 66)
-		Panel.words(c, if i == 4 then say("ultimate") else say("skillN", { n = i }), 14, Ui.MUTE, { Position = UDim2.fromOffset(14, 8) })
+		Panel.words(c, if i == 4 then say("ultimate") else say("skillN", { n = i }), 16, Ui.MUTE, { Position = UDim2.fromOffset(14, 8) })
 		Panel.heading(c, if it then it.name else say("empty"), 21, if it then Ui.TINT[it.element] else Ui.MUTE, { Position = UDim2.fromOffset(14, 28) })
 	end
 	-- Strikes use one element; it can be any element with a skill in the set.
@@ -78,7 +78,7 @@ function Sets.draw(body: Frame)
 	end, true)
 	rename.Position, rename.TextSize = UDim2.fromOffset(154, 368), 16
 
-	local list = Panel.scroll(body, UDim2.fromOffset(196, 104), 10, { Position = UDim2.fromOffset(318, 0), Size = UDim2.new(1, -318, 1, 0) })
+	local list = Panel.scroll(body, UDim2.fromOffset(196, 116), 10, { Position = UDim2.fromOffset(318, 0), Size = UDim2.new(1, -318, 1, 0) })
 	local order = 0
 	local function item(it: any, on: boolean, ult: boolean)
 		order += 1
@@ -92,7 +92,7 @@ function Sets.draw(body: Frame)
 		end)
 		c.Name, c.LayoutOrder = it.id, order
 		Panel.heading(c, it.name, 19, tint, { Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -24, 0, 24) })
-		Panel.words(c, if ult then say("ultimate") .. ". " .. it.says else it.says, 14, Ui.PAPER, { Position = UDim2.fromOffset(12, 34), Size = UDim2.new(1, -24, 0, 64) })
+		Panel.words(c, if ult then say("ultimate") .. ". " .. it.says else it.says, 16, Ui.PAPER, { Position = UDim2.fromOffset(12, 34), Size = UDim2.new(1, -24, 0, 78) })
 	end
 	for _, e in d.elements do
 		for _, s in Skills.List do if s.element == e and d.skills[s.id] then item(s, table.find(set.skills, s.id) ~= nil, false) end end

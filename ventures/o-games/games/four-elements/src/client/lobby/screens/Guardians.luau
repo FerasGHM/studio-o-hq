@@ -51,12 +51,12 @@ function Screen.draw(body: Frame)
 		Panel.words(c, if beaten then say("beaten") else say("prize", { look = prize.name, kind = say("kind_" .. prize.place), n = Panel.money(Pay.guardianFirst[lv]) }), 16, Ui.GOLD, { Position = UDim2.fromOffset(16, 162), Size = UDim2.new(1, -32, 0, 66) })
 		local list = Screen.times(g.id, lv, Panel.redraw)
 		local best = if list and list[1] then say("fastest", { name = list[1].name, time = Screen.clock(list[1].seconds) }) else say("noTimes")
-		Panel.words(c, best, 15, Ui.MUTE, { Position = UDim2.fromOffset(16, 236), Size = UDim2.new(1, -32, 0, 44) })
+		Panel.words(c, best, 17, Ui.MUTE, { Position = UDim2.fromOffset(16, 236), Size = UDim2.new(1, -32, 0, 44) })
 		local b = if open then Panel.button(c, say("fightGuardian"), Panel.GO, 198, 58, function()
 			if Save.call("guardian", g.id, lv) == true then Panel.close() else Panel.tell(say("notOpen")) end
 		end) else Panel.button(c, say("beatFirst", { level = say("level_" .. Screen.Levels[level - 1]) }), Ui.MUTE, 198, 58, function() end, true)
 		b.Name, b.AnchorPoint, b.Position, b.TextWrapped = "Fight", Vector2.new(0, 1), UDim2.new(0, 16, 1, -16), true
-		if not open then b.TextSize = 15 end
+		if not open then b.TextSize = 16 end
 	end
 end
 return Screen

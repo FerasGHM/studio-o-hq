@@ -12,7 +12,7 @@ local Client = script.Parent.Parent
 local Save = require(Client.common.Save)
 local Ui = require(Client.common.Ui)
 local Panel = {}
-Panel.WIDTH, Panel.HEIGHT = 1000, 590
+Panel.WIDTH, Panel.HEIGHT = 1000, 564
 Panel.BODY = Enum.Font.GothamMedium
 Panel.GO = Color3.fromRGB(98, 214, 112) -- the green of Play, used for nothing else
 Panel.DEEP = Color3.fromRGB(26, 23, 36)
@@ -112,12 +112,12 @@ function Panel.buy(parent: Instance, item: string, tint: Color3, w: number, h: n
 	if not cost then
 		local n = require(Shared.content.Prices).elementFights[math.min(4, #d.elements)]
 		local b = Panel.button(parent, Text.get("economy.why." .. (why or "unknown"), { n = n }), Ui.MUTE, w, h, function() end, true)
-		b.TextSize, b.TextWrapped = 15, true
+		b.TextSize, b.TextWrapped = 16, true
 		return b
 	end
 	local poor = d.essence < cost
 	local sure = asking == item and not poor
-	return Panel.button(parent, if sure then say("sure", { n = Panel.money(cost) }) else Panel.money(cost), if poor then Ui.MUTE else Ui.GOLD, w, h, function()
+	return Panel.button(parent, if sure then say("sure", { n = Panel.money(cost) }) else say("buy", { n = Panel.money(cost) }), if poor then Ui.MUTE else Ui.GOLD, w, h, function()
 		if poor then
 			Panel.tell(Text.get("economy.why.poor"))
 		elseif not sure then
@@ -158,16 +158,16 @@ function Panel.redraw()
 	frame = f
 	Ui.round(f, 20)
 	Ui.line(f, Ui.GOLD, 2).Transparency = 0.5
-	Panel.scale(f, Panel.WIDTH + 30, Panel.HEIGHT + 24)
-	Panel.heading(f, say("screen_" .. name), 32, nil, { Position = UDim2.fromOffset(26, 16), Size = UDim2.fromOffset(500, 48) })
-	local purse = Ui.make("Frame", f, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -94, 0, 18), Size = UDim2.fromOffset(190, 44), BackgroundColor3 = Panel.DEEP })
+	Panel.scale(f, Panel.WIDTH + 30, Panel.HEIGHT + 8)
+	Panel.heading(f, say("screen_" .. name), 32, nil, { Position = UDim2.fromOffset(26, 10), Size = UDim2.fromOffset(500, 48) })
+	local purse = Ui.make("Frame", f, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -94, 0, 12), Size = UDim2.fromOffset(190, 44), BackgroundColor3 = Panel.DEEP })
 	Ui.round(purse, 22)
 	Ui.round(Ui.make("Frame", purse, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(24, 22), Size = UDim2.fromOffset(16, 16), Rotation = 45, BackgroundColor3 = Ui.GOLD }), 4)
 	Ui.text(purse, Panel.money(Save.data().essence), 21, { TextColor3 = Ui.GOLD, Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -52, 1, 0), TextXAlignment = Enum.TextXAlignment.Left })
 	local x = Ui.button(f, "✕", Ui.PAPER, Panel.close)
-	x.Name, x.AnchorPoint, x.Position, x.Size, x.TextSize = "Close", Vector2.new(1, 0), UDim2.new(1, -18, 0, 12), UDim2.fromOffset(58, 56), 26
-	local body = Ui.make("Frame", f, { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(26, 84), Size = UDim2.new(1, -52, 1, if note then -138 else -106) })
-	if note then Panel.words(f, note, 18, Ui.GOLD, { Position = UDim2.new(0, 26, 1, -40), Size = UDim2.new(1, -52, 0, 26) }) end
+	x.Name, x.AnchorPoint, x.Position, x.Size, x.TextSize = "Close", Vector2.new(1, 0), UDim2.new(1, -18, 0, 6), UDim2.fromOffset(58, 56), 26
+	local body = Ui.make("Frame", f, { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(26, 70), Size = UDim2.new(1, -52, 1, if note then -112 else -80) })
+	if note then Panel.words(f, note, 18, Ui.GOLD, { Position = UDim2.new(0, 26, 1, -34), Size = UDim2.new(1, -52, 0, 26) }) end
 	screens[name](body, args)
 	task.defer(function()
 		if frame ~= f then return end
