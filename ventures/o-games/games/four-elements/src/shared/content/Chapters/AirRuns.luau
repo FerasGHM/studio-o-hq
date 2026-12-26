@@ -5,7 +5,7 @@ local Y, BOTTOM = 40, 18
 local WREN = "story.mentor.Air"
 
 ---------------------------------------------------------------- 1 Leap of Faith
--- Four crossings, each with something new, and a large island with Hushed after the first three.
+-- Six crossings, each with something new, and a large island with Hushed after the first four.
 local solids: { any } = {}
 local function island(p: any, w: number, d: number, look: string?): any
 	table.insert(solids, { x = p.x, y = p.y, z = p.z, w = w, d = d, h = 6, look = look or "grass" })
@@ -39,7 +39,7 @@ local three = Parts.way({ x = isleB.x, y = isleB.y, z = isleB.z - 12 }, {
 }, solids)
 local c = Parts.last(three)
 local isleC = island({ x = c.x, y = c.y, z = c.z - 29 }, 42, 38)
--- All of it together, up to the temple's gate.
+-- All of it together.
 local four = Parts.way({ x = isleC.x, y = isleC.y, z = isleC.z - 13 }, {
 	{ 0, 0, -16, 42, 8 }, { 0, 1, -16, 10, 10, { move = { x = -10, time = 6 } } }, { -4, 1, -16, 10, 10, { crumble = 1.6, look = "stone" } }, { 6, 2, -14, 12, 12, { look = "marble" } },
 	{ 14, 1, -8, 10, 10, { move = { z = 6, time = 5 } } }, { 14, 1, -8, 10, 10, { crumble = 1.6, look = "stone" } }, { 2, 2, -15, 10, 10, { move = { y = 6, time = 5 } } }, { 0, 1, -16, 12, 12, { look = "marble" } },
@@ -47,7 +47,33 @@ local four = Parts.way({ x = isleC.x, y = isleC.y, z = isleC.z - 13 }, {
 	{ 10, 2, -12, 9, 9, { crumble = 1.4, look = "stone" } }, { 12, 0, -10, 10, 10, { move = { y = 6, time = 5 } } }, { 2, 2, -15, 9, 9, { crumble = 1.4, look = "stone" } }, { -8, 1, -13, 10, 10, { move = { x = -8, time = 5 } } }, { -4, 1, -15, 12, 12, { look = "marble" } },
 }, solids)
 local d = Parts.last(four)
-local door = island({ x = d.x, y = d.y, z = d.z - 21 }, 40, 26, "marble")
+local isleD = island({ x = d.x, y = d.y, z = d.z - 29 }, 42, 38)
+-- The hanging gardens: rocks that rise and sink like breath. Wait on the low one, ride it up, jump at the top.
+local function rise(up: number, time: number): any return { move = { y = up, time = time } } end
+local five = Parts.way({ x = isleD.x, y = isleD.y, z = isleD.z - 13 }, {
+	{ 0, 0, -16, 42, 8 }, { 0, 5, -16, 11, 11, rise(12, 8) }, { 0, 6, -16, 13, 13, { look = "marble" } },
+	{ 13, 5, -9, 11, 11, rise(12, 7) }, { 6, 6, -16, 11, 11 }, { -8, 5, -14, 11, 11, rise(12, 7) }, { -6, 6, -15, 13, 13, { look = "marble" } },
+	-- Two in a row, rising in turn: from one straight to the next.
+	{ -13, 5, -9, 11, 11, rise(12, 8) }, { -13, 3, -9, 11, 11, { move = { y = 12, time = 8, at = 0.5 } } }, { 0, 6, -16, 13, 13, { look = "marble" } },
+	{ 8, 0, -14, 11, 11, { move = { x = 12, time = 7 } } }, { 14, 5, -8, 11, 11, rise(12, 7) }, { 2, 6, -16, 11, 11 }, { -4, 5, -16, 11, 11, { move = { x = -8, y = 11, time = 8 } } }, { -4, 6, -16, 13, 13, { look = "marble" } },
+}, solids)
+local e = Parts.last(five)
+local isleE = island({ x = e.x, y = e.y, z = e.z - 23 }, 36, 24)
+-- The hawks' road: broad stones, but a shadow falls on whoever stands still.
+local six = Parts.way({ x = isleE.x, y = isleE.y, z = isleE.z - 6 }, {
+	{ 0, 0, -16, 36, 8 }, { 0, 0, -18, 14, 14 }, { 12, 1, -14, 14, 14 }, { 10, 1, -15, 14, 14 }, { -2, 1, -19, 16, 16, { look = "marble" } },
+	{ -14, 0, -12, 13, 13 }, { -13, 1, -13, 13, 13 }, { 0, 1, -18, 13, 13, { move = { x = 10, time = 7 } } }, { 0, 1, -18, 16, 16, { look = "marble" } },
+	{ 13, 2, -12, 12, 12 }, { 4, 2, -17, 12, 12, { crumble = 2, look = "stone" } }, { -10, 2, -14, 12, 12, { crumble = 2, look = "stone" } }, { -10, 1, -15, 16, 16, { look = "marble" } },
+	{ 0, 2, -18, 12, 12 }, { 12, 1, -13, 12, 12, { move = { y = 7, time = 6 } } }, { 4, 2, -17, 12, 12, { crumble = 2, look = "stone" } }, { -6, 2, -17, 14, 14, { look = "marble" } },
+}, solids)
+local g = Parts.last(six)
+local door = island({ x = g.x, y = g.y, z = g.z - 22 }, 40, 26, "marble")
+-- A Gale Hawk's dive on the stone a player stands on, as in a boss's phase.
+local DIVES: any = { untilHealth = 0, rest = 1.6, attacks = { { id = "Dive", delay = 1.3, opening = 0, damage = 14, element = "Air", hit = { kind = "circle", range = 0, radius = 5 }, knock = { push = 14, lift = 8, stun = 0.3 }, aim = function(b: any): any
+	local out = {}
+	for _, o in b:living() do if o.grounded then table.insert(out, { x = o.x, z = o.z, y = o.y }) end end
+	return out
+end } } }
 
 local function on(p: any, dx: number, dz: number): any return { x = p.x + dx, y = p.y, z = p.z + dz } end
 local function goal(p: any, dz: number): any return { x = p.x, y = p.y, z = p.z + dz, r = 7 } end
@@ -87,12 +113,24 @@ local leap = {
 			{ { kind = "Hawk", count = 2, at = { on(isleC, -10, -10), on(isleC, 10, -10) } }, { kind = "Brawler", at = { on(isleC, 0, -12) } } },
 		} },
 		{
-			objective = "story.Air1.6", checkpoint = true, at = { on(isleC, 0, 0), on(isleC, 6, 0) }, wind = Parts.gusts(8, 6, { 90, -90, 0 }), hint = "story.Air1.hint2",
-			route = joined(four, on(door, 0, 4)), reach = goal(door, 4), spots = { Parts.spot(four, 5), Parts.spot(four, 9), Parts.spot(four, 14), Parts.spot(four, 19) },
+			objective = "story.Air1.7", checkpoint = true, at = { on(isleC, 0, 0), on(isleC, 6, 0) }, wind = Parts.gusts(8, 6, { 90, -90, 0 }), hint = "story.Air1.hint2",
+			route = joined(four, on(isleD, 0, 10)), reach = goal(isleD, 10), spots = { Parts.spot(four, 5), Parts.spot(four, 9), Parts.spot(four, 14), Parts.spot(four, 19), { x = isleD.x, y = isleD.y, z = isleD.z + 10, r = 8 } },
+		},
+		{ objective = "story.Air1.2", checkpoint = true, at = { on(isleD, 0, 10), on(isleD, 6, 10) }, each = Parts.within(isleD, 42, 38), hint = "story.Air1.hint1", waves = {
+			{ { kind = "Warden", at = { on(isleD, 0, -8) } }, { kind = "Hawk", count = 2, at = { on(isleD, -14, -12), on(isleD, 14, -12) } } },
+			{ { kind = "Dancer", count = 2, at = { on(isleD, -12, -10), on(isleD, 12, -10) } }, { kind = "Thrower", at = { on(isleD, 0, -15) } } },
+		} },
+		{
+			objective = "story.Air1.8", say = { { who = WREN, key = "story.Air1.g" } }, checkpoint = true, at = { on(isleD, 0, 0), on(isleD, 6, 0) }, hint = "story.Air1.hint5",
+			route = joined(five, on(isleE, 0, 4)), reach = goal(isleE, 4), spots = { Parts.spot(five, 4), Parts.spot(five, 8), Parts.spot(five, 11), Parts.spot(five, 16), { x = isleE.x, y = isleE.y, z = isleE.z + 4, r = 8 } },
+		},
+		{
+			objective = "story.Air1.6", say = { "story.Air1.h" }, checkpoint = true, at = { on(isleE, 0, 0), on(isleE, 6, 0) }, hazards = DIVES, hint = "story.Air1.hint6",
+			route = joined(six, on(door, 0, 4)), reach = goal(door, 4), spots = { Parts.spot(six, 6), Parts.spot(six, 10), Parts.spot(six, 14), Parts.spot(six, 18) },
 			after = { { who = WREN, key = "story.Air1.f" } },
 		},
 	},
-	places = { gate = gate, isles = { isleA, isleB, isleC }, door = door },
+	places = { gate = gate, isles = { isleA, isleB, isleC, isleD, isleE }, door = door },
 }
 
 ---------------------------------------------------------------- 7 The Glider

@@ -52,9 +52,10 @@ end
 local CHARGED = { time = 5, dps = 2, element = "Air" }
 
 local eye: any = {
-	id = "StormEye", name = "story.guardian.Air", element = "Air", health = 1600, size = 5, walk = 0, floor = Y,
+	id = "StormEye", name = "story.guardian.Air", element = "Air", health = 1800, size = 5, walk = 0, floor = Y,
 	-- Phase 1: only a blow from inside the calm circle reaches the core.
-	take = function(b, from, _move, k) return if b.phase == 1 and not calm(b, from.x, from.z, 1.5) then 0 else k end,
+	-- In a third temple it already hits harder and faster; there each blow counts a little more, so the fight does not also drag.
+	take = function(b, from, _move, k) return if b.phase == 1 and not calm(b, from.x, from.z, 1.5) then 0 elseif b.stage.rank >= 3 then k * 1.25 else k end,
 	phases = {
 		{
 			untilHealth = 0.67, rest = 0.9, closed = 0.8, hint = "story.Air9.hint1", wind = outward,

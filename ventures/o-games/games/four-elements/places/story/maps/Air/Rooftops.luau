@@ -1,11 +1,11 @@
 --!strict
--- 2 The Rooftops: three roofs of the upper town, with its streets far below in the cloud.
+-- 2 The Rooftops: three roofs of the upper town and its bell tower, with the streets far below in the cloud.
 local S = require(game:GetService("ReplicatedStorage").Shared.content.Chapters.AirScenery)(Color3)
 return function(k: any, chapter: any)
 	local Y = 40
 	local WALL = Color3.fromRGB(226, 218, 204)
 	-- The houses under the roofs: walls, windows, a gold line under the eaves.
-	local function house(x: number, z: number, w: number, d: number)
+	local function house(x: number, Y: number, z: number, w: number, d: number)
 		k:block("marble", x, Y - 5, z, w - 4, 46, d - 4, { solid = false, color = WALL })
 		k:block("gold", x, Y - 4.6, z, w + 0.8, 0.7, d + 0.8, { solid = false })
 		for i = -1, 1 do
@@ -17,7 +17,7 @@ return function(k: any, chapter: any)
 	end
 	for i, s in chapter.solids do
 		if s.look == "roof" or s.look == "tile" then
-			house(s.x, s.z, s.w, s.d)
+			house(s.x, s.y, s.z, s.w, s.d)
 			-- The ridge along the middle of a roof and rows of tiles, flat enough to fight on.
 			local long = s.d > s.w
 			for n = -3, 3 do
@@ -44,7 +44,7 @@ return function(k: any, chapter: any)
 		for _, s in { -1, 1 } do k:pillar("dark", s * 24, Y - 20, z, 1.2, 40, { solid = false }) end
 	end
 	-- The town around: other roofs, lower and higher, and the mills on the hill.
-	for i = 0, 25 do
+	for i = 0, 33 do
 		local side = if i % 2 == 0 then -1 else 1
 		local z = 50 - math.floor(i / 2) * 25
 		local x = side * (54 + S.noise(i, 3) * 26)
@@ -55,6 +55,9 @@ return function(k: any, chapter: any)
 		for n = -1, 1 do k:block("glow", x - side * (w / 2), h - 5, z + n * 5.5, 0.4, 4, 2.4, { solid = false }) end
 	end
 	for i, t in { { -118, 30, -60, 62 }, { 124, 40, -140, 70 }, { -112, 36, -230, 60 } } do S.isle(k, t[1], t[2], t[3], t[4], if i == 2 then "hall" else "mill") end
-	S.hall(k, 0, 4, -262, 54, 4); S.clouds(k, -170, -330, 170, 120, 0, 84)
+	-- The top of the tower: posts at the corners and a grey bell on a beam behind the roof.
+	for _, a in { -1, 1 } do k:pillar("dark", a * 11, Y + 20, -320.5, 1.6, 20, { solid = false }); S.streamer(k, a * 12, Y + 20, -294.5, 10, 2 + a, a * 40) end
+	k:block("tile", 0, Y + 41.4, -320.5, 30, 1.4, 8, { solid = false }); k:block("tile", 0, Y + 43, -320.5, 20, 1.6, 5, { solid = false }); k:pillar("grey", 0, Y + 31, -320.5, 5, 6, { solid = false }); k:ball("grey", 0, Y + 34, -320.5, 5, { solid = false })
+	S.hall(k, 0, 4, -400, 54, 4); S.clouds(k, -170, -440, 170, 120, 0, 84)
 	for i, t in { { -46, 78, -30 }, { 58, 92, -100 }, { -60, 96, -170 }, { 20, 104, -240 } } do S.kite(k, t[1], t[2], t[3], 12, i, i * 30) end
 end
