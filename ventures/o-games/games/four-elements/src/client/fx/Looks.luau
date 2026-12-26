@@ -251,12 +251,6 @@ L.AirStrike4 = function(c)
 	Epic.blade(c.cf * CFrame.new(0, 1, -1.4) * CFrame.Angles(0, 0, PI / 2), "Air", 6, 2, 0.32, 3)
 	Forms.twist(ahead(c, 3), "Air", 3, 12, 0.45)
 end
-L.GustPalm = function(c)
-	for i = 0, 5 do Tempo.after(i * 0.025, function() Grand.shock(c.cf * CFrame.new(0, 0.3, -2 - i * 3), "Air", 6 + i * 4, 0.34, 0.05) end) end
-	Grand.body(c.cf * CFrame.new(0, 0, -2), "Air", 14, 2.6, 90, 22, 0.5, 0)
-	Grand.sparks(c.cf * CFrame.new(0, 0, -2), "Air", 26, 150, 22, 0, 0.6)
-	for _, w in { -0.5, 0, 0.5 } do Epic.blade(c.cf * CFrame.new(0, w * 2, -3) * CFrame.Angles(0, w * 0.6, w), "Air", 5, 1.4, 0.4, 14) end
-end
 L.Cyclone = function(c)
 	local at = ahead(c, 5)
 	Forms.twist(at, "Air", 9, 26, 0.95)
@@ -291,13 +285,6 @@ L.Vacuum = function(c)
 	for i = 0, 6 do Tempo.after(i * 0.03, function() Grand.shock(c.cf * CFrame.new(0, 0.3, -28 + i * 4), "Air", 16 - i * 1.8, 0.34, 0.05) end) end
 	Grand.sparks(c.cf * CFrame.new(0, 0, -28) * CFrame.Angles(0, PI, 0), "Air", 30, 160, 10, 0, 0.6)
 	Grand.body(c.cf * CFrame.new(0, 0, -26) * CFrame.Angles(0, PI, 0), "Air", 12, 2.6, 100, 12, 0.5, 0)
-end
-L.Tempest = function(c)
-	local at = ahead(c, 8)
-	Forms.twist(at, "Air", 16, 44, 1.4)
-	Forms.twist(at, "Air", 7, 50, 1.4)
-	Grand.debris(at, 20, 12, 50)
-	Grand.shock(CFrame.new(at + V(0, 0.5, 0)) * UPWARD, "Air", 70, 0.6, 0.05)
 end
 L.Skybreaker = function(c)
 	Aura.ghosts(c.model, 10)
