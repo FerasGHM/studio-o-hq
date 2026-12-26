@@ -40,6 +40,7 @@ function Anim.attach(model: Model, element: string)
 end
 function Anim.detach(model: Model) rigs[model] = nil end
 function Anim.element(model: Model, e: string) if rigs[model] then rigs[model].element = e end end
+function Anim.elementOf(model: Model): string return if rigs[model] then rigs[model].element else "Air" end
 function Anim.guard(model: Model, on: boolean) if rigs[model] then rigs[model].guard = on end end
 -- Draw the body away from where it really is (cinematics lift fighters this way).
 function Anim.offset(model: Model, by: Vector3) if rigs[model] then rigs[model].offset = by end end

@@ -21,6 +21,7 @@ local Face = require(script.Parent.Face)
 local Forms = require(script.Parent.Forms)
 local Fx = require(script.Parent.Fx)
 local Grand = require(script.Parent.Grand)
+local Ground = require(script.Parent.Ground)
 local MoveFx = require(script.Parent.MoveFx)
 local Palette = require(script.Parent.Palette)
 local Sfx = require(script.Parent.Sfx)
@@ -418,6 +419,32 @@ local handlers: { [string]: (any) -> () } = {
 		if root then MoveFx.wave(root.CFrame * CFrame.new(0, 0.5, -2) * CFrame.Angles(math.pi / 2, 0, 0), "Air", 1, 8, 1, 0.3); Sfx.play("AirHeavy", root.Position, 1.3) end
 	end,
 	-- A defensive skill stopped something: a counter bursts, a shell pops, a gust turns it away.
+	-- A blow reached someone who cannot be hurt just now (dashing, just escaped, getting up): it must not
+	-- pass through as if nothing were there. A thin shell of light in their element and a dull ring.
+	safe = function(e)
+		local f, root = match.fighters[e.id], rootOf(e.id)
+		if not f or not root then return end
+		local el = Anim.elementOf(f.model)
+		local from = rootOf(e.from)
+		local toward = if from then (from.Position - root.Position) * Vector3.new(1, 0, 1) else Vector3.zero
+		local face = if toward.Magnitude > 0.1 then CFrame.lookAt(root.Position, root.Position + toward) else root.CFrame
+		MoveFx.wave(face * CFrame.new(0, 0.4, -1.6) * CFrame.Angles(math.pi / 2, 0, 0), el, 1.2, 4.5, 0.5, 0.28)
+		Fx.flash(f.model, Ui.TINT[el] or Ui.PAPER, 0.22)
+		Sfx.play("block", root.Position, 0.7)
+	end,
+	-- A blow or shot stopped by a raised wall that still stands: chips off the stone where it struck.
+	wallhit = function(e)
+		local foot = Ground.wallAt(e.cell)
+		if not foot then return end
+		local from = rootOf(e.from)
+		local at = foot + Vector3.new(0, 3, 0)
+		if from then
+			local to = (from.Position - foot) * Vector3.new(1, 0, 1)
+			if to.Magnitude > 0.1 then at += to.Unit * 2 end
+		end
+		MoveFx.chips(at, Color3.fromRGB(120, 104, 88), 7, 16)
+		Sfx.play("block", at, 0.55)
+	end,
 	defend = function(e)
 		local root = rootOf(e.id)
 		if not root then return end
