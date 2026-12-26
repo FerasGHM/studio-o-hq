@@ -56,6 +56,7 @@ export type Def = {
 export type Zone = { id: number, x: number, z: number, radius: number, left: number, dps: number, slow: number, element: string }
 export type Boss_ = any
 
+local serial = 0 -- numbers of marks and zones, unique in the whole server
 local Pattern = {}
 Pattern.__index = Pattern
 Pattern.TELEGRAPH = 0.35 -- no attack is shown for less
@@ -64,12 +65,14 @@ Pattern.DROP = 130 -- studs a second when it comes down for an opening or goes u
 
 -- opts: rng, players (how many the fight was started for), speed (telegraphs are this much faster),
 -- phase (start here, after a loss), reach (distance of the arena edge from the centre).
-function Pattern.new(fight: any, f: any, def: Def, opts: { rng: () -> number, players: number?, speed: number?, phase: number?, reach: number? }): Boss_
+-- light: for an ordinary enemy's special attack. It can be stunned and pushed, and a hit interrupts it.
+function Pattern.new(fight: any, f: any, def: Def, opts: { rng: () -> number, players: number?, speed: number?, phase: number?, reach: number?, light: boolean? }): Boss_
 	local self = setmetatable({
 		fight = fight, f = f, def = def, rng = opts.rng, players = opts.players or 1, speed = opts.speed or 1, reach = opts.reach or 52,
-		phase = opts.phase or 1, mode = "rest", t = 0, last = 0, attack = nil :: Attack?, marks = {} :: { Mark }, zones = {} :: { Zone },
-		placed = 0, hits = 0, openFor = 0, openK = 1, target = nil :: number?, bag = {} :: { number }, out = {} :: { any }, serial = 0, data = {} :: { [string]: any }, time = 0,
+		phase = opts.phase or 1, mode = "rest", t = 0, last = 0, attack = nil :: Attack?, marks = {} :: { Mark }, loose = {} :: { Mark }, zones = {} :: { Zone },
+		placed = 0, hits = 0, openFor = 0, openK = 1, target = nil :: number?, bag = {} :: { number }, out = {} :: { any }, data = {} :: { [string]: any }, time = 0, light = opts.light == true,
 	}, Pattern)
+	if self.light then return self end
 	f.solid, f.size = true, def.size or 3
 	f.maxHp = f.maxHp or def.health
 	f.hp = f.maxHp * (if self.phase > 1 then def.phases[self.phase - 1].untilHealth else 1)
@@ -91,8 +94,8 @@ function Pattern.open(self: Boss_, time: number, multiplier: number?)
 end
 -- Something that stays on the ground and burns or slows whoever stands in it.
 function Pattern.zone(self: Boss_, x: number, z: number, radius: number, z_: { time: number, dps: number?, slow: number?, element: string? }): Zone
-	self.serial += 1
-	local z2 = { id = self.serial, x = x, z = z, radius = radius, left = z_.time, dps = z_.dps or 0, slow = z_.slow or 0, element = z_.element or self.def.element }
+	serial += 1
+	local z2 = { id = serial, x = x, z = z, radius = radius, left = z_.time, dps = z_.dps or 0, slow = z_.slow or 0, element = z_.element or self.def.element }
 	table.insert(self.zones, z2)
 	self:say("zone", { id = z2.id, x = x, z = z, radius = radius, time = z_.time, element = z2.element, slow = z2.slow > 0 })
 	return z2
@@ -183,6 +186,21 @@ local function pick(self: Boss_): Attack?
 	return nil
 end
 
+-- Puts marks of an attack on given spots. Used by the boss's own turns, and by anyone who wants a single
+-- warned blow at any time: boss:put(attack, { { x, z } }) lands by itself while the boss goes on.
+function Pattern.put(self: Boss_, a: Attack, frames: { any }, list: { Mark }?, tx: number?, tz: number?): { Mark }
+	local into = list or self.loose
+	local show, new = self:wait(a), {}
+	for _, at in frames do
+		serial += 1
+		local shape = at.shape or a.hit
+		local m: Mark = { attack = a, at = { x = at.x, z = at.z, fx = at.fx or tx or 0, fz = at.fz or tz or 1, y = at.y }, shape = shape, show = show, t = 0, active = a.active or 0.15, prey = at.prey, prey2 = at.prey2, struck = {}, landed = false, id = serial }
+		table.insert(into, m)
+		table.insert(new, m)
+		self:say("telegraph", { id = m.id, shape = a.telegraph or shape, x = m.at.x, z = m.at.z, y = m.at.y, fx = m.at.fx, fz = m.at.fz, delay = show, active = m.active, element = a.element or self.def.element, jump = a.jump, guard = a.guard, follow = if a.follow then m.prey else nil, lock = a.follow, pair = m.prey2 })
+	end
+	return new
+end
 -- Puts this repeat's marks on the ground and shows them.
 local function place(self: Boss_, a: Attack, n: number)
 	local f, o = self.f, prey(self)
@@ -215,15 +233,7 @@ local function place(self: Boss_, a: Attack, n: number)
 			table.insert(frames, { x = math.cos(w) * r, z = math.sin(w) * r, fx = tx, fz = tz })
 		end
 	else error("unknown aim " .. tostring(aim)) end
-	local show, new = self:wait(a), {}
-	for _, at in frames do
-		self.serial += 1
-		local shape = at.shape or a.hit
-		local m: Mark = { attack = a, at = { x = at.x, z = at.z, fx = at.fx or tx, fz = at.fz or tz }, shape = shape, show = show, t = 0, active = a.active or 0.15, prey = at.prey, prey2 = at.prey2, struck = {}, landed = false, id = self.serial }
-		table.insert(self.marks, m)
-		table.insert(new, m)
-		self:say("telegraph", { id = m.id, shape = a.telegraph or shape, x = m.at.x, z = m.at.z, fx = m.at.fx, fz = m.at.fz, delay = show, active = m.active, element = a.element or self.def.element, jump = a.jump, guard = a.guard, follow = if a.follow then m.prey else nil, lock = a.follow, pair = m.prey2 })
-	end
+	local new = self:put(a, frames, self.marks, tx, tz)
 	if new[1] then f.fx, f.fz = new[1].at.fx, new[1].at.fz end
 	if a.on and a.on.show then a.on.show(self, new) end
 end
@@ -244,7 +254,7 @@ local function runMark(self: Boss_, m: Mark, dt: number): boolean
 	if left > 0 then
 		local o = m.prey and self.fight.fighters[m.prey]
 		if a.follow and o and o.state ~= "dead" and left > a.follow then m.at.x, m.at.z = o.x, o.z end
-		if a.travel then -- get to where the attack starts
+		if a.travel and not self.light then -- get to where the attack starts
 			local k = math.min(1, dt / math.max(dt, left))
 			f.x += (m.at.x - f.x) * k
 			f.z += (m.at.z - f.z) * k
@@ -255,18 +265,19 @@ local function runMark(self: Boss_, m: Mark, dt: number): boolean
 		m.landed = true
 		self:say("land", { id = m.id, attack = a.pose or a.id })
 		if a.on and a.on.land then a.on.land(self, m) end
-		if self.mode ~= "show" then return false end -- the function opened the boss
+		if self.mode ~= "show" and not table.find(self.loose, m) then return false end -- the function opened the boss
 	end
 	local k = math.clamp(-left / m.active, 0, 1)
-	if a.travel == "lane" then
+	if a.travel == "lane" and not self.light then -- the host of an ordinary enemy moves it (Foes)
 		local limit = self.reach
 		f.x = math.clamp(m.at.x + m.at.fx * m.shape.range * k, -limit, limit)
 		f.z = math.clamp(m.at.z + m.at.fz * m.shape.range * k, -limit, limit)
 		f.y = 0
-	elseif a.travel == "mark" then f.x, f.z, f.y = m.at.x, m.at.z, 0 end
+	elseif a.travel == "mark" and not self.light then f.x, f.z, f.y = m.at.x, m.at.z, 0 end
 	for _, o in self:living() do
 		if m.struck[o.id] then continue end
-		if a.jump and (not o.grounded or o.y > 1.5) then continue end
+		if m.at.y and math.abs(o.y - m.at.y) > 6 then continue end -- another level
+		if a.jump and (not o.grounded or o.y > (m.at.y or 0) + 1.5) then continue end
 		local reached
 		if m.prey2 then -- a pair: whoever is marked is hit when the two still stand together
 			local q = self.fight.fighters[m.prey2]
@@ -274,7 +285,7 @@ local function runMark(self: Boss_, m: Mark, dt: number): boolean
 		else
 			-- The boss's own body tramples along a lane, so only the part it has reached is dangerous.
 			reached = Shapes.inside(m.shape, m.at, k, o.x, o.z)
-			if reached and a.travel == "lane" then reached = (o.x - m.at.x) * m.at.fx + (o.z - m.at.z) * m.at.fz <= m.shape.range * k + (f.size or 3) end
+			if reached and a.travel == "lane" and not self.light then reached = (o.x - m.at.x) * m.at.fx + (o.z - m.at.z) * m.at.fz <= m.shape.range * k + (f.size or 3) end
 		end
 		if reached then
 			m.struck[o.id] = true
@@ -329,6 +340,11 @@ function Pattern.step(self: Boss_, dt: number): { { kind: string, info: any } }
 	self.t += dt
 	local p = def.phases[self.phase]
 	runZones(self, dt)
+	for n = #self.loose, 1, -1 do if not runMark(self, self.loose[n], dt) then table.remove(self.loose, n) end end
+	if self.light and f.state ~= "idle" then
+		if self.mode ~= "rest" and f.state ~= "guard" then self:clear(); self:turn("rest") end
+		return self.out
+	end
 	if self.phase < #def.phases and f.hp <= p.untilHealth * f.maxHp then
 		-- No burst can skip a phase.
 		f.hp = p.untilHealth * f.maxHp
@@ -351,7 +367,7 @@ function Pattern.step(self: Boss_, dt: number): { { kind: string, info: any } }
 			local dx, dz = unit(o.x - f.x, o.z - f.z)
 			f.fx, f.fz = dx, dz
 			local d = math.sqrt((o.x - f.x) ^ 2 + (o.z - f.z) ^ 2)
-			if def.walk and d > (def.near or 8) then f.x += dx * def.walk * dt; f.z += dz * def.walk * dt end
+			if def.walk and not self.light and d > (def.near or 8) then f.x += dx * def.walk * dt; f.z += dz * def.walk * dt end
 		end
 		if self.t >= (p.rest or 0.8) and o then begin(self) end
 	elseif self.mode == "show" and a then
@@ -380,6 +396,7 @@ function Pattern.step(self: Boss_, dt: number): { { kind: string, info: any } }
 		height = (a and a.openY) or 0
 		if self.t >= self.openFor then self:turn("rest") end
 	elseif self.mode == "shift" and self.t >= Pattern.SHIFT then self:turn("rest") end
+	if self.light then return self.out end -- its host moves an ordinary enemy
 	-- Marks that bring the boss down set its height themselves.
 	if not (self.mode == "show" and a and a.travel and self.marks[1] and self.marks[1].landed) then f.y += math.clamp(height - f.y, -Pattern.DROP * dt, Pattern.DROP * dt) end
 	f.grounded = f.y <= 0.05 and f.y >= -0.05
