@@ -7,6 +7,16 @@ local luau = require("@lune/luau")
 local World = {}
 type Any = any
 
+-- Read before anything runs: reading a file pauses the thread that asks.
+local source: { [string]: string } = {}
+local function readAll(dir: string)
+	for _, name in fs.readDir(dir) do
+		local path = dir .. "/" .. name
+		if fs.isDir(path) then readAll(path) elseif string.match(name, "%.luau$") then source[string.gsub(path, "%.luau$", "")] = fs.readFile(path) end
+	end
+end
+readAll("src/shared"); readAll("src/server")
+
 local function copy(v: Any): Any
 	if type(v) ~= "table" then return v end
 	local out = {}
@@ -143,7 +153,7 @@ function World.new(seed: number): Any
 					end
 					return load(want.path)
 				end
-				loaded[path] = (luau.load(fs.readFile(path .. ".luau"), { debugName = path, environment = e }) :: any)()
+				loaded[path] = (luau.load(source[path], { debugName = path, environment = e }) :: any)()
 			end
 			return loaded[path]
 		end
@@ -157,8 +167,12 @@ function World.new(seed: number): Any
 		server.load = load
 		function server.start(fn: () -> ()) resume(server, coroutine.create(fn)) end
 		server.start(function()
-			w.tune(load) -- product numbers and the like, before anything reads them
+			w.tune(load);-- product numbers and the like, before anything reads them
 			load("src/server/common/Boot").start({})
+			while true do -- ProfileStore's own autosave runs on this
+				for _, fn in services.RunService.Heartbeat.list do fn() end
+				pause(server, 5)
+			end
 		end)
 
 		function server.join(userId: number): Any
