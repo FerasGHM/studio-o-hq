@@ -35,7 +35,7 @@ Bold = differs from the first split, because two places need it.
 
 **Messages.** `Remotes.luau` lists every remote and every request with its argument checks and rate. Listen with `Guard.on(name, fn)`; answer requests with `Actions.on(name, fn)`. `Events.luau` lists fight events, fighter stats, screen events and analytics names.
 
-**Checks on what devices send.** A place that moves fighters calls `Guard.placed`, `Guard.push` and `Guard.moved` (how: `tests/platform/README.md`). Nothing calls them yet; stream 4 adds it in Session.
+**Checks on what devices send.** A place that moves fighters calls `Guard.placed`, `Guard.push` and `Guard.moved` (how: `tests/platform/README.md`). Session does it for every fight.
 
 **Moving between places.** `Travel.send(players, "match" | "story", ticket)`, `Travel.ticket()` on arrival, `Travel.home(players)`. A Brawl server that takes new players calls `Travel.open(ticket)` and `Travel.shut()`. Seats in a ticket name players by user id; their kit is read from their own save. Teleports need the published places: they cannot be checked in Studio or headlessly.
 
@@ -50,10 +50,8 @@ Bold = differs from the first split, because two places need it.
 ## Not real yet, and who makes it real
 | What | Today | Owner |
 |---|---|---|
-| Fight rules | Play by the old numbers, one tab per element. `server/fight/OldKit` turns sets into that shape. Skills and FightRules hold the final numbers but the rules do not read them yet | 1, then integration deletes `OldKit` |
-| Backdraft, Tide Shell, Deflect | Can be owned, bought and put in a set, but have no move | 1 |
-| Teams and 12 fighters | The host and client accept them; only two-fighter fights have been played. Arenas other than Plaza Ring have no ground, and the fight screen shows one opponent | 4 |
-| Home screen | `client/match/Menu` is temporary so the game can be played in the Match place alone | 6 and 4 |
+| Home screen | The lobby is the home. `client/match/Menu` stays only for test builds of the Match place alone | 4 |
+| Chapters and Guardian Fights | Their gates in the lobby answer "not open yet" | 9 and 10 |
 | Place numbers | 0 in `content/Places`, so `Travel` refuses to move anyone until the places exist in Roblox | integration, with Feras |
 
 ## Decisions made here that the plan left open
