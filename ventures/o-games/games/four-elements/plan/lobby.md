@@ -24,7 +24,7 @@ A round plaza about 200 studs across. The four temples stand on its edge: Emberh
 | Guardian's Roost | Dark and still until the player wakes that temple's Guardian in the story, then alive with the Guardian resting there | story.md |
 
 ## The Play button
-A green Play button is always on screen in the lobby. It opens Quick Match from anywhere, so nobody has to walk to the Battle Gate to be matched (modes.md).
+A green Play button is always on screen in the lobby. It opens Quick Match from anywhere, so nobody has to walk to the Battle Gate to be matched (modes.md). For a player with fewer than 15 fights played the button pulses and the mentor's first tip points at it, because in the simulation beginners won 26% of battles on the challenge pads against 46% in Quick Match. A player with fewer than 15 fights who steps onto a challenge pad sees one line: "No matching here. Press Play for a fair fight."
 
 ## Menu
 Everything above is also in a menu reachable from anywhere in the lobby, so walking is optional: Play (Quick Match, repeating the last mode), Sets, Skills, Story, Guardians, Shop, Quests (today's three), Profile (looks worn, stats), Settings (controls layout, effects quality, reduce flashes, show standard effects on opponents, sound). Today's three quests also show as a small card on the lobby screen.

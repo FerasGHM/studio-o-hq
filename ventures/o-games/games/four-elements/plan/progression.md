@@ -7,7 +7,7 @@ The concepts (what a player owns and earns) are defined in PLAN.md sections 1 an
 2. Confirm the element. Pick 2 of its 3 basic skills (each shown as a 3-second clip with its job in one line). Pick 1 of its 2 basic ultimates the same way.
 3. The story prologue: a guided first fight against the gentle bot (existing `Lesson`, six steps), ending on the ultimate. In this fight the screen shows only three bars: health, energy and the ultimate meter. The guard meter appears the first time the player guards, and the cooldown rings the first time a skill is used.
 4. The reward screen pays 150 Essence. The mentor walks the player to the Altar of Skills in their temple, where the third basic skill costs exactly 150.
-5. The lobby opens with Quick Match highlighted.
+5. The lobby opens with the green Play button pulsing. It leads to Quick Match (lobby.md).
 
 Target: first hit landed within 60 seconds of joining, lobby reached within 5 minutes.
 
@@ -73,7 +73,6 @@ Experience, by fights played: **Newcomer** under 15, **Regular** 15 to 64, **Vet
 | Play 2 / 3 / 4 matches in that mode | |
 | Win 1 / 2 / 3 matches in that mode | |
 | Score 3 / 5 / 8 KOs in Brawl | That mode is Brawl |
-| Win a round without being knocked out in that mode | That mode is Duel or Teams |
 
 **Group 2, skill.** Uses one element drawn from those the player owns. One is drawn:
 
@@ -81,10 +80,10 @@ Experience, by fights played: **Newcomer** under 15, **Regular** 15 to 64, **Vet
 |---|---|
 | Land 10 / 15 / 25 skills of that element | |
 | Cause 10 / 20 / 30 arena reactions | |
-| Land a combo of 6 / 8 / 12 hits | |
+| Land a combo of 5 / 6 / 8 hits | |
 | Land 1 / 3 / 5 ultimates | |
 | Perfect guard 2 / 5 / 8 times | |
-| Stop 2 / 4 / 6 attacks with a defensive skill | The player owns a defensive skill |
+| Stop 1 / 2 / 3 attacks with a defensive skill | The player owns a defensive skill |
 | Win a match in which both sets landed a skill | The player owns the second set |
 
 **Group 3, next step.** Points at something the player has not done yet. One is drawn from those that apply:
