@@ -6,6 +6,7 @@
 --   Show.hold(s)      the one place for hit stop: later events wait this many seconds. An event's own
 --                     effects are never cut; velocities are not events here, so bodies obey the rules
 --   Show.stop(id)     the server refused a move that was shown early
+--   Show.join(id), Show.leave(id)   one fighter comes or goes during a fight
 --   Show.close()
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -37,7 +38,19 @@ local function rootOf(id: number): BasePart?
 	return if f and f.model and f.model.Parent then f.model:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
 end
 local function floorAt(at: Vector3): Vector3 return Vector3.new(at.X, match.origin.Y + 0.15, at.Z) end
-local function mine(e: any): boolean return e.id == match.you or e.from == match.you end
+-- Whether an event is yours to feel: always in a duel; among more fighters only when you did it or it
+-- was done to you. Camera shots, shaking and hit stop belong to these events only.
+function Show.mine(e: any): boolean
+	return not match.many or e.id == match.you or e.from == match.you
+end
+local yours = true -- the answer for the event being played
+local function kick(n: number) if yours then Fx.kick(n) end end
+local function punch(n: number) if yours then Fx.punch(n) end end
+local shot: any = {} -- the Director's shots, for your own events only
+for _, name in { "launch", "contact", "wide", "orbit", "whip", "finish" } do
+	shot[name] = function(...) if yours then (Director :: any)[name](...) end end
+end
+local owners: { [number]: number } = {} -- who fired each projectile
 local UPWARD = Grand.UPWARD
 
 local acting: { [number]: any } = {} -- the move each fighter is in the middle of
@@ -56,7 +69,7 @@ local handlers: { [string]: (any) -> () } = {
 		local finisher = strike and string.sub(e.move, -1) == "4"
 		if ultimate then
 			Sfx.play(e.element .. "Gather", root.Position)
-			Sfx.duck(e.startup + e.active + 0.6)
+			if yours then Sfx.duck(e.startup + e.active + 0.6) end
 		else
 			Sfx.play(if strike and not finisher then "swing" else "heavy", root.Position, if e.element == "Earth" then 0.82 elseif e.element == "Air" then 1.2 else 1)
 			if strike then Sfx.play(e.element .. "Swing", root.Position) end
@@ -66,8 +79,8 @@ local handlers: { [string]: (any) -> () } = {
 			Fx.flash(f.model, Ui.TINT[e.element], e.startup)
 			Tempo.blow(function() Epic.gather(root, e.element, e.startup, true) end)
 			Aura.surge(f.model, e.startup + 0.8)
-			Sky.mood(e.element, 0.4, e.startup + 0.5, 0.8)
-			Director.orbit(e.id == match.you, e.startup)
+			if yours then Sky.mood(e.element, 0.4, e.startup + 0.5, 0.8) end
+			shot.orbit(e.id == match.you, e.startup)
 		elseif not strike then
 			Tempo.blow(function() Epic.gather(root, e.element, e.startup, false) end)
 			Aura.surge(f.model, e.startup + e.active)
@@ -75,7 +88,9 @@ local handlers: { [string]: (any) -> () } = {
 		-- The effect lands with the blow, unless the move was interrupted first.
 		local token = {}
 		acting[e.id] = token
+		local own = yours
 		task.delay(e.startup, function()
+			yours = own
 			if acting[e.id] ~= token or not root.Parent then return end
 			local flat = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 			local cf = CFrame.lookAt(root.Position, root.Position + (if flat.Magnitude > 0.1 then flat else Vector3.xAxis))
@@ -83,7 +98,7 @@ local handlers: { [string]: (any) -> () } = {
 			local drawn = Epic.contact(e.move, e.air, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = f.model, root = root, element = e.element })
 			if not drawn then MoveFx.contact(e.move, e.air, root) end
 			end)
-			if def and not ultimate and def.react and def.react.radius >= 10 then Director.wide(0.34) end
+			if def and not ultimate and def.react and def.react.radius >= 10 then shot.wide(0.34) end
 			if ultimate then Sfx.play(e.element .. "Ult", root.Position) elseif not strike then Sfx.play(e.move, root.Position) end
 		end)
 	end,
@@ -91,7 +106,7 @@ local handlers: { [string]: (any) -> () } = {
 		local at = match.origin + Vector3.new(e.x, 0.6, e.z)
 		MoveFx.wave(CFrame.new(at), e.element, 0.5, e.radius * 0.8, 0.7, 0.3)
 		if e.counts.Douse or e.counts.Steam then Sfx.play("steam", at) end
-		if e.radius >= 14 then Fx.kick(1) end
+		if e.radius >= 14 then kick(1) end
 	end,
 	hit = function(e)
 		local f, from = match.fighters[e.id], match.fighters[e.from]
@@ -122,10 +137,10 @@ local handlers: { [string]: (any) -> () } = {
 			Aura.ghosts(f.model, 5)
 			if e.from == match.you then Hud.follow(0.9) end
 		end
-		if mine(e) then
-			if e.launch then Director.launch(e.from == match.you) elseif e.slam or (e.heavy and not e.air) then Director.contact() end
-			Fx.kick(if e.heavy then 0.7 else 0.25)
-			Fx.punch(if e.heavy then 5 else 1.5)
+		if Show.mine(e) then
+			if e.launch then shot.launch(e.from == match.you) elseif e.slam or (e.heavy and not e.air) then shot.contact() end
+			kick(if e.heavy then 0.7 else 0.25)
+			punch(if e.heavy then 5 else 1.5)
 		end
 	end,
 	perfect = function(e)
@@ -134,7 +149,7 @@ local handlers: { [string]: (any) -> () } = {
 		Anim.play(match.fighters[e.id].model, "parry", 0.04, 0.1, 0.25)
 		MoveFx.wave(root.CFrame * CFrame.new(0, 0.5, -1.5) * CFrame.Angles(math.pi / 2, 0, 0), "Air", 1, 6, 1, 0.3)
 		Sfx.play("parry", root.Position)
-		Fx.punch(6)
+		punch(6)
 		if e.id == match.you then Hud.moveName("PERFECT GUARD", Ui.GOLD) end
 	end,
 	blocked = function(e)
@@ -143,7 +158,7 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	guardbreak = function(e)
 		local root = rootOf(e.id)
-		if root then Anim.play(match.fighters[e.id].model, "broken", 0.08, 0.5, 0.5); acting[e.id] = nil; MoveFx.impact(root.Position, root.CFrame.LookVector, "Air", true); Fx.kick(0.8); Sfx.play("shatter", root.Position) end
+		if root then Anim.play(match.fighters[e.id].model, "broken", 0.08, 0.5, 0.5); acting[e.id] = nil; MoveFx.impact(root.Position, root.CFrame.LookVector, "Air", true); kick(0.8); Sfx.play("shatter", root.Position) end
 	end,
 	chase = function(e)
 		local f, root, prey = match.fighters[e.id], rootOf(e.id), rootOf(e.target)
@@ -159,7 +174,7 @@ local handlers: { [string]: (any) -> () } = {
 		if prey then Epic.pierce(CFrame.lookAt(root.Position, prey.Position), e.element, 4, 3, 10) end
 		Sfx.play("dash", root.Position, 0.8)
 		Sfx.play(e.element .. "Heavy", root.Position, 1.2)
-		Director.launch(e.id == match.you)
+		shot.launch(e.id == match.you)
 	end,
 	slam = function(e)
 		local at = floorAt(match.origin + Vector3.new(e.x, 0, e.z))
@@ -168,8 +183,8 @@ local handlers: { [string]: (any) -> () } = {
 		Epic.burn(at, e.element, 6, 1.6)
 		Sfx.play("slam", at)
 		Sfx.play("EarthHeavy", at, 0.85)
-		Fx.kick(1.2)
-		Director.wide(0.4)
+		kick(1.2)
+		shot.wide(0.4)
 	end,
 	splat = function(e)
 		local root = rootOf(e.id)
@@ -186,17 +201,25 @@ local handlers: { [string]: (any) -> () } = {
 		Fx.number(root.Position, tostring(e.damage), Ui.PAPER, true)
 		Sfx.play("wall", root.Position)
 		Sfx.play("slam", root.Position, 0.8)
-		Fx.kick(1.1)
-		Director.contact()
+		kick(1.1)
+		shot.contact()
 	end,
 	cine = function(e)
 		acting[e.id], acting[e.from] = nil, nil
+		if not yours then
+			-- Two others are in their scene. You keep your own camera and see them from outside.
+			local root = rootOf(e.id)
+			Anim.play(match.fighters[e.id].model, "gut", 0.1, e.time, 0.3, true)
+			Aura.surge(match.fighters[e.from].model, e.time)
+			if root then Grand.blast(floorAt(root.Position) + Vector3.new(0, 1.5, 0), e.element, 7, floorAt(root.Position).Y); Sfx.play(e.element .. "Ult", root.Position) end
+			return
+		end
 		Cine.play(e.move, match.fighters, e.id, e.from, e.element, e.time, e.beats, match.origin.Y + 0.15, match.origin)
 		Hud.moveName(Moves.ById[e.move].name)
 	end,
 	beat = function(e)
 		local root = rootOf(e.id)
-		Cine.beat(e.n, e.of)
+		if yours then Cine.beat(e.n, e.of) end
 		if not root then return end
 		local torso = match.fighters[e.id].model:FindFirstChild("UpperTorso") or root
 		Fx.number(torso.Position, tostring(math.max(1, math.floor(e.damage + 0.5))), if e.id == match.you then Color3.fromRGB(255, 120, 110) else Ui.PAPER, true)
@@ -204,7 +227,7 @@ local handlers: { [string]: (any) -> () } = {
 		Sfx.play("slam", torso.Position, 0.85 + e.n * 0.05)
 	end,
 	cineend = function(e)
-		Cine.finish()
+		if yours then Cine.finish() end
 		Anim.play(match.fighters[e.id].model, "fly", 0.05, 0.4, 0.4, true)
 		Anim.stop(match.fighters[e.from].model)
 	end,
@@ -219,17 +242,17 @@ local handlers: { [string]: (any) -> () } = {
 			Aura.surge(f.model, 0.5)
 			Grand.shock(CFrame.new(floorAt(root.Position) + Vector3.new(0, 0.2, 0)) * UPWARD, e.element, if e.cancel then 22 else 14, 0.35)
 			Grand.sparks(CFrame.new(root.Position) * UPWARD, e.element, 12, 34, 70)
-			if e.id == match.you then Director.whip() end
+			if e.id == match.you then shot.whip() end
 			Sfx.play("swap", root.Position)
 		end
-		if e.id == match.you then Hud.element(e.element) end
+		if e.id == match.you then Hud.set(e.set, e.element) end
 	end,
 	dash = function(e)
 		local f = match.fighters[e.id]
 		Anim.play(f.model, "dash", 0.05, 0.14, 0.14)
 		Fx.trails(f.model, e.element, 0.22)
 		Aura.ghosts(f.model, 5)
-		if e.id == match.you then Fx.punch(-7) end
+		if e.id == match.you then punch(-7) end
 		acting[e.id] = nil
 		local root = rootOf(e.id)
 		if root then Sfx.play("dash", root.Position); 
@@ -247,11 +270,51 @@ local handlers: { [string]: (any) -> () } = {
 	down = function(e)
 		local root = rootOf(e.id)
 		Anim.play(match.fighters[e.id].model, "lie", 0.06, 0.6, 0.3, true)
-		if root then MoveFx.land(root.Position, true); Fx.kick(0.35); Sfx.play("fall", root.Position) end
+		if root then MoveFx.land(root.Position, true); kick(0.35); Sfx.play("fall", root.Position) end
 	end,
 	rise = function(e) Anim.play(match.fighters[e.id].model, "rise", 0.16, 0.06, 0.2) end,
-	shot = function(e) Fx.shot(e.shot, match.origin + Vector3.new(e.x, e.y + 3, e.z), Vector3.new(e.dx, 0, e.dz), e.speed, e.element) end,
+	shot = function(e)
+		owners[e.shot] = e.id
+		local wind = match.wind
+		Fx.shot(e.shot, match.origin + Vector3.new(e.x, e.y + 3, e.z), Vector3.new(e.dx, 0, e.dz), e.speed, e.element, if wind then Vector3.new(wind.x, 0, wind.z) else nil)
+	end,
+	shotback = function(e)
+		owners[e.shot] = e.id
+		Fx.turnShot(e.shot, Vector3.new(e.dx, 0, e.dz))
+		local root = rootOf(e.id)
+		if root then MoveFx.wave(root.CFrame * CFrame.new(0, 0.5, -2) * CFrame.Angles(math.pi / 2, 0, 0), "Air", 1, 8, 1, 0.3); Sfx.play("AirHeavy", root.Position, 1.3) end
+	end,
+	-- A defensive skill stopped something: a counter bursts, a shell pops, a gust turns it away.
+	defend = function(e)
+		local root = rootOf(e.id)
+		if not root then return end
+		local el = if e.kind == "counter" then "Fire" elseif e.kind == "shell" then "Water" else "Air"
+		Anim.play(match.fighters[e.id].model, "parry", 0.04, 0.1, 0.25)
+		MoveFx.wave(CFrame.new(root.Position), el, 1, 9, 1, 0.3)
+		if e.kind == "counter" then Grand.blast(root.Position, el, 5, floorAt(root.Position).Y) end
+		Sfx.play("parry", root.Position)
+		punch(5)
+	end,
+	attune = function(e)
+		local f = match.fighters[e.id]
+		Anim.element(f.model, e.element)
+		Aura.element(f.model, e.element)
+		if e.id == match.you then Hud.element(e.element) end
+	end,
+	respawn = function(e)
+		local f, root = match.fighters[e.id], rootOf(e.id)
+		acting[e.id] = nil
+		Anim.stop(f.model)
+		Aura.element(f.model, f.elements[1])
+		if root then
+			local at = floorAt(match.origin + Vector3.new(e.x, 0, e.z))
+			Grand.pillar(at, f.elements[1], 1.6, 18, 0.5)
+			Sfx.play("rise", at)
+		end
+	end,
 	shotend = function(e)
+		yours = Show.mine({ id = owners[e.shot] })
+		owners[e.shot] = nil
 		local at = match.origin + Vector3.new(e.x, 2.6, e.z)
 		local el = Fx.endShot(e.shot)
 		if not el then return end
@@ -260,31 +323,38 @@ local handlers: { [string]: (any) -> () } = {
 			Grand.blast(at, "Fire", 10, foot.Y)
 			Grand.pillar(foot, "Fire", 2.6, 26, 0.6)
 			Epic.burn(foot, "Fire", 8, 2)
-			Fx.kick(0.7)
+			kick(0.7)
 		end
 		if el == "Water" then
 			local foot = floorAt(at)
 			Forms.ring(foot, "Water", 9, 2.4, 7, 0.9, 1.4)
 			Grand.shock(CFrame.new(at), "Water", 20, 0.4)
 			Grand.smoke(CFrame.new(foot) * CFrame.Angles(math.pi / 2, 0, 0), 8, 3, 18, 80, 1, Color3.fromRGB(206, 236, 250))
-			Fx.kick(0.4)
+			kick(0.4)
 		elseif el == "Earth" then
 			Grand.blast(at, "Earth", 6, floorAt(at).Y)
-			Fx.kick(0.5)
+			kick(0.5)
 		end
 		Sfx.play(if el == "Fire" then "FirebombEnd" elseif el == "Earth" then "StoneShotEnd" else el .. "Heavy", at)
 		MoveFx.sparks(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 16, 60, 80)
 		if el == "Earth" then MoveFx.chips(at, Color3.fromRGB(120, 104, 88), 8, 26) else MoveFx.jet(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 12, 2.6, 22, 120, 0.4) end
 	end,
-	wall = function(e) local root = rootOf(e.id); Fx.kick(0.4); if root then Sfx.play("wall", root.Position) end end,
+	wall = function(e) local root = rootOf(e.id); kick(0.4); if root then Sfx.play("wall", root.Position) end end,
 	ko = function(e)
 		local f = match.fighters[e.id]
 		Anim.play(f.model, "fly", 0.08, 0.3, 1, true)
 		task.delay(0.55, function() Anim.play(f.model, "lie", 0.06, 0.6, 0.3, true) end)
+		-- Only the knockout that ends the round stops the world (the server marks it).
+		if not e.last then
+			kick(1)
+			Sfx.play("ko", rootOf(e.id) and (rootOf(e.id) :: BasePart).Position, 1.1)
+			return
+		end
+		yours = true
 		Anim.play(match.fighters[e.from].model, "win", 0.5, 0.4, 1, true)
-		Fx.kick(1.4)
+		kick(1.4)
 		Tempo.slow(0.22, 0.9)
-		Director.finish(e.from == match.you)
+		shot.finish(e.from == match.you)
 		Hud.banner("K.O.", Ui.GOLD, 2.4)
 		Sfx.play("ko")
 		Sfx.music(nil)
@@ -296,6 +366,7 @@ local held = 0 -- until when later events wait
 local function play(e: any)
 	local fn = handlers[e.type]
 	if not fn then return end
+	yours = Show.mine(e)
 	local good, err = pcall(fn, e)
 	if not good then warn("event", e.type, err) end
 end
@@ -360,18 +431,33 @@ function Show.open(info: any)
 	held = 0
 	table.clear(waiting)
 	table.clear(acting)
-	local team = info.fighters[info.you].team
-	for i, f in info.fighters do
-		if f.model then
-			local e = f.elements[1]
-			Anim.attach(f.model, e)
-			Aura.attach(f.model, e)
-			Face.attach(f.model)
-			Grand.keep(f.model)
-			footfall(f.model, i == info.you)
-			Fx.outline(f.model, if i == info.you then Color3.new(1, 1, 1) elseif f.team == team then Color3.fromRGB(120, 200, 255) else Color3.fromRGB(255, 96, 80))
-		end
-	end
+	table.clear(owners)
+	local n = 0
+	for _ in info.fighters do n += 1 end
+	match.many = n > 2 or info.mode == "brawl"
+	for i in info.fighters do Show.join(i) end
+end
+-- One fighter comes into the running fight, or goes. FightClient has them in its list at both calls.
+function Show.join(id: number)
+	local f = match and match.fighters[id]
+	if not f or not f.model then return end
+	local e = f.elements[1]
+	Anim.attach(f.model, e)
+	Aura.attach(f.model, e)
+	Face.attach(f.model)
+	Grand.keep(f.model)
+	footfall(f.model, id == match.you)
+	Fx.outline(f.model, if id == match.you then Color3.new(1, 1, 1) elseif f.team == match.fighters[match.you].team then Color3.fromRGB(120, 200, 255) else Color3.fromRGB(255, 96, 80))
+end
+local function undress(model: Model)
+	Anim.detach(model); Aura.detach(model); Face.detach(model); Grand.keep(model, false); Fx.unline(model)
+end
+function Show.leave(id: number)
+	acting[id] = nil
+	local f = match and match.fighters[id]
+	if not f or not f.model then return end
+	if Cine.holds(id) then Cine.finish() end
+	undress(f.model)
 end
 function Show.close()
 	if not match then return end
@@ -383,7 +469,7 @@ function Show.close()
 	Tempo.reset()
 	Sky.clear()
 	for _, f in over.fighters do
-		if f.model then Anim.detach(f.model); Aura.detach(f.model); Face.detach(f.model); Grand.keep(f.model, false); Fx.unline(f.model) end
+		if f.model then undress(f.model) end
 	end
 end
 return Show

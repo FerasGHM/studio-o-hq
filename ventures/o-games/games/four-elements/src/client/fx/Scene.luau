@@ -305,11 +305,19 @@ function Scene.lamps(tint: Color3?, time: number)
 		if p.Parent then TweenService:Create(p, TweenInfo.new(time), { Color = if tint then tint:Lerp(Color3.new(), 0.72) else own }):Play() else lamps[p] = nil end
 	end
 end
-function Scene.build(origin: Vector3, parent: Instance)
+-- What every scenery starts with: daylight, and terrain without a trace of the last arena.
+function Scene.begin()
 	light()
 	table.clear(moving)
+	table.clear(lamps)
 	Terrain:Clear()
 	Terrain.CollisionGroup = "Scenery" -- fighters stand on the server's flat floor, never on terrain
+end
+-- For sceneries kept elsewhere (client/match/Sceneries): step(t) runs every frame while they stand.
+function Scene.move(step: (number) -> ()) table.insert(moving, step) end
+Scene.part, Scene.smoke = part, smoke
+
+function Scene.build(origin: Vector3, parent: Instance)
 	local rng = Random.new(12)
 	local f = Instance.new("Folder")
 	f.Name = "Scene"

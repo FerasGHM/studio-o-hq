@@ -2,7 +2,7 @@
 -- Decides when the camera leaves the duel view. A shot blends in over the duel camera and
 -- always hands control back; the strongest shot wins. Kept off with "reduced camera motion".
 local Quality = require(script.Parent.Quality)
-local Director = { fov = 0, roll = 0 }
+local Director = { fov = 0, roll = 0, reach = 74 } -- reach: how far from the arena's middle a camera may stand; Ground sets it
 
 export type Stage = { me: Vector3, foe: Vector3, dir: Vector3, side: Vector3, gap: number, origin: Vector3 }
 -- Returns camera position, look-at point, extra field of view, roll in degrees.
@@ -32,7 +32,7 @@ function Director.frame(base: CFrame, s: Stage, dt: number): CFrame
 		local at, look, fov, roll = now.path(k, s)
 		-- Stay inside the arena and above the floor.
 		local flat = (at - s.origin) * Vector3.new(1, 0, 1)
-		if flat.Magnitude > 74 then at = s.origin + flat.Unit * 74 + Vector3.new(0, at.Y - s.origin.Y, 0) end
+		if flat.Magnitude > Director.reach then at = s.origin + flat.Unit * Director.reach + Vector3.new(0, at.Y - s.origin.Y, 0) end
 		at = Vector3.new(at.X, math.max(at.Y, s.origin.Y + 0.9), at.Z)
 		if (look - at).Magnitude < 0.1 then look = at + s.dir end
 		last, lastFov, lastRoll = CFrame.lookAt(at, look), fov or 0, roll or 0
@@ -87,7 +87,7 @@ function Director.fit(cf: CFrame, bodies: { Vector3 }, right: number, top: numbe
 	turn, tilt, pull = turn + (yaw - turn) * a, tilt + (pitch - tilt) * a, pull + (away - pull) * a
 	local new = cf * CFrame.new(0, 0, pull)
 	local flat = (new.Position - origin) * Vector3.new(1, 0, 1)
-	if flat.Magnitude > 78 then flat = flat.Unit * 78 end
+	if flat.Magnitude > Director.reach + 4 then flat = flat.Unit * (Director.reach + 4) end
 	local at = Vector3.new(origin.X + flat.X, math.max(new.Position.Y, origin.Y + 0.9), origin.Z + flat.Z)
 	-- Turning about the world's up keeps the horizon level.
 	local face = CFrame.fromAxisAngle(UP, turn) * cf.Rotation * CFrame.Angles(tilt, 0, 0)
