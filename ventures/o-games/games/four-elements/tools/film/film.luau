@@ -210,11 +210,11 @@ local function shoot()
 		if n ~= "Epic" and n ~= "Grand" and n ~= "Fx" and n ~= "Scars" and n ~= "Forms" and n ~= "MoveFx" then continue end
 		for _, d in folder:GetDescendants() do
 			local c = d.ClassName
-			if c == "Part" or c == "WedgePart" or c == "MeshPart" then
+			if c == "Part" or c == "WedgePart" or c == "CornerWedgePart" or c == "MeshPart" then
 				local clear = 1 - (1 - d.Transparency) * (1 - (d.LocalTransparencyModifier or 0))
 				if clear < 0.98 then
 					local z, k = d.Size, d.Color
-					table.insert(f.parts, { nums(d.CFrame), { r3(z.X), r3(z.Y), r3(z.Z) }, { math.round(k.R * 255), math.round(k.G * 255), math.round(k.B * 255) }, r3(clear), shapes[d.Shape.Name] or 0, if d.Material.Name == "Neon" then 1 else 0 })
+					table.insert(f.parts, { nums(d.CFrame), { r3(z.X), r3(z.Y), r3(z.Z) }, { math.round(k.R * 255), math.round(k.G * 255), math.round(k.B * 255) }, r3(clear), if c == "CornerWedgePart" then 4 elseif c == "WedgePart" then 3 else shapes[d.Shape.Name] or 0, if d.Material.Name == "Neon" then 1 else 0 })
 				end
 			elseif c == "Beam" and d.Enabled and d.Attachment0 and d.Attachment1 and math.max(d.Width0, d.Width1) > 0.01 then
 				table.insert(f.beams, { a = nums(d.Attachment0.WorldCFrame), b = nums(d.Attachment1.WorldCFrame), c0 = r3(d.CurveSize0), c1 = r3(d.CurveSize1), w0 = r3(d.Width0), w1 = r3(d.Width1), n = d.Segments, color = hues(d.Color), clear = seq(d.Transparency), face = d.FaceCamera, tex = tostring(d.Texture) })
