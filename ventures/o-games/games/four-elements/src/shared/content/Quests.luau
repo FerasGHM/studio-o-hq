@@ -1,10 +1,11 @@
 --!strict
 -- The daily quest pool. Owner: economy (stream 2). Source: plan/progression.md, "Daily quests".
 -- need = sizes for a Newcomer (under 15 fights), Regular (15 to 64) and Veteran (65 or more).
--- when = the condition for offering it; stream 2 writes the checks. One quest per group per day.
+-- when = the condition for offering it, checked in economy/Daily. One quest per group per day.
 export type Quest = { id: string, group: string, need: { number }, when: string? }
 return {
 	Tiers = { 0, 15, 65 },
+	Defends = { "Backdraft", "TideShell", "Deflect" }, -- the skills that count as stopping an attack (Fighter.stats.defended); Bulwark's wall does not
 	List = {
 		{ id = "playMode", group = "play", need = { 2, 3, 4 } },
 		{ id = "winMode", group = "play", need = { 1, 2, 3 } },
