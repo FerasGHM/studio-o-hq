@@ -47,7 +47,7 @@ export type Seat = {
 	team: number, -- 1 or 2; in Brawl every fighter is their own team
 	userId: number?, -- nil for a bot
 	name: string?,
-	botLevel: number?, -- 1 to 8
+	botLevel: number?, -- 1 to 8; 0 = the still dummy
 	party: number?, -- seats with the same number came together
 	kit: Kit?, -- bots and test seats only; a player's kit always comes from their own save
 }

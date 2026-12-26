@@ -23,7 +23,7 @@ Remotes.Events = {
 	-- Player data
 	Profile = { class = "RemoteEvent", from = "server", owner = "economy", says = "View, after every change" },
 	-- Lobby, queue, story, shop: `kind`, then a table the owner documents in its own module
-	Queue = { class = "RemoteEvent", from = "server", owner = "queue", says = "\"searching\" | \"found\" | \"pad\" | \"cancelled\", info" },
+	Queue = { class = "RemoteEvent", from = "server", owner = "queue", says = "\"searching\" | \"found\" | \"pad\" | \"cancelled\" | \"party\" (members and invitations), info" },
 	Lobby = { class = "RemoteEvent", from = "server", owner = "lobby", says = "\"bell\", name | \"emote\", { userId, id } | ..." },
 	Story = { class = "RemoteEvent", from = "server", owner = "story", says = "\"chapter\" | \"objective\" | \"line\" | \"telegraph\" | \"hint\" | \"team\" | \"end\", info" },
 	Shop = { class = "RemoteEvent", from = "server", owner = "shop", says = "\"granted\", { item, number? }" },
