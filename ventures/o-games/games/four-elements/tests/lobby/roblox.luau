@@ -174,6 +174,7 @@ function R.new(options: { [string]: any }?)
 	ws.CurrentCamera = cam
 	function ws:GetServerTimeNow() return w.now end
 	function ws:Raycast() return nil end
+	function ws:Blockcast() return nil end
 	local Run = game_:GetService("RunService")
 	function Run:IsServer() return false end
 	function Run:IsClient() return true end
