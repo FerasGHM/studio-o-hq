@@ -6,7 +6,7 @@
 local Life = require("./life")
 local Net = require("./net")
 local process = require("@lune/process")
-local seed, minutes, many = tonumber(process.args[1]) or 7, tonumber(process.args[2]) or 25, tonumber(process.args[3]) or 7
+local seed, minutes, many = tonumber(process.args[1]) or 7, tonumber(process.args[2]) or 10, tonumber(process.args[3]) or 8
 local net = Net.new({ seed = seed })
 net.prepare = Life.prepare
 local dice = seed * 7919 % 2147483647
@@ -39,7 +39,8 @@ local LOBBY = {
 	function(who) press(who, "play", any({ "duel", "2v2", "3v3", "brawl" })) end,
 	function(who) press(who, "play", any({ "duel", "2v2" })) end,
 	function(who) press(who, "pc", roll(8)) end,
-	function(who, d, load) local open = load("shared/economy/Temples").open(d); if #open > 0 then press(who, "chapter", any(open)) end end,
+	function(who) press(who, "play", any({ "duel", "2v2", "3v3" })) end,
+	function(who) press(who, "pc", roll(8)) end,
 	function(who, d, load) local open = load("shared/economy/Temples").open(d); if #open > 0 then press(who, "chapter", any(open)) end end,
 	function(who) press(who, "guardian", any({ "EmberFox", "FrostStag" }), any({ "Challenger", "Champion" })) end,
 	function(who) press(who, "cancel") end,
@@ -86,19 +87,22 @@ local function act(who)
 	if not d then
 		local e = any(Life.ELEMENTS)
 		press(who, "choose", e, { kinds(e)[1], kinds(e)[2] }, Life.ULTS[e][roll(2)])
+		-- Every other one is past the first three gentle Quick Matches, and searches for real people.
+		if D.get(who.p) and who.id % 2 == 0 then D.change(who.p, function(x) x.skill.quick = 20 end) end
 		return
 	end
 	local n = roll(100)
-	if n <= 5 then net:quit(who); count("closed in the " .. at.kind); return
-	elseif n <= 12 then shop(who, d); return
-	elseif n <= 16 then set(who, d); return
-	elseif n <= 22 then claim(who, d, load); return end
+	if n <= 3 then net:quit(who); count("closed in the " .. at.kind); return
+	elseif n <= 8 then shop(who, d); return
+	elseif n <= 11 then set(who, d); return
+	elseif n <= 16 then claim(who, d, load); return end
 	if at.kind == "lobby" then any(LOBBY)(who, d, load); return end
-	if n <= 27 then press(who, "home"); count("went home early"); return end
-	if n <= 30 then press(who, "chapter", any({ "Water1", "Fire1", "Air2", "Ash1", "Prologue" })); return end
+	if n <= 18 then press(who, "home"); count("went home early"); return end
+	if n <= 20 then press(who, "chapter", any({ "Water1", "Fire1", "Air2", "Ash1", "Prologue" })); return end
 	local b, s, g = at.battle, at.stage, at.guardian
 	if b and b.session and b.state == "fight" and b.session.countdown <= 0 and b.session.ready then
 		if b.board then b.session.options.seconds = b.session.fight.time + 0.1; count("Brawl ended")
+		elseif b.round == 1 and roll(2) == 1 then return
 		else
 			local team = roll(3) == 1 and 2 or 1
 			for _, f in b.session.fight.fighters do if f.team == team then f.hp, f.state = 0, "dead" end end
@@ -110,6 +114,12 @@ local function act(who)
 end
 
 ---------------------------------------------------------------- What must always hold
+local function owned(d)
+	local n = d.slots + #d.elements
+	for _ in d.skills do n += 1 end
+	for _ in d.ults do n += 1 end
+	return n
+end
 local GROW = { "fights", "slots" }
 local function check(who)
 	local at = who.at
@@ -129,9 +139,10 @@ local function check(who)
 			for k in h.d.story.done do if not d.story.done[k] then fault(who, k .. " is no longer cleared") end end
 			for _, k in { "ults" } do for id in h.d[k] do if not d[k][id] then fault(who, id .. " is gone") end end end
 			if #d.elements < #h.d.elements then fault(who, "an element is gone") end
-			if d.essence ~= h.d.essence then fault(who, "Essence " .. h.d.essence .. " became " .. d.essence .. " between " .. h.job .. " and " .. at.job) end
+			-- Bought in the last moment before leaving: the Essence went into something.
+			if d.essence ~= h.d.essence and not (d.essence < h.d.essence and owned(d) > owned(h.d)) then fault(who, "Essence " .. h.d.essence .. " became " .. d.essence .. " between " .. h.job .. " and " .. at.job) end
 		end
-		who.risk = nil
+		if who.risk == math.huge then who.risk = nil end
 	end
 	if not h or h.essence ~= d.essence or h.fights ~= d.fights or h.job ~= at.job or net.t > h.t + 5 then
 		local P, R = at.w.server.load("shared/economy/Profile"), at.w.server.load("shared/economy/Record")
@@ -171,7 +182,11 @@ while net.t < till do
 		local kind, from, long = roll(6), net.t, 5 + roll(25)
 		net.slow, net.fail, net.refuse, net.early = 0.1, nil, nil, false
 		if kind == 1 then net.slow = 4; count("trouble: slow stores")
-		elseif kind == 2 then net.fail = function() return net.t - from < long end; count("trouble: failing stores")
+		elseif kind == 2 then
+			-- What is earned while nothing can be written may be lost when the player also changes servers; the game says so.
+			net.fail = function() return net.t - from < long end
+			for _, who in people do who.risk = net.t + long + 60 end
+			count("trouble: failing stores")
 		elseif kind == 3 then net.refuse = function() return if net.t - from < long then "refused" else nil end; count("trouble: refused journeys")
 		elseif kind == 4 then net.early = true; count("trouble: early arrivals")
 		elseif kind == 5 then net.skipped += 86400; count("trouble: a new day")

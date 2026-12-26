@@ -140,7 +140,7 @@ function World.new(options)
 	---------------------------------------------------------------- Instances
 	local SIGNALS = {
 		"Changed", "ChildAdded", "ChildRemoved", "DescendantAdded", "Destroying", "Activated", "Completed", "Ended", "InputBegan", "InputEnded", "InputChanged", "OnClientEvent", "OnServerEvent",
-		"PlayerAdded", "PlayerRemoving", "CharacterAdded", "Heartbeat", "PreRender", "RenderStepped", "PreAnimation", "PreSimulation", "PostSimulation", "TouchTapInWorld", "TouchTap", "Jumping", "Died", "StateChanged",
+		"PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnTeleport", "Heartbeat", "PreRender", "RenderStepped", "PreAnimation", "PreSimulation", "PostSimulation", "TouchTapInWorld", "TouchTap", "Jumping", "Died", "StateChanged",
 		"TeleportInitFailed", "PromptGamePassPurchaseFinished", "PromptProductPurchaseFinished", "MouseEnter", "MouseLeave", "MouseButton1Click", "Event", "Idled", "LocalPlayerArrivedFromTeleport", "JumpRequest", "AncestryChanged", "Touched",
 	}
 	local isSignal = {}

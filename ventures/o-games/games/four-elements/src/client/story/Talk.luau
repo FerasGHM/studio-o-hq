@@ -9,6 +9,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Bus = require(Shared.api.Bus)
 local Text = require(Shared.api.Text)
+local Looks = require(Shared.content.Looks)
 local Skills = require(Shared.content.Skills)
 local Book = require(Shared.story.Book)
 local Picks = require(Shared.story.Picks)
@@ -337,11 +338,10 @@ function Talk.results(info: any, chapter: any)
 		-- What is new, in the order it matters.
 		if info.element then Ui.text(f, t("won", { name = info.element }), 22, { TextColor3 = Ui.TINT[info.element] }) end
 		if info.slot then Ui.text(f, t("slot"), 18) end
-		if paid then
-			for _, id in paid.items or {} do
-				local s: any = Skills.ById[id]
-				if s then Ui.text(f, t("ult", { name = s.name }), 18, { TextColor3 = Ui.TINT[s.element] }) end
-			end
+		for _, id in info.items or {} do
+			local u: any, look: any = Skills.UltById[id], Looks.ById[id]
+			if u then Ui.text(f, t("ult", { name = u.name }), 18, { TextColor3 = Ui.TINT[u.element] })
+			elseif look then Ui.text(f, t("look", { name = look.name }), 18) end
 		end
 		local busy = false
 		local function go(name: string, ...: any)

@@ -88,6 +88,7 @@ function Runner.play(o: any): any
 		paid[p] = true
 		local before = table.clone((Data.get(p) :: any).elements)
 		local slots = (Data.get(p) :: any).slots
+		local had = { ults = table.clone((Data.get(p) :: any).ults), looks = table.clone((Data.get(p) :: any).looks.owned) }
 		local got = Data.chapter(p, chapter, effort(f, won))
 		local won2: any = nil
 		Data.change(p, function(d)
@@ -96,7 +97,10 @@ function Runner.play(o: any): any
 		end)
 		local d = Data.get(p) :: Types.Profile
 		local open = Temples.open(d)
-		return { paid = got, element = won2, slot = d.slots > slots, next = if won and open[1] and Book.ById[open[1]] then open[1] else nil }
+		local new = {} -- ultimates and looks, to be named on the result
+		for id in d.ults do if not had.ults[id] then table.insert(new, id) end end
+		for id in d.looks.owned do if not had.looks[id] then table.insert(new, id) end end
+		return { items = new, paid = got, element = won2, slot = d.slots > slots, next = if won and open[1] and Book.ById[open[1]] then open[1] else nil }
 	end
 	-- Everything a player would lose by leaving now: the step and phase to start from next time.
 	local function keep(room: any)
