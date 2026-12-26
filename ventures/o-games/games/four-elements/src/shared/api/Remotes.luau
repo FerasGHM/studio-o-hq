@@ -56,7 +56,7 @@ Remotes.Actions = {
 	order = { owner = "shop", args = { ID, Check.maybe(Check.list(ID, 5)) }, says = "Shop offer id or look id to buy with Robux, and the five emotes when it is the emote pack -> { ok, why? }" },
 	wear = { owner = "shop", args = { Check.text(24), Check.maybe(ID) }, says = "place on the body, look id or nil to take off -> View" },
 	emotes = { owner = "shop", args = { Check.list(ID, 8) }, says = "the emote wheel -> View" },
-	emote = { owner = "lobby", args = { ID }, says = "play an emote -> true" },
+	emote = { owner = "shop", args = { ID }, says = "play an emote -> true" },
 	group = { owner = "shop", args = {}, says = "claim the group reward -> View" },
 	performance = { owner = "platform", args = { Check.one("phone", "tablet", "desktop", "console", "vr"), Check.number(0, 1000), Check.number(0, 1000) }, says = "device, usual frame ms, slowest-5% frame ms, once a minute -> true" },
 	home = { owner = "match", args = {}, says = "leave and return to the lobby -> true" },
