@@ -321,10 +321,10 @@ local STOPPED: { [string]: (by: Model, foe: Model, at: Vector3, dir: Vector3, fl
 		if yours(by) or yours(foe) then Fx.kick(0.5) end
 		Tempo.after(0.08, function()
 			Tempo.run(0.62, function(k)
-				if Cine.active() then return end
+				if Cine.active(by) or Cine.active(foe) then return end
 				local far = if k < 0.4 then 1 - (1 - k / 0.4) ^ 3 else 1 - ((k - 0.4) / 0.6) ^ 2 * (3 - 2 * (k - 0.4) / 0.6)
 				Anim.offset(by, dir * -1.5 * far); Anim.offset(foe, dir * 1.9 * far)
-			end, function() if not Cine.active() then Anim.offset(by, Vector3.zero); Anim.offset(foe, Vector3.zero) end end)
+			end, function() if not Cine.active(by) then Anim.offset(by, Vector3.zero) end; if not Cine.active(foe) then Anim.offset(foe, Vector3.zero) end end)
 			for _, m in { by, foe } do
 				local p = m:GetPivot().Position
 				Wind.dust(Palette.of("Air", by), CFrame.new(p.X, floor + 0.3, p.Z) * UPWARD, 4, 1.6, 12, 85, 0.5)
