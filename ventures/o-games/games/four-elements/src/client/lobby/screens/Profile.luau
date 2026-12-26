@@ -14,6 +14,7 @@ local Panel = require(script.Parent.Parent.Panel)
 local Screen = {}
 local say = Panel.say
 local tab = "battles" -- battles | looks
+Bus.on("close", function(name) if name == "profile" then tab = "battles" end end) -- opens at the battles every time
 local function count(t: { [string]: any }): number
 	local n = 0
 	for _ in t do n += 1 end

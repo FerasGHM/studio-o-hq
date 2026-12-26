@@ -57,6 +57,17 @@ path("the settings", { "Door_settings" }, function() return w.load("client/lobby
 path("the shop", { "Door_shop" }, function() return w.load("client/lobby/Panel").now() == "shop" end)
 C.that("no warnings on the way", #w.warnings == 0, w.warnings[1])
 
+-- The profile: totals, the split by type, and what is only shown when there is any.
+local function texts(o) local out = {}; for _, x in o:GetDescendants() do if x.ClassName == "TextLabel" then table.insert(out, x.Text) end end return table.concat(out, " ") end
+path("the profile's battles", { "Door_profile" }, seen("Row_duel"))
+C.that("totals: 22 played, 12 won, 7 lost", texts(w.find("Total_battlesPlayed")) == "22 Battles played" and texts(w.find("Total_battlesWon")) == "12 Won" and texts(w.find("Total_battlesLost")) == "7 Lost")
+C.that("duels from both ways are one row", #w.find("Row_duel"):GetChildren() > 0 and string.find(texts(w.find("Row_duel")), "Duel") ~= nil and string.find(texts(w.find("Row_duel")), "7") ~= nil and string.find(texts(w.find("Row_duel")), "4") ~= nil, texts(w.find("Row_duel")))
+C.that("Guardian Fights have their own row", w.find("Row_guardian") ~= nil)
+C.that("draws, early exits and older battles are said", string.find(texts(w.gui.Panel), "Drawn 1 Left early 2 Older battles 3") ~= nil)
+local fresh = World.new(R, { touch = true, save = Saves.new })
+fresh.start(); fresh.pass(3); fresh.tap("Menu"); fresh.tap("Door_profile")
+C.that("a new player sees zeros and what to do", fresh.find("Row_duel") == nil and texts(fresh.find("Total_battlesPlayed")) == "0 Battles played" and not string.find(texts(fresh.gui.Panel), "Left early"))
+
 -- Versus PC starts at the level the server suggests.
 local w2 = World.new(R, { touch = true, save = Saves.middle, botLevel = 6 })
 w2.start(); w2.pass(3)
