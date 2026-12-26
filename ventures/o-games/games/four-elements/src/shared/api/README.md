@@ -50,9 +50,9 @@ Bold = differs from the first split, because two places need it.
 ## Not real yet, and who makes it real
 | What | Today | Owner |
 |---|---|---|
-| Home screen | The lobby is the home. `client/match/Menu` stays only for test builds of the Match place alone | 4 |
-| Chapters and Guardian Fights | Their gates in the lobby answer "not open yet" | 9 and 10 |
-| Place numbers | 0 in `content/Places`, so `Travel` refuses to move anyone until the places exist in Roblox | integration, with Feras |
+| Story place | Nobody has created it in Roblox yet; until then the gates of the chapters and Guardian Fights answer "not open yet". `server/common/Where` finds it by its name | integration, with Feras |
+| Robux products | Their numbers are missing, so nothing can be bought (`tests/shop/PRODUCTS.md`) | 8, with Feras |
+| Sold looks | Bought and worn, but most are not drawn yet | 8 |
 
 ## Decisions made here that the plan left open
 - An old save's "two most used elements" cannot be known, because usage was never stored: the starting element and the next one owned become the two sets.
