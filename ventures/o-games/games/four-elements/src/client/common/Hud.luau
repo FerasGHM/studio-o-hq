@@ -396,22 +396,38 @@ end
 -- While you watch others your own buttons are of no use.
 function Hud.watching(on: boolean) if gui then ref.pad.Visible = not on end end
 
+-- The left and upper edge of a fight button on this screen, in points; far away when it is not there.
+local function reach(b: GuiObject): (number, number)
+	if not ref.pad.Visible or not b.Visible then return math.huge, math.huge end
+	local size, k = (gui :: ScreenGui).AbsoluteSize, ref.padUsual.Scale * ref.padSize.Scale
+	return size.X + (b.Position.X.Offset - b.Size.X.Offset / 2) * k, size.Y + (b.Position.Y.Offset - b.Size.Y.Offset / 2) * k
+end
 -- Where the open part of the screen ends: right edge before the buttons, top edge under the
 -- bars (0 to 1), and whether they are showing at all.
 function Hud.clear(): (number, number, boolean)
 	local g = gui
 	if not g or not g.Enabled then return 1, 0, false end
 	local view = workspace.CurrentCamera.ViewportSize
-	local x = view.X
-	if ref.pad.Visible then
-		for _, name in { "skill1", "skill3", "jump", "ult" } do
-			local r = ref[name]
-			if r and r.button.Visible then x = math.min(x, r.button.AbsolutePosition.X) end
-		end
+	local left = g.AbsoluteSize.X
+	for _, name in { "skill1", "skill3", "jump", "ult" } do left = math.min(left, (reach(ref[name].button))) end
+	local x = if left < g.AbsoluteSize.X then g.AbsolutePosition.X + left else view.X
+	local top = math.clamp(Hud.under() / math.max(1, view.Y), 0, 0.35)
+	return math.clamp(x / math.max(1, view.X) - 0.01, 0.4, 1), top, true
+end
+-- For whoever writes in the strip under the bars, in points of this screen: where the bars end, and the left edge of the
+-- first button that reaches above `bottom`.
+function Hud.under(): number return if gui then ref.me.ult.Parent.Position.Y.Offset + ref.me.ult.Parent.Size.Y.Offset + ref.top.Position.Y.Offset else 0 end
+function Hud.free(bottom: number): number
+	local g = gui
+	if not g then return workspace.CurrentCamera.ViewportSize.X end
+	local x = g.AbsoluteSize.X
+	local function by(b: GuiObject)
+		local left, top = reach(b)
+		if top - 6 < bottom then x = math.min(x, left) end
 	end
-	local last = ref.me.ult.Parent :: Frame
-	-- AbsolutePosition counts from below Roblox's own top bar; this screen starts above it.
-	return math.clamp(x / math.max(1, view.X) - 0.01, 0.4, 1), math.clamp((last.AbsolutePosition.Y - g.AbsolutePosition.Y + last.AbsoluteSize.Y) / math.max(1, view.Y), 0, 0.35), true
+	for _, name in { "skill1", "skill2", "skill3", "jump", "dash", "ult" } do by(ref[name].button) end
+	for _, t in ref.tabs do by(t.button) end
+	return x
 end
 -- The dash button calls out after a launch: press it now to follow them up.
 local callout = 0
