@@ -306,7 +306,7 @@ end
 
 -- A wall of water that moves along `foot` and curls over. `high(t)`, `go(t)` (studs forward) and
 -- `curl(t)` (0 upright, 1 breaking) say how it lives; foam runs along its crest.
-type Wave = { wide: number, time: number, high: (number) -> number, go: (number) -> number, curl: (number) -> number, n: number?, fade: number? }
+type Wave = { wide: number, time: number, high: (number) -> number, go: (number) -> number, curl: (number) -> number, n: number?, fade: number?, open: number? } -- open: when it turns to glass, so that what it hits is seen
 local function wave(look: Look, foot: CFrame, o: Wave)
 	local host = Grand.holder(CFrame.identity)
 	local n = few(o.n or 9, 5)
@@ -331,6 +331,7 @@ local function wave(look: Look, foot: CFrame, o: Wave)
 	Tempo.run(o.time, function(k)
 		local t = k * o.time
 		local gone, c = span(t, o.time - fade, o.time), o.curl(t)
+		if o.open then gone = 1 - (1 - gone) * (1 - 0.8 * span(t, o.open - 0.03, o.open + 0.03)) end
 		for _, s in set do
 			local base, tip, h = at(s.x, s.off, t)
 			s.a.CFrame = CFrame.fromMatrix(base - V(0, 0.4, 0), (UP - foot.LookVector * 0.35).Unit, foot.RightVector)
@@ -815,7 +816,7 @@ return function(Epic: any)
 		Sfx.play(look.sound.inhale, root.Position, 0.7)
 		local foot = V(root.Position.X, under(root), root.Position.Z)
 		local whole = time + 0.42
-		wave(look, CFrame.lookAt(foot, foot + dir), { wide = 15, time = whole, n = 9, fade = 0.16,
+		wave(look, CFrame.lookAt(foot, foot + dir), { wide = 15, time = whole, n = 9, fade = 0.16, open = time + 0.02,
 			high = function(t) return if t < time then 1 + 8.5 * out(t / time) else 9.5 * (1 - 0.8 * span(t, time + 0.03, whole) ^ 1.5) end,
 			go = function(t) return -5.5 + 2.5 * span(t, 0, time) + 11.5 * span(t, time - 0.05, whole) ^ 0.8 end,
 			curl = function(t) return 0.12 + 0.88 * span(t, time - 0.1, time + 0.14) ^ 1.4 end })
@@ -883,7 +884,7 @@ return function(Epic: any)
 		local host = Grand.holder(CFrame.identity)
 		local skin = {}
 		for i = 1, 2 do
-			local p = Grand.part(Vector3.one, look.ink[if i == 1 then 3 else 2], if i == 1 then Enum.Material.Glass else Enum.Material.ForceField, Enum.PartType.Ball)
+			local p = Grand.part(Vector3.one, look.ink[if i == 1 then 2 else 1], if i == 1 then Enum.Material.Glass else Enum.Material.ForceField, Enum.PartType.Ball)
 			p.Transparency, p.Reflectance, p.Parent = 1, if i == 1 then 0.12 else 0, host
 			table.insert(skin, p)
 		end
@@ -897,7 +898,7 @@ return function(Epic: any)
 			for i, p in skin do
 				p.Size = V(d, d * (0.98 + 0.03 * math.sin(t * 17)), d) * (if i == 1 then 1 else 1.03)
 				p.CFrame = CFrame.new(mid())
-				p.Transparency = 1 - (if i == 1 then 0.16 else 0.35) * (1 - off(t))
+				p.Transparency = 1 - (if i == 1 then 0.05 else 0.2) * (1 - off(t))
 			end
 		end, function() host:Destroy(); shells[c.model] = nil end)
 		-- three currents that hold it together, each on its own tilt
@@ -928,19 +929,20 @@ return function(Epic: any)
 		Wind.star(look, mid + dir * 3, 5, 0.07)
 		Sfx.play("WaterHeavy", mid, 1.2)
 		Tempo.after(0.07, function()
-			for i = 0, 1 do
-				local tilt = CFrame.new(mid) * CFrame.Angles((i - 0.5) * 0.7, i * 1.2, 0)
-				for j = 0, 1 do Wind.arc(look, tilt * UPWARD, { r0 = 3, r1 = 8.5 - i, from = j / 2, sweep = 0.5, spin = 0.5, wide = 0.9 - i * 0.2, time = 0.34 }) end
-			end
-			crown(look, c.foot, 5, 5, 0.5, 1.4)
-			ripple(look, c.foot.Position, 13, 1, 0.45)
+			crown(look, c.foot * CFrame.new(0, 0, 1.5), 3.2, 4, 0.5, 1.4)
+			ripple(look, c.foot.Position - dir * 1.5, 11, 0.6, 0.4)
 			for i = 0, 5 do drops(look, c.cf * CFrame.Angles(0.25, i * PI / 3, 0), 5, 46, 22, 0.5, 0.7) end
-			for _, s in { -1, 1 } do sweep(look, c.cf * CFrame.new(0, 0.3, 0) * CFrame.Angles(0, 0, s * 0.3), 5, s * 0.3, -s * 0.05, 1.7, 0.4) end
 			mist(look, c.foot * CFrame.new(0, 1, 0) * UPWARD, 6, 3.6, 28, 85, 0.9)
 			puddle(look, c.foot.Position, 4)
 			for _, m in Anim.bodies() do
 				local to = (Anim.where(m) - mid) * FLAT
-				if m ~= c.model and to.Magnitude < 9 and to.Magnitude > 0.1 and to.Unit:Dot(dir) > 0.4 then Anim.recoil(m, 1); Anim.jolt(m, to.Unit * 1.6) end
+				if m ~= c.model and to.Magnitude < 9 and to.Magnitude > 0.1 and to.Unit:Dot(dir) > 0.4 then
+					-- Thrown off balance, with the water running off them.
+					Anim.act(m, "ShellThrown", 0.03, mid)
+					burst(look, Anim.where(m) - to.Unit, to.Unit, 3.6)
+					for _, s in { "Right", "Left" } do follow(look, m, s, 0.55, 0.16, 0.9) end
+					for i = 1, 4 do Tempo.after(i * 0.08, function() drops(look, CFrame.new(Anim.where(m)) * CFrame.Angles(PI / 2, 0, 0), 4, 14, 70, 0.35, 0.5) end) end
+				end
 			end
 			if yours(c.model) then Shake.kick(0.6) end
 		end)

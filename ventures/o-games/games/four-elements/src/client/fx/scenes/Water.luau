@@ -160,7 +160,7 @@ Cine.add("GreatWave", {
 		{ 1.5, function(s: Set) -- the real one
 			local k = look(s)
 			local foot = CFrame.lookAt(s.b - s.dir * 21, s.b)
-			water.wave(k, foot, { wide = 56, time = 0.76, n = 13, fade = 0.14,
+			water.wave(k, foot, { wide = 56, time = 0.76, n = 13, fade = 0.14, open = 0.6,
 				high = function(t) return 3 + 27 * smooth(span(t, 0, 0.42)) + 3 * span(t, 0.42, 0.52) - 25 * span(t, 0.56, 0.72) ^ 1.6 end,
 				go = function(t) return 4 * span(t, 0, 0.5) + 9 * span(t, 0.5, 0.64) end,
 				curl = function(t) return 0.12 + 0.3 * span(t, 0.2, 0.5) + 0.58 * span(t, 0.5, 0.62) ^ 1.5 end })
