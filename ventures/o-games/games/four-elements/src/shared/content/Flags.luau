@@ -6,7 +6,7 @@
 -- Changed numbers are written INTO the content tables, so any code that reads a table when it needs
 -- the number gets the live one. Code that builds something from a table rebuilds it in onChange.
 --   "Pay.win"  "Prices.elements.2"  "Modes.duel.seconds"  "Modes.Queue.botsAfter"
---   "FightRules.ESCAPE_CD"  "Skills.Quake.damage"  "Skills.Strikes.Fire.1"  "Scaling.Legend.health.3"
+--   "FightRules.ESCAPE_CD"  "Skills.Quake.damage"  "Skills.Strikes.Fire.1"  "Scaling.Legend.player.3"
 local FightRules = require("./FightRules")
 local Modes = require("./Modes")
 local Pay = require("./Pay")
@@ -31,6 +31,8 @@ Flags.FIGHT = { FightRules = true, Skills = true, Scaling = true, Modes = true }
 local FIXED = { teams = true, size = true, grid = true, SETS = true, SKILL_SLOTS = true }
 -- Shares of something: never above 1.
 local SHARE = { pcSame = true, pcEasy = true, friend = true, vip = true, BLOCK_CHIP = true, REPEAT_STUN = true, LOW_HP = true, ReviveHealth = true, EveryoneShare = true }
+-- Counts, wherever they stand in a path: "Scaling.Legend.revives.2".
+local COUNTS = { knockouts = true, revives = true, groupAttacks = true, groupTurns = true }
 -- The shortest warning before an attack lands may grow, never shrink.
 local LEAST = { TELEGRAPH = true, TELEGRAPH_ULT = true, Telegraph = true }
 local MOST = 4 -- a live number stays between a quarter of the released one and four times it
@@ -63,7 +65,9 @@ local function find(path: string): (Slot?, string?)
 	if FIXED[key] then return nil, "cannot change without a release" end
 	-- Essence, seconds and counts that are whole now stay whole.
 	local root = parts[1]
-	local slot = { at = at, key = key, usual = usual, whole = usual % 1 == 0 and (root == "Pay" or root == "Prices" or root == "Modes" or key == "knockouts" or key == "revives") }
+	local whole = root == "Pay" or root == "Prices" or root == "Modes"
+	for _, part in parts do whole = whole or COUNTS[part] == true end
+	local slot = { at = at, key = key, usual = usual, whole = usual % 1 == 0 and whole }
 	slots[path] = slot
 	return slot
 end
