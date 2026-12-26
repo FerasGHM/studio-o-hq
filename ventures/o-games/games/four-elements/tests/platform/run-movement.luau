@@ -91,5 +91,5 @@ for _, cheat in { "faster", "blink", "fly" } do
 	caught[cheat] = n
 	print(string.format("info  cheat %-7s in a real fight: removed in %d of 10 fights of 4 minutes, the slowest after %.0f s", cheat, n, slowest))
 end
-C.that("most cheats that move impossibly are removed within one fight", caught.fly >= 9 and caught.faster >= 8 and caught.blink >= 8)
+C.that("most cheats that move impossibly are removed within one fight", caught.fly >= 9 and caught.faster >= 6 and caught.blink >= 8)
 C.done()

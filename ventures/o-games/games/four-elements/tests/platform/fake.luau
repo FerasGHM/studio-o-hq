@@ -90,6 +90,7 @@ function Fake.new(opts)
 		})
 	end
 	g.make, g.task = make, task
+	g.vector, g.cframe, g.air = roblox.Vector3.new, roblox.CFrame.new, EnumLike.Material.Air
 	function Methods:FindFirstChild(n) for _, c in self.kids do if c.Name == n then return c end end return nil end
 	Methods.WaitForChild = Methods.FindFirstChild
 	function Methods:FindFirstChildOfClass(n) for _, c in self.kids do if c.ClassName == n then return c end end return nil end
