@@ -318,7 +318,11 @@ function World.new(options)
 	function methods.GetAttribute(o, k) return raw(o).attributes[k] end
 	function methods.GetFullName(o) return tostring(o) end
 	function methods.PivotTo(o, cf) if raw(o).class.is.BasePart then o.CFrame = cf else local root = o:FindFirstChild("HumanoidRootPart"); assert(root, "PivotTo needs a root"); root.CFrame = cf end end
-	function methods.GetPivot(o) return (if raw(o).class.is.BasePart then o else o:FindFirstChild("HumanoidRootPart")).CFrame end
+	-- Roblox answers for an emptied model too: an effect may outlive the enemy it follows.
+	function methods.GetPivot(o)
+		local part = if raw(o).class.is.BasePart then o else o:FindFirstChild("HumanoidRootPart")
+		return if part then part.CFrame else roblox.CFrame.new()
+	end
 	function methods.SetNetworkOwner() end
 	function methods.Invoke(o, ...) return raw(o).own.OnInvoke(...) end
 	function methods.SetExperimentalFeatures() end
