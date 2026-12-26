@@ -25,11 +25,9 @@ local SEA = { { x = -40, z = -20 }, { x = 40, z = -20 }, { x = 0, z = -44 }, { x
 ---------------------------------------------------------------- 2 The Dry Fountain
 local EAST, WEST, MIDDLE = { 18, -16, 56, 44 }, { -56, -16, -18, 44 }, { -18, -34, 18, 34 } -- the three basins: x, z to x, z
 local FULL = { wheelA = EAST, wheelB = WEST, wheelC = MIDDLE }
-local LIFTS = { wheelA = { "crateE1", "crateE2" }, wheelB = { "crateW1", "crateW2" }, wheelC = {} } :: { [string]: { string } }
+local RAFT = { wheelA = "raftE", wheelB = "raftW" }
 local function fountain(stage: any)
-	for id, list in LIFTS do
-		for _, c in list do stage:solid(c, stage:on(id)); stage:solid(c .. "low", not stage:on(id)) end
-	end
+	for id, raft in RAFT do stage:solid(raft, stage:on(id)); stage:solid(raft .. "Low", not stage:on(id)) end
 end
 local function basins(stage: any, dt: number)
 	fountain(stage)
@@ -39,25 +37,29 @@ local function basins(stage: any, dt: number)
 		return false
 	end)
 end
-local function crate(id: string, x: number, y: number, z: number): (any, any)
-	return { id = id, x = x, y = y, z = z, w = 9, d = 9, h = 5, off = true, look = "wood", turn = 8 }, { id = id .. "low", x = x, y = 2.5, z = z, w = 9, d = 9, h = 2.5, look = "wood", turn = 8 }
+-- For the test player: on the floor, walk round to where the climb begins.
+local function toRaft(me: any, side: number): any
+	local x = me.x * side
+	if me.y > 3 and x < -12 then return { x = -22 * side, z = 46, act = "strike" } end
+	if me.y < 3 and math.abs(me.x) > 36 and me.z < 27 then return { x = if me.x > 0 then 33 else -33, z = me.z, act = "strike" } end
+	if me.y < 3 and not (x > 12.5 and x < 26 and me.z > 27 and me.z < 45) then return { x = 14 * side, z = 38, act = "strike" } end
+	return nil
 end
-local e1, e1low = crate("crateE1", 28, 5, 30)
-local e2, e2low = crate("crateE2", 38, 9, 20)
-local w1, w1low = crate("crateW1", -28, 5, 30)
-local w2, w2low = crate("crateW2", -38, 9, 20)
 local FOUNTAIN: { any } = {
-	{ id = "poolE", x = 37, y = 4, z = 14, w = 38, d = 60, h = 4, water = 0.4, off = true, look = "water" },
-	{ id = "poolW", x = -37, y = 4, z = 14, w = 38, d = 60, h = 4, water = 0.4, off = true, look = "water" },
-	{ id = "poolM", x = 0, y = 1.4, z = 0, w = 36, d = 68, h = 1.4, water = 0.4, off = true, look = "water" },
-	{ x = 0, y = 2.5, z = 0, w = 20, d = 20, look = "marble" }, { x = 0, y = 2.5, z = 0, w = 20, d = 20, turn = 45, look = "marble" },
-	e1, e1low, e2, e2low, w1, w1low, w2, w2low,
+	{ id = "poolE", x = 37, y = 5, z = 14, w = 38, d = 60, h = 5, water = 0.4, off = true, look = "water" },
+	{ id = "poolW", x = -37, y = 5, z = 14, w = 38, d = 60, h = 5, water = 0.4, off = true, look = "water" },
+	{ id = "poolM", x = 0, y = 1.8, z = 0, w = 36, d = 68, h = 1.8, water = 0.4, off = true, look = "water" },
+	{ x = 0, y = 1.2, z = 0, w = 24, d = 24, look = "marble" }, { x = 0, y = 1.2, z = 0, w = 24, d = 24, turn = 45, look = "marble" }, { x = 0, y = 2.4, z = 0, w = 17, d = 17, look = "marble" }, { x = 0, y = 2.4, z = 0, w = 17, d = 17, turn = 45, look = "marble" },
+	-- Rafts lie on the dry floor, and float when their basin is full; from there a ledge leads up.
+	{ id = "raftE", x = 28, y = 6, z = 30, w = 10, d = 10, h = 4.5, off = true, look = "wood", turn = 8 }, { id = "raftELow", x = 28, y = 1.1, z = 30, w = 10, d = 10, h = 1.1, look = "wood", turn = 8 },
+	{ id = "raftW", x = -28, y = 6, z = 30, w = 10, d = 10, h = 4.5, off = true, look = "wood", turn = -8 }, { id = "raftWLow", x = -28, y = 1.1, z = 30, w = 10, d = 10, h = 1.1, look = "wood", turn = -8 },
+	{ x = 39, y = 10, z = 21, w = 9, d = 8, h = 2, look = "stone" }, { x = -39, y = 10, z = 21, w = 9, d = 8, h = 2, look = "stone" },
 	-- The east gallery, broken in two places
-	{ x = 50, y = 13, z = 11, w = 12, d = 14, h = 13, look = "stone" }, { x = 50, y = 13, z = -8, w = 11, d = 10, h = 2, look = "stone" }, { x = 50, y = 13, z = -30, w = 12, d = 20, h = 13, look = "stone" },
+	{ x = 50, y = 14, z = 11, w = 12, d = 14, h = 14, look = "stone" }, { x = 50, y = 14, z = -8, w = 11, d = 10, h = 2, look = "stone" }, { x = 50, y = 14, z = -30, w = 12, d = 20, h = 14, look = "stone" },
 	-- The aqueduct: up the west side, then along the north wall to the fountain's head
-	{ x = -50, y = 13, z = 11, w = 12, d = 14, h = 13, look = "stone" }, { x = -50, y = 14.5, z = -6, w = 9, d = 8, h = 2, look = "stone" }, { x = -50, y = 16, z = -20, w = 9, d = 8, h = 2, crumble = 1, look = "tile" },
-	{ x = -48, y = 17, z = -37, w = 13, d = 14, h = 17, look = "stone" }, { x = -31, y = 17.5, z = -44, w = 8, d = 9, h = 2, crumble = 1, look = "tile" }, { x = -20, y = 18, z = -44, w = 7, d = 9, h = 2, move = { y = 3, time = 5 }, look = "wood" },
-	{ x = 0, y = 19, z = -45, w = 24, d = 14, h = 19, look = "marble" },
+	{ x = -50, y = 14, z = 11, w = 12, d = 14, h = 14, look = "stone" }, { x = -50, y = 15.5, z = -6, w = 9, d = 8, h = 2, look = "stone" }, { x = -50, y = 17, z = -20, w = 9, d = 8, h = 2, crumble = 1, look = "tile" },
+	{ x = -48, y = 18, z = -37, w = 13, d = 14, h = 18, look = "stone" }, { x = -31, y = 18.5, z = -44, w = 8, d = 9, h = 2, crumble = 1, look = "tile" }, { x = -20, y = 19, z = -44, w = 7, d = 9, h = 2, move = { y = 3, time = 5 }, look = "wood" },
+	{ x = 0, y = 20, z = -45, w = 24, d = 14, h = 20, look = "marble" },
 }
 
 ---------------------------------------------------------------- 3 The Flooding Stair
@@ -69,7 +71,7 @@ local function climb(k: number, more: any): any
 	local step: any = Parts.plugStep(w)
 	step.route, step.spots, step.checkpoint = w.route, w.spots, true
 	step.objective = "story.Water3." .. k
-	step.at = { { x = w.route[1].x, y = w.route[1].y, z = w.route[1].z } }
+	step.at = { { x = -17, y = w.shaft.y, z = w.shaft.z + 17 } }
 	step.reach = { x = 0, y = w.hall.y, z = w.hall.z, r = 14 }
 	step.flood = { from = w.shaft.y - 16, rate = RISING[k], to = w.hall.y - 3, damage = 14 }
 	for key, v in more do step[key] = v end
@@ -78,7 +80,7 @@ end
 local function landing(k: number, waves: any, more: any): any
 	local h = ways[k].hall
 	local step: any = {
-		objective = "story.Water3.hall", waves = waves, checkpoint = true, at = { { x = h.x, y = h.y, z = h.z + 12 }, { x = h.x + 6, y = h.y, z = h.z + 12 } },
+		spots = ways[k].spots, objective = "story.Water3.hall", waves = waves, checkpoint = true, at = { { x = h.x, y = h.y, z = h.z + 12 }, { x = h.x + 6, y = h.y, z = h.z + 12 } },
 		spawns = { { x = -16, z = h.z - 8 }, { x = 16, z = h.z - 8 }, { x = 0, z = h.z - 15 }, { x = 16, z = h.z + 8 } }, flood = { from = h.y - 4, rate = 0 },
 	}
 	for key, v in more do step[key] = v end
@@ -110,25 +112,25 @@ return {
 		reward = { essence = 300, items = {} }, solids = FOUNTAIN, ground = function() return "Stone" end,
 		devices = {
 			{ id = "wheelA", kind = "wheel", x = 0, z = -30, opens = "poolE" },
-			{ id = "wheelB", kind = "wheel", x = 51, y = 13, z = -36, opens = "poolW" },
-			{ id = "wheelC", kind = "wheel", x = 0, y = 19, z = -47, opens = "poolM" },
+			{ id = "wheelB", kind = "wheel", x = 51, y = 14, z = -36, opens = "poolW" },
+			{ id = "wheelC", kind = "wheel", x = 0, y = 20, z = -47, opens = "poolM" },
 		},
 		steps = {
 			{ objective = "story.Water2.1", say = { "story.Water2.a", "story.Water2.b" }, start = fountain, waves = { { { kind = "Brawler", count = 2 }, { kind = "Thrower", count = 1 } }, { { kind = "Warden", count = 1 }, { kind = "Crab", count = 1 } } } },
 			{ objective = "story.Water2.2", say = { "story.Water2.c" }, all = { "wheelA" }, solve = function(stage) return Parts.next(stage, { "wheelA" }) end, each = basins, after = { "story.Water2.d" }, quiet = 2 },
 			{
 				objective = "story.Water2.3", hint = "story.Water2.hint1", checkpoint = true, at = { { x = 10, z = 40 }, { x = 4, z = 40 } }, all = { "wheelB" }, start = fountain, each = basins,
-				route = { { x = 14, y = 0, z = 38 }, { x = 28, y = 5, z = 30 }, { x = 38, y = 9, z = 20 }, { x = 50, y = 13, z = 11 }, { x = 50, y = 13, z = -8 }, { x = 50, y = 13, z = -32 } },
-				spots = { { x = 50, y = 13, z = 11 } }, stream = { of = { { kind = "Thrower" } }, alive = 1, every = 10, first = 6 }, spawns = { { x = 30, z = -30 }, { x = 8, z = 0 } },
-				solve = function(stage, me) return if me.y > 11 and me.z < -21 then Parts.next(stage, { "wheelB" }) else nil end,
+				route = { { x = 14, y = 0, z = 38 }, { x = 28, y = 6, z = 30 }, { x = 39, y = 10, z = 21 }, { x = 50, y = 14, z = 11 }, { x = 50, y = 14, z = -8 }, { x = 50, y = 14, z = -32 } },
+				spots = { { x = 50, y = 14, z = 11 } }, stream = { of = { { kind = "Thrower" } }, alive = 1, every = 10, first = 6 }, spawns = { { x = 30, z = -30 }, { x = 8, z = 0 } },
+				solve = function(stage, me) return if me.y > 11 and me.z < -21 then Parts.next(stage, { "wheelB" }) else toRaft(me, 1) end,
 				after = { "story.Water2.e" }, quiet = 2,
 			},
 			{ objective = "story.Water2.4", checkpoint = true, at = { { x = 0, z = -30 }, { x = 6, z = -30 } }, start = fountain, each = basins, spawns = { { x = 0, z = 40 }, { x = 12, z = -20 }, { x = -12, z = -20 } }, waves = { { { kind = "Eel", count = 2 }, { kind = "Dancer", count = 1 } }, { { kind = "Eel", count = 1 }, { kind = "Brawler", count = 2 } } } },
 			{
 				objective = "story.Water2.5", hint = "story.Water2.hint2", checkpoint = true, at = { { x = -10, z = 40 }, { x = -4, z = 40 } }, all = { "wheelC" }, start = fountain, each = basins,
-				route = { { x = -14, y = 0, z = 38 }, { x = -28, y = 5, z = 30 }, { x = -38, y = 9, z = 20 }, { x = -50, y = 13, z = 11 }, { x = -50, y = 14.5, z = -6 }, { x = -50, y = 16, z = -20 }, { x = -48, y = 17, z = -38 }, { x = -31, y = 17.5, z = -44 }, { x = -20, y = 19, z = -44 }, { x = 0, y = 19, z = -45 } },
-				spots = { { x = -50, y = 13, z = 11 }, { x = -48, y = 17, z = -38 } }, stream = { of = { { kind = "Thrower" } }, alive = 1, every = 10, first = 6 }, spawns = { { x = -28, z = -30 }, { x = -12, z = 0 } },
-				solve = function(stage, me) return if me.y > 17 and me.x > -13 then Parts.next(stage, { "wheelC" }) else nil end,
+				route = { { x = -14, y = 0, z = 38 }, { x = -28, y = 6, z = 30 }, { x = -39, y = 10, z = 21 }, { x = -50, y = 14, z = 11 }, { x = -50, y = 15.5, z = -6 }, { x = -50, y = 17, z = -20 }, { x = -48, y = 18, z = -38 }, { x = -31, y = 18.5, z = -44 }, { x = -20, y = 20, z = -44 }, { x = 0, y = 20, z = -45 } },
+				spots = { { x = 50, y = 14, z = 11 }, { x = -50, y = 14, z = 11 }, { x = -48, y = 18, z = -38 } }, stream = { of = { { kind = "Thrower" } }, alive = 1, every = 10, first = 6 }, spawns = { { x = -28, z = -30 }, { x = -12, z = 0 } },
+				solve = function(stage, me) return if me.y > 18 and me.x > -13 then Parts.next(stage, { "wheelC" }) else toRaft(me, -1) end,
 				after = { "story.Water2.f" },
 			},
 			{ objective = "story.Water2.6", checkpoint = true, at = { { x = 0, z = 14 }, { x = 6, z = 14 } }, start = fountain, each = basins, spawns = { { x = -14, z = 30 }, { x = 14, z = 30 }, { x = 0, z = -30 } }, waves = { { { kind = "Eel", count = 2 }, { kind = "Crab", count = 1 } }, { { kind = "Warden", count = 1 }, { kind = "Dancer", count = 1 }, { kind = "Eel", count = 1 } } }, after = { "story.Water2.g" } },

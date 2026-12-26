@@ -62,8 +62,14 @@ function Parts.top(s: any): number return s.y + #s.flights * Parts.RISE end
 -- Fills solids and devices, and gives each shaft its route and safe spots.
 function Parts.stairs(): ({ any }, { any }, { any })
 	local solids: { any }, devices: { any }, ways: { any } = {}, {}, {}
+	local spots: { any } = {} -- one list for the whole stair, so the count goes on from shaft to shaft
 	for k, s in Parts.SHAFTS do
-		local route: { any }, spots: { any } = {}, {}
+		local route: { any } = {}
+		local before = ways[k - 1]
+		if before then -- on from the hall below
+			table.insert(route, { x = 0, y = s.y, z = before.hall.z })
+			table.insert(route, { x = -17, y = s.y, z = before.hall.z - 21 })
+		end
 		for n = 1, #s.flights + 1 do
 			local x, y, z = corner(s, n)
 			table.insert(solids, { x = x, y = y, z = z, w = 10, d = 10, h = 3, look = "marble" })
@@ -80,12 +86,9 @@ function Parts.stairs(): ({ any }, { any }, { any })
 			end
 			if kind == "stair" then
 				for i = 1, 8 do put(5 + (i - 0.5) * 3, i, 3.2, {}) end
-			elseif kind == "broken" then
-				put(12, 3, 7, {}); put(22, 6, 7, {})
-				table.insert(route, { x = x + ux * 12, y = y + 3, z = z + uz * 12 }); table.insert(route, { x = x + ux * 22, y = y + 6, z = z + uz * 22 })
-			elseif kind == "thin" then -- ledges of ice that give way
-				put(12, 3, 7, { look = "ice", crumble = 0.9 }); put(22, 6, 7, { look = "ice", crumble = 0.9 })
-				table.insert(route, { x = x + ux * 12, y = y + 3, z = z + uz * 12 }); table.insert(route, { x = x + ux * 22, y = y + 6, z = z + uz * 22 })
+			elseif kind == "broken" or kind == "thin" then -- one ledge left in the middle; of ice, it gives way
+				put(17, 4.5, 9, if kind == "thin" then { look = "ice", crumble = 0.9 } else {})
+				table.insert(route, { x = x + ux * 17, y = y + 4.5, z = z + uz * 17 })
 			elseif kind == "drift" then -- a floe that rises and sinks beside the stair
 				put(17, 1, 11, { look = "ice", move = { y = 6, time = 5 } })
 				table.insert(route, { x = x + ux * 17, y = y + 4, z = z + uz * 17 })
@@ -103,6 +106,8 @@ function Parts.stairs(): ({ any }, { any }, { any })
 		local _, _, zEnd = corner(s, #s.flights + 1)
 		local hall = { x = 0, y = y, z = zEnd - 29 }
 		table.insert(solids, { x = hall.x, y = y, z = hall.z, w = 50, d = 48, h = 4, look = "marble" })
+		for _, side in { -1, 1 } do table.insert(solids, { x = 28 * side, y = y + 14, z = hall.z, w = 3, d = 48, h = 18, look = "stone" }) end
+		table.insert(spots, { x = 0, y = y, z = hall.z + 12, r = 14 })
 		table.insert(route, { x = -17, y = y, z = hall.z + 20 }); table.insert(route, { x = 0, y = y, z = hall.z })
 		table.insert(ways, { route = route, spots = spots, hall = hall, shaft = s, n = k })
 	end
