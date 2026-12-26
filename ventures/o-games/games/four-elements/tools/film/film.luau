@@ -35,6 +35,10 @@ function World.new(options)
 		return x
 	end }
 	film.w = w
+	-- The player's own client guesses its moves from its set: keep hold of that, to give it the filmed set too.
+	local Guess = w.client.load("shared/rules/Guess")
+	local guessed = Guess.new
+	Guess.new = function(...) local g = guessed(...); if mine then film.guess = g end; return g end
 	local Session = w.server.load("server/fight/Session")
 	local new = Session.new
 	Session.new = function(...) film.session = new(...); return film.session end
@@ -121,6 +125,7 @@ local function arm(id, skills, ult)
 		f.sets = { { skills = skills, ult = ult, lead = Moves.ById[skills[1]].element } }
 		f.set, f.element = 1, Moves.ById[skills[1]].element
 	end
+	if id == 1 and film.guess then film.guess.sets, film.guess.set, film.guess.element = s.fight.fighters[id].sets, 1, Moves.ById[skills[1]].element end
 end
 local second = if o["then"] then string.split(o["then"], ",") else nil
 local basic = Skills.of("skill", element, "basic")
