@@ -410,7 +410,8 @@ function Hud.clear(): (number, number, boolean)
 		end
 	end
 	local last = ref.me.ult.Parent :: Frame
-	return math.clamp(x / math.max(1, view.X) - 0.01, 0.4, 1), math.clamp((last.AbsolutePosition.Y + last.AbsoluteSize.Y) / math.max(1, view.Y), 0, 0.35), true
+	-- AbsolutePosition counts from below Roblox's own top bar; this screen starts above it.
+	return math.clamp(x / math.max(1, view.X) - 0.01, 0.4, 1), math.clamp((last.AbsolutePosition.Y - g.AbsolutePosition.Y + last.AbsoluteSize.Y) / math.max(1, view.Y), 0, 0.35), true
 end
 -- The dash button calls out after a launch: press it now to follow them up.
 local callout = 0
