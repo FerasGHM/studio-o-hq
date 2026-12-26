@@ -188,7 +188,7 @@ function Hud.open(info: any)
 		end
 	end
 
-	ref.combo = Ui.text(g, "", 44, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 34, if info.mode == "brawl" then 0.42 else 0.3, 0), Size = UDim2.fromOffset(300, 60), TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 0.5 })
+	ref.combo = Ui.text(g, "", 44, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 34, if info.mode == "brawl" or info.chapter then 0.46 else 0.3, 0), Size = UDim2.fromOffset(300, 60), TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 0.5 })
 	ref.banner = Ui.text(g, "", 74, { Font = Enum.Font.GothamBlack, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.32), Size = UDim2.new(1, 0, 0, 90), TextStrokeTransparency = 0.4 })
 	Ui.scale(ref.banner, 0.7)
 	ref.move = Ui.text(g, "", 26, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 0, 0.72, 0) })

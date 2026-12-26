@@ -30,6 +30,16 @@ for _, e in { "Fire", "Water", "Earth", "Air" } do
 	C.that(e .. ": the practice buttons hold three skills and an ultimate", #w.gui.Trial.Frame:GetChildren() >= 6)
 end
 C.that("first hit within 60 seconds of joining", firstHit ~= nil and firstHit < 60, firstHit and string.format("%.0f s", firstHit) or "no hit")
+-- A move that carries the player next to another dummy keeps the element in hand until it is over.
+w.tap("Go_Air"); w.pass(2.5)
+for _, b in w.gui.Trial:GetDescendants() do if b.ClassName == "TextButton" and string.find(string.lower(b.Name), "skystep") then b.InputBegan:Fire({ UserInputType = w.env.Enum.UserInputType.Touch }) end end
+w.pass(0.1)
+local earth = w.load("client/lobby/world/Room").Stands.Earth.dummy.Position
+w.body.HumanoidRootPart.CFrame = w.env.CFrame.new(earth + w.env.Vector3.new(3, 3, 0))
+w.pass(0.5)
+C.that("a leap into another stand keeps the element", string.find(w.find("Choose").Text, "Air") ~= nil, w.find("Choose").Text)
+w.pass(4)
+C.that("staying there changes it", string.find(w.find("Choose").Text, "Earth") ~= nil, w.find("Choose").Text)
 read()
 w.tap("Go_Water"); w.pass(0.5)
 w.tap("Choose"); read()
