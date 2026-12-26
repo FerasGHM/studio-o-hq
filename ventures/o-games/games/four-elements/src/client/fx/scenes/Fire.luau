@@ -224,20 +224,28 @@ Cine.add("Sunfall", {
 		end },
 		{ 0.34, function(s: Set)
 			local look = s.bag.look
-			local sun = Grand.sun("Fire", SUN)
+			-- The flames on its skin keep the size it was made with. So once it falls, a smaller one
+			-- takes its place, and they no longer hide the two below.
+			local sun, of = Grand.sun("Fire", SUN), SUN
 			s.bag.sun = sun
 			Sky.veil(look.ink[4], 0.14, 0.5, 1.9, 0.6)
 			Sky.dim(0.12, 1.4, 0.2)
 			Tempo.run(2.2, function(k)
 				local t = 0.34 + k * 2.2
 				if s.bag.sun ~= sun then return end
+				if t > 1.66 and of == SUN then
+					sun.stop()
+					of = SUN * 0.42
+					sun = Grand.sun("Fire", of)
+					s.bag.sun = sun
+				end
 				local size = out(span(t, 0.34, 1.25)) * (1 - 0.42 * span(t, 1.66, 1.88)) * (1 - 0.55 * span(t, 2.3, 2.5))
 				local r = SUN * size
 				local over = s.from() + V(0, 3.4 + r, 0) - s.dir * 2.4 * smooth(span(t, 1.36, 1.56))
 				-- resting on his hands, lower and lower
 				local held = s.b + V(0, 5.4 + r - 3.8 * smooth(span(t, 2, 2.46)), 0)
 				local jolt = if t > 1.9 then V(math.random() - 0.5, 0, math.random() - 0.5) * 0.4 else Vector3.zero
-				sun.set(over:Lerp(held, span(t, 1.62, 1.9) ^ 1.7) + jolt, size)
+				sun.set(over:Lerp(held, span(t, 1.62, 1.9) ^ 1.7) + jolt, size * SUN / of)
 			end)
 			for i = 0, 5 do
 				Tempo.after(i * 0.13, function()
