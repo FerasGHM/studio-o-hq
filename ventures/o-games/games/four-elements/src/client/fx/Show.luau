@@ -86,6 +86,26 @@ local function awayFrom(id: number, from: number): Vector3
 	return if to.Magnitude > 0.1 then to.Unit elseif b then b.CFrame.LookVector else Vector3.zAxis
 end
 -- Another machine moves this body, so its push would show late: draw it at once (fx/Lead).
+-- How far ahead of a fighter their move comes down: on the nearest living enemy in front if that one
+-- stands closer than the move's usual spot (rules/Moves.ahead), so the picture lands where the hit does.
+local gone: { [number]: boolean } = {}
+local function aheadOf(id: number, move: string, root: BasePart, dir: Vector3): number?
+	local def, me = Moves.ById[move], match.fighters[id]
+	if not def or not def.shape or not me then return nil end
+	local foes = {}
+	for i, f in match.fighters do
+		local r = rootOf(i)
+		if i ~= id and f.team ~= me.team and not gone[i] and r then table.insert(foes, { x = r.Position.X, z = r.Position.Z }) end
+	end
+	local good, far = pcall(Moves.ahead, def, root.Position.X, root.Position.Z, dir.X, dir.Z, foes)
+	return if good and far then far else def.shape.range
+end
+local function foesOf(id: number): { Model }
+	local me, list = match.fighters[id], {}
+	for i, f in match.fighters do if i ~= id and f.model and me and f.team ~= me.team and not gone[i] then table.insert(list, f.model) end end
+	return list
+end
+local walled: { [number]: number } = {} -- when each fighter's last wall began to rise
 local function push(id: number, from: number, speed: number, lift: number)
 	local f, root = match.fighters[id], rootOf(id)
 	if id == match.you or not root then return end
@@ -178,7 +198,7 @@ local handlers: { [string]: (any) -> () } = {
 			local flat = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 			local cf = CFrame.lookAt(root.Position, root.Position + (if flat.Magnitude > 0.1 then flat else Vector3.xAxis))
 			Tempo.blow(function()
-			local drawn = Epic.contact(e.move, e.air, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = f.model, root = root, element = e.element })
+			local drawn = Epic.contact(e.move, e.air, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = f.model, root = root, element = e.element, ahead = aheadOf(e.id, e.move, root, cf.LookVector), foes = foesOf(e.id) })
 			if not drawn then MoveFx.contact(e.move, e.air, root) end
 			Grand.motes(cf * CFrame.new(0, 0.5, -3), e.element, if ultimate then 30 elseif strike then 5 else 14, 20, 60, 1.1)
 			end)
@@ -444,7 +464,13 @@ local handlers: { [string]: (any) -> () } = {
 			local to = (from.Position - foot) * Vector3.new(1, 0, 1)
 			if to.Magnitude > 0.1 then at += to.Unit * 2 end
 		end
-		MoveFx.chips(at, Color3.fromRGB(120, 104, 88), 7, 16)
+		local chip = Epic.Extra.wallChip
+		if chip then
+			local back = if from then (from.Position - foot) * Vector3.new(1, 0, 1) else Vector3.xAxis
+			chip(Palette.of("Earth"), at, if back.Magnitude > 0.1 then back.Unit else Vector3.xAxis, foot.Y)
+		else
+			MoveFx.chips(at, Color3.fromRGB(120, 104, 88), 7, 16)
+		end
 		Sfx.play("block", at, 0.55)
 	end,
 	defend = function(e)
@@ -458,7 +484,7 @@ local handlers: { [string]: (any) -> () } = {
 			acting[e.id] = nil
 			Anim.act(match.fighters[e.id].model, own, 0.02, if foe then foe.Position else nil)
 			local cf = CFrame.lookAt(root.Position, root.Position + dir)
-			Tempo.blow(function() Epic.contact(own, false, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = match.fighters[e.id].model, root = root, element = Moves.ById[e.move].element }) end)
+			Tempo.blow(function() Epic.contact(own, false, { cf = cf, foot = cf - Vector3.new(0, root.Position.Y - floorAt(root.Position).Y, 0), model = match.fighters[e.id].model, root = root, element = Moves.ById[e.move].element , foes = foesOf(e.id) }) end)
 			Sfx.play("parry", root.Position)
 			punch(5)
 			return
@@ -516,7 +542,24 @@ local handlers: { [string]: (any) -> () } = {
 		MoveFx.sparks(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 16, 60, 80)
 		if el == "Earth" then MoveFx.chips(at, Color3.fromRGB(120, 104, 88), 8, 26) else MoveFx.jet(CFrame.new(at) * CFrame.Angles(math.pi / 2, 0, 0), el, 12, 2.6, 22, 120, 0.4) end
 	end,
-	wall = function(e) local root = rootOf(e.id); kick(0.4); if root then Sfx.play("wall", root.Position) end end,
+	-- A cell somebody stood in rises a moment after the others: small, and without the wall's sound again.
+	wall = function(e)
+		local f, root = match.fighters[e.id], rootOf(e.id)
+		if not root then return end
+		if os.clock() - (walled[e.id] or -9) > 1.2 then walled[e.id] = os.clock(); kick(0.4); Sfx.play("wall", root.Position); return end
+		local late = Epic.Extra.wallLate
+		if not late or not e.cells then return end
+		-- The event can come some pictures before the floor update that raises the cell: wait for it.
+		for _, cell in e.cells do
+			local began = os.clock()
+			local function try()
+				local at = Ground.wallAt(cell)
+				if at then late(Palette.of("Earth", f.model), floorAt(at))
+				elseif os.clock() - began < 0.5 and match then task.delay(1 / 30, try) end
+			end
+			try()
+		end
+	end,
 	ko = function(e)
 		local f = match.fighters[e.id]
 		Anim.play(f.model, "fly", 0.08, 0.3, 1, true)
@@ -581,6 +624,7 @@ end
 -- Guard poses and ultimate glow, from each snapshot. `raised` = your own guard, before the server confirms it.
 function Show.snapshot(s: any, raised: boolean)
 	for i, x in s do
+		gone[i] = x.state == "dead"
 		local model = match and match.fighters[i] and match.fighters[i].model
 		if model then
 			burn(i, x)
