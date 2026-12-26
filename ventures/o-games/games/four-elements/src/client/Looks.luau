@@ -286,13 +286,6 @@ L.Vacuum = function(c)
 	Grand.sparks(c.cf * CFrame.new(0, 0, -28) * CFrame.Angles(0, PI, 0), "Air", 30, 160, 10, 0, 0.6)
 	Grand.body(c.cf * CFrame.new(0, 0, -26) * CFrame.Angles(0, PI, 0), "Air", 12, 2.6, 100, 12, 0.5, 0)
 end
-L.Tempest = function(c)
-	local at = ahead(c, 8)
-	Forms.twist(at, "Air", 16, 44, 1.4)
-	Forms.twist(at, "Air", 7, 50, 1.4)
-	Grand.debris(at, 20, 12, 50)
-	Grand.shock(CFrame.new(at + V(0, 0.5, 0)) * UPWARD, "Air", 70, 0.6, 0.05)
-end
 L.Skybreaker = function(c)
 	Aura.ghosts(c.model, 10)
 	Epic.pierce(c.cf, "Air", 8, 5.5, 18)

@@ -133,7 +133,11 @@ function MoveFx.jet(cf: CFrame, el: string, count: number, size: number, speed: 
 end
 
 -- Bright streaks that fly with the blow. This is what sells a hit.
+-- Told when the sparks are those of a guard taking an act's blow; answers true to draw it itself.
+MoveFx.guarded = nil :: ((Vector3) -> boolean)?
 function MoveFx.sparks(cf: CFrame, el: string, count: number, speed: number, spread: number, fall: number?)
+	local own = MoveFx.guarded
+	if own and el == "Air" and own(cf.Position) then return end
 	local ink = (INK :: any)[el]
 	local host = holder(cf)
 	local a = anchor(host, CFrame.new())

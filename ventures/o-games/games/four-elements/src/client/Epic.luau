@@ -10,7 +10,12 @@ local Acts = require(script.Parent.Acts)
 local Fx = require(script.Parent.Fx)
 local Director = require(script.Parent.Director)
 local Palette = require(script.Parent.Palette)
+local Card = require(script.Parent.Card)
+local MoveFx = require(script.Parent.MoveFx)
+local Cine = require(script.Parent.Cine)
 local Wind = require(script.Parent.Wind)
+local Sfx = require(script.Parent.Sfx)
+local Storm = require(script.Parent.Storm)
 local Scars = require(script.Parent.Scars)
 local Players = game:GetService("Players")
 local Epic = {}
@@ -79,6 +84,15 @@ function Epic.march(foot: CFrame, el: string, n: number, first: number, gap: num
 end
 
 local LOOK: { [string]: (Ctx) -> () } = {
+	-- Only seen when it catches nobody: the scene sweeps it away.
+	Tempest = function(c)
+		local look = Palette.of("Air", c.model)
+		local at = c.foot.Position + c.cf.LookVector * 7
+		local s = Storm.rise(look, at, 9, 22)
+		Tempo.after(0.45, function() s.pull(0.15) end)
+		Tempo.after(0.62, s.burst)
+		Wind.haze(look, at, 9, 6)
+	end,
 	GustPalm = function(c) Wind.palm(Palette.of(c.element, c.model), c.cf, c.foot, c.cf.LookVector * V(1, 0, 1)) end,
 	FireStrike1 = function(c)
 		Grand.body(c.cf * CFrame.new(0.4, 0.3, -2.2), "Fire", 9, 2, 46, 12, 0.3)
@@ -270,6 +284,20 @@ local LAND: { [string]: (by: Model, at: Vector3, dir: Vector3, floor: number, vi
 }
 -- And their own wind-up, with the time the rules give it.
 local START: { [string]: (model: Model, root: BasePart, dir: Vector3, time: number) -> () } = {
+	Tempest = function(model, root, dir, time)
+		local look = Palette.of("Air", model)
+		local near = Players.LocalPlayer.Character
+		local mine = yours(model) or (near and (near:GetPivot().Position - root.Position).Magnitude < 26)
+		Sfx.play(look.sound.inhale, root.Position, 0.8)
+		Wind.palmIn(look, root, dir, time)
+		Wind.gust(-dir, 40, time)
+		if mine then
+			Director.face(model, dir, time + 0.06, math.min(0.42, time * 0.7))
+			Cine.open(time + 0.3)
+			Card.show("Tempest", look.ink[3], time)
+			Sky.veil(look.ink[3], 0.06, 0.16, time + 0.4, 0.5)
+		end
+	end,
 	GustPalm = function(model, root, dir, time)
 		Wind.palmIn(Palette.of("Air", model), root, dir, time)
 		if yours(model) then Director.coil(model, dir, time) end
@@ -283,6 +311,36 @@ local function struck(at: Vector3, by: Model): Model?
 		if m ~= by and root and (root.Position - at).Magnitude < best then best, who = (root.Position - at).Magnitude, m end
 	end
 	return who
+end
+-- A guard that holds: the palm stops dead and both slide back.
+local STOPPED: { [string]: (by: Model, foe: Model, at: Vector3, dir: Vector3, floor: number) -> () } = {
+	GustPalm = function(by, foe, at, dir, floor)
+		Wind.palmStopped(Palette.of("Air", by), at, dir, floor)
+		Anim.act(by, "GustStopped", 0.01, at)
+		Anim.freeze(foe, 0.08, 0.25)
+		if yours(by) or yours(foe) then Fx.kick(0.5) end
+		Tempo.after(0.08, function()
+			Tempo.run(0.62, function(k)
+				if Cine.active() then return end
+				local far = if k < 0.4 then 1 - (1 - k / 0.4) ^ 3 else 1 - ((k - 0.4) / 0.6) ^ 2 * (3 - 2 * (k - 0.4) / 0.6)
+				Anim.offset(by, dir * -1.5 * far); Anim.offset(foe, dir * 1.9 * far)
+			end, function() if not Cine.active() then Anim.offset(by, Vector3.zero); Anim.offset(foe, Vector3.zero) end end)
+			for _, m in { by, foe } do
+				local p = m:GetPivot().Position
+				Wind.dust(Palette.of("Air", by), CFrame.new(p.X, floor + 0.3, p.Z) * UPWARD, 4, 1.6, 12, 85, 0.5)
+			end
+		end)
+	end,
+}
+MoveFx.guarded = function(at: Vector3): boolean
+	local name, by = Anim.striking(at)
+	if not name or not by or not STOPPED[name] then return false end
+	local foe = struck(at, by)
+	if not foe then return false end
+	local go = (foe:GetPivot().Position - by:GetPivot().Position) * V(1, 0, 1)
+	local _, _, floor = Scars.ground(at)
+	STOPPED[name](by, foe, at, if go.Magnitude > 0.1 then go.Unit else by:GetPivot().LookVector, floor)
+	return true
 end
 function Epic.gather(root: BasePart, el: string, time: number, great: boolean)
 	local model = root.Parent :: Model

@@ -90,6 +90,17 @@ local function perform(r: Rig, name: string, startup: number)
 	r.act, r.clip, r.name, r.t, r.a, r.snap, r.hold = Acts.All[name], nil, name, 0, startup, false, false
 	r.from, r.turn, r.pinAt, r.pin, r.ran = table.clone(r.cur), 0, nil, 0, 0
 end
+-- Play an act outside the rules' own events: `lead` seconds until its contact, facing `to`.
+function Anim.act(model: Model, name: string, lead: number, to: Vector3?)
+	local r = rigs[model]
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not r or not root or not Acts.All[name] then return end
+	perform(r, name, lead)
+	if to then
+		local d = root.CFrame:VectorToObjectSpace((to - root.Position) * Vector3.new(1, 0, 1))
+		if d.Magnitude > 0.1 then r.turn = math.atan2(-d.X, -d.Z) end
+	end
+end
 -- The body that was hit: turned to face the blow, and drawn stuck on it for `stop` seconds
 -- while the rules already move it, then let go so it catches up in one burst.
 local HURTS = { hurtR = true, hurtL = true, gut = true, launch = true }
@@ -140,6 +151,7 @@ function Anim.still(model: Model, name: string, p: number)
 end
 function Anim.stop(model: Model)
 	local r = rigs[model]
+	if r and r.act and r.act.keep then return end -- it ends itself
 	if r then free(r); r.clip = nil end
 end
 
@@ -331,12 +343,13 @@ RunService.PreSimulation:Connect(function(dt)
 			-- Seconds from contact; the wind-up is squeezed into the startup.
 			local function when(t: number): number return if t < r.a then keys[1].t * (1 - t / r.a) else t - r.a end
 			local now = when(r.t)
-			local raw = build(function(g, n, lead) return at(keys, when(math.max(0, r.t + lead)), g, n) end)
+			local raw = build(function(g, n, lead) return at(keys, when(math.max(0, r.t + lead)), g, n) end, act.spin ~= nil and now > act.spin[1] and now < act.spin[2])
 			off = at(keys, now, 1, 7)
 			-- Limbs trail: they are pushed against the way the body is swinging.
 			local loose = act.loose or 0
-			if loose > 0 and now > 0.1 then
-				local wave, hit = r.t * 21, math.max(0, 1 - (now - 0.1) / 0.6) * loose
+			local start = act.limp or 0.1
+			if loose > 0 and now > start then
+				local wave, hit = r.t * 21, math.max(0, 1 - (now - start) / (act.limp and 1.2 or 0.6)) * loose
 				raw.RS *= CFrame.Angles(rad(26 * math.sin(wave) * hit), 0, rad(16 * math.sin(wave * 0.7) * hit))
 				raw.LS *= CFrame.Angles(rad(26 * math.sin(wave + 1.9) * hit), 0, rad(16 * math.sin(wave * 0.8 + 1) * hit))
 				raw.RE *= CFrame.Angles(rad(22 * (1 + math.sin(wave - 0.9)) * hit), 0, 0)

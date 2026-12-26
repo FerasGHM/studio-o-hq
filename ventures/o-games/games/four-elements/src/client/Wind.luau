@@ -90,6 +90,8 @@ end
 -- The hard white star of a clean hit: jagged spikes, all there for two frames, then gone.
 function Wind.star(look: Look, at: Vector3, size: number, hold: number)
 	local eye = workspace.CurrentCamera.CFrame
+	-- Behind the bodies as the lens sees them, so the pose of the blow stands against it.
+	at += (at - eye.Position).Unit * 2.6
 	local host = Grand.holder(CFrame.lookAt(at, eye.Position))
 	local n = if Quality.at(2) then 13 else 9
 	local rays = {}
@@ -120,6 +122,20 @@ function Wind.dust(look: Look, cf: CFrame, n: number, size: number, speed: numbe
 	local c = Scars.ground(cf.Position)
 	local light = c:Lerp(Color3.fromRGB(226, 208, 178), 0.72)
 	Grand.burst(cf, n, { tex = "smoke", color = { light, c:Lerp(light, 0.6) }, size = { size * 0.4, size, size * 1.5 }, clear = { solid or 0.25, 0.5, 1 }, life = { life * 0.6, life }, speed = { speed * 0.3, speed }, spread = spread, turn = 120, drag = 4, glow = 0 })
+end
+-- Blades of grass and leaves that take their time coming down.
+function Wind.leaves(at: Vector3, n: number, wide: number)
+	local c = Scars.ground(at)
+	for i = 1, Quality.n(math.ceil(n / 4)) do
+		local p = at + V((rnd() - 0.5) * wide, (rnd() - 0.5) * 3, (rnd() - 0.5) * wide)
+		Grand.burst(CFrame.new(p), 3, { tex = "dot", color = { c:Lerp(Color3.fromRGB(180, 200, 90), 0.4), c }, size = { 0.26, 0.24, 0.2 }, clear = { 0, 0, 0.8 }, life = { 1.4, 2.4 }, speed = { 2, 7 }, spread = 180, turn = 260, drag = 1.5, fall = V(0, -5, 0), squash = 0.8, glow = 0 })
+	end
+end
+-- Dust that hangs where the wind went by, and settles.
+function Wind.haze(look: Look, foot: Vector3, wide: number, n: number)
+	for i = 1, Quality.n(n) do
+		Wind.dust(look, CFrame.new(foot + V((rnd() - 0.5) * wide * 2, 0.6, (rnd() - 0.5) * wide * 2)) * UPWARD, 1, 4.5, 3, 80, 2, 0.6)
+	end
 end
 -- A gust the whole arena feels: grass, cloth and loose particles lean with it.
 local calm = workspace.GlobalWind
@@ -154,6 +170,27 @@ function Wind.lane(look: Look, foot: CFrame, far: number, wide: number, time: nu
 				Wind.arc(look, host, { r0 = 1.6, r1 = 3.4 - i * 0.7, from = j / 2 + i * 0.17, sweep = 0.4, spin = 1.6, wide = 0.42 - i * 0.1, time = t0, dark = j == 1 }, function() return host * CFrame.new(0, 0, -far * 0.9 * gone) end)
 			end
 		end)
+	end
+end
+-- Fires standing in the lane are laid flat by it, nearest first, then stand up again.
+function Wind.flatten(foot: CFrame, far: number, wide: number, time: number)
+	local dir = foot.LookVector
+	for _, a in workspace.Terrain:GetChildren() do
+		if not a:IsA("Attachment") then continue end
+		local p = foot:PointToObjectSpace(a.WorldPosition)
+		if p.Z > 2 or -p.Z > far or math.abs(p.X) > wide * (0.7 + 0.5 * -p.Z / far) then continue end
+		for _, e in a:GetChildren() do
+			if not e:IsA("ParticleEmitter") then continue end
+			local was = (e:GetAttribute("Up") or e.Acceleration) :: Vector3
+			e:SetAttribute("Up", was)
+			local turn = ((e:GetAttribute("Bent") or 0) :: number) + 1
+			e:SetAttribute("Bent", turn)
+			Tempo.after(math.max(0, -p.Z) / far * time * 0.5, function()
+				Tempo.run(time * 1.6, function(k)
+					if e.Parent and e:GetAttribute("Bent") == turn then e.Acceleration = was:Lerp(dir * 95 - V(0, 9, 0), 1 - math.max(0, k - 0.6) / 0.4) end
+				end, function() if e.Parent and e:GetAttribute("Bent") == turn then e.Acceleration = was end end)
+			end)
+		end
 	end
 end
 -- What a thrown body does to the ground it passes: a trail while it flies, a hole where it
@@ -225,6 +262,17 @@ function Wind.palmHit(look: Look, at: Vector3, dir: Vector3, floor: number, vict
 		Wind.lane(look, foot, far, 7, time)
 		Wind.streaks(look, cf, 26, 4.4, 15, far / time, time, 2.4)
 		Wind.dust(look, foot * CFrame.new(0, 0.6, 0) * CFrame.Angles(0.1, 0, 0), 14, 3.6, 90, 18, 0.9)
+		-- It keeps coming for a while, thinning from the palm outwards.
+		for i = 1, 4 do
+			Tempo.after(i * 0.085, function()
+				Wind.streaks(look, cf * CFrame.new(0, 0, -6 * i), 13 - i * 2, 4.4, 14, far / time, time * 0.9, 2.4)
+				Wind.dust(look, foot * CFrame.new((rnd() - 0.5) * 3, 0.6, -7 * i) * CFrame.Angles(0.08, 0, 0), 5, 3.4, 70, 16, 0.9, 0.15)
+			end)
+		end
+		Wind.flatten(foot, far, 8, 0.45)
+		Tempo.after(0.5, function()
+			for i = 1, 3 do Wind.haze(look, (foot * CFrame.new(0, 0, -9 * i)).Position, 4, 3); Wind.leaves((foot * CFrame.new(0, 5, -8 * i)).Position, 8, 9) end
+		end)
 		Wind.gust(dir, 90, 1.6)
 		Scars.swept(foot, far, 8)
 		Scars.crack(foot * CFrame.new(0, 0, -1), 9, 2, 26)
@@ -238,5 +286,17 @@ function Wind.palmHit(look: Look, at: Vector3, dir: Vector3, floor: number, vict
 		if s then Tempo.run(0.7, function(k) if s.Parent then s.WorldPosition = at + dir * far * 1.3 * k end end) end
 		if victim then Wind.tumble(look, victim, floor, dir, "GustFold", 0.56, 0.76, 1.1) end
 	end)
+end
+-- Stopped by a guard: the wind splits and goes by on both sides.
+function Wind.palmStopped(look: Look, at: Vector3, dir: Vector3, floor: number)
+	local cf = CFrame.lookAt(at, at + dir)
+	Sfx.play(look.sound.crack, at, 1.25)
+	for j = 0, 1 do Wind.arc(look, cf, { r0 = 0.6, r1 = 3.4, from = j / 2 + 0.25, sweep = 0.4, spin = 0.2, wide = 0.7, time = 0.24, back = -2.5 }) end
+	for _, s in { -1, 1 } do
+		local side = cf * CFrame.new(s * 1.6, 0, -0.5) * CFrame.Angles(0, -s * 0.62, 0)
+		Wind.streaks(look, side, 8, 1.7, 7, 70, 0.24, 2.2)
+		Wind.dust(look, CFrame.new(side.X, floor + 0.5, side.Z) * side.Rotation, 5, 2.4, 44, 18, 0.7, 0.15)
+	end
+	Wind.gust(dir, 40, 0.7)
 end
 return Wind

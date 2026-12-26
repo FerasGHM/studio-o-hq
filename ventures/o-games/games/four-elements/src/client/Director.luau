@@ -153,6 +153,20 @@ function Director.coil(by: Model, dir: Vector3, time: number)
 		return at - dir * (5.4 - k) + side * (5.2 - 0.8 * k) + UP * (-1.5 + 0.2 * k), at + dir * 3 + UP * 0.2, -4 * k, -4 * k
 	end, time + 0.12, 4, math.min(0.08, time * 0.5), 0.25)
 end
+-- The eyes of the one about to let go, then a cut to the floor behind them.
+function Director.face(by: Model, dir: Vector3, time: number, insert: number)
+	local side = dir:Cross(UP)
+	Director.play(function(k)
+		local t = k * time
+		local head = by:FindFirstChild("Head") :: BasePart?
+		local at = if head then head.Position else Anim.where(by) + UP * 1.5
+		if t < insert then
+			local x = t / insert
+			return at + dir * (4.6 - 1.1 * x) + side * (1.5 - 0.5 * x) - UP * 0.35, at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
+		end
+		return at - dir * 7 + side * 4 - UP * 2.4, at + dir * 8 + UP * 1.5, 12, 5
+	end, time, 8, 0.01, 0.12)
+end
 -- On the blow, then after the body it threw, then easing back.
 function Director.thrown(by: Model, to: Model, dir: Vector3, hold: number)
 	local side = dir:Cross(UP)

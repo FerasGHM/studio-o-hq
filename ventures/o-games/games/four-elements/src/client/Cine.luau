@@ -30,6 +30,7 @@ export type Scene = {
 	caster: { { any } }, victim: { { any } }, -- { time, clip, startup, active, recovery, hold? }
 	rise: { { number } }, lift: { { number } }, -- { time, height } for caster and victim
 	acts: { { any } }, -- { time, function(set) }
+	path: ((who: string, t: number, s: Set) -> Vector3)?, -- "caster" or "victim": drawn away from where the rules hold them; replaces rise and lift
 	stop: ((s: Set) -> ())?,
 	beat: ((s: Set, n: number, of: number) -> ())?, -- each blow the server deals
 }
@@ -76,8 +77,30 @@ local function band(on: boolean)
 		bars = g
 	end
 	for _, f in (bars :: ScreenGui):GetChildren() do
+		if f.Name ~= "0" and f.Name ~= "1" then continue end
 		TweenService:Create(f, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(1, if on then 0.1 else 0) }):Play()
 	end
+end
+
+-- The dark bands before the scene itself, while the power is gathered.
+function Cine.open(time: number)
+	if now then return end
+	band(true)
+	task.delay(time, function() if not now then band(false) end end)
+end
+-- One white picture on the greatest blow of a scene; never more than one a second.
+local whitened = 0
+function Cine.white()
+	if not bars or os.clock() - whitened < 1 then return end
+	whitened = os.clock()
+	local f = Instance.new("Frame")
+	f.BorderSizePixel, f.BackgroundColor3, f.Size, f.BackgroundTransparency, f.ZIndex = 0, Color3.new(1, 1, 1), UDim2.fromScale(1, 1), if Quality.calm then 0.6 else 0.08, 5
+	f.Parent = bars
+	task.delay(0.034, function()
+		local t = TweenService:Create(f, TweenInfo.new(0.16), { BackgroundTransparency = 1 })
+		t.Completed:Once(function() f:Destroy() end)
+		t:Play()
+	end)
 end
 
 function Cine.play(id: string, fighters: { any }, victimId: number, fromId: number, element: string, time: number, beats: { number }, floorY: number, origin: Vector3): boolean
@@ -117,6 +140,10 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 	end
 
 	local s, over = 0, false
+	local function drawn(who: string): Vector3
+		if scene.path then return scene.path(who, s, set) end
+		return Vector3.new(0, curve(if who == "caster" then scene.rise else scene.lift, s), 0)
+	end
 	-- Each fighter gets a small clean light from the camera's side, so faces and clothes
 	-- keep their own colours whatever the sky and the effects are doing.
 	local keys: { Part } = {}
@@ -134,12 +161,12 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 		if now and now.finish == finish then now = nil end
 		-- The last picture stays a moment longer, then the camera comes home.
 		Tempo.after(0.3, function() if not now then Director.stop() end end)
-		local ha, hb = curve(scene.rise, s), curve(scene.lift, s)
+		local ha, hb = drawn("caster"), drawn("victim")
 		Tempo.run(0.28, function(k)
 			if now then return end
 			local left = (1 - k) * (1 - k)
-			Anim.offset(caster, Vector3.new(0, ha * left, 0))
-			Anim.offset(victim, Vector3.new(0, hb * left, 0))
+			Anim.offset(caster, ha * left)
+			Anim.offset(victim, hb * left)
 		end)
 		if scene.stop then pcall(scene.stop, set) end
 		for _, l in keys do l:Destroy() end
@@ -173,7 +200,7 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 	local queue: { { at: number, fn: () -> () } } = {}
 	for _, x in scene.acts do table.insert(queue, { at = x[1], fn = function() x[2](set) end }) end
 	for who, list in { [caster] = scene.caster, [victim] = scene.victim } do
-		for _, x in list do table.insert(queue, { at = x[1], fn = function() Anim.play(who, x[2], x[3], x[4], x[5], x[6]) end }) end
+		for _, x in list do table.insert(queue, { at = x[1], fn = function() if x.act then Anim.act(who, x.act, x[2], if who == caster then set.to() else set.from()) else Anim.play(who, x[2], x[3], x[4], x[5], x[6]) end end }) end
 	end
 	table.sort(queue, function(x, y) return x.at < y.at end)
 	local t, at = 0, 1
@@ -191,8 +218,8 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 			local to = eye - at
 			keys[i].CFrame = CFrame.new(at + (if to.Magnitude > 0.1 then to.Unit * 4.5 else Vector3.zero) + Vector3.new(0, 2.5, 0))
 		end
-		Anim.offset(caster, Vector3.new(0, curve(scene.rise, s), 0))
-		Anim.offset(victim, Vector3.new(0, curve(scene.lift, s), 0))
+		Anim.offset(caster, drawn("caster"))
+		Anim.offset(victim, drawn("victim"))
 	end, finish)
 	return true
 end
