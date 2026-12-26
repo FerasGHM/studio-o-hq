@@ -8,6 +8,7 @@ local Cine = require(Fxs.Cine)
 local Fx = require(Fxs.Fx)
 local Grand = require(Fxs.Grand)
 local Palette = require(Fxs.Palette)
+local Quality = require(Fxs.Quality)
 local Scars = require(Fxs.Scars)
 local Sfx = require(Fxs.Sfx)
 local Sky = require(Fxs.Sky)
@@ -148,6 +149,9 @@ Cine.add("Upheaval", {
 			local mid = s.b + s.dir * AWAY
 			local list = {}
 			s.bag.cliffs = list
+			-- A picture that stays where it is (reduced camera motion, or somebody watching these two) may have
+			-- one of them right before the fight: that one is glass from beginning to end.
+			local still = Quality.calm or not Cine.active()
 			for _, w in { -1, 1 } do
 				local cliff = Stone.cliff(k, s.b, 16, 32, 8)
 				table.insert(list, cliff)
@@ -157,7 +161,7 @@ Cine.add("Upheaval", {
 					local t = q * 0.57
 					local up, shut = out(math.min(1, t / 0.34)), part(t, 0.4, 0.57) ^ 2.4
 					local open = 19 - 14.6 * shut
-					cliff.set(base * CFrame.new(w * open, -33 * (1 - up), 0) * CFrame.Angles(0, 0, -w * 0.3 * up * (1 - shut)), if shut < 0.8 then s.to() else nil)
+					cliff.set(base * CFrame.new(w * open, -33 * (1 - up), 0) * CFrame.Angles(0, 0, -w * 0.3 * up * (1 - shut)), if shut < 0.8 then s.to() else nil, still and side:Dot(((workspace.CurrentCamera.CFrame.Position - mid) * FLAT).Unit) > 0.2)
 				end)
 				local foot = mid + side * 19
 				Stone.ring(foot, 7, 5, 4, 0.6, rnd()); Stone.puff(k, foot, 14, 5, 46)

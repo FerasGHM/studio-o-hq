@@ -284,8 +284,8 @@ end
 
 -- Any larger body of rock put together from blocks: { size, place, turf? }. `set` puts it somewhere,
 -- `shatter` throws its pieces apart along `v`. With `show`, pieces between the lens and that point turn
--- to glass: an onlooker may stand on any side.
-export type Mass = { set: (CFrame, Vector3?) -> (), shatter: (Vector3, number, number) -> (), stop: () -> () }
+-- to glass: an onlooker may stand on any side. With `glass`, all of it is.
+export type Mass = { set: (CFrame, Vector3?, boolean?) -> (), shatter: (Vector3, number, number) -> (), stop: () -> () }
 function Stone.mass(look: Look, blocks: { { any } }, floor: Vector3): Mass
 	local ground, made = Scars.ground(floor)
 	local set: { { p: BasePart, cf: CFrame } } = {}
@@ -296,14 +296,15 @@ function Stone.mass(look: Look, blocks: { { any } }, floor: Vector3): Mass
 	end
 	local live = true
 	return {
-		set = function(cf: CFrame, show: Vector3?)
+		set = function(cf: CFrame, show: Vector3?, glass: boolean?)
 			if not live then return end
 			local eye = workspace.CurrentCamera.CFrame.Position
 			local line = if show then show - eye else Vector3.zero
 			for _, s in set do
 				s.p.CFrame = cf * s.cf
 				shy(s.p, 7)
-				if show then
+				if glass then s.p.LocalTransparencyModifier = math.max(s.p.LocalTransparencyModifier, 0.86)
+				elseif show then
 					local k = (s.p.Position - eye):Dot(line) / math.max(1, line:Dot(line))
 					if k > 0 and k < 0.96 and (s.p.Position - eye - line * k).Magnitude < s.p.Size.Magnitude * 0.6 + 2 then s.p.LocalTransparencyModifier = math.max(s.p.LocalTransparencyModifier, 0.82) end
 				end
