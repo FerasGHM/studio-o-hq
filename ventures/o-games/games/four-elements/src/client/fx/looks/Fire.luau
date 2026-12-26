@@ -27,6 +27,7 @@ local Sfx = require(Fx.Sfx)
 local Sky = require(Fx.Sky)
 local Tempo = require(Fx.Tempo)
 local Wind = require(Fx.Wind)
+local Moves = require(game:GetService("ReplicatedStorage").Shared.rules.Moves)
 local Players = game:GetService("Players")
 type Look = Palette.Look
 local V, rnd, UPWARD = Vector3.new, math.random, Grand.UPWARD
@@ -526,7 +527,8 @@ return function(Epic: any)
 		Shake.kick(if yours(c.model) then 0.9 else 0.3)
 		-- the floor opens along the way he looks
 		for i = 1, 4 do
-			Tempo.after(i * 0.07, function()
+			Tempo.after(0.06 + i * 0.05, function()
+				if Cine.active(c.model) then return end -- the film draws its own
 				local at = (c.foot * CFrame.new((i % 2 - 0.5) * 2, 0, -i * 5)).Position
 				Fire.scorch(look, at, 2, 6, dir)
 				Fire.crown(look, at, 1, 3, 5 + i, 2, 0.34, 0.5)
@@ -551,10 +553,21 @@ return function(Epic: any)
 		Grand.shock(CFrame.new(c.foot.Position + V(0, 0.4, 0)) * UPWARD, "Fire", 30, 0.45)
 		Scars.crack(c.foot, 7, 6, 360)
 		Wind.dust(look, CFrame.new(c.foot.Position + V(0, 0.4, 0)) * UPWARD, 10, 3, 34, 84, 0.9)
-		-- caught nobody: it falls all the same, on empty ground
+		-- caught nobody: it falls all the same, where the rules let it land: on somebody who stands
+		-- closer than its usual spot, or there. Teams are not known here, so a friend counts too.
+		local def, foes = Moves.ById.Sunfall, {}
+		for _, m in Anim.bodies() do
+			local lying = Anim.doing(m)
+			if m ~= c.model and m.Parent and lying ~= "lie" and lying ~= "ko" then
+				local p = m:GetPivot().Position
+				table.insert(foes, { x = p.X, z = p.Z })
+			end
+		end
+		local from, dir = c.cf.Position, c.cf.LookVector
+		local ahead = Moves.ahead(def, from.X, from.Z, dir.X, dir.Z, foes) or def.shape.range
 		Tempo.after(0.16, function()
 			if Cine.active(c.model) then return end
-			local at = (c.foot * CFrame.new(0, 0, -11)).Position
+			local at = (c.foot * CFrame.new(0, 0, -ahead)).Position
 			local sun = Grand.sun("Fire", 4)
 			Tempo.run(0.34, function(k) sun.set(at + V(0, 34 * (1 - k * k) + 2, 0), math.min(1, k * 3)) end, function()
 				sun.stop()
