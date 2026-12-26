@@ -5,6 +5,7 @@
 --   Trial.open(origin, dummies, actors)   origin: the floor in the middle; actors show moves by themselves
 --   Trial.hold(skills, ult, lead)         what the buttons do; shows them. Trial.hold(nil) hides them
 --   Trial.watch(id, at, facing)           the player's own body shows one move on the nearest dummy
+--   Trial.teach(kit, drill, each)         the battle's own buttons and a dummy that fights back, for School
 --   Trial.close()
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -20,6 +21,7 @@ local Director = require(Client.fx.Director)
 local Show = require(Client.fx.Show)
 local Text = require(Shared.api.Text)
 local Ui = require(Client.common.Ui)
+local Hud = require(Client.common.Hud)
 local Trial = {}
 local STEP, CELLS = 1 / 60, 24
 local SHORT = 1.2 -- the longest cooldown while practising
@@ -31,7 +33,9 @@ export type Actor = { model: Model, element: string }
 type Bench = {
 	origin: Vector3, fight: Fight.Fight, arena: Arena.Arena, body: Model, dummies: { Dummy }, actors: { Actor }, inputs: { [number]: any }, acc: number,
 	calm: { number }, walls: { [number]: BasePart }, show: { { t: number, at: number } }, gone: boolean,
+	teach: Teach?,
 }
+type Teach = { drill: { drill: string }, each: (any, { any }, any, number) -> (), rest: number }
 local now: Bench? = nil
 local moved = -100 -- when the player last used a move
 local holding: { skills: { string }, ult: string?, lead: string }? = nil
@@ -54,6 +58,33 @@ local function nearest(b: Bench, far: number): (number?, Vector3)
 		if to and to.Magnitude < near and to.Magnitude > 0.1 then best, near, dir = i + 1, to.Magnitude, to.Unit end
 	end
 	return best, dir
+end
+
+---------------------------------------------------------------- The dummy that fights back, and the battle's screen
+local JAB, CLOSE = 1.8, 5.5
+local function spar(b: Bench, t: Teach, dt: number)
+	local me, foe = rootOf(b.body), rootOf(b.dummies[1].model)
+	if not me or not foe then return end
+	local _, dir = nearest(b, 200)
+	local mine, its = b.inputs[1], b.inputs[2]
+	local hum = b.body:FindFirstChildOfClass("Humanoid") :: Humanoid
+	mine.moveX, mine.moveZ, mine.faceX, mine.faceZ = hum.MoveDirection.X, hum.MoveDirection.Z, dir.X, dir.Z
+	its.faceX, its.faceZ, its.strike = -dir.X, -dir.Z, nil
+	local kind = t.drill.drill
+	if kind == "stand" then t.rest = 1; return end
+	b.calm[1] = 0 -- it does not walk home now
+	if b.fight.fighters[2].state ~= "idle" then return end
+	t.rest -= dt
+	if flat(foe.Position - me.Position).Magnitude > CLOSE then
+		foe.CFrame = CFrame.lookAt(foe.Position, foe.Position - dir) + -dir * math.min(dt, 0.1) * 12
+	elseif kind == "combo" or t.rest <= 0 then
+		t.rest = JAB
+		its.strike = true
+	end
+end
+local function shown(f: any): any
+	return { hp = f.hp, maxHp = f.maxHp, energy = f.energy, guard = f.guard, ult = f.ult, state = f.state, element = f.element, set = f.set, combo = f.comboHits,
+		dash = f.dashCd, escape = f.escapeCd, swap = f.swapCd, cds = f.cds, ready = f.escapeCd <= 0 }
 end
 
 ---------------------------------------------------------------- The fight itself
@@ -100,6 +131,7 @@ local function step(b: Bench, dt: number)
 	b.acc = math.min(b.acc + dt, 0.1)
 	pull(b)
 	local me = b.fight.fighters[1]
+	if b.teach then spar(b, b.teach, dt) end
 	while b.acc >= STEP do
 		b.acc -= STEP
 		for _, f in b.fight.fighters do
@@ -109,7 +141,12 @@ local function step(b: Bench, dt: number)
 		local ev = b.fight:step(STEP, b.inputs)
 		for _, q in b.inputs do q.strike, q.dash, q.ult, q.skill = nil, nil, nil, nil end
 		for _, e in ev do take(b, e) end
+		if b.teach then
+			b.teach.each(b.fight, ev, b.inputs[1], STEP)
+			if now ~= b then return end -- that was the last step
+		end
 	end
+	if b.teach then Hud.snapshot(shown(me), shown(b.fight.fighters[2])) end
 	table.clear(b.arena.dirty)
 
 	local hum, root = b.body:FindFirstChildOfClass("Humanoid"), rootOf(b.body)
@@ -182,6 +219,7 @@ local function press(kind: string, value: any)
 	if not id then dir = flat(root.CFrame.LookVector).Unit end
 	local go = hum.MoveDirection
 	q.moveX, q.moveZ, q.faceX, q.faceZ = go.X, go.Z, dir.X, dir.Z
+	if kind == "guard" and value ~= true then value = nil end
 	q[kind] = value
 end
 Trial.press = press
@@ -204,7 +242,7 @@ local function draw()
 	local h = holding
 	jumpButton(h == nil)
 	for _, fn in listeners do fn(h ~= nil) end
-	if not h then return end
+	if not h or (now and (now :: Bench).teach) then return end
 	local g = Ui.make("ScreenGui", player.PlayerGui, { Name = "Trial", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, DisplayOrder = 3 })
 	gui = g
 	local pad = Ui.make("Frame", g, { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(440, 340) })
@@ -236,8 +274,14 @@ local KEY: { [Enum.KeyCode]: { any } } = {
 	[Enum.KeyCode.E] = { "skill", 1 }, [Enum.KeyCode.R] = { "skill", 2 }, [Enum.KeyCode.C] = { "skill", 3 }, [Enum.KeyCode.G] = { "ult", true }, [Enum.KeyCode.Q] = { "dash", true },
 	[Enum.KeyCode.ButtonX] = { "strike", true }, [Enum.KeyCode.ButtonB] = { "dash", true }, [Enum.KeyCode.ButtonY] = { "skill", 1 }, [Enum.KeyCode.ButtonR1] = { "skill", 2 }, [Enum.KeyCode.ButtonR2] = { "skill", 3 }, [Enum.KeyCode.ButtonR3] = { "ult", true },
 }
+local TEACH: { [Enum.KeyCode]: { any } } = {
+	[Enum.KeyCode.F] = { "guard", true }, [Enum.KeyCode.ButtonL2] = { "guard", true }, [Enum.KeyCode.One] = { "swap", 1 }, [Enum.KeyCode.Two] = { "swap", 2 },
+	[Enum.KeyCode.DPadLeft] = { "swap", 1 }, [Enum.KeyCode.DPadRight] = { "swap", 2 },
+}
+UserInputService.InputEnded:Connect(function(i) if now and now.teach and (i.KeyCode == Enum.KeyCode.F or i.KeyCode == Enum.KeyCode.ButtonL2) then press("guard", false) end end)
 UserInputService.InputBegan:Connect(function(i, handled)
 	if handled or not now or not holding then return end
+	if (now :: Bench).teach and TEACH[i.KeyCode] then press(TEACH[i.KeyCode][1], TEACH[i.KeyCode][2]); return end
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then press("strike", true); return end
 	local k = KEY[i.KeyCode]
 	if k and not (k[1] == "ult" and not (holding :: any).ult) then press(k[1], k[2]) end
@@ -293,6 +337,24 @@ function Trial.hold(skills: { string }?, ult: string?, lead: string?)
 	draw()
 end
 
+-- After Trial.open with one dummy. `each` gets every step of the fight: fight, events, the player's input, seconds.
+function Trial.teach(kit: any, drill: { drill: string }, each: (any, { any }, any, number) -> ())
+	local b = now
+	if not b then return end
+	b.teach = { drill = drill, each = each, rest = 1 }
+	local f = b.fight.fighters[1]
+	f.sets, f.set, f.element = kit.sets, 1, kit.sets[1].lead
+	holding = { skills = kit.sets[1].skills, ult = kit.sets[1].ult, lead = f.element }
+	draw()
+	Show.event({ type = "attune", id = 1, element = f.element })
+	Hud.connect(press)
+	Hud.open({ you = 1, mode = "pc", rounds = 1, wins = { 0, 0 }, simple = true, fighters = {
+		{ id = 1, team = 1, name = player.DisplayName, model = b.body, kit = kit },
+		{ id = 2, team = 2, name = "", bot = true, level = 0, model = b.dummies[1].model, kit = { sets = {} } },
+	} })
+	Hud.target({ id = 2, name = "", bot = true, level = 0 })
+end
+
 -- How far from the dummy a move looks best.
 local function room(m: Moves.Move): number
 	if m.defend then return 5 end
@@ -339,6 +401,7 @@ function Trial.close()
 	local b = now
 	if not b then return end
 	now = nil
+	if b.teach then Hud.close() end
 	if holding then holding = nil; draw() end
 	Show.close()
 	for c in table.clone(b.walls) do wallAt(b, c, false) end
@@ -348,4 +411,6 @@ function Trial.close()
 	if hum then hum.WalkSpeed, hum.AutoRotate = 22, true end
 end
 function Trial.on(): boolean return now ~= nil end
+-- The first dummy, for a bot that plays the guide.
+function Trial.foe(): BasePart? return if now then rootOf(now.dummies[1].model) else nil end
 return Trial

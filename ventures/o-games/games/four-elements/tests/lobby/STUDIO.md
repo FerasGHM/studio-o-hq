@@ -6,7 +6,7 @@ Build with `rojo build places/lobby/default.project.json -o build/lobby.rbxl`, o
 2. **Choice Room**: screenshot at the start; tap each element on the left, use every button once, choose Water, two skills, one ultimate. The story place does not exist yet, so after "BEGIN" the plaza opens within 12 seconds.
 3. **Plaza**: screenshots from the arrival point, from the top of the Bell's steps towards each temple, at each Guardian's Roost, at the Battle Gate, the Market and the Event Ground. Things to look for: signs readable and not overlapping, nothing flickering where two surfaces meet, trees and roofs in the right place, water and grass where the ground is.
 4. **Practice ring**: walk into the ring of any temple; buttons appear, the dummy reacts and heals. Walk out; they go.
-5. **Menu**: open all nine doors in the iPhone emulator (landscape). Nothing cut off, nothing under the notch.
+5. **Menu**: open all six doors in the iPhone emulator (landscape). Nothing cut off, nothing under the notch.
 6. **30 players on the weakest setting**: Settings, Effects, Low. Then paste this into the command bar on the **server** side, stand at the Bell's steps, turn a full circle and write down the frame rate (Shift+F5). Needs 30 or more.
 
 ```lua
@@ -28,3 +28,5 @@ end
 
 7. **Load time**: seconds from Play to the Choice Room, and from BEGIN to the plaza, in the emulator.
 8. **After the first check (26 Dec)**: the X on every window; the message and the quest card side by side on a phone; "BATTLE GATE" clear of the swords, no two spot names on top of each other from the Bell; the player's whole fighter visible in the Choice Room; Skystep and Ember Rush across the room keep the element; the Water, Fire and Air colours no longer burnt out; the tree crowns smooth; the mentor's name visible from each temple's door.
+9. **After the children's first test (26 Dec)**, all on the iPhone emulator: from the Bell's steps, every one of the 12 battle spots visible and its sign readable; walk onto each; step on Brawl alone and see the START button. The menu: six doors, the arrow back from every deeper screen, the shop included. POWERS: tap Skill 1, then another skill, and only Skill 1 changes.
+10. **The guide**: a new player reaches the plaza and is offered it. Menu, HOW TO PLAY: do all seven steps with the touch buttons. Look for: the dummy walks up and attacks in "Hold GUARD" and in the combo step, the DASH button turns into ESCAPE, the ultimate's scene ends with the camera back behind the player, the card never covers a button. Then SKIP in the middle of a combo: the player can walk at once.

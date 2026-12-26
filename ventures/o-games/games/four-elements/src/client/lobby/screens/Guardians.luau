@@ -1,6 +1,7 @@
 --!strict
 -- The Guardian Gate as a screen: four Guardians, three levels each, what beating them gives, fastest times.
 local Shared = game:GetService("ReplicatedStorage").Shared
+local Bus = require(Shared.api.Bus)
 local Pay = require(Shared.content.Pay) :: any
 local Looks = require(Shared.content.Looks)
 local Bosses = Shared.content.Guardians
@@ -14,6 +15,7 @@ Screen.Levels = { "Challenger", "Champion", "Legend" }
 -- The three looks of each Guardian, by level: trail, aura, finisher.
 local PRIZE: { [string]: { string } } = { EmberFox = { "EmberPaw", "EmberFoxAura", "Foxfire" }, FrostStag = { "FrostHoof", "FrostStagAura", "Shatter" }, SandWyrm = { "Dune", "SandWyrmAura", "Sinkhole" }, ThunderRoc = { "StormFeather", "ThunderRocAura", "Thunderclap" } }
 local level = 1
+Bus.on("close", function(name) if name == "guardians" then level = 1 end end)
 local times: { [string]: any } = {} -- "EmberFox:Challenger" -> list, or false when there is none
 
 -- Fastest clears, asked for once a minute at most. Also used by the board at the gate.
