@@ -19,7 +19,7 @@ Remotes.Events = {
 	Events = { class = "RemoteEvent", from = "server", owner = "match", says = "list of fight events, see Events.FIGHT" },
 	Snapshot = { class = "UnreliableRemoteEvent", from = "server", owner = "match", says = "today a table per fighter id: hp energy guard ult element state cds dash escape combo burn. Stream 4 turns it into a packed buffer, because an unreliable message over about 1,000 bytes is dropped" },
 	Ground = { class = "RemoteEvent", from = "server", owner = "match", says = "buffer of changed cells, six bytes each" },
-	Match = { class = "RemoteEvent", from = "server", owner = "match", says = "\"start\", { you, fighters = { { id, team, name, model, bot, kit, elements, loadout, ults } }, origin, countdown } | \"lesson\", step | \"round\", info | \"seat\", a fighter joined | \"gone\", a fighter left | \"score\", info | \"clock\", info | \"end\", { won, paid, stats }" },
+	Match = { class = "RemoteEvent", from = "server", owner = "match", says = "\"start\", { you, fighters = { { id, team, name, model, bot, kit, elements, loadout, ults } }, origin, countdown } | \"lesson\", step | \"round\", info | \"seat\", a fighter joined | \"gone\", a fighter left | \"score\", info | \"clock\", info | \"away\" (left out for doing nothing) | \"end\", { won, paid, stats }" },
 	-- Player data
 	Profile = { class = "RemoteEvent", from = "server", owner = "economy", says = "View, after every change" },
 	-- Lobby, queue, story, shop: `kind`, then a table the owner documents in its own module
