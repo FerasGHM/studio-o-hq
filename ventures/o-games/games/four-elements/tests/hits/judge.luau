@@ -87,7 +87,7 @@ function Judge.new(s, placed)
 		local scr, w = j.screens[seat.id], seat.world
 		local info = seat.client.info()
 		if not info or s.t < 1.5 then return end -- the first pictures put everyone in their place
-		local row = { t = w.t, st = s.t, bodies = {}, wall = seat.stopped == s.t }
+		local row = { t = w.t, st = s.t, bodies = {}, wall = seat.stopped ~= nil and s.t - seat.stopped < 0.03 }
 		for i in s.seats do
 			local m = seat.models[i]
 			local root = m.HumanoidRootPart
@@ -98,7 +98,7 @@ function Judge.new(s, placed)
 			local up, look = chest.UpVector, chest.LookVector
 			local clip, p = seat.Anim.doing(m)
 			local st = info.states[i]
-			row.bodies[i] = { x = body.X, y = body.Y - 3, z = body.Z, rx = cf.X, ry = cf.Y - 3, rz = cf.Z, rlx = cf.LookVector.X, rlz = cf.LookVector.Z, up = body.UpVector.Y, ux = up.X, uy = up.Y, uz = up.Z, lx = look.X, ly = look.Y, lz = look.Z, clip = clip, p = p, state = st and st.state }
+			row.bodies[i] = { x = body.X, y = body.Y - 3, z = body.Z, rx = cf.X, ry = cf.Y - 3, rz = cf.Z, rlx = cf.LookVector.X, rlz = cf.LookVector.Z, up = body.UpVector.Y, ux = up.X, uy = up.Y, uz = up.Z, lx = look.X, ly = look.Y, lz = look.Z, clip = clip, p = p, state = st and st.state, hidden = m.UpperTorso.LocalTransparencyModifier >= 1 }
 		end
 		local cam = w.workspace.CurrentCamera
 		local cf = cam.CFrame
@@ -359,6 +359,7 @@ function Judge.new(s, placed)
 			if quiet(f.st) then continue end
 			for i, b in f.bodies do
 				local a = p.bodies[i]
+				if a.hidden or b.hidden or frames[math.max(1, k - 9)].bodies[i].hidden then off[i] = nil; continue end
 				local d = math.sqrt((b.x - a.x) ^ 2 + (b.y - a.y) ^ 2 + (b.z - a.z) ^ 2)
 				local r = math.sqrt((b.rx - a.rx) ^ 2 + (b.ry - a.ry) ^ 2 + (b.rz - a.rz) ^ 2)
 				local whose = if i == seat.id then "own body" elseif s.seats[i].world then "another player" else "bot"
@@ -454,7 +455,8 @@ function Judge.new(s, placed)
 				if b.shot and a.shot and a.shot ~= b.shot then why = b.shot.name .. " replaces " .. a.shot.name
 				elseif b.shot and b.shot == a.shot then why = "inside " .. b.shot.name .. (if t - b.shot.t > b.shot.time then ", going home" else "")
 				elseif b.shot then why = b.shot.name .. " begins" else why = if a.foe ~= b.foe or frames[math.max(1, k - 8)].cam.foe ~= b.foe then "fight view, new opponent faced" else "fight view" end
-				fault("camera leaps", why, t, string.format("%.1f studs and %.0f degrees in one picture, screen of %d, %s", d, w, seat.id, tostring(b.shot and b.shot.event)))
+				local meant = b.shot and (b.shot.name == "face" or b.shot.name == "thrown" or b.shot.name == "scene")
+				fault(if meant then "camera cuts on purpose" else "camera leaps", why, t, string.format("%.1f studs and %.0f degrees in one picture, screen of %d, %s", d, w, seat.id, tostring(b.shot and b.shot.event)))
 			end
 			-- There and back: the view swings away and returns within 0.7 s.
 			if k > 42 and t - swing > 0.7 and not inScene then
