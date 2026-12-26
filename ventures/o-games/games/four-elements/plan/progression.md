@@ -17,7 +17,7 @@ Target: first hit landed within 60 seconds of joining, lobby reached within 5 mi
 | Duel or Teams match | 60 for a loss, 120 for a win |
 | Performance bonuses in a Duel or Teams match, 10 each | 5 or more arena reactions; 2 or more perfect guards or defensive skills that worked; a combo of 8 or more hits; 3 or more different skills landed |
 | Versus PC | 60% of the two rows above |
-| Brawl and Crown of Elements | 25 per minute played, plus 15 per KO or per 10 seconds holding the Crown; at most 160 per match |
+| Brawl | 25 per minute played, plus 15 per KO; at most 160 per 8-minute round |
 | First win of the day | +200 |
 | Daily quests (3 a day) | 150 each |
 | Weekly quests (3 a week) | 600 each |
@@ -119,4 +119,4 @@ Recalculated after every match from the player's last 50 fights. A title is earn
 
 ## Quests
 - **Daily, three drawn at 00:00 UTC, never two of the same kind:** win 2 matches; play 3 matches in any mode; land 15 skills of a named element; cause 20 arena reactions; perfect guard 5 times; land 3 ultimates; play 1 Teams match; play 1 story chapter or Guardian Fight; win a match using two sets; score 5 KOs in Brawl.
-- **Weekly, three drawn on Monday:** win 15 matches; play 5 matches in each of two named modes; finish 3 story chapters or Guardian Fights; reach a 12-hit combo; hold the Crown for 120 seconds in total; play 10 matches in a party; beat any Guardian at Champion level.
+- **Weekly, three drawn on Monday:** win 15 matches; play 5 matches in each of two named modes; finish 3 story chapters or Guardian Fights; reach a 12-hit combo; play 10 matches in a party; beat any Guardian at Champion level.

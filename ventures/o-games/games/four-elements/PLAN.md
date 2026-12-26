@@ -54,7 +54,7 @@ Identical for every player, whatever they own. Numbers in plan/fight.md.
 | Activity | What it is | Opens | Pays |
 |---|---|---|---|
 | **Story** | Three temples of about 1.5 hours each and a finale, about 5 hours, tailored to the first element | Day one (the second and third temples after 15 and 30 fights played) | Essence, the three other elements, the second set, the four Guardian ultimates, story-only looks |
-| **Battle** | Versus PC, Duel 1v1, Teams 2v2 and 3v3, Brawl (12-player free for all), Crown of Elements | Day one | Essence, fights played |
+| **Battle** | Versus PC, Duel 1v1, Teams 2v2 and 3v3, Brawl (12-player free for all) | Day one | Essence, fights played |
 | **Guardian Fights** | Tough boss fights, solo or with up to 3 friends. Four Guardians at launch, more added regularly. Not connected to the story | Day one | Essence and looks that can only be won |
 | **Events** | Limited-time happenings on the Event Ground in the lobby, such as a special Guardian for ten days | When scheduled | A limited look that can only be earned |
 
@@ -86,4 +86,4 @@ Balance comes from the fight itself: everyone has the same defence, everything s
 Sets are switched mid-fight. The story ships at launch, is 1.5 hours per temple, and each temple unlocks its element; a player does not play their own element's temple; the temple Guardians are really tough; the second set opens after the first temple played. There is no ranked play. The second and third temples open after 15 and 30 fights. Guardian Fights is its own mode, not linked to the story, open from day one, tough, with a fixed starting roster and a reward per Guardian, and it gets new Guardians regularly. The lobby has an empty area where limited-time events take place. Animation is done in-house. Styles are for later. Balance comes from the fight design, with limits only for extreme cases and a way out of every combo and trap; players have 2 sets at launch with the third and fourth added later; there is no limit on elements; Essence is sold from day one with no cap on buying; fewer things are on sale at launch and more arrive in drops. There are VIP items and limited items that drop regularly. Every item is spelled out.
 
 ## Later, in this order
-Set slots 3 and 4, Hidden Elements (hide and seek mode), skill Forms (two side-grade versions of each skill), styles (one trade-off perk per player), public 4v4 and 5v5 queues, Elemental Storm (30 to 50 player event).
+Set slots 3 and 4, a special battle mode (Crown of Elements, where one player has all four elements and everyone hunts them, or Hidden Elements, hide and seek), skill Forms (two side-grade versions of each skill), styles (one trade-off perk per player), public 4v4 and 5v5 queues, Elemental Storm (30 to 50 player event).

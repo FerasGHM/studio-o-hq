@@ -123,4 +123,4 @@ Guardian ultimates deal the same total damage band as basic ones (29 to 39). The
 - Soft target lock on the nearest enemy in front; tap an enemy to hold lock.
 - No friendly fire from moves. Arena states (fire, steam, mud) hurt and slow everyone.
 - An ultimate scene holds only the user and the first enemy hit; others keep fighting but cannot hit either of them during the scene.
-- In Brawl and Crown a fighter hit by a third player during a combo gets the escape dash refunded.
+- In Brawl a fighter hit by a third player during a combo gets the escape dash refunded.

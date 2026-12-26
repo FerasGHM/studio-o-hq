@@ -81,7 +81,7 @@ Agents on a lower model build this. Each agent owns one folder, works from the w
 | A. Fight | Sets, mid-fight switching and its fairness rules, attunement, four new skills, telegraph rule, combo rules, team and many-fighter rules, the infinite-search test (balance.md) | Headless: balance run within the 45 to 55% band for basic-only sets; the infinite search finds nothing over 6.5 s or half a health bar; 1-set versus 2-set win rate reported |
 | B. Progression | Essence earn and spend, fights-played gates, mastery, titles, quests, save and migration | Economy run hits the pace table within 15% |
 | C. Lobby | Plaza, four temples, Event Ground, all stations, menu, Choice Room | Every station reachable in 3 taps from the menu; 30 players at 30 fps on the lowest tier |
-| D. Modes | Queues, reserved servers, bots fill, Duel, Teams, Brawl, Crown, private-server panel, arenas | Bot load test per mode inside the frame budget; a match always starts within 25 s |
+| D. Modes | Queues, reserved servers, bots fill, Duel, Teams, Brawl, private-server panel, arenas | Bot load test per mode inside the frame budget; a match always starts within 25 s |
 | E. Shop | Passes, season pass, catalogue, Mirror, Essence packs, drops schedule, receipts | Every product grants exactly once under repeated and interrupted receipts |
 | F. Animation and feel | The two-way test, then the winning pipeline across all moves; feel features | Auditor's blind comparison against the reference |
 | G. Platform | Analytics events, live config, anti-cheat checks, staging, load-test harness | Dashboards show the funnel and balance tables from a bot run |
