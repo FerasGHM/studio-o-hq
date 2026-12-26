@@ -157,7 +157,7 @@ Cine.add("Upheaval", {
 					local t = q * 0.57
 					local up, shut = out(math.min(1, t / 0.34)), part(t, 0.4, 0.57) ^ 2.4
 					local open = 19 - 14.6 * shut
-					cliff.set(base * CFrame.new(w * open, -33 * (1 - up), 0) * CFrame.Angles(0, 0, -w * 0.3 * up * (1 - shut)))
+					cliff.set(base * CFrame.new(w * open, -33 * (1 - up), 0) * CFrame.Angles(0, 0, -w * 0.3 * up * (1 - shut)), if shut < 0.8 then s.to() else nil)
 				end)
 				local foot = mid + side * 19
 				Stone.ring(foot, 7, 5, 4, 0.6, rnd()); Stone.puff(k, foot, 14, 5, 46)
@@ -336,7 +336,8 @@ Cine.add("Mountainfall", {
 	length = 3, beats = { 2.4 }, stand = 58,
 	rise = NONE, lift = { { 0, 0 }, { 3, 0 } },
 	path = function(who, t, s)
-		if who == "victim" then return Vector3.zero end
+		-- Under it nothing moves; when it bursts, the floor gives them back.
+		if who == "victim" then return V(0, 4.8 * math.sin(part(t, 2.64, 3) * math.pi), 0) end
 		-- He needs room: back first, and all of it forward again with the throw.
 		local back = -s.dir * math.max(0, ROOM - s.gap)
 		return back * (smooth(part(t, 0.05, 0.4)) - 0.6 * smooth(part(t, 1.95, 2.3)) - 0.4 * smooth(part(t, 2.7, 3)))
@@ -442,7 +443,7 @@ Cine.add("Mountainfall", {
 			Sfx.play("EarthUlt", s.b, 0.55); Sfx.play("Quake", s.b, 0.6); Sfx.play(k.sound.crack, s.b, 0.5); Sfx.play("slam", s.b, 0.5); Fx.kick(1.8)
 			-- It stands where they stood for a moment, then it is only stones, and there they are.
 			Tempo.after(0.24, function()
-				if s.bag.rock then s.bag.rock.shatter(V(0, 4, 0), 52, s.b.Y); s.bag.rock = nil end
+				if s.bag.rock then s.bag.rock.shatter(V(0, 4, 0), 42, s.b.Y); s.bag.rock = nil end
 				for i = 1, 4 do
 					local a = CFrame.new(s.b) * CFrame.Angles(0, i * math.pi / 2 + 0.6, 0)
 					Stone.shards(k, (a * CFrame.new(0, 6 + i * 3, -7)).Position, a.LookVector + V(0, 0.5, 0), 5, 50, 0.5, 3, s.b.Y)

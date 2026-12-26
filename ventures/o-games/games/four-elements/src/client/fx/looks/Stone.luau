@@ -16,6 +16,7 @@ local Stone = {}
 local V, rnd, UPWARD, FLAT = Vector3.new, math.random, Grand.UPWARD, Vector3.new(1, 0, 1)
 local TAU = math.pi * 2
 Stone.FLAT = FLAT
+local AWAY = CFrame.new(0, -200, 0) -- where a piece waits, out of sight, until it is put in its place
 
 local folder = workspace:FindFirstChild("Forms") :: Folder
 if not folder then
@@ -38,13 +39,14 @@ function Stone.color(look: Look): Color3 return look.ink[3]:Lerp(look.ink[4], rn
 function Stone.block(look: Look, size: Vector3): Part
 	local p = Grand.part(size, Stone.color(look), if rnd() < 0.3 then Enum.Material.Basalt else Enum.Material.Slate)
 	p.CastShadow = Quality.at(3)
+	p.CFrame = AWAY
 	p.Parent = folder
 	return p
 end
 local function corner(size: Vector3, color: Color3): BasePart
 	local p = Instance.new("CornerWedgePart")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
-	p.Size, p.Color, p.Material = size, color, Enum.Material.Slate
+	p.Size, p.Color, p.Material, p.CFrame = size, color, Enum.Material.Slate, AWAY
 	p.Parent = folder
 	return p
 end
@@ -249,13 +251,12 @@ function Stone.dent(look: Look, foot: Vector3, dir: Vector3, size: number)
 	Stone.shards(look, foot + V(0, 0.5, 0), Vector3.yAxis, 4 + size, 20 + size * 3, 0.7, 0.8, foot.Y)
 end
 -- Both bodies give way along the blow and slide back a little: a guard that held.
-function Stone.both(by: Model, foe: Model, dir: Vector3, back: number, away: number, busy: () -> boolean)
+function Stone.both(by: Model, foe: Model, dir: Vector3, back: number, away: number, busy: (Model?) -> boolean)
 	Tempo.run(0.62, function(k)
-		if busy() then return end
 		local far = if k < 0.35 then out(k / 0.35) else 1 - Stone.smooth((k - 0.35) / 0.65)
-		Anim.offset(by, dir * -back * far)
-		Anim.offset(foe, dir * away * far)
-	end, function() if not busy() then Anim.offset(by, Vector3.zero); Anim.offset(foe, Vector3.zero) end end)
+		if not busy(by) then Anim.offset(by, dir * -back * far) end
+		if not busy(foe) then Anim.offset(foe, dir * away * far) end
+	end, function() for _, m in { by, foe } do if not busy(m) then Anim.offset(m, Vector3.zero) end end end)
 end
 -- The body nearest to a spot on the floor, other than `not_`.
 function Stone.near(at: Vector3, reach: number, not_: Model): Model?
@@ -269,8 +270,9 @@ function Stone.near(at: Vector3, reach: number, not_: Model): Model?
 end
 
 -- Any larger body of rock put together from blocks: { size, place, turf? }. `set` puts it somewhere,
--- `shatter` throws its pieces apart along `v`.
-export type Mass = { set: (CFrame) -> (), shatter: (Vector3, number, number) -> (), stop: () -> () }
+-- `shatter` throws its pieces apart along `v`. With `show`, pieces between the lens and that point turn
+-- to glass: an onlooker may stand on any side.
+export type Mass = { set: (CFrame, Vector3?) -> (), shatter: (Vector3, number, number) -> (), stop: () -> () }
 function Stone.mass(look: Look, blocks: { { any } }, floor: Vector3): Mass
 	local ground, made = Scars.ground(floor)
 	local set: { { p: BasePart, cf: CFrame } } = {}
@@ -281,7 +283,19 @@ function Stone.mass(look: Look, blocks: { { any } }, floor: Vector3): Mass
 	end
 	local live = true
 	return {
-		set = function(cf: CFrame) if live then for _, s in set do s.p.CFrame = cf * s.cf; shy(s.p, 7) end end end,
+		set = function(cf: CFrame, show: Vector3?)
+			if not live then return end
+			local eye = workspace.CurrentCamera.CFrame.Position
+			local line = if show then show - eye else Vector3.zero
+			for _, s in set do
+				s.p.CFrame = cf * s.cf
+				shy(s.p, 7)
+				if show then
+					local k = (s.p.Position - eye):Dot(line) / math.max(1, line:Dot(line))
+					if k > 0 and k < 0.96 and (s.p.Position - eye - line * k).Magnitude < s.p.Size.Magnitude * 0.6 + 2 then s.p.LocalTransparencyModifier = math.max(s.p.LocalTransparencyModifier, 0.82) end
+				end
+			end
+		end,
 		shatter = function(v: Vector3, force: number, y: number)
 			if not live then return end
 			live = false
@@ -349,13 +363,14 @@ function Stone.hill(look: Look, floor: Vector3, size: number): Mass
 		local l = size * (0.22 + rnd() * 0.3)
 		local a = CFrame.Angles(0, i * 0.7 + rnd() * 0.4, 0) * CFrame.new(0, -size * (0.1 + rnd() * 0.2), -size * (0.3 + rnd() * 0.1)) * CFrame.Angles(0.35 - rnd() * 0.6, 0, (rnd() - 0.5) * 0.6)
 		local root = Grand.part(V(0.35, l, 0.35), Color3.fromRGB(150, 112, 76), Enum.Material.Wood)
-		root.Parent = folder
+		root.CFrame, root.Parent = AWAY, folder
 		table.insert(more, { p = root, cf = a * CFrame.new(0, -l / 2, 0) })
 	end
 	for i = 1, Quality.n(4) do
 		local a = CFrame.Angles(0, i * 1.7, 0) * CFrame.new(0, size * 0.4, -size * (0.1 + rnd() * 0.24))
 		local trunk = Grand.part(V(0.7, size * 0.18, 0.7), Color3.fromRGB(104, 76, 54), Enum.Material.Wood)
 		local crown = Grand.part(Vector3.one * size * 0.16, Color3.fromRGB(86, 132, 60), Enum.Material.Grass, Enum.PartType.Ball)
+		trunk.CFrame, crown.CFrame = AWAY, AWAY
 		trunk.Parent, crown.Parent = folder, folder
 		table.insert(more, { p = trunk, cf = a * CFrame.new(0, size * 0.09, 0) })
 		table.insert(more, { p = crown, cf = a * CFrame.new(0, size * 0.22, 0) })

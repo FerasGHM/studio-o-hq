@@ -567,7 +567,8 @@ return function(_: any)
 			local look = of(model)
 			local foot = V(root.Position.X, under(root), root.Position.Z)
 			local near = Players.LocalPlayer.Character
-			local mine = yours(model) or (near and (near:GetPivot().Position - root.Position).Magnitude < 26)
+			-- In a duel the close-up is for both; in a larger fight only for the one who does it.
+			local mine = yours(model) or (#Anim.bodies() <= 2 and near and (near:GetPivot().Position - root.Position).Magnitude < 26)
 			Sfx.play(look.sound.inhale, root.Position, 0.7)
 			Stone.loosen(look, foot, 9, 16, 5, time)
 			Tempo.after(time * 0.26, function()
@@ -584,12 +585,18 @@ return function(_: any)
 			end
 		end
 	end
+	-- On an onlooker's screen a hit does not sweep these away as it does for the two in the scene, so
+	-- each waits a moment for the scene of the one who struck, and gives way to it whenever it begins.
+	local function nobody(c: any, fn: () -> ())
+		Tempo.after(0.08, function() if not Cine.active(c.model) then fn() end end)
+	end
 	LOOK.Upheaval = function(c)
 		local look = of(c.model)
-		Tempo.after(0.09, function()
+		nobody(c, function()
 			drum(look, c.foot, 20, 5)
 			for i = 1, 2 do
 				Tempo.after(i * 0.07, function()
+					if Cine.active(c.model) then return end
 					local list = {}
 					for j = 1, 4 do
 						local a = j / 4 * math.pi * 2 + i * 0.8
@@ -607,34 +614,47 @@ return function(_: any)
 		-- It stands beside him, not between him and his own camera.
 		local side = c.foot * CFrame.new(10, 0, 0)
 		local place = facing(side.Position, (c.foot * CFrame.new(0, 0, -13)).Position - side.Position)
-		local g = Stone.giant(look, place.Position, 1.7)
 		local at = c.foot * CFrame.new(0, 0, -13)
-		local struck = false
-		Tempo.run(1, function(k)
-			local up, hit = Stone.out(math.min(1, k * 5)), Stone.part(k, 0.2, 0.3) ^ 2
-			g.pose(place * CFrame.Angles(0.12 * up - 0.5 * hit, 0, 0), V(-1.4, 11 - 10 * hit, -1 - 8 * hit), V(1.4, 11 - 10 * hit, -1 - 8 * hit), up)
-			if hit >= 1 and not struck then
-				struck = true
-				drum(look, at, 11, 5)
-				Sfx.play("slam", at.Position, 0.65)
-				if yours(c.model) then Fx.kick(1.2) end
-			end
-		end, function()
-			g.crumble(c.cf.LookVector * 8, c.foot.Position.Y)
-			Stone.puff(look, place.Position + V(0, 4, 0), 12, 5, 24)
-			Sfx.play("crumble", place.Position)
+		nobody(c, function()
+			local g = Stone.giant(look, place.Position, 1.7)
+			local struck, gone = false, false
+			Tempo.run(1, function(k)
+				if gone then return end
+				if Cine.active(c.model) then gone = true; g.stop(); return end
+				local up, hit = Stone.out(math.min(1, k * 6)), Stone.part(k, 0.13, 0.22) ^ 2
+				g.pose(place * CFrame.Angles(0.12 * up - 0.5 * hit, 0, 0), V(-1.4, 11 - 10 * hit, -1 - 8 * hit), V(1.4, 11 - 10 * hit, -1 - 8 * hit), up)
+				if hit >= 1 and not struck then
+					struck = true
+					drum(look, at, 11, 5)
+					Sfx.play("slam", at.Position, 0.65)
+					if yours(c.model) then Fx.kick(1.2) end
+				end
+			end, function()
+				if gone then return end
+				g.crumble(c.cf.LookVector * 8, c.foot.Position.Y)
+				Stone.puff(look, place.Position + V(0, 4, 0), 12, 5, 24)
+				Sfx.play("crumble", place.Position)
+			end)
 		end)
 	end
 	LOOK.Mountainfall = function(c)
 		local look = of(c.model)
 		local at = c.foot * CFrame.new(0, 0, -18)
-		local rock = Stone.hill(look, at.Position, 13)
-		Tempo.run(0.3, function(k) rock.set(at * CFrame.new(0, 48 - 42 * k * k, 0) * CFrame.Angles(k * 0.2, k, 0)) end, function()
-			rock.shatter(V(0, 8, 0), 44, at.Position.Y)
-			drum(look, at, 14, 6)
-			Stone.shards(look, at.Position + V(0, 4, 0), UP, 10, 60, 0.9, 2, at.Position.Y)
-			Sfx.play("slam", at.Position, 0.6)
-			if yours(c.model) then Fx.kick(1.3) end
+		nobody(c, function()
+			local rock = Stone.hill(look, at.Position, 13)
+			local gone = false
+			Tempo.run(0.22, function(k)
+				if gone then return end
+				if Cine.active(c.model) then gone = true; rock.stop(); return end
+				rock.set(at * CFrame.new(0, 48 - 42 * k * k, 0) * CFrame.Angles(k * 0.2, k, 0))
+			end, function()
+				if gone then return end
+				rock.shatter(V(0, 8, 0), 44, at.Position.Y)
+				drum(look, at, 14, 6)
+				Stone.shards(look, at.Position + V(0, 4, 0), UP, 10, 60, 0.9, 2, at.Position.Y)
+				Sfx.play("slam", at.Position, 0.6)
+				if yours(c.model) then Fx.kick(1.3) end
+			end)
 		end)
 	end
 
