@@ -37,6 +37,7 @@ C.that("players may leave", #last(w, P[1], "score").rows <= 9, #last(w, P[1], "s
 C.that("eight minutes, then the podium", w.run(500, function() return count(w, P[1], "end") > 0 end))
 local r = last(w, P[1], "end")
 C.that("a podium of three", #r.top == 3 and #r.rows >= 6, #r.rows)
+C.that("the place is reported for the save", w.results[P[1]].r.place == r.place and r.place > 0 and w.results[P[1]].r.draw == nil, r.place)
 C.that("it pays", r.paid.essence > 0, r.paid.essence)
 w.run(4)
 C.that("the points are on screen", #w.words() > 10, table.concat(w.words(), " | "))

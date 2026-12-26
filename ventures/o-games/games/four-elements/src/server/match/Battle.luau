@@ -484,6 +484,7 @@ function Battle.pay(self: any, s: Seat, winner: number, left: boolean, why: stri
 		mode = self.mode.id, source = self.spec.source, won = won, left = left, seconds = line.seconds, rivals = {}, friend = s.friend == true,
 		kos = line.stats.kos or 0, hitMinutes = Tally.count(line.minutes), stats = line.stats, landed = line.landed, setsLanded = Tally.count(line.sets), used = {},
 		partial = if rows and (s.joined or 0) > 5 then true else nil,
+		draw = if not left and not rows and winner == 0 then true else nil, place = if rows and place > 0 then place else nil,
 	}
 	for _, o in self.seats do
 		if o.team ~= s.team then
