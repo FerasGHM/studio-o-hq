@@ -50,3 +50,18 @@ Suggested: start every shot from where the camera is now; let `contact` only zoo
 | N4 | The attacker sees the victim react up to 0.3 s after the blow lands | Travel time; the attacker's own screen could play the hit at once and wait for the server only for health | 66 | 5000, 4, 1, 120.32 |
 
 To check in Studio: the space bar still jumps while stunned or lying (JumpPower stays 58); a raised Bulwark wall inside a victim.
+
+## State after the night of 26 December, and what came later
+
+Fixed and confirmed by the same 80 fights: A2 to A6, A9 to A12, C1 to C4, N1 to N3. A1 is solved by the element
+branches' own poses, A7 by eddc9fa (an act may shape its victim up to 0.6 s after contact), A8 by half (a lead waits
+0.8 s). N4 stays on purpose.
+
+| # | What a player sees | Cause | State |
+|---|---|---|---|
+| R1 | A blow is drawn right through an opponent and nothing answers (the "pillar going through the player") | The rules are right: the opponent is safe just then (casting an ultimate, dashing, standing up), or a raised wall takes the blow. Nobody was told | events `safe` and `wallhit` (dd71424), drawn since cd83dfd |
+| C5 | The view crosses the arena in 0.1 s when an opponent runs past, or when an ultimate starts | `Camera.fight` had no top speed, `Director.orbit` started on the far side, `Director.fit` had no top speed | 3f79cfe: 2.1 to 0.5 a fight |
+| C6 | With the elements' new looks: a special shot every 2.3 s, a cut to the other side every 7 s | Shots stand on `side` of the attacker's direction; if that is the opponent, it is the other side | proposal calm-shots.diff: 9.2 to 3.1 cuts a fight, the rest are ultimates |
+| A13 | A body hit in the middle of a throw snaps up to 6 studs | `react` pins it where that throw would end, not where it is drawn | same proposal |
+| A14 | A body slides at over 48 studs/s with no pose | The dash or rush has played out before the late body sets off | 3f79cfe |
+

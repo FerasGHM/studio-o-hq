@@ -10,6 +10,7 @@ The judge knows what each move must visibly do and compares it with every screen
 | The same on every core | `tests/hits/batch.sh <folder> <first seed> <per core> [seconds] [kind]` |
 | One move in tiny steps of distance, angle and height | `tests/hits/trials.sh <folder> <first seed> <per core> [move]` |
 | One moment, picture by picture | `lune run tests/hits/look.luau fight <seed> - <screen> <fighter> <from> <to>` |
+| The same moment on the server: places, states, protection, walls | `lune run tests/hits/rules.luau <seed> - <from> <to> <fighter> [fighter…]` |
 | What each move must do | `EXPECT.md`, made by `lune run tests/hits/table.luau` |
 | What was found, by cause and owner | `CAUSES.md` |
 
