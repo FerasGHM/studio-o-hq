@@ -23,7 +23,7 @@ local Lobby = {}
 local WAIT = 12 -- seconds to wait for the move to the prologue before opening the lobby instead
 
 Lobby.Screens = {
-	menu = require(screens.Menu), play = require(screens.Play), sets = require(screens.Sets), skills = require(screens.Skills), story = require(screens.Story),
+	menu = require(screens.Menu), play = require(screens.Play), sets = require(screens.Sets), test = require(screens.Sets), skills = require(screens.Skills), story = require(screens.Story),
 	guardians = require(screens.Guardians), quests = require(screens.Quests), profile = require(screens.Profile), settings = Settings,
 	party = require(screens.Party), emotes = Emotes, pick = Pick,
 } :: { [string]: any }

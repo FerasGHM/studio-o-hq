@@ -1,5 +1,6 @@
 --!strict
 -- The Set Table: the one or two sets a player fights with. Tap a skill to take it or leave it.
+-- In the private test version it also edits the tester's two free sets, with everything open.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Skills = require(Shared.content.Skills)
 local Names = require(Shared.content.Strings.Economy)
@@ -9,7 +10,9 @@ local Ui = require(script.Parent.Parent.Parent.common.Ui)
 local Panel = require(script.Parent.Parent.Panel)
 local Sets = {}
 local say = Panel.say
+local ELEMENTS = { "Fire", "Water", "Earth", "Air" }
 local slot = 1
+local tab: string? = nil -- the element shown while everything is open
 local names: { string } = {}
 for key in Names do
 	local n = string.match(key, "^set%.(.+)$")
@@ -20,12 +23,17 @@ table.sort(names)
 local function current(d: any): any
 	return d.sets[slot] or { skills = {}, ult = d.sets[1].ult, lead = d.start, name = "" }
 end
+-- The free sets, looked at like a save that owns everything; nil outside the test version or while switched off.
+local function free(d: any): any
+	if not (d.tester and d.tester.on) then return nil end
+	return { elements = ELEMENTS, slots = 2, sets = d.tester.sets, start = d.start, free = true }
+end
 local function store(set: any)
 	if #set.skills == 0 then Panel.tell(say("needSkill")); return end
 	local lead = false
 	for _, id in set.skills do if Skills.ById[id].element == set.lead then lead = true end end
 	if not lead then set.lead = Skills.ById[set.skills[1]].element end
-	Save.call("setSave", slot, { skills = set.skills, ult = if set.ult ~= "" then set.ult else nil, lead = set.lead, name = if set.name ~= "" then set.name else nil })
+	Save.call(if free(Save.data()) then "testSave" else "setSave", slot, { skills = set.skills, ult = if set.ult ~= "" then set.ult else nil, lead = set.lead, name = if set.name ~= "" then set.name else nil })
 	Panel.redraw()
 end
 function Sets.name(set: any, n: number): string
@@ -33,7 +41,7 @@ function Sets.name(set: any, n: number): string
 end
 
 function Sets.draw(body: Frame)
-	local d = Save.data()
+	local d = free(Save.data()) or Save.data()
 	slot = math.min(slot, d.slots)
 	local set = current(d)
 	local function edit(change: (any) -> ())
@@ -72,13 +80,29 @@ function Sets.draw(body: Frame)
 		edit(function(s) s.lead = leads[n % #leads + 1] end)
 	end, true)
 	lead.Position, lead.TextSize, lead.TextWrapped = UDim2.fromOffset(0, 368), 16, true
-	local rename = Panel.button(left, say("rename"), Ui.PAPER, 146, 54, function()
-		local n = table.find(names, set.name) or 0
-		edit(function(s) s.name = names[n % #names + 1] end)
-	end, true)
-	rename.Position, rename.TextSize = UDim2.fromOffset(154, 368), 16
+	if d.free then
+		local back = Panel.button(left, say("testOff"), Ui.PAPER, 146, 54, function() Save.call("test", false); Panel.close() end, true)
+		back.Name, back.Position, back.TextSize, back.TextWrapped = "TestOff", UDim2.fromOffset(154, 368), 16, true
+	else
+		local rename = Panel.button(left, say("rename"), Ui.PAPER, 146, 54, function()
+			local n = table.find(names, set.name) or 0
+			edit(function(s) s.name = names[n % #names + 1] end)
+		end, true)
+		rename.Position, rename.TextSize = UDim2.fromOffset(154, 368), 16
+	end
 
-	local list = Panel.scroll(body, UDim2.fromOffset(196, 116), 10, { Position = UDim2.fromOffset(318, 0), Size = UDim2.new(1, -318, 1, 0) })
+	local top = 0
+	local shown = d.elements
+	if d.free then
+		local e = tab or set.lead
+		top, shown = 64, { e }
+		local tabs = Panel.row(body, 54, 8, { Position = UDim2.fromOffset(321, 0), Size = UDim2.new(1, -321, 0, 54) })
+		for i, x in ELEMENTS do
+			local b = Panel.button(tabs, x, Ui.TINT[x], 150, 54, function() tab = x; Panel.redraw() end, x ~= e)
+			b.Name, b.LayoutOrder = "Tab_" .. x, i
+		end
+	end
+	local list = Panel.scroll(body, UDim2.fromOffset(196, 116), 10, { Position = UDim2.fromOffset(318, top), Size = UDim2.new(1, -318, 1, -top) })
 	local order = 0
 	local function item(it: any, on: boolean, ult: boolean)
 		order += 1
@@ -91,12 +115,19 @@ function Sets.draw(body: Frame)
 			end)
 		end)
 		c.Name, c.LayoutOrder = it.id, order
+		if on and d.free then Panel.tick(c, Panel.GO, 26, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6) }) end
 		Panel.heading(c, it.name, 19, tint, { Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -24, 0, 24) })
 		Panel.words(c, if ult then say("ultimate") .. ". " .. it.says else it.says, 16, Ui.PAPER, { Position = UDim2.fromOffset(12, 34), Size = UDim2.new(1, -24, 0, 78) })
 	end
-	for _, e in d.elements do
-		for _, s in Skills.List do if s.element == e and d.skills[s.id] then item(s, table.find(set.skills, s.id) ~= nil, false) end end
-		for _, u in Skills.Ultimates do if u.element == e and d.ults[u.id] then item(u, set.ult == u.id, true) end end
+	for _, e in shown do
+		for _, s in Skills.List do if s.element == e and (d.free or d.skills[s.id]) then item(s, table.find(set.skills, s.id) ~= nil, false) end end
+		for _, u in Skills.Ultimates do if u.element == e and (d.free or d.ults[u.id]) then item(u, set.ult == u.id, true) end end
 	end
+end
+-- The test version's button in the lobby: everything open, at once.
+function Sets.openAll()
+	tab = nil
+	if not free(Save.data()) then Save.call("test", true) end
+	if free(Save.data()) then Panel.open("test") end
 end
 return Sets

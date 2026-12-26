@@ -12,6 +12,7 @@ local Economy = require(Shared.economy.Economy)
 local Net = require(Shared.api.Net)
 local Profile = require(Shared.economy.Profile)
 local Rewards = require(Shared.economy.Rewards)
+local Testing = require(Shared.content.Testing)
 local Types = require(Shared.api.Types)
 local Analytics = require(script.Parent.Analytics)
 local Config = require(script.Parent.Config)
@@ -21,6 +22,7 @@ local Data = {}
 local LOAD_LIMIT = 50 -- seconds before the player goes in without their save; a crashed server's lock takes 40 to clear
 local store = ProfileStore.New("player_v3", {})
 if RunService:IsStudio() then store = store.Mock end -- tests in Studio never touch real saves
+Testing.start(game.GameId, RunService:IsStudio())
 local SAVE_GAP = 10 -- seconds between two saves of one player outside the autosave; Roblox slows down anything under 6
 type Slot = { session: any, data: Types.Profile?, safe: boolean, saved: number, due: boolean }
 local cache: { [Player]: Slot } = {}

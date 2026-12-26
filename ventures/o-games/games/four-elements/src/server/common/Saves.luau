@@ -32,6 +32,15 @@ function Saves.start(inFight: (Player) -> boolean)
 		if not inFight(p) and Data.get(p) then Data.change(p, function(d) return Economy.saveSet(d, slot, set) end) end
 		return Data.view(p)
 	end)
+	-- The private test version; Profile refuses both anywhere else.
+	Actions.on("test", function(p, on)
+		if not inFight(p) and Data.get(p) then Data.change(p, function(d) return Profile.test(d, on) end) end
+		return Data.view(p)
+	end)
+	Actions.on("testSave", function(p, slot, set)
+		if not inFight(p) and Data.get(p) then Data.change(p, function(d) return Profile.testSave(d, slot, set) end) end
+		return Data.view(p)
+	end)
 	Actions.on("setting", function(p, key, value)
 		if SETTINGS[key] ~= type(value) or not Data.get(p) then return false end
 		Data.change(p, function(d) d.settings[key] = value end)

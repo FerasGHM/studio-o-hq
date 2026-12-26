@@ -41,6 +41,8 @@ Remotes.Actions = {
 	choose = { owner = "economy", args = { ELEMENT, Check.maybe(Check.list(ID, 2)), Check.maybe(ID) }, says = "first element, 2 basic skills, 1 basic ultimate -> View" },
 	buy = { owner = "economy", args = { ID, Check.maybe(Check.list(ID, 2)) }, says = "item id, the 2 basic skills when it is an element -> View" },
 	setSave = { owner = "economy", args = { SLOT, Check.shape({ skills = Check.list(ID, 3), ult = Check.maybe(ID), lead = ELEMENT, name = Check.maybe(Check.text(24)) }) }, says = "set number, set -> View" },
+	test = { owner = "economy", args = { Check.bool }, says = "private test version: fight with everything open, or with the own sets again -> View" },
+	testSave = { owner = "economy", args = { SLOT, Check.shape({ skills = Check.list(ID, 3), ult = Check.maybe(ID), lead = ELEMENT, name = Check.maybe(Check.text(24)) }) }, says = "private test version: set number, a set of any skills and ultimate -> View" },
 	setting = { owner = "economy", args = { Check.text(24), Check.any(Check.bool, Check.number(0, 10)) }, says = "key, value -> true" },
 	play = { owner = "queue", args = { MODE }, says = "join Quick Match -> true" },
 	cancel = { owner = "queue", args = {}, says = "leave the queue -> true" },
