@@ -33,11 +33,9 @@ local V, rnd, UPWARD, PI = Vector3.new, math.random, Grand.UPWARD, math.pi
 local UP, FLAT = Vector3.yAxis, V(1, 0, 1)
 
 local function yours(m: Model): boolean return Players.LocalPlayer.Character == m end
--- How far ahead a move comes down: on the nearest enemy in front if one stands closer than its usual
--- spot, the same as the rules do it. `told` is the rules' own answer when the caller has it; without
--- it every other body counts, which is the same thing in a fight of two.
-local function landing(id: string, model: Model, dir: Vector3, told: number?): number
-	if told then return told end
+-- For a wind-up: how far ahead the move will come down if nobody moves. A wind-up is not told who is
+-- an enemy, so every other body counts; the blow itself goes by what the rules say (c.ahead).
+local function landing(id: string, model: Model, dir: Vector3): number
 	local m = Moves.ById[id]
 	local at, foes = model:GetPivot().Position, {}
 	for _, o in Anim.bodies() do
@@ -637,7 +635,7 @@ return function(Epic: any)
 	end
 	LOOK.Geyser = function(c)
 		local look = Palette.of("Water", c.model)
-		local at = (c.foot * CFrame.new(0, 0, -landing("Geyser", c.model, c.cf.LookVector, c.ahead))).Position
+		local at = (c.foot * CFrame.new(0, 0, -(c.ahead or Moves.ById.Geyser.shape.range))).Position
 		-- With somebody on it, the head of the jet stays under their back.
 		local before = riders[c.model]
 		if before and Anim.acting(before) ~= "GeyserTossed" then riders[c.model] = nil end -- one of an earlier jet
@@ -1038,7 +1036,7 @@ return function(Epic: any)
 	end
 	LOOK.Leviathan = function(c)
 		local look = Palette.of("Water", c.model)
-		local at = (c.foot * CFrame.new(0, 0, -landing("Leviathan", c.model, c.cf.LookVector, c.ahead))).Position
+		local at = (c.foot * CFrame.new(0, 0, -(c.ahead or Moves.ById.Leviathan.shape.range))).Position
 		crown(look, CFrame.new(at), 7, 9, 0.8, 1)
 		ripple(look, at, 20, 1.4, 0.6)
 		puddle(look, at, 6)
