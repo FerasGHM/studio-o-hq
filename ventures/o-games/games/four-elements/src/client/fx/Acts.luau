@@ -134,4 +134,8 @@ A.TempestCaught = {
 		T(1.92, "out", { 808, 0, 0 }, { 14, 0, 0 }, { 146, 54, 10, 0, -30 }, { 130, 62, 20, 0, -30 }, { 10, 22, 14, 0, -40 }, { 34, 22, 40, 0, -40 }, { 24, 14 }),
 	},
 }
+-- Each element keeps its own acts in acts/<Element>.luau; an act there replaces one of the same name above.
+for _, own in { require("./acts/Fire"), require("./acts/Water"), require("./acts/Earth"), require("./acts/Air") } do
+	for name, act in own :: { [string]: Act } do A[name] = act end
+end
 return Acts
