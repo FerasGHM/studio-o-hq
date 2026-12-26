@@ -1,12 +1,14 @@
 --!strict
 -- The fight camera: behind you, always framing the opponent, so thumbs never aim.
 -- Owner: animation and feel (stream 8). Director adds the special shots on top.
+local Anim = require(script.Parent.Anim)
 local Director = require(script.Parent.Director)
 local Quality = require(script.Parent.Quality)
 local Camera = {}
 local camPos: Vector3? = nil
 local lastFoe: BasePart?, lastAt: Vector3? = nil, nil
 local shift, shiftT = Vector3.zero, 1
+local lastMe: Vector3? = nil
 local aim: Vector3? = nil -- the direction the view is built on; it follows the true one
 
 -- Behind menus the camera circles the arena.
@@ -18,11 +20,15 @@ function Camera.idle(centre: Vector3)
 end
 -- right, top, shown: where the open part of the screen ends (Hud.clear). Returns the direction to the opponent.
 function Camera.fight(me: BasePart, foe: BasePart, origin: Vector3, dt: number, right: number, top: number, shown: boolean): Vector3
+	-- Put somewhere else (back after a knockout): cut there, a sweep across the arena reads as a fault.
+	if lastMe and (me.Position - lastMe).Magnitude > 20 then camPos, aim, lastFoe, lastAt = nil, nil, nil, nil end
+	lastMe = me.Position
 	-- A new opponent: the view turns to them over a third of a second instead of snapping round.
-	if lastFoe and lastFoe ~= foe and lastAt then shift, shiftT = lastAt - foe.Position, 0 end
+	if lastFoe and lastFoe ~= foe and lastAt then shift, shiftT = lastAt - foe.Position - Anim.ahead(foe.Parent :: Model?), 0 end
 	shiftT += dt
 	local k = math.clamp(shiftT / 0.32, 0, 1)
-	local foeAt = foe.Position + shift * (1 - k * k * (3 - 2 * k))
+	-- Look at the opponent where the screen draws them, not where a late body still is.
+	local foeAt = foe.Position + Anim.ahead(foe.Parent :: Model?) + shift * (1 - k * k * (3 - 2 * k))
 	lastFoe, lastAt = foe, foeAt
 	local flat = (foeAt - me.Position) * Vector3.new(1, 0, 1)
 	local dir = if flat.Magnitude > 0.5 then flat.Unit else me.CFrame.LookVector
