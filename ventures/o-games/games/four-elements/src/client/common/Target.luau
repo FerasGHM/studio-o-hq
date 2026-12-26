@@ -5,8 +5,11 @@
 local Target = {}
 export type Seen = { id: number, x: number, z: number, down: boolean } -- down: knocked out
 Target.KEEP, Target.TURN = 6, 9 -- studs in favour of the present one; studs against one behind you
+Target.NEW, Target.SETTLE = 16, 0.8 -- for the first seconds after a change the present one is favoured by more, so the view does not go back and forth in a crowd
 
-function Target.pick(list: { Seen }, x: number, z: number, dirX: number, dirZ: number, now: number?, lock: number?): number?
+-- since: seconds the present one has been faced.
+function Target.pick(list: { Seen }, x: number, z: number, dirX: number, dirZ: number, now: number?, lock: number?, since: number?): number?
+	local keep = if since and since < Target.SETTLE then Target.NEW else Target.KEEP
 	local best: number?, least = nil, math.huge
 	local fallen: number?, close = nil, math.huge
 	for _, o in list do
@@ -18,7 +21,7 @@ function Target.pick(list: { Seen }, x: number, z: number, dirX: number, dirZ: n
 		end
 		if o.id == lock then return o.id end
 		local ahead = if d > 0.1 then (dx * dirX + dz * dirZ) / d else 1
-		local cost = d + (1 - ahead) * Target.TURN - (if o.id == now then Target.KEEP else 0)
+		local cost = d + (1 - ahead) * Target.TURN - (if o.id == now then keep else 0)
 		if cost < least then best, least = o.id, cost end
 	end
 	return best or fallen

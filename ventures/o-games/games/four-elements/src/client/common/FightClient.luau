@@ -84,9 +84,10 @@ local function enemies(of: number): { Target.Seen }
 	end
 	return list
 end
+local faced = 0 -- when the present opponent was taken
 local function face(id: number?)
 	if id == target then return end
-	target = id
+	target, faced = id, os.clock()
 	local mine, foe = match.fighters[match.you], id and match.fighters[id]
 	if mine.model then Push.aim(mine.model, if foe then foe.model else nil) end
 	Hud.target(foe)
@@ -102,7 +103,7 @@ local function aim()
 		if hum and hum.MoveDirection.Magnitude > 0.3 then go = hum.MoveDirection end
 	end
 	if lock and (not match.fighters[lock] or dead(lock)) then lock = nil end
-	local id = Target.pick(enemies(who), me.Position.X, me.Position.Z, go.X, go.Z, target, lock)
+	local id = Target.pick(enemies(who), me.Position.X, me.Position.Z, go.X, go.Z, target, lock, os.clock() - faced)
 	if id and not match.mode then -- the story: far or fallen enemies let go of the view
 		local root = rootOf(id)
 		if not root or dead(id) or (root.Position - me.Position).Magnitude > REACH + (if target == id then 8 else 0) then id = nil end
