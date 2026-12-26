@@ -13,7 +13,11 @@ They also show red splashes on some hits. We do not copy that.
 
 ### The benchmark: one skill and one ultimate first
 Feras (26 Dec), after playing the current build: some skill animations are nice, some are bad, and overall they can be more epic. So no other move is animated until two moves reach the level of The Strongest Battlegrounds.
-- **The two moves:** one skill (Geyser) and one ultimate (Mountainfall). They change if Feras names moves he would rather see first.
+- **The two moves are Air's:** Gust Palm (skill) and Tempest (ultimate). Feras (26 Dec): all the Air animations are bad; Fire and Earth are sort of nice. The benchmark is set on the weakest element.
+- **By element, once the benchmark has passed:**
+  - **Air:** every move is redone from scratch. Wind is invisible, so it is shown through what it moves: dust and debris pulled along, the air bending the picture behind it, thin slicing arcs, cloth and grass whipping, fighters lifted and thrown.
+  - **Fire and Earth:** keep their style. They get the benchmark's body movement and impact.
+  - **Water:** Feras did not mention it, so it is treated as needing the same work as Fire and Earth at least, and judged against the benchmark like the rest.
 - **Each is made two ways, both in-house:**
   - **A, code poses rebuilt on animation principles:** anticipation before every hit, overshoot and settle after, key poses held, the whole body turning from the hips, eased timing in place of even timing, a distinct silhouette per move.
   - **B, Studio's video-to-animation** (`generate_animation_from_video`) from reference clips of real martial-arts movements, cleaned up and retimed in code.
