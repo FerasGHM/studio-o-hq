@@ -24,9 +24,11 @@ for _, t in { { "Fire", "strike", 4 }, { "Water", "Geyser", 11 }, { "Earth", "ul
 	C.that("try " .. t[1] .. " " .. t[2] .. (if t[4] then " in the air" else ""), said ~= nil and tonumber(string.match(said, "dmg +([%d%.]+)")) > 0, said)
 end
 -- A guard points at the attacker, also after the dummy has looked the other way.
-dev("dummy", "guard")
 dev("place", { -40, 0 })
-w.run(1)
+dev("spar", { 100, false })
+w.run(0.5)
+dev("dummy", "guard")
+w.run(0.5)
 local held = dev("try", { "Air", "GustPalm", 5 })
 local got = held and tonumber(string.match(held, "dmg +([%d%.]+)"))
 C.that("a guarding dummy blocks", got ~= nil and got < 3, held)

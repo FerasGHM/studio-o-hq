@@ -327,8 +327,6 @@ function World.new(options)
 	function methods.Pause(o) raw(o).playing = false end
 	function methods.Stop(o) raw(o).playing = false end
 	function methods.Emit() end
-	-- Nothing is solid here: a ray never hits, and what asks for the floor falls back to its own answer.
-	function methods.Raycast(_o) return nil end
 	function methods.Clear(o) if raw(o).class.name == "Terrain" then table.clear(w.terrain) end end
 	-- Humanoids
 	function methods.Move(o, v) raw(o).props.MoveDirection = v end
