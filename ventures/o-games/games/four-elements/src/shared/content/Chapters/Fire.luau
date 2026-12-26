@@ -260,6 +260,8 @@ local function mentor(stage: any)
 end
 -- The hammer never stays with a smith who is beaten.
 local function hammer(stage: any)
+	-- Said again now and then: a player's screen may only just have made the bodies.
+	if stage.t >= (stage.data.told or 0) then stage.data.told = stage.t + 1; stage:say("hammer", { to = stage.data.hammer }) end
 	for _, b in stage.bosses do if b.f.state ~= "dead" and b.def.id == stage.data.hammer then return end end
 	for _, b in stage.bosses do if b.f.state ~= "dead" then Parts.pass(b, b); return end end
 end
@@ -295,7 +297,14 @@ local function chimney(): any
 	for i = 1, 4 do t:slab(8, 8, { gap = 7, up = 3, crumble = 0.9, side = if i % 2 == 0 then 4 else -4 }) end
 	t:slab(12, 12, { gap = 6, up = 2, look = "stone", safe = true }):turn("south")
 	t:slab(8, 8, { gap = 7, up = 3, crumble = 0.8 }):slab(8, 8, { gap = 7, up = 3, crumble = 0.8 }):slab(8, 8, { gap = 7, up = 3, crumble = 0.8 })
-	t:slab(12, 12, { gap = 6, up = 2, look = "stone", safe = true }):turn("west")
+	t:slab(12, 12, { gap = 6, up = 2, look = "stone", safe = true })
+	-- Once more round, narrower: beams, and ledges that give way sooner.
+	t:slab(18, 4, { gap = 6, up = 1, look = "dark" }):slab(9, 9, { gap = 6, up = 2 }):turn("west")
+	for i = 1, 3 do t:slab(8, 8, { gap = 8, up = 3, crumble = 0.8, side = if i % 2 == 0 then 4 else -4 }) end
+	t:slab(12, 12, { gap = 7, up = 2, look = "stone", safe = true })
+	t:slab(20, 4, { gap = 6, look = "dark" }):slab(10, 10, { gap = 6, up = 2, look = "stone", safe = true }):turn("north")
+	t:slab(8, 8, { gap = 8, up = 3, crumble = 0.7 }):slab(8, 8, { gap = 8, up = 3, crumble = 0.7 })
+	t:slab(12, 12, { gap = 7, up = 2, look = "stone", safe = true }):turn("east")
 	t:slab(40, 40, { gap = 5, up = 1, look = "stone", safe = true })
 	local floor1 = t.last
 	local r1, s1 = t:cut()
@@ -308,31 +317,39 @@ local function chimney(): any
 	t:slab(12, 9, { gap = 1, look = "stone", safe = true }):slab(8, 8, { gap = 8, crumble = 0.9 }):slab(8, 8, { gap = 8, crumble = 0.9 }):slab(10, 10, { gap = 7, look = "iron" })
 	table.insert(lifts, t:lift(28)); t:turn("south")
 	t:slab(12, 9, { gap = 1, look = "stone", safe = true }):slab(8, 8, { gap = 8, up = 2 })
-	t:slab(12, 12, { gap = 7, look = "stone", safe = true }):turn("west")
+	t:slab(12, 12, { gap = 7, look = "stone", safe = true })
+	-- Two draughts close together, with nothing solid between them.
+	t:slab(8, 8, { gap = 8, up = 2, crumble = 0.9 }):slab(10, 10, { gap = 8, look = "iron" })
+	table.insert(lifts, t:lift(26)); t:turn("west")
+	t:slab(8, 8, { gap = 2, crumble = 1 }):slab(8, 8, { gap = 8, up = 2, crumble = 0.9 }):slab(10, 10, { gap = 8, look = "iron" })
+	table.insert(lifts, t:lift(30)); t:turn("north")
+	t:slab(12, 12, { gap = 1, look = "stone", safe = true })
 	t:slab(40, 44, { gap = 5, up = 1, look = "stone", safe = true })
 	local floor2 = t.last
 	local r2, s2 = t:cut()
 	-- Hanging coal buckets, embers, and the last draught out of the crater.
 	local last = {}
-	t:turn("south")
-	t:slab(10, 10, { gap = 6, up = 2, look = "stone" }):turn("west")
-	t:slab(8, 8, { gap = 8, look = "iron", move = { z = -10, time = 6 } }):slab(8, 8, { gap = 8, up = 2, look = "iron", move = { y = 6, time = 5 } })
-	t:slab(12, 12, { gap = 8, up = 3, look = "stone", safe = true }):turn("north")
-	t:slab(8, 8, { gap = 7, up = 3, crumble = 0.8 }):slab(8, 8, { gap = 8, up = 1, look = "iron", move = { x = 10, time = 5 } }):slab(8, 8, { gap = 8, up = 3, crumble = 0.8 }):slab(8, 8, { gap = 7, up = 3, crumble = 0.8 })
-	t:slab(12, 12, { gap = 7, up = 2, look = "stone", safe = true }):turn("east")
-	t:slab(8, 8, { gap = 8, look = "iron", move = { z = 10, time = 5 } }):slab(8, 8, { gap = 8, up = 3, crumble = 0.7 }):slab(8, 8, { gap = 7, up = 3, crumble = 0.7 })
+	t:turn("west")
+	t:slab(10, 10, { gap = 6, up = 2, look = "stone" }):turn("north")
+	t:slab(8, 8, { gap = 8, look = "iron", move = { x = -10, time = 6 } }):slab(8, 8, { gap = 8, up = 2, look = "iron", move = { y = 6, time = 5 } })
+	t:slab(12, 12, { gap = 8, up = 3, look = "stone", safe = true }):turn("east")
+	t:slab(8, 8, { gap = 7, up = 3, crumble = 0.8 }):slab(8, 8, { gap = 8, up = 1, look = "iron", move = { z = 10, time = 5 } }):slab(8, 8, { gap = 8, up = 3, crumble = 0.8 }):slab(8, 8, { gap = 7, up = 3, crumble = 0.8 })
+	t:slab(12, 12, { gap = 7, up = 2, look = "stone", safe = true }):turn("south")
+	t:slab(8, 8, { gap = 8, look = "iron", move = { x = 10, time = 5 } }):slab(8, 8, { gap = 8, up = 3, crumble = 0.7 }):slab(8, 8, { gap = 7, up = 3, crumble = 0.7 })
 	t:slab(10, 10, { gap = 7, look = "iron", safe = true })
-	table.insert(last, t:lift(34)); t:turn("south")
-	t:slab(30, 26, { gap = 1, look = "stone", safe = true })
+	table.insert(last, t:lift(34)); t:turn("west")
+	t:slab(26, 30, { gap = 1, look = "stone", safe = true })
 	local rim = t.last
+	-- Whoever falls off the landing falls all the way, not onto a ledge of the climb below.
+	local function fallen(stage: any) for _, e in stage.foes do if e.f.y < floor1.y - 15 then e.f.hp, e.f.state = 0, "dead" end end end
 	local r3, s3 = t:cut()
 	return {
 		solids = t.solids, start = { { x = -36, y = 30, z = 42 }, { x = -32, y = 30, z = 42 } }, bottom = 14,
 		steps = {
 			{ objective = "story.Fire8.1", say = { "story.Fire8.a", "story.Fire8.b" }, hint = "story.Fire8.h1", flood = { from = 18, rate = 0 }, route = r1, spots = s1, reach = { x = floor1.x, y = floor1.y, z = floor1.z, r = 12 }, hazards = embers(5, 8) },
-			{ objective = "story.Fire8.2", say = { "story.Fire8.c" }, hint = "story.Fire8.h2", checkpoint = true, at = on(floor1), spawns = edges(floor1), waves = { { { kind = "Dancer", count = 2 } }, { { kind = "Thrower", count = 1 }, { kind = "Wisp", count = 2 }, { kind = "Dancer", count = 1 } } } },
-			{ objective = "story.Fire8.3", say = { "story.Fire8.d" }, hint = "story.Fire8.h3", checkpoint = true, at = on(floor1), flood = { from = 58, rate = 0 }, route = r2, spots = s2, lifts = lifts, reach = { x = floor2.x, y = floor2.y, z = floor2.z, r = 12 }, hazards = embers(5, 8) },
-			{ objective = "story.Fire8.4", say = { "story.Fire8.e" }, hint = "story.Fire8.h4", checkpoint = true, at = on(floor2), flood = { from = 140, rate = 0 }, route = r3, spots = s3, lifts = last, reach = { x = rim.x, y = rim.y, z = rim.z, r = 9 }, hazards = embers(2.6, 9), after = { "story.Fire8.f", "story.Fire8.g" } },
+			{ objective = "story.Fire8.2", say = { "story.Fire8.c" }, hint = "story.Fire8.h2", checkpoint = true, at = on(floor1), flood = { from = floor1.y - 15, rate = 0 }, spawns = edges(floor1), each = fallen, waves = { { { kind = "Dancer", count = 2 } }, { { kind = "Thrower", count = 1 }, { kind = "Wisp", count = 2 }, { kind = "Dancer", count = 1 } } } },
+			{ objective = "story.Fire8.3", say = { "story.Fire8.d" }, hint = "story.Fire8.h3", checkpoint = true, at = on(floor1), flood = { from = floor1.y - 15, rate = 0 }, route = r2, spots = s2, lifts = lifts, reach = { x = floor2.x, y = floor2.y, z = floor2.z, r = 12 }, hazards = embers(5, 8) },
+			{ objective = "story.Fire8.4", say = { "story.Fire8.e" }, hint = "story.Fire8.h4", checkpoint = true, at = on(floor2), flood = { from = floor2.y - 17, rate = 0 }, route = r3, spots = s3, lifts = last, reach = { x = rim.x, y = rim.y, z = rim.z, r = 9 }, hazards = embers(2.6, 9), after = { "story.Fire8.f", "story.Fire8.g" } },
 		},
 	}
 end
@@ -354,6 +371,16 @@ local function splash(stage: any, d: any)
 	if d.kind ~= "trough" or stage.data[d.id] and stage.t < stage.data[d.id] then return end
 	stage.data[d.id] = stage.t + 8 -- empty until it has filled up again
 	Parts.wet(stage, d.x * 0.68, d.z * 0.68, 14)
+end
+-- The water keeps running for a while, so that fire does not dry the place at once.
+local function running(stage: any)
+	for _, d in TROUGHS do
+		local full = stage.data[d.id]
+		if full and stage.t < full - 3 and stage.t >= (stage.data["run" .. d.id] or 0) then
+			stage.data["run" .. d.id] = stage.t + 0.5
+			Parts.wet(stage, d.x * 0.68, d.z * 0.68, 14)
+		end
+	end
 end
 local function puddle(stage: any, me: any): any
 	local best, d0 = nil, math.huge
@@ -411,8 +438,8 @@ return {
 	chapter(3, "midboss", "Kennels", "dusk", {
 		ground = stone, devices = TROUGHS, reward = { essence = 600, items = { "look:CinderTrail" } },
 		steps = {
-			{ objective = "story.Fire3.1", say = { "story.Fire3.a" }, hint = "story.Fire3.h0", used = splash, spawns = { { x = -44, z = -20 }, { x = 44, z = -20 }, { x = 0, z = -46 } }, waves = { { { kind = "Hound", count = 3 } }, { { kind = "Brawler", count = 1 }, { kind = "Hound", count = 3 } }, { { kind = "Warden", count = 1 }, { kind = "Hound", count = 2 }, { kind = "Thrower", count = 1 } } }, after = { "story.Fire3.b", "story.Fire3.c" } },
-			{ objective = "story.Fire3.2", boss = Parts.KennelMaster, used = splash, solve = lure, after = { "story.Fire3.d", "story.Fire3.e" } },
+			{ objective = "story.Fire3.1", say = { "story.Fire3.a" }, hint = "story.Fire3.h0", used = splash, spawns = { { x = -44, z = -20 }, { x = 44, z = -20 }, { x = 0, z = -46 } }, waves = { { { kind = "Hound", count = 3 } }, { { kind = "Brawler", count = 1 }, { kind = "Hound", count = 3 } }, { { kind = "Warden", count = 1 }, { kind = "Hound", count = 2 } } }, after = { "story.Fire3.b", "story.Fire3.c" } },
+			{ objective = "story.Fire3.2", boss = Parts.KennelMaster, used = splash, each = running, solve = lure, after = { "story.Fire3.d", "story.Fire3.e" } },
 		},
 	}),
 	chapter(4, "fight", "LanternBridge", "dusk", {
@@ -443,7 +470,7 @@ return {
 		},
 		steps = {
 			blowing(1, { objective = "story.Fire5.1", say = { "story.Fire5.a", "story.Fire5.b" }, hint = "story.Fire5.h1" }),
-			blowing(2, { objective = "story.Fire5.2", say = { "story.Fire5.c" }, hint = "story.Fire5.h2", spawns = { { x = -40, z = 0 }, { x = 40, z = 0 } }, stream = { of = { { kind = "Brawler" }, { kind = "Dancer" } }, alive = 2, every = 14, first = 6 } }),
+			blowing(2, { objective = "story.Fire5.2", say = { "story.Fire5.c" }, hint = "story.Fire5.h2", spawns = { { x = -40, z = 0 }, { x = 40, z = 0 } }, stream = { of = { { kind = "Brawler" }, { kind = "Dancer" } }, alive = 1, every = 16, first = 6 } }),
 			blowing(3, { objective = "story.Fire5.3", say = { "story.Fire5.d" }, hint = "story.Fire5.h3", spawns = { { x = -44, z = -30 }, { x = 44, z = -30 } }, stream = { of = { { kind = "Wisp" }, { kind = "Wisp" }, { kind = "Brawler" } }, alive = 2, every = 11, first = 8 }, after = { "story.Fire5.e", "story.Fire5.f" } }),
 		},
 	}),
@@ -461,7 +488,7 @@ return {
 			{ objective = "story.Fire7.3", say = { "story.Fire7.d" }, hint = "story.Fire7.h3", checkpoint = true, spawns = OVENS, each = scorch,
 				-- One cool plate, and the next is always beside it.
 				hazards = heat(2.6, 3.4, { { 1, 2, 3, 4, 6, 7, 8, 9 }, { 1, 2, 3, 4, 5, 7, 8, 9 }, { 1, 2, 3, 4, 5, 6, 7, 8 }, { 1, 2, 3, 4, 5, 6, 7, 9 }, { 1, 2, 3, 4, 5, 6, 8, 9 }, { 1, 2, 3, 5, 6, 7, 8, 9 }, { 2, 3, 4, 5, 6, 7, 8, 9 }, { 1, 3, 4, 5, 6, 7, 8, 9 } }),
-				waves = { { { kind = "Warden", count = 2 } }, { { kind = "Warden", count = 1 }, { kind = "Dancer", count = 2 } }, { { kind = "Warden", count = 3 } } }, after = { "story.Fire7.e", "story.Fire7.f" } },
+				waves = { { { kind = "Warden", count = 2 } }, { { kind = "Warden", count = 1 }, { kind = "Dancer", count = 1 } }, { { kind = "Warden", count = 1 }, { kind = "Brawler", count = 2 } } }, after = { "story.Fire7.e", "story.Fire7.f" } },
 		},
 	}),
 	chapter(8, "run", "Chimney", "evening", chimney()),

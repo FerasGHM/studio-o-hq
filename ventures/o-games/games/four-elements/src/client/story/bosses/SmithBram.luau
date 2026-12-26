@@ -55,6 +55,8 @@ local function make(id: string, broad: boolean): any
 			-- { to } = the smith who has the hammer now.
 			hammer = function(info: any, scene: any)
 				local mine = info.to == id
+				if mine == scene.data.armed then return end
+				scene.data.armed = mine
 				for i = 1, 4 do local p = scene.creature.named["Hammer" .. i]; if p then p.Transparency = if mine then 0 else 1 end end
 				if mine then local at = scene.at(); scene.burst(at.X, at.Y + 6, at.Z, "Fire", 5) end
 			end,

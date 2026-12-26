@@ -65,13 +65,16 @@ return {
 		},
 	},
 	on = {
-		-- { phase } = how much of its colour is back; 4 = all of it, awake.
-		colour = function(info: any, scene: any)
+		-- Every phase gives some of its colour back; beaten, it is all there again: awake.
+		boss = function(info: any, scene: any)
+			local phase = if info.mode == "dead" then 4 else info.phase
+			if phase == scene.data.coloured then return end
+			scene.data.coloured = phase
 			for _, p in scene.creature.parts do
 				local n = tonumber(string.match(p.Name, "^Coat(%d)$"))
-				if n and n < info.phase then p.Color = Color3.fromRGB(HUE[n][1], HUE[n][2], HUE[n][3]) end
+				if n and n < phase then p.Color = Color3.fromRGB(HUE[n][1], HUE[n][2], HUE[n][3]) end
 			end
-			if info.phase > 1 then local at = scene.at(); scene.burst(at.X, at.Y + 6, at.Z, "Fire", 14); scene.shake(0.8) end
+			if phase > 1 then local at = scene.at(); scene.burst(at.X, at.Y + 6, at.Z, "Fire", 14); scene.shake(0.8) end
 		end,
 	},
 }

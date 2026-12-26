@@ -49,9 +49,10 @@ function Trail.lift(self: any, rise: number): any
 	point(self, s.x, s.z)
 	return { x = s.x, z = s.z, r = 4, from = self.y - rise, to = self.y + 3, speed = 26 }
 end
--- Ends a stretch: its route and safe spots. The next one starts where this one ends.
+-- Ends a stretch in the middle of its last slab: its route and safe spots. The next one starts where this one ends.
 function Trail.cut(self: any): ({ any }, { any })
 	local route, spots = self.route, self.spots
+	route[#route] = { x = self.last.x, y = self.y, z = self.last.z } -- the middle, where everyone can wait
 	self.route, self.spots = { route[#route] }, {}
 	return route, spots
 end
@@ -144,6 +145,7 @@ end
 -- Its paws leave fire behind, but not on wet ground.
 local function tracks(time: number): any
 	return { land = function(b, m)
+		if Parts.isWet(b.stage, b.f.x, b.f.z) then b:say("steam", { x = b.f.x, z = b.f.z }) end
 		for d = 5, m.shape.range - 4, 7 do
 			local x, z = m.at.x + m.at.fx * d, m.at.z + m.at.fz * d
 			if not Parts.isWet(b.stage, x, z) then b:zone(x, z, 3.5, { time = time, dps = 5 }) end
@@ -218,7 +220,7 @@ local function smith(id: string, name: string, health: number, first: boolean): 
 		phases = { { untilHealth = 0.5, hint = "story.Fire6.h1", rest = if first then 1.6 else 2.4, attacks = one }, { untilHealth = 0, hint = "story.Fire6.h2", rest = if first then 1.2 else 1.8, attacks = two } },
 	}
 end
-Parts.Twins = { smith("SmithBram", "story.Fire6.bram", 680, true), smith("SmithBryn", "story.Fire6.bryn", 680, false) }
+Parts.Twins = { smith("SmithBram", "story.Fire6.bram", 600, true), smith("SmithBryn", "story.Fire6.bryn", 600, false) }
 Parts.pass, Parts.brother = pass, brother
 
 ---------------------------------------------------------------- The Firebird
@@ -259,13 +261,13 @@ local function feathers(count: number): (any, number) -> { any }
 		return out
 	end
 end
-local BURN = { time = 7, dps = 2.5 }
+local BURN = { time = 6, dps = 2 }
 Parts.Firebird = {
-	id = "Firebird", name = "story.guardian.Fire", element = "Fire", health = 1080, size = 4.5,
+	id = "Firebird", name = "story.guardian.Fire", element = "Fire", health = 1000, size = 4.5,
 	phases = {
 		{ untilHealth = 0.67, y = HIGH, hint = "story.Fire9.h1", rest = 1.2, each = circling, attacks = {
-			{ id = "Dive", aim = dive(84, 5), hit = lane(84, 5), y = HIGH, count = 3, delay = 1, active = 0.5, travel = "lane", opening = 6, damage = 13, leave = BURN },
-			{ id = "QuickDive", pose = "Dive", aim = dive(84, 5), hit = lane(84, 5), y = HIGH, count = 3, delay = 0.8, active = 0.45, travel = "lane", opening = 6, damage = 13, leave = BURN },
+			{ id = "Dive", aim = dive(84, 5), hit = lane(84, 5), y = HIGH, count = 3, delay = 1, active = 0.5, travel = "lane", opening = 6, damage = 12, leave = BURN },
+			{ id = "QuickDive", pose = "Dive", aim = dive(84, 5), hit = lane(84, 5), y = HIGH, count = 3, delay = 0.8, active = 0.45, travel = "lane", opening = 6, damage = 12, leave = BURN },
 		} },
 		{ untilHealth = 0.34, y = HIGH, hint = "story.Fire9.h2", rest = 1.2, each = middle, attacks = {
 			{ id = "Feathers", aim = feathers(8), hit = circle(7), y = HIGH, count = 4, gap = 0.9, delay = 1.2, opening = 5, damage = 10, leave = BURN },
