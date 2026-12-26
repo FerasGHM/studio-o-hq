@@ -25,7 +25,9 @@ Read this before starting a stream. The rules of work are in `plan/build.md`; th
 Bold = differs from the first split, because two places need it.
 
 ## What you can rely on
-**Player data (`Types.Profile`, schema 3).** On the server: `Data.get(p)` to read, `Data.change(p, function(d) ... end)` to change (the only way; `fn` must not yield; the client is told by itself), `Data.finish(p, result)` once at the end of every battle, `Data.save(p)` before anything that must not be lost, `Data.confirmed(p)` for receipts. On the client: `Save.data()`, `Save.call(name, ...)`, Bus `"profile"`. Old saves from the private test game are converted when they load.
+**Player data (`Types.Profile`, schema 3).** On the server: `Data.get(p)` to read, `Data.change(p, function(d) ... end)` to change. That is the only way: `fn` must not yield, the client is told by itself, and when `fn` fails or leaves something Roblox cannot store, the whole change is undone and the error is raised. Earned something: `Data.saveSoon(p)`. Must not be lost: `Data.save(p)`; receipts read `Data.confirmed(p)`. On the client: `Save.data()`, `Save.call(name, ...)`, Bus `"profile"`. Screens that show save data redraw on `"profile"`. Old saves from the private test game are converted when they load.
+
+**Ending something, once per player.** `Data.finish(p, result)` for every battle, `Data.chapter(p, chapter, effort)` for a story chapter, `Data.guardian(p, id, level, effort, look)` for a Guardian Fight. Each pays, counts, moves the daily quests, unlocks and saves, and returns `Types.Paid`. The match also calls `Travel/Standing.ended` inside `Data.change` for the hidden skill number and early leaves. `economy/Temples` says which chapters are open.
 
 **Items.** One id format for prices, purchases and rewards: `element:Water`, `skill:Quake`, `ult:Firebird`, `slot:2`, `look:Embers`, `pass:vip`, `essence:500`, `boost:3600`. `Economy.price`, `Economy.buy`, `Economy.give`, and `Economy.award` for story rewards (it pays back what was already bought).
 
@@ -33,7 +35,7 @@ Bold = differs from the first split, because two places need it.
 
 **Messages.** `Remotes.luau` lists every remote and every request with its argument checks and rate. Listen with `Guard.on(name, fn)`; answer requests with `Actions.on(name, fn)`. `Events.luau` lists fight events, fighter stats, screen events and analytics names.
 
-**Moving between places.** `Travel.send(players, "match" | "story", ticket)`, `Travel.ticket()` on arrival, `Travel.home(players)`. Seats in a ticket name players by user id; their kit is read from their own save.
+**Moving between places.** `Travel.send(players, "match" | "story", ticket)`, `Travel.ticket()` on arrival, `Travel.home(players)`. A Brawl server that takes new players calls `Travel.open(ticket)` and `Travel.shut()`. Seats in a ticket name players by user id; their kit is read from their own save. Teleports need the published places: they cannot be checked in Studio or headlessly.
 
 **A place's server** starts with `Boot.start({ inFight, joined, leaving })` after registering its own actions.
 
@@ -49,7 +51,6 @@ Bold = differs from the first split, because two places need it.
 | Fight rules | Play by the old numbers, one tab per element. `server/fight/OldKit` turns sets into that shape. Skills and FightRules hold the final numbers but the rules do not read them yet | 1, then integration deletes `OldKit` |
 | Backdraft, Tide Shell, Deflect | Can be owned, bought and put in a set, but have no move | 1 |
 | Teams and 12 fighters | The host and client accept them; only two-fighter fights have been played. Arenas other than Plaza Ring have no ground, and the fight screen shows one opponent | 4 |
-| Quests, the same-person rule, the suggested bot level | Tables and the pay function exist; `Data.finish` does not use them yet | 2 |
 | Live settings and analytics | Fixed defaults; events are checked but not sent | 3 |
 | Home screen | `client/match/Menu` is temporary so the game can be played in the Match place alone | 6 and 4 |
 | Place numbers | 0 in `content/Places`, so `Travel` refuses to move anyone until the places exist in Roblox | integration, with Feras |
