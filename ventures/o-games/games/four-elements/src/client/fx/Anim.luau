@@ -4,6 +4,7 @@
 local RunService = game:GetService("RunService")
 local Acts = require(script.Parent.Acts)
 local Clips = require(script.Parent.Clips)
+local Lead = require(script.Parent.Lead)
 local Tempo = require(script.Parent.Tempo)
 local Anim = {}
 
@@ -19,6 +20,7 @@ type Rig = {
 	drop: number, cur: { [string]: CFrame }, wrote: { [string]: CFrame }, from: { [string]: CFrame }, seed: number, paused: boolean?,
 	name: string?, snap: boolean, wide: number, -- clip playing; an attack, played with a sharp wind-up and a held hit; hip turn
 	act: Acts.Act?, pinAt: Vector3?, pin: number, slip: Vector3, turn: number, swing: Vector3, ran: number, -- see Acts
+	lead: Lead.Lead?, led: Vector3, stood: { at: Vector3, away: Vector3 }?, moved: { real: CFrame, shown: CFrame }?, jolt: Vector3, recoil: number, -- see Anim.push, Anim.jolt, Anim.recoil
 	offset: Vector3, lean: Vector3, air: number, -- drawn away from the real body; tilt into the run; how airborne
 }
 local rigs: { [Model]: Rig } = {}
@@ -34,13 +36,36 @@ local function jointsOf(model: Model): { [string]: any }
 end
 function Anim.attach(model: Model, element: string)
 	local joints = jointsOf(model)
-	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, name = nil, snap = false, wide = 1, offset = Vector3.zero, lean = Vector3.zero, air = 0, act = nil, pinAt = nil, pin = 0, slip = Vector3.zero, turn = 0, swing = Vector3.zero, ran = 0 }
+	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, name = nil, snap = false, wide = 1, offset = Vector3.zero, lean = Vector3.zero, air = 0, act = nil, pinAt = nil, pin = 0, slip = Vector3.zero, turn = 0, swing = Vector3.zero, ran = 0, lead = nil, led = Vector3.zero, stood = nil, moved = nil, jolt = Vector3.zero, recoil = 0 }
 end
 function Anim.detach(model: Model) rigs[model] = nil end
 function Anim.element(model: Model, e: string) if rigs[model] then rigs[model].element = e end end
 function Anim.guard(model: Model, on: boolean) if rigs[model] then rigs[model].guard = on end end
 -- Draw the body away from where it really is (cinematics lift fighters this way).
 function Anim.offset(model: Model, by: Vector3) if rigs[model] then rigs[model].offset = by end end
+-- A blow pushes a body that another machine moves: draw it along the push now, ahead of the real one.
+-- `room`: studs it may travel; `drop`: studs down to the floor.
+function Anim.push(model: Model, v: Vector3, drop: number, room: number)
+	local r = rigs[model]
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not r or not root or root.Anchored then return end
+	r.lead = Lead.new(root.Position + r.led, v, drop, room, os.clock())
+end
+-- The body is where it is: nothing drawn ahead any more.
+function Anim.settle(model: Model)
+	local r = rigs[model]
+	if r then r.lead, r.led, r.jolt = nil, Vector3.zero, Vector3.zero end
+end
+-- A blow knocks the drawn body aside for an instant, whatever pose it is in.
+function Anim.jolt(model: Model, by: Vector3)
+	local r = rigs[model]
+	if r and r.pin <= 0 then r.jolt = by end
+end
+-- Rocks the upper body back over any pose, 0 to 1: a blow caught on the guard, a burn.
+function Anim.recoil(model: Model, much: number)
+	local r = rigs[model]
+	if r then r.recoil = math.max(r.recoil, much) end
+end
 -- Hit-stop: hold the pose for a moment so contact has weight. The victim also trembles.
 -- `wait` lets the victim start to recoil before the pose is held.
 function Anim.freeze(model: Model, t: number, shake: number?, wait: number?)
@@ -114,7 +139,7 @@ local function react(model: Model, r: Rig): boolean
 	perform(r, act.foe, 0.02)
 	local to = root.CFrame:VectorToObjectSpace((from.Position - root.Position) * Vector3.new(1, 0, 1))
 	if to.Magnitude > 0.1 then r.turn = math.atan2(-to.X, -to.Z) end
-	r.pinAt, r.pin = root.Position, act.stop or 0.1
+	r.pinAt, r.pin = root.Position + r.led, act.stop or 0.1
 	return true
 end
 
@@ -270,6 +295,12 @@ RunService.PreSimulation:Connect(function(dt)
 			local j = r.joints[key]
 			if not j or not j:IsDescendantOf(model) then r.joints = jointsOf(model); break end
 		end
+		r.jolt *= math.exp(-dt * 13)
+		r.recoil = math.max(0, r.recoil - dt * 4.5)
+		local ahead = if r.lead then Lead.off(r.lead, root.Position, os.clock()) else nil
+		if not ahead then r.lead = nil end
+		r.led = ahead or Vector3.zero
+		local stands = root.Position + r.led -- where the body would be drawn, but for a hold on the blow
 		-- Held on the blow while the rules already carry the body off, then released.
 		local way = r.act and r.act.way
 		if way and r.pinAt then
@@ -282,16 +313,17 @@ RunService.PreSimulation:Connect(function(dt)
 				end
 			end
 			r.pin = math.max(0, r.pin - dt)
-			r.slip = (r.pinAt - root.Position) * Vector3.new(1 - share, 1 - math.min(1, share * 3), 1 - share)
+			r.slip = (r.pinAt - stands) * Vector3.new(1 - share, 1 - math.min(1, share * 3), 1 - share)
 		elseif r.pin > 0 and r.pinAt then
 			r.pin -= dt
-			r.slip = (r.pinAt - root.Position) * Vector3.new(1, 1, 1)
+			r.slip = r.pinAt - stands
 			if r.pin <= 0 then r.pinAt = nil end
 		elseif r.slip ~= Vector3.zero then
 			r.slip *= math.exp(-dt * 17)
 			if r.slip.Magnitude < 0.05 then r.slip = Vector3.zero end
 		end
-		local away = root.CFrame:VectorToObjectSpace(r.offset + r.slip)
+		local away = root.CFrame:VectorToObjectSpace(r.offset + r.slip + r.led + r.jolt)
+		r.stood = if ahead then { at = root.Position + r.offset + r.slip + r.led + r.jolt, away = away } else nil
 		if r.freeze > 0 and r.wait <= 0 then
 			r.freeze -= dt
 			for key, j in r.joints do if r.cur[key] then j.Transform = r.cur[key] end end
@@ -393,6 +425,13 @@ RunService.PreSimulation:Connect(function(dt)
 				target = prev:Lerp(target, math.min(1, dt * 14)) -- stances ease, attacks snap
 			end
 			r.cur[key] = target
+			if r.recoil > 0 then
+				local back = r.recoil * r.recoil * (3 - 2 * r.recoil)
+				if key == "W" then target *= CFrame.Angles(rad(24 * back), rad(10 * back), 0)
+				elseif key == "N" then target *= CFrame.Angles(rad(14 * back), 0, 0)
+				elseif key == "RS" or key == "LS" then target *= CFrame.Angles(rad(26 * back), 0, 0)
+				elseif key == "RE" or key == "LE" then target *= CFrame.Angles(rad(18 * back), 0, 0) end
+			end
 			j.Transform = target
 		end
 		-- Plant the feet: not in the air, and not while the walk cycle has the legs.
@@ -404,4 +443,30 @@ RunService.PreSimulation:Connect(function(dt)
 		for key, j in r.joints do r.wrote[key] = j.Transform end
 	end
 end)
+-- A body moved elsewhere takes its newest place after the poses are set, sometimes many studs at
+-- once. While it is drawn ahead or held, that step is taken out again before the picture is made.
+-- A joint set this late shows a frame later, so the whole body is shifted, and put back at once.
+RunService.PreRender:Connect(function()
+	for model, r in rigs do
+		local spot = r.stood
+		local root = spot and model.Parent and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not root or not spot or root.Anchored then continue end
+		local real = root.CFrame
+		local step = spot.at - (real.Position + real:VectorToWorldSpace(spot.away))
+		if step.Magnitude > 0.02 and step.Magnitude < 30 then
+			root.CFrame = real + step
+			r.moved = { real = real, shown = root.CFrame }
+		end
+	end
+end)
+local function back()
+	for model, r in rigs do
+		local m = r.moved
+		if not m then continue end
+		r.moved = nil
+		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - m.shown.Position).Magnitude < 0.01 then root.CFrame = m.real end
+	end
+end
+RunService.PreAnimation:Connect(back)
 return Anim

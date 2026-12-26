@@ -124,10 +124,10 @@ function Fx.unline(model: Model)
 	rims[model] = nil
 	if r then for _, l in r.lights do if l.Parent then l.Parent:Destroy() end end end
 end
-function Fx.flash(model: Model, color: Color3, time: number)
+function Fx.flash(model: Model, color: Color3, time: number, strong: number?)
 	local r = rims[model]
 	if not r then return end
-	for _, l in r.lights do l.Color, l.Brightness = color, 1.4 end
+	for _, l in r.lights do l.Color, l.Brightness = color, strong or 1.4 end
 	rest(r, TweenInfo.new(math.max(time, 0.12)))
 end
 -- Keeps the fighters readable while an ultimate darkens the arena.
