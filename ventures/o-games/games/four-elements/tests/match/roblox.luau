@@ -327,6 +327,8 @@ function World.new(options)
 	function methods.Pause(o) raw(o).playing = false end
 	function methods.Stop(o) raw(o).playing = false end
 	function methods.Emit() end
+	-- Nothing is solid here: a ray never hits, and what asks for the floor falls back to its own answer.
+	function methods.Raycast(_o) return nil end
 	function methods.Clear(o) if raw(o).class.name == "Terrain" then table.clear(w.terrain) end end
 	-- Humanoids
 	function methods.Move(o, v) raw(o).props.MoveDirection = v end
@@ -615,6 +617,7 @@ function World.new(options)
 		for _, n in { "CFrame", "Color3", "ColorSequence", "ColorSequenceKeypoint", "Enum", "Font", "NumberRange", "NumberSequence", "NumberSequenceKeypoint", "PhysicalProperties", "Rect", "Region3", "UDim", "UDim2", "Vector2", "Vector3" } do env[n] = roblox[n] end
 		env.typeof = typeof
 		env.TweenInfo = { new = function(t, style, direction, count, back, delay) return { Time = t or 1, DelayTime = delay or 0 } end }
+		env.RaycastParams = { new = function() return {} end }
 		env.task, env.workspace = task, workspace
 		env.os = { clock = function() return w.t end, time = function() return 1798300000 + math.floor(w.t) end, date = os.date }
 		env.warn = function(...)
