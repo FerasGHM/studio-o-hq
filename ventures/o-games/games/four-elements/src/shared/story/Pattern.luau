@@ -114,7 +114,9 @@ function Pattern.strike(self: Boss_, a: Attack, o: any, x: number, z: number): s
 	}
 	-- Coming from behind makes a blow that no guard stops.
 	if a.guard == "no" then x, z = o.x - o.fx, o.z - o.fz end
-	return self.fight:hit(self.f, o, m, x, z)
+	local got = self.fight:hit(self.f, o, m, x, z)
+	o.hurtBy[0] = nil -- the room itself (fighter 0) earns no assists
+	return got
 end
 function Pattern.clear(self: Boss_)
 	for _, m in self.marks do if not m.landed then self:say("unmark", { id = m.id }) end end
