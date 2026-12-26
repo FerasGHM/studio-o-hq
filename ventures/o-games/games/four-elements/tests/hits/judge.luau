@@ -473,6 +473,25 @@ function Judge.new(s, placed)
 			end
 			return false
 		end
+		-- During the shot of a move both fighters should stay in the picture (16 to 9; the chest of each).
+		-- Counted as pictures: "seen <what asked for the shot>" and of those "lost me" and "lost foe".
+		for _, f in frames do
+			local c, me, foe = f.cam, f.bodies[seat.id], f.bodies[f.cam.at]
+			if not c.shot or c.shot.name == "scene" or not foe or foe.state == "dead" or me.state == "dead" or foe.state == "cine" or foe.state == "held" or me.state == "cine" or me.state == "held" or quiet(f.st) then continue end
+			local flat = math.max(0.001, math.sqrt(c.lx * c.lx + c.lz * c.lz))
+			local rx, rz = -c.lz / flat, c.lx / flat -- the picture's right
+			local ux, uy, uz = -rz * c.ly, rz * c.lx - rx * c.lz, rx * c.ly -- and its top
+			local high = math.tan(math.rad(c.fov) / 2)
+			local function out(b)
+				local dx, dy, dz = b.x - c.x, b.y + 3 - c.y, b.z - c.z
+				local deep = dx * c.lx + dy * c.ly + dz * c.lz
+				return deep < 0.3 or math.abs(dx * rx + dz * rz) > deep * high * 16 / 9 or math.abs(dx * ux + dy * uy + dz * uz) > deep * high
+			end
+			local key = c.shot.name .. " " .. tostring(c.shot.event)
+			count("seen " .. key)
+			if out(me) then count("lost me " .. key) end
+			if out(foe) then count("lost foe " .. key) end
+		end
 		-- The opponent the view faces must not flip there and back.
 		local past = {}
 		for _, f in frames do
