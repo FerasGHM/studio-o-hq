@@ -52,7 +52,7 @@ local desk = Desk.new({
 	info = function(p)
 		local d = Data.get(p)
 		if not d then return nil end
-		return { sets = math.max(1, #Profile.kit(d).sets), quick = d.stats.quick or 0, fights = d.fights, pause = Standing.pause(d, os.time(), rules) }
+		return { sets = math.max(1, Profile.setCount(d)), quick = d.stats.quick or 0, fights = d.fights, pause = Standing.pause(d, os.time(), rules) }
 	end,
 	skill = function(p, mode)
 		local d = Data.get(p)

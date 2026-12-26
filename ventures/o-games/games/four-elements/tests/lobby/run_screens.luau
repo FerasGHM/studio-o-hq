@@ -94,7 +94,7 @@ local function plain() local p = Free.copy(w5.save); p.tester = nil; return p en
 local own, ownKit = plain(), Free.kit(w5.save)
 C.that("own set until the button is pressed", #ownKit.sets == 1 and w5.seen(w5.find("Test")))
 w5.tap("Test"); w5.pass(0.2)
-C.that("the button opens two sets", w5.load("client/lobby/Panel").now() == "test" and #Free.kit(w5.save).sets == 2)
+C.that("the button opens two sets", w5.load("client/lobby/Panel").now() == "test" and #Free.kit(w5.save).sets == 2 and Free.setCount(w5.save) == 2)
 local count = 0
 for _, e in { "Fire", "Water", "Earth", "Air" } do
 	w5.tap("Tab_" .. e); w5.pass(0.1)

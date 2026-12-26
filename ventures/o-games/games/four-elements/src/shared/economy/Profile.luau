@@ -92,7 +92,9 @@ function Profile.testSave(p: P, slot: number, set: any): boolean
 	return true
 end
 
--- The sets a player fights with now.
+-- How many sets a player fights with now, for matching.
+function Profile.setCount(p: P): number return if Profile.testing(p) then 2 else math.min(p.slots, #p.sets) end
+-- The sets themselves.
 function Profile.kit(p: P): Types.Kit
 	if Profile.testing(p) then return { sets = Profile.testSets(p) } end
 	local sets = {}
