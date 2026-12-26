@@ -1,112 +1,280 @@
 --!strict
 -- Hosts one fight between any number of fighters in any teams: copies character positions into the
 -- rules, steps them, and sends the results out. Bots are ordinary characters driven by Brain.
--- Used by the Match and Story places. Owner: match (stream 4).
---   local s = Session.new(origin, onEnd)       onEnd(session, winningTeam)  0 = nobody
---   s:add({ player or brain, model, name }, team, kit)   then s:start(), then s:step(dt) each frame
-local Players = game:GetService("Players")
+-- Used by the Match and Story places. Owner: match (stream 4). Rounds, points and pay are not here.
+--   local s = Session.new(origin, onEnd, options?)     onEnd(session, winningTeam)  0 = nobody
+--   s:add({ player or brain, model, name }, team, kit, at?)   before or during the fight; returns the fighter
+--   s:start()  s:step(dt) each frame  s:remove(id)  s:finish(team) ends it now
+--   s:again()  a new round with the same fighters on clean ground
+-- A fighter's id is its place in `entries` and is never used twice in one round.
+-- An entry whose model has no Humanoid (a Guardian) or that has no model is moved by its owner through
+-- the hook, by setting fighter.x, y and z.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Arena = require(Shared.rules.Arena)
-local Brain = require(Shared.rules.Brain)
 local Fight = require(Shared.rules.Fight)
 local Map = require(Shared.rules.Map)
 local Net = require(Shared.api.Net)
 local Types = require(Shared.api.Types)
 local Push = require(Shared.body.Push)
-local OldKit = require(script.Parent.OldKit)
+local Snap = require(Shared.body.Snap)
 
 local Session = {}
 Session.__index = Session
 local STEP = 1 / 60
+local WALK = 22
+local PAST = 0.15 -- how far back a player's hit may look, seconds
+local JUMPED = 60 -- studs in one frame that no move and no bad connection can explain
 
-export type Entry = { player: Player?, brain: any?, model: Model, name: string, team: number?, kit: Types.Kit?, left: boolean? }
+export type Entry = {
+	player: Player?, brain: any?, model: Model?, name: string,
+	team: number?, kit: Types.Kit?, gone: boolean?, level: number?,
+	info: { [string]: any }?, -- extra fields for this player's "start" message
+	active: number?, -- when the player last did something (os.clock)
+	safeUntil: number?, -- fight time until which a respawned fighter cannot be hurt
+	grouped: boolean?, root: BasePart?, hum: Humanoid?, x: number?, z: number?, past: { { number } }?,
+}
+export type Hook = { before: ((any, any, { any }, number) -> ())?, after: ((any, any, { any }, number) -> ())?, result: ((any, any) -> number?)? }
+export type Options = {
+	grid: number?, ground: ((number, number) -> string)?, -- cells per side, and what each cell is made of
+	wind: { x: number, z: number }?, -- bends projectiles, studs a second every second
+	edge: number?, -- distance from the middle to the walls
+	hook: Hook?, -- called around every fixed step; hook:result(fight) replaces the rules' own answer
+	open: boolean?, -- never ends by itself
+	ring: boolean?, -- Brawl: everyone starts on a ring, heals slowly, and gets the escape back when a third player joins in
+	seconds: number?, -- length; onTime runs when it is used up
+	onTime: ((any) -> ())?,
+	onEvents: ((any, { any }) -> ())?, -- the fight events of one frame, before they are sent
+	info: { [string]: any }?, -- extra fields for the client's "start" message
+	countdown: number?,
+}
 
-function Session.new(origin: Vector3, onEnd: (any, number) -> ())
+function Session.new(origin: Vector3, onEnd: (any, number) -> (), options: Options?)
+	local o: Options = options or {}
 	local rng = Random.new()
-	local arena = Arena.new(Map.SIZE, Map.SIZE, Map.baseAt)
-	return setmetatable({
-		origin = origin, arena = arena, fight = Fight.new(arena, function() return rng:NextNumber() end),
-		entries = {} :: { Entry }, inputs = {} :: { [number]: any }, walls = {} :: { [number]: BasePart }, acc = 0, snap = 0, ground = 0, countdown = 3, ready = false, over = false, onEnd = onEnd, rng = rng, lesson = nil :: any, practice = false, onLearned = nil :: any,
+	local grid = o.grid or Map.SIZE
+	local self = setmetatable({
+		origin = origin, onEnd = onEnd, options = o, grid = grid, rng = rng,
+		arena = Arena.new(grid, grid, o.ground or Map.baseAt), fight = nil :: any,
+		entries = {} :: { Entry }, inputs = {} :: { [number]: any }, walls = {} :: { [number]: BasePart },
+		acc = 0, snap = 0, ground = 0, countdown = o.countdown or 3, ready = false, over = false, said = {} :: { any },
+		lesson = nil :: any, practice = false, onLearned = nil :: any,
 	}, Session)
+	self:renew()
+	return self
+end
+function Session.renew(self: any)
+	local rng = self.rng
+	self.fight = Fight.new(self.arena, function() return rng:NextNumber() end)
+	if self.options.edge then self.fight.edge = self.options.edge end
+	self.fight.past = function(attacker: number, target: number) return self:past(attacker, target) end
 end
 
-function Session.add(self: any, entry: Entry, team: number, kit: Types.Kit)
-	local f = self.fight:add(team, OldKit.from(kit))
-	entry.team, entry.kit = team, kit
-	table.insert(self.entries, entry)
-	self.inputs[f.id] = { moveX = 0, moveZ = 0, faceX = 0, faceZ = 1 }
-	-- Two teams face each other in rows; more teams than that stand in a ring.
-	local at
-	if team <= 2 then
-		local row = -1
-		for _, e in self.entries do if e.team == team then row += 1 end end
-		at = Vector3.new(if team == 1 then -16 else 16, 4, if row == 0 then 0 else 8 * math.ceil(row / 2) * (if row % 2 == 1 then 1 else -1))
-	else
-		local a = team * 2.39996 -- the golden angle spreads any number of fighters evenly
-		at = Vector3.new(math.cos(a) * 34, 4, math.sin(a) * 34)
+---------------------------------------------------------------- Fighters
+-- Two teams face each other in rows; more teams than that stand in a ring.
+local function place(self: any, id: number, team: number): Vector3
+	if self.options.ring or team > 2 then
+		local a = id * 2.39996 -- the golden angle spreads any number of fighters evenly
+		local r = self.grid * (if self.grid > 40 then 0.95 else 1.13)
+		return Vector3.new(math.cos(a) * r, 4, math.sin(a) * r)
 	end
-	entry.model:PivotTo(CFrame.lookAt(self.origin + at, self.origin + Vector3.new(0, 4, if team <= 2 then at.Z else 0)))
-	entry.model:SetAttribute("FighterId", f.id)
+	local row = -1
+	for i = 1, id do if self.entries[i].team == team and not self.entries[i].gone then row += 1 end end
+	return Vector3.new(if team == 1 then -16 else 16, 4, if row == 0 then 0 else 8 * math.ceil(row / 2) * (if row % 2 == 1 then 1 else -1))
+end
+-- Puts a body somewhere, looking at the middle of the arena, and tells the rules.
+function Session.put(self: any, id: number, at: Vector3)
+	local e, f = self.entries[id], self.fight.fighters[id]
+	local look = Vector3.new(0, at.Y, if self.options.ring or (e.team or 1) > 2 then 0 else at.Z)
+	f.x, f.z = at.X, at.Z
+	f.fx, f.fz = if at.X > 0 then -1 else 1, 0
+	e.x, e.z, e.past = at.X, at.Z, nil
+	if e.model and e.hum then
+		e.model:PivotTo(CFrame.lookAt(self.origin + at, self.origin + look))
+		if e.root then e.root.AssemblyLinearVelocity = Vector3.zero end
+	end
+end
+
+function Session.add(self: any, entry: Entry, team: number, kit: Types.Kit, at: Vector3?): any
+	local f = self.fight:add(team, kit.sets)
+	local id = f.id
+	entry.team, entry.kit, entry.gone, entry.active = team, kit, false, os.clock()
+	if entry.model then
+		entry.hum = entry.model:FindFirstChildOfClass("Humanoid")
+		entry.root = entry.model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		entry.model:SetAttribute("FighterId", id)
+	end
+	self.entries[id] = entry
+	self.inputs[id] = { moveX = 0, moveZ = 0, faceX = 0, faceZ = 1 }
+	if self.options.ring then f.brawl = true end
+	self:put(id, at or place(self, id, team))
+	if self.ready then
+		self:body(id)
+		self:crowd()
+		for i, e in self.entries do
+			if not e.player or e.gone then continue end
+			if i == id then self:greet(id) else Net.Match:FireClient(e.player, "seat", self:card(id)) end
+		end
+	end
 	return f
 end
+-- Takes a fighter out for good. The body of a bot goes with it.
+function Session.remove(self: any, id: number)
+	local e, f = self.entries[id], self.fight.fighters[id]
+	if not e or e.gone then return end
+	e.gone, f.gone = true, true
+	f.hp, f.state, f.move = 0, "dead", nil
+	self.inputs[id] = nil
+	if e.model then
+		Push.detach(e.model)
+		if not e.player then e.model:Destroy() end
+	end
+	self:crowd()
+	self:send(Net.Match, "gone", { id = id })
+end
+-- Someone else plays on in the same seat, with the same health and the same skills.
+function Session.replace(self: any, id: number, entry: Entry)
+	local old = self.entries[id]
+	local f = self.fight.fighters[id]
+	entry.team, entry.kit, entry.gone, entry.active = old.team, old.kit, false, os.clock()
+	if entry.model then
+		entry.hum = entry.model:FindFirstChildOfClass("Humanoid")
+		entry.root = entry.model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		entry.model:SetAttribute("FighterId", id)
+	end
+	if old.model then
+		Push.detach(old.model)
+		if not old.player then old.model:Destroy() end
+	end
+	self.entries[id] = entry
+	self.inputs[id] = { moveX = 0, moveZ = 0, faceX = f.fx, faceZ = f.fz }
+	self:put(id, Vector3.new(f.x, 4, f.z))
+	if not self.ready then return end
+	self:body(id)
+	self:crowd()
+	self:send(Net.Match, "seat", self:card(id))
+end
+-- Stands a fallen fighter up again somewhere else, safe for `safe` seconds.
+function Session.respawn(self: any, id: number, at: Vector3, safe: number)
+	local f, e = self.fight.fighters[id], self.entries[id]
+	self.fight:revive(f, at.X, at.Z)
+	f.invuln = math.max(f.invuln, safe)
+	e.safeUntil = self.fight.time + safe
+	self:put(id, at)
+	table.insert(self.said, { type = "respawn", id = id, x = at.X, z = at.Z })
+end
 
--- The nearest living enemy of a fighter; when none is left, the nearest fallen one.
+-- The entry a player fights in, and its fighter id.
+function Session.entryOf(self: any, player: Player): (Entry?, number)
+	for i, e in self.entries do if e.player == player and not e.gone then return e, i end end
+	return nil, 0
+end
+function Session.players(self: any): { Player }
+	local out = {}
+	for _, e in self.entries do if e.player and not e.gone and e.player.Parent then table.insert(out, e.player) end end
+	return out
+end
+function Session.send(self: any, remote: any, ...)
+	for _, p in self:players() do remote:FireClient(p, ...) end
+end
+-- The living enemy nearest to a fighter; when none is left, the nearest fallen one.
 function Session.foe(self: any, id: number): number?
 	local me = self.fight.fighters[id]
 	local best, near = nil, math.huge
 	for _, o in self.fight.fighters do
-		if o.team ~= me.team then
+		if o.team ~= me.team and not o.gone then
 			local d = (o.x - me.x) ^ 2 + (o.z - me.z) ^ 2 + (if o.state == "dead" then 1e6 else 0)
 			if d < near then best, near = o.id, d end
 		end
 	end
 	return best
 end
--- The entry a player fights in, and its fighter id.
-function Session.entryOf(self: any, player: Player): (Entry?, number)
-	for i, e in self.entries do if e.player == player then return e, i end end
-	return nil, 0
-end
 
-function Session.players(self: any): { Player }
-	local out = {}
-	for _, e in self.entries do if e.player and e.player.Parent then table.insert(out, e.player) end end
-	return out
+---------------------------------------------------------------- Start and rounds
+-- What the other clients need to know about one fighter.
+function Session.card(self: any, id: number): { [string]: any }
+	local e, f = self.entries[id], self.fight.fighters[id]
+	return { id = id, team = e.team, name = e.name, model = e.model, bot = e.player == nil, level = e.level, kit = e.kit, elements = { f.element }, maxHp = f.maxHp, userId = if e.player then e.player.UserId else nil }
 end
-
-function Session.send(self: any, remote: any, ...)
-	for _, p in self:players() do remote:FireClient(p, ...) end
+function Session.greet(self: any, id: number)
+	local list = {}
+	for i, e in self.entries do if not e.gone then list[tostring(i)] = self:card(i) end end -- string keys: a remote cuts a list at its first gap
+	local info = { you = id, fighters = list, origin = self.origin, countdown = math.max(0, math.ceil(self.countdown)), wind = self.options.wind, grid = self.grid, seconds = self.options.seconds }
+	for _, more in { self.options.info or {}, self.entries[id].info or {} } do for k, v in more do info[k] = v end end
+	Net.Match:FireClient(self.entries[id].player, "start", info)
+	local b = self:cells(function(c) return c.fire > 0 or c.steam > 0 or c.dust > 0 or c.mud > 0 or c.wall > 0 or (c.wet > 0 and c.base ~= "Pool") or c.fuel < 1 and (c.base == "Grass" or c.base == "Wood") end)
+	if b then Net.Ground:FireClient(self.entries[id].player, b) end
 end
-
+function Session.body(self: any, id: number)
+	local e = self.entries[id]
+	if not e.model or not e.hum then return end
+	if not e.grouped then e.grouped = true; Push.group(e.model) end
+	if not e.player then Push.attach(e.model, nil) end
+end
+-- Bots keep their distance from everybody; players' own machines do the same for them.
+function Session.crowd(self: any)
+	local models = {}
+	for _, e in self.entries do if e.model and e.hum and not e.gone then table.insert(models, e.model) end end
+	for _, e in self.entries do if e.model and e.hum and not e.player and not e.gone then Push.crowd(e.model, models) end end
+end
 function Session.start(self: any)
-	self.ready = true
+	self.ready, self.said = true, {}
+	for i, e in self.entries do if not e.gone then self:body(i) end end
+	self:crowd()
 	for i, e in self.entries do
-		Push.group(e.model)
-		if e.brain then
-			local foe = self:foe(i)
-			Push.attach(e.model, if foe then self.entries[foe].model else nil)
-		end
-	end
-	local info = {}
-	for i, e in self.entries do table.insert(info, { id = i, team = e.team, name = e.name, model = e.model, bot = e.brain ~= nil, kit = e.kit, elements = self.fight.fighters[i].elements, loadout = self.fight.fighters[i].loadout, ults = self.fight.fighters[i].ults }) end
-	for i, e in self.entries do
-		if e.player then Net.Match:FireClient(e.player, "start", { you = i, fighters = info, origin = self.origin, countdown = self.countdown }) end
+		if e.player and not e.gone then e.active = os.clock(); self:greet(i) end
 	end
 end
-
-local ELEMENTS = { Fire = true, Water = true, Earth = true, Air = true }
-function Session.press(self: any, player: Player, kind: any, value: any)
-	for i, e in self.entries do
-		if e.player == player then
-			local q = self.inputs[i]
-			if kind == "strike" or kind == "dash" or kind == "ult" then q[kind] = true
-			elseif kind == "guard" then q.guard = value == true
-			elseif kind == "skill" and (value == 1 or value == 2 or value == 3) then q.skill = value
-			elseif kind == "skip" and self.lesson then self:teach(self.lesson:skip(self.fight))
-			elseif kind == "swap" and type(value) == "string" and ELEMENTS[value] then q.swap = value end
-		end
+-- The same fighters, a clean arena, full bars.
+function Session.again(self: any)
+	local stay = {}
+	for _, e in self.entries do
+		if e.gone then continue end
+		if e.model and not e.player then Push.detach(e.model) end
+		table.insert(stay, e)
 	end
+	for i in self.walls do self:wallAt(i, false) end
+	local arena = self.arena
+	self.arena = Arena.new(self.grid, self.grid, self.options.ground or Map.baseAt)
+	-- Every cell that had changed is told again, so the floor on each screen becomes clean too.
+	for i, c in arena.cells do
+		local d = self.arena.cells[i]
+		if c.fire ~= d.fire or c.wet ~= d.wet or c.mud ~= d.mud or c.steam ~= d.steam or c.dust ~= d.dust or c.fuel ~= d.fuel or c.wall ~= d.wall then self.arena.dirty[i] = true end
+	end
+	self.entries, self.inputs = {}, {}
+	self.acc, self.snap, self.ground = 0, 0, 1
+	self.countdown, self.ready, self.over = self.options.countdown or 3, false, false
+	self:renew()
+	for _, e in stay do
+		e.safeUntil = nil
+		self:add(e, e.team, e.kit)
+	end
+	self:start()
+end
+
+---------------------------------------------------------------- What players send
+function Session.press(self: any, player: Player, kind: any, value: any)
+	local e, i = self:entryOf(player)
+	if not e then return end
+	e.active = os.clock()
+	local q = self.inputs[i]
+	if kind == "strike" or kind == "dash" or kind == "ult" then q[kind] = true
+	elseif kind == "guard" then q.guard = value == true
+	elseif kind == "skill" and (value == 1 or value == 2 or value == 3) then q.skill = value
+	elseif kind == "skip" and self.lesson then self:teach(self.lesson:skip(self.fight))
+	elseif kind == "swap" and (value == 1 or value == 2) then q.swap = value end
+end
+function Session.steer(self: any, player: Player, mx: number, mz: number, fx: number, fz: number)
+	local e, i = self:entryOf(player)
+	if not e then return end
+	local q = self.inputs[i]
+	if mx ~= 0 or mz ~= 0 then e.active = os.clock() end
+	q.moveX, q.moveZ, q.faceX, q.faceZ = mx, mz, fx, fz
+end
+-- Seconds since a player last touched the controls.
+function Session.idle(self: any, id: number): number
+	local e = self.entries[id]
+	return if e and e.player and not e.gone then os.clock() - (e.active or os.clock()) else 0
 end
 -- One lesson at a time, always for the first fighter.
 function Session.teach(self: any, said: any)
@@ -117,17 +285,8 @@ function Session.teach(self: any, said: any)
 		self.lesson = nil
 	end
 end
-local function finite(n: any): boolean return type(n) == "number" and n == n and math.abs(n) <= 1.5 end
-function Session.steer(self: any, player: Player, mx: any, mz: any, fx: any, fz: any)
-	if not (finite(mx) and finite(mz) and finite(fx) and finite(fz)) then return end
-	for i, e in self.entries do
-		if e.player == player then
-			local q = self.inputs[i]
-			q.moveX, q.moveZ, q.faceX, q.faceZ = mx, mz, fx, fz
-		end
-	end
-end
 
+---------------------------------------------------------------- Bodies and rules
 -- Raised walls need a real body on the server, or bots would walk through them.
 function Session.wallAt(self: any, i: number, up: boolean)
 	local part = self.walls[i]
@@ -147,147 +306,152 @@ function Session.clean(self: any)
 	for i in self.walls do self:wallAt(i, false) end
 end
 
+-- Copies where the bodies are into the rules. A player's body is moved by their own machine, so a
+-- jump no move can explain, or a body outside the walls, is put back.
 function Session.pull(self: any)
+	local now = self.fight.time
+	local far = self.fight.edge + 12
 	for i, e in self.entries do
-		local root = e.model:FindFirstChild("HumanoidRootPart") :: BasePart?
-		local hum = e.model:FindFirstChildOfClass("Humanoid")
+		local root, hum = e.root, e.hum
 		local f = self.fight.fighters[i]
-		if root and hum then
-			local p = root.Position - self.origin
-			f.x, f.z, f.y = p.X, p.Z, math.max(0, p.Y - 3)
-			f.grounded = hum.FloorMaterial ~= Enum.Material.Air or p.Y < 3.4
+		if e.gone or not root or not hum or not root.Parent then continue end
+		local p = root.Position - self.origin
+		local jumped = e.player and e.x and (p.X - e.x) ^ 2 + (p.Z - e.z) ^ 2 > JUMPED ^ 2
+		if jumped or math.max(math.abs(p.X), math.abs(p.Z)) > far or p.Y < -12 then
+			local k = self.fight.edge - 4
+			self:put(i, Vector3.new(math.clamp(if jumped then e.x else p.X, -k, k), 4, math.clamp(if jumped then e.z else p.Z, -k, k)))
+			continue
 		end
+		e.x, e.z = p.X, p.Z
+		f.x, f.z, f.y = p.X, p.Z, math.max(0, p.Y - 3)
+		f.grounded = hum.FloorMaterial ~= Enum.Material.Air or p.Y < 3.4
+		local past = e.past or {}
+		e.past = past
+		table.insert(past, { now, f.x, f.y, f.z })
+		while past[1][1] < now - PAST - 0.05 do table.remove(past, 1) end
+	end
+end
+-- Where a target stood when a player pressed the button: their screen is behind by their connection.
+function Session.past(self: any, attacker: number, target: number): (number?, number?, number?)
+	local a, o = self.entries[attacker], self.entries[target]
+	if not a or not a.player or not o or not o.past or not o.past[1] then return nil end
+	local want = self.fight.time - math.min(PAST, a.player:GetNetworkPing())
+	for n = #o.past, 1, -1 do
+		local h = o.past[n]
+		if h[1] <= want then return h[2], h[3], h[4] end
+	end
+	return o.past[1][2], o.past[1][3], o.past[1][4]
+end
+
+-- Six bytes per cell: index (2), fire and fuel, wet and mud, steam and dust, wall.
+local function q4(v: number): number return math.clamp(math.floor(v * 15 + 0.5), 0, 15) end
+function Session.cells(self: any, which: (any) -> boolean, list: { [number]: boolean }?): buffer?
+	local pick = {}
+	if list then for i in list do table.insert(pick, i) end
+	else for i, c in self.arena.cells do if which(c) then table.insert(pick, i) end end end
+	if #pick == 0 then return nil end
+	local b = buffer.create(#pick * 6)
+	for n, i in pick do
+		local c, at = self.arena.cells[i], (n - 1) * 6
+		buffer.writeu16(b, at, i)
+		buffer.writeu8(b, at + 2, q4(c.fire) * 16 + q4(math.min(1, c.fuel)))
+		buffer.writeu8(b, at + 3, q4(c.wet) * 16 + q4(c.mud))
+		buffer.writeu8(b, at + 4, q4(c.steam) * 16 + q4(c.dust))
+		buffer.writeu8(b, at + 5, math.clamp(math.ceil(c.wall), 0, 255))
+	end
+	return b
+end
+
+function Session.walk(self: any, i: number, e: Entry)
+	local f, hum, root = self.fight.fighters[i], e.hum, e.root
+	if not hum or not root or not root.Parent then return end
+	hum.WalkSpeed = WALK * self.fight:speed(f)
+	if e.player then return end
+	local model = e.model :: Model
+	Push.gravity(model, self.fight:gravity(f))
+	local foe = e.brain and e.brain.foe and self.entries[e.brain.foe]
+	Push.aim(model, if foe then foe.model else nil)
+	local q = self.inputs[i]
+	if not Push.active(model) then hum:Move(Vector3.new(q.moveX, 0, q.moveZ)) end
+	if f.state == "idle" or f.state == "guard" or f.state == "startup" then
+		root.CFrame = root.CFrame:Lerp(CFrame.lookAt(root.Position, root.Position + Vector3.new(f.fx, 0, f.fz)), 0.35)
 	end
 end
 
-function Session.shove(self: any, e: any)
-	local entry = self.entries[e.id]
-	if entry.player then return end -- the owning client applies its own velocity
-	local root = entry.model:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then return end
-	Push.hit(entry.model, e.x, e.y, e.z)
+function Session.finish(self: any, winner: number)
+	if self.over then return end
+	self.over = true
+	for _, e in self.entries do if e.hum and not e.gone then e.hum.WalkSpeed = 0; if not e.player then e.hum:Move(Vector3.zero) end end end
+	self.onEnd(self, winner)
 end
 
 function Session.step(self: any, dt: number)
-	if self.over or not self.ready then return end -- the clock waits for both fighters to load
+	if self.over or not self.ready then return end -- the clock waits for every fighter to load
 	if self.countdown > 0 then
 		self.countdown -= dt
+		for _, e in self.entries do if e.hum and not e.gone then e.hum.WalkSpeed = 0 end end
 		return
 	end
+	local fight, hook, options = self.fight, self.options.hook, self.options
 	self.acc = math.min(self.acc + dt, 0.1)
 	self:pull()
-	local batch: { any } = {}
-	while self.acc >= STEP do
+	local batch: { any } = self.said
+	self.said = {}
+	local winner: number? = nil
+	while self.acc >= STEP and not winner do
 		self.acc -= STEP
 		for i, e in self.entries do
-			local foe = if e.brain then self:foe(i) else nil
-			if foe then self.inputs[i] = e.brain:input(self.fight, self.fight.fighters[i], self.fight.fighters[foe], STEP) end
+			if e.brain and not e.gone and fight.fighters[i].state ~= "dead" then self.inputs[i] = e.brain:input(fight, fight.fighters[i], STEP) end
 		end
-		local ev = self.fight:step(STEP, self.inputs)
-		if self.lesson then self:teach(self.lesson:step(self.fight, ev, self.inputs[1], STEP)) end
+		if hook and hook.before then hook:before(fight, self.inputs, STEP) end
+		local ev = fight:step(STEP, self.inputs)
+		if hook and hook.after then hook:after(fight, ev, STEP) end
+		if self.lesson then self:teach(self.lesson:step(fight, ev, self.inputs[1], STEP)) end
 		for _, q in self.inputs do q.strike, q.dash, q.ult, q.skill, q.swap = nil, nil, nil, nil, nil end
+		if options.wind then
+			for _, s in fight.shots do
+				local speed = s.move.shape.speed or 80
+				local x, z = s.dx + options.wind.x * STEP / speed, s.dz + options.wind.z * STEP / speed
+				local l = math.sqrt(x * x + z * z)
+				s.dx, s.dz = x / l, z / l
+			end
+		end
+		if hook and hook.result then winner = hook:result(fight) elseif not options.open then winner = fight:result() end
 		for _, e in ev do
-			if e.type == "impulse" then self:shove(e) end
+			local entry = self.entries[e.id]
+			if e.type == "impulse" and entry and not entry.player and entry.model and entry.hum then Push.hit(entry.model, e.x, e.y, e.z) end
+			if e.type == "ko" and winner then e.last = true end
 			table.insert(batch, e)
 		end
 	end
-	for i, e in self.entries do
-		local f = self.fight.fighters[i]
-		local hum = e.model:FindFirstChildOfClass("Humanoid")
-		local root = e.model:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if hum and root then
-			hum.WalkSpeed = 22 * self.fight:speed(f)
-			if e.brain then
-				local foe = self:foe(i)
-				if foe then Push.aim(e.model, self.entries[foe].model) end
-				local q = self.inputs[i]
-				if not Push.active(e.model) then hum:Move(Vector3.new(q.moveX, 0, q.moveZ)) end
-				if f.state == "idle" or f.state == "guard" or f.state == "startup" then
-					root.CFrame = root.CFrame:Lerp(CFrame.lookAt(root.Position, root.Position + Vector3.new(f.fx, 0, f.fz)), 0.35)
-				end
-			end
+	for i, e in self.entries do if not e.gone then self:walk(i, e) end end
+	if #batch > 0 then
+		if options.onEvents then options.onEvents(self, batch) end
+		-- Only the owner of a body needs its velocities.
+		for i, e in self.entries do
+			if not e.player or e.gone then continue end
+			local mine = {}
+			for _, x in batch do if x.type ~= "impulse" or x.id == i then table.insert(mine, x) end end
+			if #mine > 0 then Net.Events:FireClient(e.player, mine) end
 		end
 	end
-	if #batch > 0 then self:send(Net.Events, batch) end
 	self.snap += dt
 	if self.snap >= 1 / 20 then
 		self.snap = 0
-		local s = {}
-		for i, f in self.fight.fighters do
-			s[i] = { hp = f.hp, energy = f.energy, guard = f.guard, ult = f.ult, element = f.element, state = f.state, cds = f.cds, dash = f.dashCd, escape = f.escapeCd, combo = f.comboHits, burn = f.burnT > 0 }
-		end
-		self:send(Net.Snapshot, s)
+		local safe = {}
+		for i, e in self.entries do if e.safeUntil and e.safeUntil > fight.time then safe[i] = true end end
+		local extra = { clock = if options.seconds then math.max(0, options.seconds - fight.time) else nil, safe = safe, gravity = function(f) return fight:gravity(f) end }
+		for i, e in self.entries do if e.player and not e.gone then Net.Snapshot:FireClient(e.player, Snap.pack(fight, i, extra)) end end
 	end
 	self.ground += dt
 	if self.ground >= 0.1 and next(self.arena.dirty) then
 		self.ground = 0
-		-- Six bytes per changed cell: index (2), fire, wet/mud, steam/dust, wall.
-		local n = 0
-		for _ in self.arena.dirty do n += 1 end
-		local b = buffer.create(n * 6)
-		local at = 0
-		local function q4(v: number): number return math.clamp(math.floor(v * 15 + 0.5), 0, 15) end
-		for i in self.arena.dirty do
-			local c = self.arena.cells[i]
-			self:wallAt(i, c.wall > 0)
-			buffer.writeu16(b, at, i)
-			buffer.writeu8(b, at + 2, q4(c.fire) * 16 + q4(math.min(1, c.fuel)))
-			buffer.writeu8(b, at + 3, q4(c.wet) * 16 + q4(c.mud))
-			buffer.writeu8(b, at + 4, q4(c.steam) * 16 + q4(c.dust))
-			buffer.writeu8(b, at + 5, math.clamp(math.ceil(c.wall), 0, 255))
-			at += 6
-		end
+		for i in self.arena.dirty do self:wallAt(i, self.arena.cells[i].wall > 0) end
+		local b = self:cells(function() return true end, self.arena.dirty)
 		table.clear(self.arena.dirty)
-		self:send(Net.Ground, b)
+		if b then self:send(Net.Ground, b) end
 	end
-	local winner = self.fight:result()
-	if winner then
-		self.over = true
-		self.onEnd(self, winner)
-	end
+	if winner then self:finish(winner)
+	elseif options.seconds and fight.time >= options.seconds and options.onTime then options.onTime(self) end
 end
-
-local NAMES = { "Ash", "Marlow", "Tarn", "Wren", "Sorrel", "Flint", "Isla", "Juno", "Koa", "Brisk" }
-local TINT = { Fire = Color3.fromRGB(196, 62, 40), Water = Color3.fromRGB(40, 104, 178), Earth = Color3.fromRGB(110, 118, 58), Air = Color3.fromRGB(72, 158, 164) }
--- Headband and sash in the element's colour, so a bot reads as a trained fighter.
-local function dress(m: Model, tint: Color3)
-	local function piece(on: string, size: Vector3, at: CFrame, color: Color3)
-		local limb = m:FindFirstChild(on) :: BasePart?
-		if not limb then return end
-		local p = Instance.new("Part")
-		p.Size, p.Color, p.Material = size, color, Enum.Material.Fabric
-		p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, true
-		p.CFrame = limb.CFrame * at
-		local w = Instance.new("WeldConstraint")
-		w.Part0, w.Part1, w.Parent = limb, p, p
-		p.Parent = m
-	end
-	local bright, dark = tint:Lerp(Color3.new(1, 1, 1), 0.25), tint:Lerp(Color3.new(), 0.6)
-	piece("Head", Vector3.new(1.28, 0.26, 1.28), CFrame.new(0, 0.26, 0), dark)
-	piece("Head", Vector3.new(0.2, 0.9, 0.08), CFrame.new(0.16, -0.05, 0.7) * CFrame.Angles(0.35, 0, 0.2), dark)
-	piece("Head", Vector3.new(0.2, 0.7, 0.08), CFrame.new(-0.12, 0.02, 0.7) * CFrame.Angles(0.45, 0, -0.25), dark)
-	piece("LowerTorso", Vector3.new(2.08, 0.36, 1.08), CFrame.new(0, 0.12, 0), bright)
-	piece("LowerTorso", Vector3.new(0.4, 1.1, 0.1), CFrame.new(0.4, -0.45, -0.58), bright)
-end
-function Session.makeBot(level: number, elements: { string }, rng: Random): (Model, string)
-	local d = Instance.new("HumanoidDescription")
-	local skins = { Color3.fromRGB(241, 194, 158), Color3.fromRGB(198, 134, 94), Color3.fromRGB(141, 85, 54), Color3.fromRGB(92, 56, 40) }
-	local skin = skins[rng:NextInteger(1, #skins)]
-	d.HeadColor, d.LeftArmColor, d.RightArmColor = skin, skin, skin
-	local tint = TINT[elements[1]]
-	d.TorsoColor = tint
-	d.LeftLegColor, d.RightLegColor = tint:Lerp(Color3.new(), 0.55), tint:Lerp(Color3.new(), 0.55)
-	local m = Players:CreateHumanoidModelFromDescriptionAsync(d, Enum.HumanoidRigType.R15)
-	dress(m, tint)
-	local name = NAMES[rng:NextInteger(1, #NAMES)]
-	m.Name = name
-	local hum = m:FindFirstChildOfClass("Humanoid") :: Humanoid
-	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	hum.BreakJointsOnDeath = false
-	m.Parent = workspace
-	local root = m:WaitForChild("HumanoidRootPart") :: BasePart
-	root:SetNetworkOwner(nil)
-	return m, name .. " · " .. Brain.Levels[level].name
-end
-
 return Session
