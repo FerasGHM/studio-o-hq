@@ -21,7 +21,7 @@ return {
 	-- Always on the screen
 	menu = "MENU", play = "PLAY", party = "PARTY", partyN = "PARTY {n}", emote = "EMOTE", of = "{got} / {n}", yours = "Yours", try = "TRY",
 	travelling = "Battle found! Taking you there", searching = "Looking for {mode}   {time}", cancel = "CANCEL",
-	padEmpty = "Step here", spotWaits = "{mode}: you are in!", spotStarts = "{mode}: {got} in. Starts in {n}", oneSet = "1 set", twoSets = "2 sets",
+	padEmpty = "Step here", someone = "The first player", spotStarts = "{mode}: {got} in. Starts in {n}", oneSet = "1 set", twoSets = "2 sets",
 	invitedBy = "{name} invites you to their party", join = "JOIN", no = "NOT NOW",
 	welcome = "Press the green PLAY button for your first battle", bell = "{name} has woken every temple!",
 	screen_pick = "New element", pickWon = "{element} is yours. Keep 2 of these 3 skills   ({n} / 2)", pickWonSays = "The third one can be bought later at the Altar of Skills.", keep = "KEEP THESE",
