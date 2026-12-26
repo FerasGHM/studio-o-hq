@@ -31,7 +31,7 @@ Three places (`places/lobby`, `match`, `story`) share `src/shared`, `src/server/
 
 ## Before the public launch
 Collected from the streams; the integration owner keeps this list.
-- Fill in the place numbers for the live experience in `src/shared/content/Places.luau`.
+- Add the live experience and its start place's number to `src/shared/content/Places.luau`. The match and story places are found by name, so their names must contain "Match" and "Story".
 - Create the products in `tests/shop/PRODUCTS.md` and put their numbers in the files it names.
 - Set `LAUNCH` in `src/shared/content/Looks.luau` to the launch time. Limited items and the free Founder looks end 30 days later; while it is 0 they are not sold.
 - Run `lune run tests/platform/run-load.luau 60` with nothing else running; only then is the 8 ms server step judged strictly.
