@@ -209,13 +209,15 @@ Fire.facing, Fire.level, Fire.limb = facing, level, limb
 -- The great serpent and the great bird, with half their ribbons. Grand draws every piece of them
 -- with four: a flame and three soft layers. Fire keeps the flame and one denser layer, because its
 -- films show them together with many tongues.
-local function light(make: () -> ())
+local function light(make: () -> ()): { Instance }
 	local folder = workspace:FindFirstChild("Grand") :: Instance
 	local old = {}
 	for _, x in folder:GetChildren() do old[x] = true end
 	make()
+	local new = {}
 	for _, host in folder:GetChildren() do
 		if old[host] then continue end
+		table.insert(new, host)
 		local seen: { [Instance]: { [Instance]: number } } = {}
 		for _, x in host:GetChildren() do
 			if not x:IsA("Beam") then continue end
@@ -231,8 +233,21 @@ local function light(make: () -> ())
 			end
 		end
 	end
+	return new
 end
 function Fire.serpent(path: (number) -> Vector3, time: number, scale: number) light(function() Grand.serpent("Fire", path, time, scale) end) end
-function Fire.bird(path: (number) -> Vector3, time: number, scale: number) light(function() Grand.bird("Fire", path, time, scale) end) end
+-- `gone`: from the moment it says yes, the bird is no longer shown.
+function Fire.bird(path: (number) -> Vector3, time: number, scale: number, gone: (() -> boolean)?)
+	local made = light(function() Grand.bird("Fire", path, time, scale) end)
+	if gone then Tempo.run(time, function()
+		if not gone() then return end
+		for _, host in made do
+			for _, x in host:GetDescendants() do
+				if x:IsA("BasePart") then x.Transparency = 1 elseif x:IsA("Beam") or x:IsA("ParticleEmitter") or x:IsA("Light") then x.Enabled = false end
+			end
+		end
+		table.clear(made)
+	end) end
+end
 
 return Fire

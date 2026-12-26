@@ -37,11 +37,6 @@ local facing, level, limb, past, apart, column = Fire.facing, Fire.level, Fire.l
 return function(Epic: any)
 	local LOOK, AIR, START, LAND, STOPPED = {} :: any, {} :: any, {} :: any, {} :: any, {} :: any
 
-	-- The ground catches fire under a thrown body, never under the one who threw it.
-	local function lit(victim: Model, floor: number, wait: number)
-		Tempo.after(wait, function() Epic.burn(level(Anim.where(victim), floor), "Fire", 2.4, 1.5) end)
-	end
-
 	---------------------------------------------------------------- Strikes
 	LOOK.FireStrike1 = function(c)
 		local look = Palette.of("Fire", c.model)
@@ -168,7 +163,7 @@ return function(Epic: any)
 			Fire.scorch(look, foot + dir * 2, 3)
 			Scars.crack(facing(foot, dir), 5, 3, 60)
 			Scars.rubble(foot, dir, 3, 34, 1.2)
-			if victim then Wind.tumble(look, victim, floor, dir, "EmberCarried", 0.44, 0.5, 0.72); lit(victim, floor, 0.5) end
+			if victim then Wind.tumble(look, victim, floor, dir, "EmberCarried", 0.44, 0.5, 0.72) end
 		end)
 	end
 	STOPPED.EmberRush = function(by, foe, at, dir, floor)
@@ -222,9 +217,6 @@ return function(Epic: any)
 		Grand.light((mouth * CFrame.new(0, 1, -5)).Position, look.ink[3], 50, 8, 0.6)
 		-- the floor in front of him
 		Fire.scorch(look, (c.foot * CFrame.new(0, 0, -10)).Position, 5, 14, dir)
-		for _, x in { { -3.2, 9 }, { 3.6, 11 }, { 0.4, 14 } } do
-			Tempo.after(0.3, function() Epic.burn((c.foot * CFrame.new(x[1], 0, -x[2])).Position, "Fire", 2.4, 1.6) end)
-		end
 		Scars.crack(c.foot * CFrame.new(0, 0, -2), 10, 3, 50)
 		-- it shoves him back: two heels in the ground
 		for _, s in { -1, 1 } do Scars.slab((c.foot * CFrame.new(s * 0.9, 0, 2.6)).Position, -dir, 1.9, 0.6) end
@@ -304,9 +296,10 @@ return function(Epic: any)
 			Tempo.after(hold, function() Shake.kick(0.9) end)
 		end
 		Tempo.after(hold, function()
-			column(look, foot + dir * 2.4, 1.6, 11, 0.36)
+			-- behind him as the lens sees it, whoever is watching
+			local off = (foot - workspace.CurrentCamera.CFrame.Position) * V(1, 0, 1)
+			column(look, foot + (if off.Magnitude > 1 then off.Unit else dir) * 2.6, 1.6, 11, 0.36)
 			Fire.scorch(look, foot + dir, 3)
-			Epic.burn(foot + dir, "Fire", 2.6, 1.4)
 			for i = -1, 1 do local a = facing(foot, dir) * CFrame.Angles(0, i * 1.2, 0); Scars.slab((a * CFrame.new(0, 0, -2.6)).Position, a.LookVector, 2.3, 0.7) end
 			Scars.rubble(foot, V(0, 1, 0), 3, 36, 1.2)
 			if not victim then return end
@@ -434,7 +427,6 @@ return function(Epic: any)
 			if victim then
 				Fire.stream(look, victim, "LowerTorso", 0.3, 1.2, (V(0, 0.3, 0) - dir).Unit)
 				Wind.tumble(look, victim, floor, dir, "CometThrown", 0.42, 0.88, 1.12)
-				for _, t in { 0.36, 0.56, 0.8 } do lit(victim, floor, t) end
 			end
 		end)
 	end
@@ -514,16 +506,7 @@ return function(Epic: any)
 			Tempo.after(i * time * 0.22, function() Wind.arc(look, CFrame.new(root.Position - V(0, 2.4 - i * 1.2, 0)) * UPWARD, { r0 = 8 - i, r1 = 1.4, from = i / 3, sweep = 0.42, spin = 1.8, wide = 0.6, time = time * 0.55, dark = i == 1 }) end)
 		end
 		if yours(model) or (near and (near:GetPivot().Position - root.Position).Magnitude < 26) then
-			-- His face, from beside the enemy's place: they often stand just where Director.face puts the lens.
-			local side, long = dir:Cross(Vector3.yAxis), time + 0.06
-			Director.play(function(k)
-				local head, t = limb(model, "Head"), k * long
-				if t < insert then
-					local x = t / insert
-					return head + dir * (2.7 - 0.4 * x) + side * (3.7 - 0.5 * x) - V(0, 0.35, 0), head + side * 0.2 - V(0, 0.1, 0), -12, -7 + 3 * x
-				end
-				return head - dir * 7 + side * 4 - V(0, 2.4, 0), head + dir * 8 + V(0, 1.5, 0), 12, 5
-			end, long, 8, 0.01, 0.12)
+			Director.face(model, dir, time + 0.06, insert)
 			Cine.open(time + 0.3)
 			Card.show(name, look.ink[3], time)
 			Sky.veil(look.ink[4], 0.1, 0.16, time + 0.4, 0.5)
@@ -602,7 +585,7 @@ return function(Epic: any)
 			if k < 0.45 then if c.root.Parent then last = c.root.Position end; return last end
 			local u = (k - 0.45) / 0.55
 			return last + dir * 34 * u + V(0, 34 * u * u, 0)
-		end, 1, 0.8)
+		end, 1, 0.8, Cine.active)
 	end
 
 	---------------------------------------------------------------- In the air
@@ -639,7 +622,6 @@ return function(Epic: any)
 			Fire.stream(look, victim, "UpperTorso", 0.2, 1.2, Vector3.yAxis)
 			touchdown(victim, floor, 2.6, 0.7, function(foot)
 				spiked(look, foot, dir, 2 + big)
-				Epic.burn(foot, "Fire", 2.6, 1.5)
 				if mine then Shake.kick(1.2) end
 			end)
 		end)
@@ -654,8 +636,9 @@ return function(Epic: any)
 		local look = Palette.of("Fire", c.model)
 		Aura.ghosts(c.model, 5)
 		Sfx.play(look.sound.rush, c.cf.Position, 1.1)
-		-- the half circle the heel came down on
-		local plane = c.cf * CFrame.new(0.4, 0.4, -0.4) * CFrame.Angles(0, -math.pi / 2, 0)
+		-- the half circle the heel came down on, on the far side of the two of them for whoever watches
+		local far = if (workspace.CurrentCamera.CFrame.Position - c.cf.Position):Dot(c.cf.RightVector) > 0 then -2.6 else 2.6
+		local plane = c.cf * CFrame.new(far, 0.4, -0.4) * CFrame.Angles(0, -math.pi / 2, 0)
 		Wind.arc(look, plane, { r0 = 3.6, r1 = 5, from = 0.28, sweep = 0.44, spin = 0.9, wide = 2.2, time = 0.3, dark = true })
 		Wind.arc(look, plane * CFrame.new(0, 0, 0.1), { r0 = 3.5, r1 = 4.8, from = 0.28, sweep = 0.4, spin = 0.9, wide = 1, time = 0.28 })
 		Fire.stream(look, c.model, "RightFoot", 0.26, 1.2, (V(0, 1, 0) - c.cf.LookVector * 0.6).Unit)
@@ -763,6 +746,24 @@ return function(Epic: any)
 		end)
 	end
 	LAND.CometDriveAir = function(by, at, dir, floor, victim, hold) drop(by, at, dir, floor, victim, hold, 1.8) end
+
+	-- The floor these are told is searched for only 8 studs down. For a body hit higher up they get its
+	-- own height instead, and broken ground would hang in the air: look further.
+	local function under(at: Vector3, floor: number): number
+		if math.abs(floor - at.Y) > 0.01 then return floor end
+		for i = 1, 6 do
+			local p = at - V(0, i * 7.5, 0)
+			local _, _, y = Scars.ground(p)
+			if y ~= p.Y then return y end
+		end
+		return floor
+	end
+	for id, land in table.clone(LAND) do
+		LAND[id] = function(by, at, dir, floor, victim, hold) land(by, at, dir, under(at, floor), victim, hold) end
+	end
+	for id, stopped in table.clone(STOPPED) do
+		STOPPED[id] = function(by, foe, at, dir, floor) stopped(by, foe, at, dir, under(at, floor)) end
+	end
 
 	return { LOOK = LOOK, AIR = AIR, START = START, LAND = LAND, STOPPED = STOPPED }
 end
