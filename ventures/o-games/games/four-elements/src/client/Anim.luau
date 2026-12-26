@@ -1,0 +1,273 @@
+--!strict
+-- Plays the key poses in Clips on R15 rigs, by code, locked to each move's own timing.
+-- The hips lead and the hands arrive last, so a hit travels through the body.
+local RunService = game:GetService("RunService")
+local Clips = require(script.Parent.Clips)
+local Tempo = require(script.Parent.Tempo)
+local Anim = {}
+
+local JOINT = { Rt = "Root", W = "Waist", N = "Neck", RS = "RightShoulder", RE = "RightElbow", RW = "RightWrist", LS = "LeftShoulder", LE = "LeftElbow", LW = "LeftWrist", RH = "RightHip", RK = "RightKnee", RA = "RightAnkle", LH = "LeftHip", LK = "LeftKnee", LA = "LeftAnkle" }
+local LEG = { RH = true, RK = true, RA = true, LH = true, LK = true, LA = true, Rt = true }
+-- Seconds each part runs ahead of (+) or behind (-) the clip.
+local LEAD_ROOT, LEAD_WAIST, LAG_ELBOW, LAG_WRIST = 0.024, 0.014, 0.008, 0.024
+local ANKLE = 5
+
+type Rig = {
+	model: Model, joints: { [string]: any }, element: string, stance: number, guard: boolean,
+	clip: Clips.Clip?, t: number, a: number, b: number, c: number, hold: boolean, freeze: number, shake: number, wait: number,
+	drop: number, cur: { [string]: CFrame }, wrote: { [string]: CFrame }, from: { [string]: CFrame }, seed: number, paused: boolean?,
+	name: string?, snap: boolean, wide: number, -- clip playing; an attack, played with a sharp wind-up and a held hit; hip turn
+	offset: Vector3, lean: Vector3, air: number, -- drawn away from the real body; tilt into the run; how airborne
+}
+local rigs: { [Model]: Rig } = {}
+
+local function jointsOf(model: Model): { [string]: any }
+	local joints: { [string]: any } = {}
+	for key, name in JOINT do
+		for _, d in model:GetDescendants() do
+			if d.Name == name and (d:IsA("Motor6D") or d:IsA("AnimationConstraint")) then joints[key] = d end
+		end
+	end
+	return joints
+end
+function Anim.attach(model: Model, element: string)
+	local joints = jointsOf(model)
+	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, name = nil, snap = false, wide = 1, offset = Vector3.zero, lean = Vector3.zero, air = 0 }
+end
+function Anim.detach(model: Model) rigs[model] = nil end
+function Anim.element(model: Model, e: string) if rigs[model] then rigs[model].element = e end end
+function Anim.guard(model: Model, on: boolean) if rigs[model] then rigs[model].guard = on end end
+-- Draw the body away from where it really is (cinematics lift fighters this way).
+function Anim.offset(model: Model, by: Vector3) if rigs[model] then rigs[model].offset = by end end
+-- Hit-stop: hold the pose for a moment so contact has weight. The victim also trembles.
+-- `wait` lets the victim start to recoil before the pose is held.
+function Anim.freeze(model: Model, t: number, shake: number?, wait: number?)
+	local r = rigs[model]
+	if r then r.freeze, r.shake, r.wait = math.max(r.freeze, t), shake or 0, wait or 0 end
+end
+function Anim.play(model: Model, name: string, startup: number, active: number, recovery: number, hold: boolean?)
+	local r = rigs[model]
+	local clip = Clips.Moves[name]
+	if not r or not clip then return end
+	r.clip, r.t, r.a, r.b, r.c, r.hold = clip, 0, math.max(0.01, startup), math.max(0.01, active), math.max(0.01, recovery), hold == true
+	r.from, r.name, r.snap = table.clone(r.cur), name, false
+end
+-- The clip being played and how far it is (0 to 3), or nil.
+function Anim.doing(model: Model): (string?, number)
+	local r = rigs[model]
+	if not r or not r.clip then return nil, 0 end
+	return r.name, if r.t < r.a then r.t / r.a elseif r.t < r.a + r.b then 1 + (r.t - r.a) / r.b else 2 + (r.t - r.a - r.b) / r.c
+end
+function Anim.move(model: Model, id: string, air: boolean, startup: number, active: number, recovery: number)
+	Anim.play(model, Clips.name(id, air), startup, active, recovery)
+	local r = rigs[model]
+	if r and r.clip and not r.clip.spin then
+		r.snap, r.wide = true, 1.15
+		for _, key in r.clip.keys do if math.abs(key.g[1][2]) > 95 then r.wide = 1 end end
+	end
+end
+-- Show one frozen moment of a clip (0 to 3), for looking at poses.
+function Anim.still(model: Model, name: string, p: number)
+	Anim.play(model, name, 1, 1, 1)
+	local r = rigs[model]
+	if r then r.t, r.paused = p, true end
+end
+function Anim.stop(model: Model) if rigs[model] then rigs[model].clip = nil end end
+
+-- Clip time (0 to 3) at `t` seconds.
+local function phase(r: Rig, t: number): number
+	if t <= 0 then return 0 end
+	if t < r.a then
+		local x = t / r.a
+		if not r.snap then return x end
+		-- Swing back at once, hang there, then let go all in the last quarter.
+		if x < 0.34 then return 0.5 * (1 - (1 - x / 0.34) ^ 2) end
+		if x < 0.74 then return 0.5 + 0.34 * (x - 0.34) / 0.4 end
+		return 0.84 + 0.16 * (x - 0.74) / 0.26
+	end
+	if t < r.a + r.b then
+		local x = (t - r.a) / r.b
+		if r.snap and r.b < 0.34 then x = if x < 0.45 then x * 0.1 else 0.045 + 0.955 * (x - 0.45) / 0.55 end -- the hit is held
+		return 1 + x
+	end
+	return math.min(3, 2 + (t - r.a - r.b) / r.c)
+end
+local EASE: { [string]: (number) -> number } = {
+	lin = function(x) return x end,
+	["in"] = function(x) return x * x * x end, -- gathers speed and stops dead: contact
+	out = function(x) return 1 - (1 - x) ^ 3 end,
+	io = function(x) return x * x * (3 - 2 * x) end,
+}
+-- One number of one body part. Numbers, not rotations, are blended so spins and arcs survive.
+local function at(keys: { Clips.Key }, p: number, g: number, n: number): number
+	local k = #keys
+	for i, key in keys do if key.t >= p then k = i; break end end
+	local b = keys[k]
+	if k == 1 or p >= b.t then return b.g[g][n] end
+	local a = keys[k - 1]
+	return a.g[g][n] + (b.g[g][n] - a.g[g][n]) * EASE[b.ease]((p - a.t) / (b.t - a.t))
+end
+
+-- Past the mark and back: how far a body part carries on after the blow, by its own swing.
+local function carry(keys: { Clips.Key }, g: number, n: number): number
+	for i, key in keys do
+		if key.t >= 1 then return if i > 1 then math.clamp(key.g[g][n] - keys[i - 1].g[g][n], -120, 120) else 0 end
+	end
+	return 0
+end
+local rad = math.rad
+local function limb(raise: number, out: number, twist: number, side: number): CFrame
+	return CFrame.Angles(rad(raise), 0, 0) * CFrame.Angles(0, 0, rad(out * side)) * CFrame.Angles(0, rad(twist * side), 0)
+end
+type Get = (number, number, number) -> number -- group, number, seconds of lead
+-- Everything is aimed from the opponent's point of view: the body leans towards them
+-- whichever way it is turned, and an arm raised to 90 points at them. In a spin the
+-- limbs ride along with the body instead.
+local function build(get: Get, spin: boolean?): { [string]: CFrame }
+	local yaw, wy = get(1, 2, LEAD_ROOT), get(2, 2, LEAD_WAIST)
+	local pitch, wp = get(1, 1, LEAD_ROOT), get(2, 1, LEAD_WAIST)
+	local lean = CFrame.Angles(rad(pitch), 0, 0) * CFrame.Angles(0, 0, rad(get(1, 3, LEAD_ROOT)))
+	local bow = CFrame.Angles(rad(wp), 0, 0) * CFrame.Angles(0, 0, rad(get(2, 3, LEAD_WAIST)))
+	local unhip = CFrame.Angles(0, -rad(yaw), 0)
+	local o: { [string]: CFrame } = {}
+	o.Rt = CFrame.new(get(1, 4, LEAD_ROOT), get(1, 5, LEAD_ROOT), get(1, 6, LEAD_ROOT)) * lean * CFrame.Angles(0, rad(yaw), 0)
+	o.W = unhip * bow * CFrame.Angles(0, rad(yaw + wy), 0)
+	-- Eyes on the opponent: the neck undoes what the hips and chest did, within reason.
+	local turn = ((yaw + wy + 180) % 360) - 180
+	local tip = ((pitch + wp + 180) % 360) - 180
+	o.N = CFrame.Angles(0, rad(math.clamp(-turn * 0.9 + get(3, 2, 0), -78, 78)), 0) * CFrame.Angles(rad(math.clamp(-tip * 0.6 + get(3, 1, 0), -45, 45)), 0, rad(get(3, 3, 0)))
+	local armFrame = if spin then CFrame.identity else CFrame.Angles(0, -rad(yaw + wy), 0)
+	local legFrame = if spin then CFrame.identity else unhip
+	for side, s in { R = 1, L = -1 } do
+		local arm, leg = if s == 1 then 4 else 5, if s == 1 then 6 else 7
+		o[side .. "S"] = armFrame * limb(get(arm, 1, 0), get(arm, 2, 0), get(arm, 4, 0), s)
+		o[side .. "E"] = CFrame.Angles(rad(get(arm, 3, -LAG_ELBOW)), 0, 0)
+		o[side .. "W"] = CFrame.Angles(rad(get(arm, 5, -LAG_WRIST)), 0, 0)
+		o[side .. "H"] = legFrame * limb(get(leg, 1, LEAD_WAIST), get(leg, 2, LEAD_WAIST), get(leg, 4, LEAD_WAIST), s)
+		o[side .. "K"] = CFrame.Angles(-rad(get(leg, 3, 0)), 0, 0)
+		-- The foot also rolls level when the leg is set wide.
+		o[side .. "A"] = CFrame.Angles(rad(get(leg, ANKLE, 0)), 0, rad(-get(leg, 2, 0) * s * 0.6))
+	end
+	return o
+end
+local function still(key: Clips.Key): { [string]: CFrame }
+	return build(function(g, n) return key.g[g][n] end)
+end
+local STANCE: { [string]: { [string]: CFrame } } = {}
+for e, key in Clips.Stance do STANCE[e] = still(key) end
+local GUARD = still(Clips.Guard)
+local RISING: { [string]: { [string]: CFrame } }, FALLING: { [string]: { [string]: CFrame } } = {}, {}
+for e, pair in Clips.Air do RISING[e], FALLING[e] = still(pair[1]), still(pair[2]) end
+local function clip0(r: Rig): boolean return r.clip ~= nil end
+
+-- How far the hips must sink so the feet, or a body lying down, touch the ground.
+local THIGH, SHIN, FOOT = 1.18, 1.0, 0.55
+local function sink(cur: { [string]: CFrame }): number
+	local root = cur.Rt.Rotation
+	-- Back or chest when lying, head when upside down.
+	local low = math.max(0.75 * math.abs(root.LookVector.Y), -2.6 * root.UpVector.Y)
+	for _, side in { "R", "L" } do
+		local thigh = root * cur[side .. "H"]
+		local shin = thigh * cur[side .. "K"]
+		local foot = shin * cur[side .. "A"]
+		low = math.max(low, THIGH * thigh.UpVector.Y + SHIN * shin.UpVector.Y + FOOT * foot.UpVector.Y)
+	end
+	return math.max(0, THIGH + SHIN + FOOT - low)
+end
+
+RunService.PreSimulation:Connect(function(dt)
+	dt *= Tempo.rate
+	for model, r in rigs do
+		if not model.Parent then rigs[model] = nil; continue end
+		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local hum = model:FindFirstChildOfClass("Humanoid")
+		if not root or not hum then continue end
+		r.wait -= dt
+		-- An avatar that finishes loading late swaps its body parts, joints included.
+		for _, key in { "Rt", "W", "RS", "LS", "RH", "LH" } do
+			local j = r.joints[key]
+			if not j or not j:IsDescendantOf(model) then r.joints = jointsOf(model); break end
+		end
+		local away = root.CFrame:VectorToObjectSpace(r.offset)
+		if r.freeze > 0 and r.wait <= 0 then
+			r.freeze -= dt
+			for key, j in r.joints do if r.cur[key] then j.Transform = r.cur[key] end end
+			if r.joints.Rt and r.cur.Rt then
+				r.joints.Rt.Transform = CFrame.new(away) * CFrame.new((math.random() - 0.5) * r.shake, -r.drop, (math.random() - 0.5) * r.shake) * r.cur.Rt
+			end
+			continue
+		end
+		local v = root.AssemblyLinearVelocity
+		local speed = Vector3.new(v.X, 0, v.Z).Magnitude
+		-- Throw the weight into the run: forward and sideways, more with speed.
+		local go = root.CFrame:VectorToObjectSpace(Vector3.new(v.X, 0, v.Z))
+		local lean = if clip0(r) or r.guard then Vector3.zero else Vector3.new(math.clamp(go.Z * 1.25, -24, 14), 0, math.clamp(-go.X * 0.95, -17, 17))
+		r.lean = r.lean:Lerp(lean, math.min(1, dt * 9))
+		local flying = hum.FloorMaterial == Enum.Material.Air and not root.Anchored
+		r.air += ((if flying and not clip0(r) then 1 else 0) - r.air) * math.min(1, dt * (if flying then 9 else 16))
+		-- Stance shows when nearly still; running keeps the legs on the walk cycle.
+		r.stance += ((if speed < 3 then 1 else 0.35) - r.stance) * math.min(1, dt * 10)
+		if r.clip and r.clip.land and r.t > 0.3 and v.Y < 2 and hum.FloorMaterial ~= Enum.Material.Air then
+			Anim.play(model, r.clip.land, 0.06, 0.14, 0.26)
+		end
+		local clip = r.clip
+		local pose: { [string]: CFrame }? = nil
+		local intro, melt, off = 1, 0, 0
+		if clip then
+			if not r.paused then r.t += dt end
+			local t, keys = r.t, clip.keys
+			local p = phase(r, t)
+			if r.hold then p = math.min(p, keys[#keys].t) end
+			pose = build(function(g, n, lead)
+				local v = at(keys, if r.hold and p >= keys[#keys].t then p else phase(r, t + lead), g, n)
+				if r.snap and n <= 2 then
+					local s = (t + lead - r.a) / 0.1
+					if s > 0 and s < 2.4 then v += carry(keys, g, n) * 0.13 * math.sin(s * math.pi / 1.2) * math.exp(-s) * 1.8 end
+					if n == 2 then v *= if g == 1 then r.wide elseif g == 2 then 1.25 else 1 end
+				end
+				return v
+			end, clip.spin)
+			off = at(keys, p, 1, 7)
+			-- Arrive at the first key from wherever the body was.
+			intro = EASE[keys[1].ease](math.clamp(p / keys[1].t, 0, 1))
+			if not r.hold and p > clip.out then melt = EASE.io((p - clip.out) / (3 - clip.out)) end
+			if not r.hold and p >= 3 then r.clip = nil end
+		end
+		local stance = if r.guard then GUARD else STANCE[r.element]
+		local idle = Clips.Idle[r.element]
+		local beat = (os.clock() + r.seed) * idle[3]
+		local bob = (math.sin(beat) * 0.5 - 0.5) * idle[1]
+		for key, j in r.joints do
+			-- What the walk cycle wants. If it wrote nothing this frame, the joint still holds
+			-- our own last pose, and building on that would sink the body into the floor.
+			local base: CFrame = j.Transform
+			if base == r.wrote[key] then base = CFrame.identity end
+			local leg = LEG[key]
+			local k = if r.guard and not leg then 1 elseif leg then math.clamp((r.stance - 0.35) / 0.65, 0, 1) else r.stance
+			local rest = stance[key]
+			if key == "W" then rest *= CFrame.Angles(rad(math.sin(beat) * 1.6), rad(math.sin(beat * 0.5) * idle[2]), 0)
+			elseif key == "RS" or key == "LS" then rest *= CFrame.Angles(rad(math.sin(beat - 0.7) * (1.5 + idle[2] * 0.8)), 0, 0) end
+			local target = base:Lerp(rest, k)
+			if r.air > 0.02 and not r.guard then target = target:Lerp((if v.Y > 4 then RISING else FALLING)[r.element][key], r.air) end
+			if key == "Rt" then target *= CFrame.Angles(rad(r.lean.X), 0, rad(r.lean.Z)) elseif key == "W" then target *= CFrame.Angles(rad(r.lean.X * 0.4), 0, rad(r.lean.Z * 0.3)) elseif key == "N" then target *= CFrame.Angles(rad(-r.lean.X * 0.9), 0, 0) end
+			local prev = r.cur[key]
+			if pose then
+				local to = pose[key]
+				if intro < 1 then to = (r.from[key] or base):Lerp(to, intro) end
+				target = if melt > 0 then to:Lerp(target, melt) else to
+			elseif prev then
+				target = prev:Lerp(target, math.min(1, dt * 14)) -- stances ease, attacks snap
+			end
+			r.cur[key] = target
+			j.Transform = target
+		end
+		-- Plant the feet: not in the air, and not while the walk cycle has the legs.
+		local grounded = root.Anchored or hum.FloorMaterial ~= Enum.Material.Air or (clip ~= nil and clip.floor == true)
+		local want = if grounded and (clip ~= nil or r.stance > 0.9) and r.cur.RH and r.cur.LH then sink(r.cur) * (1 - off * (1 - melt)) else 0
+		if grounded and not clip and r.stance > 0.9 then want -= bob end
+		r.drop += (want - r.drop) * math.min(1, dt * (if clip then 45 else 16))
+		if r.joints.Rt then r.joints.Rt.Transform = CFrame.new(away) * CFrame.new(0, -r.drop, 0) * r.cur.Rt end
+		for key, j in r.joints do r.wrote[key] = j.Transform end
+	end
+end)
+return Anim

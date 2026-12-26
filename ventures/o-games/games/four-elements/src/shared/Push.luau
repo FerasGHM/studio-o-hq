@@ -1,0 +1,80 @@
+--!strict
+-- Knockback, dashes and lunges. A plain velocity change is cancelled by the walk
+-- controller within a frame, so a constraint holds the speed for HOLD seconds, or
+-- until landing when airborne. tests/harness.luau uses the same rules.
+-- Whoever simulates the character runs this: the player's client, or the server for bots.
+local PhysicsService = game:GetService("PhysicsService")
+local RunService = game:GetService("RunService")
+local Push = {}
+Push.HOLD, Push.NEAR, Push.APART = 0.22, 4, 3.6
+
+type Body = { root: BasePart, hum: Humanoid, drive: LinearVelocity, t: number, on: boolean, foe: BasePart? }
+local bodies: { [Model]: Body } = {}
+
+if RunService:IsServer() then
+	PhysicsService:RegisterCollisionGroup("Fighters")
+	PhysicsService:CollisionGroupSetCollidable("Fighters", "Fighters", false)
+	PhysicsService:RegisterCollisionGroup("Scenery")
+	PhysicsService:CollisionGroupSetCollidable("Fighters", "Scenery", false)
+end
+-- Fighters never block or climb each other; they are kept apart by step() instead.
+function Push.group(model: Model)
+	local function set(d: Instance) if d:IsA("BasePart") then d.CollisionGroup = "Fighters" end end
+	for _, d in model:GetDescendants() do set(d) end
+	model.DescendantAdded:Connect(set)
+end
+
+local function flat(v: Vector3): Vector3 return Vector3.new(v.X, 0, v.Z) end
+
+function Push.attach(model: Model, foe: Model?)
+	local root = model:WaitForChild("HumanoidRootPart") :: BasePart
+	local at = Instance.new("Attachment")
+	at.Name = "PushAt"
+	at.Parent = root
+	local d = Instance.new("LinearVelocity")
+	d.Attachment0, d.RelativeTo = at, Enum.ActuatorRelativeTo.World
+	d.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+	d.PrimaryTangentAxis, d.SecondaryTangentAxis = Vector3.xAxis, Vector3.zAxis
+	d.ForceLimitsEnabled, d.Enabled = false, false
+	d.Parent = root
+	bodies[model] = { root = root, hum = model:FindFirstChildOfClass("Humanoid") :: Humanoid, drive = d, t = 0, on = false, foe = if foe then foe:FindFirstChild("HumanoidRootPart") :: BasePart? else nil }
+end
+function Push.detach(model: Model)
+	local b = bodies[model]
+	if not b then return end
+	bodies[model] = nil
+	b.drive:Destroy()
+end
+function Push.active(model: Model): boolean return bodies[model] ~= nil and bodies[model].on end
+
+function Push.hit(model: Model, x: number, y: number, z: number)
+	local b = bodies[model]
+	if not b then return end
+	b.drive.PlaneVelocity = Vector2.new(x, z)
+	b.drive.Enabled, b.on, b.t = true, true, 0
+	local v = b.root.AssemblyLinearVelocity
+	b.root.AssemblyLinearVelocity = Vector3.new(x, if y ~= 0 then y else v.Y, z)
+	if y > 4 then b.hum:ChangeState(Enum.HumanoidStateType.Freefall) end -- lets go of the floor
+end
+
+RunService.PreSimulation:Connect(function(dt)
+	for model, b in bodies do
+		if not model.Parent or not b.root.Parent then bodies[model] = nil; continue end
+		local gap = if b.foe and b.foe.Parent then flat(b.foe.Position - b.root.Position) else nil
+		local d = if gap then gap.Magnitude else 99
+		if b.on then
+			b.t += dt
+			local v = Vector3.new(b.drive.PlaneVelocity.X, 0, b.drive.PlaneVelocity.Y)
+			-- Lunges and pulls stop in front of the other fighter.
+			if gap and d < Push.NEAR and v:Dot(gap) > 0 then b.drive.PlaneVelocity = Vector2.zero end
+			if b.t >= Push.HOLD and (b.hum.FloorMaterial ~= Enum.Material.Air or b.t > 1.6) then
+				b.on, b.drive.Enabled = false, false
+				b.root.AssemblyLinearVelocity = Vector3.new(0, b.root.AssemblyLinearVelocity.Y, 0)
+			end
+		elseif gap and d < Push.APART and math.abs((b.foe :: BasePart).Position.Y - b.root.Position.Y) < 5 then
+			local away = if d > 0.05 then -gap.Unit else Vector3.xAxis
+			b.root.CFrame += away * math.min(Push.APART - d, dt * 18)
+		end
+	end
+end)
+return Push
