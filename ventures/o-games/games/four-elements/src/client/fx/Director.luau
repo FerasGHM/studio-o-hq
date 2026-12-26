@@ -9,11 +9,16 @@ local Director = { fov = 0, roll = 0, reach = 74 } -- reach: how far from the ar
 export type Stage = { me: Vector3, foe: Vector3, dir: Vector3, side: Vector3, gap: number, origin: Vector3 }
 -- Returns camera position, look-at point, extra field of view, roll in degrees.
 export type Path = (k: number, s: Stage) -> (Vector3, Vector3, number?, number?)
-type Shot = { path: Path, time: number, t: number, fade: number, back: number, rank: number }
+type Shot = { path: Path, time: number, t: number, fade: number, back: number, rank: number, axis: Vector3?, flip: boolean?, at: Vector3?, look: Vector3? }
 local shot: Shot? = nil
 -- A shot that takes over from another, or from one on its way home, starts from the picture on
 -- screen and crosses to its own over CROSS seconds. Shots that fade in at once are cuts and stay cuts.
 local CROSS, GAP = 0.2, 0.45
+-- Only an ultimate may cut to another side. The shot of an ordinary move stays on the side of the two
+-- where the view stands, turns it at most TURN degrees away and glides there and back; and they
+-- keep a REST between them, so the fight is seen from one place most of the time.
+local ORDINARY, TURN, REST = 5, 38, 1.4
+local ended = -10 -- when the last shot of an ordinary move began to go home
 local shown: CFrame? = nil -- what was on screen last
 local crossFrom: CFrame?, crossT = nil, 0
 local began = -10 -- when the last shot started
@@ -29,12 +34,38 @@ function Director.play(path: Path, time: number, rank: number, fade: number?, ba
 	-- The small shots of ordinary blows keep a breath between them; a stronger shot may always take over.
 	local now = os.clock()
 	if rank <= 4 and now - began < GAP and not (shot and rank > shot.rank) then return end
+	if rank <= ORDINARY then
+		if not shot and now - ended < REST then return end
+		fade, back = math.max(fade or 0.12, 0.16), math.max(back or 0.26, 0.4)
+	end
 	began = now
 	if weight > 0.02 and shown and (fade or 0.12) > 0.05 then crossFrom, crossT = shown, 0 end
 	shot = { path = path, time = time, t = 0, fade = fade or 0.12, back = back or 0.26, rank = rank }
 end
 function Director.stop() if shot then shot.t = math.max(shot.t, shot.time) end end
 function Director.busy(): boolean return shot ~= nil end
+
+-- The same shot, from the side of the two where the view already stands and not far round from it.
+-- Which side that is gets settled with the first picture: two who pass each other do not flip it.
+function Director.near(now: Shot, base: CFrame, s: Stage, at: Vector3, look: Vector3, roll: number): (Vector3, Vector3, number)
+	local axis = now.axis or s.side
+	if not now.axis then now.axis, now.flip = axis, (at - s.me):Dot(axis) * (base.Position - s.me):Dot(axis) < 0 end
+	if now.flip then
+		local mid = (s.me + s.foe) / 2
+		at -= axis * 2 * (at - mid):Dot(axis)
+		look -= axis * 2 * (look - mid):Dot(axis)
+		roll = -roll
+	end
+	local flat = Vector3.new(1, 0, 1)
+	local want, is = (at - look) * flat, (base.Position - look) * flat
+	if want.Magnitude < 0.1 or is.Magnitude < 0.1 then return at, look, roll end
+	local angle = math.atan2(is:Cross(want).Y, is:Dot(want))
+	local most = math.rad(TURN)
+	if math.abs(angle) > most then
+		at = look + CFrame.fromAxisAngle(UP, math.sign(angle) * most - angle):VectorToWorldSpace(at - look)
+	end
+	return at, look, roll
+end
 
 -- Called once a frame with the duel camera's own answer.
 function Director.frame(base: CFrame, s: Stage, dt: number): CFrame
@@ -44,6 +75,13 @@ function Director.frame(base: CFrame, s: Stage, dt: number): CFrame
 		now.t += dt
 		local k = math.min(1, now.t / now.time)
 		local at, look, fov, roll = now.path(k, s)
+		if now.rank <= ORDINARY then
+			at, look, roll = Director.near(now, base, s, at, look, roll or 0)
+			-- It glides from one framing to the next instead of cutting.
+			local e = 1 - math.exp(-dt * 13)
+			if now.at and now.look then at, look = now.at:Lerp(at, e), now.look:Lerp(look, e) end
+			now.at, now.look = at, look
+		end
 		-- Stay inside the arena and above the floor.
 		local flat = (at - s.origin) * Vector3.new(1, 0, 1)
 		if flat.Magnitude > Director.reach then at = s.origin + flat.Unit * Director.reach + Vector3.new(0, at.Y - s.origin.Y, 0) end
@@ -52,6 +90,7 @@ function Director.frame(base: CFrame, s: Stage, dt: number): CFrame
 		last, lastFov, lastRoll = CFrame.lookAt(at, look), fov or 0, roll or 0
 		if now.t >= now.time then
 			weight = math.max(0, weight - dt / now.back)
+			if now.rank <= ORDINARY then ended = os.clock() end
 			if weight <= 0 then shot = nil end
 		else
 			weight = math.min(1, weight + dt / now.fade)
@@ -104,7 +143,9 @@ function Director.fit(cf: CFrame, bodies: { Vector3 }, right: number, top: numbe
 		end
 	end
 	local a = 1 - math.exp(-dt * (if on then 34 else 30))
-	turn, tilt, pull = turn + (yaw - turn) * a, tilt + (pitch - tilt) * a, pull + (away - pull) * a
+	-- Quick, but with a top speed: a body that leaves the picture must not throw the view about.
+	local function follow(v: number, to: number, most: number): number return v + math.clamp((to - v) * a, -most * dt, most * dt) end
+	turn, tilt, pull = follow(turn, yaw, 2.2), follow(tilt, pitch, 1.6), follow(pull, away, 45)
 	local new = cf * CFrame.new(0, 0, pull)
 	local flat = (new.Position - origin) * Vector3.new(1, 0, 1)
 	if flat.Magnitude > Director.reach + 4 then flat = flat.Unit * (Director.reach + 4) end
@@ -150,11 +191,20 @@ local function turn(k: number): number
 	return x * x * (3 - 2 * x)
 end
 function Director.orbit(mine: boolean, time: number)
+	local from: number?, dist, high = nil, 0, 0
 	Director.play(function(k, s)
 		local who, face = if mine then s.me else s.foe, if mine then s.dir else -s.dir
-		-- Starts beside their face and swings round behind, on the side away from the opponent.
-		local a = CFrame.fromAxisAngle(UP, math.rad(-74 - 58 * turn(k)))
-		return who + a:VectorToWorldSpace(face) * (8.5 + 3 * k) + UP * (-1.6 + 2.4 * k), who + UP * (1.4 + 2 * k), 6, 5 * (1 - k)
+		-- Sets off from where the view stands and draws in while it comes round to the side of their face:
+		-- no flight across the arena to a new side.
+		if not from then
+			local base = (s :: any).base :: CFrame
+			local o = (base.Position - who) * Vector3.new(1, 0, 1)
+			from, dist, high = math.atan2(face:Cross(o).Y, face:Dot(o)), o.Magnitude, base.Position.Y - who.Y
+		end
+		local t = turn(k)
+		local to = math.rad(if mine then 85 else 50) * (if from >= 0 then 1 else -1)
+		local a = CFrame.fromAxisAngle(UP, from + (to - from) * t)
+		return who + a:VectorToWorldSpace(face) * (dist + (10 - dist) * t) + UP * (high + (0.8 - high) * t), who + UP * (1.4 + 2 * k), 6 * t, 5 * k * (1 - k)
 	end, time, 6, 0.14, 0.28)
 end
 -- A quick lash of the view to one side and back.
