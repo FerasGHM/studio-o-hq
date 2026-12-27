@@ -69,10 +69,10 @@ Layout.Stations = list
 -- `side` counts to the left of a player who arrives.
 export type Group = { mode: string, side: number, out: number, wide: number, deep: number }
 Layout.Groups = {
-	{ mode = "duel", side = 56, out = 33, wide = 27, deep = 23 },
+	{ mode = "duel", side = 50, out = 33, wide = 27, deep = 23 },
 	{ mode = "2v2", side = 25, out = 48, wide = 17, deep = 25 },
 	{ mode = "3v3", side = -25, out = 48, wide = 17, deep = 25 },
-	{ mode = "brawl", side = -56, out = 33, wide = 27, deep = 23 },
+	{ mode = "brawl", side = -50, out = 33, wide = 27, deep = 23 },
 } :: { Group }
 export type Pad = { id: string, mode: string, side: number, out: number, wide: number, deep: number, sides: number, places: number, x: number, z: number }
 local function pad(id: string, mode: string, side: number, out: number, wide: number, deep: number, sides: number, places: number): Pad
@@ -80,16 +80,16 @@ local function pad(id: string, mode: string, side: number, out: number, wide: nu
 	return { id = id, mode = mode, side = side, out = out, wide = wide, deep = deep, sides = sides, places = places, x = x, z = z }
 end
 Layout.Pads = {
-	pad("duel", "duel", 49.4, 38.5, 11, 8.5, 2, 2),
-	pad("duel2", "duel", 62.6, 38.5, 11, 8.5, 2, 2),
-	pad("duel3", "duel", 49.4, 27.5, 11, 8.5, 2, 2),
-	pad("duel4", "duel", 62.6, 27.5, 11, 8.5, 2, 2),
+	pad("duel", "duel", 43.4, 38.5, 11, 8.5, 2, 2),
+	pad("duel2", "duel", 56.6, 38.5, 11, 8.5, 2, 2),
+	pad("duel3", "duel", 43.4, 27.5, 11, 8.5, 2, 2),
+	pad("duel4", "duel", 56.6, 27.5, 11, 8.5, 2, 2),
 	pad("2v2", "2v2", 25, 54, 14, 10, 2, 4),
 	pad("2v2b", "2v2", 25, 42, 14, 10, 2, 4),
 	pad("3v3", "3v3", -25, 54, 14, 10, 2, 6),
 	pad("3v3b", "3v3", -25, 42, 14, 10, 2, 6),
-	pad("brawl", "brawl", -56, 38.5, 24, 9, 1, 12),
-	pad("brawl2", "brawl", -56, 27.5, 24, 9, 1, 12),
+	pad("brawl", "brawl", -50, 38.5, 24, 9, 1, 12),
+	pad("brawl2", "brawl", -50, 27.5, 24, 9, 1, 12),
 } :: { Pad }
 
 -- Which pad a spot on the ground belongs to, and which side of it (1 = left when facing the gate).
@@ -109,7 +109,7 @@ end
 -- Never two players on one spot. x and z; they look north.
 function Layout.arrive(userId: number): (number, number)
 	local n = userId % 12
-	return (n % 6 - 2.5) * 2.2, 84 + n // 6 * 4
+	return (n % 4 - 1.5) * 2, 86 + n // 4 * 4
 end
 
 -- The empty Event Ground, beyond the plaza wall. Not built in the first version.
