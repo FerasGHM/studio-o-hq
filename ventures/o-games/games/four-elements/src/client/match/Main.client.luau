@@ -11,6 +11,7 @@ local FightClient = require(Client.common.FightClient)
 local Ground = require(Client.fx.Ground)
 local Menu = require(script.Parent.Menu)
 local Results = require(script.Parent.Results)
+local Life = require(script.Parent.stages.Life)
 local Sceneries = require(script.Parent.Sceneries)
 
 local leaving = false
@@ -41,6 +42,7 @@ end
 FightClient.leave = leave
 Toast.start()
 require(Client.looks.Looks).start()
+Life.start() -- before the fight itself, so an arena knows the round when it is built
 FightClient.start(function(info) Results.show(info, leave) end)
 
 -- The server says which kind it is once it has read its ticket.
