@@ -5,7 +5,7 @@ local C = require("../lib/check")
 local R = require("./roblox")
 local World = require("./world")
 local Saves = require("./saves")
-local SCREENS = { "menu", "more", "play", "versus", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" }
+local SCREENS = { "menu", "more", "play", "versus", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes", "book" }
 
 local STORY = { story = true, guardian = true }
 
@@ -207,6 +207,37 @@ do
 	w4.pass(30)
 	C.that("the stage shows other things in turns", first == #list and #w4.onStage >= first + 4 and w4.onStage[first + 1] ~= w4.onStage[1], table.concat(w4.onStage, " "))
 	C.that("at the arrival point nothing asks for a tap", not w4.seen(w4.find("Prompt")))
+end
+-- The guide to read: from the big book and from the menu, every page complete, and nothing in it about real money
+-- or about what is not in this version.
+do
+	local w4 = World.new(R, { touch = true, save = function(p) Saves.middle(p); p.settings.guided = true end })
+	w4.start(); w4.pass(3); w4.load("client/lobby/Home").hush()
+	local Layout, Panel, Text = w4.load("shared/lobby/Layout"), w4.load("client/lobby/Panel"), w4.load("shared/api/Text")
+	local x, z = Layout.at(Layout.Ways.battle, Layout.BOOK.side, Layout.BOOK.out + 5)
+	w4.body.HumanoidRootPart.CFrame = w4.env.CFrame.new(x, 3.4, z); w4.pass(0.5)
+	C.that("before the big book: READ THE GUIDE", w4.seen(w4.find("Prompt")) and w4.find("Prompt").Text == "READ THE GUIDE", w4.find("Prompt").Text)
+	w4.tap("Prompt")
+	local bad, pages, words = {}, w4.load("shared/lobby/Book").pages(), {}
+	C.that("the guide opens, with a topic for every page", Panel.now() == "book" and #pages == 6)
+	for i, page in pages do
+		if i > 1 then w4.tap("NextPage") end
+		for _, l in w4.find("Page"):GetDescendants() do
+			if l.ClassName ~= "TextLabel" and l.ClassName ~= "TextButton" then continue end
+			table.insert(words, l.Text)
+			local low = string.lower(l.Text)
+			for _, no in { "robux", "story", "guardian", "chapter", "vip", "{", "book_", "lobby." } do if string.find(low, no, 1, true) then table.insert(bad, page.id .. ": " .. l.Text) end end
+			if #l.Text > 125 then table.insert(bad, page.id .. " too long: " .. l.Text) end
+		end
+		for _, r in page.rows do if not w4.find("Line_" .. r.key) then table.insert(bad, page.id .. " lacks " .. r.key) end end
+	end
+	C.that("no word about Robux, the story or the Guardians, nothing unfinished", #words > 40 and #bad == 0, table.concat(bad, "; "))
+	for key, text in require("../../src/shared/content/Strings/Lobby") do if string.sub(key, 1, 5) == "book_" and string.find(string.lower(text), "robux") then table.insert(bad, key) end end
+	C.that("nor in the words for other devices", #bad == 0, table.concat(bad, "; "))
+	C.that("the last page has no NEXT", w4.find("NextPage") == nil)
+	w4.tap("Topic_fight"); w4.tap("Practice"); w4.pass(2)
+	C.that("from the first page to the practice", Panel.now() == nil and w4.load("client/lobby/School") ~= nil and w4.find("Coach") ~= nil)
+	C.that("no warnings from the guide", #w4.warnings == 0, w4.warnings[1])
 end
 C.that("no warnings from the queue", #w3.warnings == 0, w3.warnings[1])
 C.done()

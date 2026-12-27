@@ -82,7 +82,7 @@ for _, name in { "featured", "looks", "emotes", "essence" } do
 	for _, s in t.gui.Panel:GetDescendants() do if s.ClassName == "ScrollingFrame" and name ~= "featured" then for _, x in s:GetChildren() do if x.Position then x.Position -= rbx.UDim2.fromOffset(0, 390) end end; write(t, "shop-" .. name .. "2") end end
 end
 t.load("client/lobby/Panel").close()
-t.tap("Menu"); t.tap("Door_how"); t.pass(2); write(t, "guide-first")
+t.tap("Menu"); t.tap("Door_how"); t.tap("Practice"); t.pass(2); write(t, "guide-first")
 t.load("client/common/Coach").skip(); t.pass(0.3); write(t, "guide-end")
 t.load("client/lobby/Home").hush(); t.load("client/lobby/School").start("short"); t.pass(2); write(t, "guide-ultimate")
 w = new(Saves.middle)
@@ -92,5 +92,7 @@ for _, name in { "menu", "more", "play", "versus", "sets", "skills", "story", "g
 	if name == "profile" then w.tap("Tab_looks"); w.pass(0.2); write(w, "profile-looks") end
 	if name == "skills" then w.tap("Tab_Air"); w.pass(0.2); write(w, "skills-new-element") end
 end
+w.load("client/lobby/Panel").close(); w.load("shared/api/Bus").fire("open", "book")
+for i, page in w.load("shared/lobby/Book").pages() do w.tap("Topic_" .. page.id); w.pass(0.2); write(w, "book" .. i) end
 w.load("client/lobby/Panel").close()
 w.remotes.Queue.OnClientEvent:Fire("pad", { on = true, pad = "duel2", mode = "duel", places = 1, sides = { { "1" }, {} }, sets = {}, count = 1, most = 2, need = 1, starter = 1, offer = true }); w.pass(0.5); write(w, "battle-spot")

@@ -8,7 +8,7 @@ return {
 	-- Names of the screens, and one line for each door of the menu
 	menu_play = "FIGHT", menu_story = "STORY", menu_sets = "POWERS", menu_shop = "SHOP", menu_how = "HOW TO PLAY", menu_more = "MORE",
 	menu_quests = "Daily quests", menu_profile = "Profile", menu_party = "Friends", menu_emotes = "Emotes", menu_settings = "Settings",
-	door_how = "Learn it in a minute", door_more = "Quests, friends and more", door_party = "Fight side by side", door_emotes = "Wave, clap, dance",
+	door_how = "Read it, or practise it", door_more = "Quests, friends and more", door_party = "Fight side by side", door_emotes = "Wave, clap, dance",
 	screen_more = "More", screen_versus = "Versus PC", powers = "POWERS", moreSkills = "GET MORE SKILLS", withFriends = "PLAY WITH FRIENDS", pcLevels = "Or tap a level. 1 is easy, 8 is very hard.",
 	schoolOffer = "Welcome! Shall I show you how to fight? It takes one minute.", showMe = "SHOW ME", skip = "SKIP", goOn = "OK",
 	schoolDone = "Well done! To fight, press PLAY or step on a coloured pad. To change your skills, press POWERS.",
@@ -65,8 +65,8 @@ return {
 	auto = "Auto", low = "Low", medium = "Medium", high = "High", controlsNormal = "Normal", controlsBig = "Big",
 
 	-- Signs and things to walk up to
-	sign_duel = "1v1", sign_2v2 = "2v2", sign_3v3 = "3v3", sign_brawl = "FREE\nFOR ALL", sign_stage = "NEW IN THE SHOP", sign_temple = "{element} TEMPLE", sign_story = "STORY GATE", sign_guardian = "GUARDIAN GATE", sign_altar = "ALTAR OF SKILLS",
-	use_stage = "TRY {name}", stageLimited = "Limited: {n} Robux", stagePrice = "{n} Robux", use_story = "OPEN THE STORY", use_guardian = "CHOOSE A GUARDIAN", 
+	sign_duel = "1v1", sign_2v2 = "2v2", sign_3v3 = "3v3", sign_brawl = "FREE\nFOR ALL", sign_stage = "FROM THE SHOP", sign_book = "HOW TO PLAY", sign_temple = "{element} TEMPLE", sign_story = "STORY GATE", sign_guardian = "GUARDIAN GATE", sign_altar = "ALTAR OF SKILLS",
+	use_stage = "TRY {name}", use_book = "READ THE GUIDE", stageLimited = "Limited: {n} Robux", stagePrice = "{n} Robux", use_story = "OPEN THE STORY", use_guardian = "CHOOSE A GUARDIAN", 
 	openAltar = "TRY AND BUY SKILLS", talkTo = "TALK TO {name}", look = "LOOK CLOSER", roostAsleep = "{guardian} sleeps. Only the story can wake it.", roostAwake = "{guardian} watches you, wide awake.",
 
 	-- Practice buttons
@@ -75,9 +75,40 @@ return {
 	-- The first five minutes
 	chooseElement = "Walk to an element and try it", chooseThis = "CHOOSE {element}", pickSkills = "Keep 2 of these 3 skills   ({n} / 2)", pickUlt = "Keep 1 ultimate", next = "NEXT", begin = "BEGIN", back = "BACK",
 	about_Fire = "Fast and hot. Keep the pressure on.", about_Water = "Long reach. Pull them in and throw them up.", about_Earth = "Slow and heavy. Every hit counts.", about_Air = "The quickest hands. Launch, chase, repeat.",
-	guideAltar_Fire = "Ha! That was a fight! Now spend what you earned: {skill} is waiting on the altar. Follow the lights!", guideAltar_Water = "Well done. You have just enough for {skill}. Follow the lights to the altar.",
-	guideAltar_Earth = "Good. Solid. The altar has {skill} for you. Follow the lights. No rush.", guideAltar_Air = "You did it! Come on, come on, {skill} is on the altar. Follow the lights!",
+	guideAltar_Fire = "Ha! Ready for more? Spend your first Essence: {skill} is waiting on the altar. Follow the lights!", guideAltar_Water = "Welcome. You have just enough for {skill}. Follow the lights to the altar.",
+	guideAltar_Earth = "Good. Solid. The altar has {skill} for you. Follow the lights. No rush.", guideAltar_Air = "Come on, come on, {skill} is on the altar. Follow the lights!",
 	guidePlay = "It is yours, and already in your set. Now show somebody. Press PLAY.", takeMe = "TAKE ME THERE", later = "LATER",
+
+	-- The guide to read (shared/lobby/Book)
+	screen_book = "How to play", bookPractice = "PRACTISE ON A DUMMY",
+	book_fight = "FIGHTING", book_battles = "BATTLES", book_elements = "ELEMENTS", book_sets = "SKILLS AND SETS", book_essence = "ESSENCE", book_leave = "LEAVING",
+	book_fight_strike_t = "Strike", book_fight_strike = "{key} when you are close. Quick hits in a row make a combo.",
+	book_fight_strike_1 = "Tap STRIKE", book_fight_strike_2 = "Click", book_fight_strike_3 = "Press X",
+	book_fight_guard_t = "Guard", book_fight_guard = "{key} to block. Block just before a hit lands, and the attacker is stunned.",
+	book_fight_guard_1 = "Hold GUARD", book_fight_guard_2 = "Hold F", book_fight_guard_3 = "Hold LT",
+	book_fight_dash_t = "Dash and escape", book_fight_dash = "{key} to dodge. Caught in a combo? The same button breaks you free, once every {n} seconds.",
+	book_fight_dash_1 = "Tap DASH", book_fight_dash_2 = "Press Q", book_fight_dash_3 = "Press B",
+	book_fight_round_t = "Win", book_fight_round = "Empty your opponent's health bar to win the round. Win {n} rounds to win the battle.",
+	book_battles_duel_t = "1v1", book_battles_duel = "You against one other fighter. The first to win {n} rounds wins.",
+	book_battles_teams_t = "2v2 and 3v3", book_battles_teams = "Two teams. Bring friends, or get new ones. The first team to win {n} rounds wins.",
+	book_battles_brawl_t = "Free for All", book_battles_brawl = "Up to {n} fighters, all against all, for {minutes} minutes. Each knock-out gives {points} points. Most points win.",
+	book_battles_start_t = "Start a battle", book_battles_start = "Step on a battle pad, or press PLAY anywhere. The first player on a pad can press START NOW.",
+	book_elements_Fire_t = "Fire", book_elements_Fire = "Fast and hot. Grass burns, and anyone standing in it burns too.",
+	book_elements_Water_t = "Water", book_elements_Water = "Long reach. Water on flames makes steam, and steam hides you.",
+	book_elements_Earth_t = "Earth", book_elements_Earth = "Slow and heavy. Earth on wet ground makes mud, and mud slows everyone.",
+	book_elements_Air_t = "Air", book_elements_Air = "The quickest hands. Wind spreads flames across the ground.",
+	book_sets_set_t = "Your set", book_sets_set = "A set holds {n} skills and 1 ultimate. You can mix elements. Change it under POWERS.",
+	book_sets_energy_t = "Energy", book_sets_energy = "Every skill uses energy and then needs a short rest. Energy fills up again by itself.",
+	book_sets_ult_t = "Ultimate", book_sets_ult = "Your strongest move. It charges while you fight. Use it when its button lights up.",
+	book_sets_second_t = "Second set", book_sets_second = "With two sets you can switch in the middle of a battle. The second one costs {cost} Essence.",
+	book_essence_earn_t = "Win or lose, you earn", book_essence_earn = "A win in 1v1, 2v2 or 3v3 gives {win} Essence. A loss still gives {loss}.",
+	book_essence_earnAll_t = "Free for All", book_essence_earnAll = "{ko} for each knock-out, and {minute} for each minute in which you land a hit. Up to {most} a round.",
+	book_essence_quests_t = "Daily quests", book_essence_quests = "{n} new ones every day. Each gives {each} Essence. Find them in the menu under MORE.",
+	book_essence_spend_t = "Spend it", book_essence_spend = "Skills cost {from} to {to}. Your next element costs {element}, the last one {last}. Buy them at a temple's altar.",
+	book_leave_pad_t = "Before a battle", book_leave_pad = "Changed your mind? Step off the pad, or press CANCEL while the game looks for a battle.",
+	book_leave_battle_t = "In a battle", book_leave_battle = "Press LEAVE at the left edge of the screen, then LEAVE again to be sure.",
+	book_leave_cost_t = "What it costs", book_leave_cost = "Leaving a 1v1, 2v2 or 3v3 is a loss without Essence. After {n} in an hour, Quick Match closes for {minutes} minutes.",
+	book_leave_home_t = "Free for All", book_leave_home = "Leave whenever you like. You keep the Essence you have earned in that round.",
 
 	-- Mentors
 	nextChapter = "NEXT CHAPTER", another = "ANOTHER TIP", bye = "BYE",

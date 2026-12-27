@@ -230,6 +230,8 @@ local function stage(k: Kit.Kit)
 		Kit.pillar(k, at, 0, S.floor - S.stand, 0, S.across / 2 + 0.3, S.stand - S.floor - 0.3, STONE, M.Marble)
 		Kit.pillar(k, at, 0, -0.5, 0, S.across / 2, 0.5, GOLD, M.Metal)
 		Kit.pillar(k, at, 0, -0.1, 0, S.across / 2 - 0.5, 0.12, C(255, 226, 160), M.Neon, { shadow = false })
+		-- Turned gold by client/lobby/Stage while something limited stands there.
+		Kit.ring(k, at, 0, 0.2, 0, S.across / 2 + 0.5, 20, 0.5, 0.4, C(196, 176, 150), M.Neon, { solid = false, shadow = false, name = "Ring_show" .. n }, true)
 		Kit.spot(k, at, 0, 7.6, 0).Name = "Sign_show" .. n
 	end
 	-- Lamps at both ends.
@@ -306,8 +308,29 @@ local function guardians(k: Kit.Kit)
 	Kit.spot(k, f, 0, 34, 0).Name = "Sign_guardian"
 end
 
+-- The big open book by the arrival point. It stays low, so the boards behind it are seen over it.
+local function book(k: Kit.Kit)
+	local B = Layout.BOOK
+	local f = Plaza.frame(Layout.Ways.battle, B.side, B.out)
+	Kit.box(k, f, 0, 0, 0, 5, 0.9, 3.6, STONE, M.Marble)
+	Kit.box(k, f, 0, 0.9, 0, 1.6, 1.7, 1.4, WOOD, M.Wood)
+	-- Everything on the desk leans towards the reader, who stands outward of it.
+	local desk = f * CFrame.new(0, 3.3, 0) * CFrame.Angles(math.rad(-34), 0, 0)
+	local function leaf(x: number, y: number, z: number, w: number, h: number, l: number, turn: number, color: Color3, material: Enum.Material, d: number?)
+		Kit.put(k, V(w, h, l), desk * CFrame.new(x, y, z) * CFrame.Angles(0, 0, turn), color, material, { d = d, solid = false, shadow = false })
+	end
+	leaf(0, 0, 0, 6.4, 0.35, 4, 0, C(150, 44, 40), M.Fabric)
+	for s = -1, 1, 2 do
+		leaf(s * 1.52, 0.42, 0, 2.95, 0.42, 3.6, s * 0.07, C(252, 244, 224), M.SmoothPlastic)
+		for i = 1, 5 do leaf(s * 1.52, 0.66, 1.35 - i * 0.45, if i == 5 then 1.4 else 2.2, 0.03, 0.13, s * 0.07, C(120, 96, 84), M.SmoothPlastic, 2) end
+		leaf(s * 3.05, 0.2, 0, 0.3, 0.5, 4.2, 0, GOLD, M.Metal, 2)
+	end
+	leaf(0.2, 0.7, -1.2, 0.34, 0.05, 2.6, 0, C(214, 58, 48), M.Fabric, 2)
+	Kit.spot(k, f, 0, 5.8, 0).Name = "Sign_book"
+end
+
 function Plaza.build(k: Kit.Kit)
-	floor(k); bell(k); stage(k); furnish(k); wall(k); battle(k)
+	floor(k); bell(k); stage(k); book(k); furnish(k); wall(k); battle(k)
 	if Flags.modes.story then story(k) end
 	if Flags.modes.guardian then guardians(k) end
 end

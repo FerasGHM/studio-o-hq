@@ -242,7 +242,7 @@ end
 -- Once the plaza stands.
 function Nav.open()
 	-- Those of the two gates find nothing to hang on while the gates are away.
-	for _, id in { "stage", "story", "guardian" } do sign("Sign_" .. id, say("sign_" .. id), Ui.GOLD, if id == "stage" then 4.2 else 8, 260) end
+	for id, size in { stage = 4.2, book = 1.3, story = 8, guardian = 8 } :: { [string]: number } do sign("Sign_" .. id, say("sign_" .. id), Ui.GOLD, size, 260) end
 	for _, g in Layout.Groups do
 		local at = find("Board_" .. g.mode)
 		if at then Kit.board(at, say("sign_" .. g.mode), Color3.new(1, 1, 1)) end

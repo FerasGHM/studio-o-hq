@@ -22,6 +22,8 @@ local say = Panel.say
 local TURN = 14 -- seconds each group of things stays
 local shown: { Market.Item } = {}
 local signs: { TextLabel } = {}
+local rings: { { BasePart } } = {} -- the light round each stand: bright gold under a limited thing
+local PLAIN, BRIGHT = Color3.fromRGB(128, 112, 96), Color3.fromRGB(255, 176, 40)
 local stops: { () -> () } = {}
 
 function Stage.near(at: Vector3): Market.Item?
@@ -53,8 +55,9 @@ local function put(list: { Market.Item })
 	for n = 1, Layout.STANDS do
 		local item, l = list[n], signs[n]
 		if item then table.insert(stops, Showcase.put(item, Plaza.stand(n), k.folder)) end
-		if not l then continue end
 		local limited = item ~= nil and item.look ~= nil and item.look.limited == true
+		for _, p in rings[n] do p.Color = if limited then BRIGHT else PLAIN end
+		if not l then continue end
 		l.Text = if item then item.name .. "\n" .. say(if limited then "stageLimited" else "stagePrice", { n = item.robux }) else ""
 		l.TextColor3 = if limited then Ui.GOLD else Ui.PAPER
 	end
@@ -62,8 +65,10 @@ end
 function Stage.open()
 	local k = World.kit :: Kit.Kit
 	for n = 1, Layout.STANDS do
+		rings[n] = {}
+		for _, p in k.folder:GetChildren() do if p.Name == "Ring_show" .. n then table.insert(rings[n], p :: BasePart) end end
 		local over = k.folder:FindFirstChild("Sign_show" .. n) :: BasePart?
-		if over then signs[n] = Kit.sign(k, over, "", Ui.PAPER, 1.7, 90) end
+		if over then signs[n] = Kit.sign(k, over, "", Ui.PAPER, 1.35, 90) end
 	end
 	task.spawn(function()
 		local turn = 0

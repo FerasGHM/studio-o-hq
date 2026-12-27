@@ -49,9 +49,12 @@ Layout.STAGE = { z = 26, wide = 18, floor = 1.6, stand = 3.4, across = 8, reach 
 Layout.STANDS = 4
 -- The middle of stand n: x and z. On the client, Plaza.stand(n) is its top, looking at the players who arrive.
 function Layout.stand(n: number): (number, number)
-	local x = (n - (Layout.STANDS + 1) / 2) * 9
+	local x = (n - (Layout.STANDS + 1) / 2) * 8.2
 	return x, Layout.STAGE.z + 9 - x * x / 34
 end
+-- The big book beside the arrival point: the guide to read.
+Layout.BOOK = { side = -10.5, out = 57 }
+station("book", W.battle, Layout.BOOK.side, Layout.BOOK.out, 8, 7, "book")
 for _, e in { "Fire", "Air", "Water", "Earth" } do
 	local t = Layout.Temples[e]
 	station("altar", t.way, Layout.ALTAR.side, Layout.ALTAR.out, 10, 13, "skills", e)
