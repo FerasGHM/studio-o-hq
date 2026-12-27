@@ -258,7 +258,7 @@ function Tryon.open(items: { Item }, at: number, act: Act, done: () -> ())
 	local says = Ui.text(bar, "", 16, { Name = "Says", Font = Enum.Font.GothamMedium, TextColor3 = Ui.MUTE, Position = UDim2.fromOffset(80, 38), Size = UDim2.fromOffset(620, 22), TextWrapped = false })
 	button("Back", say("back"), Ui.PAPER, 14, 72, 240, 48, Tryon.close)
 	local go = button("Go", "", Ui.GOLD, 266, 72, 500, 48, function() if o.run then o.run() end end)
-	local buy = button("Buy", "", Ui.GOLD, 522, 72, 244, 48, function() o.says.Text = say("testBuy") end)
+	local buy = button("Buy", "", Ui.PAPER, 522, 72, 244, 48, function() o.says.Text = say("testBuy") end)
 	o = { items = items, at = at, act = act, done = done, folder = build(), show = nil, gui = g, held = root, was = cam.CFrame, kind = cam.CameraType, name = name, says = says, go = go, buy = buy, run = nil, hid = {} }
 	if root then root.Anchored = true end -- the real body waits where it was
 	for _, x in { "Home", "TouchGui" } do

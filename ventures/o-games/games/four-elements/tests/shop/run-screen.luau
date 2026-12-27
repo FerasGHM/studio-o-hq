@@ -98,7 +98,7 @@ local function has(s: string): boolean
 	for _, o in window():GetDescendants() do if (o:IsA("TextLabel") or o:IsA("TextButton")) and string.find(o.Text, s, 1, true) then return true end end
 	return false
 end
-local ROBUX = utf8.char(0xE002) .. " "
+local ROBUX = " Robux"
 
 Panel.start()
 Screen.start(Panel)
@@ -109,7 +109,7 @@ C.that("before anything is on sale the shop says so", Panel.now() == "shop" and 
 for n, i in Rules.Items do i.product = 1000 + n end
 shop()
 C.that("only what is drawn is on show", find("Item_essence500") ~= nil and not find("Tab_trail") and not find("Tab_vip"))
-C.that("prices are the ones Roblox gives", find("Item_essence500").Go.Text == ROBUX .. "1,002", find("Item_essence500").Go.Text)
+C.that("prices are the ones Roblox gives", find("Item_essence500").Go.Text == "1,002" .. ROBUX, find("Item_essence500").Go.Text)
 buy("essence500")
 C.that("a pack asks for itself", asked[#asked][1] == "order" and asked[#asked][2] == "essence500")
 
@@ -191,7 +191,8 @@ for _, t in { "essence", "vip", "limited", "theme", "finisher", "pose", "emote",
 		local card = find("Item_" .. i.id)
 		if not card then continue end
 		seen[i.id] = true
-		if card.Go.Text ~= ROBUX .. i.robux then table.insert(wrongPrice, i.id .. " " .. card.Go.Text) end
+		if card.Go.Text ~= i.robux .. ROBUX then table.insert(wrongPrice, i.id .. " " .. card.Go.Text) end
+		if card.Go.BackgroundColor3 == Ui.GOLD then table.insert(wrongPrice, i.id .. " looks like Essence") end
 		if i.id == "emotes5" then continue end
 		buy(i.id)
 		if not has("no Robux were used") then table.insert(silent, i.id) end
@@ -213,7 +214,7 @@ clicks[find("Item_KoiStream").Wear](); settle()
 C.that("which asks the server", asked[#asked][1] == "wear" and asked[#asked][3] == "KoiStream")
 clicks[find("Item_KoiStream").Try](); settle()
 local worn_, does, price = tried.act(tried.items[tried.at])
-C.that("the try-on stage has both as well", worn_ == "Wear" and does ~= nil and price == ROBUX .. "249", price)
+C.that("the try-on stage has both as well", worn_ == "Wear" and does ~= nil and price == "249" .. ROBUX, price)
 tried.done(); settle()
 C.that("and still have bought nothing", not Rules.bought(save, "KoiStream") and #Rules.missing(save) > 5)
 save.receipts = {}
