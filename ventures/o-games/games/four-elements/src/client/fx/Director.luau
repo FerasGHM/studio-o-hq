@@ -267,7 +267,7 @@ end
 -- On the blow, then after the body it threw, then easing back.
 function Director.thrown(by: Model, to: Model, dir: Vector3, hold: number)
 	local side = dir:Cross(UP)
-	local time = hold + 1.05
+	local time = hold + 1.2
 	Director.play(function(k)
 		local t, a, b = k * time, Anim.where(by), Anim.where(to)
 		if t < hold then
@@ -275,10 +275,12 @@ function Director.thrown(by: Model, to: Model, dir: Vector3, hold: number)
 			return mid + side * (6.4 - 5 * t) - dir * 2.6 + UP * -0.9, mid + UP * 0.3, -9, -6
 		end
 		-- Slides alongside at half the body's pace, so it is seen to outrun the lens.
-		local q = out(math.min(1, (t - hold) / 0.75))
+		-- It stays close for the release and only then lets the body outrun it.
+		local q = out(math.clamp((t - hold - 0.16) / 0.75, 0, 1))
 		local far = math.max(0, (b - a):Dot(dir))
-		local at = a + dir * (far * 0.42 * q - 3.4) + side * (7 + 4.5 * q) + UP * (-0.8 + 2.4 * q)
-		return at, a:Lerp(b, 0.62 + 0.2 * (1 - q)) + UP * 0.2, 14 * (1 - q), 5 * (1 - q)
+		local at = a + dir * (far * 0.42 * q - 3.4) + side * (5.2 + 5.3 * q) + UP * (-0.8 + 2.4 * q)
+		-- Still narrow at the release; it widens as the body leaves and comes home after.
+		return at, a:Lerp(b, 0.62 + 0.2 * (1 - q)) + UP * 0.2, -8 * (1 - q) + 11 * math.sin(q * math.pi), 5 * (1 - q)
 	end, time, 5, 0.03, 0.4)
 end
 return Director
