@@ -331,6 +331,36 @@ local function sink(cur: { [string]: CFrame }): number
 end
 (Anim.Tools :: any).sink = sink
 
+-- Where the spine, the head and the arms of a body will stand `after` seconds from now, by the act it is in:
+-- a shot can so be placed once and need not move on when an arm comes up. Nil without an act.
+local UPPER = { "Rt", "W", "N", "RS", "RE", "RW", "LS", "LE", "LW" }
+function Anim.foresee(model: Model, after: number): { [BasePart]: CFrame }?
+	local r = rigs[model]
+	local act = r and r.act
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not r or not act or not root then return nil end
+	local keys, then_ = act.keys, r.t + after
+	local function when(t: number): number return if t < r.a then keys[1].t * (1 - t / r.a) else t - r.a end
+	local now = when(then_)
+	local pose = build(function(g, n, lead) return at(keys, when(math.max(0, then_ + lead)), g, n) end, act.spin ~= nil and now > act.spin[1] and now < act.spin[2])
+	if r.turn ~= 0 then pose.Rt = CFrame.Angles(0, r.turn, 0) * pose.Rt end
+	local intro = EASE.out(math.clamp(then_ / math.max(0.02, r.a * 0.45), 0, 1))
+	for key, to in pose do if r.from[key] then pose[key] = r.from[key]:Lerp(to, intro) end end
+	pose.Rt = CFrame.new(0, -sink(pose) * (1 - at(keys, now, 1, 7)), 0) * pose.Rt
+	local places: { [BasePart]: CFrame } = {}
+	for _, key in UPPER do
+		local j = r.joints[key]
+		if not j then continue end
+		local motor = j:IsA("Motor6D")
+		local on = if motor then j.Part0 else j.Attachment0 and j.Attachment0.Parent
+		local part = if motor then j.Part1 else j.Attachment1 and j.Attachment1.Parent
+		if not on or not part then continue end
+		local c0, c1 = if motor then j.C0 else j.Attachment0.CFrame, if motor then j.C1 else j.Attachment1.CFrame
+		places[part] = (places[on] or on.CFrame) * c0 * pose[key] * c1:Inverse()
+	end
+	return places
+end
+
 RunService.PreSimulation:Connect(function(dt)
 	local real = dt
 	for _, r in rigs do

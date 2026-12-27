@@ -153,12 +153,16 @@ RunService.RenderStepped:Connect(function(dt)
 		local want = if o.surge > 0 then 1 else o.power
 		o.shown += (want - o.shown) * math.min(1, dt * (if want > o.shown then 10 else 3))
 		local k = o.shown
-		for _, e in o.eyes do e.Enabled = k > 0.9 end
-		for _, e in o.hands do e.Enabled = k > 0.35; e.TimeScale = Tempo.rate end
+		-- A body left out of somebody's close-up (the Director makes it see-through) must not leave
+		-- its glowing eyes and its smoke floating there.
+		local out = o.head ~= nil and (o.head :: BasePart).LocalTransparencyModifier >= 1
+		if out then k = 0 end
+		for _, e in o.eyes do e.Enabled = k > 0.9; if out then e:Clear() end end
+		for _, e in o.hands do e.Enabled = k > 0.35; e.TimeScale = Tempo.rate; if out then e:Clear() end end
 		local v = root.AssemblyLinearVelocity
 		local speed = (v * FLAT).Magnitude
-		if o.feet then o.feet.Enabled = speed > 13 and math.abs(v.Y) < 8 end
-		if o.body then o.body.Enabled = k > 0.96 end
+		if o.feet then o.feet.Enabled = speed > 13 and math.abs(v.Y) < 8 and not out end
+		if o.body then o.body.Enabled = k > 0.96; if out then o.body:Clear() end end
 		if o.light then o.light.Brightness = 0.6 * k * k end
 		if o.ghosts > 0 then
 			o.ghostAt -= dt
