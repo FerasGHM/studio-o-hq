@@ -11,15 +11,18 @@ local Storm = {}
 local V = Vector3.new
 local rnd = math.random
 local UPWARD = CFrame.Angles(math.pi / 2, 0, 0)
-export type Storm = { pull: (number) -> (), burst: () -> (), stop: () -> () }
+export type Storm = { pull: (number) -> (), burst: () -> (), stop: () -> (), move: (Vector3) -> () }
+export type More = { rows: number?, stones: number?, thick: number?, mist: boolean? }
 
 local function out(k: number): number return 1 - (1 - k) ^ 3 end
 
 -- `eye`: how wide the foot is against the top (0.2 is a funnel; near 1 leaves room to stand inside).
 -- `crown`: so many slow, wide crescents turn above it like a cloud the storm has drawn down.
-function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, eye: number?, crown: number?): Storm
+-- `more`: fewer or more rows and stones, thicker crescents, and `mist`: wind you can see between them, so it reads as one solid funnel.
+function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, eye: number?, crown: number?, more: More?): Storm
 	local host = Grand.holder(CFrame.new(foot))
-	local rows = if Quality.at(3) then 13 elseif Quality.at(2) then 9 else 6
+	local o: More = more or {}
+	local rows = if o.rows then (if Quality.at(3) then o.rows elseif Quality.at(2) then math.ceil(o.rows / 2) else 1) elseif Quality.at(3) then 13 elseif Quality.at(2) then 9 else 6
 	local dark = look.shade:Lerp(Color3.fromRGB(24, 40, 58), 0.6)
 	local TONE = { { look.edge, look.soft }, { look.soft, look.shade }, { dark, look.shade }, { look.edge, dark } }
 	local arcs = {}
@@ -38,7 +41,7 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 	for i = 1, rows do
 		local u = (i - 0.5) / rows
 		for j = 0, 1 do
-			ribbon(TONE[(i + j * 2) % 4 + 1], u + (rnd() - 0.5) * 0.4 / rows, 0.86 + rnd() * 0.3, i * 1.9 + j * math.pi + rnd() * 0.5, 15 - 6 * u + rnd() * 2, 1.6 + rnd() * 0.6, high / rows * (0.9 + rnd() * 1.1), false)
+			ribbon(TONE[(i + j * 2) % 4 + 1], u + (rnd() - 0.5) * 0.4 / rows, 0.86 + rnd() * 0.3, i * 1.9 + j * math.pi + rnd() * 0.5, 15 - 6 * u + rnd() * 2, 1.6 + rnd() * 0.6, high / rows * (0.9 + rnd() * 1.1) * (o.thick or 1), false)
 		end
 	end
 	-- The cloud above: flat, wide and slow, dark underneath, so the column looks like it hangs from the sky.
@@ -49,7 +52,7 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 	end
 	local c, m = Scars.ground(foot)
 	local stones = {}
-	for i = 1, Quality.n(9) do
+	for i = 1, Quality.n(o.stones or 9) do
 		local s = 0.8 + rnd() * 1.5
 		local p = Grand.part(V(s, s * 0.7, s * 0.9), c:Lerp(Color3.fromRGB(150, 118, 84), if i % 3 == 0 then 0.1 else 0.85), if i % 3 == 0 then m else Enum.Material.Sand)
 		p.Parent = host
@@ -107,11 +110,20 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 			dusty = 0.05
 			local q = rnd() * 6.3
 			local d = V(math.cos(q), 0, math.sin(q))
+			if o.mist and Quality.at(2) then
+				-- on the far side only: the near side stays clear for the bodies inside
+				local far = ((foot - lens) * V(1, 0, 1)).Unit
+				local w = (far + V(-far.Z, 0, far.X) * (rnd() - 0.5) * 2.4).Unit
+				local u = 0.15 + rnd() * 0.8
+				local on = foot + w * wide(u) * 0.95 + V(0, high * u * open, 0)
+				Wind.dust(look, CFrame.lookAt(on, on + V(-w.Z, 0.15, w.X)), 2, 5 + 4 * u, 46, 18, 0.5, 0.3)
+			end
 			Wind.dust(look, CFrame.lookAt(foot + d * r * 0.45 + V(0, 0.5, 0), foot + d * r * 0.45 + V(-d.Z, 0.75, d.X) + V(0, 0, 0)), 2, 3, 30, 24, 0.7, 0.15)
 		end
 	end, stop)
 	return {
 		pull = function(time: number) pulling = math.max(0.05, time) end,
+		move = function(to: Vector3) if live then foot = to; host.CFrame = CFrame.new(to) end end,
 		-- It lets go: every crescent flies apart and the stones go with it. All of it is gone after 0.3 s,
 		-- when the scene ends: the lens on its way home would fly through what is left.
 		burst = function()
