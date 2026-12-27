@@ -13,7 +13,7 @@
 local World = require("../match/roblox")
 local Net = {}
 Net.__index = Net
-local PLACES = { [75213009679455] = "lobby", [106441035816891] = "match", [500] = "story" }
+local PLACES = { [75213009679455] = "lobby", [106441035816891] = "match", [113162958013648] = "story" }
 local MAIN = { lobby = { "server/lobby/Main.server", "client/lobby/Main.client" }, match = { "server/match/Main.server", "client/match/Main.client" }, story = { "server/story/Main.server", "client/story/Main.client" } }
 Net.GAME = 10794475950 -- the private test version, whose numbers stand in content/Places
 
@@ -153,7 +153,7 @@ end
 function Net.open(self, kind, key)
 	self.opened += 1
 	local job = kind .. self.opened
-	local w = World.new({ net = self, t = self.t, seed = 1 + math.floor(self:roll() * 1e6), frame = self.frame, screen = self.screen, place = { id = ({ lobby = 75213009679455, match = 106441035816891, story = 500 })[kind], game = Net.GAME, job = job, private = key or "" } })
+	local w = World.new({ net = self, t = self.t, seed = 1 + math.floor(self:roll() * 1e6), frame = self.frame, screen = self.screen, place = { id = ({ lobby = 75213009679455, match = 106441035816891, story = 113162958013648 })[kind], game = Net.GAME, job = job, private = key or "" } })
 	local place = { w = w, kind = kind, key = key, job = job, people = {}, since = self.t }
 	table.insert(self.places, place)
 	w.heard = function(p, remote, a, b)
