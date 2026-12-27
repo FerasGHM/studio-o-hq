@@ -34,6 +34,6 @@ Collected from the streams; the integration owner keeps this list.
 - Add the live experience and its start place's number to `src/shared/content/Places.luau`. The match and story places are found by name, so their names must contain "Match" and "Story".
 - Take the launch experience out of `src/shared/content/Testing.luau`, if it is listed there. Listed experiences let every player use all skills, all ultimates and two sets.
 - Create the products in `tests/shop/PRODUCTS.md` and put their numbers in the files it names.
-- Set `LAUNCH` in `src/shared/content/Looks.luau` to the launch time. Limited items and the free Founder looks end 30 days later; while it is 0 they are not sold.
+- Set `LAUNCHED` in `src/shared/content/Looks.luau` to true, and choose the limited items on sale (`LIMITED`, same file).
 - Run `lune run tests/platform/run-load.luau 60` with nothing else running; only then is the 8 ms server step judged strictly.
 - `removalMoving` in live settings stays off until honest players' `Guard.points(player)` (second value) has been read in real matches and stays under about 50.

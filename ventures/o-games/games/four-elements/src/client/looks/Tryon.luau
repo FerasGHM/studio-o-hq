@@ -1,7 +1,8 @@
 --!strict
 -- Trying a look on: a small stage high above the lobby, where a copy of the player's own body wears it.
 -- On this device only; nothing here is saved or sent.
---   Tryon.open(items, at, act, done)    items: the shop's cards; `act(item)` gives the main button: its words, what it does
+--   Tryon.open(items, at, act, done)    items: the shop's cards; `act(item)` gives the buttons: wear (words, action), buy (price, action)
+--   Tryon.tell(text)                    one line under the name, such as what became of a purchase
 --   Tryon.close()                       also when a battle begins
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -22,6 +23,7 @@ local Palette = require(Client.fx.Palette)
 local Sfx = require(Client.fx.Sfx)
 local Tempo = require(Client.fx.Tempo)
 require(Client.fx.Looks) -- how each move is drawn
+local Copy = require(script.Parent.Copy)
 local Finishers = require(script.Parent.Finishers)
 local Play = require(script.Parent.Play)
 local Tags = require(script.Parent.Tags)
@@ -34,9 +36,9 @@ local player = Players.LocalPlayer
 -- What shows a theme best: three skills that differ, and the ultimate's sounds stay for the fight.
 local MOVES: { [string]: { string } } = { Fire = { "FlareBurst", "CinderKick", "CometDrive" }, Water = { "Geyser", "TideWhip", "Undertow" }, Earth = { "Pillar", "StoneShot", "Quake" }, Air = { "GustPalm", "Crescent", "Downburst" } }
 type Item = Rules.Item
-type Act = (Item) -> (string, (() -> ())?, string?)
+type Act = (Item) -> (string, (() -> ())?, string?, (() -> ())?)
 type Show = { step: (number) -> (), stop: () -> (), eye: Vector3, look: Vector3, film: boolean? }
-type Open = { items: { Item }, at: number, act: Act, done: () -> (), folder: Folder, show: Show?, gui: ScreenGui, held: BasePart?, was: CFrame, kind: Enum.CameraType, name: TextLabel, says: TextLabel, go: TextButton, buy: TextButton, run: (() -> ())?, hid: { [ScreenGui]: boolean } }
+type Open = { items: { Item }, at: number, act: Act, done: () -> (), folder: Folder, show: Show?, gui: ScreenGui, held: BasePart?, was: CFrame, kind: Enum.CameraType, name: TextLabel, says: TextLabel, go: TextButton, buy: TextButton, run: (() -> ())?, pay: (() -> ())?, hid: { [ScreenGui]: boolean } }
 local now: Open? = nil
 
 ---------------------------------------------------------------- The stage
@@ -66,45 +68,8 @@ local function build(): Folder
 	f.Parent = workspace
 	return f
 end
--- A copy of the player, standing at `cf` (feet on the floor).
-local function copy(cf: CFrame, parent: Instance): Model?
-	local body = player.Character
-	local root = body and body:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local hum = body and body:FindFirstChildOfClass("Humanoid")
-	if not body or not root or not hum then return nil end
-	local was = body.Archivable
-	body.Archivable = true
-	local m = body:Clone()
-	body.Archivable = was
-	for _, d in m:GetDescendants() do
-		if d:IsA("BaseScript") or d:IsA("Sound") or d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("ForceField") then d:Destroy() end
-	end
-	local h = m:FindFirstChildOfClass("Humanoid") :: Humanoid
-	h.DisplayDistanceType, h.BreakJointsOnDeath = Enum.HumanoidDisplayDistanceType.None, false
-	local r = m:FindFirstChild("HumanoidRootPart") :: BasePart
-	r.Anchored = true
-	m.Name = "TryonBody"
-	m:PivotTo(cf * CF(0, r.Size.Y / 2 + hum.HipHeight, 0))
-	m.Parent = parent
-	return m
-end
--- One of the body's own animations, by its name in Roblox's Animate script.
-local function track(m: Model, name: string, fallback: string)
-	local script_ = player.Character and player.Character:FindFirstChild("Animate")
-	local own = script_ and script_:FindFirstChild(name)
-	own = own and own:FindFirstChildOfClass("Animation")
-	local a = Instance.new("Animation")
-	a.AnimationId = if own then (own :: Animation).AnimationId else fallback
-	local hum = m:FindFirstChildOfClass("Humanoid")
-	local animator = hum and (hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum))
-	if not animator then return end
-	task.spawn(function()
-		local good, t = pcall(function() return (animator :: Animator):LoadAnimation(a) end)
-		if good then t.Looped = true; t:Play(0) end
-	end)
-end
-
 ---------------------------------------------------------------- What each kind of look does up there
+local copy, track = Copy.of, Copy.track
 local HERE = CF(ORIGIN) * CFrame.Angles(0, 0, 0)
 local function every(first: number, gap: number, fn: () -> ()): (number) -> ()
 	local due = first
@@ -205,10 +170,10 @@ local function words(o: Open)
 	local i = o.items[o.at]
 	o.name.Text = i.name
 	o.says.Text = if i.look then say((string.match(i.look.place, "^%w+") :: string) .. "Says", { element = string.match(i.look.place, ":(%w+)$") }) else say("vipTry")
-	local text, fn, price = o.act(i)
-	o.go.Text, o.run = text, fn
+	local text, fn, price, pay = o.act(i)
+	o.go.Text, o.run, o.pay = text, fn, pay
 	o.go.AutoButtonColor, o.go.BackgroundTransparency = fn ~= nil, if fn then 0 else 0.5
-	-- With a price (the test version) both stand side by side, or the price alone when there is nothing to wear.
+	-- The price stands alone until there is something to wear; in the test version both stand side by side.
 	o.buy.Text, o.buy.Visible, o.go.Visible = price or "", price ~= nil, price == nil or fn ~= nil
 	o.buy.Size, o.buy.Position = UDim2.fromOffset(if fn then 244 else 500, 48), UDim2.fromOffset(if fn then 522 else 266, 72)
 	o.go.Size = UDim2.fromOffset(if price then 244 else 500, 48)
@@ -221,6 +186,7 @@ local function wear(o: Open)
 end
 -- After a purchase or a change of clothes the main button says something new.
 function Tryon.refresh() if now then words(now) end end
+function Tryon.tell(text: string) if now then now.says.Text = text end end
 function Tryon.now(): boolean return now ~= nil end
 function Tryon.close()
 	local o = now
@@ -258,8 +224,8 @@ function Tryon.open(items: { Item }, at: number, act: Act, done: () -> ())
 	local says = Ui.text(bar, "", 16, { Name = "Says", Font = Enum.Font.GothamMedium, TextColor3 = Ui.MUTE, Position = UDim2.fromOffset(80, 38), Size = UDim2.fromOffset(620, 22), TextWrapped = false })
 	button("Back", say("back"), Ui.PAPER, 14, 72, 240, 48, Tryon.close)
 	local go = button("Go", "", Ui.GOLD, 266, 72, 500, 48, function() if o.run then o.run() end end)
-	local buy = button("Buy", "", Ui.PAPER, 522, 72, 244, 48, function() o.says.Text = say("testBuy") end)
-	o = { items = items, at = at, act = act, done = done, folder = build(), show = nil, gui = g, held = root, was = cam.CFrame, kind = cam.CameraType, name = name, says = says, go = go, buy = buy, run = nil, hid = {} }
+	local buy = button("Buy", "", Ui.PAPER, 522, 72, 244, 48, function() if o.pay then o.pay() end end)
+	o = { items = items, at = at, act = act, done = done, folder = build(), show = nil, gui = g, held = root, was = cam.CFrame, kind = cam.CameraType, name = name, says = says, go = go, buy = buy, run = nil, pay = nil, hid = {} }
 	if root then root.Anchored = true end -- the real body waits where it was
 	for _, x in { "Home", "TouchGui" } do
 		local other = (g.Parent :: Instance):FindFirstChild(x) :: ScreenGui?
