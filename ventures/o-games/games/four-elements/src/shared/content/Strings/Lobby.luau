@@ -37,6 +37,7 @@ return {
 	setN = "Set {n}", secondSet = "Second set: {n}", needSkill = "A set needs at least one skill.", ultimate = "Ultimate", skillN = "Skill {n}", empty = "Empty", strikes = "Strikes: {element}", rename = "NEXT NAME",
 	screen_test = "Tap your powers", testOpen = "ALL POWERS", testOff = "BACK TO MY OWN", startOver = "START OVER", startOverSure = "ERASE ALL? TAP AGAIN",
 	job_Rush = "Rush: gets you close", job_Push = "Push: makes room", job_Pull = "Pull: brings them to you", job_Launch = "Launch: air combos", job_Zone = "Range: hits from far", job_Break = "Break: beats a guard", job_Defend = "Defend: stops an attack",
+	elementPickBuy = "Pick 2 of the first 3 skills to start {element} with.", elementReadyBuy = "{element} comes with its strikes and your 2 skills.",
 	pick = "PICK", picked = "PICKED", elementPick = "Pick 2 of the first 3 skills to start {element} with. Or win {element} in the story at {temple}.", elementReady = "{element} comes with its strikes and your 2 skills. It can also be won in the story at {temple}.",
 
 	-- Story
@@ -54,8 +55,8 @@ return {
 	-- Quests, profile, party
 	questsSays = "Each one pays {n} Essence. New ones in {h} h {m} min.", questPaid = "Paid", noQuests = "New quests come with your next battle.",
 	battlesPlayed = "Battles played", battlesWon = "Won", battlesLost = "Lost", column_played = "Played", column_won = "Won", column_lost = "Lost", drawn = "Drawn", leftEarly = "Left early", earlier = "Older battles", guardianFights = "Guardian Fights", top3 = "Top 3: {n}", tab_battles = "BATTLES", tab_looks = "LOOKS", noBattles = "No battles yet. Press PLAY to fight your first one.", noTitle = "No title yet", skillsOwned = "Skills", ultsOwned = "Ultimates", templesAwake = "Temples awake", guardiansBeaten = "Guardians beaten",
-	toShop = "SHOP", noLooks = "Nothing here yet. Guardians and the story give looks, and the shop sells some.", worn = "On", wear = "Put on",
-	partySays = "Up to three people fight on your side in 2v2, 3v3 and Brawl, and up to four against a Guardian.", leaveParty = "LEAVE PARTY", invite = "INVITE", invited = "ASKED", inParty = "With you", alone = "Nobody else is here right now.",
+	toShop = "SHOP", noLooksShop = "Nothing here yet. The shop has some.", noLooks = "Nothing here yet. Guardians and the story give looks, and the shop sells some.", worn = "On", wear = "Put on",
+	partyBattles = "Up to three people fight on your side in 2v2, 3v3 and Brawl.", partySays = "Up to three people fight on your side in 2v2, 3v3 and Brawl, and up to four against a Guardian.", leaveParty = "LEAVE PARTY", invite = "INVITE", invited = "ASKED", inParty = "With you", alone = "Nobody else is here right now.",
 
 	-- Settings
 	set_music = "Music", setSays_music = "In the lobby and in battles", set_sound = "Sounds", setSays_sound = "Hits, moves and buttons", set_motion = "Camera movement", setSays_motion = "Off: the camera stays calmer",

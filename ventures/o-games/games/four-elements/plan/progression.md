@@ -1,5 +1,7 @@
 # Progression
 
+> **First version, 27 December 2026: no story and no Guardian Fights** (Feras: "keep them away now"). The switch is `Flags.modes.story` and `Flags.modes.guardian`. New players start with 150 Essence in place of the prologue's pay. Elements, the second set and the Guardians' ultimates are bought with Essence only, so prices are lower: later third skills 500; later ultimates 1,000; advanced skills 800, 1,000, 1,200, 1,400, 1,600, then 1,800; second set 3,000; elements 2,500, 4,000 and 5,500; Guardian ultimates 2,000. Battles alone then give the second element after about 1.5 hours, the second set after 3.2, the third element after 5, the fourth after 7.7 and everything after about 20. What stands below is the plan with the story.
+
 The concepts (what a player owns and earns) are defined in PLAN.md sections 1 and 2. This file holds the numbers. It replaces the level table in `src/shared/Progress.luau`. Old saves migrate: everything already owned stays owned, each owned element becomes one set (the two most used are kept as sets), and levels convert to Essence at 300 per level.
 
 ## First five minutes

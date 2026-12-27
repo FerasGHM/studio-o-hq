@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Bus = require(Shared.api.Bus)
+local Flags = require(Shared.content.Flags)
 local Looks = require(Shared.content.Looks)
 local Modes = require(Shared.content.Modes)
 local Record = require(Shared.economy.Record)
@@ -26,7 +27,7 @@ local function looks(body: Frame, d: any)
 	local mine = {}
 	for _, l in Looks.List do if l.place ~= "emote" and Rules.owns(d, l.id) then table.insert(mine, l) end end
 	if #mine == 0 then
-		Panel.words(body, say("noLooks"), 18, Ui.MUTE, { Size = UDim2.new(1, 0, 0, 80) })
+		Panel.words(body, say(if Flags.modes.story then "noLooks" else "noLooksShop"), 18, Ui.MUTE, { Size = UDim2.new(1, 0, 0, 80) })
 		return
 	end
 	local grid = Panel.scroll(body, UDim2.fromOffset(190, 116), 10, { Size = UDim2.new(1, 6, 1, 0) })
@@ -50,7 +51,7 @@ local ORDER = { "duel", "2v2", "3v3", "brawl", "pc", "guardian" }
 local WHERE = { played = 0.52, won = 0.74, lost = 0.96 } -- right edge of each column
 local function battles(body: Frame, record: any)
 	local list = {}
-	for _, id in ORDER do if record.modes[id].played > 0 then table.insert(list, id) end end
+	for _, id in ORDER do if (id ~= "guardian" or Flags.modes.guardian) and record.modes[id].played > 0 then table.insert(list, id) end end
 	if #list == 0 then
 		Panel.words(body, say("noBattles"), 18, Ui.MUTE, { Size = UDim2.new(1, 0, 0, 60) })
 		return
@@ -92,9 +93,9 @@ function Screen.draw(body: Frame)
 	local lines = {
 		{ say("skillsOwned"), say("of", { got = count(d.skills), n = #Skills.List }) },
 		{ say("ultsOwned"), say("of", { got = count(d.ults), n = #Skills.Ultimates }) },
-		{ say("templesAwake"), say("of", { got = #d.story.temples, n = 3 }) },
-		{ say("guardiansBeaten"), say("of", { got = count(d.guardians), n = 12 }) },
 	}
+	if Flags.modes.story then table.insert(lines, { say("templesAwake"), say("of", { got = #d.story.temples, n = 3 }) }) end
+	if Flags.modes.guardian then table.insert(lines, { say("guardiansBeaten"), say("of", { got = count(d.guardians), n = 12 }) }) end
 	-- What played minus won minus lost leaves over, and battles walked out of; only when there are any.
 	for _, x in { { "drawn", total.drawn }, { "leftEarly", total.left }, { "earlier", record.earlier } } :: { { any } } do
 		if x[2] > 0 then table.insert(lines, { say(x[1]), Panel.money(x[2]) }) end
