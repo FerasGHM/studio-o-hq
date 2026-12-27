@@ -58,9 +58,10 @@ function Home.banner(text: string)
 end
 
 -- The quest card makes room for anything that is happening now; on a phone they would cover each other.
+local function small(): boolean return workspace.CurrentCamera.ViewportSize.Y < 500 end
 local function questCard()
 	local d = Save.data()
-	if ref.quests then ref.quests.Visible = d ~= nil and #d.quests.list > 0 and not (ref.quiet or ref.speech or ref.busy) end
+	if ref.quests then ref.quests.Visible = d ~= nil and #d.quests.list > 0 and not (small() or ref.quiet or ref.speech or ref.busy) end
 end
 -- The mentor's card stands at the top, clear of the player's own body and of the buttons on the left; under the
 -- strip that says what is going on, when that is there.
@@ -187,17 +188,12 @@ local function save()
 	ref.over.Visible = d.tester ~= nil
 	ref.powers.Text = say(if d.tester then "testOpen" else "powers")
 	for _, c in ref.quests:GetChildren() do if c.Name == "Line" then c:Destroy() end end
-	-- On a phone it is only a small button, so that the boards of the battle pads can be read.
-	local list = d.quests.list
-	if workspace.CurrentCamera.ViewportSize.Y < 500 then
-		local done = 0
-		for _, q in list do if q.paid then done += 1 end end
-		ref.questsTitle.Text = say("questsShort", { got = done, n = #list })
-		ref.quests.Size = UDim2.fromOffset(150, 44)
-		questCard()
-		return
-	end
-	ref.questsTitle.Text = say("screen_quests")
+	-- On a phone they are only a small button on the left, so that the boards of the battle pads can be read.
+	local list, done = d.quests.list, 0
+	for _, q in list do if q.paid then done += 1 end end
+	ref.questsSmall.Text = say("questsShort", { got = done, n = #list })
+	ref.questsSmall.Visible = small() and #list > 0
+	ref.over.Position = UDim2.fromOffset(0, if ref.questsSmall.Visible then 250 else 190)
 	ref.quests.Size = UDim2.fromOffset(352, 40 + #list * 42)
 	for i, q in list do
 		local l = Ui.make("Frame", ref.quests, { Name = "Line", BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 34 + (i - 1) * 42), Size = UDim2.new(1, -32, 0, 38) })
@@ -220,7 +216,7 @@ function Home.start()
 	gui = Ui.make("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "Home", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, DisplayOrder = 2 })
 	-- Left column, under Roblox's own bar.
 	local left = Ui.make("Frame", gui, { BackgroundTransparency = 1, Position = UDim2.fromOffset(14, 62), Size = UDim2.fromOffset(170, 240) })
-	Panel.scale(left, 1000, 500, 1.2)
+	Panel.scale(left, 1000, 600, 1.2) -- small enough on a phone to leave the 1v1 board free (tests/lobby/run)
 	ref.left = left
 	local menu = Panel.button(left, say("menu"), Ui.GOLD, 156, 62, function() Panel.open("menu") end)
 	menu.Name, menu.TextSize = "Menu", 25
@@ -250,11 +246,14 @@ function Home.start()
 	end, true)
 	ref.over.Position, ref.over.Name, ref.over.TextSize, ref.over.TextWrapped, ref.over.Visible = UDim2.fromOffset(0, 190), "StartOver", 16, true, false
 
+	ref.questsSmall = Panel.button(left, "", Ui.GOLD, 156, 52, function() Bus.fire("open", "quests") end, true)
+	ref.questsSmall.Position, ref.questsSmall.Name, ref.questsSmall.Visible = UDim2.fromOffset(0, 190), "QuestsSmall", false
+
 	local quests = Ui.make("TextButton", gui, { Name = "Quests", Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 62), Size = UDim2.fromOffset(352, 166), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.18, Visible = false })
 	Panel.scale(quests, 1000, 540, 1.2)
 	Ui.round(quests, 16)
 	quests.Activated:Connect(function() Sfx.play("click"); Bus.fire("open", "quests") end)
-	ref.questsTitle = Panel.heading(quests, "", 16, Ui.GOLD, { Position = UDim2.fromOffset(16, 9) })
+	Panel.heading(quests, say("screen_quests"), 16, Ui.GOLD, { Position = UDim2.fromOffset(16, 9) })
 	ref.quests = quests
 
 	local play = Panel.button(gui, say("play"), Panel.GO, 250, 84, function() Bus.fire("open", "play") end)

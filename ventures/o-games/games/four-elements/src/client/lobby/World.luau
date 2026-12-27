@@ -166,7 +166,12 @@ task.spawn(function()
 			Kit.lower(k, want)
 			Lighting.GlobalShadows = Quality.at(2)
 		end
-		-- Fallen off the edge of the world.
+	end
+end)
+-- Fallen off the edge of the world.
+task.spawn(function()
+	while true do
+		task.wait(0.25)
 		local body = player.Character
 		local root = body and body:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root and World.showing == "lobby" and root.Position.Y < -30 or root and World.showing == "room" and root.Position.Y < Layout.ROOM.y - 12 then World.place(World.spawn) end

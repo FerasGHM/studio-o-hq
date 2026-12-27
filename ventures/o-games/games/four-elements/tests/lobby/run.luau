@@ -87,7 +87,7 @@ do
 		return nil
 	end
 	local WAY = Layout.Ways.battle
-	local EYE = V3.new(0, 9.4, 98) -- the camera of a player who has just arrived
+	local EYE = V3.new(0, 9.4, 94) -- the camera of a player who has just arrived
 	local over, hidden, close, shops = {}, {}, {}, {}
 	local function line(to) local out = {}; for i = 0, 57 do table.insert(out, EYE:Lerp(to, i / 60)) end; return out end
 	for _, p in Layout.Pads do
@@ -119,13 +119,20 @@ if (V3.new(p.x, 0, p.z) - V3.new(0, 0, Layout.STAGE.z)).Magnitude < Layout.STAGE
 		for _, q in boards do if a < q[2] and z > q[1] then table.insert(behind, g.mode .. " and " .. q[3]) end end
 		table.insert(boards, { a, z, g.mode })
 	end
-	-- On a phone (844 by 390, 73 taken at each side) MENU ends at 193 and the quests button starts at 645.
-	local edge = {}
-	for _, q in boards do
-		local function px(deg) return 422 + math.tan(math.rad(deg)) / (math.tan(math.rad(35)) * 844 / 390) * 422 end
-		if px(q[1]) < 190 or px(q[2]) > 648 then table.insert(edge, string.format("%s %.0f to %.0f", q[3], px(q[1]), px(q[2]))) end
+	-- The iPhone 16 in Studio, 852 by 393: the camera settles 8 studs behind the player, the column of buttons starts
+	-- 73 from the left and is 156 wide at 393/600 of its size. Every arrival spot, with 15 to spare.
+	local edge, last = {}, 73 + 156 * 393 / 600 + 15
+	for id = 0, 11 do
+		local x, z = Layout.arrive(id)
+		for _, g in Layout.Groups do
+			local p = k.folder:FindFirstChild("Board_" .. g.mode)
+			for s = -1, 1, 2 do
+				local at = 426 + (p.Position.X + s * p.Size.X / 2 - x) / (z + 8 - p.Position.Z) * 196.5 / math.tan(math.rad(35))
+				if at < last or at > 852 - 73 then table.insert(edge, string.format("%s at %.0f from spot %d", g.mode, at, id)) end
+			end
+		end
 	end
-	C.that("on a phone no button covers a board", #edge == 0, table.concat(edge, "; "))
+	C.that("on a phone no button covers a board, from any arrival spot", #edge == 0, table.concat(edge, "; "))
 	C.that("the four boards stand side by side in the first picture", #boards == 4 and #behind == 0, table.concat(behind, "; "))
 	local lost = {}
 	for i = 1, 4 do
