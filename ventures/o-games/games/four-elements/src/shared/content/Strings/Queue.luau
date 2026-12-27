@@ -15,7 +15,7 @@ return {
 	start = "START NOW", startAlone = "PLAY WITH TRAINEES",
 	why_player = "Search cancelled.",
 	why_party = "Your party changed. Press Play to search again.",
-	why_travel = "The battle could not start. Step on the spot again, or press Play.",
+	why_travel = "The battle could not start. Please try again.",
 	trainee = "Trainee",
 	quick = "Quick Match",
 } :: { [string]: string }
