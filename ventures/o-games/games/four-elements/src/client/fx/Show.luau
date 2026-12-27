@@ -220,6 +220,7 @@ local handlers: { [string]: (any) -> () } = {
 		acting[e.id] = nil
 		local stop = if e.heavy then 0.13 else 0.06
 		Anim.by = from and from.model
+		if e.id == match.you and e.from ~= match.you then Director.struck(0.5) end -- your own view for what follows
 		local before = Anim.doing(f.model)
 		-- A knockdown stays airborne until the "down" event lays the body on the floor.
 		if e.down then
