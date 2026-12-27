@@ -12,7 +12,7 @@ local V = Vector3.new
 local rnd = math.random
 local UPWARD = CFrame.Angles(math.pi / 2, 0, 0)
 export type Storm = { pull: (number) -> (), burst: () -> (), stop: () -> (), move: (Vector3) -> () }
-export type More = { rows: number?, stones: number?, thick: number?, mist: boolean?, long: number?, core: number?, wild: boolean? }
+export type More = { rows: number?, stones: number?, thick: number?, mist: boolean?, long: number?, wild: boolean? }
 
 local function out(k: number): number return 1 - (1 - k) ^ 3 end
 
@@ -49,17 +49,6 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 	for i = 1, caps do
 		local k = (i - 1) / math.max(1, caps - 1)
 		ribbon(if i % 2 == 0 then { dark, look.shade } else { look.soft, dark }, 1 + 0.05 * (i % 3), 1.35 + 0.95 * k, i * 2.4, (5.5 - 2.5 * k) * (if i % 2 == 0 then 1 else 0.8), 1.25 + rnd() * 0.3, r * (0.5 + 0.35 * k), true)
-	end
-	-- `core`: a dark heart from a fifth of its height up to that share of it. Bands are see-through however
-	-- many there are; the heart is what makes it one solid thing, and a body carried round it stands out against it.
-	local hearts: { { p: Part, u: number } } = {}
-	if o.core and Quality.at(2) then
-		local n = 8
-		for i = 1, n do
-			local p = Grand.part(V(1, 1, 1), dark:Lerp(look.shade, 0.45 + 0.15 * (i % 2)), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
-			p.Transparency, p.Parent = 1, host
-			hearts[i] = { p = p, u = 0.2 + (i - 0.5) / n * (o.core - 0.2) }
-		end
 	end
 	local c, m = Scars.ground(foot)
 	local stones = {}
@@ -116,14 +105,6 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 			local k = NumberSequence.new(clear + (1 - clear) * (1 - up))
 			s.one.Transparency, s.two.Transparency = k, k
 		end
-		for i, h in hearts do
-			local tall = high * ((o.core :: number) - 0.2) / #hearts * open
-			local wideAt = wide(h.u) * (0.22 + 0.3 * h.u) * (0.3 + 0.7 * open)
-			h.p.Size = V(tall * 1.08, wideAt * 2, wideAt * 2)
-			h.p.CFrame = CFrame.new(foot + sway(h.u) * 0.6 + V(0, high * h.u * open + 0.5, 0)) * CFrame.Angles(0, 0, math.pi / 2)
-			h.p.Transparency = 1 - 0.6 * open * (1 - tight)
-			h.p.LocalTransparencyModifier = if ((lens - h.p.Position) * V(1, 0, 1)).Magnitude < wideAt + 5 then 1 else 0
-		end
 		for _, s in stones do
 			s.u = (s.u + dt * 0.35) % 1
 			s.q += s.fast * dt
@@ -166,7 +147,7 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 			end
 			for i, s in stones do
 				local go = (s.p.Position - foot) * V(1, 0, 1)
-				if go.Magnitude > 0.1 and i <= 7 then Scars.chunk(s.p.Position, go.Unit * (34 + rnd() * 30) + V(0, 6 + rnd() * 16, 0), s.p.Size.X) end
+				if go.Magnitude > 0.1 and i <= (if o.wild then 4 else 7) then Scars.chunk(s.p.Position, go.Unit * (34 + rnd() * 30) + V(0, 6 + rnd() * 16, 0), s.p.Size.X) end
 			end
 			stop()
 		end,
@@ -197,7 +178,7 @@ function Storm.wake(look: Palette.Look, foot: Vector3, dir: Vector3, r: number, 
 			local a = at * CFrame.Angles(0, (i + 0.5) / 10 * math.pi * 2 + rnd() * 0.3, 0)
 			Scars.slab((a * CFrame.new(0, 0, -r * (1.05 + rnd() * 0.3) * big)).Position, a.LookVector, 3 + rnd() * 1.6, 0.75)
 		end
-		for i = 1, Quality.n(5) do
+		for i = 1, Quality.n(2) do
 			local a = at * CFrame.Angles(0, rnd() * 6.3, 0)
 			Scars.chunk((a * CFrame.new(0, 1, -5)).Position, a.LookVector * (30 + rnd() * 30) + V(0, 38 + rnd() * 26, 0), 1.4 + rnd() * 1.4)
 		end

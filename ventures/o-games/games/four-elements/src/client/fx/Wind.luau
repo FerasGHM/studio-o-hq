@@ -285,7 +285,7 @@ function Wind.palmHit(look: Look, at: Vector3, dir: Vector3, floor: number, vict
 			Scars.slab((foot * CFrame.new(side * (2.4 + i * 0.35), 0, -2 - i * 2.4)).Position, (foot * CFrame.Angles(0, -side * 1.1, 0)).LookVector, 3 - i * 0.2, 0.6)
 		end
 		-- Loose stones fly well past where the body lands.
-		for i = 1, Quality.n(6) do Scars.chunk((foot * CFrame.new((rnd() - 0.5) * 5, 0.6, -2 - rnd() * 3)).Position, dir * (50 + rnd() * 45) + V((rnd() - 0.5) * 16, 14 + rnd() * 20, (rnd() - 0.5) * 16), 0.7 + rnd() * 1.1) end
+		for i = 1, Quality.n(4) do Scars.chunk((foot * CFrame.new((rnd() - 0.5) * 5, 0.6, -2 - rnd() * 3)).Position, dir * (50 + rnd() * 45) + V((rnd() - 0.5) * 16, 14 + rnd() * 20, (rnd() - 0.5) * 16), 0.7 + rnd() * 1.1) end
 		local s = Sfx.play(look.sound.rush, at)
 		if s then Tempo.run(0.7, function(k) if s.Parent then s.WorldPosition = at + dir * far * 1.3 * k end end) end
 		if victim then Wind.tumble(look, victim, floor, dir, "GustFold", 0.56, 0.76, 1.1) end

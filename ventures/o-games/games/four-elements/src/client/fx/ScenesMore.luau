@@ -497,7 +497,7 @@ Cine.add("Tempest", {
 		{ 0.92, function(s: Set)
 			local look = s.bag.look
 			if s.bag.small then for _, w in s.bag.small do w.stop() end; s.bag.small = nil end
-			s.bag.storm = Storm.rise(look, s.b, 13, 30, nil, 8, { thick = 1.25, mist = true, core = 0.62, wild = true })
+			s.bag.storm = Storm.rise(look, s.b, 13, 30, nil, 8, { thick = 1.25, mist = true, wild = true })
 			-- The carried body stays lit: inside the funnel it would be a dark shape against the sky.
 			local lit = Grand.holder(CFrame.new(s.to()))
 			local l = Instance.new("PointLight")
@@ -518,7 +518,7 @@ Cine.add("Tempest", {
 		end },
 		{ 2.2, function(s: Set)
 			local look = s.bag.look
-			Cine.white(0.5)
+			Cine.white(0.3)
 			if s.bag.storm then s.bag.storm.burst(); s.bag.storm = nil end
 			Wind.star(look, s.b + V(0, 2, 0), 15, 0.12)
 			Storm.wake(look, s.b, s.dir, 13, 1.25)
