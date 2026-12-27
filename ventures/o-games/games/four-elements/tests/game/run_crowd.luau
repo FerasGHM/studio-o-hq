@@ -140,7 +140,9 @@ local function check(who)
 			for _, k in { "ults" } do for id in h.d[k] do if not d[k][id] then fault(who, id .. " is gone") end end end
 			if #d.elements < #h.d.elements then fault(who, "an element is gone") end
 			-- Bought in the last moment before leaving: the Essence went into something.
-			if d.essence ~= h.d.essence and not (d.essence < h.d.essence and owned(d) > owned(h.d)) then fault(who, "Essence " .. h.d.essence .. " became " .. d.essence .. " between " .. h.job .. " and " .. at.job) end
+			-- Or won in the last moment: then the battle or the chapter is there as well.
+			local function did(x) local n = x.fights; for _ in x.story.done do n += 1 end; return n end
+			if d.essence ~= h.d.essence and not (d.essence < h.d.essence and owned(d) > owned(h.d)) and not (d.essence > h.d.essence and did(d) > did(h.d)) then fault(who, "Essence " .. h.d.essence .. " became " .. d.essence .. " between " .. h.job .. " and " .. at.job) end
 		end
 		if who.risk == math.huge then who.risk = nil end
 	end
@@ -189,7 +191,12 @@ while net.t < till do
 			count("trouble: failing stores")
 		elseif kind == 3 then net.refuse = function() return if net.t - from < long then "refused" else nil end; count("trouble: refused journeys")
 		elseif kind == 4 then net.early = true; count("trouble: early arrivals")
-		elseif kind == 5 then net.skipped += 86400; count("trouble: a new day")
+		elseif kind == 5 then 
+			-- The clock jumps a whole day in one moment, so for ProfileStore every other server looks long dead and its last
+			-- write may be overtaken. Real days pass slowly; this only makes new quests.
+			net.skipped += 86400
+			for _, who in people do who.risk = math.max(who.risk or 0, net.t + 60) end
+			count("trouble: a new day")
 		else
 			local x = any(net.places)
 			for who in x.people do who.risk = math.huge end

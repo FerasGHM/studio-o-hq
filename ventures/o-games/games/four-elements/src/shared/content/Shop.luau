@@ -2,6 +2,7 @@
 -- What is sold for Robux, apart from looks (Looks.luau). Owner: shop (stream 7). Source: plan/shop.md.
 -- `product` is the number Roblox gave the item (content/Products); 0 = not created yet.
 -- `off` = kept out of the shop.
+local Looks = require("./Looks")
 local Products = require("./Products")
 export type Offer = { id: string, name: string, robux: number, kind: string, product: number, gives: { string }, off: boolean? }
 local offers: { Offer } = {
@@ -13,5 +14,6 @@ local offers: { Offer } = {
 	{ id = "boost", name = "Double Essence", robux = 59, kind = "product", product = 0, gives = { "boost:3600" } },
 	{ id = "emotes5", name = "Any 5 emotes", robux = 199, kind = "product", product = 0, gives = {}, off = true }, -- not sold: choosing five first made the shop harder. The server can still deliver it
 }
-for _, o in offers do o.product = Products[o.id] or 0 end
+-- The private test version sells nothing: there the numbers are left out.
+for _, o in offers do o.product = if Looks.LAUNCHED then Products[o.id] or 0 else 0 end
 return offers
