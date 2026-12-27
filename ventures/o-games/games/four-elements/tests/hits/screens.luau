@@ -153,7 +153,11 @@ function Screens.new(o)
 		seat.root.CFrame = seat.body.CFrame
 		local floor = w.raw(w.workspace).own
 		floor.Raycast = function(_, from, way)
-			if way.Y <= -4 then return { Instance = w.workspace.Terrain, Material = Material.Grass, Position = from + way * (4 / -way.Y), Normal = V3.new(0, 1, 0), Distance = way.Magnitude * 4 / -way.Y } end
+			if way.Y <= -4 then -- the floor is at height 0, whatever the ray starts from
+				local k = from.Y / -way.Y
+				if k < 0 or k > 1 then return nil end
+				return { Instance = w.workspace.Terrain, Material = Material.Grass, Position = from + way * k, Normal = V3.new(0, 1, 0), Distance = way.Magnitude * k }
+			end
 			local d, long = way.Unit, way.Magnitude
 			local inside = wallAt(from.X, from.Z) -- a ray does not meet the part it starts in
 			for k = 0, long, 0.5 do

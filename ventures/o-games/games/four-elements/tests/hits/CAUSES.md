@@ -64,8 +64,14 @@ branches' own poses, A7 by eddc9fa (an act may shape its victim up to 0.6 s afte
 | C6 | With the elements' new looks: a special shot every 2.3 s, a cut to the other side every 7 s | Shots stand on `side` of the attacker's direction; if that is the opponent, it is the other side | 380424b: 9.2 to 3.0 cuts a fight, the rest are ultimates |
 | A13 | A body hit in the middle of a throw snaps up to 6 studs | `react` pins it where that throw would end, not where it is drawn | 380424b |
 | A14 | A body slides at over 48 studs/s with no pose | The dash or rush has played out before the late body sets off | 3f79cfe |
-| C7 | In a crowd the view flips between two opponents within 0.13 s | `aim()` chooses again every 0.12 s and the direction of the stick weighs more than the present opponent | 1289304 or 7755658: 2.4 to 0 flips a Brawl |
+| C7 | In a crowd the view flips between two opponents within 0.13 s | `aim()` chooses again every 0.12 s and the direction of the stick weighs more than the present opponent | 1289304: 2.2 to 0 a fight in the 16 fights that flipped most. 7755658 alone is not enough: with it the merged build 52b9e29 still flips 0.85 times a fight |
 
 Left after 240 new fights (seeds 12000 to 12239), all small: a body drawn 2 to 5 studs beside the real one for more than
 0.7 s with slow connections (0.5 a fight); PillarThrown and the escape dash jump 4 to 5 studs in one picture (0.3); a
 dash or lunge without its pose (0.4); an ordinary shot turns the view up to 38 degrees and back (about 3).
+
+Merged build 52b9e29, 224 new fights (seeds from 13000): hits and camera as before the merge. In the shots of ordinary
+moves both fighters stay in the picture (worst: TideWhip 5% of its pictures, the own body); the close-up of a face before
+an ultimate leaves one out on purpose. A first count blamed Downburst: that was the test's floor, which lay four studs
+under whatever a ray started from. `screens.luau` now has a real floor; other tests that use the default of
+`tests/match/roblox.luau` without `w.floorY` can be misled the same way.
