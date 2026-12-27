@@ -18,7 +18,7 @@ The automatic tests cover who wears what and when, that everything cleans up aft
 
 **NEW**
 
-10. Private version, before ALL POWERS is pressed: the shop shows every look, with the line that it is free.
+10. Private version, before ALL POWERS is pressed: the shop has all eight tabs, every item with its price. A look has Try, Wear and its price. Pressing a price only says that nothing can be bought yet; Roblox's purchase window must not open. The same on the try-on stage.
 11. Whirlwind Lift try-on: the stage's wall is now farther away, the camera stays in front of it and the twinkle is seen.
 12. The fight buttons go when a finisher starts and are back in the next fight.
 13. Results: the Emotes button bottom left, under the winner. Two players: an emote brings its owner into the picture, then the winner returns. Try Wave (Roblox's own animation) and a drawn one, as winner and as loser. Brawl: only the three on the podium have it.
