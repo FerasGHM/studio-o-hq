@@ -183,6 +183,7 @@ end
 local RESULT = { mode = "duel", source = "quick", won = true, left = false, seconds = 100, rivals = { 9 }, friend = false, kos = 0, hitMinutes = 0, stats = {}, landed = {}, setsLanded = 1, used = { "EmberRush", "FlareBurst", "Inferno" } }
 do
 	local g = server()
+	g.config = { modes = { story = true } }
 	g.load("src/server/common/Boot").start({})
 	g.Analytics.start()
 	for i = 1, 11 do g.join(100 + i) end -- company, so the first visit is not held back by the limit

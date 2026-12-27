@@ -34,7 +34,7 @@ function Life.diff(a, b, at)
 end
 
 function Life.new(o)
-	local net = o.net or Net.new({ seed = o.seed, screen = o.screen })
+	local net = o.net or Net.new({ seed = o.seed, screen = o.screen, released = o.released })
 	local self = setmetatable({ net = net, who = nil, checks = 0, failed = {}, quiet = o.quiet }, Life)
 	if not net.prepare then net.prepare = Life.prepare end
 	self.who = net:person(o.name or "Dana", { client = o.client, id = o.id })

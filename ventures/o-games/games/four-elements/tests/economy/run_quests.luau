@@ -155,6 +155,25 @@ do
 	p.quests = { day = Daily.day(NOW), list = {} }
 	C.that("no second draw the same day, or on a server whose clock is behind", not Daily.refresh(p, NOW + 3600, ALL, R) and not Daily.refresh(p, NOW - DAY, ALL, R) and Daily.refresh(p, NOW + DAY, ALL, R))
 	-- The word tables have a text for all of them
+	-- Quests handed out before the story and the Guardian Fights were switched off.
+	local OFF = { on = function(m) return m ~= "story" and m ~= "guardian" end, has = function() return true end }
+	local swapped, wrong = 0, 0
+	for _ = 1, 400 do
+		local p = Profile.new("Fire")
+		p.fights, p.story.done.Prologue = 10, 1
+		Daily.refresh(p, NOW, ALL, R)
+		local old = Profile.copy(p.quests.list)
+		local paid = R(4) == 1
+		for _, q in p.quests.list do q.paid = paid end
+		Daily.refresh(p, NOW + 60, OFF, R)
+		for i, q in p.quests.list do
+			local gone = (old[i].id == "chapter" or old[i].id == "guardian") and not paid
+			if gone then swapped += 1 end
+			if gone ~= (q.id ~= old[i].id) or q.group ~= old[i].group or gone and (q.id == "chapter" or q.id == "guardian" or q.got ~= 0) then wrong += 1 end
+		end
+		if #p.quests.list ~= 3 or Daily.refresh(p, NOW + 120, OFF, R) then wrong += 1 end
+	end
+	C.that("switched off since: another quest of the same kind, paid ones stay", swapped > 50 and wrong == 0, swapped .. " swapped, " .. wrong .. " wrong")
 	local none = {}
 	for _, x in Quests.List do if Text.get("economy.quest." .. x.id) == "economy.quest." .. x.id then table.insert(none, x.id) end end
 	C.that("every quest has a text", #none == 0, table.concat(none, " "))

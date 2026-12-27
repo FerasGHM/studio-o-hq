@@ -2,6 +2,7 @@
 -- Play: tap a way to fight and it starts. Versus PC and the Guardian Fights are one tap further.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Bus = require(Shared.api.Bus)
+local Flags = require(Shared.content.Flags)
 local Arenas = require(Shared.content.Arenas)
 local Modes = require(Shared.content.Modes)
 local Text = require(Shared.api.Text)
@@ -45,9 +46,10 @@ function Play.draw(body: Frame)
 	local friends = Panel.button(body, say("withFriends"), Ui.TINT.Water, 584, 72, function() Bus.fire("open", "party") end, true)
 	friends.Name, friends.Position, friends.TextSize = "Friends", UDim2.fromOffset(0, 398), 24
 	for i, x in { { "versus", Ui.GOLD, "pc", "pcSays" }, { "guardians", RED, "screen_guardians", "door_guardians" } } :: { { any } } do
+		if x[1] == "guardians" and not Flags.modes.guardian then continue end
 		local c = Panel.card(body, x[2], true, function() Bus.fire("open", x[1]) end)
 		c.Name = "Open_" .. x[1]
-		c.Position, c.Size = UDim2.fromOffset(612, (i - 1) * 242), UDim2.fromOffset(336, 228)
+		c.Position, c.Size = UDim2.fromOffset(612, (i - 1) * 242), UDim2.fromOffset(336, if Flags.modes.guardian then 228 else 470)
 		Panel.heading(c, say(x[3]), 32, x[2], { Position = UDim2.fromOffset(20, 40), Size = UDim2.new(1, -30, 0, 40) })
 		Panel.words(c, say(x[4]), 20, Ui.PAPER, { Position = UDim2.fromOffset(20, 92), Size = UDim2.new(1, -40, 0, 100) })
 	end

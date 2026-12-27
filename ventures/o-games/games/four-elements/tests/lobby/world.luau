@@ -77,6 +77,8 @@ function World.new(R, o)
 		w.last = { name, ... }
 		return w.answers[name] and w.answers[name](...) or false
 	end
+	-- Which of the switched-off modes this test has on.
+	for m, on in o.modes or {} do w.load("shared/content/Flags").modes[m] = on end
 	function w.start()
 		w.world = w.load("client/lobby/World")
 		w.trial = w.load("client/lobby/Trial")

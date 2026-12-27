@@ -73,13 +73,13 @@ return function(start, seed, hand)
 	local refund = 0
 	if buyer then
 		step("buying an element and the second set")
-		me:pack(3000 + 5000)
+		me:pack(2500 + 3000)
 		me:refused("element:" .. one, { Life.BASIC[one][1], Life.BASIC[two][1] })
-		me:buy("element:" .. one, 3000, { Life.BASIC[one][2], Life.BASIC[one][3] })
-		me:buy("slot:2", 5000)
+		me:buy("element:" .. one, 2500, { Life.BASIC[one][2], Life.BASIC[one][3] })
+		me:buy("slot:2", 3000)
 		me:direct("setSave", 2, { skills = { Life.BASIC[one][2], basic[1] }, ult = ults[1], lead = one })
 		me:same(#me:save().sets, 2, "second set saved")
-		refund = 8000
+		refund = 5500
 		me:refused("element:" .. two)
 	end
 
@@ -102,13 +102,13 @@ return function(start, seed, hand)
 	step("the gate at 15 battles")
 	me:battles(14)
 	me:gone(two .. "1"); me:gone(start .. "1"); me:gone("Ash2")
-	me:pack(6000); me:refused("element:" .. two)
+	me:pack(4000); me:refused("element:" .. two)
 	me:battles(15)
-	if buyer then me:buy("element:" .. two, 6000, { Life.BASIC[two][1], Life.BASIC[two][3] }) end
+	if buyer then me:buy("element:" .. two, 4000, { Life.BASIC[two][1], Life.BASIC[two][3] }) end
 	step("first duel with Ash, second temple: " .. two)
 	me:chapter("Ash1")
 	me:home()
-	me:temple(two, { refund = if buyer then 6000 else 0 })
+	me:temple(two, { refund = if buyer then 4000 else 0 })
 	if hand and not buyer then me:ask("claim", two, { Life.BASIC[two][1], Life.BASIC[two][3] }) end -- the screen lets nobody go on without choosing
 	-- Leaves without choosing: the choice waits in the lobby, and survives a visit.
 	me:home()
@@ -123,12 +123,12 @@ return function(start, seed, hand)
 	step("the gate at 30 battles")
 	me:battles(29)
 	me:gone(three .. "1"); me:gone("Finale1")
-	me:pack(10000); me:refused("element:" .. three)
+	me:pack(5500); me:refused("element:" .. three)
 	me:battles(30)
-	if start == "Air" then me:buy("element:" .. three, 10000, { Life.BASIC[three][2], Life.BASIC[three][3] }) end
+	if start == "Air" then me:buy("element:" .. three, 5500, { Life.BASIC[three][2], Life.BASIC[three][3] }) end
 	step("second duel, third temple: " .. three)
 	me:chapter("Ash2")
-	me:temple(three, { refund = if start == "Air" then 10000 else 0 })
+	me:temple(three, { refund = if start == "Air" then 5500 else 0 })
 	me:same(#me:save().elements, 4, "elements after three temples")
 	if hand and start ~= "Air" then me:ask("claim", three, { Life.BASIC[three][2], Life.BASIC[three][3] }) end
 
@@ -147,7 +147,7 @@ return function(start, seed, hand)
 	me:check(who.last.Lobby == nil or who.last.Lobby.bell == nil, "the bell rang twice")
 
 	step("after the finale")
-	me:pack(6000); me:buy("ult:" .. ults[3], 6000)
+	me:pack(2000); me:buy("ult:" .. ults[3], 2000)
 	me:chapter(start .. "1"); me:home()
 	if not hand then me:chapter(one .. "9"); me:home() end -- again, for 50; no screen offers this one
 	step("Guardian Fights")
