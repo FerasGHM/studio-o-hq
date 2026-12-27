@@ -28,6 +28,19 @@ local lastFov, lastRoll = 0, 0
 local UP = Vector3.yAxis
 
 local function ease(k: number): number return k * k * (3 - 2 * k) end
+-- When you are the one who is hit, the close-up is your own: the view pushes in from where it stands,
+-- stays on your body (the duel view follows it) and does not turn to the attacker's angle.
+local struckUntil = -10
+function Director.struck(time: number) struckUntil = os.clock() + time end
+local function own(time: number): Path
+	return function(k, s)
+		local base = (s :: any).base :: CFrame
+		local t = k * time
+		local a = math.min(1, t / 0.1) * (1 - ease(math.clamp((k - 0.55) / 0.45, 0, 1)))
+		local at = base.Position + base.LookVector * (3.4 * a)
+		return at, at + base.LookVector * 30, -8 * a, 2.5 * a
+	end
+end
 function Director.play(path: Path, time: number, rank: number, fade: number?, back: number?, always: boolean?)
 	if (Quality.calm and not always) or Tempo.quiet() then return end
 	if shot and shot.rank > rank then return end
@@ -37,6 +50,7 @@ function Director.play(path: Path, time: number, rank: number, fade: number?, ba
 	if rank <= ORDINARY then
 		if not shot and now - ended < REST then return end
 		fade, back = math.max(fade or 0.12, 0.16), math.max(back or 0.26, 0.4)
+		if now < struckUntil then path = own(time) end
 	end
 	began = now
 	if weight > 0.02 and shown and (fade or 0.12) > 0.05 then crossFrom, crossT = shown, 0 end

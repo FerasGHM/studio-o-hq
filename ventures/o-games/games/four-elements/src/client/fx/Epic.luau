@@ -385,6 +385,8 @@ function Epic.impact(at: Vector3, dir: Vector3, el: string, heavy: boolean)
 		local flat = dir * V(1, 0, 1)
 		local go = if flat.Magnitude > 0.1 then flat.Unit else by:GetPivot().LookVector
 		local _, _, floor = Scars.ground(at)
+		-- Hit by somebody else's move: the close-up that follows is seen from your own view.
+		if victim and yours(victim) and not yours(by) then Director.struck((Acts.All[name].stop or 0.1) + 0.35) end
 		LAND[name](by, at, go, floor, victim, Acts.All[name].stop or 0.1)
 		return
 	end
