@@ -1,0 +1,709 @@
+{
+ "date": "2026-12-27",
+ "trend_note": "The 26 Dec scan found no trend change (CrazyGames FAQ quoted; the holiday pause runs to 10 Jan). This is the first run under the GM's 26 Dec filter review: games only, apps paused, and each run seeded from themes not yet used. Today's seed is epic combat and elemental powers, the space of Feras's four-element Roblox fighter, which earlier lists had barely touched, plus a few Echo Pip-style creature ideas. Originality was checked on the web: Stormcoil (CrazyGames), Krater and Hero Landing, Ink Parry and Tornado Madness already cover the most obvious power-fantasy ideas.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3. Taste test (from 27 Dec): every pass also says whether Feras would pick it over a game he likes (Echo Pip, or his four-element Roblox fighter). A pass that fails it is marked 'craft pass, taste doubt' and stays off the build shortlist.",
+ "app_rule": "App ideas are paused while the games-only focus holds (GM filter review, 26 Dec).",
+ "games": [
+  [
+   "Storm Caller",
+   "A sky god: hold to gather a storm cloud, release to strike lightning on raiders; a bigger charge makes a bigger bolt but lets more slip past.",
+   [
+    4,
+    2,
+    3,
+    5,
+    4,
+    3
+   ],
+   "cut",
+   "21/30. Godly spectacle and an elemental power fantasy, which matches the Roblox fighter, but Stormcoil on CrazyGames (8.5/10) already does tap-to-strike lightning defence. Originality 2."
+  ],
+  [
+   "Meteor Fist",
+   "A hero drops from orbit; steer the fall to crater the boss, and the shockwave clears the minions around it.",
+   [
+    5,
+    2,
+    2,
+    5,
+    4,
+    3
+   ],
+   "cut",
+   "21/30. Huge hook and clip, but hero-landing games already exist (Krater on CrazyGames, Hero Landing on itch), and one landing a level is shallow."
+  ],
+  [
+   "Parry God",
+   "Enemies swing from every side; swipe toward each blow to parry. Perfect parries charge an ultimate that wipes the screen.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "20/30. Fits the fighter's power fantasy, but swipe-parry is a crowded mobile genre (Ink Parry, Infinity Blade lineage)."
+  ],
+  [
+   "Aikido Monk",
+   "You can't attack, only redirect: tap as a blow lands to throw the attacker into the others, and chain throws into a slow-motion finisher.",
+   [
+    4,
+    3,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "20/30. Fresh redirect twist and good slow-motion clips, but tap-to-counter brawlers sit close to One Finger Death Punch."
+  ],
+  [
+   "Elemental Reactions",
+   "Tag enemies with fire, water, air and earth; combining elements on one enemy sets off reactions (steam, firestorm, mud).",
+   [
+    4,
+    3,
+    4,
+    4,
+    3,
+    3
+   ],
+   "cut",
+   "21/30. Deep and fits the fighter, but it overlaps our own four-element Roblox game, which is being planned now. Keep it as a feature idea for that game."
+  ],
+  [
+   "Titan Stomp",
+   "A titan stomps to send shockwave rings across a valley; time the rings so they meet under the enemy army.",
+   [
+    4,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Epic, but wave-timing has little depth."
+  ],
+  [
+   "Phoenix Rise",
+   "Your phoenix burns out as it flies; die at the right spot and rise from your own ashes, scorching everything there.",
+   [
+    4,
+    4,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "20/30. Original 'death as a weapon' rule, but each run is a single choice."
+  ],
+  [
+   "Golem Assembly",
+   "Snap rocks onto a golem mid-fight; each rock adds armour but slows its punches.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Build-while-fighting is hard to read in portrait."
+  ],
+  [
+   "Tornado Wrangler",
+   "Steer a tornado that grows by swallowing debris; at full size, smash the enemy fort.",
+   [
+    3,
+    2,
+    3,
+    4,
+    4,
+    3
+   ],
+   "cut",
+   "19/30. Tornado io games (Tornado Madness on CrazyGames) exist. Originality 2."
+  ],
+  [
+   "Kraken Wake",
+   "A kraken drags ships under; each tentacle grabs on its own tap rhythm.",
+   [
+    3,
+    3,
+    2,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Multi-limb timing is fiddly on touch."
+  ],
+  [
+   "Blink Strike",
+   "A ninja can only teleport to where an enemy just was; plan chains of blinks to slice a whole squad.",
+   [
+    4,
+    4,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "21/30. Original movement rule with a power-fantasy look, but the plan-then-slice loop exists in slash-puzzle games and the blink rule is hard to grasp in 10 seconds."
+  ],
+  [
+   "Samurai Draw",
+   "Hold to keep your blade sheathed as foes close in; release for one perfect iaido cut through everyone in line.",
+   [
+    4,
+    3,
+    2,
+    5,
+    4,
+    2
+   ],
+   "cut",
+   "20/30. Great clip, but one cut a wave makes for a short session."
+  ],
+  [
+   "Volcano Fist",
+   "Punch the ground to raise lava pillars under enemies; pillars cool into platforms.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Volcano themes repeat."
+  ],
+  [
+   "Gravity Monk",
+   "Flip gravity for everyone in the arena except yourself.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Gravity-flip games repeat."
+  ],
+  [
+   "Mirror Mage",
+   "Cast a mirror that reflects enemy spells; angle it to bounce them back.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Reflection shooters exist."
+  ],
+  [
+   "Shield Bash Hero",
+   "Bash enemies off a cliff with a shield; momentum carries you forward.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Knockback brawler."
+  ],
+  [
+   "Spirit Animal Summon",
+   "Draw a shape to summon a spirit animal that charges across the field.",
+   [
+    3,
+    3,
+    2,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Gesture recognition is error-prone."
+  ],
+  [
+   "Ice Queen Freeze",
+   "Freeze a river to make paths for allies and traps for enemies.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Freeze-path repeats Deep Freeze."
+  ],
+  [
+   "Thunder Hammer Throw",
+   "Throw a hammer that returns along the same path; hit enemies on the way out and back.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Boomerang path repeats."
+  ],
+  [
+   "Wind Blade Dash",
+   "Dash through enemies leaving wind cuts that slice a beat later.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Delayed-slash dash is a known hack-and-slash trick."
+  ],
+  [
+   "Earthbender Wall",
+   "Raise stone walls to funnel an enemy horde into a pit.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Funnel tower defence."
+  ],
+  [
+   "Rage Meter Brawler",
+   "The more hits you take, the stronger your ultimate gets; risk it to win big.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Rage meters are a standard mechanic, not a game."
+  ],
+  [
+   "Dragon Rider Breath",
+   "Ride a dragon; hold to breathe fire, but heat builds and you can overheat mid-air.",
+   [
+    4,
+    2,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "19/30. Dragon flyers are common."
+  ],
+  [
+   "Lightning Chain Hop",
+   "Hop between enemies like chain lightning; each hop must land on a new colour.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Close to Chain Lightning (10 Dec)."
+  ],
+  [
+   "Sun God Beam",
+   "Aim a sun beam through clouds onto shadow creatures; clouds drift.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Beam aiming repeats."
+  ],
+  [
+   "Moon Warrior",
+   "Powers grow with the moon's phase; fight hard at full moon and hide at new moon.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Phase cycle is a modifier, not a game."
+  ],
+  [
+   "Avalanche Summoner",
+   "Call avalanches down a mountain onto an army.",
+   [
+    3,
+    1,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Avalanche themes repeat."
+  ],
+  [
+   "Tidal Fist",
+   "Punch the sea to raise waves that carry enemy boats onto rocks.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Wave-push repeats."
+  ],
+  [
+   "Clockwork Knight",
+   "A wind-up knight fights until its spring runs down; wind it between combos.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Wind-up timer games repeat."
+  ],
+  [
+   "Comet Sword",
+   "Swing a sword with a comet on a chain; its tail scorches what it passes.",
+   [
+    3,
+    3,
+    2,
+    4,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Chain physics is costly."
+  ],
+  [
+   "Shadow Clone Army",
+   "Each death leaves a shadow clone that repeats your last run.",
+   [
+    4,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. Clone-replay puzzlers exist and it is costly to show in a clip."
+  ],
+  [
+   "Echo Blade",
+   "A sword cut repeats a second later in the same place; set traps with your own echoes.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "18/30. Original, but the delay rule is hard to read."
+  ],
+  [
+   "Quake Drummer",
+   "Drum beats send quakes through the ground; hit the beat to topple enemy towers.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Rhythm-attack hybrid."
+  ],
+  [
+   "Inferno Dash",
+   "You leave fire wherever you run; circle enemies to trap them in flame.",
+   [
+    3,
+    2,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Trail-encircling overlaps Trailblaze in the queue."
+  ],
+  [
+   "Last Stand Gate",
+   "Hold a gate alone against waves; each wave you choose one new skill (1 ultimate, 3 skills max).",
+   [
+    3,
+    2,
+    4,
+    3,
+    4,
+    3
+   ],
+   "cut",
+   "19/30. Fits the fighter's loadout idea, but it is a survivor-like with a skin. Originality 2."
+  ],
+  [
+   "Boss Rush Duel",
+   "One hero, ten giant bosses, one ultimate to choose before each fight.",
+   [
+    3,
+    2,
+    3,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Boss rushes are common and costly to build to the bar."
+  ],
+  [
+   "Shockwave Slam",
+   "Jump and slam; the shockwave's size depends on fall height.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Ground-pound genre."
+  ],
+  [
+   "Cyclone Kick",
+   "Spin-kick in place; the spin builds and pulls enemies in, but you get dizzy.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Spin brawls overlap Spin Rumble."
+  ],
+  [
+   "Glacier Golem",
+   "Ride a glacier golem that melts in the sun; fight in the shade.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Weak loop."
+  ],
+  [
+   "Element Swap Duel",
+   "Tap to cycle your element to counter each incoming attack; perfect counters charge an ultimate.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Rock-paper-scissors timing, and it overlaps our Roblox element game."
+  ],
+  [
+   "Whale Guardian",
+   "A whale protects a reef; surface and dive to block poachers' nets.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Block-the-hazard defence."
+  ],
+  [
+   "Night Wolf Pack",
+   "Lead a wolf pack by howling; each howl sets the pack's formation.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Formation control is costly to read."
+  ],
+  [
+   "Owl Silent Strike",
+   "An owl dives on rats only when its shadow is hidden by clouds.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Overlaps Pounce."
+  ],
+  [
+   "Ember Fox",
+   "A fox spirit with fire tails; spend a tail for each burst of speed.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Resource-runner; fox overlaps Pounce."
+  ],
+  [
+   "Deep Diver Lamp",
+   "A diver's lamp shows only a cone; sharks hide outside it.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Cone-of-light games overlap Echo Pip's look."
+  ],
+  [
+   "Crystal Cave Song",
+   "Sing notes that make crystals glow and reveal the path.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Overlaps Echo Pip's reveal loop."
+  ],
+  [
+   "Moonlit Rabbit",
+   "A rabbit hops between moonlit patches; the dark hides foxes.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Light-and-dark hopper."
+  ],
+  [
+   "Snow Leopard Stalk",
+   "Stalk prey across cliffs, freezing when it looks.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Red-light-green-light stalk."
+  ],
+  [
+   "Polar Bear Ice Break",
+   "Break ice under seals by stomping at the right spot.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Hidden-prey stomp overlaps Pounce."
+  ],
+  [
+   "Wind Spirit Kite",
+   "A wind spirit carries a child's kite home over rooftops.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Kite themes repeat."
+  ]
+ ],
+ "apps": []
+}
