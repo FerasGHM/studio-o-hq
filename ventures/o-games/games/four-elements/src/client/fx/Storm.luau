@@ -12,7 +12,7 @@ local V = Vector3.new
 local rnd = math.random
 local UPWARD = CFrame.Angles(math.pi / 2, 0, 0)
 export type Storm = { pull: (number) -> (), burst: () -> (), stop: () -> (), move: (Vector3) -> () }
-export type More = { rows: number?, stones: number?, thick: number?, mist: boolean? }
+export type More = { rows: number?, stones: number?, thick: number?, mist: boolean?, long: number?, wild: boolean? }
 
 local function out(k: number): number return 1 - (1 - k) ^ 3 end
 
@@ -41,7 +41,7 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 	for i = 1, rows do
 		local u = (i - 0.5) / rows
 		for j = 0, 1 do
-			ribbon(TONE[(i + j * 2) % 4 + 1], u + (rnd() - 0.5) * 0.4 / rows, 0.86 + rnd() * 0.3, i * 1.9 + j * math.pi + rnd() * 0.5, 15 - 6 * u + rnd() * 2, 1.6 + rnd() * 0.6, high / rows * (0.9 + rnd() * 1.1) * (o.thick or 1), false)
+			ribbon(TONE[(i + j * 2) % 4 + 1], u + (rnd() - 0.5) * 0.4 / rows, 0.86 + rnd() * 0.3, i * 1.9 + j * math.pi + rnd() * 0.5, 15 - 6 * u + rnd() * 2, (1.6 + rnd() * 0.6) * (o.long or 1), high / rows * (0.9 + rnd() * 1.1) * (o.thick or 1), false)
 		end
 	end
 	-- The cloud above: flat, wide and slow, dark underneath, so the column looks like it hangs from the sky.
@@ -94,8 +94,14 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 			-- The near side is thin, so the bodies inside stay in sight.
 			local side = V(math.cos(s.q), 0, math.sin(s.q))
 			local toward = side:Dot(((lens - foot) * V(1, 0, 1)).Unit)
-			local clear = if s.top then 0.3 + 0.35 * math.clamp(toward, 0, 1) else 0.04 + 0.6 * math.clamp(toward * 1.4 + 0.1, 0, 1)
+			local clear = if s.top then 0.3 + 0.35 * math.clamp(toward, 0, 1) else 0.04 + (if o.mist then 0.88 else 0.6) * math.clamp(toward * (if o.mist then 1.7 else 1.4) + (if o.mist then 0.25 else 0.1), 0, 1) -- a dense funnel opens wider towards the lens
 			if Grand.covers(s.m.WorldPosition, 6) then clear = 0.92 end
+			if o.mist and clear < 0.9 then
+				-- a long band can cross a body with its ends as well
+				for _, part in { -0.75, -0.4, 0.4, 0.75 } do
+					if Grand.covers(foot + on(s.q + s.long * part).Position, 6) then clear = 0.95; break end
+				end
+			end
 			local k = NumberSequence.new(clear + (1 - clear) * (1 - up))
 			s.one.Transparency, s.two.Transparency = k, k
 		end
@@ -104,6 +110,7 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 			s.q += s.fast * dt
 			local rr = wide(s.u) * 1.12 + 1
 			s.p.CFrame = CFrame.new(foot + V(math.cos(s.q) * rr, high * s.u * open * 0.9 + 0.6, math.sin(s.q) * rr) + sway(s.u)) * s.turn * CFrame.Angles(t * s.fast, 0, t * 3)
+			s.p.LocalTransparencyModifier = math.clamp((11 - (s.p.Position - lens).Magnitude) / 3, 0, 1) -- none flies past the lens
 		end
 		dusty -= dt
 		if dusty <= 0 then
@@ -129,17 +136,18 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 		burst = function()
 			if not live then return end
 			local lens = (workspace.CurrentCamera.CFrame.Position - foot) * V(1, 0, 1)
-			for i = 1, Quality.n(12) do
+			local much = if o.wild then 1.5 else 1
+			for i = 1, Quality.n(if o.wild then 16 else 12) do
 				local u, q = rnd(), rnd()
 				local plane = CFrame.new(foot + V(0, 1 + high * u * 0.8, 0)) * UPWARD * CFrame.Angles((rnd() - 0.5) * 0.7, (rnd() - 0.5) * 0.7, 0)
 				-- None flies at the lens: it would cross the whole picture, right over the blow.
 				local mid = (q + 0.1) * math.pi * 2
 				if plane:VectorToWorldSpace(V(math.cos(mid), math.sin(mid), 0)):Dot(lens) > 0 then q += 0.5 end
-				Wind.arc(look, plane, { r0 = 2 + 4 * u, r1 = 13 + 13 * u, from = q, sweep = 0.16 + rnd() * 0.16, spin = 0.9, wide = 1.2 + rnd() * 1.6, time = 0.2 + rnd() * 0.1, dark = i % 3 == 0 })
+				Wind.arc(look, plane, { r0 = (2 + 4 * u) * much, r1 = (13 + 13 * u) * much, from = q, sweep = 0.16 + rnd() * 0.16, spin = 0.9, wide = (1.2 + rnd() * 1.6) * much, time = (0.2 + rnd() * 0.1) * (if o.wild then 1.4 else 1), dark = i % 3 == 0 })
 			end
 			for i, s in stones do
 				local go = (s.p.Position - foot) * V(1, 0, 1)
-				if go.Magnitude > 0.1 and i <= 7 then Scars.chunk(s.p.Position, go.Unit * (34 + rnd() * 30) + V(0, 6 + rnd() * 16, 0), s.p.Size.X) end
+				if go.Magnitude > 0.1 and i <= (if o.wild then 4 else 7) then Scars.chunk(s.p.Position, go.Unit * (34 + rnd() * 30) + V(0, 6 + rnd() * 16, 0), s.p.Size.X) end
 			end
 			stop()
 		end,
@@ -153,7 +161,7 @@ function Storm.wake(look: Palette.Look, foot: Vector3, dir: Vector3, r: number, 
 	local n = Quality.n(12)
 	for i = 1, n do
 		local a = at * CFrame.Angles(0, i / n * math.pi * 2, 0)
-		Wind.dust(look, a * CFrame.new(0, 0.7, -2) * CFrame.Angles(0.12, 0, 0), 3, 5, 95, 12, 1.3, 0.05)
+		Wind.dust(look, a * CFrame.new(0, 0.7, -2) * CFrame.Angles(0.12, 0, 0), if big then 2 else 3, 5, 95, 12, if big then 0.8 else 1.3, 0.05) -- thin over the one who lies there
 		if i % 2 == 0 then Scars.swept(a * CFrame.new(0, 0, -r * 0.6), r * 1.5, 6) end
 	end
 	-- The rings are open where the lens stands, or they would run right through the picture.
@@ -161,7 +169,7 @@ function Storm.wake(look: Palette.Look, foot: Vector3, dir: Vector3, r: number, 
 	local open = math.atan2(to.Y, to.X) / (math.pi * 2)
 	for i = 0, 2 do
 		for j = 0, 1 do
-			Wind.arc(look, CFrame.new(foot + V(0, 0.8 + i * 1.2, 0)) * UPWARD, { r0 = 3, r1 = 36 - i * 7, from = open + 0.21 + j / 2, sweep = 0.36, spin = 0.25, wide = 1.1 - i * 0.25, time = 0.3, dark = i == 1 })
+			Wind.arc(look, CFrame.new(foot + V(0, 0.8 + i * 1.2, 0)) * UPWARD, { r0 = 3, r1 = (36 - i * 7) * (if big then 1.45 else 1), from = open + 0.21 + j / 2, sweep = 0.36, spin = 0.25, wide = (1.1 - i * 0.25) * (if big then 1.6 else 1), time = if big then 0.6 else 0.3, dark = i == 1 })
 		end
 	end
 	Scars.crack(at, r * 1.5 * (big or 1), if big then 9 else 7, 360)
@@ -170,14 +178,14 @@ function Storm.wake(look: Palette.Look, foot: Vector3, dir: Vector3, r: number, 
 			local a = at * CFrame.Angles(0, (i + 0.5) / 10 * math.pi * 2 + rnd() * 0.3, 0)
 			Scars.slab((a * CFrame.new(0, 0, -r * (1.05 + rnd() * 0.3) * big)).Position, a.LookVector, 3 + rnd() * 1.6, 0.75)
 		end
-		for i = 1, Quality.n(5) do
+		for i = 1, Quality.n(2) do
 			local a = at * CFrame.Angles(0, rnd() * 6.3, 0)
 			Scars.chunk((a * CFrame.new(0, 1, -5)).Position, a.LookVector * (30 + rnd() * 30) + V(0, 38 + rnd() * 26, 0), 1.4 + rnd() * 1.4)
 		end
-		Tempo.after(0.12, function()
-			for i = 1, n, 2 do
-				local a = at * CFrame.Angles(0, (i + 0.5) / n * math.pi * 2, 0)
-				Wind.dust(look, a * CFrame.new(0, 0.9, -r * 0.8) * CFrame.Angles(0.2, 0, 0), 2, 5, 70, 14, 1.1, 0.05)
+		-- a second wave follows the first
+		Tempo.after(0.16, function()
+			for j = 0, 1 do
+				Wind.arc(look, CFrame.new(foot + V(0, 1.4, 0)) * UPWARD, { r0 = 5, r1 = 50, from = open + 0.21 + j / 2, sweep = 0.38, spin = -0.2, wide = 3.2, time = 0.6, dark = true })
 			end
 		end)
 	end

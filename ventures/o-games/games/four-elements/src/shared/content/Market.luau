@@ -10,7 +10,7 @@ local Testing = require("./Testing")
 local Market = {}
 type P = Types.Profile
 -- One thing on sale: an offer from Shop, or a look.
-export type Item = { id: string, name: string, robux: number, kind: string, product: number, gives: { string }, look: Looks.Look? }
+export type Item = { id: string, name: string, robux: number, kind: string, product: number, gives: { string }, look: Looks.Look?, off: boolean? }
 export type Receipt = { id: string, product: number, spent: number }
 
 Market.PACK = 5 -- emotes in the emote pack
@@ -22,7 +22,7 @@ Market.BACK = 15
 local KEEP = 200 -- purchase ids remembered per player
 
 local items: { Item }, byId: { [string]: Item }, packable: { string } = {}, {}, {}
-for _, o in Shop do table.insert(items, { id = o.id, name = o.name, robux = o.robux, kind = o.kind, product = o.product, gives = o.gives }) end
+for _, o in Shop do table.insert(items, { id = o.id, name = o.name, robux = o.robux, kind = o.kind, product = o.product, gives = o.gives, off = o.off }) end
 for _, l in Looks.List do
 	if l.from ~= "robux" then continue end
 	table.insert(items, { id = l.id, name = l.name, robux = l.robux :: number, kind = "product", product = l.product, gives = { "look:" .. l.id }, look = l })
@@ -45,12 +45,14 @@ function Market.bought(d: P, id: string): boolean
 	if l.from == "vip" then return d.passes.vip == true end -- lasts as long as the pass does
 	return d.looks.owned[id] == true
 end
--- What they may wear now. In the private test version that is every look (content/Testing),
+-- What they may wear now. In the private test version that is every look but the story's and the Guardians' (content/Testing),
 -- from the start: the ALL POWERS button is about skills only. A player's own copy of the save has no receipts, and
 -- carries `tester` only where testing is open.
 function Market.testing(d: P): boolean return Testing.open or d.receipts == nil and d.tester ~= nil end
 function Market.owns(d: P, id: string): boolean
-	return Market.bought(d, id) or Looks.ById[id] ~= nil and Market.testing(d)
+	if Market.bought(d, id) then return true end
+	local l = Looks.ById[id]
+	return l ~= nil and l.from ~= "story" and l.from ~= "guardian" and Market.testing(d)
 end
 -- Emotes from the pack that the player does not have yet.
 function Market.missing(d: P): { string }
@@ -72,9 +74,31 @@ function Market.drawn(i: Item): boolean
 	return true
 end
 -- On show in the shop today.
-function Market.onSale(i: Item, now: number): boolean
-	if i.product == 0 or not Market.drawn(i) then return false end
-	return not (i.look and i.look.limited) or now < Looks.LIMITED_UNTIL
+function Market.onSale(i: Item): boolean
+	return i.product ~= 0 and Market.current(i) and Market.drawn(i)
+end
+-- Part of today's shop, whether or not Roblox sells it yet: limited looks have their turn.
+function Market.current(i: Item): boolean
+	return not i.off and (not (i.look and i.look.limited) or table.find(Looks.LIMITED, i.id) ~= nil)
+end
+-- In the shop for this player: on sale, or in the private test version, where all of it is on show.
+function Market.onShow(d: P, i: Item): boolean
+	return Market.onSale(i) or Market.testing(d) and Market.current(i) and Market.drawn(i)
+end
+-- The first page of the shop and the lobby's show stage: the limited items of the moment, then VIP.
+-- Only what this player can really see in the shop, so it may be empty.
+function Market.featured(d: P): { Item }
+	local out = {}
+	for _, id in Looks.LIMITED do if byId[id] and Market.onShow(d, byId[id]) then table.insert(out, byId[id]) end end
+	if Market.onShow(d, byId.vip) then table.insert(out, byId.vip) end
+	return out
+end
+
+-- The row below them on that page.
+function Market.picks(d: P): { Item }
+	local out = {}
+	for _, id in Looks.PICKS do if byId[id] and Market.onShow(d, byId[id]) then table.insert(out, byId[id]) end end
+	return out
 end
 
 local function choice(d: P, picks: { string }?, n: number): boolean
@@ -88,10 +112,10 @@ local function choice(d: P, picks: { string }?, n: number): boolean
 	return true
 end
 -- Whether the purchase prompt may open. Why not: "unknown" | "closed" | "owned" | "picks" | "owed".
-function Market.may(d: P, id: string, picks: { string }?, now: number): (boolean, string?)
+function Market.may(d: P, id: string, picks: { string }?): (boolean, string?)
 	local i = byId[id]
 	if not i then return false, "unknown" end
-	if not Market.onSale(i, now) then return false, "closed" end
+	if not Market.onSale(i) then return false, "closed" end
 	if i.look then
 		if Market.bought(d, id) then return false, "owned" end
 		if i.look.place == "emote" and (d.looks.owed or 0) > 0 then return false, "owed" end
@@ -146,9 +170,9 @@ function Market.deliver(d: P, r: Receipt): (string, Item?)
 end
 
 -- Free looks the player has earned and does not have yet.
-function Market.earned(d: P, now: number): { string }
+function Market.earned(d: P): { string }
 	local out = {}
-	if d.fights < Market.FOUNDER or (Looks.LIMITED_UNTIL > 0 and now >= Looks.LIMITED_UNTIL) then return out end
+	if d.fights < Market.FOUNDER or not Looks.FOUNDER then return out end
 	for _, l in Looks.List do if l.from == "founder" and not d.looks.owned[l.id] then table.insert(out, l.id) end end
 	return out
 end

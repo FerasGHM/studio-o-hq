@@ -119,4 +119,34 @@ do
 	C.that("jumping is back after the fight", P[1].Character.Humanoid:GetStateEnabled(Jump))
 	C.that("no errors, no warnings", #w.errors + #w.warnings == 0, w.errors[1] or w.warnings[1])
 end
+-- The view never flips between two enemies, whatever the choice says; a lock works at once.
+do
+	local w, P = Room.open({ mode = "brawl", source = "pad", people = 1, bots = 3, seed = 23, still = { true } })
+	w.run(60, function() return Hands.last(w, P[1], "start") ~= nil end)
+	w.run(4)
+	local Target, Push, Client = w.client.load("client/common/Target"), w.client.load("shared/body/Push"), w.client.load("client/common/FightClient")
+	local info = Client.info()
+	local pick, aim, n, faced = Target.pick, Push.aim, 0, {}
+	local two = {}
+	for id in info.fighters do if id ~= info.you and #two < 2 then table.insert(two, id) end end
+	function Target.pick(_, _, _, _, _, _, lock) n += 1; return lock or two[n % 2 + 1] end
+	function Push.aim(me, foe) if me == info.fighters[info.you].model then table.insert(faced, { t = w.t, foe = foe }) end; return aim(me, foe) end
+	local long, back = 1e9, 1e9
+	for _ = 1, 600 do
+		w.run(1 / 60)
+		for id, s in info.states do if id ~= info.you and s.state == "dead" then n = -1e9 end end
+		if n < 0 then break end -- a knockout may turn the view at any time
+	end
+	for i = 2, #faced do
+		long = math.min(long, faced[i].t - faced[i - 1].t)
+		if i > 2 and faced[i].foe == faced[i - 2].foe then back = math.min(back, faced[i].t - faced[i - 1].t) end
+	end
+	C.that("an enemy keeps the view for a while", n > 40 and #faced >= 2 and long > 0.85, string.format("%d choices, %d turns, shortest %.2f s", n, #faced, long))
+	C.that("the one just left does not get it straight back", back > 2.1, string.format("%.2f s", back))
+	Target.pick = pick
+	local before = #faced
+	for _ = 1, 3 do w.services.UserInputService.InputBegan:Fire({ UserInputType = w.roblox.Enum.UserInputType.Keyboard, KeyCode = w.roblox.Enum.KeyCode.T }, false) end
+	C.that("changing the lock turns at once", #faced >= before + 3, #faced - before)
+	C.that("no errors", #w.errors == 0, w.errors[1])
+end
 C.done()

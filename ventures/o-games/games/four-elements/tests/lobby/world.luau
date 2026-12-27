@@ -21,6 +21,8 @@ function World.new(R, o)
 	local show = quietly()
 	show.event = function(e) if e.type == "hit" or e.type == "beat" then w.hits += 1 end end
 	w.fake["client/fx/Show"] = show
+	w.onStage = {}
+	w.fake["client/looks/Showcase"] = { put = function(item) table.insert(w.onStage, item.id); return function() end end }
 	w.fake["client/fx/Cine"] = { active = function() return false end }
 	w.quality = { level = o.detail or 2, calm = false, at = function(n) return (o.detail or 2) >= n end, n = function(n) return n end }
 	w.fake["client/fx/Quality"] = w.quality

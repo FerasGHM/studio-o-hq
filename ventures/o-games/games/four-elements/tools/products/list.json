@@ -1,0 +1,394 @@
+[
+  {
+    "icon": "vip.jpg",
+    "id": "vip",
+    "kind": "pass",
+    "name": "VIP",
+    "robux": 399,
+    "says": "Gold name tag and crown, 20% more Essence from every match, 8 emotes on the wheel instead of 4, and the Gold Koi trail. Nothing that changes a fight."
+  },
+  {
+    "icon": "essence500.jpg",
+    "id": "essence500",
+    "kind": "product",
+    "name": "500 Essence",
+    "robux": 49,
+    "says": "Essence buys skills, ultimates and elements. It can also be earned by playing."
+  },
+  {
+    "icon": "essence1200.jpg",
+    "id": "essence1200",
+    "kind": "product",
+    "name": "1,200 Essence",
+    "robux": 99,
+    "says": "Essence buys skills, ultimates and elements. It can also be earned by playing."
+  },
+  {
+    "icon": "essence3000.jpg",
+    "id": "essence3000",
+    "kind": "product",
+    "name": "3,000 Essence",
+    "robux": 229,
+    "says": "Essence buys skills, ultimates and elements. It can also be earned by playing."
+  },
+  {
+    "icon": "essence7000.jpg",
+    "id": "essence7000",
+    "kind": "product",
+    "name": "7,000 Essence",
+    "robux": 499,
+    "says": "Essence buys skills, ultimates and elements. It can also be earned by playing."
+  },
+  {
+    "icon": "boost.jpg",
+    "id": "boost",
+    "kind": "product",
+    "name": "Double Essence",
+    "robux": 59,
+    "says": "Matches pay double Essence for one hour. The hour only runs during matches."
+  },
+  {
+    "icon": "SunriseFlame.jpg",
+    "id": "SunriseFlame",
+    "kind": "product",
+    "name": "Sunrise Flame",
+    "robux": 399,
+    "says": "A new look and sound for every Fire move. It hits exactly the same. A limited look, with its own purchase number."
+  },
+  {
+    "icon": "Sunbeam.jpg",
+    "id": "Sunbeam",
+    "kind": "product",
+    "name": "Sunbeam",
+    "robux": 299,
+    "says": "Plays when you win a match. For looks only. A limited look, with its own purchase number."
+  },
+  {
+    "icon": "DawnSparks.jpg",
+    "id": "DawnSparks",
+    "kind": "product",
+    "name": "Dawn Sparks",
+    "robux": 149,
+    "says": "Follows you in the lobby and shows behind your dashes. A limited look, with its own purchase number."
+  },
+  {
+    "icon": "KoiStream.jpg",
+    "id": "KoiStream",
+    "kind": "product",
+    "name": "Koi Stream",
+    "robux": 249,
+    "says": "A new look and sound for every Water move. It hits exactly the same."
+  },
+  {
+    "icon": "Fireworks.jpg",
+    "id": "Fireworks",
+    "kind": "product",
+    "name": "Fireworks",
+    "robux": 299,
+    "says": "Plays when you win a match. For looks only."
+  },
+  {
+    "icon": "Petals.jpg",
+    "id": "Petals",
+    "kind": "product",
+    "name": "Petals",
+    "robux": 149,
+    "says": "Follows you in the lobby and shows behind your dashes."
+  },
+  {
+    "icon": "KiteSpin.jpg",
+    "id": "KiteSpin",
+    "kind": "product",
+    "name": "Kite Spin",
+    "robux": 99,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "FlameDance.jpg",
+    "id": "FlameDance",
+    "kind": "product",
+    "name": "Flame Dance",
+    "robux": 199,
+    "says": "Your pose on the result screen when you win."
+  },
+  {
+    "icon": "DragonLantern.jpg",
+    "id": "DragonLantern",
+    "kind": "product",
+    "name": "Dragon Lantern",
+    "robux": 249,
+    "says": "A new look and sound for every Fire move. It hits exactly the same."
+  },
+  {
+    "icon": "CrystalVein.jpg",
+    "id": "CrystalVein",
+    "kind": "product",
+    "name": "Crystal Vein",
+    "robux": 249,
+    "says": "A new look and sound for every Earth move. It hits exactly the same."
+  },
+  {
+    "icon": "CherryBlossom.jpg",
+    "id": "CherryBlossom",
+    "kind": "product",
+    "name": "Cherry Blossom",
+    "robux": 249,
+    "says": "A new look and sound for every Air move. It hits exactly the same."
+  },
+  {
+    "icon": "SolarFlare.jpg",
+    "id": "SolarFlare",
+    "kind": "product",
+    "name": "Solar Flare",
+    "robux": 399,
+    "says": "A new look and sound for every Fire move. It hits exactly the same."
+  },
+  {
+    "icon": "Glacier.jpg",
+    "id": "Glacier",
+    "kind": "product",
+    "name": "Glacier",
+    "robux": 399,
+    "says": "A new look and sound for every Water move. It hits exactly the same."
+  },
+  {
+    "icon": "AutumnGarden.jpg",
+    "id": "AutumnGarden",
+    "kind": "product",
+    "name": "Autumn Garden",
+    "robux": 399,
+    "says": "A new look and sound for every Earth move. It hits exactly the same."
+  },
+  {
+    "icon": "Thunderhead.jpg",
+    "id": "Thunderhead",
+    "kind": "product",
+    "name": "Thunderhead",
+    "robux": 399,
+    "says": "A new look and sound for every Air move. It hits exactly the same."
+  },
+  {
+    "icon": "WhirlwindLift.jpg",
+    "id": "WhirlwindLift",
+    "kind": "product",
+    "name": "Whirlwind Lift",
+    "robux": 149,
+    "says": "Plays when you win a match. For looks only."
+  },
+  {
+    "icon": "Bubble.jpg",
+    "id": "Bubble",
+    "kind": "product",
+    "name": "Bubble",
+    "robux": 149,
+    "says": "Plays when you win a match. For looks only."
+  },
+  {
+    "icon": "WashedAway.jpg",
+    "id": "WashedAway",
+    "kind": "product",
+    "name": "Washed Away",
+    "robux": 199,
+    "says": "Plays when you win a match. For looks only."
+  },
+  {
+    "icon": "LanternRise.jpg",
+    "id": "LanternRise",
+    "kind": "product",
+    "name": "Lantern Rise",
+    "robux": 199,
+    "says": "Plays when you win a match. For looks only."
+  },
+  {
+    "icon": "Statue.jpg",
+    "id": "Statue",
+    "kind": "product",
+    "name": "Statue",
+    "robux": 249,
+    "says": "Plays when you win a match. For looks only."
+  },
+  {
+    "icon": "PoseBow.jpg",
+    "id": "PoseBow",
+    "kind": "product",
+    "name": "Bow (win pose)",
+    "robux": 99,
+    "says": "Your pose on the result screen when you win."
+  },
+  {
+    "icon": "ArmsCrossed.jpg",
+    "id": "ArmsCrossed",
+    "kind": "product",
+    "name": "Arms Crossed",
+    "robux": 99,
+    "says": "Your pose on the result screen when you win."
+  },
+  {
+    "icon": "ElementJuggle.jpg",
+    "id": "ElementJuggle",
+    "kind": "product",
+    "name": "Element Juggle",
+    "robux": 149,
+    "says": "Your pose on the result screen when you win."
+  },
+  {
+    "icon": "SitAndSipTea.jpg",
+    "id": "SitAndSipTea",
+    "kind": "product",
+    "name": "Sit and Sip Tea",
+    "robux": 149,
+    "says": "Your pose on the result screen when you win."
+  },
+  {
+    "icon": "VictoryLeap.jpg",
+    "id": "VictoryLeap",
+    "kind": "product",
+    "name": "Victory Leap",
+    "robux": 149,
+    "says": "Your pose on the result screen when you win."
+  },
+  {
+    "icon": "StoneThrone.jpg",
+    "id": "StoneThrone",
+    "kind": "product",
+    "name": "Stone Throne",
+    "robux": 199,
+    "says": "Your pose on the result screen when you win."
+  },
+  {
+    "icon": "CloudNap.jpg",
+    "id": "CloudNap",
+    "kind": "product",
+    "name": "Cloud Nap",
+    "robux": 199,
+    "says": "Your pose on the result screen when you win."
+  },
+  {
+    "icon": "Bow.jpg",
+    "id": "Bow",
+    "kind": "product",
+    "name": "Bow (emote)",
+    "robux": 49,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "ThumbsUp.jpg",
+    "id": "ThumbsUp",
+    "kind": "product",
+    "name": "Thumbs Up",
+    "robux": 49,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "Stretch.jpg",
+    "id": "Stretch",
+    "kind": "product",
+    "name": "Stretch",
+    "robux": 49,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "Flex.jpg",
+    "id": "Flex",
+    "kind": "product",
+    "name": "Flex",
+    "robux": 49,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "Spin.jpg",
+    "id": "Spin",
+    "kind": "product",
+    "name": "Spin",
+    "robux": 79,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "ShadowBox.jpg",
+    "id": "ShadowBox",
+    "kind": "product",
+    "name": "Shadow Box",
+    "robux": 79,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "Meditate.jpg",
+    "id": "Meditate",
+    "kind": "product",
+    "name": "Meditate",
+    "robux": 79,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "TeaBreak.jpg",
+    "id": "TeaBreak",
+    "kind": "product",
+    "name": "Tea Break",
+    "robux": 79,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "WaterJuggle.jpg",
+    "id": "WaterJuggle",
+    "kind": "product",
+    "name": "Water Juggle",
+    "robux": 99,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "RockBalance.jpg",
+    "id": "RockBalance",
+    "kind": "product",
+    "name": "Rock Balance",
+    "robux": 99,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "SaluteToTheSun.jpg",
+    "id": "SaluteToTheSun",
+    "kind": "product",
+    "name": "Salute to the Sun",
+    "robux": 99,
+    "says": "An emote for the lobby and after a match."
+  },
+  {
+    "icon": "Embers.jpg",
+    "id": "Embers",
+    "kind": "product",
+    "name": "Embers",
+    "robux": 99,
+    "says": "Follows you in the lobby and shows behind your dashes."
+  },
+  {
+    "icon": "Droplets.jpg",
+    "id": "Droplets",
+    "kind": "product",
+    "name": "Droplets",
+    "robux": 99,
+    "says": "Follows you in the lobby and shows behind your dashes."
+  },
+  {
+    "icon": "Pebbles.jpg",
+    "id": "Pebbles",
+    "kind": "product",
+    "name": "Pebbles",
+    "robux": 99,
+    "says": "Follows you in the lobby and shows behind your dashes."
+  },
+  {
+    "icon": "Feathers.jpg",
+    "id": "Feathers",
+    "kind": "product",
+    "name": "Feathers",
+    "robux": 149,
+    "says": "Follows you in the lobby and shows behind your dashes."
+  },
+  {
+    "icon": "Sparks.jpg",
+    "id": "Sparks",
+    "kind": "product",
+    "name": "Sparks",
+    "robux": 149,
+    "says": "Follows you in the lobby and shows behind your dashes."
+  }
+]

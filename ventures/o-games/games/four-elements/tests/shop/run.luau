@@ -8,13 +8,12 @@ local Profile = require("../../src/shared/economy/Profile")
 local Shop = require("../../src/shared/content/Shop")
 local fs = require("@lune/fs")
 local Levels = require("../../src/shared/content/Guardians/Levels")
-local NOW = 1800000000
 
 -- As it ships today
 do
 	local drawn, numbers, twice = true, {}, {}
 	for _, i in Market.Items do
-		if Market.onSale(i, NOW) and not Market.drawn(i) then drawn = false end
+		if Market.onSale(i) and not Market.drawn(i) then drawn = false end
 		if i.product ~= 0 then
 			local k = i.kind .. i.product
 			if numbers[k] then table.insert(twice, i.id) end
@@ -68,7 +67,6 @@ for _, i in Market.Items do
 	i.product = if i.look then i.look.product else 0
 	for _, o in Shop do if o.id == i.id then i.product = o.product end end
 end
-(Looks :: any).LIMITED_UNTIL = NOW + 1000
 local function player(): any return Profile.new("Fire") end
 local n = 0
 local function buy(d: any, id: string, spent: number?): string
@@ -101,8 +99,8 @@ end
 
 do -- a look bought twice
 	local d = player()
-	C.that("a look can be bought", Market.may(d, "Embers", nil, NOW) and buy(d, "Embers") == "granted" and Market.owns(d, "Embers"))
-	C.that("the shop refuses it a second time", select(2, Market.may(d, "Embers", nil, NOW)) == "owned")
+	C.that("a look can be bought", Market.may(d, "Embers") and buy(d, "Embers") == "granted" and Market.owns(d, "Embers"))
+	C.that("the shop refuses it a second time", select(2, Market.may(d, "Embers")) == "owned")
 	local e = d.essence
 	C.that("a second purchase is paid back in Essence", buy(d, "Embers") == "paidback" and d.essence == e + 99 * 15, d.essence - e)
 	local best = 0
@@ -110,32 +108,42 @@ do -- a look bought twice
 	C.that("at a better rate than any pack", Market.BACK > best, string.format("%.1f", best))
 end
 
-do -- limited items
-	local d = player()
-	C.that("limited items are sold until their date", Market.may(d, "SunriseFlame", nil, NOW + 999))
-	C.that("and not after it", select(2, Market.may(d, "SunriseFlame", nil, NOW + 1000)) == "closed")
-	C.that("one paid for in time is still delivered", buy(d, "SunriseFlame") == "granted" and Market.unnumbered(d)[1] == "SunriseFlame")
-	local was = Looks.LIMITED_UNTIL;
-	(Looks :: any).LIMITED_UNTIL = 0
-	C.that("without a date they are not sold at all", not Market.may(player(), "Sunbeam", nil, NOW));
-	(Looks :: any).LIMITED_UNTIL = was
+do -- limited items: a few at a time, others take their place
+	C.that("two or three limited items at a time", #Looks.LIMITED >= 2 and #Looks.LIMITED <= 3, #Looks.LIMITED)
+	local wrong = {}
+	for _, id in Looks.LIMITED do local l = Looks.ById[id]; if not l or not l.limited or l.from ~= "robux" then table.insert(wrong, id) end end
+	C.that("each of them is a limited look for sale", #wrong == 0, table.concat(wrong, " "))
+	local d, was = player(), Looks.LIMITED
+	local ids = {}
+	for _, i in Market.featured(d) do table.insert(ids, i.id) end
+	C.that("the first page shows them and VIP", table.concat(ids, " ") == table.concat(was, " ") .. " vip", table.concat(ids, " "))
+	C.that("they are on sale while it is their turn", Market.may(d, was[1]) and select(2, Market.may(d, "MorningTide")) == "closed");
+	(Looks :: any).LIMITED = { "MorningTide", "RoseWind" }
+	C.that("swapping the list swaps the shop", Market.may(d, "MorningTide") and select(2, Market.may(d, was[1])) == "closed" and Market.featured(d)[1].id == "MorningTide")
+	C.that("one paid for in time is still delivered", buy(d, was[1]) == "granted" and Market.unnumbered(d)[1] == was[1] and Market.owns(d, was[1]))
+	;(Looks :: any).LIMITED = was
+	Market.ById.vip.product = 0
+	C.that("nothing is presented that cannot be bought", #Market.featured(d) == #was)
+	Market.ById.vip.product = 101
 end
 
-do -- five emotes
+do -- five emotes: not sold any more, but the server still knows how
 	local d = player()
+	C.that("the emote pack is not in the shop", select(2, Market.may(d, "emotes5", { "Bow", "Flex", "Spin", "Meditate", "TeaBreak" })) == "closed")
+	Market.ById.emotes5.off = nil
 	local five = { "Bow", "Flex", "Spin", "Meditate", "TeaBreak" }
-	C.that("the pack needs five different emotes not owned", not Market.may(d, "emotes5", nil, NOW) and not Market.may(d, "emotes5", { "Bow", "Bow", "Spin", "Flex", "Stretch" }, NOW) and not Market.may(d, "emotes5", { "Wave", "Flex", "Spin", "Meditate", "TeaBreak" }, NOW) and Market.may(d, "emotes5", five, NOW))
+	C.that("the pack needs five different emotes not owned", not Market.may(d, "emotes5") and not Market.may(d, "emotes5", { "Bow", "Bow", "Spin", "Flex", "Stretch" }) and not Market.may(d, "emotes5", { "Wave", "Flex", "Spin", "Meditate", "TeaBreak" }) and Market.may(d, "emotes5", five))
 	d.looks.picks = table.clone(five)
 	buy(d, "emotes5")
 	C.that("the five chosen are delivered", d.looks.owed == 0 and d.looks.picks == nil and Market.owns(d, "TeaBreak") and #Market.missing(d) == 7)
 	buy(d, "emotes5")
-	C.that("without a choice, five are owed", d.looks.owed == 5 and select(2, Market.may(d, "Stretch", nil, NOW)) == "owed")
+	C.that("without a choice, five are owed", d.looks.owed == 5 and select(2, Market.may(d, "Stretch")) == "owed")
 	C.that("and can be chosen later, some at a time", Market.choose(d, { "Stretch", "ThumbsUp" }) and d.looks.owed == 3 and not Market.choose(d, { "Bow" }) and not Market.choose(d, { "WaterJuggle", "KiteSpin", "RockBalance", "ShadowBox" }))
 	local e = d.essence
 	buy(d, "emotes5")
 	C.that("more than are left becomes Essence", d.looks.owed == 5 and d.essence == e + math.ceil(3 * 199 / 5 * 15), d.essence - e)
 	Market.choose(d, Market.missing(d))
-	C.that("everything can be collected", #Market.missing(d) == 0 and d.looks.owed == 0 and select(2, Market.may(d, "emotes5", nil, NOW)) == "owned")
+	C.that("everything can be collected", #Market.missing(d) == 0 and d.looks.owed == 0 and select(2, Market.may(d, "emotes5")) == "owned")
 end
 
 do -- wearing
@@ -154,9 +162,12 @@ do -- wearing
 	C.that("without VIP it ends", #Market.wheel(d) == 4 and Market.worn(d).trail == nil and not Market.setWheel(d, { "Wave", "Clap", "Laugh", "Sit", "Bow" }) and not Market.setWheel(d, { "Wave", "Wave" }) and not Market.setWheel(d, { "TeaBreak" }))
 	C.that("the group reward comes once", (function() local e = d.essence; return Market.group(d) and not Market.group(d) and d.essence == e + 500 end)())
 	d.fights = 4
-	local early = #Market.earned(d, NOW)
+	local early = #Market.earned(d)
 	d.fights = 5
-	C.that("Founder comes after five matches", early == 0 and #Market.earned(d, NOW) == 2 and #Market.earned(d, NOW + 1000) == 0)
+	local then_ = #Market.earned(d);
+	(Looks :: any).FOUNDER = false
+	C.that("Founder comes after five matches, until we end it", early == 0 and then_ == 2 and #Market.earned(d) == 0);
+	(Looks :: any).FOUNDER = true
 	C.that("the save stays valid", #Profile.problems(d) == 0)
 end
 C.done()

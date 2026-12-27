@@ -506,7 +506,7 @@ return function(Epic: any)
 			Tempo.after(i * time * 0.22, function() Wind.arc(look, CFrame.new(root.Position - V(0, 2.4 - i * 1.2, 0)) * UPWARD, { r0 = 8 - i, r1 = 1.4, from = i / 3, sweep = 0.42, spin = 1.8, wide = 0.6, time = time * 0.55, dark = i == 1 }) end)
 		end
 		if yours(model) or (near and #Anim.bodies() <= 2 and (near:GetPivot().Position - root.Position).Magnitude < 26) then -- a bystander in a bigger fight keeps their own camera
-			Director.face(model, dir, time + 0.06, insert)
+			Director.face(model, dir, time + 0.06, insert, name == "Inferno")
 			Cine.open(time + 0.3)
 			Card.show(name, look.ink[3], time)
 			Sky.veil(look.ink[4], 0.1, 0.16, time + 0.4, 0.5)

@@ -5,7 +5,7 @@ local C = require("../lib/check")
 local R = require("./roblox")
 local World = require("./world")
 local Saves = require("./saves")
-local SCREENS = { "menu", "more", "play", "versus", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" }
+local SCREENS = { "menu", "more", "play", "versus", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes", "book" }
 
 local STORY = { story = true, guardian = true }
 
@@ -64,7 +64,7 @@ C.that("no warnings on the way", #w.warnings == 0, w.warnings[1])
 local function texts(o) local out = {}; for _, x in o:GetDescendants() do if x.ClassName == "TextLabel" then table.insert(out, x.Text) end end return table.concat(out, " ") end
 path("the profile's battles", { "Door_more", "Door_profile" }, seen("Row_duel"))
 C.that("totals: 22 played, 12 won, 7 lost", texts(w.find("Total_battlesPlayed")) == "22 Battles played" and texts(w.find("Total_battlesWon")) == "12 Won" and texts(w.find("Total_battlesLost")) == "7 Lost")
-C.that("duels from both ways are one row", #w.find("Row_duel"):GetChildren() > 0 and string.find(texts(w.find("Row_duel")), "Duel") ~= nil and string.find(texts(w.find("Row_duel")), "7") ~= nil and string.find(texts(w.find("Row_duel")), "4") ~= nil, texts(w.find("Row_duel")))
+C.that("duels from both ways are one row", #w.find("Row_duel"):GetChildren() > 0 and string.find(texts(w.find("Row_duel")), "1v1") ~= nil and string.find(texts(w.find("Row_duel")), "7") ~= nil and string.find(texts(w.find("Row_duel")), "4") ~= nil, texts(w.find("Row_duel")))
 C.that("Guardian Fights have their own row", w.find("Row_guardian") ~= nil)
 C.that("draws, early exits and older battles are said", string.find(texts(w.gui.Panel), "Drawn 1 Left early 2 Older battles 3") ~= nil)
 local fresh = World.new(R, { touch = true, save = Saves.new })
@@ -185,5 +185,59 @@ C.that("the first one steps off: START passes on", w3.find("Fill") ~= nil and w3
 queue:Fire("pad", { on = false }); w3.pass(0.5)
 queue:Fire("found", { mode = "duel" }); w3.pass(0.5)
 C.that("found: nothing left to press", not w3.seen(w3.find("Play")) and w3.seen(w3.find("Status")))
+-- The stage: one button for the thing the player stands before, and the shop opens on it.
+do
+	local w4 = World.new(R, { touch = true, testing = true, save = function(p) Saves.middle(p); p.settings.guided = true end })
+	w4.start(); w4.pass(3); w4.load("client/lobby/Home").hush()
+	local Plaza, list = w4.load("client/lobby/world/Plaza"), w4.load("shared/content/Market").featured(w4.load("client/common/Save").data())
+	local opened, bad = {}, {}
+	w4.load("shared/api/Bus").on("open", function(what, id) table.insert(opened, what .. " " .. tostring(id)) end)
+	local prompt
+	for n, item in list do
+		w4.body.HumanoidRootPart.CFrame = Plaza.stand(n) * w4.env.CFrame.new(0, 0, -6)
+		w4.pass(0.5)
+		prompt = w4.find("Prompt")
+		if not w4.seen(prompt) or not string.find(prompt.Text, item.name, 1, true) then table.insert(bad, item.id .. ": " .. prompt.Text) else w4.tap("Prompt") end
+		w4.load("client/lobby/Panel").close(); w4.load("client/looks/Tryon").close()
+		if opened[#opened] ~= "shop " .. item.id then table.insert(bad, item.id .. " opened " .. tostring(opened[#opened])) end
+	end
+	C.that("before each figure on the stage: TRY it, and the shop opens on it", #list >= 3 and #bad == 0, table.concat(bad, "; "))
+	w4.body.HumanoidRootPart.CFrame = Plaza.arrive(1); w4.pass(0.5)
+	local first = #w4.onStage
+	w4.pass(30)
+	C.that("the stage shows other things in turns", first == #list and #w4.onStage >= first + 4 and w4.onStage[first + 1] ~= w4.onStage[1], table.concat(w4.onStage, " "))
+	C.that("at the arrival point nothing asks for a tap", not w4.seen(w4.find("Prompt")))
+end
+-- The guide to read: from the big book and from the menu, every page complete, and nothing in it about real money
+-- or about what is not in this version.
+do
+	local w4 = World.new(R, { touch = true, save = function(p) Saves.middle(p); p.settings.guided = true end })
+	w4.start(); w4.pass(3); w4.load("client/lobby/Home").hush()
+	local Layout, Panel, Text = w4.load("shared/lobby/Layout"), w4.load("client/lobby/Panel"), w4.load("shared/api/Text")
+	local x, z = Layout.at(Layout.Ways.battle, Layout.BOOK.side, Layout.BOOK.out + 5)
+	w4.body.HumanoidRootPart.CFrame = w4.env.CFrame.new(x, 3.4, z); w4.pass(0.5)
+	C.that("before the big book: READ THE GUIDE", w4.seen(w4.find("Prompt")) and w4.find("Prompt").Text == "READ THE GUIDE", w4.find("Prompt").Text)
+	w4.tap("Prompt")
+	local bad, pages, words = {}, w4.load("shared/lobby/Book").pages(), {}
+	C.that("the guide opens, with a topic for every page", Panel.now() == "book" and #pages == 6)
+	for i, page in pages do
+		if i > 1 then w4.tap("NextPage") end
+		for _, l in w4.find("Page"):GetDescendants() do
+			if l.ClassName ~= "TextLabel" and l.ClassName ~= "TextButton" then continue end
+			table.insert(words, l.Text)
+			local low = string.lower(l.Text)
+			for _, no in { "robux", "story", "guardian", "chapter", "vip", "{", "book_", "lobby." } do if string.find(low, no, 1, true) then table.insert(bad, page.id .. ": " .. l.Text) end end
+			if #l.Text > 125 then table.insert(bad, page.id .. " too long: " .. l.Text) end
+		end
+		for _, r in page.rows do if not w4.find("Line_" .. r.key) then table.insert(bad, page.id .. " lacks " .. r.key) end end
+	end
+	C.that("no word about Robux, the story or the Guardians, nothing unfinished", #words > 40 and #bad == 0, table.concat(bad, "; "))
+	for key, text in require("../../src/shared/content/Strings/Lobby") do if string.sub(key, 1, 5) == "book_" and string.find(string.lower(text), "robux") then table.insert(bad, key) end end
+	C.that("nor in the words for other devices", #bad == 0, table.concat(bad, "; "))
+	C.that("the last page has no NEXT", w4.find("NextPage") == nil)
+	w4.tap("Topic_fight"); w4.tap("Practice"); w4.pass(2)
+	C.that("from the first page to the practice", Panel.now() == nil and w4.load("client/lobby/School") ~= nil and w4.find("Coach") ~= nil)
+	C.that("no warnings from the guide", #w4.warnings == 0, w4.warnings[1])
+end
 C.that("no warnings from the queue", #w3.warnings == 0, w3.warnings[1])
 C.done()

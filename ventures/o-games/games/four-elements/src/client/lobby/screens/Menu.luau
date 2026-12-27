@@ -11,7 +11,6 @@ local Panel = require(script.Parent.Parent.Panel)
 local Sets = require(script.Parent.Sets)
 local Party = require(script.Parent.Party)
 local Menu = {}
-Menu.how = function() end -- set by Lobby: starts the guide
 local say = Panel.say
 local T = Ui.TINT
 local VIOLET = Color3.fromRGB(186, 150, 255)
@@ -53,7 +52,7 @@ function Menu.draw(body: Frame)
 	if Flags.modes.story then door(body, "story", VIOLET, 482, 0, 466, 172, say("door_story")) end
 	door(body, "sets", T.Fire, 0, 186, 466, 172, say("door_sets"), Sets.openMine)
 	door(body, "shop", Ui.GOLD, 482, 186, 466, 172, say("door_shop"))
-	door(body, "how", T.Air, 0, 372, 466, 104, say("door_how"), function() Menu.how() end)
+	door(body, "how", T.Air, 0, 372, 466, 104, say("door_how"), function() Bus.fire("open", "book") end)
 	door(body, "more", Ui.MUTE, 482, 372, 466, 104, say("door_more"))
 end
 

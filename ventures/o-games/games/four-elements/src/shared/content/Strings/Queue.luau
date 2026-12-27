@@ -5,7 +5,7 @@ return {
 	full = "This side is full. Try the other side or another spot.",
 	searching = "You are in Quick Match. Cancel it first.",
 	closed = "This mode is closed right now. Try another one.",
-	duelparty = "A Duel is one against one. Leave your party, or fight each other on the Duel spot.",
+	duelparty = "1v1 is one against one. Leave your party, or fight each other on a 1v1 pad.",
 	toobig = "Your party is too big. This mode takes up to {max} together.",
 	busy = "{name} is busy. Try again when they are free.",
 	paused = "You left three battles early. Quick Match opens again in {minutes} min.",

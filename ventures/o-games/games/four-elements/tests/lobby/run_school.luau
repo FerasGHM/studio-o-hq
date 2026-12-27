@@ -61,10 +61,35 @@ C.that("everything is put away", w.gui:FindFirstChild("FightHud") == nil and w.g
 C.that("remembered, so it opens by itself once", w.save.settings.guided == true)
 C.that("no warnings", #w.warnings == 0, w.warnings[1])
 
+-- A new player's whole first visit in the version without the story, on the real buttons: the first element, the
+-- guide, the practice, the third skill and the way into the first battle.
+do
+	local v = World.new(R, { touch = true })
+	local choose = v.answers.choose
+	v.answers.choose = function(...) choose(...); v.save.essence = 150; return v.answers.hello() end -- as common/Saves gives it
+	v.start(); v.pass(2)
+	v.tap("Go_Earth"); v.pass(0.5); v.tap("Choose"); v.pass(0.5)
+	v.tap("Pillar"); v.pass(4); v.tap("Bulwark"); v.pass(4); v.tap("Next"); v.pass(0.5); v.tap("Upheaval"); v.pass(6); v.tap("Next"); v.pass(8)
+	C.that("first visit: from the choice into the lobby, with the guide on offer", v.world.showing == "lobby" and v.called.chapter == nil and v.find("Reply1") ~= nil and v.find("Reply1").Text == "SHOW ME")
+	v.tap("Reply1"); v.pass(2)
+	local steps, took = play(v)
+	C.that("first visit: all seven steps are taught", #steps == 7, table.concat(steps, " | "))
+	C.that("first visit: in under two minutes", took < 120, string.format("%.0f s", took))
+	C.that("first visit: the end offers a battle", v.find("Reply1") ~= nil and v.find("Reply1").Text == "PLAY" and v.save.settings.guided == true)
+	v.tap("Reply2"); v.pass(0.5)
+	C.that("first visit: then the mentor leads to the third skill", v.find("Reply1") ~= nil and v.find("Reply1").Text ~= "PLAY")
+	v.tap("Reply1"); v.pass(0.5); v.tap("Buy"); v.pass(0.2); v.tap("Buy"); v.pass(0.5)
+	C.that("first visit: which the player can pay", #v.save.sets[1].skills == 3 and v.save.essence == 0)
+	C.that("first visit: and to PLAY", v.find("Reply1") ~= nil and v.find("Reply1").Text == "PLAY")
+	v.tap("Reply1"); v.pass(0.3); v.tap("Mode_duel"); v.pass(0.3)
+	C.that("first visit: which looks for a battle", v.called.play == 1 and v.last[2] == "duel")
+	C.that("first visit: no warnings", #v.warnings == 0, v.warnings[1])
+end
+
 -- From the menu: all of it.
 w.tap("Reply2"); w.pass(0.2)
 w.load("client/lobby/Home").hush()
-w.tap("Menu"); w.tap("Door_how"); w.pass(2)
+w.tap("Menu"); w.tap("Door_how"); w.tap("Practice"); w.pass(2)
 seen, time = play(w)
 C.that("from the menu: all seven steps", #seen == 7, table.concat(seen, " | "))
 C.that("under two minutes, with time to look", time < 120, string.format("%.0f s", time))
@@ -72,11 +97,11 @@ C.that("still no warnings", #w.warnings == 0, w.warnings[1])
 
 -- Skipped in the middle, and the body lost in the middle.
 w.load("client/lobby/Home").hush()
-w.tap("Menu"); w.tap("Door_how"); w.pass(2)
+w.tap("Menu"); w.tap("Door_how"); w.tap("Practice"); w.pass(2)
 w.load("client/common/Coach").skip(); w.pass(0.3)
 C.that("skip: out at once", w.gui:FindFirstChild("FightHud") == nil and w.gui:FindFirstChild("Coach") == nil and w.seen(w.find("Play")))
 w.load("client/lobby/Home").hush()
-w.tap("Menu"); w.tap("Door_how"); w.pass(2)
+w.tap("Menu"); w.tap("Door_how"); w.tap("Practice"); w.pass(2)
 w.trial.close(); w.pass(0.5)
 C.that("a lost body ends it cleanly", w.gui:FindFirstChild("Coach") == nil and w.seen(w.find("Play")))
 C.that("no warnings at the end", #w.warnings == 0, w.warnings[1])

@@ -124,7 +124,7 @@ end
 -- opts: suggested = the bot level the game suggests; paidRivals = battles today against the
 -- most-met opponent, before this one.
 function Economy.matchPay(p: P, r: Types.Result, opts: { suggested: number?, paidRivals: number? }): number
-	if r.left then return 0 end
+	if r.left and r.mode ~= "brawl" then return 0 end -- leaving a Brawl keeps what was earned
 	local pay
 	if r.mode == "brawl" then
 		pay = math.min(Pay.brawlMax, r.hitMinutes * Pay.brawlMinute + r.kos * Pay.brawlKo)
