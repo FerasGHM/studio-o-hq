@@ -178,7 +178,7 @@ do
 	C.that("won, lost and drawn add up to it", t.won == 5 and t.lost == 4 and t.drawn == 1)
 	C.that("each type is kept apart", d.played == 4 and d.won == 2 and d.lost == 1 and d.drawn == 1 and s.modes["2v2"].won == 1 and s.modes["3v3"].lost == 1 and s.modes.pc.played == 1)
 	C.that("and Quick Match apart from battle spots", s.ways.duel.quick.played == 3 and s.ways.duel.pad.won == 1 and s.ways.duel.pad.kos == 2 and s.ways["3v3"].quick == nil)
-	C.that("leaving early is counted by itself", d.left == 1 and s.modes.pc.left == 1 and t.left == 2 and b.left == 0)
+	C.that("leaving people is counted by itself, leaving the PC or a Brawl is not", d.left == 1 and s.modes.pc.left == 0 and t.left == 1 and b.left == 0)
 	C.that("a free for all is won by first place only; top three and late rounds are kept", b.played == 3 and b.won == 1 and b.lost == 2 and b.top3 == 2 and b.late == 1 and b.kos == 7)
 	C.that("Guardian Fights stay out of the total", g.played == 3 and g.won == 1 and g.lost == 2 and s.ways.guardian["EmberFox:Challenger"].played == 2)
 	C.that("the record can be stored and reaches the client", Profile.unstorable(p) == nil and Record.of(Profile.view(p)).total.played == 10)

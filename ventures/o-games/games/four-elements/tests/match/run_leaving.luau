@@ -153,4 +153,54 @@ do
 	C.that("and another fight can be started", away())
 	C.that("no errors, no warnings", #w.errors + #w.warnings == 0, w.errors[1] or w.warnings[1])
 end
+-- The LEAVE button during a battle
+local function hit(w, p, name)
+	local b = p.PlayerGui.FightHud:FindFirstChild(name, true)
+	if b then b.Activated:Fire(); w.run(0.1) end
+	return b ~= nil
+end
+local function gone(w, p) return function() return table.find(w.trips, p) ~= nil end end
+for n, o in { { mode = "duel", people = 2, says = "loss" }, { mode = "2v2", people = 4, says = "loss" }, { mode = "pc", people = 1, says = "does not count" }, { mode = "brawl", people = 3, says = "You keep" } } do
+	local name = "leaving by the button, " .. o.mode
+	local w, P = open({ mode = o.mode, people = o.people, seed = 70 + n, frame = 1 / 30, source = if o.mode == "pc" then "pc" else nil })
+	w.run(60, function() return last(w, P[1], "start") ~= nil end)
+	w.run(if o.mode == "brawl" then 75 else 9)
+	local Data = w.server.load("server/common/Data")
+	local before = Data.get(P[1])
+	local essence, fights, quits = before.essence, before.fights, #before.quits
+	C.that(name .. ": the button asks first", hit(w, P[1], "LeaveButton") and P[1].PlayerGui.FightHud:FindFirstChild("Leave") ~= nil and w.results[P[1]] == nil)
+	local told = false
+	for _, t in w.words() do if string.find(t, o.says, 1, true) then told = true end end
+	C.that(name .. ": and says what it costs", told)
+	hit(w, P[1], "Stay")
+	C.that(name .. ": STAY closes the question", P[1].PlayerGui.FightHud:FindFirstChild("Leave") == nil and w.results[P[1]] == nil)
+	hit(w, P[1], "LeaveButton"); hit(w, P[1], "Go")
+	C.that(name .. ": they go home", w.run(8, gone(w, P[1])) and P[1].PlayerGui:FindFirstChild("FightHud") == nil)
+	local r = w.results[P[1]] and w.results[P[1]].r
+	C.that(name .. ": it is reported as leaving", r and r.left and not r.won)
+	local d = Data.get(P[1]) or before
+	C.that(name .. ": it is no fight played", d.fights == fights)
+	if o.mode == "brawl" then
+		C.that(name .. ": what was earned is paid", d.essence > essence and r.hitMinutes <= 1, d.essence - essence)
+	else
+		C.that(name .. ": it pays nothing", d.essence == essence, d.essence - essence)
+	end
+	C.that(name .. ": it counts towards the pause only against people", #d.quits - quits == if o.mode == "duel" or o.mode == "2v2" then 1 else 0)
+	C.that(name .. ": no result screen for the one who left", last(w, P[1], "end") == nil)
+	if o.mode == "duel" then
+		C.that(name .. ": the other one wins at once", w.run(3, over(w, P[2])) and last(w, P[2], "end").won)
+	elseif o.people > 1 then
+		C.that(name .. ": the others play on to the end", w.run(700, over(w, P[2])))
+	end
+	clean(name, w)
+end
+do
+	local w, P = open({ mode = "brawl", people = 2, seed = 80, frame = 1 / 30 })
+	w.run(60, function() return last(w, P[1], "start") ~= nil end)
+	w.run(40)
+	local before = w.server.load("server/common/Data").get(P[1]).essence
+	hit(w, P[1], "LeaveButton"); hit(w, P[1], "Go"); w.run(3)
+	local r, d = w.results[P[1]].r, w.server.load("server/common/Data").get(P[1])
+	C.that("a minute that was not finished is not paid on leaving a Brawl", r.hitMinutes == 0 and (d == nil or d.essence - before <= r.kos * 20 + 450), r.hitMinutes)
+end
 C.done()

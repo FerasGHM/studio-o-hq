@@ -81,7 +81,12 @@ function Room.start(ticket: Types.Ticket): { [string]: any }
 	end
 
 	Actions.on("home", function(p)
-		if battle then battle:leave(p) end
+		if battle then
+			local running = battle.state ~= "over" and battle:seat(p) ~= nil
+			battle:leave(p)
+			-- Nobody shall fight round a body whose player is on the way home.
+			if running and p.Character then p.Character:Destroy() end
+		end
 		sendHome({ p })
 		return true
 	end)

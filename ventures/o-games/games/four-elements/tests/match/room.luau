@@ -8,7 +8,7 @@ local Room = {}
 -- A server opened for a ticket. `people` numbers P1, P2 ...; P1 is the local player. absent[i] = not there yet.
 function Room.open(o)
 	local seats = {}
-	local size = ({ duel = 1, ["2v2"] = 2, ["3v3"] = 3, brawl = 0 })[o.mode]
+	local size = ({ duel = 1, pc = 1, ["2v2"] = 2, ["3v3"] = 3, brawl = 0 })[o.mode]
 	for i = 1, o.people do table.insert(seats, { userId = 100 + i, team = (i - 1) % 2 + 1, party = if i % 2 == 1 then 1 else 2 }) end
 	for i = o.people + 1, size * 2 do table.insert(seats, { team = (i - 1) % 2 + 1, botLevel = 3 }) end
 	for _ = 1, o.bots or 0 do table.insert(seats, { team = #seats + 1, botLevel = 3 }) end
