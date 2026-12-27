@@ -1,6 +1,6 @@
 --!strict
--- Straight after the prologue, or after the first element when the story is off: the player's mentor walks them to the Altar of Skills in their own temple,
--- where the third basic skill costs exactly what the player has by then. After that PLAY takes over.
+-- Straight after the prologue, or after the first element when the story is off: the player's mentor walks
+-- them to the Altar of Skills in their own temple, where the third basic skill costs exactly what the player has by then. After that PLAY takes over.
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Bus = require(Shared.api.Bus)

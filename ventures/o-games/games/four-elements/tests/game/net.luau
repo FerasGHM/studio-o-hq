@@ -21,7 +21,7 @@ function Net.new(o)
 	o = o or {}
 	local self = setmetatable({
 		t = 100, skipped = 0, slow = 0.1, fail = nil, saves = {}, maps = {}, topics = {}, places = {}, people = {}, errors = {}, warnings = {}, trips = {},
-		story = not o.released, -- released: as in content/Flags, without the story and the Guardian Fights
+		story = not o.released, public = o.released, -- released: the public files, without the story, the Guardian Fights and the test version
 		seed = o.seed or 1, frame = o.frame or 1 / 30, screen = o.screen, made = 0, opened = 0, refuse = nil, later = {},
 	}, Net)
 	return self
@@ -154,7 +154,7 @@ end
 function Net.open(self, kind, key)
 	self.opened += 1
 	local job = kind .. self.opened
-	local w = World.new({ net = self, story = self.story, t = self.t, seed = 1 + math.floor(self:roll() * 1e6), frame = self.frame, screen = self.screen, place = { id = ({ lobby = 75213009679455, match = 106441035816891, story = 113162958013648 })[kind], game = Net.GAME, job = job, private = key or "" } })
+	local w = World.new({ net = self, story = self.story, public = self.public, t = self.t, seed = 1 + math.floor(self:roll() * 1e6), frame = self.frame, screen = self.screen, place = { id = ({ lobby = 75213009679455, match = 106441035816891, story = 113162958013648 })[kind], game = Net.GAME, job = job, private = key or "" } })
 	local place = { w = w, kind = kind, key = key, job = job, people = {}, since = self.t }
 	table.insert(self.places, place)
 	w.heard = function(p, remote, a, b)

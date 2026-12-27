@@ -687,13 +687,16 @@ function World.new(options)
 					end
 					return load(n())
 				end
+				-- options.public: the public files, as tools/release.sh builds them.
 				-- options.story: a release that has the story and the Guardian Fights switched on.
 				local on = options.story and path == "shared/content/Flags"
-				local key = if on then path .. " with the story" else path
+				local public = options.public and path == "shared/content/Looks"
+				local key = if on then path .. " with the story" elseif public then path .. " in public" else path
 				if not compiled[key] then
 					local text, n = source[path], 1
 					if on then text, n = string.gsub(text, "story = false, guardian = false", "story = true, guardian = true") end
-					assert(n == 1, "the switches in content/Flags have moved")
+					if public then text, n = string.gsub(text, "local LAUNCHED = false", "local LAUNCHED = true") end
+					assert(n == 1, "a switch in content/Flags or content/Looks has moved")
 					compiled[key] = luau.compile(text, { optimizationLevel = 1, debugLevel = 1 })
 				end
 				local out = luau.load(compiled[key], { debugName = path, environment = e, injectGlobals = false })()

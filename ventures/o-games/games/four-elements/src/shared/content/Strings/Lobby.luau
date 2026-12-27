@@ -75,8 +75,8 @@ return {
 	-- The first five minutes
 	chooseElement = "Walk to an element and try it", chooseThis = "CHOOSE {element}", pickSkills = "Keep 2 of these 3 skills   ({n} / 2)", pickUlt = "Keep 1 ultimate", next = "NEXT", begin = "BEGIN", back = "BACK",
 	about_Fire = "Fast and hot. Keep the pressure on.", about_Water = "Long reach. Pull them in and throw them up.", about_Earth = "Slow and heavy. Every hit counts.", about_Air = "The quickest hands. Launch, chase, repeat.",
-	guideAltar_Fire = "Ha! That was a fight! Now spend what you earned: {skill} is waiting on the altar. Follow the lights!", guideAltar_Water = "Well done. You have just enough for {skill}. Follow the lights to the altar.",
-	guideAltar_Earth = "Good. Solid. The altar has {skill} for you. Follow the lights. No rush.", guideAltar_Air = "You did it! Come on, come on, {skill} is on the altar. Follow the lights!",
+	guideAltar_Fire = "Ha! Ready for more? {skill} is waiting on the altar. Follow the lights!", guideAltar_Water = "You have just enough for {skill}. Follow the lights to the altar.",
+	guideAltar_Earth = "Good. Solid. The altar has {skill} for you. Follow the lights. No rush.", guideAltar_Air = "Come on, come on, {skill} is on the altar. Follow the lights!",
 	guidePlay = "It is yours, and already in your set. Now show somebody. Press PLAY.", takeMe = "TAKE ME THERE", later = "LATER",
 
 	-- Mentors
