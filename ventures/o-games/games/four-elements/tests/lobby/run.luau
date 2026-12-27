@@ -87,7 +87,7 @@ do
 		return nil
 	end
 	local WAY = Layout.Ways.battle
-	local EYE = V3.new(0, 9.4, 78) -- the camera of a player who has just arrived
+	local EYE = V3.new(0, 9.4, 98) -- the camera of a player who has just arrived
 	local over, hidden, close, shops = {}, {}, {}, {}
 	local function line(to) local out = {}; for i = 0, 57 do table.insert(out, EYE:Lerp(to, i / 60)) end; return out end
 	for _, p in Layout.Pads do
@@ -119,6 +119,13 @@ if (V3.new(p.x, 0, p.z) - V3.new(0, 0, Layout.STAGE.z)).Magnitude < Layout.STAGE
 		for _, q in boards do if a < q[2] and z > q[1] then table.insert(behind, g.mode .. " and " .. q[3]) end end
 		table.insert(boards, { a, z, g.mode })
 	end
+	-- On a phone (844 by 390, 73 taken at each side) MENU ends at 193 and the quests button starts at 645.
+	local edge = {}
+	for _, q in boards do
+		local function px(deg) return 422 + math.tan(math.rad(deg)) / (math.tan(math.rad(35)) * 844 / 390) * 422 end
+		if px(q[1]) < 190 or px(q[2]) > 648 then table.insert(edge, string.format("%s %.0f to %.0f", q[3], px(q[1]), px(q[2]))) end
+	end
+	C.that("on a phone no button covers a board", #edge == 0, table.concat(edge, "; "))
 	C.that("the four boards stand side by side in the first picture", #boards == 4 and #behind == 0, table.concat(behind, "; "))
 	local lost = {}
 	for i = 1, 4 do

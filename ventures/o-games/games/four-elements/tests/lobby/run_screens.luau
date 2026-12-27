@@ -239,5 +239,12 @@ do
 	C.that("from the first page to the practice", Panel.now() == nil and w4.load("client/lobby/School") ~= nil and w4.find("Coach") ~= nil)
 	C.that("no warnings from the guide", #w4.warnings == 0, w4.warnings[1])
 end
+do -- the same message twice is shown once
+	local h = w3.load("client/lobby/Home")
+	h.toast("one"); h.toast("one"); h.toast("two")
+	local n = 0
+	for _, c in w3.find("Toasts"):GetChildren() do if c.ClassName == "TextLabel" then n += 1 end end
+	C.that("the same message is never shown twice at once", n == 2, tostring(n))
+end
 C.that("no warnings from the queue", #w3.warnings == 0, w3.warnings[1])
 C.done()

@@ -53,7 +53,7 @@ function Layout.stand(n: number): (number, number)
 	return x, Layout.STAGE.z + 9 - x * x / 34
 end
 -- The big book beside the arrival point: the guide to read.
-Layout.BOOK = { side = -10.5, out = 57 }
+Layout.BOOK = { side = -10.5, out = 77 }
 station("book", W.battle, Layout.BOOK.side, Layout.BOOK.out, 8, 7, "book")
 for _, e in { "Fire", "Air", "Water", "Earth" } do
 	local t = Layout.Temples[e]
@@ -105,10 +105,11 @@ function Layout.padAt(x: number, z: number): (Pad?, number)
 end
 
 -- Where a player arrives: on the path from the south, the pads on both sides and the stage straight ahead.
+-- Far enough back that on a phone the four boards stand between the buttons at the screen's edges.
 -- Never two players on one spot. x and z; they look north.
 function Layout.arrive(userId: number): (number, number)
 	local n = userId % 12
-	return (n % 6 - 2.5) * 2.2, 64 + n // 6 * 4
+	return (n % 6 - 2.5) * 2.2, 84 + n // 6 * 4
 end
 
 -- The empty Event Ground, beyond the plaza wall. Not built in the first version.

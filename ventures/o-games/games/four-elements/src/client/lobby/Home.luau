@@ -37,6 +37,7 @@ local action: (() -> ())? = nil
 
 ---------------------------------------------------------------- Messages
 function Home.toast(text: string)
+	for _, c in ref.toasts:GetChildren() do if c:IsA("TextLabel") and c.Text == text then return end end -- never twice at once
 	local t = Ui.make("TextLabel", ref.toasts, { Text = text, Font = Panel.BODY, TextSize = 20, TextColor3 = Ui.PAPER, BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.12, Size = UDim2.fromOffset(0, 46), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = math.floor(os.clock() * 10) % 1e9 })
 	Ui.round(t, 23)
 	Ui.make("UIPadding", t, { PaddingLeft = UDim.new(0, 24), PaddingRight = UDim.new(0, 24) })
@@ -186,13 +187,17 @@ local function save()
 	ref.over.Visible = d.tester ~= nil
 	ref.powers.Text = say(if d.tester then "testOpen" else "powers")
 	for _, c in ref.quests:GetChildren() do if c.Name == "Line" then c:Destroy() end end
-	-- A phone shows only the next one; the rest are one tap away.
+	-- On a phone it is only a small button, so that the boards of the battle pads can be read.
 	local list = d.quests.list
 	if workspace.CurrentCamera.ViewportSize.Y < 500 then
-		local first = list[1]
-		for _, q in list do if not q.paid then first = q; break end end
-		list = if first then { first } else {}
+		local done = 0
+		for _, q in list do if q.paid then done += 1 end end
+		ref.questsTitle.Text = say("questsShort", { got = done, n = #list })
+		ref.quests.Size = UDim2.fromOffset(150, 44)
+		questCard()
+		return
 	end
+	ref.questsTitle.Text = say("screen_quests")
 	ref.quests.Size = UDim2.fromOffset(352, 40 + #list * 42)
 	for i, q in list do
 		local l = Ui.make("Frame", ref.quests, { Name = "Line", BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 34 + (i - 1) * 42), Size = UDim2.new(1, -32, 0, 38) })
@@ -249,7 +254,7 @@ function Home.start()
 	Panel.scale(quests, 1000, 540, 1.2)
 	Ui.round(quests, 16)
 	quests.Activated:Connect(function() Sfx.play("click"); Bus.fire("open", "quests") end)
-	Panel.heading(quests, say("screen_quests"), 16, Ui.GOLD, { Position = UDim2.fromOffset(16, 9) })
+	ref.questsTitle = Panel.heading(quests, "", 16, Ui.GOLD, { Position = UDim2.fromOffset(16, 9) })
 	ref.quests = quests
 
 	local play = Panel.button(gui, say("play"), Panel.GO, 250, 84, function() Bus.fire("open", "play") end)

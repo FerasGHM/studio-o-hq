@@ -68,7 +68,7 @@ function Stage.open()
 		rings[n] = {}
 		for _, p in k.folder:GetChildren() do if p.Name == "Ring_show" .. n then table.insert(rings[n], p :: BasePart) end end
 		local over = k.folder:FindFirstChild("Sign_show" .. n) :: BasePart?
-		if over then signs[n] = Kit.sign(k, over, "", Ui.PAPER, 1.35, 90) end
+		if over then signs[n] = Kit.sign(k, over, "", Ui.PAPER, 2.5, 120, if n % 2 == 0 then 2.7 else 0) end -- in two rows, so they can be large
 	end
 	task.spawn(function()
 		local turn = 0
