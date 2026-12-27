@@ -464,6 +464,8 @@ function World.new(options)
 		{ "RightHip", "RightUpperLeg", "LowerTorso", V3.new(1, 1.2, 1), V3.new(0.5, -1.4, 0) }, { "RightKnee", "RightLowerLeg", "RightUpperLeg", V3.new(1, 1.2, 1), V3.new(0.5, -2.2, 0) }, { "RightAnkle", "RightFoot", "RightLowerLeg", V3.new(1, 0.3, 1), V3.new(0.5, -2.85, 0) },
 		{ "LeftHip", "LeftUpperLeg", "LowerTorso", V3.new(1, 1.2, 1), V3.new(-0.5, -1.4, 0) }, { "LeftKnee", "LeftLowerLeg", "LeftUpperLeg", V3.new(1, 1.2, 1), V3.new(-0.5, -2.2, 0) }, { "LeftAnkle", "LeftFoot", "LeftLowerLeg", V3.new(1, 0.3, 1), V3.new(-0.5, -2.85, 0) },
 	}
+	-- Where each part turns, from the root: shoulders, elbows and knees, not the middle of the part.
+	local HINGE = { Root = V3.new(0, -1, 0), Waist = V3.new(0, -0.6, 0), Neck = V3.new(0, 1, 0), Shoulder = V3.new(1, 0.8, 0), Elbow = V3.new(1.5, 0, 0), Wrist = V3.new(1.5, -0.85, 0), Hip = V3.new(0.5, -1, 0), Knee = V3.new(0.5, -2, 0), Ankle = V3.new(0.5, -2.75, 0) }
 	local function character(name)
 		local m = make("Model", { Name = name })
 		local root = make("Part", { Name = "HumanoidRootPart", Size = V3.new(2, 2, 1), Transparency = 1, Parent = m })
@@ -473,7 +475,10 @@ function World.new(options)
 			raw(p).follow, raw(p).offset = root, CF.new(l[5])
 			local on = m:FindFirstChild(l[3])
 			local j = make("Motor6D", { Name = l[1], Part0 = on, Part1 = p })
-			j.C0 = on.CFrame:Inverse() * p.CFrame
+			local left = string.find(l[1], "Left") ~= nil
+			local turn = HINGE[(string.gsub((string.gsub(l[1], "Right", "")), "Left", ""))]
+			if left then turn = V3.new(-turn.X, turn.Y, turn.Z) end
+			j.C0, j.C1 = CF.new(root.Position + turn - on.Position), CF.new(turn - l[5])
 			j.Parent = p
 		end
 		make("Decal", { Name = "face", Parent = m.Head })

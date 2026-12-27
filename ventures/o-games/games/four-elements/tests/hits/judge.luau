@@ -520,6 +520,17 @@ function Judge.new(s, placed)
 			end
 			if c.shot and c.shot.face then count("face pictures"); if c.hidden then count("face pictures hidden") end end
 		end
+		-- Left out of a close-up, or on the way back from a knockout: never for long.
+		local gone = {}
+		for _, f in frames do
+			for i, b in f.bodies do
+				gone[i] = if b.hidden then gone[i] or f.t else nil
+				if gone[i] and gone[i] > 0 and f.t - gone[i] > 1.2 then
+					gone[i] = -1
+					fault("a body stays invisible", tostring(b.state), f.t, string.format("fighter %d on the screen of %d", i, seat.id))
+				end
+			end
+		end
 		-- The opponent the view faces must not flip there and back.
 		local past = {}
 		for _, f in frames do

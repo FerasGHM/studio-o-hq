@@ -103,7 +103,12 @@ Video and list: media/checks/hits on claude/four-elements-hits. No red errors, 5
 | # | What a player sees | Cause | State |
 |---|---|---|---|
 | C8 | An ultimate's first close-up shows an arm or a body instead of the face; seen on film in Eye of the Storm (round 5, 20.9 s) and Inferno (round 2, 4.2 s) | `Director.face` stands in one place, whatever is raised or stands in between | proposal clear-close-ups.diff: the lens takes the nearest place from which the face is free |
+| C8b | C8's first cure, filmed on the Mac: at 3 studs Inferno and Mountainfall still hide the face, Abyss jumps from side to front | The lens moved on whenever an arm came up, knew nothing of flames or of a head that turns, and at 3 studs the opponent stands where the lens must | first cure taken out of the build again (37bd95d); proposal clear-close-ups-2.diff (whole cure, wind-up shot included): one place chosen at the start from the act's coming poses (`Anim.foresee`), flames and the head's facing counted, whoever stands between left out of the close-up |
 | C9 | The view swings 25 to 40 degrees aside and back when some skills begin | `Director.coil` followed the chest, which swings with the wind-up | same diff: it follows where the body stands |
 
 The cloud test missed both because its heads, chests and hands never followed the pose. They do now (screens.luau, with
 the joints worked out in lens.luau), so camera counts from before this change cannot be compared with later ones.
+
+Close-ups without the Mac: tools/film draws them (`before=0.9 time=0.1`, then film.cjs `from=-0.7 to=-0.1`); its pictures of
+C8's first cure matched the Mac's film. In 44 bot fights hidden faces: 0.34 a fight without a cure, 0.05 with the first,
+0.07 with the second. The count only asks for the middle of the head, so the two cures have to be told apart by eye.

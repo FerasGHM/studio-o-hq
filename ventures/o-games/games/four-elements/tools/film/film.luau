@@ -217,7 +217,7 @@ local function pose(m)
 	local base = root.CFrame:Inverse()
 	for _, j in limbs(m) do
 		local part = j.Part1
-		w.raw(part).offset = base * (j.Part0.CFrame * j.C0 * j.Transform)
+		w.raw(part).offset = base * (j.Part0.CFrame * j.C0 * j.Transform * j.C1:Inverse())
 	end
 end
 local function r3(x) return math.round(x * 1000) / 1000 end
@@ -230,7 +230,9 @@ local function shoot()
 	local f = { t = r3(w.t - start), cam = nums(Camera.CFrame), fov = r3(Camera.FieldOfView), bodies = {}, parts = {}, beams = {}, puffs = {} }
 	for _, id in { striker, victim } do
 		local m, list = s.entries[id].model, {}
-		for _, j in limbs(m) do table.insert(list, nums(j.Part1.CFrame)) end
+		-- A body left out of a shot is drawn far under the floor.
+		local gone = m.UpperTorso.LocalTransparencyModifier >= 1
+		for _, j in limbs(m) do table.insert(list, nums(if gone then j.Part1.CFrame - w.roblox.Vector3.new(0, 500, 0) else j.Part1.CFrame)) end
 		table.insert(f.bodies, list)
 	end
 	for _, folder in w.workspace:GetChildren() do
