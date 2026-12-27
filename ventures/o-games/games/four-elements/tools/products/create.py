@@ -7,13 +7,13 @@
                                                                  Roblox has it; check it before all the others
 
 Needs an API key from https://create.roblox.com/dashboard/credentials with "Developer Products" and "Game Passes",
-read and write, for that one experience. It is asked for without showing it, or read from ROBLOX_API_KEY; it is
-never written anywhere. Delete the key afterwards.
+read and write, for that one experience. It is asked for without showing it (on a Mac without a
+terminal, in a small window), or read from ROBLOX_API_KEY; it is never printed or written anywhere. Delete the key afterwards.
 
 What exists already, by name, is never created twice, so it can be run again after a failure. A product with another
 price than ours is reported and left alone. Roblox cannot delete products, only take them off sale.
 """
-import getpass, json, os, pathlib, sys, time, urllib.error, urllib.request, uuid
+import getpass, json, os, pathlib, subprocess, sys, time, urllib.error, urllib.request, uuid
 
 HERE = pathlib.Path(__file__).resolve().parent
 GAME = HERE.parent.parent
@@ -41,6 +41,21 @@ def call(key, url, fields=None, picture=None):
             if e.code != 429 or wait is None:
                 sys.exit(f"Roblox answered {e.code}: {e.read().decode(errors='replace')[:400]}\nNothing after this was created. Run it again when that is solved.")
             time.sleep(wait)
+
+
+def ask():
+    if os.environ.get("ROBLOX_API_KEY"):
+        return os.environ["ROBLOX_API_KEY"]
+    if sys.stdin.isatty():
+        return getpass.getpass("Roblox API key (not shown): ").strip()
+    if sys.platform != "darwin":
+        sys.exit("No key, and nobody to ask for it.")
+    # The answer goes from the window to this process only; whoever started the script does not see it.
+    window = 'text returned of (display dialog "Paste the Roblox key for the shop items. It is used now and not saved." with title "Four Elements" default answer "" with hidden answer giving up after 600)'
+    answer = subprocess.run(["osascript", "-e", window], capture_output=True, text=True)
+    if answer.returncode or not answer.stdout.strip():
+        sys.exit("The window was closed without a key. Nothing was created.")
+    return answer.stdout.strip()
 
 
 def existing(key, kind, universe):
@@ -80,7 +95,7 @@ def main():
     only = next((a[7:] for a in sys.argv if a.startswith("--only=")), None)
     if only and only not in [i["id"] for i in items]:
         sys.exit(f"There is no item {only} in list.json")
-    key = os.environ.get("ROBLOX_API_KEY") or getpass.getpass("Roblox API key (not shown): ").strip()
+    key = ask()
     have = {kind: existing(key, kind, universe) for kind in KINDS}
     numbers, made = {}, 0
     for i in items:
