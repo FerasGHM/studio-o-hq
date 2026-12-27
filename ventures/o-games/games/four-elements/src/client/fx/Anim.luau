@@ -22,6 +22,7 @@ type Rig = {
 	name: string?, snap: boolean, wide: number, -- clip playing; an attack, played with a sharp wind-up and a held hit; hip turn
 	act: Acts.Act?, pinAt: Vector3?, pin: number, slip: Vector3, turn: number, swing: Vector3, ran: number, -- see Acts
 	lead: Lead.Lead?, led: Vector3, jolt: Vector3, recoil: number, dashed: number, rush: number, -- see Anim.push, Anim.jolt, Anim.recoil
+	held: { any }?, -- the root joint's attachment moved for one picture, and where it belongs (see PreRender)
 	seen: Vector3?, stood: Vector3, -- where the body was drawn and where it really was one picture ago, see QUICKEST
 	offset: Vector3, lean: Vector3, air: number, -- drawn away from the real body; tilt into the run; how airborne
 }
@@ -332,6 +333,9 @@ end
 
 RunService.PreSimulation:Connect(function(dt)
 	local real = dt
+	for _, r in rigs do
+		if r.held then r.held[1].CFrame, r.held = r.held[2], nil end
+	end
 	dt *= Tempo.rate
 	for model, r in rigs do
 		if not model.Parent then rigs[model] = nil; continue end
@@ -526,8 +530,17 @@ RunService.PreRender:Connect(function(dt)
 		local step = root.Position - r.stood
 		local moved = step.Magnitude
 		if moved > LEAP and moved < ELSEWHERE * 1.7 and moved / math.max(dt, 1 / 240) > LEAPING and not r.lead and r.led == Vector3.zero and r.slip == Vector3.zero then
-			rt.Transform = CFrame.new(root.CFrame:VectorToObjectSpace(-step)) * rt.Transform
-			if r.wrote then r.wrote.Rt = rt.Transform end
+			-- Roblox does not use a Transform set now for the picture about to be drawn (seen in Studio);
+			-- the joint's attachment in the root it does use. It is put back at the next PreSimulation.
+			local back = CFrame.new(root.CFrame:VectorToObjectSpace(-step))
+			local a = (rt :: any):IsA("AnimationConstraint") and (rt :: any).Attachment0
+			if a then
+				if not r.held then r.held = { a, a.CFrame } end
+				a.CFrame = back * a.CFrame
+			else
+				rt.Transform = back * rt.Transform
+				if r.wrote then r.wrote.Rt = rt.Transform end
+			end
 		end
 	end
 end)
