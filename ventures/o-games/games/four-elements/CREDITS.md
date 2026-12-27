@@ -1,14 +1,13 @@
 # Credits
 
-All audio is free from the Roblox Creator Store, uploaded by Roblox or by its licensed partners Pro Sound Effects and APM Music (`APMOfficial`). It is referenced by ID and not copied into this repository. `src/client/Sfx.luau` says how each clip is trimmed and balanced.
+All audio is free from the Roblox Creator Store, uploaded by Roblox or by its licensed partners Pro Sound Effects, APM Music (`APMOfficial`) and DistroKid (`DistrokidOfficial`). It may be used only inside Roblox, so not in videos posted elsewhere. DistroKid's songs also need "Get Audio" pressed once by the account that owns the game (done for these three on 27 December 2026). It is referenced by ID and not copied into this repository. `src/client/fx/Sfx.luau` says how each clip is trimmed and balanced.
 
 | Asset ID | Name | Creator | Used for |
 |---|---|---|---|
 | [15675059323](https://create.roblox.com/store/asset/15675059323) | Roblox_UI_Bright_Click | Roblox | click |
 | [1836741224](https://create.roblox.com/store/asset/1836741224) | Tribal Drum Sting 2 | APMOfficial | lose |
-| [1838618449](https://create.roblox.com/store/asset/1838618449) | Drums Of War (Drums Only) | APMOfficial | fight (loop) |
 | [86328552401118](https://create.roblox.com/store/asset/86328552401118) | From Small Seeds | APMOfficial | level |
-| [9043208263](https://create.roblox.com/store/asset/9043208263) | Katsuro Spirit | APMOfficial | menu (loop) |
+| [9040306872](https://create.roblox.com/store/asset/9040306872) | Dojo Moves | APMOfficial | menu (loop) |
 | [9046415718](https://create.roblox.com/store/asset/9046415718) | Shori | APMOfficial | win |
 | [9112775165](https://create.roblox.com/store/asset/9112775165) | Earthquake Rumble 1 | ProSoundEffects | EarthGather |
 | [9112780212](https://create.roblox.com/store/asset/9112780212) | Fireplace Constant Burning Flame 3 | ProSoundEffects | fire (loop) |
@@ -78,6 +77,9 @@ All audio is free from the Roblox Creator Store, uploaded by Roblox or by its li
 | [9125989548](https://create.roblox.com/store/asset/9125989548) | Spirit Whooshes Low End Airy Growls Fast Bys | ProSoundEffects | Cyclone |
 | [9126229255](https://create.roblox.com/store/asset/9126229255) | Whoosh By Fast Airy Swooshing Whipping Thuds | ProSoundEffects | heavy, AirSwing |
 | [9126229488](https://create.roblox.com/store/asset/9126229488) | Whoosh By Fast Airy Swooshing Whipping Thuds | ProSoundEffects | heavy, AirSwing, Skystep |
+| [73343296335833](https://create.roblox.com/store/asset/73343296335833) | Awakening of the Warrior | stone -Shamisen D'n'B- (`DistrokidOfficial`) | battle (loop) |
+| [81035874477631](https://create.roblox.com/store/asset/81035874477631) | Thunder over Kyoto | stone -Shamisen D'n'B- (`DistrokidOfficial`) | battle (loop) |
+| [81644581161031](https://create.roblox.com/store/asset/81644581161031) | Storm of the Shogun | stone -Shamisen D'n'B- (`DistrokidOfficial`) | battle (loop) |
 
 ## Code
 - ProfileStore by MAD STUDIO (loleris), Apache License 2.0, github.com/MadStudioRoblox/ProfileStore, unchanged in `src/server/vendor` with its licence.
