@@ -265,12 +265,12 @@ function Wind.palmHit(look: Look, at: Vector3, dir: Vector3, floor: number, vict
 		end
 		Wind.lane(look, foot, far, 7, time)
 		Wind.streaks(look, cf, 26, 4.4, 15, far / time, time, 2.4)
-		Wind.dust(look, foot * CFrame.new(0, 0.6, 0) * CFrame.Angles(0.1, 0, 0), 14, 3.6, 90, 18, 0.9)
+		Wind.dust(look, foot * CFrame.new(0, 0.6, 0) * CFrame.Angles(0.1, 0, 0), 8, 3.4, 90, 18, 0.8) -- thin enough to see who flies through it
 		-- It keeps coming for a while, thinning from the palm outwards.
 		for i = 1, 4 do
 			Tempo.after(i * 0.085, function()
 				Wind.streaks(look, cf * CFrame.new(0, 0, -6 * i), 13 - i * 2, 4.4, 14, far / time, time * 0.9, 2.4)
-				Wind.dust(look, foot * CFrame.new((rnd() - 0.5) * 3, 0.6, -7 * i) * CFrame.Angles(0.08, 0, 0), 5, 3.4, 70, 16, 0.9, 0.15)
+				Wind.dust(look, foot * CFrame.new((rnd() - 0.5) * 3, 0.6, -7 * i) * CFrame.Angles(0.08, 0, 0), 3, 3.2, 70, 16, 0.8, 0.15)
 			end)
 		end
 		Wind.flatten(foot, far, 8, 0.45)

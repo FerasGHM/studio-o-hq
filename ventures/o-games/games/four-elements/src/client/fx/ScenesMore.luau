@@ -455,7 +455,7 @@ Cine.add("Tempest", {
 			return s.b + s.side * 8 - s.dir * 5 + V(0, math.max(3, s.to().Y - s.b.Y + 6), 0), s.to() - V(0, 5, 0), 14, -8
 		end },
 		{ t = 2.17, cam = function(k, s)
-			return s.b + s.side * (11 + 8 * out(k)) - s.dir * 7 + V(0, 2 + 2.6 * k, 0), s.b - s.dir * 2 + V(0, 2.6, 0), 12 - 6 * k, 0
+			return s.b + s.side * (11 + 8 * out(k)) - s.dir * 7 + V(0, 6.5 + 5 * k, 0), s.b - s.dir * 2 + V(0, 2.2, 0), 12 - 6 * k, 0 -- high enough to see the rings as rings
 		end },
 	},
 	acts = {
@@ -497,7 +497,7 @@ Cine.add("Tempest", {
 		{ 0.92, function(s: Set)
 			local look = s.bag.look
 			if s.bag.small then for _, w in s.bag.small do w.stop() end; s.bag.small = nil end
-			s.bag.storm = Storm.rise(look, s.b, 13, 30, nil, 8, { thick = 1.4, mist = true, long = 1.35 })
+			s.bag.storm = Storm.rise(look, s.b, 13, 30, nil, 8, { thick = 1.25, mist = true, core = 0.62, wild = true })
 			-- The carried body stays lit: inside the funnel it would be a dark shape against the sky.
 			local lit = Grand.holder(CFrame.new(s.to()))
 			local l = Instance.new("PointLight")
@@ -513,7 +513,7 @@ Cine.add("Tempest", {
 			Sfx.play("AirUlt", s.b); Sfx.play(look.sound.rush, s.b, 0.7); Fx.kick(1.2)
 		end },
 		{ 1.95, function(s: Set)
-			if s.bag.storm then s.bag.storm.pull(0.22) end
+			-- it stays at full size until the slam
 			Sfx.play("dash", s.b, 0.6)
 		end },
 		{ 2.2, function(s: Set)
