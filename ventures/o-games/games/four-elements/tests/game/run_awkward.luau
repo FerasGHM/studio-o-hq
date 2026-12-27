@@ -117,6 +117,7 @@ case("on real screens: leaves before choosing, and Roblox refuses a journey", fu
 	local d = me:quit("before choosing")
 	back(me, d, "before choosing")
 	me:check(me:sees("Water is yours"), "the choice is not offered in the lobby")
+	net:run(2) -- the board of best times by the Guardian Gate is asking the server
 	me:same(me:ask("claim", "Water", { "Geyser", "TideShell" }), true, "chosen in the lobby")
 	net.refuse = function() return "Teleport is not available" end
 	me:open("Play", "Mode_duel"); net:run(12)
