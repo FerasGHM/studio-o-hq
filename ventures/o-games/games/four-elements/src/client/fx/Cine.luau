@@ -106,11 +106,12 @@ function Cine.open(time: number)
 end
 -- One white picture on the greatest blow of a scene; never more than one a second.
 local whitened = 0
-function Cine.white()
+-- `soft`: how see-through the white is (0.08 unless given).
+function Cine.white(soft: number?)
 	if not bars or Tempo.quiet() or os.clock() - whitened < 1 then return end
 	whitened = os.clock()
 	local f = Instance.new("Frame")
-	f.BorderSizePixel, f.BackgroundColor3, f.Size, f.BackgroundTransparency, f.ZIndex = 0, Color3.new(1, 1, 1), UDim2.fromScale(1, 1), if Quality.calm then 0.6 else 0.08, 5
+	f.BorderSizePixel, f.BackgroundColor3, f.Size, f.BackgroundTransparency, f.ZIndex = 0, Color3.new(1, 1, 1), UDim2.fromScale(1, 1), if Quality.calm then 0.6 else soft or 0.08, 5
 	f.Parent = bars
 	task.delay(0.034, function()
 		local t = TweenService:Create(f, TweenInfo.new(0.16), { BackgroundTransparency = 1 })

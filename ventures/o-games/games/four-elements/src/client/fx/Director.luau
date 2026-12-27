@@ -239,89 +239,27 @@ function Director.finish(mineWon: boolean)
 		return mid + a:VectorToWorldSpace(s.side) * (9 + s.gap * 0.35) + UP * (0.4 + 2.2 * k), mid + UP * 1.2, -4 + 8 * k, 4 * (1 - k)
 	end, 1.9, 7, 0.1, 0.5)
 end
--- Low and close behind the one who winds up, creeping in. It follows where the body stands, not the chest:
--- that swings with the wind-up and would swing the view along.
+-- Low and close behind the one who winds up, creeping in.
 function Director.coil(by: Model, dir: Vector3, time: number)
 	local side = dir:Cross(UP)
 	Director.play(function(k)
-		local root = by:FindFirstChild("HumanoidRootPart") :: BasePart?
-		local at = if root then root.Position + Anim.ahead(by) + UP * 0.2 else Anim.where(by)
+		local at = Anim.where(by)
 		return at - dir * (5.4 - k) + side * (5.2 - 0.8 * k) + UP * (-1.5 + 0.2 * k), at + dir * 3 + UP * 0.2, -4 * k, -4 * k
 	end, time + 0.12, 4, math.min(0.08, time * 0.5), 0.25)
 end
--- What may stand between a lens and a face: the parts of every body near it, but for the head itself.
-local function bodiesNear(head: BasePart): { BasePart }
-	local list = {}
-	for _, m in Anim.bodies() do
-		local root = m:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not root or (root.Position - head.Position).Magnitude > 12 then continue end
-		for _, p in m:GetChildren() do
-			if p:IsA("BasePart") and p ~= head and p ~= root and p.LocalTransparencyModifier < 1 then table.insert(list, p) end
-		end
-	end
-	return list
-end
--- How many of them cut the line from the face to the lens; one right at the lens counts for many.
-local function covered(list: { BasePart }, face: Vector3, lens: Vector3): number
-	local n = 0
-	for _, p in list do
-		local a, b = p.CFrame:PointToObjectSpace(face), p.CFrame:PointToObjectSpace(lens)
-		local half, way = p.Size / 2, b - a
-		local near = Vector3.new(math.max(0, math.abs(b.X) - half.X), math.max(0, math.abs(b.Y) - half.Y), math.max(0, math.abs(b.Z) - half.Z))
-		if near.Magnitude < 1.2 then n += 5; continue end
-		local from, to = 0, 1
-		for _, x in { { a.X, way.X, half.X }, { a.Y, way.Y, half.Y }, { a.Z, way.Z, half.Z } } do
-			local h = x[3] + 0.3
-			if math.abs(x[2]) < 1e-4 then
-				if math.abs(x[1]) > h then to = -1 end
-			else
-				local p1, p2 = (-h - x[1]) / x[2], (h - x[1]) / x[2]
-				from, to = math.max(from, math.min(p1, p2)), math.min(to, math.max(p1, p2))
-			end
-		end
-		if from <= to then n += 1 end
-	end
-	return n
-end
--- Places to see a face from: degrees round from straight ahead, studs above the eyes. The first is the usual one.
-local ROUND, OVER = { 18, -18, 38, -38, 58, -58, 78, -78 }, { -0.35, 1.3, -1.5 }
--- The eyes of the one about to let go, then a cut to the floor behind them. Raised arms and whoever stands
--- close would hide the face: the lens takes the nearest place from which it is free, and moves on when an arm comes up.
+-- The eyes of the one about to let go, then a cut to the floor behind them.
 function Director.face(by: Model, dir: Vector3, time: number, insert: number)
 	local side = dir:Cross(UP)
-	local list: { BasePart }? = nil
-	local round, over, toRound, toOver, again, last = ROUND[1], OVER[1], ROUND[1], OVER[1], 0, 0
-	local function spot(face: Vector3, angle: number, high: number, far: number): Vector3
-		local a = math.rad(angle)
-		return face + (dir * math.cos(a) + side * math.sin(a)) * far + UP * high
-	end
 	Director.play(function(k, s)
 		local t = k * time
+		-- An opponent standing close would be between the lens and the face: come nearer and round to the side.
+		local reach = math.clamp(s.gap - 1.8, 2, 4.6)
+		local round = (4.6 - reach) * 0.9
 		local head = by:FindFirstChild("Head") :: BasePart?
 		local at = if head then head.Position else Anim.where(by) + UP * 1.5
 		if t < insert then
 			local x = t / insert
-			local far = 4.8 - 1.1 * x
-			if head and t >= again then
-				local first = list == nil
-				local all = list or bodiesNear(head)
-				list, again = all, t + 0.06
-				local best = covered(all, at, spot(at, toRound, toOver, far)) * 200
-				if best > 0 then
-					local r, o = toRound, toOver
-					for _, angle in ROUND do
-						for _, high in OVER do
-							local cost = covered(all, at, spot(at, angle, high, far)) * 200 + math.abs(angle - toRound) + math.abs(high - toOver) * 12
-							if cost < best then best, r, o = cost, angle, high end
-						end
-					end
-					toRound, toOver = r, o
-				end
-				if first then round, over = toRound, toOver end
-			end
-			local e = 1 - math.exp(-(t - last) * 22)
-			round, over, last = round + (toRound - round) * e, over + (toOver - over) * e, t
-			return spot(at, round, over, far), at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
+			return at + dir * (reach - 1.1 * x * reach / 4.6) + side * (1.5 - 0.5 * x + round) - UP * 0.35, at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
 		end
 		return at - dir * 7 + side * 4 - UP * 2.4, at + dir * 8 + UP * 1.5, 12, 5
 	end, time, 8, 0.01, 0.12)
@@ -329,7 +267,7 @@ end
 -- On the blow, then after the body it threw, then easing back.
 function Director.thrown(by: Model, to: Model, dir: Vector3, hold: number)
 	local side = dir:Cross(UP)
-	local time = hold + 1.05
+	local time = hold + 1.2
 	Director.play(function(k)
 		local t, a, b = k * time, Anim.where(by), Anim.where(to)
 		if t < hold then
@@ -337,10 +275,12 @@ function Director.thrown(by: Model, to: Model, dir: Vector3, hold: number)
 			return mid + side * (6.4 - 5 * t) - dir * 2.6 + UP * -0.9, mid + UP * 0.3, -9, -6
 		end
 		-- Slides alongside at half the body's pace, so it is seen to outrun the lens.
-		local q = out(math.min(1, (t - hold) / 0.75))
+		-- It stays close for the release and only then lets the body outrun it.
+		local q = out(math.clamp((t - hold - 0.16) / 0.75, 0, 1))
 		local far = math.max(0, (b - a):Dot(dir))
-		local at = a + dir * (far * 0.42 * q - 3.4) + side * (7 + 4.5 * q) + UP * (-0.8 + 2.4 * q)
-		return at, a:Lerp(b, 0.62 + 0.2 * (1 - q)) + UP * 0.2, 14 * (1 - q), 5 * (1 - q)
+		local at = a + dir * (far * 0.42 * q - 3.4) + side * (5.2 + 5.3 * q) + UP * (-0.8 + 2.4 * q)
+		-- Still narrow at the release; it widens as the body leaves and comes home after.
+		return at, a:Lerp(b, 0.62 + 0.2 * (1 - q)) + UP * 0.2, -8 * (1 - q) + 11 * math.sin(q * math.pi), 5 * (1 - q)
 	end, time, 5, 0.03, 0.4)
 end
 return Director

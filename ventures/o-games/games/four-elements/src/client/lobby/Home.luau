@@ -236,7 +236,7 @@ function Home.start()
 		ref.over.Text = say("startOverSure")
 		task.delay(5, function() if asked == mine and ref.over then ref.over.Text = say("startOver") end end)
 	end, true)
-	ref.over.Position, ref.over.Name, ref.over.TextSize, ref.over.Visible = UDim2.fromOffset(0, 190), "StartOver", 16, false
+	ref.over.Position, ref.over.Name, ref.over.TextSize, ref.over.TextWrapped, ref.over.Visible = UDim2.fromOffset(0, 190), "StartOver", 16, true, false
 
 	local quests = Ui.make("TextButton", gui, { Name = "Quests", Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 62), Size = UDim2.fromOffset(352, 166), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.18, Visible = false })
 	Panel.scale(quests, 1000, 540, 1.2)
