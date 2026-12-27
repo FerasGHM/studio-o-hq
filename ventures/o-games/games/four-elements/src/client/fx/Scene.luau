@@ -160,6 +160,10 @@ local function ground(at: Vector3, origin: Vector3): Vector3
 	return Vector3.new(at.X, origin.Y + math.max(0, height(d.X, d.Z, land(d.X, d.Z))), at.Z)
 end
 
+-- A flame goes out while the camera stands in it: the picture would be nothing but yellow.
+local function torch(flame: Fire, at: Vector3)
+	table.insert(moving, function() flame.Enabled = (workspace.CurrentCamera.CFrame.Position - at).Magnitude > flame.Size * 2 end)
+end
 local function fire(f: Instance, origin: Vector3, rng: Random)
 	for _, s in { -0.6, -0.3, 0.3, 0.6 } do
 		local at = around(1, s, 68, origin)
@@ -172,6 +176,7 @@ local function fire(f: Instance, origin: Vector3, rng: Random)
 		local flame = Instance.new("Fire")
 		flame.Size, flame.Heat, flame.Color, flame.SecondaryColor = 6, 10, Color3.fromRGB(255, 160, 60), Color3.fromRGB(220, 50, 20)
 		flame.Parent = a
+		torch(flame, at + Vector3.new(0, 5, 0))
 	end
 	-- Broken columns of basalt.
 	for _ = 1, 26 do
@@ -318,7 +323,7 @@ function Scene.begin()
 end
 -- For sceneries kept elsewhere (client/match/Sceneries): step(t) runs every frame while they stand.
 function Scene.move(step: (number) -> ()) table.insert(moving, step) end
-Scene.part, Scene.smoke, Scene.light = part, smoke, light
+Scene.part, Scene.smoke, Scene.light, Scene.torch = part, smoke, light, torch
 
 function Scene.build(origin: Vector3, parent: Instance)
 	local rng = Random.new(12)
