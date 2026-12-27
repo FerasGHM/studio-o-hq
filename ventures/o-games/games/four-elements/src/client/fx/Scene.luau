@@ -20,7 +20,8 @@ local function only(class: string): any
 	if not o then o = Instance.new(class :: any); (o :: Instance).Parent = Lighting end
 	return o
 end
-local function light(l: Light)
+-- Only the light, so the time of day can pass while an arena stands.
+local function hour(l: Light)
 	Sky.forget()
 	Lighting.ClockTime, Lighting.GeographicLatitude = l.clock or 13.2, 24
 	Lighting.Brightness, Lighting.ExposureCompensation = l.bright or 2, l.expose or -0.08
@@ -34,6 +35,9 @@ local function light(l: Light)
 	grade.Saturation, grade.Contrast, grade.TintColor = l.sat or 0.04, l.contrast or 0.08, l.tint or Color3.fromRGB(255, 250, 242)
 	local bloom = only("BloomEffect")
 	bloom.Intensity, bloom.Size, bloom.Threshold = 0.25, 18, 2
+end
+local function light(l: Light)
+	hour(l)
 	-- No Clouds object: the sky already has painted ones, and it cost 9 ms a frame at 1080p.
 	for m, c in {
 		[M.Grass] = Color3.fromRGB(104, 142, 72), [M.LeafyGrass] = Color3.fromRGB(78, 134, 74), [M.Sand] = Color3.fromRGB(204, 178, 128),
@@ -323,7 +327,7 @@ function Scene.begin()
 end
 -- For sceneries kept elsewhere (client/match/Sceneries): step(t) runs every frame while they stand.
 function Scene.move(step: (number) -> ()) table.insert(moving, step) end
-Scene.part, Scene.smoke, Scene.light, Scene.torch = part, smoke, light, torch
+Scene.part, Scene.smoke, Scene.light, Scene.hour, Scene.torch = part, smoke, light, hour, torch
 
 function Scene.build(origin: Vector3, parent: Instance)
 	local rng = Random.new(12)
