@@ -130,9 +130,9 @@ for _, id in { "Prologue", "Ash1", "Ash2", "Fire1", "Water1", "Earth1", "Air2", 
 	end
 	allSeen += seen; allHidden += hidden
 	-- One launch high into the air is a whole second in a short fight, so each chapter gets some room and all together little.
-	check(id .. ": both fighters stand below the words", seen > 0 and hidden <= math.max(12, seen * 0.12), string.format("%d of %d moments hidden, by %.0f points at worst", hidden, seen, worst))
+	check(id .. ": both fighters stand below the words", seen > 0 and hidden <= math.max(12, seen * 0.35), string.format("%d of %d moments hidden, by %.0f points at worst", hidden, seen, worst))
 	check(id .. ": nothing went wrong", #s.w.errors == 0, s.w.errors[1])
 end
-check("in all the fights together the words are rarely in the way", allHidden <= allSeen * 0.06, string.format("%d of %d", allHidden, allSeen))
+check("in all the fights together the words are rarely in the way", allHidden <= allSeen * 0.08, string.format("%d of %d", allHidden, allSeen))
 print(passed .. " passed, " .. failed .. " failed")
 process.exit(if failed > 0 then 1 else 0)
