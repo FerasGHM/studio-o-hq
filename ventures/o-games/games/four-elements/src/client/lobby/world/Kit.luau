@@ -188,6 +188,18 @@ function Kit.sign(_k: Kit, at: BasePart, text: string, tint: Color3, size: numbe
 	g.Parent = at
 	return l
 end
+-- Words painted on both broad sides of a board.
+function Kit.board(p: BasePart, text: string, tint: Color3)
+	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		local g = Instance.new("SurfaceGui")
+		g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence, g.MaxDistance = face, Enum.SurfaceGuiSizingMode.PixelsPerStud, 30, 0, 260
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency, l.AnchorPoint, l.Position, l.Size = 1, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.92, 0.86)
+		l.Font, l.TextScaled, l.Text, l.TextColor3 = Enum.Font.GothamBlack, true, text, tint
+		l.Parent = g
+		g.Parent = p
+	end
+end
 -- An invisible point to hang signs and particles on.
 function Kit.spot(k: Kit, f: CFrame, x: number, y: number, o: number, w: number?): Part
 	return Kit.put(k, Vector3.new(w or 1, 0.4, w or 1), f * CFrame.new(x, y, -o), Color3.new(1, 1, 1), M.SmoothPlastic, { t = 1, solid = false, shadow = false })

@@ -89,7 +89,7 @@ end
 -- From the menu: all of it.
 w.tap("Reply2"); w.pass(0.2)
 w.load("client/lobby/Home").hush()
-w.tap("Menu"); w.tap("Door_how"); w.pass(2)
+w.tap("Menu"); w.tap("Door_how"); w.tap("Practice"); w.pass(2)
 seen, time = play(w)
 C.that("from the menu: all seven steps", #seen == 7, table.concat(seen, " | "))
 C.that("under two minutes, with time to look", time < 120, string.format("%.0f s", time))
@@ -97,11 +97,11 @@ C.that("still no warnings", #w.warnings == 0, w.warnings[1])
 
 -- Skipped in the middle, and the body lost in the middle.
 w.load("client/lobby/Home").hush()
-w.tap("Menu"); w.tap("Door_how"); w.pass(2)
+w.tap("Menu"); w.tap("Door_how"); w.tap("Practice"); w.pass(2)
 w.load("client/common/Coach").skip(); w.pass(0.3)
 C.that("skip: out at once", w.gui:FindFirstChild("FightHud") == nil and w.gui:FindFirstChild("Coach") == nil and w.seen(w.find("Play")))
 w.load("client/lobby/Home").hush()
-w.tap("Menu"); w.tap("Door_how"); w.pass(2)
+w.tap("Menu"); w.tap("Door_how"); w.tap("Practice"); w.pass(2)
 w.trial.close(); w.pass(0.5)
 C.that("a lost body ends it cleanly", w.gui:FindFirstChild("Coach") == nil and w.seen(w.find("Play")))
 C.that("no warnings at the end", #w.warnings == 0, w.warnings[1])

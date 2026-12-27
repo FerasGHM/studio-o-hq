@@ -188,7 +188,7 @@ do
 		if x.pad == "duel" then seen = x end
 		if not table.find({ "duel", "2v2", "3v3", "brawl" }, x.mode) then unknown += 1 end
 	end
-	C.that("every battle spot of the lobby's layout is there", unknown == 0 and #qa.pads() == #a.load("src/shared/lobby/Layout").Pads - 2)
+	C.that("every battle spot of the lobby's layout is there", unknown == 0 and #qa.pads() == #a.load("src/shared/lobby/Layout").Pads)
 	C.that("the lobby can read the pads", seen.pad == "duel" and seen.sides[1][1] == 104 and seen.sets["104"] == 1)
 	qa.step(r)
 	a.refuse = 3

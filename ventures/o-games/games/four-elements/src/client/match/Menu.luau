@@ -190,7 +190,7 @@ function Menu.home()
 	local status
 	Ui.button(f, "FIGHT THE PC", Ui.TINT[d.start], Menu.versus)
 	local modes = row(f, 48)
-	for _, m in { { "duel", "1V1" }, { "2v2", "2V2" }, { "3v3", "3V3" }, { "brawl", "BRAWL" } } do
+	for _, m in { { "duel", "1V1" }, { "2v2", "2V2" }, { "3v3", "3V3" }, { "brawl", "FREE FOR ALL" } } do
 		local b = Ui.button(modes, m[2], Ui.PAPER, function()
 			local got = Save.call("play", m[1])
 			status.Text = if got == "waiting" then "Waiting for another player. You can still press anything else." elseif got ~= true then BUSY else ""

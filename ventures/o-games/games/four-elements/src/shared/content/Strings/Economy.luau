@@ -10,7 +10,7 @@ return {
 	["why.owned"] = "You own this", ["why.element"] = "Unlock this element first", ["why.fights"] = "Play {n} fights first",
 	["why.poor"] = "Not enough Essence", ["why.unknown"] = "Not for sale", ["why.picks"] = "Choose two different basic skills",
 	-- Daily quests
-	["quest.playMode"] = "Play {n} matches of {mode}", ["quest.winMode"] = "Win {n} matches of {mode}", ["quest.brawlKos"] = "Score {n} KOs in Brawl",
+	["quest.playMode"] = "Play {n} matches of {mode}", ["quest.winMode"] = "Win {n} matches of {mode}", ["quest.brawlKos"] = "Score {n} KOs in Free for All",
 	["quest.landElement"] = "Land {n} {element} skills", ["quest.reactions"] = "Cause {n} arena reactions", ["quest.combo"] = "Land a combo of {n} hits",
 	["quest.landUltimates"] = "Ultimates landed: {n}", ["quest.perfectGuard"] = "Perfect guards: {n}", ["quest.defend"] = "Stop an attack with a defensive skill",
 	["quest.bothSets"] = "Win a match and land a skill from both sets", ["quest.chapter"] = "New story chapters cleared: {n}",

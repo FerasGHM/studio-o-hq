@@ -7,6 +7,8 @@ local serde = require("@lune/serde")
 local R = require("../roblox")
 local out, detail, awake, what = process.args[1], tonumber(process.args[2] or "3"), process.args[3] ~= "0", process.args[4] or "lobby"
 local w = R.new()
+local modes = w.load("shared/content/Flags").modes
+modes.story, modes.guardian = false, false -- as in the first version
 local Kit = w.load("client/lobby/world/Kit")
 local k = Kit.new("Lobby", detail)
 k.folder.Parent = w.workspace
@@ -35,7 +37,7 @@ for _, p in k.folder:GetDescendants() do
 	if not p:IsA("BasePart") then continue end
 	local c = { p.CFrame:GetComponents() }
 	for i = 1, 12 do c[i] = math.floor(c[i] * 1e4 + 0.5) / 1e4 end
-	if string.match(p.Name, "^Sign_") or string.match(p.Name, "^Pad_") then table.insert(signs, { p.Name, c[1], c[2], c[3] }) end
+	if string.match(p.Name, "^Sign_") or string.match(p.Name, "^Pad_") or string.match(p.Name, "^Board_") then table.insert(signs, { p.Name, c[1], c[2], c[3] }) end
 	if p.Transparency >= 1 then continue end
 	local kind = if p.ClassName == "WedgePart" then "wedge" elseif p:FindFirstChildOfClass("SpecialMesh") then "egg" elseif p.Shape and p.Shape.Name ~= "Block" then p.Shape.Name else "box"
 	table.insert(parts, { k = kind, s = { p.Size.X, p.Size.Y, p.Size.Z }, c = c, r = { p.Color.R, p.Color.G, p.Color.B }, m = p.Material.Name, t = p.Transparency, f = p.Reflectance, h = p.CastShadow, i = p.CanCollide })
