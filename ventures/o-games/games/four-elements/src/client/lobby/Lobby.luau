@@ -17,6 +17,7 @@ local Nav = require(script.Parent.Nav)
 local Panel = require(script.Parent.Panel)
 local School = require(script.Parent.School)
 local World = require(script.Parent.World)
+local Plaza = require(script.Parent.world.Plaza)
 local screens = script.Parent.screens
 local Settings = require(screens.Settings)
 local Book = require(screens.Book)
@@ -59,6 +60,7 @@ function Lobby.start()
 		end
 	end
 	World.show("lobby", Guide.spawn(d))
+	World.spawn = Plaza.arrive(Players.LocalPlayer.UserId) -- from now on, also after a fall
 	Home.start()
 	Nav.open()
 	Book.practice = function() School.start("full") end

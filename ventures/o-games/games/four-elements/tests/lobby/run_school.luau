@@ -72,7 +72,15 @@ do
 	v.tap("Pillar"); v.pass(4); v.tap("Bulwark"); v.pass(4); v.tap("Next"); v.pass(0.5); v.tap("Upheaval"); v.pass(6); v.tap("Next"); v.pass(8)
 	C.that("first visit: from the choice into the lobby, with the guide on offer", v.world.showing == "lobby" and v.called.chapter == nil and v.find("Reply1") ~= nil and v.find("Reply1").Text == "SHOW ME")
 	v.tap("Reply1"); v.pass(2)
+	-- Roblox shows its jump arrow again by itself, on top of STRIKE.
+	local jump = v.make("ImageButton", "JumpButton")
+	local touch = v.make("ScreenGui", "TouchGui"); touch.Parent = v.gui
+	jump.Parent = touch; v.gui.DescendantAdded:Fire(jump); v.pass(0.1)
+	local first = jump.Visible
+	jump.Visible = true; v.pass(0.1)
+	C.that("first visit: Roblox's jump arrow stays away while practising", first == false and jump.Visible == false)
 	local steps, took = play(v)
+	C.that("first visit: and is back afterwards", jump.Visible == true)
 	C.that("first visit: all seven steps are taught", #steps == 7, table.concat(steps, " | "))
 	C.that("first visit: in under two minutes", took < 120, string.format("%.0f s", took))
 	C.that("first visit: the end offers a battle", v.find("Reply1") ~= nil and v.find("Reply1").Text == "PLAY" and v.save.settings.guided == true)

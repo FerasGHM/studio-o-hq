@@ -245,11 +245,20 @@ end
 ---------------------------------------------------------------- Buttons
 local gui: ScreenGui? = nil
 local CONDENSED = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
-local function jumpButton(shown: boolean)
-	local touch = player.PlayerGui:FindFirstChild("TouchGui")
-	local jump = touch and touch:FindFirstChild("JumpButton", true)
-	if jump then (jump :: any).Visible = shown end
+-- Roblox's jump arrow lies under STRIKE and comes back whenever TouchGui is rebuilt or the character changes, so
+-- while practising it is put away again each time it shows (client/common/FightClient does the same in a match).
+local arrows: { [Instance]: RBXScriptConnection } = {}
+local function arrow(b: Instance)
+	if b.Name ~= "JumpButton" or not b:IsA("GuiObject") or arrows[b] then return end
+	arrows[b] = b:GetPropertyChangedSignal("Visible"):Connect(function() if holding and b.Visible then b.Visible = false end end)
+	b.Destroying:Connect(function() arrows[b] = nil end)
+	if holding then b.Visible = false end
 end
+local function jumpButton(shown: boolean)
+	for _, b in player.PlayerGui:GetDescendants() do arrow(b) end
+	for b in arrows do (b :: GuiObject).Visible = shown end
+end
+player:WaitForChild("PlayerGui").DescendantAdded:Connect(arrow)
 local function draw()
 	if gui then gui:Destroy(); gui = nil end
 	local h = holding
