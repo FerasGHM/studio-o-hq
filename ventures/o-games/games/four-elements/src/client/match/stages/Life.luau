@@ -15,6 +15,7 @@ local movers: { Mover } = {}
 local ears: { [string]: { (any) -> () } } = {}
 local round: any = { round = 1 }
 local home: Instance? = nil -- the arena it belongs to
+local placed = false -- everything has been put in its place once
 local function stands(): boolean return home ~= nil and home:IsDescendantOf(workspace) end
 local parts: { BasePart }, places: { CFrame } = {}, {}
 local function put(p: Part, cf: CFrame)
@@ -72,10 +73,13 @@ local function step(t: number)
 	Life.shake = math.max(0, Life.shake - dt * 0.7)
 	-- Weak devices move each thing every second or third frame.
 	local every = if Quality.at(2.5) then 1 elseif Quality.at(1.5) then 2 else 3
+	-- The first time everything goes to its place, also what nobody sees yet: it was built in the middle of the ring.
+	local all = Life.all
+	Life.all = all or not placed
 	local eye = workspace.CurrentCamera.CFrame
 	local from, look = eye.Position, eye.LookVector
 	for _, m in movers do
-		if (frame + m.n) % every ~= 0 then continue end
+		if placed and (frame + m.n) % every ~= 0 then continue end
 		if not Life.all then
 			local to = m.at - from
 			local ahead = to:Dot(look)
@@ -83,6 +87,7 @@ local function step(t: number)
 		end
 		m.step(t, put)
 	end
+	placed, Life.all = true, all
 	if parts[1] then
 		workspace:BulkMoveTo(parts, places, Enum.BulkMoveMode.FireCFrameChanged)
 		table.clear(parts)
@@ -94,6 +99,7 @@ function Life.begin()
 	table.clear(movers)
 	table.clear(ears)
 	Life.cheer, Life.shake = 0, 0
+	placed = false
 	home = workspace:FindFirstChild("ReactiveGround")
 	Scene.move(step)
 end

@@ -194,13 +194,18 @@ local function fire(f: Instance, o: Vector3, rng: Random)
 		local out = face * ang(0, rng:NextNumber(-1.2, 1.2), 0)
 		stones[i] = { p = part(f, Vector3.one * rng:NextNumber(3, 5.5), cfn(peak), rgb(255, 150, 60), M.Neon, BALL), v = out.LookVector * rng:NextNumber(16, 36) + v3(0, rng:NextNumber(34, 54), 0), late = i * 0.14 }
 	end
-	local since, blown, due = -100, false, 0
+	local since, blown, due, flying = -100, false, 0, false
 	Life.on("ko", function() due = 0 end) -- it answers a knockout at once
 	Life.move(peak + v3(0, 50, 0), 100, function(t, put)
 		if t > due and t - since > 8 then since, blown, due = t, false, t + 29 end
 		local k = t - since
 		heart.Size = Vector3.one * (22 + math.max(0, 1 - math.abs(k - 1) / 2) * 9)
-		if k < 0.7 or k > 7 then return end
+		if k < 0.7 or k > 7 then
+			-- Also when nobody saw them come down
+			if flying then flying = false; for _, s in stones do put(s.p, cfn(peak)) end end
+			return
+		end
+		flying = true
 		if not blown then blown = true; burst:Emit(Quality.n(12)) end
 		for _, s in stones do
 			local u = k - 0.7 - s.late
