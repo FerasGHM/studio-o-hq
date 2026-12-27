@@ -49,7 +49,27 @@ for _, plain in World.new({}).client.load("shared/content/Arenas") do
 			moved = math.max(moved, n)
 			return real(self, parts, places, mode)
 		end
+		-- A round that ends early leaves nothing hanging over the ring that moved a moment ago.
 		Life.all = true
+		local hangs
+		for round = 1, 3 do
+			local was = {}
+			Life.tell("round", { round = round })
+			w.run(3)
+			for _, d in w.workspace:GetDescendants() do if d:IsA("BasePart") and d.ClassName ~= "Terrain" then was[d] = d.CFrame end end
+			w.run(6)
+			local moving = {}
+			for d, cf in was do if d.CFrame ~= cf then moving[d] = true end end
+			Life.tell("round", { round = round + 1 })
+			w.run(3)
+			for d in moving do was[d] = d.CFrame end
+			w.run(1)
+			for d in moving do
+				local at = d.Position
+				if d.CFrame == was[d] and d.Transparency < 1 and at.Y > 1 and math.sqrt(at.X ^ 2 + at.Z ^ 2) < ring then hangs = tostring(at) .. " size " .. tostring(d.Size) .. ", round " .. round end
+			end
+		end
+		C.that(name .. ": nothing hangs in the air after a round", hangs == nil, hangs)
 		for round = 1, 4 do
 			Life.tell("round", { round = round })
 			for k, what in { "heavy", "ult", "ko", "ko", "end" } do

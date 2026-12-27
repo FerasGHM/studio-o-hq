@@ -112,18 +112,22 @@ local function volcano(f: Instance, o: Vector3)
 		local size = rng:NextNumber(2, 4.5)
 		stones[i] = { p = part(f, Vector3.one * size, CFrame.new(peak), rgb(255, 150, 60), M.Neon, BALL), v = out.LookVector * rng:NextNumber(14, 34) + Vector3.new(0, rng:NextNumber(38, 60), 0), late = i * 0.12 }
 	end
-	local EVERY, blown = 27, -1
+	local EVERY, blown, flying = 27, -1, false
 	Life.move(peak + Vector3.new(0, 60, 0), 90, function(t, put)
 		local n, k = t // EVERY, t % EVERY
 		local swell = math.max(0, 1 - math.abs(k - 1.4) / 2.6) -- the mouth glows brighter before it throws
 		heart.Size = Vector3.one * (20 + swell * 9 + math.sin(t * 1.7) * 0.8)
 		if k > 1.2 and k < 6.5 then
+			flying = true
 			if blown ~= n then blown = n; burst:Emit(Quality.n(26)) end
 			for _, s in stones do
 				local u = k - 1.2 - s.late
 				local y = s.v.Y * u - 17 * u * u
 				put(s.p, CFrame.new(if u > 0 and y > -TALL * 0.8 then peak + Vector3.new(s.v.X * u, TALL + y, s.v.Z * u) else peak))
 			end
+		elseif flying then -- also when nobody saw them come down
+			flying = false
+			for _, s in stones do put(s.p, CFrame.new(peak)) end
 		end
 	end)
 end
