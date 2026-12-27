@@ -46,12 +46,11 @@ if Flags.modes.guardian then station("guardian", W.guardian, 0, 78, 13, 32, "gua
 -- The stage in front of the Great Bell: what is new in the shop, each worn by a figure on its own round stand.
 -- `reach` is how close a player has to come to one of them.
 Layout.STAGE = { z = 26, wide = 18, floor = 1.6, stand = 3.4, across = 8, reach = 11 }
--- The top of stand n of `count`, looking at the players who arrive.
-function Layout.figure(n: number, count: number): CFrame
-	local S = Layout.STAGE
-	local x = (n - (count + 1) / 2) * 9
-	local at = Vector3.new(x, S.stand, S.z + 9 - x * x / 34)
-	return CFrame.lookAt(at, at + Vector3.new(-x * 0.012, 0, 1))
+Layout.STANDS = 4
+-- The middle of stand n: x and z. On the client, Plaza.stand(n) is its top, looking at the players who arrive.
+function Layout.stand(n: number): (number, number)
+	local x = (n - (Layout.STANDS + 1) / 2) * 9
+	return x, Layout.STAGE.z + 9 - x * x / 34
 end
 for _, e in { "Fire", "Air", "Water", "Earth" } do
 	local t = Layout.Temples[e]
@@ -103,11 +102,10 @@ function Layout.padAt(x: number, z: number): (Pad?, number)
 end
 
 -- Where a player arrives: on the path from the south, the pads on both sides and the stage straight ahead.
--- Never two players on one spot.
-function Layout.arrive(userId: number): CFrame
+-- Never two players on one spot. x and z; they look north.
+function Layout.arrive(userId: number): (number, number)
 	local n = userId % 12
-	local at = Vector3.new((n % 6 - 2.5) * 2.2, 3.4, 64 + n // 6 * 4)
-	return CFrame.lookAt(at, at - Vector3.zAxis)
+	return (n % 6 - 2.5) * 2.2, 64 + n // 6 * 4
 end
 
 -- The empty Event Ground, beyond the plaza wall. Not built in the first version.

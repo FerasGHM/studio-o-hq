@@ -187,22 +187,25 @@ queue:Fire("found", { mode = "duel" }); w3.pass(0.5)
 C.that("found: nothing left to press", not w3.seen(w3.find("Play")) and w3.seen(w3.find("Status")))
 -- The stage: one button for the thing the player stands before, and the shop opens on it.
 do
-	local w4 = World.new(R, { touch = true, save = function(p) Saves.middle(p); p.settings.guided = true end })
+	local w4 = World.new(R, { touch = true, testing = true, save = function(p) Saves.middle(p); p.settings.guided = true end })
 	w4.start(); w4.pass(3); w4.load("client/lobby/Home").hush()
-	local Layout, list = w4.load("shared/lobby/Layout"), w4.load("shared/content/Market").featured()
+	local Plaza, list = w4.load("client/lobby/world/Plaza"), w4.load("shared/content/Market").featured(w4.load("client/common/Save").data())
 	local opened, bad = {}, {}
 	w4.load("shared/api/Bus").on("open", function(what, id) table.insert(opened, what .. " " .. tostring(id)) end)
 	local prompt
 	for n, item in list do
-		w4.body.HumanoidRootPart.CFrame = Layout.figure(n, #list) * w4.env.CFrame.new(0, 0, -6)
+		w4.body.HumanoidRootPart.CFrame = Plaza.stand(n) * w4.env.CFrame.new(0, 0, -6)
 		w4.pass(0.5)
 		prompt = w4.find("Prompt")
 		if not w4.seen(prompt) or not string.find(prompt.Text, item.name, 1, true) then table.insert(bad, item.id .. ": " .. prompt.Text) else w4.tap("Prompt") end
-		w4.load("client/lobby/Panel").close()
+		w4.load("client/lobby/Panel").close(); w4.load("client/looks/Tryon").close()
 		if opened[#opened] ~= "shop " .. item.id then table.insert(bad, item.id .. " opened " .. tostring(opened[#opened])) end
 	end
 	C.that("before each figure on the stage: TRY it, and the shop opens on it", #list >= 3 and #bad == 0, table.concat(bad, "; "))
-	w4.body.HumanoidRootPart.CFrame = Layout.arrive(1); w4.pass(0.5)
+	w4.body.HumanoidRootPart.CFrame = Plaza.arrive(1); w4.pass(0.5)
+	local first = #w4.onStage
+	w4.pass(30)
+	C.that("the stage shows other things in turns", first == #list and #w4.onStage >= first + 4 and w4.onStage[first + 1] ~= w4.onStage[1], table.concat(w4.onStage, " "))
 	C.that("at the arrival point nothing asks for a tap", not w4.seen(w4.find("Prompt")))
 end
 C.that("no warnings from the queue", #w3.warnings == 0, w3.warnings[1])

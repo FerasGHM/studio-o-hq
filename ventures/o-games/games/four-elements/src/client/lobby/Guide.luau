@@ -29,13 +29,10 @@ function Guide.third(d: any): string?
 	end
 	return nil
 end
--- Where this player arrives: by their own temple while the mentor waits for them, else beside the Bell.
+-- Where this player arrives: by their own temple while the mentor waits for them, else before the stage and the pads.
 function Guide.spawn(d: any): CFrame
 	if Guide.third(d) then return Plaza.frame(Layout.Temples[d.start].way, 0, 104, Y + 3.2) end
-	-- Around the steps, facing the Battle Gate, never two players on one spot.
-	local a = (Players.LocalPlayer.UserId % 12) / 12 * math.pi * 2
-	local at, w = Vector3.new(math.cos(a) * 25, 3.4, math.sin(a) * 25), Layout.Ways.battle
-	return CFrame.lookAt(at, at + Vector3.new(w.x, 0, w.z))
+	return Plaza.arrive(Players.LocalPlayer.UserId)
 end
 
 -- First the guide, for everyone who has not seen it; then the third skill.

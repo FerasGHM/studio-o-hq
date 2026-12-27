@@ -122,7 +122,7 @@ if (V3.new(p.x, 0, p.z) - V3.new(0, 0, Layout.STAGE.z)).Magnitude < Layout.STAGE
 	C.that("the four boards stand side by side in the first picture", #boards == 4 and #behind == 0, table.concat(behind, "; "))
 	local lost = {}
 	for i = 1, 4 do
-		local what = clear(line(w.load("shared/lobby/Layout").figure(i, 4).Position + V3.new(0, 3, 0)), 0.05, false)
+		local what = clear(line(w.load("client/lobby/world/Plaza").stand(i).Position + V3.new(0, 3, 0)), 0.05, false)
 		if what then table.insert(lost, i .. " (" .. what .. ")") end
 	end
 	C.that("everything on the stage is seen on arrival", #lost == 0, table.concat(lost, "; "))

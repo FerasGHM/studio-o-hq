@@ -3,13 +3,12 @@
 -- the Guardian Gate stand only while their switch is on. Where things stand is in shared/lobby/Layout.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Flags = require(Shared.content.Flags)
-local Market = require(Shared.content.Market)
 local Layout = require(Shared.lobby.Layout)
 local Kit = require(script.Parent.Kit)
 local Plaza = {}
 local M, C = Enum.Material, Color3.fromRGB
 local V = Vector3.new
-local PALE, STONE, DARK, GOLD, WOOD = C(230, 212, 182), C(190, 168, 140), C(150, 134, 118), C(232, 178, 82), C(126, 84, 58)
+local PALE, STONE, GOLD, WOOD = C(230, 212, 182), C(190, 168, 140), C(232, 178, 82), C(126, 84, 58)
 local TINT: { [string]: Color3 } = { Fire = C(255, 118, 52), Water = C(62, 178, 236), Earth = C(134, 186, 84), Air = C(214, 240, 250) }
 Plaza.TINT, Plaza.GOLD = TINT, GOLD
 local ORDER = { "Fire", "Air", "Water", "Earth" }
@@ -19,6 +18,16 @@ function Plaza.frame(w: Layout.Way, side: number, out: number, y: number?): CFra
 	local x, z = Layout.at(w, side, out)
 	local at = V(x, y or 0, z)
 	return CFrame.lookAt(at, at + V(w.x, 0, w.z))
+end
+-- The top of stand n on the stage, looking at the players who arrive.
+function Plaza.stand(n: number): CFrame
+	local x, z = Layout.stand(n)
+	local at = V(x, Layout.STAGE.stand, z)
+	return CFrame.lookAt(at, at + V(-x * 0.012, 0, 1))
+end
+function Plaza.arrive(userId: number): CFrame
+	local x, z = Layout.arrive(userId)
+	return CFrame.lookAt(V(x, 3.4, z), V(x, 3.4, z - 1))
 end
 local ORIGIN = CFrame.new()
 
@@ -153,7 +162,6 @@ end
 
 local MODE: { [string]: Color3 } = { duel = C(236, 74, 66), ["2v2"] = C(58, 132, 240), ["3v3"] = C(76, 186, 92), brawl = C(255, 158, 44) }
 Plaza.MODE = MODE
-Plaza.STANDS = #Market.featured()
 local NIGHT = C(58, 48, 70)
 
 -- The pads: a carpet in the colour of each way to fight, its pads on it, and one tall frame for its sign.
@@ -208,17 +216,17 @@ local function stage(k: Kit.Kit)
 	end
 	Kit.pillar(k, f, 0, 0, 0, S.wide - 0.8, S.floor + 0.04, C(74, 34, 52), M.Fabric, { shadow = false })
 	-- The fan: ribs from one point, closed by a gold rim.
-	local n, hub = 13, 1.6
-	for i = 1, n do
-		local a = (i - (n + 1) / 2) / n * math.pi * 0.98
+	local ribs, hub = 13, 1.6
+	for i = 1, ribs do
+		local a = (i - (ribs + 1) / 2) / ribs * math.pi * 0.98
 		local rib = f * CFrame.new(0, S.floor + hub, -4.6 - (i % 2) * 0.25) * CFrame.Angles(0, 0, a)
 		Kit.box(k, rib, 0, 1.5, 0, 3.75, 14, 0.3, if i % 2 == 0 then plum else red, M.Fabric, { solid = false })
 		Kit.box(k, rib, 0, 0, -0.3, 0.35, 16.2, 0.3, GOLD, M.Metal, { solid = false, d = 2, shadow = false })
 		Kit.box(k, rib, 0, 15.3, 0, 4, 0.7, 0.8, GOLD, M.Metal, { solid = false })
 	end
 	-- One stand for each thing on show; client/lobby/Stage takes as many as it needs.
-	for n = 1, Plaza.STANDS do
-		local at = Layout.figure(n, Plaza.STANDS)
+	for n = 1, Layout.STANDS do
+		local at = Plaza.stand(n)
 		Kit.pillar(k, at, 0, S.floor - S.stand, 0, S.across / 2 + 0.3, S.stand - S.floor - 0.3, STONE, M.Marble)
 		Kit.pillar(k, at, 0, -0.5, 0, S.across / 2, 0.5, GOLD, M.Metal)
 		Kit.pillar(k, at, 0, -0.1, 0, S.across / 2 - 0.5, 0.12, C(255, 226, 160), M.Neon, { shadow = false })
