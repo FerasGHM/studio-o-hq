@@ -47,4 +47,8 @@ return {
 	RockBalance = 3753671421,
 	SaluteToTheSun = 3753671464,
 	Embers = 3753671490,
+	Droplets = 3753674848,
+	Pebbles = 3753674875,
+	Feathers = 3753674915,
+	Sparks = 3753674947,
 } :: { [string]: number }
