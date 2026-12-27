@@ -7,7 +7,8 @@ local StarterGui = game:GetService("StarterGui")
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
 local Shared = ReplicatedStorage.Shared
-local Client = script.Parent:FindFirstChild("Client") or script.Parent.Parent.Parent.client -- Studio, or check.luau
+-- In Studio the folder may load after this script; check.luau keeps it elsewhere.
+local Client = if script.Parent.Parent == player then script.Parent:WaitForChild("Client") else script.Parent.Parent.Parent.client
 local Arenas = require(Shared.content.Arenas)
 local Moves = require(Shared.rules.Moves)
 local Net = require(Shared.api.Net)
@@ -181,5 +182,6 @@ RunService:BindToRenderStep("ReelLens", Enum.RenderPriority.Camera.Value + 6, fu
 	cam.FieldOfView = math.clamp(math.deg(2 * math.atan(math.tan(math.rad(cam.FieldOfView) / 2) * (if own then 1.12 else WIDE))), 30, 100)
 end)
 
+Life.all = true -- the whole arena keeps moving, also behind the camera
 Life.start()
 FightClient.start(function() end)

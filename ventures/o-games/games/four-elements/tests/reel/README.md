@@ -16,3 +16,5 @@ What is filmed stands in `takes.luau`: the 12 ultimates, two duels that end in a
 The sound is made afterwards, because the game's sounds and songs may only be used inside Roblox.
 
 `lune run tests/reel/check.luau duel` plays takes without Studio and says which moves landed and how much of the time both fighters are in the picture.
+
+`tools/reel/edit.py` joins the best pieces of several takes into one video; `tools/reel/edits-2026-12-27.json` is the list used for the first nine.
