@@ -2,6 +2,7 @@
 -- The save requests every place answers: first element, buying with Essence, building sets, settings.
 -- Owner: economy (stream 2).
 local Shared = game:GetService("ReplicatedStorage").Shared
+local Text = require(Shared.api.Text)
 local Economy = require(Shared.economy.Economy)
 local Profile = require(Shared.economy.Profile)
 local Actions = require(script.Parent.Actions)
@@ -40,6 +41,12 @@ function Saves.start(inFight: (Player) -> boolean)
 	Actions.on("testSave", function(p, slot, set)
 		if not inFight(p) and Data.get(p) then Data.change(p, function(d) return Profile.testSave(d, slot, set) end) end
 		return Data.view(p)
+	end)
+	Actions.on("startOver", function(p)
+		if inFight(p) or not Data.startOver(p) then return false end
+		-- Out and in again: everything in this place still knows the old player.
+		p:Kick(Text.get("platform.startedOver"))
+		return true
 	end)
 	Actions.on("setting", function(p, key, value)
 		if SETTINGS[key] ~= type(value) or not Data.get(p) then return false end

@@ -49,7 +49,7 @@ Acts.All = A
 ---------------------------------------------------------------- AIR: Gust Palm
 -- Coils until the back almost faces the enemy, then the whole body unwinds into one palm.
 A.GustPalm = {
-	stop = 0.1, foe = "GustFold", melt = 0.62, over = 0.45,
+	stop = 0.18, foe = "GustFold", melt = 0.62, over = 0.45,
 	keys = {
 		T(-0.55, "out", { 4, -96, -8, 0, 0, 0.7 }, { -26, -46, 6 }, { -44, 26, 122, 0, -80 }, { 104, -22, 16, 0, -40 }, { 2, 26, 74 }, { 64, 14, 104 }, { 6, 20 }),
 		T(-0.2, "io", { 2, -112, -11, 0, 0, 0.9 }, { -32, -54, 8 }, { -56, 24, 134, 0, -86 }, { 112, -30, 10, 0, -50 }, { 6, 28, 88 }, { 70, 16, 116 }, { 8, 24 }),
