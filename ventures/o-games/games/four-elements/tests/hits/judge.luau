@@ -4,6 +4,7 @@
 -- `placed` = the test itself puts bodies in place; the second after that is not judged.
 --   local j = Judge.new(s, placed?)   ... s.run(60) ...   j.verdict() -> { faults, counts }
 local Expect = require("./expect")
+local Lens = require("./lens")
 local Judge = {}
 local G = Expect.GRAVITY
 
@@ -40,11 +41,12 @@ function Judge.new(s, placed)
 			local asked = "?"
 			for _, name in { "launch", "contact", "wide", "orbit", "whip", "finish", "coil", "face", "thrown" } do
 				local fn = Director[name]
-				Director[name] = function(...) asked = name; fn(...); asked = "?" end
+				Director[name] = function(...) asked, scr.face = name, if name == "face" then { ... } else nil; fn(...); asked = "?" end
 			end
 			local play = Director.play
 			Director.play = function(path, time, rank, ...)
 				local mine = { name = if asked ~= "?" then asked elseif scr.now and string.find(scr.now, "^cine") then "scene" else "picture of a move", t = seat.world.t, time = time, rank = rank, event = scr.now }
+				if asked == "face" then mine.face, mine.insert = table.find(seat.models, scr.face[1]), scr.face[4] end
 				local wrapped = function(...) mine.seen = seat.world.t; return path(...) end
 				play(wrapped, time, rank, ...)
 				table.insert(scr.shots, mine)
@@ -114,6 +116,14 @@ function Judge.new(s, placed)
 			local cf = root.CFrame
 			local hip, waist = m.LowerTorso.Root, m.UpperTorso.Waist
 			local body = cf * hip.Transform
+			if hip:IsA("AnimationConstraint") and hip.Attachment0 then -- drawn away from its place for this picture
+				local a = hip.Attachment0.CFrame
+				scr.rest = scr.rest or {}
+				local rest = scr.rest[m] or { a = a }
+				if rest.last == a then rest.a = a end -- it is moved for one picture at most, so what stays is its place
+				rest.last, scr.rest[m] = a, rest
+				body = cf * (a * rest.a:Inverse()) * hip.Transform
+			end
 			local chest = body * waist.Transform.Rotation
 			local up, look = chest.UpVector, chest.LookVector
 			local clip, p = seat.Anim.doing(m)
@@ -124,8 +134,12 @@ function Judge.new(s, placed)
 		local cam = w.workspace.CurrentCamera
 		local cf = cam.CFrame
 		local newest = nil
-		for n = #scr.shots, math.max(1, #scr.shots - 4), -1 do if scr.shots[n].seen and w.t - scr.shots[n].seen < 0.02 then newest = scr.shots[n]; break end end
+		for n = #scr.shots, math.max(1, #scr.shots - 4), -1 do if scr.shots[n].seen and scr.shots[n].seen >= math.min(w.t - 0.02, scr.drawnAt or 0) then newest = scr.shots[n]; break end end
 		row.cam = { foe = scr.foe, at = table.find(seat.models, scr.foe), x = cf.X, y = cf.Y, z = cf.Z, lx = cf.LookVector.X, ly = cf.LookVector.Y, lz = cf.LookVector.Z, fov = cam.FieldOfView, shot = newest }
+		scr.drawnAt = w.t
+		if newest then
+			row.cam.full, row.cam.whose, row.cam.hidden = Lens.look(cf, cam.FieldOfView, seat.models, newest.face and w.t - newest.t < newest.insert and newest.face)
+		end
 		table.insert(scr.frames, row)
 	end
 
@@ -492,6 +506,20 @@ function Judge.new(s, placed)
 			if out(me) then count("lost me " .. key) end
 			if out(foe) then count("lost foe " .. key) end
 		end
+		-- A special shot shows something: not the inside of an arm, and a face that is not behind somebody.
+		local since, told = {}, {}
+		for _, f in frames do
+			local c = f.cam
+			for code, on in { ["a body fills the picture"] = (c.full or 0) >= 0.5, ["the face is hidden"] = c.hidden ~= nil } do
+				since[code] = if on then since[code] or f.t else nil
+				if c.shot and on and f.t - since[code] > 0.12 and told[code] ~= c.shot then
+					told[code] = c.shot
+					local own = c.shot.face and (c.hidden or c.whose) == c.shot.face
+					fault(code, c.shot.name .. (if c.shot.face then if own then ", by their own arm" else ", by someone else" else ""), f.t, string.format("%.0f%%, %s, screen of %d", (c.full or 0) * 100, tostring(c.shot.event), seat.id))
+				end
+			end
+			if c.shot and c.shot.face then count("face pictures"); if c.hidden then count("face pictures hidden") end end
+		end
 		-- The opponent the view faces must not flip there and back.
 		local past = {}
 		for _, f in frames do
@@ -534,7 +562,9 @@ function Judge.new(s, placed)
 				if b.shot and a.shot and a.shot ~= b.shot then why = b.shot.name .. " replaces " .. a.shot.name
 				elseif b.shot and b.shot == a.shot then why = "inside " .. b.shot.name .. (if t - b.shot.t > b.shot.time then ", going home" else "")
 				elseif b.shot then why = b.shot.name .. " begins" else why = if a.foe ~= b.foe or frames[math.max(1, k - 8)].cam.foe ~= b.foe then "fight view, new opponent faced" else "fight view" end
-				local meant = b.shot and (b.shot.name == "face" or b.shot.name == "thrown" or b.shot.name == "scene" or b.shot.name == "picture of a move")
+				local p, q = frames[k - 1].bodies[seat.id], frames[k].bodies[seat.id]
+				if not b.shot and (p.rx - q.rx) ^ 2 + (p.rz - q.rz) ^ 2 > 400 then why = "back from a knockout" end
+				local meant = why == "back from a knockout" or b.shot and (b.shot.name == "face" or b.shot.name == "thrown" or b.shot.name == "scene" or b.shot.name == "picture of a move")
 				fault(if meant then "camera cuts on purpose" else "camera leaps", why, t, string.format("%.1f studs and %.0f degrees in one picture, screen of %d, %s", d, w, seat.id, tostring(b.shot and b.shot.event)))
 			end
 			-- There and back: the view swings away and returns within 0.7 s.

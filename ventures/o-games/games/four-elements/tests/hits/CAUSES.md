@@ -87,3 +87,22 @@ last-teleports.diff over 200 fights with the seeds of 7428a39: moves without a p
 moments in 200 fights: 4 of them the own body put back after a knockout, the rest a body that turns round (escape, first
 strike, end of an ultimate) in the very picture in which it is still drawn beside its real place. Whether real Roblox
 shows that turn in the same order is to be seen in the Studio recording.
+
+## The first recording in real Roblox (27 December, build 9b9fa31, three players, 0.1 s lag)
+
+Video and list: media/checks/hits on claude/four-elements-hits. No red errors, 55 to 60 pictures a second.
+
+- 786 of the 798 "no reaction" cases are false: Studio's judge was never given the acts, so it did not know the new
+  poses' names. The other 12 are the air forms of Earth's strikes (EarthHammeredAir and so on), also hurt poses. So
+  no blow without a reaction is left in the list; what was cut off in round 6 is unknown.
+- The 17 camera leaps looked at (of 26) are cuts of an ultimate, or a comeback after a knockout.
+- Jumps of a body after a dash are read before the picture's own correction. The judge now reads just after the picture
+  is drawn, with the root attachment's shift.
+
+| # | What a player sees | Cause | State |
+|---|---|---|---|
+| C8 | An ultimate's first close-up shows an arm or a body instead of the face; seen on film in Eye of the Storm (round 5, 20.9 s) and Inferno (round 2, 4.2 s) | `Director.face` stands in one place, whatever is raised or stands in between | proposal clear-close-ups.diff: the lens takes the nearest place from which the face is free |
+| C9 | The view swings 25 to 40 degrees aside and back when some skills begin | `Director.coil` followed the chest, which swings with the wind-up | same diff: it follows where the body stands |
+
+The cloud test missed both because its heads, chests and hands never followed the pose. They do now (screens.luau, with
+the joints worked out in lens.luau), so camera counts from before this change cannot be compared with later ones.

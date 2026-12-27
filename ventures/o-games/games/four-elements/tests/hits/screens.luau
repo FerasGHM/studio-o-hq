@@ -11,6 +11,7 @@
 --   s.watch = { fired = fn(seat, events), drawn = fn(seat), stepped = fn(fight, events), before = fn(fight), put = fn(id) }
 --   s.step()                 one frame everywhere
 local World = require("../match/roblox")
+local Lens = require("./lens")
 local Screens = {}
 local FRAME = 1 / 60
 local BUFFER = 0.06 -- a body that another machine moves is shown this much later still, so that it moves evenly
@@ -191,6 +192,13 @@ function Screens.new(o)
 				end
 			end
 			seat.localHum.WalkSpeed = seat.speed or 16
+			-- Head, chest and limbs stand where the pose has them, as in Roblox: shots and effects ask for them.
+			for _, m in seat.models do
+				local list = {}
+				Lens.boxes(m, list, nil, not seat.Director.busy())
+				local back = m.HumanoidRootPart.CFrame:Inverse()
+				for _, b in list do w.raw(m[b.part]).offset = back * b.cf * CF.new(b.mid) end
+			end
 		end)
 		w.client.env.game:GetService("RunService"):BindToRenderStep("Watch", 1e6, function() if s.watch.drawn then s.watch.drawn(seat) end end)
 		local E = w.roblox.Enum
