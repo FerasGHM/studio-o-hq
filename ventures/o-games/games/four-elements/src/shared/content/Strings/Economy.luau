@@ -8,7 +8,7 @@ return {
 	refund = "Paid back: you had already bought this", guardianFirst = "Guardian beaten", guardianAgain = "Guardian beaten again",
 	-- Why something cannot be bought (second value of Economy.price and Economy.buy)
 	["why.owned"] = "You own this", ["why.element"] = "Unlock this element first", ["why.fights"] = "Play {n} fights first",
-	["why.poor"] = "Not enough Essence", ["why.unknown"] = "Not for sale", ["why.picks"] = "Choose two different basic skills",
+	["why.poor"] = "You need {n} more Essence", ["why.busy"] = "You cannot buy during a battle", ["why.unknown"] = "Not for sale", ["why.picks"] = "Choose two different basic skills",
 	-- Daily quests
 	["quest.playMode"] = "Play {n} matches of {mode}", ["quest.winMode"] = "Win {n} matches of {mode}", ["quest.brawlKos"] = "Score {n} KOs in Free for All",
 	["quest.landElement"] = "Land {n} {element} skills", ["quest.reactions"] = "Cause {n} arena reactions", ["quest.combo"] = "Land a combo of {n} hits",

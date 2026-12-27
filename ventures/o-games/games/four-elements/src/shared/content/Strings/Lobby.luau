@@ -37,8 +37,7 @@ return {
 	setN = "Set {n}", secondSet = "Second set: {n}", needSkill = "A set needs at least one skill.", ultimate = "Ultimate", skillN = "Skill {n}", empty = "Empty", strikes = "Strikes: {element}", rename = "NEXT NAME",
 	screen_test = "Tap your powers", testOpen = "ALL POWERS", testOff = "BACK TO MY OWN", startOver = "START OVER", startOverSure = "ERASE ALL? TAP AGAIN",
 	job_Rush = "Rush: gets you close", job_Push = "Push: makes room", job_Pull = "Pull: brings them to you", job_Launch = "Launch: air combos", job_Zone = "Range: hits from far", job_Break = "Break: beats a guard", job_Defend = "Defend: stops an attack",
-	elementPickBuy = "Pick 2 of the first 3 skills to start {element} with.", elementReadyBuy = "{element} comes with its strikes and your 2 skills.",
-	pick = "PICK", picked = "PICKED", elementPick = "Pick 2 of the first 3 skills to start {element} with. Or win {element} in the story at {temple}.", elementReady = "{element} comes with its strikes and your 2 skills. It can also be won in the story at {temple}.",
+	elementBuy = "{element} comes with its strikes and 2 of its first 3 skills. You choose them after buying.", elementOrStory = "{element} comes with its strikes and 2 of its first 3 skills. You can also win it in the story at {temple}.",
 
 	-- Story
 	playChapter = "PLAY: {name}", chapterOf = "{temple} {n}", chapters = "{n} of 9 chapters", chapter_Prologue = "Prologue", chapter_Ash1 = "Ash returns", chapter_Ash2 = "Ash again", chapter_Finale1 = "The Hush", chapter_Finale2 = "Your own shadow",

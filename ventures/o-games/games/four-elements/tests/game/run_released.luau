@@ -37,6 +37,27 @@ local function noTesting(where)
 	me:same(#me:shared("economy/Profile").kit(me:save()).sets, #me:save().sets, where .. ": sets to fight with")
 end
 noTesting("first visit")
+-- Someone who used ALL POWERS in the test version: what it left in the save counts for nothing here.
+net:data(who).change(who.p, function(s) s.tester = { on = true, sets = { { skills = { "Quake", "Crescent" }, ult = "Tempest", lead = "Air", name = "" }, { skills = { "EmberRush" }, ult = "Inferno", lead = "Fire", name = "" } } } end)
+net:run(0.5)
+noTesting("a former tester")
+me:same(table.concat(me:shared("economy/Profile").kit(me:save()).sets[1].skills, " "), "Geyser TideShell", "a former tester fights with")
+do -- skills and ultimates that are not owned never get into a set, whatever a device sends
+	local own = Life.copy(me:save())
+	for _, set in { { skills = { "EmberRush" }, ult = "Abyss", lead = "Fire" }, { skills = { "Geyser", "Quake" }, ult = "Abyss", lead = "Water" }, { skills = { "Geyser", "TideWhip" }, ult = "Abyss", lead = "Water" }, { skills = { "Geyser" }, ult = "Tempest", lead = "Water" } } do me:direct("setSave", 1, set) end
+	me:check(me:direct("claim", "Fire", { "EmberRush", "Backdraft" }) == false, "skills of an element that is not owned were claimed")
+	me:check(Life.diff(own, me:save()) == nil, "a set took something not owned: " .. tostring(Life.diff(own, me:save())))
+end
+-- With 150 Essence, by hand: every button says what is missing.
+me:open(); me:altar("Fire"); me:tap("BuyElement")
+me:check(me:sees("You need 2,350 more Essence"), "an element that is too dear says nothing")
+me:tap("Tab_Water"); me:inside("Undertow", "Buy")
+me:check(me:sees("You need 650 more Essence"), "a skill that is too dear says nothing")
+me:inside("GreatWave", "Buy")
+me:check(me:sees("You need 250 more Essence"), "an ultimate that is too dear says nothing")
+me:open("Menu", "Door_sets", "Slot2")
+me:check(me:sees("You need 2,850 more Essence"), "the second set that is too dear says nothing")
+me:open()
 me:buy("skill:TideWhip", 150)
 me:sound("the third skill")
 

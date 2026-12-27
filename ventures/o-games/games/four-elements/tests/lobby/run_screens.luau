@@ -110,6 +110,34 @@ w4.tap("Keep")
 C.that("not before two are chosen", w4.called.claim == nil)
 w4.tap("FlareBurst"); w4.tap("Backdraft"); w4.tap("Keep"); w4.pass(0.3)
 C.that("the choice is kept and the window goes", w4.called.claim == 1 and w4.save.skills.FlareBurst and w4.save.skills.Backdraft and not w4.save.skills.EmberRush and w4.load("client/lobby/Panel").now() == nil)
+
+-- Buying with real taps: an element without choosing anything first, and every refusal says why.
+do
+	local b = World.new(R, { touch = true, save = function(p) p.essence = 2499 end })
+	b.start(); b.pass(3)
+	local Panel = b.load("client/lobby/Panel")
+	local function says(t) return string.find(texts(b.gui.Panel), t, 1, true) ~= nil end
+	b.load("shared/api/Bus").fire("open", "skills", "Air"); b.pass(0.2)
+	C.that("nothing to pick on an element that is not owned", b.find("Pick") == nil and b.find("BuyElement") ~= nil)
+	b.tap("BuyElement"); b.pass(0.1)
+	C.that("too little: says how much is missing", b.called.buy == nil and says("You need 1 more Essence"), texts(b.gui.Panel))
+	b.save.essence = 5000; b.load("client/common/Save").call("hello"); b.pass(0.1)
+	b.tap("BuyElement"); b.pass(0.1); b.save.essence = 100; b.tap("BuyElement"); b.pass(0.1)
+	C.that("the server refuses: says why", b.called.buy == 1 and says("You need 2,400 more Essence"), texts(b.gui.Panel))
+	b.save.essence = 5000; b.load("client/common/Save").call("hello"); b.pass(0.1)
+	local real = b.answers.buy
+	b.answers.buy = function() return false end
+	b.tap("BuyElement"); b.pass(0.1); b.tap("BuyElement"); b.pass(0.1)
+	C.that("no answer: says so", says("did not work"), texts(b.gui.Panel))
+	b.answers.buy = real
+	b.tap("BuyElement"); b.pass(0.1); b.tap("BuyElement"); b.pass(0.2)
+	C.that("bought: the choice of two skills opens", b.save.essence == 2500 and table.find(b.save.elements, "Air") ~= nil and Panel.now() == "pick", Panel.now())
+	b.tap("Deflect"); b.tap("GustPalm"); b.tap("Keep"); b.pass(0.3)
+	C.that("the two are kept, and the skills are back", b.save.skills.Deflect and b.save.skills.GustPalm and Panel.now() == "skills" and b.find("BuyElement") == nil, Panel.now())
+	b.tap("Tab_Water"); b.pass(0.1)
+	C.that("the next element says which battles are missing", string.find(b.find("BuyElement").Text, "15") ~= nil, b.find("BuyElement").Text)
+	C.that("no warnings from buying", #b.warnings == 0, b.warnings[1])
+end
 C.that("no warnings from the choice", #w4.warnings == 0, w4.warnings[1])
 
 -- The private test version: one button, everything open, nothing owned by it.

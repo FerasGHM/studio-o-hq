@@ -161,8 +161,8 @@ function DO.buy(self, item, picks)
 	self:open()
 	self:altar(e)
 	if kind == "element" then
-		for _, p in picks do self:inside(p, "Pick") end
-		return self:tap("BuyElement") and self:tap("BuyElement")
+		self:check(self:find("Pick") == nil, "skills to pick before " .. id .. " is owned")
+		return self:tap("BuyElement") and self:tap("BuyElement") and DO.claim(self, id, picks)
 	end
 	return self:inside(id, "Buy") and self:inside(id, "Buy")
 end

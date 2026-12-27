@@ -6,6 +6,7 @@ local Text = require(Shared.api.Text)
 local Economy = require(Shared.economy.Economy)
 local Profile = require(Shared.economy.Profile)
 local Pay = require(Shared.content.Pay)
+local Picks = require(Shared.story.Picks)
 local Actions = require(script.Parent.Actions)
 local Config = require(script.Parent.Config)
 local Data = require(script.Parent.Data)
@@ -27,11 +28,21 @@ function Saves.start(inFight: (Player) -> boolean)
 		return Data.view(p)
 	end)
 	Actions.on("buy", function(p, item, picks)
-		local d = Data.get(p)
-		if d and not inFight(p) then
-			if Data.change(p, function(save) return Economy.buy(save, item, os.time(), picks) end) then Data.saveSoon(p) end
+		local good, why = false, "busy" :: string?
+		if Data.get(p) and not inFight(p) then
+			-- An element without a choice of skills comes with its first two, and the choice stays open ("claim").
+			local kind, id = Economy.split(item)
+			local later = kind == "element" and (picks == nil or #picks == 0)
+			good, why = Data.change(p, function(save)
+				local bought, no = Economy.buy(save, item, os.time(), if later then nil else picks)
+				if bought and later then Picks.offer(save, id) end
+				return bought, no
+			end)
+			if good then Data.saveSoon(p) end
 		end
-		return Data.view(p)
+		local view = Data.view(p)
+		if not good then view.why = why end
+		return view
 	end)
 	Actions.on("setSave", function(p, slot, set)
 		if not inFight(p) and Data.get(p) then Data.change(p, function(d) return Economy.saveSet(d, slot, set) end) end

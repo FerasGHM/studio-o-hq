@@ -16,7 +16,6 @@ Screen.ELEMENTS = { "Fire", "Water", "Earth", "Air" }
 Screen.try = function(_id: string) end -- set by Nav: walks the player to the practice ring with this move
 local tab: string? = nil
 local shown: any = nil
-local picks: { string } = {}
 
 -- One skill or ultimate, the same in this screen and in the first five minutes.
 function Screen.face(c: Instance, it: any)
@@ -41,20 +40,18 @@ end
 
 function Screen.draw(body: Frame, args: any)
 	local d = Save.data()
-	if args ~= shown then shown = args; if args then tab = args end; picks = {} end
+	if args ~= shown then shown = args; if args then tab = args end end
 	local e = tab or d.start
 	local tabs = Panel.row(body, 54, 10)
 	for i, x in Screen.ELEMENTS do
-		local b = Panel.button(tabs, x, Ui.TINT[x], 150, 54, function() tab = x; picks = {}; Panel.redraw() end, x ~= e)
+		local b = Panel.button(tabs, x, Ui.TINT[x], 150, 54, function() tab = x; Panel.redraw() end, x ~= e)
 		b.Name, b.LayoutOrder = "Tab_" .. x, i
 	end
 	local owned = table.find(d.elements, e) ~= nil
-	local basics = List.of("skill", e, "basic")
 	if not owned then
-		local ready = #picks == 2
 		local box = Panel.row(body, 54, 10, { Position = UDim2.fromOffset(660, 0), Size = UDim2.fromOffset(288, 54) })
-		Panel.buy(box, "element:" .. e, Ui.GOLD, 280, 54, picks).Name = "BuyElement"
-		Panel.words(body, say(if Flags.modes.story then (if ready then "elementReady" else "elementPick") else (if ready then "elementReadyBuy" else "elementPickBuy"), { element = e, temple = Layout.Temples[e].name }), 17, Ui.MUTE, { Position = UDim2.fromOffset(0, 62), Size = UDim2.new(1, 0, 0, 24) })
+		Panel.buy(box, "element:" .. e, Ui.GOLD, 280, 54, function() Panel.open("pick") end).Name = "BuyElement" -- then: which two skills to keep
+		Panel.words(body, say(if Flags.modes.story then "elementOrStory" else "elementBuy", { element = e, temple = Layout.Temples[e].name }), 17, Ui.MUTE, { Position = UDim2.fromOffset(0, 62), Size = UDim2.new(1, 0, 0, 24) })
 	end
 	local top = if owned then 66 else 94
 	local grid = Panel.scroll(body, UDim2.fromOffset(227, if owned then 199 else 185), 9, { Position = UDim2.fromOffset(0, top), Size = UDim2.new(1, 6, 1, -top) })
@@ -62,8 +59,7 @@ function Screen.draw(body: Frame, args: any)
 	local function item(it: any, id: string)
 		n += 1
 		local have = Economy.owns(d, id)
-		local picked = table.find(picks, it.id) ~= nil
-		local c = Panel.card(grid, Ui.TINT[e], have or picked)
+		local c = Panel.card(grid, Ui.TINT[e], have)
 		c.Name, c.LayoutOrder = it.id, n
 		Screen.face(c, it)
 		local foot = Panel.row(c, 50, 8, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -10), Size = UDim2.new(1, -24, 0, 50) })
@@ -72,16 +68,7 @@ function Screen.draw(body: Frame, args: any)
 		if have then
 			Ui.text(foot, say("yours"), 18, { TextColor3 = Ui.TINT[e], Size = UDim2.fromOffset(130, 50) })
 		elseif owned then
-			Panel.buy(foot, id, Ui.GOLD, 131, 50, nil, function() Screen.take(it) end).Name = "Buy"
-		elseif table.find(basics, it.id) then
-			Panel.button(foot, say(if picked then "picked" else "pick"), Ui.TINT[e], 131, 50, function()
-				local at = table.find(picks, it.id)
-				if at then table.remove(picks, at) else
-					if #picks == 2 then table.remove(picks, 1) end
-					table.insert(picks, it.id)
-				end
-				Panel.redraw()
-			end, not picked).Name = "Pick"
+			Panel.buy(foot, id, Ui.GOLD, 131, 50, function() Screen.take(it) end).Name = "Buy"
 		end
 	end
 	for _, s in List.List do if s.element == e then item(s, "skill:" .. s.id) end end

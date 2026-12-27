@@ -37,7 +37,7 @@ export type Profile = {
 	tester: { on: boolean, sets: { Set } }?, -- free sets of the private test version; ignored everywhere else (content/Testing)
 }
 -- What the owning client is sent. Never contains receipts, skill numbers or quits. data.botLevel = the level suggested in Versus PC.
-export type View = { data: { [string]: any }?, choose: boolean?, unsaved: boolean }
+export type View = { data: { [string]: any }?, choose: boolean?, unsaved: boolean, why: string? } -- why = only in the answer to a refused "buy": a word from economy.why
 
 ---------------------------------------------------------------- Items
 -- One id format for everything that can be owned, priced, granted or rewarded:

@@ -115,7 +115,8 @@ function Panel.bar(parent: Instance, share: number, tint: Color3, props: { [stri
 end
 -- Buying asks twice: the first tap turns the button into "Buy for 1,500?".
 local asking: string? = nil
-function Panel.buy(parent: Instance, item: string, tint: Color3, w: number, h: number, picks: { string }?, done: (() -> ())?): TextButton
+local buying = false
+function Panel.buy(parent: Instance, item: string, tint: Color3, w: number, h: number, done: (() -> ())?): TextButton
 	local Economy = require(Shared.economy.Economy)
 	local d = Save.data()
 	local cost, why = Economy.price(d, item)
@@ -128,20 +129,26 @@ function Panel.buy(parent: Instance, item: string, tint: Color3, w: number, h: n
 	local poor = d.essence < cost
 	local sure = asking == item and not poor
 	return Panel.button(parent, if sure then say("sure", { n = Panel.money(cost) }) else say("buy", { n = Panel.money(cost) }), if poor then Ui.MUTE else Ui.GOLD, w, h, function()
+		if buying then return end
+		local function short(): string return Text.get("economy.why.poor", { n = Panel.money(math.max(0, cost - Save.data().essence)) }) end
 		if poor then
-			Panel.tell(Text.get("economy.why.poor"))
+			Panel.tell(short())
 		elseif not sure then
 			asking = item
-			Panel.redraw()
+			Panel.tell(nil)
 		else
-			asking = nil
-			Save.call("buy", item, picks)
-			local new = Save.data()
-			if new and Economy.owns(new, item) then
+			buying = true
+			local res = Save.call("buy", item)
+			buying, asking = false, nil
+			-- It worked, or the player reads why not.
+			if Economy.owns(Save.data(), item) then
 				require(Client.fx.Sfx).play("win")
+				note = nil
 				if done then done() end
-			end
-			Panel.redraw()
+				Panel.redraw()
+			elseif type(res) == "table" and res.why == "poor" then Panel.tell(short())
+			elseif type(res) == "table" and res.why then Panel.tell(Text.get("economy.why." .. res.why, { n = "" }))
+			else Panel.tell(say("tryAgain")) end
 		end
 	end, not sure)
 end

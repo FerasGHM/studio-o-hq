@@ -1,6 +1,6 @@
 --!strict
--- For somebody who won an element in the story and left before choosing two of its three skills: the same
--- choice, offered when they are back in the lobby. Closing it leaves it open for the next visit.
+-- Which two of an element's three basic skills to keep: right after buying it, or back in the lobby for somebody who
+-- won it in the story and left before choosing. Closing it leaves it open for the next visit.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Skills = require(Shared.content.Skills)
 local Picks = require(Shared.story.Picks)
@@ -42,7 +42,7 @@ function Pick.draw(body: Frame)
 		local good = Save.call("claim", e, table.clone(chosen))
 		busy = false
 		-- The new save may arrive a moment after the answer, so the answer decides.
-		if good then Panel.close() else Panel.tell(say("tryAgain")) end
+		if good then Panel.back() else Panel.tell(say("tryAgain")) end
 	end)
 	take.Name, take.AnchorPoint, take.Position, take.TextSize = "Keep", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 330), 25
 end

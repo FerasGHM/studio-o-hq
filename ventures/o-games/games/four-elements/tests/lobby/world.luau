@@ -64,7 +64,14 @@ function World.new(R, o)
 	w.answers = {
 		hello = view,
 		choose = function(e, picks, ult) w.save = w.save or Profile.new(e, picks, ult); return view() end,
-		buy = function(item, picks) Economy.buy(w.save, item, 1000, picks); return view() end,
+		buy = function(item) -- as server/common/Saves does
+			local kind, id = Economy.split(item)
+			local good, why = Economy.buy(w.save, item, 1000)
+			if good and kind == "element" then Picks.offer(w.save, id) end
+			local v = view()
+			if not good then v.why = why end
+			return v
+		end,
 		setSave = function(slot, set) Economy.saveSet(w.save, slot, set); return view() end,
 		test = function(on) Profile.test(w.save, on); return view() end,
 		startOver = function() w.startedOver = (w.startedOver or 0) + 1; return true end,

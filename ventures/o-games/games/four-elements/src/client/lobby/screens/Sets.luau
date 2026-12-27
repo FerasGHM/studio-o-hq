@@ -58,7 +58,7 @@ function Sets.draw(body: Frame)
 			local b = Panel.button(left, Sets.name(d.sets[i], i), if i == slot then Ui.GOLD else Ui.PAPER, 146, 54, function() slot = i; place = nil; tab = nil; Panel.redraw() end, i ~= slot)
 			b.Name, b.Position = "Set" .. i, UDim2.fromOffset((i - 1) * 154, 0)
 		else
-			local b = Panel.buy(left, "slot:2", Ui.GOLD, 146, 54, nil, function() slot = 2; place = nil end)
+			local b = Panel.buy(left, "slot:2", Ui.GOLD, 146, 54, function() slot = 2; place = nil end)
 			b.Name, b.Position, b.TextSize = "Slot2", UDim2.fromOffset(154, 0), 16
 			b.Text = say("secondSet", { n = b.Text })
 			b.TextWrapped = true
