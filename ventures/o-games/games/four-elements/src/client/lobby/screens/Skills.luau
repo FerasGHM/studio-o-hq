@@ -3,6 +3,7 @@
 -- and the element itself when it is not owned yet.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Bus = require(Shared.api.Bus)
+local Flags = require(Shared.content.Flags)
 local List = require(Shared.content.Skills)
 local Layout = require(Shared.lobby.Layout)
 local Economy = require(Shared.economy.Economy)
@@ -53,7 +54,7 @@ function Screen.draw(body: Frame, args: any)
 		local ready = #picks == 2
 		local box = Panel.row(body, 54, 10, { Position = UDim2.fromOffset(660, 0), Size = UDim2.fromOffset(288, 54) })
 		Panel.buy(box, "element:" .. e, Ui.GOLD, 280, 54, picks).Name = "BuyElement"
-		Panel.words(body, say(if ready then "elementReady" else "elementPick", { element = e, temple = Layout.Temples[e].name }), 17, Ui.MUTE, { Position = UDim2.fromOffset(0, 62), Size = UDim2.new(1, 0, 0, 24) })
+		Panel.words(body, say(if Flags.modes.story then (if ready then "elementReady" else "elementPick") else (if ready then "elementReadyBuy" else "elementPickBuy"), { element = e, temple = Layout.Temples[e].name }), 17, Ui.MUTE, { Position = UDim2.fromOffset(0, 62), Size = UDim2.new(1, 0, 0, 24) })
 	end
 	local top = if owned then 66 else 94
 	local grid = Panel.scroll(body, UDim2.fromOffset(227, if owned then 199 else 185), 9, { Position = UDim2.fromOffset(0, top), Size = UDim2.new(1, 6, 1, -top) })

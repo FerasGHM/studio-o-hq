@@ -125,7 +125,7 @@ function World.new(seed: number): Any
 			},
 			ReplicatedStorage = { SetAttribute = function() end },
 			-- Live settings with nothing changed, and the numbers the platform code reads.
-			ConfigService = { GetConfigAsync = function() pause(server, 0.1); return { GetValue = function() return nil end, Refresh = function() end, UpdateAvailable = signal() } end },
+			ConfigService = { GetConfigAsync = function() pause(server, 0.1); return { GetValue = function(_, k) return if k == "modes" then { story = true } else nil end, Refresh = function() end, UpdateAvailable = signal() } end },
 			Stats = { HeartbeatTimeMs = 1 },
 			AssetService = {},
 			AnalyticsService = setmetatable({}, { __index = function() return function() end end }),

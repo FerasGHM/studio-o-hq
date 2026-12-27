@@ -1,9 +1,10 @@
 --!strict
--- Straight after the prologue: the player's mentor walks them to the Altar of Skills in their own temple,
--- where the third basic skill costs exactly what the prologue paid. After that PLAY takes over.
+-- Straight after the prologue, or after the first element when the story is off: the player's mentor walks them to the Altar of Skills in their own temple,
+-- where the third basic skill costs exactly what the player has by then. After that PLAY takes over.
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Bus = require(Shared.api.Bus)
+local Flags = require(Shared.content.Flags)
 local Skills = require(Shared.content.Skills)
 local Economy = require(Shared.economy.Economy)
 local Layout = require(Shared.lobby.Layout)
@@ -21,7 +22,7 @@ local Y = Layout.COURT.floor
 
 -- The third basic skill of the first element, while it is the next thing to do.
 function Guide.third(d: any): string?
-	if not d or d.fights > 0 or not d.story.done.Prologue then return nil end
+	if not d or d.fights > 0 or Flags.modes.story and not d.story.done.Prologue then return nil end
 	for _, id in Skills.of("skill", d.start, "basic") do
 		local cost = Economy.price(d, "skill:" .. id)
 		if cost and d.essence >= cost then return id end

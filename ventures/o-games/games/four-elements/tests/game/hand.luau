@@ -153,7 +153,7 @@ end
 function DO.home(self) return self:tap("Back to the lobby") end
 function DO.buy(self, item, picks)
 	local kind, id = string.match(item, "^(%w+):(.+)$")
-	if kind == "slot" then return self:open("Menu", "Door_sets") and self:tap("BUY 5,000") and self:tap("Sure?") end
+	if kind == "slot" then return self:open("Menu", "Door_sets") and self:tap("BUY 3,000") and self:tap("Sure?") end
 	local e = id
 	for x, list in Life.BASIC do if table.find(list, id) then e = x end end
 	for x, list in Life.ULTS do if table.find(list, id) then e = x end end

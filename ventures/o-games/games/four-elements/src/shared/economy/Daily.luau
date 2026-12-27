@@ -116,7 +116,17 @@ end
 -- roll(n) = a random whole number from 1 to n.
 function Daily.refresh(p: P, now: number, world: World, roll: (number) -> number): boolean
 	local day = Daily.day(now)
-	if day <= p.quests.day then return false end
+	if day <= p.quests.day then
+		-- Today's quest for something that has been switched off since: another battle mode instead.
+		local changed = false
+		for i, q in p.quests.list do
+			if q.paid or not (q.id == "chapter" and not world.on("story") or q.id == "guardian" and not world.on("guardian")) then continue end
+			for _, new in draw(p, day, now, { on = function(m) return m ~= "story" and m ~= "guardian" and world.on(m) end, has = world.has }, roll) do
+				if new.group == q.group then p.quests.list[i] = new; changed = true end
+			end
+		end
+		return changed
+	end
 	local list = draw(p, day, now, world, roll)
 	if #list == 0 then return false end -- every mode is switched off; try again later
 	p.quests = { day = day, list = list }

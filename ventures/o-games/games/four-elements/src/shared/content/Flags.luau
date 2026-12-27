@@ -16,10 +16,14 @@ local Scaling = require("./Guardians/Scaling")
 local Skills = require("./Skills")
 
 local Flags = {
+	-- story, guardian: off in the first version (Feras, 27 December 2026). With both off there is no door, quest or
+	-- first step that leads there; everything they gave can be bought with Essence. The code stays.
+	-- Bring them back here, with a release (and higher content/Prices), not by live settings: a server that has not read
+	-- those yet would swap the day's story quest.
 	-- removal: players who keep sending nonsense or floods are removed. The off switch in case it ever
 	-- hits honest players. removalMoving: the same for impossible movement. Off until honest scores
 	-- have been seen in real Roblox matches; impossible movement gains nothing either way.
-	modes = { pc = true, duel = true, ["2v2"] = true, ["3v3"] = true, brawl = true, story = true, guardian = true, shop = true, removal = true, removalMoving = false },
+	modes = { pc = true, duel = true, ["2v2"] = true, ["3v3"] = true, brawl = true, story = false, guardian = false, shop = true, removal = true, removalMoving = false },
 	numbers = {} :: { [string]: number }, -- the changes in force now
 }
 type Numbers = { [string]: number }

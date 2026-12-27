@@ -7,8 +7,10 @@ local World = require("./world")
 local Saves = require("./saves")
 local SCREENS = { "menu", "more", "play", "versus", "sets", "skills", "story", "guardians", "quests", "profile", "settings", "party", "emotes" }
 
+local STORY = { story = true, guardian = true }
+
 for _, who in { "new", "middle", "all" } do
-	local w = World.new(R, { touch = true, save = Saves[who] })
+	local w = World.new(R, { touch = true, modes = STORY, save = Saves[who] })
 	w.start(); w.pass(3)
 	local Bus, Panel = w.load("shared/api/Bus"), w.load("client/lobby/Panel")
 	local empty, raw = {}, {}
@@ -31,7 +33,7 @@ for _, who in { "new", "middle", "all" } do
 end
 
 -- Three taps from the menu. Each line is the taps after MENU, then what must have happened.
-local w = World.new(R, { touch = true, save = Saves.middle })
+local w = World.new(R, { touch = true, modes = STORY, save = Saves.middle })
 w.start(); w.pass(3)
 local function path(what, taps, good)
 	table.clear(w.called)
@@ -68,6 +70,30 @@ C.that("draws, early exits and older battles are said", string.find(texts(w.gui.
 local fresh = World.new(R, { touch = true, save = Saves.new })
 fresh.start(); fresh.pass(3); fresh.tap("Menu"); fresh.tap("Door_more"); fresh.tap("Door_profile")
 C.that("a new player sees zeros and what to do", fresh.find("Row_duel") == nil and texts(fresh.find("Total_battlesPlayed")) == "0 Battles played" and not string.find(texts(fresh.gui.Panel), "Left early"))
+
+-- As released: nothing on any screen leads to the story or the Guardians, or speaks of them.
+for _, who in { "new", "middle", "all" } do
+	-- The server swaps such quests for others (economy/Daily.refresh).
+	local function save(p)
+		if Saves[who] then Saves[who](p) end
+		for _, q in p.quests.list do if q.id == "chapter" or q.id == "guardian" then q.id = "tryNew" end end
+	end
+	local r = World.new(R, { touch = true, save = save })
+	r.start(); r.pass(3)
+	local found = {}
+	for _, name in SCREENS do
+		if name == "story" or name == "guardians" then continue end
+		r.load("shared/api/Bus").fire("open", name); r.pass(0.2)
+		for _, x in r.gui:GetDescendants() do
+			if x.ClassName ~= "TextLabel" and x.ClassName ~= "TextButton" or not r.seen(x) then continue end
+			local t = string.lower(x.Text)
+			for _, no in { "story", "guardian", "chapter", "prologue", "temple" } do if string.find(t, no, 1, true) then table.insert(found, name .. ": " .. x.Text) end end
+		end
+		r.load("client/lobby/Panel").close()
+	end
+	C.that(who .. ": nothing about the story as released", #found == 0, table.concat(found, "; "))
+	C.that(who .. ": no doors to it", #r.warnings == 0 and r.find("Door_story") == nil and r.find("Open_guardians") == nil, r.warnings[1])
+end
 
 -- Versus PC starts at the level the server suggests.
 local w2 = World.new(R, { touch = true, save = Saves.middle, botLevel = 6 })

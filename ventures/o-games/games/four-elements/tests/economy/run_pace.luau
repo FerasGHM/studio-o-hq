@@ -14,7 +14,8 @@ local Rewards = require("../../src/shared/economy/Rewards")
 local Temples = require("../../src/shared/economy/Temples")
 math.randomseed(5)
 local R = math.random
-local WORLD = { on = function() return true end, has = function() return true end }
+local STORY = true
+local WORLD = { on = function(m) return STORY or m ~= "story" and m ~= "guardian" end, has = function() return true end }
 local MATCH, FIGHT, BRAWL = 4, 1.45, 8.5 -- minutes: a match with its wait, the fighting in it, a Brawl round with its wait
 -- Per minute of fighting at bot level 1 to 8: skills landed, ultimates landed, perfect guards, stops, reactions; best combo of a match
 local DOES = { { 6.1, 0.66, 0.63, 0.18, 7.6, 5.3 }, { 6.8, 0.79, 0.98, 0.24, 8.6, 6 }, { 7.5, 0.88, 1.08, 0.26, 9.2, 6.5 }, { 8, 0.93, 1.22, 0.26, 10.1, 7 }, { 8.3, 0.99, 1.34, 0.28, 10.5, 7.2 }, { 8.2, 0.98, 1.7, 0.3, 11, 7.3 }, { 8.3, 1.02, 1.97, 0.32, 11, 7.5 }, { 8.2, 1.03, 2.22, 0.32, 11.4, 7.7 } }
@@ -156,24 +157,22 @@ local function middle(kind, count, perDay)
 	return out, from
 end
 
-do
-	local at, from = middle("both", 600, 60)
-	local TARGET = { { "third basic", 5, "third basic skill" }, { "second ultimate", 30, "second ultimate" }, { "element2", 120, "second element" }, { "set2", 120, "second set" }, { "element3", 270, "third element" }, { "element4", 450, "fourth element" }, { "story", 480, "story finished" }, { "everything", 1200, "every skill and ultimate" } }
+do -- the first version: battles only
+	STORY = false
+	local at, from = middle("battles", 300, 60)
+	local TARGET = { { "third basic", 5, "third basic skill" }, { "second ultimate", 30, "second ultimate" }, { "element2", 90, "second element" }, { "set2", 190, "second set" }, { "element3", 310, "third element" }, { "element4", 465, "fourth element" }, { "everything", 1200, "every skill and ultimate" } }
 	for _, x in TARGET do
 		local got = at[x[1]] or math.huge
-		-- At 400 Essence the second ultimate cannot take the 30 minutes the plan expects: any mode earns
-		-- that in 12 to 18. Reported to the plan's owner; until then only a late one fails.
-		local early = x[1] == "second ultimate"
+		local early = x[2] <= 30 -- sooner is fine
 		C.that(x[3] .. (if early then " not late" else " on time"), got / x[2] - 1 <= 0.15 and (early or got / x[2] - 1 >= -0.15), string.format("%.1f h, plan %.1f h, %+.0f%%", got / 60, x[2] / 60, (got / x[2] - 1) * 100))
 	end
 	local parts = {}
 	for k, v in from do table.insert(parts, string.format("%s %.0f", string.gsub(k, "economy%.", ""), v)) end
 	table.sort(parts)
 	print("      Essence of one player until everything is owned: " .. table.concat(parts, ", "))
-end
-do
-	local at = middle("battles", 100, 60)
-	print(string.format("      Battles only: second element %.1f h, second set %.1f h, fourth element %.1f h, everything %.1f h", at.element2 / 60, at.set2 / 60, at.element4 / 60, at.everything / 60))
+	STORY = true
+	at = middle("both", 100, 60)
+	print(string.format("      With the story back at these prices: second set %.1f h, fourth element %.1f h, everything %.1f h", at.set2 / 60, at.element4 / 60, at.everything / 60))
 end
 
 -- Essence an hour in each mode, without multipliers
