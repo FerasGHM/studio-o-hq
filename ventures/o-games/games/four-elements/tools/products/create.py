@@ -32,7 +32,7 @@ def call(key, url, fields=None, picture=None):
         parts.append(f'--{mark}\r\nContent-Disposition: form-data; name="imageFile"; filename="{picture.name}"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + picture.read_bytes() + b"\r\n")
         body = b"".join(parts) + f"--{mark}--\r\n".encode()
         headers["Content-Type"] = f"multipart/form-data; boundary={mark}"
-    for wait in (2, 6, 15, None):
+    for wait in (5, 20, 40, 60, None):  # Roblox pauses for a while after about 23 items
         try:
             with urllib.request.urlopen(urllib.request.Request(BASE + url, data=body, headers=headers), timeout=60) as r:
                 return json.loads(r.read() or b"{}")
