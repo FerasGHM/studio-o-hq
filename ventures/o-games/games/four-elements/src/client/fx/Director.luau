@@ -317,9 +317,12 @@ end
 -- Whoever stands between the lens and the face is left out of the close-up, as on a film set: at three studs
 -- there is no place in front of a face that the other body does not fill.
 local aside: { Instance }? = nil
+local off: { Instance } = {} -- what glows or smokes on them: glowing eyes and fire smoke would float there alone
 local function back()
 	for _, d in aside or {} do (d :: any).LocalTransparencyModifier = 0 end
+	for _, d in off do if d.Parent then (d :: any).Enabled = true end end
 	aside = nil
+	table.clear(off)
 end
 local function leaveOut(by: Model, face: Vector3, lens: Vector3)
 	back()
@@ -334,6 +337,10 @@ local function leaveOut(by: Model, face: Vector3, lens: Vector3)
 			if (d:IsA("BasePart") or d:IsA("Decal")) and (d :: any).LocalTransparencyModifier == 0 then
 				(d :: any).LocalTransparencyModifier = 1
 				table.insert(list, d)
+			elseif (d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") or d:IsA("Light") or d:IsA("Highlight") or d:IsA("BillboardGui") or d:IsA("Fire") or d:IsA("Smoke")) and (d :: any).Enabled then
+				(d :: any).Enabled = false
+				if d:IsA("ParticleEmitter") then d:Clear() end
+				table.insert(off, d)
 			end
 		end
 	end
