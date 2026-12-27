@@ -17,7 +17,7 @@ local places = { lobby = 11, match = 22, story = 33 }
 -- One server. `memory` is shared between servers.
 local function server(memory: any, private: string): any
 	local s: any = { teleports = {}, sent = {}, invoke = nil, refuse = 0, saves = {}, warned = {} }
-	local players: any = { PlayerRemoving = signal(), PlayerAdded = signal(), list = {} }
+	local players: any = { MaxPlayers = 30, PlayerRemoving = signal(), PlayerAdded = signal(), list = {} }
 	function players:GetPlayers() return table.clone(self.list) end
 	function players:GetPlayerByUserId(id: number) for _, p in self.list do if p.UserId == id then return p end end return nil end
 	local function map(name: string): any
@@ -54,6 +54,7 @@ local function server(memory: any, private: string): any
 		HttpService = { GenerateGUID = function() memory.guid = (memory.guid or 0) + 1; return "guid-" .. memory.guid end },
 	}
 	local game: any = { JobId = "job-" .. private, PrivateServerId = private, PrivateServerOwnerId = 0, GameId = 1 }
+	function game:BindToClose(fn) s.close = fn end
 	function game:GetService(name: string) return assert(services[name], name) end
 
 	-- Modules by path, with stand-ins for those that need more of Roblox than this test is about.
@@ -156,6 +157,8 @@ do
 	local t = Travel.ticket()
 	C.that("the match server finds its ticket", t ~= nil and t.mode == "duel" and #t.seats == 2 and t.source == "quick")
 	local x, y, z = match.join(101, 1, "lobby-a"), match.join(102, 1, "lobby-b"), match.join(103, 1, "lobby-a")
+	C.that("both lobbies are empty now, so neither is listed", next(memory.lobbies or {}) == nil)
+	memory.lobbies = { ["lobby-a"] = { value = 20 }, ["lobby-b"] = { value = 20 } } -- others have come since
 	C.that("home: everyone to their own lobby, those from one lobby together", Travel.home({ x, y, z }) == true and #match.teleports == 2)
 	local sizes = {}
 	for _, h in match.teleports do sizes[h.options.ServerInstanceId] = #h.players; if h.place ~= 11 then sizes.wrong = true end end
@@ -163,7 +166,23 @@ do
 	match.teleport.TeleportInitFailed:Fire(x, match.results.GameEnded, "gone"); match.teleport.TeleportInitFailed:Fire(z, match.results.GameEnded, "gone")
 	until_(function() return #match.teleports == 3 end)
 	local again = match.teleports[3]
-	C.that("their lobby has closed: together to another one", again ~= nil and #again.players == 2 and again.options.ServerInstanceId == nil and again.place == 11)
+	C.that("their lobby closed at the last moment: together to another one", again ~= nil and #again.players == 2 and again.options.ServerInstanceId == nil and again.place == 11)
+	-- Which lobbies are asked for: only open ones with places left.
+	local function home(line: any, from: { string }): { any }
+		local m = server(memory, id)
+		local list = {}
+		for i, back in from do table.insert(list, m.join(200 + i, 1, back)) end
+		memory.lobbies["lobby-x"] = line
+		m.load("src/server/common/Travel").home(list)
+		return m.teleports
+	end
+	local h = home(nil, { "lobby-x", "lobby-x", "lobby-y" })
+	C.that("closed lobbies are never asked for; their players go on together", #h == 1 and #h[1].players == 3 and h[1].options.ServerInstanceId == nil and h[1].place == 11)
+	h = home({ value = 4 }, { "lobby-x", "lobby-x" })
+	C.that("an open lobby takes both back", #h == 1 and h[1].options.ServerInstanceId == "lobby-x")
+	h = home({ value = 3 }, { "lobby-x", "lobby-x" })
+	C.that("a nearly full one is not asked for", #h == 1 and #h[1].players == 2 and h[1].options.ServerInstanceId == nil)
+	memory.lobbies["lobby-x"] = nil
 end
 -- Roblox refuses
 do
@@ -234,6 +253,26 @@ do -- Brawl server keeps itself listed
 	C.that("closing takes it off the list", memory["brawl:1"][brawl] == nil)
 	Travel.open({ mode = "brawl", seats = {} })
 	C.that("closed Brawls are never listed", next(memory["brawl:1"]) == nil)
+end
+do -- The lobby's own line
+	local c = server(memory, "")
+	c.game.JobId = "lobby-c"
+	c.load("src/server/lobby/queue/Queue").start()
+	local function free(): any local v = memory.lobbies["lobby-c"]; return v and v.value end
+	task.wait(0.2)
+	C.that("an empty lobby is not listed", free() == nil)
+	local x, y = c.join(120), c.join(121)
+	C.that("two people: 28 places free", until_(function() return free() == 28 end))
+	local Travel = c.load("src/server/common/Travel")
+	Travel.send({ x }, "match", { mode = "pc", seats = {} })
+	C.that("one on the way out no longer counts", until_(function() return free() == 29 end))
+	Travel.send({ y }, "match", { mode = "pc", seats = {} })
+	C.that("the last one on the way out: not listed", until_(function() return free() == nil end))
+	c.gone(x); c.gone(y); c.join(122)
+	C.that("someone new: listed again", until_(function() return free() == 29 end))
+	c.close()
+	task.wait(0.2)
+	C.that("closing takes it off the list for good", free() == nil)
 end
 C.that("no unexpected warnings", (function() for _, s in { a, b } do for _, w in s.warned do if not string.match(w, "travel failed") then return false end end end return true end)(), table.concat(a.warned, " | "))
 C.done()

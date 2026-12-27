@@ -4,7 +4,8 @@
 -- Owner: matchmaking (stream 5).
 --   Travel.send(players, "match" | "story", ticket)  a new server for this ticket
 --   Travel.ticket()                                  on arrival: what this server must run
---   Travel.home(players)                             back to the lobby each one came from
+--   Travel.home(players)                             back to the lobby each one came from, while it is open
+--   Travel.lobby()                                   a lobby says that it is open; call once
 --   Travel.open(ticket) / Travel.shut()              a Brawl server that Quick Match may fill
 --   Travel.party(player)                             the party this player is in, as a name to compare
 local HttpService = game:GetService("HttpService")
@@ -118,7 +119,36 @@ function Travel.send(players: { Player }, place: string, ticket: Types.Ticket): 
 	local server = HttpService:GenerateGUID(false)
 	return Travel.stored(server, ticket) and Travel.join(players, place, server)
 end
--- Players who came from the same lobby go back to it together; a full or closed one is replaced by another.
+-- A lobby closes when its last player leaves, often while they fight. Asking Roblox for a closed or full
+-- server shows the player an error before we can choose another, so each lobby keeps a line in shared
+-- memory with its free places, and `home` only asks for a lobby that has one.
+local LOBBY = { look = 2, beat = 10, keep = 25, spare = 2 } -- seconds; spare: places left for others arriving
+function Travel.lobby()
+	if game.PrivateServerId ~= "" then return end
+	local said, at, closing = 0, -math.huge, false
+	task.spawn(function()
+		while not closing do
+			local n = 0
+			for _, p in Players:GetPlayers() do if not Travel.moving(p) then n += 1 end end
+			local free = if n > 0 then Players.MaxPlayers - n else 0 -- the last one is leaving: as good as closed
+			if free ~= said or (free > 0 and os.clock() - at >= LOBBY.beat) then
+				local good = if free > 0 then Store.put("lobbies", game.JobId, free, LOBBY.keep) else Store.remove("lobbies", game.JobId)
+				if good then said, at = free, os.clock() end
+			end
+			task.wait(LOBBY.look)
+		end
+	end)
+	game:BindToClose(function()
+		closing = true
+		Store.remove("lobbies", game.JobId)
+	end)
+end
+local function isOpen(lobby: string, count: number): boolean
+	local good, free = Store.get("lobbies", lobby)
+	return good and type(free) == "number" and free >= count + LOBBY.spare
+end
+-- Players who came from the same lobby go back to it together. Those whose lobby is closed or full go
+-- together to one that Roblox picks.
 function Travel.home(players: { Player }): boolean
 	if Places.lobby == 0 or #players == 0 then return false end
 	local groups: { [string]: { Player } } = {}
@@ -128,6 +158,14 @@ function Travel.home(players: { Player }): boolean
 		groups[back] = groups[back] or {}
 		table.insert(groups[back], p)
 	end
+	local lost = groups[""] or {}
+	for back, list in groups do
+		if back ~= "" and not isOpen(back, #list) then
+			table.move(list, 1, #list, #lost + 1, lost)
+			groups[back] = nil
+		end
+	end
+	groups[""] = if #lost > 0 then lost else nil
 	local good, left = true, 0
 	for back, list in groups do
 		left += 1

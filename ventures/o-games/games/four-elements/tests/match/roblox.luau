@@ -490,6 +490,7 @@ function World.new(options)
 		return m
 	end
 	Players = service("Players", {
+		MaxPlayers = 30,
 		GetPlayers = function() return table.clone(list) end,
 		GetPlayerByUserId = function(_, id) for _, p in list do if p.UserId == id then return p end end return nil end,
 		GetHumanoidDescriptionFromUserIdAsync = function() task.wait(0.1); return make("HumanoidDescription") end,
