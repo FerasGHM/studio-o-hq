@@ -1,6 +1,7 @@
 --!strict
 -- The way out of a running battle: a small LEAVE button at the left edge, and one question before it
 -- happens that says what leaving costs. The fight goes on behind the question.
+local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Modes = require(Shared.content.Modes)
 local Text = require(Shared.api.Text)
@@ -9,8 +10,13 @@ local Leave = {}
 local card: Frame? = nil
 local function say(key: string, args: any?): string return Text.get("match." .. key, args) end
 
+-- A lesson's card steps aside for the question; both stand in the middle of a phone.
+local function lesson(on: boolean)
+	local g = Players.LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("Coach")
+	if g then (g :: ScreenGui).Enabled = on end
+end
 function Leave.close()
-	if card then card:Destroy(); card = nil end
+	if card then card:Destroy(); card = nil; lesson(true) end
 end
 -- What leaving this kind of battle means, in one or two lines.
 local function cost(mode: string): string
@@ -21,6 +27,7 @@ local function ask(g: Instance, mode: string, go: () -> ())
 	if card then Leave.close(); return end
 	local f = Ui.make("Frame", g, { Name = "Leave", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(400, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.04, Active = true, ZIndex = 10 })
 	card = f
+	lesson(false)
 	Ui.round(f, 18)
 	Ui.scale(f, 0.8)
 	Ui.make("UIPadding", f, { PaddingTop = UDim.new(0, 18), PaddingBottom = UDim.new(0, 18), PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 22) })
