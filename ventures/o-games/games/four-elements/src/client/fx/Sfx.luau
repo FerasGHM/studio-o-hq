@@ -150,7 +150,7 @@ end
 
 -- Loops. Files differ a lot in loudness, so each has its own volume.
 local LOOP: { [string]: { number } } = { -- asset, volume, start; then where it jumps back to and from, if not the whole file
-	menu = { 9043208263, 0.34, 0 },
+	menu = { 9040306872, 0.13, 0, 33.05, 123.4 }, -- Dojo Moves
 	-- Battle songs open quietly, so each starts on the beat where its drums come in.
 	fight1 = { 81035874477631, 0.2, 12.55, 35.53, 148.59 }, -- Thunder over Kyoto
 	fight2 = { 81644581161031, 0.2, 15.15, 17.72, 137.75 }, -- Storm of the Shogun
