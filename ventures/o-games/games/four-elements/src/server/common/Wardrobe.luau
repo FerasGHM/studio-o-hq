@@ -8,15 +8,22 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Net = require(Shared.api.Net)
 local Looks = require(Shared.content.Looks)
 local Market = require(Shared.content.Market)
+local Profile = require(Shared.economy.Profile)
 local Actions = require(script.Parent.Actions)
 local Data = require(script.Parent.Data)
 local Wardrobe = {}
 local shown: { [Player]: string } = {} -- what was last sent about each player
 
+-- What everyone sees of a player: the looks worn, and the elements owned (client/looks/Halo), as "Fire,Water".
+local function seen(d: any): { [string]: string }
+	local worn = Market.worn(d)
+	worn.elements = table.concat(if Profile.testing(d) then Profile.ELEMENTS else d.elements, ",")
+	return worn
+end
 local function show(p: Player)
 	local d = Data.get(p)
 	if not d or not p.Parent then return end
-	local worn = Market.worn(d)
+	local worn = seen(d)
 	local text = HttpService:JSONEncode(worn)
 	if shown[p] == text then return end
 	shown[p] = text
@@ -58,7 +65,7 @@ function Wardrobe.start()
 	local function join(p: Player)
 		for other in shown do
 			local d = Data.get(other)
-			if d and other ~= p then Net.Looks:FireClient(p, other.UserId, Market.worn(d)) end
+			if d and other ~= p then Net.Looks:FireClient(p, other.UserId, seen(d)) end
 		end
 		while p.Parent and not Data.loaded(p) do task.wait(0.25) end
 		show(p)

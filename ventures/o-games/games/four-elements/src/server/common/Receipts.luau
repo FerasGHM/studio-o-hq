@@ -127,7 +127,7 @@ local function settle(p: Player)
 	if owns ~= nil and owns ~= (d.passes.vip == true) then
 		Data.change(p, function(save) save.passes.vip = if owns then true else nil :: any end)
 	end
-	local won = Market.earned(d, os.time())
+	local won = Market.earned(d)
 	if #won > 0 then
 		Data.change(p, function(save) for _, id in won do save.looks.owned[id] = true end end)
 		Net.Shop:FireClient(p, "granted", { item = won[1] })
@@ -145,7 +145,7 @@ local function order(p: Player, id: string, picks: { string }?): any
 		return { ok = took, why = if took then nil else "picks" }
 	end
 	if not Config.on("shop") then return { ok = false, why = "closed" } end
-	local may, why = Market.may(d, id, picks, os.time())
+	local may, why = Market.may(d, id, picks)
 	if not may then return { ok = false, why = why } end
 	local item = Market.ById[id]
 	if item.kind == "pass" then

@@ -61,6 +61,85 @@ do
 	C.that("nothing goes wrong in the lobby", #w.warnings == 0, w.warnings[1])
 end
 
+---------------------------------------------------------------- The elements over every head
+do
+	local s, w, p = place({ "Ann", "Ben" })
+	local Looks, Halo = w.load("client/looks/Looks"), w.load("client/looks/Halo")
+	Looks.start(true)
+	wears(w, 1, { elements = "Water" })
+	wears(w, 2, { elements = "Fire,Water,Earth,Air", title = "Founder" })
+	s.pass(1.5)
+	local ann, ben = p[1].Character, p[2].Character
+	local function count(m) return if Halo.on[m] then #Halo.on[m].orbs else 0 end
+	C.that("one orb for each element owned", count(ann) == 1 and count(ben) == 4, count(ann) .. " " .. count(ben))
+	local low, high, wide, seen = 99, -99, 0, {}
+	for _ = 1, 40 do
+		s.pass(0.1)
+		for i, o in Halo.on[ben].orbs do
+			local at = o.parts[1].CFrame.Position - ben.Head.CFrame.Position
+			low, high, wide = math.min(low, at.Y), math.max(high, at.Y), math.max(wide, V3.new(at.X, 0, at.Z).Magnitude)
+			seen[i] = (seen[i] or V3.zero) + at
+		end
+	end
+	C.that("they circle just above the head, under the name", low > 0.7 and high < 1.15 and wide < 1.4, string.format("%.2f %.2f %.2f", low, high, wide))
+	wears(w, 1, { elements = "Water,Fire" })
+	s.pass(0.5)
+	C.that("a new element joins at once", count(ann) == 2)
+	ben.Head.LocalTransparencyModifier = 1
+	s.pass(0.1)
+	C.that("a hidden body hides them", Halo.on[ben].orbs[1].parts[1].Size.Magnitude < 0.03)
+	ben.Head.LocalTransparencyModifier = 0
+	w.workspace.CurrentCamera.CFrame = CF.new(0, 6, 80)
+	s.pass(0.5)
+	local calm = true
+	for _, o in Halo.on[ben].orbs do for _, x in o.parts do if x:FindFirstChildOfClass("ParticleEmitter") then calm = false end end end
+	C.that("far away they are plain balls", calm and count(ben) == 4)
+	w.workspace.CurrentCamera.CFrame = CF.new(0, 6, 300)
+	s.pass(0.5)
+	C.that("and farther still there are none", next(Halo.on) == nil)
+	w.workspace.CurrentCamera.CFrame = CF.new(0, 6, 16)
+	s.pass(0.5)
+	ben.Parent = nil
+	s.pass(2)
+	C.that("who leaves takes them along", count(ben) == 0 and count(ann) == 2 and #w.warnings == 0, w.warnings[1])
+end
+---------------------------------------------------------------- The lobby's show stage
+do
+	local s, w = place({ "Ann" })
+	local Rules, Showcase = w.load("shared/content/Market"), w.load("client/looks/Showcase")
+	local stage = w.make("Folder", "Stage")
+	stage.Parent = w.workspace
+	local kids = #w.workspace:GetDescendants()
+	local empty, wide, wrong = {}, {}, {}
+	for _, i in Rules.Items do
+		if not Rules.drawn(i) or not (i.look or i.id == "vip") then continue end
+		local cf = CF.new(0, 2, 0) * CF.Angles(0, 1, 0)
+		local stop = Showcase.put(i, cf, stage)
+		s.pass(0.2)
+		local m = stage:FindFirstChildOfClass("Model")
+		if not m then table.insert(empty, i.id) else
+			for _ = 1, 25 do
+				s.pass(0.1)
+				local at = cf:PointToObjectSpace(m.HumanoidRootPart.CFrame.Position)
+				if V3.new(at.X, 0, at.Z).Magnitude > 3.2 or math.abs(at.Y - 3) > 0.2 then table.insert(wide, i.id); break end
+			end
+		end
+		stop()
+		s.pass(2.5)
+		if #w.warnings > 0 then table.insert(wrong, i.id .. ": " .. w.warnings[1]); table.clear(w.warnings) end
+	end
+	C.that("every item can stand on a pedestal", #empty == 0, table.concat(empty, " "))
+	C.that("and stays on it", #wide == 0, table.concat(wide, " "))
+	C.that("without an error", #wrong == 0, wrong[1])
+	C.that("and leaves nothing behind", #w.workspace:GetDescendants() <= kids + 2, #w.workspace:GetDescendants() - kids)
+	local stop = Showcase.put(Rules.ById.vip, CF.new(), stage)
+	s.pass(0.3)
+	w.workspace.CurrentCamera.CFrame = CF.new(0, 6, 300)
+	s.pass(0.3)
+	C.that("far away nothing is drawn", stage:FindFirstChildOfClass("Model") == nil)
+	stop()
+end
+
 ---------------------------------------------------------------- A match
 local function fight(settings, mode, wins, more)
 	local s, w, p, save = place({ "Ann", "Ben", "Cleo" }, settings)
@@ -221,13 +300,13 @@ do
 	C.that("the camera never goes behind the stage's wall", far < Tryon.WALL - 1 and far > 20, far)
 	C.that("without an error", #wrong == 0, wrong[1])
 	-- The test version's third answer: a price beside the button, or alone.
-	Tryon.open(items, 9, function(i) return "Wear", (if i.id == "vip" then nil else function() end), "249" end, function() end)
+	Tryon.open(items, 9, function(i) return "Wear", (if i.id == "vip" then nil else function() end), "249", function() Tryon.tell("paying " .. i.id) end end, function() end)
 	local bar = w.gui.Tryon.Bar
 	local both = bar.Buy.Visible and bar.Go.Visible
 	bar.Buy.Activated:Fire()
-	local told = bar.Says.Text
+	local told, asked = bar.Says.Text, "paying " .. items[9].id
 	while bar.Look.Text ~= "VIP" do bar.Next.Activated:Fire() end
-	C.that("a price stands beside the wear button and only says that nothing is sold yet", both and string.find(told, "no Robux were used", 1, true) ~= nil, told)
+	C.that("a price stands beside the wear button and does its own thing", both and told == asked, told)
 	C.that("alone where there is nothing to wear", bar.Buy.Visible and not bar.Go.Visible)
 	Tryon.close()
 	s.pass(6)

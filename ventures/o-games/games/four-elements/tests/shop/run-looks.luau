@@ -18,6 +18,31 @@ do
 	for _, l in List.List do if l.ready ~= Looks.drawn(l) then table.insert(missing, l.id) end end
 	C.that("every look that can be tried on or worn is drawn", #missing == 0, join(missing))
 end
+-- The shop's pictures: a drawing, or for poses and emotes the player's own body, whole and in the pose.
+do
+	local s = Stand.new()
+	s.w.player.Character = s.body("Me", CF.new(40, 0, 7))
+	local Picture, Rules = s.w.load("client/looks/Picture"), s.w.load("shared/content/Market")
+	local none, broken = {}, {}
+	for _, i in Rules.Items do
+		if i.off then continue end
+		local holder = s.w.make("Frame", i.id)
+		holder.Parent = s.w.gui
+		Picture.draw(holder, i, 100)
+		s.pass(0.1)
+		local shape, view = holder:FindFirstChild("Shape"), holder:FindFirstChild("Body")
+		if shape and #shape:GetDescendants() < 2 or not shape and not view then table.insert(none, i.id) end
+		if i.look and (i.look.place == "pose" or i.look.place == "emote") and not view then table.insert(none, i.id .. " has no body") end
+		for _, p in if view then view:GetDescendants() else {} do
+			if not p:IsA("BasePart") or p.Name == "HumanoidRootPart" then continue end
+			local at = view.CurrentCamera.CFrame:PointToObjectSpace(p.CFrame.Position)
+			local edge = -at.Z * math.tan(math.rad(20))
+			if math.abs(at.Y) > edge or math.abs(at.X) > edge * 1.7 then table.insert(broken, i.id .. " " .. p.Name) end
+		end
+	end
+	C.that("every item in the shop has a picture", #none == 0 and #s.w.warnings == 0, join(none) .. (s.w.warnings[1] or ""))
+	C.that("bodies are whole and inside it", #broken == 0, join(broken))
+end
 -- What is left in the world after it is over.
 local function count(s) local n = 0; for _, d in s.w.workspace:GetDescendants() do if d:IsA("BasePart") or d.ClassName == "ParticleEmitter" or d.ClassName == "Beam" or d.ClassName == "Trail" or d.ClassName == "Model" or d.ClassName == "BillboardGui" then n += 1 end end return n end
 local bad, left, still = {}, {}, {}
