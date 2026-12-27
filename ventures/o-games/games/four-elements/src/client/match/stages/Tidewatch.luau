@@ -401,10 +401,14 @@ local function animals(f: Instance, o: Vector3, rng: Random)
 	end
 	for i = 1, Quality.n(7) do
 		local fish, tail = part(f, Vector3.new(0.8, 1.3, 2.6), CFrame.new(o - Vector3.new(0, 30, 0)), if i % 2 == 0 then SUN else CORAL, PLAIN), part(f, Vector3.new(0.3, 1.5, 0.9), CFrame.new(o - Vector3.new(0, 30, 0)), WHITE, PLAIN)
-		local every, wet = rng:NextNumber(5, 9), rng:NextNumber(0, 6)
+		local every, wet, out = rng:NextNumber(5, 9), rng:NextNumber(0, 6), false
 		Life.move(o, 90, function(t, put)
 			local n, k = (t + wet) // every, (t + wet) % every
-			if k > 1.7 then return end
+			if k > 1.7 then
+				if out then out = false; for _, p in { fish, tail } do put(p, CFrame.new(o - Vector3.new(0, 30, 0))) end end
+				return
+			end
+			out = true
 			local a = i * TAU / 7 + math.sin(n * 7.3 + i) * 0.4 -- each time from another spot
 			local v = 15 - 18 * k
 			local cf = facing(o, a, 80 + n * 3 % 5, -2.5 + 15 * k - 9 * k * k) * ang(0, math.pi / 2, 0) * CFrame.new(0, 0, 4 - k * 5) * ang(math.atan2(v, 9), 0, 0)
@@ -468,6 +472,7 @@ local function sky(f: Instance, o: Vector3, now: { Scene.Light }, later: { [numb
 	end
 	-- At dusk sparks of light rise from the lagoon.
 	local motes = smoke(unseen(f, Vector3.new(190, 1, 190), CFrame.new(o - Vector3.new(0, 0.6, 0))), "sparkles_main.dds", GLOW, rgb(120, 170, 255), 1.1, 0, 6, 2.4, 1, 0.1)
+	local falling = true
 	local began, held, done, first = -1, 0, false, {} :: { [string]: any }
 	local function relight(level: number)
 		for _, l in lamps do l.p.Color = if level >= l.from then l.on else l.off end
@@ -494,9 +499,12 @@ local function sky(f: Instance, o: Vector3, now: { Scene.Light }, later: { [numb
 			done = u >= 1
 			if done and weather.round == 3 then relight(4) end
 		end
-		if weather.rain == 0 then return end
-		if k > 0 then weather.rain = 0; rainbow() end
-		for _, d in drops do local y = 44 * (1 - (d.from + t * d.pace) % 1); put(d.p, if k > 0 then CFrame.new(DOWN) else CFrame.new(o + d.at + Vector3.new(-y * 0.22, y, 0)) * ang(0, 0, 0.22)) end
+		-- The drops go below the ground once, when the shower is over or its round ends before it.
+		local wet = weather.rain ~= 0 and k <= 0
+		if not wet and not falling then return end
+		falling = wet
+		if weather.rain ~= 0 and not wet then weather.rain = 0; rainbow() end
+		for _, d in drops do local y = 44 * (1 - (d.from + t * d.pace) % 1); put(d.p, if not wet then CFrame.new(DOWN) else CFrame.new(o + d.at + Vector3.new(-y * 0.22, y, 0)) * ang(0, 0, 0.22)) end
 	end)
 end
 

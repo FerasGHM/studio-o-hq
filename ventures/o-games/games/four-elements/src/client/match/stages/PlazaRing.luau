@@ -90,8 +90,10 @@ local function folk(f: Instance, places: { CFrame }, rng: Random)
 		local c = GAY[rng:NextInteger(1, #GAY)]
 		list[i] = { cf = cf, a = part(f, Vector3.new(2, 3.2, 1.2), cf * CFrame.new(0, 1.6, 0), c, PLAIN), b = part(f, Vector3.new(1.3, 1.3, 1.3), cf * CFrame.new(0, 3.8, 0), rgb(232, 184, 144), PLAIN), late = rng:NextNumber(0, 3) }
 	end
+	local up = false
 	Life.move(mid, 60, function(t, put)
-		if Life.cheer <= 0 then return end
+		if Life.cheer <= 0 and not up then return end
+		up = Life.cheer > 0
 		for i, p in list do
 			if i % 2 == 0 then continue end -- the calmer half
 			local y = math.abs(math.sin(t * 6 + p.late)) * 1.9 * math.min(1, Life.cheer * 1.5)
