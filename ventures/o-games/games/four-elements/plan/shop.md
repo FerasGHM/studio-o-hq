@@ -27,7 +27,7 @@ Five kinds. Rarity is only a price band and how much is changed.
 Fairness setting for everyone: "Show standard effects on opponents" (off by default) replaces any theme the opponent wears with the standard look.
 
 ## Limited items
-These belong to the first version of the game. They stand on one pedestal in the Market with a "Limited" tag, and each one bought carries its purchase number (for example No. 1,204).
+Two or three are on sale at a time, with a "Limited" tag, first in the shop and on the lobby's show stage. We swap them for new ones by hand; there is no fixed end date (Feras, 27 Dec). First: Sunrise Flame, Sunbeam and Dawn Sparks; the rest of the table waits for its turn. Each one bought carries its purchase number (for example No. 1,204).
 
 | Item | Kind | How it is obtained |
 |---|---|---|
