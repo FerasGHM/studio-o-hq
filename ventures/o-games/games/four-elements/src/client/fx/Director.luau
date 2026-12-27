@@ -239,28 +239,128 @@ function Director.finish(mineWon: boolean)
 		return mid + a:VectorToWorldSpace(s.side) * (9 + s.gap * 0.35) + UP * (0.4 + 2.2 * k), mid + UP * 1.2, -4 + 8 * k, 4 * (1 - k)
 	end, 1.9, 7, 0.1, 0.5)
 end
--- Low and close behind the one who winds up, creeping in.
+-- Low and close behind the one who winds up, creeping in. It follows where the body stands, not the chest:
+-- that swings with the wind-up and would swing the view along.
 function Director.coil(by: Model, dir: Vector3, time: number)
 	local side = dir:Cross(UP)
 	Director.play(function(k)
-		local at = Anim.where(by)
+		local root = by:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local at = if root then root.Position + Anim.ahead(by) + UP * 0.2 else Anim.where(by)
 		return at - dir * (5.4 - k) + side * (5.2 - 0.8 * k) + UP * (-1.5 + 0.2 * k), at + dir * 3 + UP * 0.2, -4 * k, -4 * k
 	end, time + 0.12, 4, math.min(0.08, time * 0.5), 0.25)
 end
--- The eyes of the one about to let go, then a cut to the floor behind them.
-function Director.face(by: Model, dir: Vector3, time: number, insert: number)
+-- What may stand between a lens and a face.
+type Block = { cf: CFrame, half: Vector3 }
+local function cuts(b: Block, from: Vector3, to: Vector3): boolean
+	local a, c = b.cf:PointToObjectSpace(from), b.cf:PointToObjectSpace(to)
+	local way, enter, leave = c - a, 0, 1
+	for _, x in { { a.X, way.X, b.half.X }, { a.Y, way.Y, b.half.Y }, { a.Z, way.Z, b.half.Z } } do
+		if math.abs(x[2]) < 1e-4 then
+			if math.abs(x[1]) > x[3] then return false end
+		else
+			local p, q = (-x[3] - x[1]) / x[2], (x[3] - x[1]) / x[2]
+			enter, leave = math.max(enter, math.min(p, q)), math.min(leave, math.max(p, q))
+		end
+	end
+	return enter <= leave
+end
+local function touching(b: Block, at: Vector3): boolean -- a body this close to the lens fills the picture
+	local p = b.cf:PointToObjectSpace(at)
+	return Vector3.new(math.max(0, math.abs(p.X) - b.half.X), math.max(0, math.abs(p.Y) - b.half.Y), math.max(0, math.abs(p.Z) - b.half.Z)).Magnitude < 1.3
+end
+-- Places to see a face from: degrees round from straight ahead, studs above the eyes, studs away. The first is the usual one.
+local ROUND, OVER, FAR = { 18, -18, 0, 34, -34, 50, -50, 66, -66 }, { -0.35, 0.8, -1.3 }, { 4.8, 3.6 }
+local EYES = { Vector3.new(0, 0.1, -0.62), Vector3.new(0.4, 0.1, -0.5), Vector3.new(-0.4, 0.1, -0.5) }
+-- The one place from which the face is seen best for the whole of the next `time` seconds: not behind the arms
+-- that are about to come up or the fire in the hands (`burning`), and not turned away.
+local function clearest(by: Model, head: BasePart, dir: Vector3, time: number, burning: boolean): (number, number, number)
 	local side = dir:Cross(UP)
-	Director.play(function(k, s)
+	local moments: { { face: CFrame, blocks: { Block } } } = {}
+	for i = 1, 4 do
+		local places: { [BasePart]: CFrame } = Anim.foresee(by, time * (i - 0.5) / 4) or {}
+		if not places[head] then -- no act to tell what comes: as it stands now
+			for _, p in by:GetChildren() do if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then places[p] = p.CFrame end end
+		end
+		local blocks: { Block } = {}
+		for p, cf in places do
+			if p == head then continue end
+			table.insert(blocks, { cf = cf, half = p.Size / 2 + Vector3.one * 0.1 })
+			if burning and string.find(p.Name, "Hand") then table.insert(blocks, { cf = CFrame.new(cf.Position + UP * 1.5), half = Vector3.new(0.5, 1.5, 0.5) }) end
+		end
+		table.insert(moments, { face = places[head], blocks = blocks })
+	end
+	local best, round, over, far = math.huge, ROUND[1], OVER[1], FAR[1]
+	for _, away in FAR do
+		for _, angle in ROUND do
+			for _, high in OVER do
+				local a = math.rad(angle)
+				local off = (dir * math.cos(a) + side * math.sin(a)) * away + UP * high
+				local cost = math.abs(angle - ROUND[1]) * 0.3 + math.abs(high - OVER[1]) * 6 + (FAR[1] - away) * 8
+				for _, m in moments do
+					local lens = m.face.Position + off
+					local turned = math.deg(math.acos(math.clamp(m.face.LookVector:Dot(off.Unit), -1, 1)))
+					cost += math.max(0, turned - 40) * 0.8
+					for _, b in m.blocks do if touching(b, lens) then cost += 100; break end end
+					for _, eye in EYES do
+						local from, hid = m.face * eye, false
+						for _, b in m.blocks do if cuts(b, from, lens) then hid = true; break end end
+						if hid then cost += 25 end
+					end
+				end
+				if cost < best then best, round, over, far = cost, angle, high, away end
+			end
+		end
+		if best < 40 then break end -- free enough: no need to come closer
+	end
+	return round, over, far
+end
+-- Whoever stands between the lens and the face is left out of the close-up, as on a film set: at three studs
+-- there is no place in front of a face that the other body does not fill.
+local aside: { Instance }? = nil
+local function back()
+	for _, d in aside or {} do (d :: any).LocalTransparencyModifier = 0 end
+	aside = nil
+end
+local function leaveOut(by: Model, face: Vector3, lens: Vector3)
+	back()
+	local list: { Instance } = {}
+	local way = lens - face
+	for _, m in Anim.bodies() do
+		local root = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if m == by or not root then continue end
+		local k = math.clamp((root.Position - face):Dot(way) / way:Dot(way), 0, 1)
+		if ((root.Position - face - way * k) * Vector3.new(1, 0.5, 1)).Magnitude > 3.6 then continue end
+		for _, d in m:GetDescendants() do
+			if (d:IsA("BasePart") or d:IsA("Decal")) and (d :: any).LocalTransparencyModifier == 0 then
+				(d :: any).LocalTransparencyModifier = 1
+				table.insert(list, d)
+			end
+		end
+	end
+	aside = list
+end
+-- The eyes of the one about to let go, then a cut to the floor behind them. The lens chooses its place once and
+-- stays there, only drawing in a little. `burning`: flames stand on both hands.
+function Director.face(by: Model, dir: Vector3, time: number, insert: number, burning: boolean?)
+	local side = dir:Cross(UP)
+	local round: number?, over, far, left = nil, OVER[1], FAR[1], nil :: { Instance }?
+	Director.play(function(k)
 		local t = k * time
-		-- An opponent standing close would be between the lens and the face: come nearer and round to the side.
-		local reach = math.clamp(s.gap - 1.8, 2, 4.6)
-		local round = (4.6 - reach) * 0.9
 		local head = by:FindFirstChild("Head") :: BasePart?
 		local at = if head then head.Position else Anim.where(by) + UP * 1.5
 		if t < insert then
-			local x = t / insert
-			return at + dir * (reach - 1.1 * x * reach / 4.6) + side * (1.5 - 0.5 * x + round) - UP * 0.35, at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
+			if not round then
+				round = ROUND[1]
+				if head then round, over, far = clearest(by, head, dir, insert, burning == true) end
+				local a = math.rad(round :: number)
+				leaveOut(by, at, at + (dir * math.cos(a) + side * math.sin(a)) * far + UP * over)
+				left = aside
+				task.delay(insert + 0.1, function() if aside == left then back() end end) -- also when nobody asks this shot any more
+			end
+			local x, a = t / insert, math.rad(round :: number)
+			return at + (dir * math.cos(a) + side * math.sin(a)) * (far * (1 - 0.23 * x)) + UP * over, at + side * 0.25 - UP * 0.1, -18, -7 + 3 * x
 		end
+		if left and aside == left then back() end
 		return at - dir * 7 + side * 4 - UP * 2.4, at + dir * 8 + UP * 1.5, 12, 5
 	end, time, 8, 0.01, 0.12)
 end
