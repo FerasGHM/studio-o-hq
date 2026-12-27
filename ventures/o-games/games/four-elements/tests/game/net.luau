@@ -223,9 +223,10 @@ function Net.enter(self, who, o)
 	return who
 end
 -- Roblox's own "Join" on a friend. A lobby lets them in; a battle or a chapter runs in a reserved server, so
--- Roblox opens an ordinary server of that place. quiet: Roblox does not tell the game whom they followed.
+-- Roblox opens an ordinary server of that place. net.closed: the places are closed to outsiders. quiet: Roblox does not tell the game whom they followed.
 function Net.follow(self, who, friend, quiet)
 	local at = friend.at
+	if self.closed then return self:enter(who, { follow = if quiet then nil else friend.id }) end -- to the start place
 	return self:enter(who, { place = at.kind, job = if at.kind == "lobby" then at.job else nil, follow = if quiet then nil else friend.id })
 end
 function Net.out(self, who, late)

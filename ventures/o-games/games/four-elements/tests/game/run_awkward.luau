@@ -278,6 +278,7 @@ local function follows(net, who, friend, quiet)
 	who.toasts, who.last = {}, {}
 	net:follow(who, friend, quiet)
 	local place = who.at
+	if net.closed then return place, net:till(30, function() return who.at and net:data(who).loaded(who.p) end) end
 	place.w.server.load("server/common/Data").load = function() error("a save was opened") end
 	return place, net:till(30, function() return who.at and who.at.kind == "lobby" and net:data(who).loaded(who.p) end)
 end
@@ -309,7 +310,30 @@ case("joins a friend who is in a battle: the lobby, never a menu", function(net,
 	a:same(a.who.at, lobby, "back in another lobby")
 	sam:ask("hello")
 end)
-case("follows a party whose lobby has closed: the party comes to the newcomer", function(net, new)
+case("the same with the places closed to outsiders: Roblox picks a lobby, ours is the friend's", function(net, new)
+	net.closed = true
+	local a, sam, cat = new("Ann"), new("Sam"), new("Cat")
+	local lobby = a.who.at
+	a:ask("play", "duel")
+	net:till(60, function() return a.who.at and a.who.at.battle and a.who.at.battle.session end)
+	started(a)
+	local other = net:open("lobby")
+	local place = follows(net, cat.who, a.who)
+	a:same(place, other, "Roblox's choice")
+	a:check(net:till(20, function() return cat.who.at == lobby and net:data(cat.who).loaded(cat.who.p) end), "not brought to the friend's lobby")
+	net:run(2)
+	a:same(cat.who.toasts[#cat.who.toasts], "queue.friendHere", "told why")
+	a:fight({ win = true }); net:run(1); a:home(); net:run(3)
+	a:same(a.who.at, lobby, "back in another lobby")
+	-- Ann is in a lobby again: whoever follows her now is an ordinary arrival, wherever Roblox puts them.
+	net:quit(cat.who); net:run(1); cat.who.toasts = {}
+	net:enter(cat.who, { follow = a.who.id }); net:run(5)
+	a:same(#cat.who.toasts, 0, "words about a battle that is over")
+	sam:ask("hello")
+end)
+for _, closed in { false, true } do
+case("follows a party whose lobby has closed: the party comes to the newcomer" .. (if closed then ", places closed" else ""), function(net, new)
+	net.closed = closed
 	local a, b = new("Ann"), new("Ben")
 	a:ask("party", "invite", b.who.id); b:ask("party", "accept", a.who.id)
 	local lobby = a.who.at
@@ -328,6 +352,7 @@ case("follows a party whose lobby has closed: the party comes to the newcomer", 
 	a:same(a.who.at, new_, "Ann is not with the newcomer"); a:same(b.who.at, new_, "Ben is not with the newcomer")
 	net:quit(cat)
 end)
+end
 case("on real screens: joins a friend who is in a battle, for the first time ever", function(net, new, all)
 	local a = new("Ann")
 	a:ask("play", "duel")
@@ -338,10 +363,11 @@ case("on real screens: joins a friend who is in a battle, for the first time eve
 	net.refuse = function() return "Teleport is not available" end -- so that they stay a while
 	net:follow(me.who, a.who)
 	local place = me.who.at
-	me:check(net:till(5, function() return me:sees("Going back to the lobby") end), "no words while waiting: " .. table.concat(me:words(), " | "))
+	me:check(net:till(12, function() return me:sees("Going back to the lobby") end), "no words while waiting: " .. table.concat(me:words(), " | "))
 	me:check(#me:buttons() == 0, "buttons in an ordinary match server")
 	net.refuse, net.warnings = nil, {}
 	me:check(net:till(25, function() return me.who.at and me.who.at ~= place and #me:buttons() >= 4 end), "the choice never appeared")
+	net:run(4)
 	me:ask("choose", "Fire", { "EmberRush", "Backdraft" }, "Inferno")
 	net:run(3)
 	me:check(me:save() ~= nil, "nothing was chosen")

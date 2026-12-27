@@ -247,16 +247,32 @@ function Travel.turnAway()
 	for _, p in Players:GetPlayers() do task.spawn(away, p) end
 end
 -- In the lobby, for someone who has just arrived. "here": they followed a friend who will come back to this
--- lobby. "away": turned away, but that is not known. nil: an ordinary arrival.
+-- lobby. "away": turned away, but that is not known. nil: an ordinary arrival, or on the way to the friend's lobby.
+-- With the places closed to outsiders (Roblox's Access Control for Places) "Join" leads straight to a lobby,
+-- but to any.
 function Travel.visit(p: Player): string?
 	local key = tostring(p.UserId)
+	task.spawn(Store.remove, "from", key) -- back from wherever they were
+	if game.PrivateServerId ~= "" then return nil end
 	local good, lobby = Store.get("visits", key)
-	if not good or type(lobby) ~= "string" then return nil end
-	task.spawn(Store.remove, "visits", key)
-	if lobby == game.JobId then return "here" end
-	if lobby == "" or game.PrivateServerId ~= "" or lobbyFor(lobby, 0) then return "away" end
+	local sent = good and type(lobby) == "string"
+	if sent then
+		task.spawn(Store.remove, "visits", key)
+		if lobby == "" then return "away" end
+	else
+		local friend = p.FollowUserId
+		if friend == 0 or Players:GetPlayerByUserId(friend) then return nil end
+		good, lobby = Store.get("from", tostring(friend))
+		if not good or type(lobby) ~= "string" then return nil end
+	end
+	local open = if lobby == game.JobId then lobby else lobbyFor(lobby, 1)
+	if open == game.JobId then return "here" end
 	-- The friend's lobby has closed. From now on this one stands in for it, for all who left it.
-	return if Store.put("instead", lobby, game.JobId, FROM) then "here" else "away"
+	if not open then return if Store.put("instead", lobby, game.JobId, FROM) then "here" else "away" end
+	if sent then return "away" end -- moved once already
+	Store.put("visits", key, lobby, 180)
+	go(depart({ p }, Places.lobby, nil, open))
+	return nil
 end
 -- The ticket this server was opened with, or nil when it was opened without one (a test, or the lobby).
 function Travel.ticket(): Types.Ticket?
