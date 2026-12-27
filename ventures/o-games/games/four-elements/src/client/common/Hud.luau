@@ -15,6 +15,7 @@ local Moves = require(Shared.rules.Moves)
 local Text = require(Shared.api.Text)
 local K = require(Shared.content.FightRules)
 local Icon = require(script.Parent.Icon)
+local Leave = require(script.Parent.Leave)
 local Save = require(script.Parent.Save)
 local Ui = require(script.Parent.Ui)
 local Hud = {}
@@ -232,13 +233,11 @@ function Hud.open(info: any)
 			ref.tabs[n] = { button = b, stroke = line }
 		end
 	end
-	if info.dummy then
-		local b = Ui.button(g, Text.get("match.leave"), Ui.INK, function() onPress("home", true) end)
-		b.Position, b.Size, b.TextSize, b.TextColor3 = UDim2.new(0, 34, 0, 84), UDim2.fromOffset(96, 44), 15, Ui.PAPER
-	end
+	if info.mode then Leave.button(g, info.mode, info.dummy == true, function() onPress("home", true) end) end
 	Hud.set(1, you.kit.sets[1].lead)
 end
 function Hud.close()
+	Leave.close()
 	if gui then gui:Destroy(); gui = nil end
 	table.clear(ref)
 end

@@ -39,7 +39,7 @@ end
 function Record.battle(save: Types.Profile, result: Types.Result)
 	local r = result :: any
 	if r.left then
-		if r.mode ~= "brawl" then up(counts(save, r.mode, r.source), "left", 1) end
+		if r.mode ~= "brawl" and r.mode ~= "pc" then up(counts(save, r.mode, r.source), "left", 1) end
 		return
 	end
 	local c = counts(save, r.mode, r.source)

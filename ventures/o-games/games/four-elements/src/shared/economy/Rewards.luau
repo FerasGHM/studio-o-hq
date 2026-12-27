@@ -51,9 +51,9 @@ function Rewards.match(p: P, r: Types.Result, now: number): Types.Paid
 	local paid = blank(p)
 	if r.botLevel == 0 then return paid end -- the still dummy counts for nothing
 	Record.battle(p, r)
-	if r.left then return paid end
+	if r.left and r.mode ~= "brawl" then return paid end
 	local day = Daily.day(now)
-	local whole = not r.partial
+	local whole = not r.partial and not r.left
 	local versus = r.mode ~= "brawl" and r.mode ~= "pc"
 	local before = if versus then met(p, day, r.rivals) else 0
 	local pay = Economy.matchPay(p, r, { suggested = Economy.botLevel(p), paidRivals = before })

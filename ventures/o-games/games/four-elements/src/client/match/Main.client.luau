@@ -3,6 +3,7 @@
 -- opened without a ticket it also shows the temporary home screen (Menu).
 local Client = script.Parent.Parent
 local Shared = game:GetService("ReplicatedStorage").Shared
+local Text = require(Shared.api.Text)
 local Arenas = require(Shared.content.Arenas)
 local Save = require(Client.common.Save)
 local Toast = require(Client.common.Toast)
@@ -12,10 +13,24 @@ local Menu = require(script.Parent.Menu)
 local Results = require(script.Parent.Results)
 local Sceneries = require(script.Parent.Sceneries)
 
+local leaving = false
 local function leave()
-	task.spawn(Save.call, "home")
 	FightClient.stop()
-	if FightClient.backdrop then Menu.home() end
+	if FightClient.backdrop then
+		task.spawn(Save.call, "home")
+		Menu.home()
+		return
+	end
+	if leaving then return end
+	leaving = true
+	-- Roblox may refuse a journey: ask again until this place closes.
+	task.spawn(function()
+		while true do
+			Toast.show(Text.get("match.leaving"), 9)
+			Save.call("home")
+			task.wait(10)
+		end
+	end)
 end
 FightClient.ground = function(info)
 	for _, a in Arenas do

@@ -273,13 +273,20 @@ function Battle.unseat(self: any, s: Seat)
 	end
 end
 
--- Quitting a Duel or a Teams match is a loss without pay. Brawl is open: leaving only gives up the round.
+-- Quitting a Duel or a Teams match is a loss without pay. Brawl is open: leaving pays what was earned so far.
 function Battle.leave(self: any, p: Player)
 	local w = table.find(self.waiting, p)
 	if w then table.remove(self.waiting, w) end
 	local s = self:seat(p)
 	if not s then return end
 	if self.mode.id == "brawl" then
+		-- What was earned in this round so far is paid; at the podium it has been paid already.
+		local f = self.state == "fight" and s.id and self.session.fight.fighters[s.id]
+		if f then
+			self.tally:close(p, f, self.session.fight.time - (s.joined or 0))
+			self:pay(s, 0, true)
+			self.tally:drop(p)
+		end
 		self:unseat(s)
 		if #self:humans() > 0 and self.state == "fight" then
 			task.spawn(function() self:fill(); self:tell() end) -- again once the Trainee stands there
@@ -509,6 +516,8 @@ function Battle.pay(self: any, s: Seat, winner: number, left: boolean, why: stri
 		partial = if rows and (s.joined or 0) > 5 then true else nil,
 		draw = if not left and not rows and winner == 0 then true else nil, place = if rows and place > 0 then place else nil,
 	}
+	-- A minute begun just before leaving is not paid, or coming back again and again would pay the most.
+	if left and self.board then result.hitMinutes = math.min(result.hitMinutes, line.seconds // 60) end
 	for _, o in self.seats do
 		if o.team ~= s.team then
 			local id = if o.player then o.player.UserId else o.gone

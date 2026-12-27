@@ -23,6 +23,8 @@ function Tally.close(self: any, key: any, f: any, seconds: number)
 	for s in f.setsHit or {} do l.sets[s] = true end
 	l.seconds += seconds
 end
+-- Paid already, so somebody who comes back starts from nothing.
+function Tally.drop(self: any, key: any) self.lines[key] = nil end
 function Tally.count(t: { [any]: any }): number
 	local n = 0
 	for _ in t do n += 1 end
