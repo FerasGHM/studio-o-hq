@@ -284,7 +284,6 @@ function Desk.stand(self: Desk, p: Who, pad: string, side: number): boolean
 	if not env.open(known.mode) then env.toast(p, "queue.closed"); return false end
 	if not self.pads:stand(p, pad, side, env.now()) then env.toast(p, "queue.full"); return false end
 	self.spots[p] = { kind = "pad", mode = known.mode, at = env.now() }
-	if info.fights < NOVICE then env.toast(p, "queue.nomatching") end
 	self:_show()
 	return true
 end

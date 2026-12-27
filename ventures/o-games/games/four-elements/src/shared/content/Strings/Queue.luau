@@ -1,7 +1,6 @@
 --!strict
 -- Words shown to players by this stream. Key without the stream name -> English text.
 return {
-	nomatching = "No matching here. Press Play for a fair fight.",
 	full = "This side is full. Try the other side or another spot.",
 	searching = "You are in Quick Match. Cancel it first.",
 	closed = "This mode is closed right now. Try another one.",

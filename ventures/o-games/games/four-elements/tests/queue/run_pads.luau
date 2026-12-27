@@ -171,7 +171,7 @@ do
 	C.that("Brawl has 12 places", p[12].ok and not p[13].ok)
 	p[13].fights = 3
 	lobby.desk:stand(p[13], "duel", 1)
-	C.that("a beginner on a pad reads the hint", table.find(p[13].toasts, "queue.nomatching") ~= nil and table.find(p[1].toasts, "queue.nomatching") == nil)
+	C.that("nothing but the pad's own line is said to a beginner who gets a place", table.find(p[13].toasts, "queue.nomatching") == nil)
 	w:run(1)
 end
 do -- One place at a time
