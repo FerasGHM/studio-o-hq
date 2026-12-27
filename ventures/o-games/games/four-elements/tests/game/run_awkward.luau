@@ -369,8 +369,8 @@ case("on real screens: joins a friend who is in a battle, for the first time eve
 	me:check(net:till(25, function() return me.who.at and me.who.at ~= place and #me:buttons() >= 4 end), "the choice never appeared")
 	net:run(4)
 	me:ask("choose", "Fire", { "EmberRush", "Backdraft" }, "Inferno")
-	net:run(3)
-	me:check(me:save() ~= nil, "nothing was chosen")
+	-- They may be on the way into the prologue already.
+	me:check(net:till(20, function() local d = me:save(); return d ~= nil and d.start == "Fire" end), "nothing was chosen")
 	net:quit(a.who); a.unkept = true
 end)
 case("an ordinary server of the story place", function(net, new)
