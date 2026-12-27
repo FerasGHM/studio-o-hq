@@ -25,6 +25,7 @@ local function readAll(dir, as) -- as: the name it gets in place of "src"
 end
 readAll("src")
 readAll("places/story/maps", "maps")
+readAll("tests/reel", "reel")
 local compiled = {}
 
 ---------------------------------------------------------------- What Roblox knows about each class
@@ -637,6 +638,7 @@ function World.new(options)
 	end
 	raw(services.ReplicatedStorage).own.Shared = node({ "shared" })
 	raw(services.ServerStorage).own.Maps = node({ "maps" })
+	raw(services.ReplicatedStorage).own.Reel = node({ "reel" }) -- tests/reel
 	local G = getfenv()
 	local function side(isServer)
 		local env, loaded = {}, {}
