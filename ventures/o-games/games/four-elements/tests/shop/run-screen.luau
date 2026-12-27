@@ -120,22 +120,22 @@ C.that("one tap on a pack asks for it", asked[#asked][1] == "order" and asked[#a
 for _, l in Looks.List do l.ready = true end
 local before = #asked
 -- Every item is on exactly one page, and nothing else is.
-local places: { [string]: number }, over = {}, {}
+local places: { [string]: number }, over, picks = {}, {}, 0
 for _, t in PAGES do
 	shop(t)
 	local n = 0
-	for _, i in Rules.Items do if find("Item_" .. i.id) then n += (if find("Item_" .. i.id):FindFirstChild("Drawn") then 1 else -99); places[i.id] = (places[i.id] or 0) + 1 end end
+	for _, i in Rules.Items do if find("Item_" .. i.id) then if t == "featured" and table.find(Looks.PICKS, i.id) and find("Item_" .. i.id) then picks += 1; continue end; n += (if find("Item_" .. i.id):FindFirstChild("Drawn") then 1 else -99); places[i.id] = (places[i.id] or 0) + 1 end end
 	if n <= 0 then table.insert(over, t) end
 	press("Tab_" .. t)
 end
 C.that("four pages, each with a picture on every item", #over == 0 and #asked == before, table.concat(over, " "))
 over = {}
 for _, i in Rules.Items do if (places[i.id] or 0) ~= (if Rules.current(i) then 1 else 0) then table.insert(over, i.id) end end
-C.that("everything on sale has one place, everything else none", #over == 0, table.concat(over, " "))
+C.that("everything on sale has one place, everything else none, and five of them are on the first page too", #over == 0 and picks == 5, table.concat(over, " "))
 shop("looks"); shop()
 local first = true
 for n, id in VIP_AND do if not find("Item_" .. id) or find("Item_" .. id).Position.X.Offset ~= (n - 1) * 240 then first = false end end
-C.that("the shop opens on the limited looks and VIP", first and has("new ones take their place"))
+C.that("the shop opens on the limited looks and VIP", first and has("20% more Essence"))
 press("Item_" .. Looks.LIMITED[2])
 C.that("one tap on a look tries it on, with its neighbours to go on to", Panel.now() == nil and tried.items[tried.at].id == Looks.LIMITED[2] and #tried.items == #VIP_AND)
 tried.done(); settle()

@@ -94,6 +94,13 @@ function Market.featured(d: P): { Item }
 	return out
 end
 
+-- The row below them on that page.
+function Market.picks(d: P): { Item }
+	local out = {}
+	for _, id in Looks.PICKS do if byId[id] and Market.onShow(d, byId[id]) then table.insert(out, byId[id]) end end
+	return out
+end
+
 local function choice(d: P, picks: { string }?, n: number): boolean
 	if not picks or #picks ~= n or n == 0 then return false end
 	local left = Market.missing(d)

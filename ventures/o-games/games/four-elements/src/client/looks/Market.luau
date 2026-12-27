@@ -108,10 +108,11 @@ local function act(i: Rules.Item): (string, (() -> ())?, string?, (() -> ())?)
 	local on = d.looks.worn[l.place] == l.id
 	return say(if on then "off" else "wear"), function() ask("wear", l.place, if on then nil else l.id) end, price, pay
 end
--- `back` = the page to return to; without it the player came from the lobby and goes back there.
-local function tryOn(i: Rules.Item, back: string?)
+-- Its neighbours on `page` can be gone on to. `back` = the page to return to; without it the player came from the
+-- lobby and goes back there.
+local function tryOn(i: Rules.Item, page: string, back: string?)
 	local can, at = {}, 1
-	for _, x in shown(back or pageOf(i)) do
+	for _, x in shown(page) do
 		if Tryon.can(x) then table.insert(can, x) end
 		if x == i then at = #can end
 	end
@@ -127,24 +128,24 @@ local function status(i: Rules.Item, d: any): (string, Color3)
 	return robux(i), MONEY
 end
 -- One item: a picture, its name, its price. All of it is the button.
-local function tile(parent: Instance, i: Rules.Item, d: any, w: number, h: number, click: () -> ()): any
-	local big = h > 250
+local function tile(parent: Instance, i: Rules.Item, d: any, w: number, h: number, click: () -> (), kind: string?): any
+	local big = h > 200
 	local text, tint = status(i, d)
 	local element = i.look and string.match(i.look.place, ":(%w+)$")
 	local worn = i.look ~= nil and d.looks.worn[i.look.place] == i.id
 	local f = Panel.card(parent, if worn then GOLD elseif element then Ui.TINT[element] else Ui.MUTE, worn, click)
 	f.Name = "Item_" .. i.id
-	local tall = if big then 178 else h - 72
+	local tall = if h > 250 then 178 elseif big then 112 else h - 72
 	local pic = Ui.make("Frame", f, { Name = "Picture", Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 0, tall), ClipsDescendants = true })
 	Ui.round(pic, 10)
 	Picture.draw(pic, i, math.min(w - 12, tall))
 	local function tag(words: string, color: Color3)
-		local t = Ui.text(pic, words, if big then 15 else 13, { Name = "Tag", TextColor3 = Ui.INK, BackgroundTransparency = 0, BackgroundColor3 = color, Position = UDim2.fromOffset(7, 7), Size = UDim2.fromOffset(if big then 78 else 52, if big then 26 else 21), ZIndex = 3 })
+		local t = Ui.text(pic, words, if big then 15 else 13, { Name = "Tag", TextColor3 = Ui.INK, BackgroundTransparency = 0, BackgroundColor3 = color, AnchorPoint = Vector2.new(0, if kind then 1 else 0), Position = if kind then UDim2.new(0, 7, 1, -7) else UDim2.fromOffset(7, 7), Size = UDim2.fromOffset(if big then 78 elseif kind then 66 else 52, if big then 26 else 21), ZIndex = 3 })
 		Ui.round(t, 8)
 	end
-	if i.look and i.look.limited then tag(say("limited"), GOLD) elseif element then tag(element, Ui.TINT[element]) end
+	if i.look and i.look.limited then tag(say("limited"), GOLD) elseif kind then tag(kind, Ui.PAPER) elseif element then tag(element, Ui.TINT[element]) end
 	Panel.heading(f, i.name, if big then 21 else 16, nil, { Name = "Name", Position = UDim2.fromOffset(8, tall + 9), Size = UDim2.new(1, -16, 0, if big then 26 else 22), TextXAlignment = Enum.TextXAlignment.Center })
-	local go = Ui.text(f, text, if big then 19 else 16, { Name = "Price", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -8), Size = UDim2.new(1, -16, 0, if big then 42 else 28), TextColor3 = if tint == MONEY then Ui.INK else tint, BackgroundColor3 = if tint == MONEY then MONEY else Panel.DEEP, BackgroundTransparency = 0 })
+	local go = Ui.text(f, text, if big then 19 else 16, { Name = "Price", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -8), Size = UDim2.new(1, -16, 0, if h > 250 then 42 elseif big then 36 else 28), TextColor3 = if tint == MONEY then Ui.INK else tint, BackgroundColor3 = if tint == MONEY then MONEY else Panel.DEEP, BackgroundTransparency = 0 })
 	Ui.round(go, 9)
 	return f
 end
@@ -157,9 +158,13 @@ local function about(l: Looks.Look): string
 end
 local function featured(body: Frame, top: number, items: { Rules.Item }, d: any)
 	for n, i in items do
-		local f = tile(body, i, d, 228, 368, function() tryOn(i, "featured") end)
-		f.Position, f.Size = UDim2.fromOffset((n - 1) * 240, top), UDim2.fromOffset(228, 368)
-		under(f, if i.look then about(i.look) else say("vipSays"), 218, 96, if i.look then 16 else 15)
+		local f = tile(body, i, d, 228, 244, function() tryOn(i, "featured", "featured") end)
+		f.Position, f.Size = UDim2.fromOffset((n - 1) * 240, top), UDim2.fromOffset(228, 244)
+		under(f, if i.look then about(i.look) else say("vipSays"), 148, 48, if i.look then 15 else 13)
+	end
+	for n, i in Rules.picks(d) do
+		local f = tile(body, i, d, 180, 164, function() tryOn(i, pageOf(i), "featured") end, say(string.match((i.look :: any).place, "^%w+") :: string .. "One"))
+		f.Position, f.Size = UDim2.fromOffset((n - 1) * 192, top + 256), UDim2.fromOffset(180, 164)
 	end
 end
 local function essence(body: Frame, top: number, items: { Rules.Item }, d: any)
@@ -184,7 +189,7 @@ local function shelves(body: Frame, top: number, items: { Rules.Item }, d: any)
 				Panel.words(list, say(kind .. "Shelf"), 16, Ui.MUTE, { Position = UDim2.fromOffset(150, y + 6), Size = UDim2.fromOffset(780, 22) })
 				y += 38
 			end
-			local f = tile(list, i, d, 178, 168, function() tryOn(i, tab) end)
+			local f = tile(list, i, d, 178, 168, function() tryOn(i, tab, tab) end)
 			f.Position, f.Size = UDim2.fromOffset(3 + n % 5 * 188, y + n // 5 * 178), UDim2.fromOffset(178, 168)
 			n += 1
 		end
@@ -204,6 +209,7 @@ local function draw(body: Frame)
 	if not table.find(open, tab) then tab = open[1] end
 	local items = shown(tab)
 	learnPrices(items)
+	if tab == "featured" then learnPrices(Rules.picks(d)) end
 	local tabs = Panel.row(body, 48, 10)
 	for n, name in open do
 		local b = Panel.button(tabs, say(name), if name == tab then GOLD else Ui.PAPER, 228, 48, function()
@@ -213,8 +219,8 @@ local function draw(body: Frame)
 		b.Name, b.LayoutOrder = "Tab_" .. name, n
 	end
 	local top = 60
-	if tab == "featured" or tab == "essence" then
-		Panel.words(body, say(tab .. "Says"), 17, Ui.MUTE, { Position = UDim2.fromOffset(2, 60), Size = UDim2.new(1, -4, 0, 24) })
+	if tab == "essence" then
+		Panel.words(body, say("essenceSays"), 17, Ui.MUTE, { Position = UDim2.fromOffset(2, 60), Size = UDim2.new(1, -4, 0, 24) })
 		top = 92
 	end
 	if tab == "featured" then featured(body, top, items, d) elseif tab == "essence" then essence(body, top, items, d) else shelves(body, top, items, d) end
@@ -248,7 +254,7 @@ function Screen.start(panel: any)
 	Bus.on("open", function(name, wanted)
 		if name ~= "shop" then return end
 		local i = wanted and Rules.ById[wanted]
-		if i and Tryon.can(i) and Rules.onShow(Save.data(), i) then tryOn(i); return end
+		if i and Tryon.can(i) and Rules.onShow(Save.data(), i) then tryOn(i, pageOf(i)); return end
 		local was = tab
 		tab = if table.find(TABS, wanted) then wanted else if i then pageOf(i) else TABS[1]
 		if tab ~= was then Panel.redraw() end

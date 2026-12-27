@@ -12,6 +12,8 @@ local PRODUCT: { [string]: number } = {} -- look id -> developer product number
 -- page and the lobby's show stage follow it. What leaves the list is no longer sold, and those who bought it keep it.
 -- Drawn and waiting for their turn: every other look below that is added with `limited`.
 local LIMITED = { "SunriseFlame", "Sunbeam", "DawnSparks" }
+-- Under the limited ones on the shop's first page: one of each kind, so that everyone sees what there is.
+local PICKS = { "KoiStream", "Fireworks", "Petals", "KiteSpin", "FlameDance" }
 local FOUNDER = true -- the free Founder title and trail can still be earned; set to false to end it
 local LAUNCHED = false -- true from the public launch on; closes the test version (content/Testing)
 local GROUP = 0 -- the number of our Roblox group, for the joining reward; 0 = no group yet
@@ -52,4 +54,4 @@ for _, g in { { "EmberPaw", "Ember-paw", "EmberFoxAura", "Ember Fox", "Foxfire" 
 end
 local ById: { [string]: Look } = {}
 for _, l in L do ById[l.id] = l end
-return { List = L, ById = ById, LIMITED = LIMITED, FOUNDER = FOUNDER, LAUNCHED = LAUNCHED, GROUP = GROUP }
+return { List = L, ById = ById, LIMITED = LIMITED, PICKS = PICKS, FOUNDER = FOUNDER, LAUNCHED = LAUNCHED, GROUP = GROUP }
