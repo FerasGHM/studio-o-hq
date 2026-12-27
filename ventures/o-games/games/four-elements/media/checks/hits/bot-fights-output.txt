@@ -1,0 +1,541 @@
+Build 9b9fa31, seed 1, lag 0.1. RED lines marked (not red) are frame rates, not errors.
+16.6 HITS round 1 begins: duel with 2 fighters in SkyhavenGarden
+30.0 RED Player1 (not red) fps 36 worst 1744 ms
+30.0 RED Player2 (not red) fps 36 worst 2662 ms
+30.2 RED Player3 (not red) fps 42 worst 2170 ms
+50.1 RED Player2 (not red) fps 60 worst 23 ms
+50.1 RED Player1 (not red) fps 60 worst 32 ms
+50.2 RED Player3 (not red) fps 60 worst 23 ms
+56.9 HITS round 1 Player2 |   3 | no reaction | flinch shows TideHooked | 2.38 s: TideWhip, screen of 2, fighter 2, own screen ; 4.51 s: TideWhip, screen of 2, fighter 1, bot, other screen ; 16.51 s: TideWhip, screen of 2, fighter 2, own screen
+56.9 HITS round 1 Player2 |   3 | reaction long after the blow | seen by the attacker | 3.13 s: CinderKick lands 0.22 s before the victim reacts, screen of 2 ; 17.91 s: Quake lands 0.25 s before the victim reacts, screen of 2 ; 21.94 s: Downburst lands 0.23 s before the victim reacts, screen of 2
+56.9 HITS round 1 Player2 |   2 | no reaction | flinch shows WaterCrossed | 5.81 s: WaterStrike1, screen of 2, fighter 2, own screen ; 8.98 s: WaterStrike1, screen of 2, fighter 2, own screen
+56.9 HITS round 1 Player2 |   2 | camera cuts on purpose | inside face | 10.66 s: 11.1 studs and 148 degrees in one picture, screen of 2, move:Colossus ; 11.29 s: 11.7 studs and 148 degrees in one picture, screen of 2, move:Inferno
+56.9 HITS round 1 Player2 |   2 | jump | bot, body, after dash | 1.60 s: 7.9 studs in one picture, 0.90 s after dash nil, clip nil, fighter 1 on the screen of 2 ; 8.51 s: 7.3 studs in one picture, 0.32 s after dash nil, clip dash, fighter 1 on the screen of 2
+56.9 HITS round 1 Player2 |   2 | no reaction | flinch shows WaterCrossedBack | 6.76 s: WaterStrike2, screen of 2, fighter 2, own screen ; 9.64 s: WaterStrike2, screen of 2, fighter 2, own screen
+56.9 HITS round 1 Player2 |   1 | shot cut off | face by face | 10.83 s: move:Colossus, after 0.60 of 0.86 s, by move:Inferno, screen of 2
+56.9 HITS round 1 Player2 |   1 | camera cuts on purpose | face begins | 10.24 s: 16.4 studs and 102 degrees in one picture, screen of 2, move:Colossus
+56.9 HITS round 1 Player2 |   1 | jump | bot, drawing, after hit | 4.23 s: 4.4 studs in one picture, 0.73 s after hit CinderKick, clip CinderLaunched, fighter 1 on the screen of 2
+56.9 HITS round 1 Player2 |   1 | jump | bot, body, after hit | 3.73 s: 4.2 studs in one picture, 0.23 s after hit CinderKick, clip CinderLaunched, fighter 1 on the screen of 2
+56.9 HITS round 1 Player2 |   1 | jump | bot, body, after nothing | 7.94 s: 4.1 studs in one picture, -1.00 s after nothing, clip nil, fighter 1 on the screen of 2
+56.9 HITS round 1 Player2 |   1 | drawn beside the real body | bot, guard | 38.24 s: up to 3.6 studs for more than 0.7 s, clip SlipSwept, fighter 1 on the screen of 2
+56.9 HITS round 1 Player2 |   1 | goes through without a hit | seen by the attacker, startup | 10.23 s: Colossus, 9.2 studs inside, fighter 1, clip Inferno, screen of 2
+56.9 HITS round 1 Player2 |   1 | no reaction | flinch shows EarthHammered | 39.28 s: EarthStrike1, screen of 2, fighter 1, bot, other screen
+56.9 HITS round 1 Player2 |   1 | not pushed | TideWhip, own screen | 16.51 s: 0.6 of 7.5 studs, screen of 2, fighter 2
+56.9 HITS round 1 Player2 |   1 | no reaction | launch shows CinderLaunched | 3.49 s: CinderKick, screen of 2, fighter 1, bot, other screen
+56.9 HITS round 1 Player2 |   1 | no reaction | knockdown shows QuakeTossed | 18.56 s: Quake, screen of 2, fighter 1, bot, other screen
+56.9 HITS round 1 Player2 |   1 | no reaction | flinch shows SlipSwept | 37.14 s: Slipstream, screen of 2, fighter 1, bot, other screen
+56.9 HITS round 1 Player2 |   1 | no reaction | knockdown shows DownburstCrushed | 22.53 s: Downburst, screen of 2, fighter 1, bot, other screen
+56.9 HITS round 1 Player2 |   1 | camera swings and returns | wide (nil) | 38.78 s: 26 degrees, nil, screen of 2
+56.9 HITS round 1 Player3 |   2 | no reaction | flinch shows TideHooked | 2.37 s: TideWhip, screen of 1, fighter 2, bot, other screen ; 4.52 s: TideWhip, screen of 1, fighter 1, own screen
+56.9 HITS round 1 Player3 |   2 | no reaction | flinch shows WaterCrossed | 5.82 s: WaterStrike1, screen of 1, fighter 2, bot, other screen ; 9.00 s: WaterStrike1, screen of 1, fighter 2, bot, other screen
+56.9 HITS round 1 Player3 |   2 | no reaction | flinch shows WaterCrossedBack | 6.79 s: WaterStrike2, screen of 1, fighter 2, bot, other screen ; 9.67 s: WaterStrike2, screen of 1, fighter 2, bot, other screen
+56.9 HITS round 1 Player3 |   1 | jump | bot, body, after hit | 2.61 s: 5.6 studs in one picture, 0.23 s after hit TideWhip, clip TideHooked, fighter 2 on the screen of 1
+56.9 HITS round 1 Player3 |   1 | hit without touching | seen by the victim | 3.34 s: CinderKick is drawn 3.6 studs away from fighter 1, screen of 1
+56.9 HITS round 1 Player3 |   1 | drawn beside the real body | own body, guard | 38.22 s: up to 3.4 studs for more than 0.7 s, clip SlipSwept, fighter 1 on the screen of 1
+56.9 HITS round 1 Player3 |   1 | shot cut off | face by face | 10.57 s: move:Colossus, after 0.08 of 0.86 s, by move:Inferno, screen of 1
+56.9 HITS round 1 Player3 |   1 | camera swings and returns | coil (move) | 2.73 s: 25 degrees, move:TideWhip, screen of 1
+56.9 HITS round 1 Player3 |   1 | no reaction | flinch shows EarthHammered | 39.30 s: EarthStrike1, screen of 1, fighter 1, own screen
+56.9 HITS round 1 Player3 |   1 | camera cuts on purpose | face begins | 10.50 s: 26.2 studs and 64 degrees in one picture, screen of 1, move:Colossus
+56.9 HITS round 1 Player3 |   1 | no reaction | flinch shows SlipSwept | 37.13 s: Slipstream, screen of 1, fighter 1, own screen
+56.9 HITS round 1 Player3 |   1 | not pushed | Downburst, own screen | 22.53 s: 0.0 of 3.1 studs, screen of 1, fighter 1
+56.9 HITS round 1 Player3 |   1 | no reaction | knockdown shows DownburstCrushed | 22.53 s: Downburst, screen of 1, fighter 1, own screen
+56.9 HITS round 1 Player3 |   1 | not pushed | TideWhip, own screen | 4.52 s: 0.0 of 7.5 studs, screen of 1, fighter 1
+56.9 HITS round 1 Player3 |   1 | no reaction | launch shows CinderLaunched | 3.51 s: CinderKick, screen of 1, fighter 1, own screen
+56.9 HITS round 1 Player3 |   1 | camera cuts on purpose | inside face | 11.03 s: 11.7 studs and 148 degrees in one picture, screen of 1, move:Inferno
+56.9 HITS round 1 Player3 |   1 | no reaction | flinch shows TideHookedAir | 16.52 s: TideWhip, screen of 1, fighter 2, bot, other screen
+56.9 HITS round 1 Player3 |   1 | not pushed | Quake, own screen | 18.55 s: 0.0 of 6.1 studs, screen of 1, fighter 1
+56.9 HITS round 1 Player3 |   1 | no reaction | knockdown shows QuakeTossed | 18.55 s: Quake, screen of 1, fighter 1, own screen
+56.9 HITS round 1 Player3 |   1 | camera swings and returns | wide (nil) | 38.97 s: 26 degrees, nil, screen of 1
+60.5 HITS round 2 begins: 2v2 with 4 fighters in StonereachQuarry
+70.0 RED Player2 (not red) fps 57 worst 95 ms
+70.1 RED Player1 (not red) fps 56 worst 101 ms
+70.2 RED Player3 (not red) fps 56 worst 83 ms
+90.1 RED Player2 (not red) fps 58 worst 43 ms
+90.1 RED Player1 (not red) fps 58 worst 43 ms
+90.2 RED Player3 (not red) fps 59 worst 52 ms
+100.8 HITS round 2 Player2 |   7 | no reaction | flinch shows FireSnap | 2.08 s: FireStrike1, screen of 2, fighter 1, bot, other screen ; 6.10 s: FireStrike1, screen of 2, fighter 2, own screen ; 13.95 s: FireStrike1, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   5 | no reaction | flinch shows AirWinded | 9.72 s: AirStrike3, screen of 2, fighter 3, bot, other screen ; 12.07 s: AirStrike3, screen of 2, fighter 1, bot, other screen ; 18.88 s: AirStrike2, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   5 | no reaction | launch shows FaultThrown | 27.53 s: FaultLine, screen of 2, fighter 2, own screen ; 27.53 s: FaultLine, screen of 2, fighter 4, bot, other screen ; 28.86 s: FaultLine, screen of 2, fighter 4, bot, other screen
+100.8 HITS round 2 Player2 |   5 | no reaction | flinch shows AirTurn | 3.84 s: AirStrike2, screen of 2, fighter 1, bot, other screen ; 11.72 s: AirStrike2, screen of 2, fighter 1, bot, other screen ; 12.89 s: AirStrike2, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   5 | no reaction | flinch shows AirJaw | 7.34 s: AirStrike1, screen of 2, fighter 1, bot, other screen ; 8.99 s: AirStrike1, screen of 2, fighter 3, bot, other screen ; 11.24 s: AirStrike1, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   4 | jump | bot, body, after dash | 8.34 s: 8.4 studs in one picture, 0.23 s after dash nil, clip dash, fighter 4 on the screen of 2 ; 18.72 s: 8.5 studs in one picture, 0.25 s after dash nil, clip dash, fighter 4 on the screen of 2 ; 28.27 s: 6.0 studs in one picture, 0.20 s after dash nil, clip dash, fighter 4 on the screen of 2
+100.8 HITS round 2 Player2 |   4 | no reaction | flinch shows FireWhip | 6.69 s: FireStrike2, screen of 2, fighter 2, own screen ; 14.57 s: FireStrike2, screen of 2, fighter 3, bot, other screen ; 17.52 s: FireStrike2, screen of 2, fighter 2, own screen
+100.8 HITS round 2 Player2 |   4 | no reaction | knockdown shows QuakeTossed | 2.70 s: Quake, screen of 2, fighter 1, bot, other screen ; 2.70 s: Quake, screen of 2, fighter 3, bot, other screen ; 15.51 s: Quake, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   3 | no reaction | knockdown shows CometThrown | 10.31 s: CometDrive, screen of 2, fighter 3, bot, other screen ; 21.27 s: CometDrive, screen of 2, fighter 3, bot, other screen ; 30.56 s: CometDrive, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   3 | no reaction | launch shows SkystepLifted | 2.05 s: Skystep, screen of 2, fighter 3, bot, other screen ; 2.51 s: Skystep, screen of 2, fighter 1, bot, other screen ; 30.37 s: Skystep, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   2 | reaction long after the blow | seen by the attacker | 3.96 s: Downburst lands 0.21 s before the victim reacts, screen of 2 ; 20.11 s: Downburst lands 0.25 s before the victim reacts, screen of 2
+100.8 HITS round 2 Player2 |   2 | no reaction | flinch shows StoneStruck | 17.84 s: StoneShot, screen of 2, fighter 4, bot, other screen ; 32.35 s: StoneShot, screen of 2, fighter 2, own screen
+100.8 HITS round 2 Player2 |   2 | no reaction | flinch shows WaterCrossedBack | 26.92 s: WaterStrike2, screen of 2, fighter 2, own screen ; 26.92 s: WaterStrike2, screen of 2, fighter 4, bot, other screen
+100.8 HITS round 2 Player2 |   2 | no reaction | flinch shows FireFold | 14.99 s: FireStrike3, screen of 2, fighter 3, bot, other screen ; 29.79 s: FireStrike3, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   2 | no reaction | flinch shows WaterCrossed | 26.27 s: WaterStrike1, screen of 2, fighter 2, own screen ; 26.27 s: WaterStrike1, screen of 2, fighter 4, bot, other screen
+100.8 HITS round 2 Player2 |   2 | no reaction | launch shows AirJaw | 3.09 s: AirStrike1, screen of 2, fighter 1, bot, other screen ; 31.01 s: AirStrike1, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   2 | no reaction | knockdown shows DownburstCrushed | 4.52 s: Downburst, screen of 2, fighter 1, bot, other screen ; 12.59 s: Downburst, screen of 2, fighter 4, bot, other screen
+100.8 HITS round 2 Player2 |   1 | jump | own body, drawing, after move AirStrike1 | 15.26 s: 4.6 studs in one picture, 0.00 s after move AirStrike1, clip dash, fighter 2 on the screen of 2
+100.8 HITS round 2 Player2 |   1 | no reaction | flinch shows TideHooked | 18.82 s: TideWhip, screen of 2, fighter 4, bot, other screen
+100.8 HITS round 2 Player2 |   1 | jump | bot, body, after attune | 2.26 s: 9.3 studs in one picture, 0.35 s after attune nil, clip Skystep, fighter 4 on the screen of 2
+100.8 HITS round 2 Player2 |   1 | jump | bot, body, after move FaultLine | 1.56 s: 5.4 studs in one picture, 0.02 s after move FaultLine, clip FaultLine, fighter 3 on the screen of 2
+100.8 HITS round 2 Player2 |   1 | jump | bot, body, after hit | 29.09 s: 4.9 studs in one picture, 0.23 s after hit FaultLine, clip FaultThrown, fighter 4 on the screen of 2
+100.8 HITS round 2 Player2 |   1 | camera swings and returns | fight view | 3.10 s: 31 degrees, nil, screen of 2
+100.8 HITS round 2 Player2 |   1 | jump | bot, body, after reaction | 30.79 s: 6.3 studs in one picture, 0.23 s after reaction nil, clip CometDrive, fighter 4 on the screen of 2
+100.8 HITS round 2 Player2 |   1 | camera cuts on purpose | inside face | 8.22 s: 11.1 studs and 148 degrees in one picture, screen of 2, move:Tempest
+100.8 HITS round 2 Player2 |   1 | camera cuts on purpose | face begins | 7.80 s: 15.0 studs and 69 degrees in one picture, screen of 2, move:Tempest
+100.8 HITS round 2 Player2 |   1 | not lifted | launch, bot, other screen | 3.09 s: AirStrike1: 0.0 of 2.5 studs, from height 2.6, screen of 2, fighter 1
+100.8 HITS round 2 Player2 |   1 | goes through without a hit | seen by the attacker, active | 0.50 s: CinderKick, 3.4 studs inside, fighter 1, clip EmberRush, screen of 2
+100.8 HITS round 2 Player2 |   1 | no reaction | flinch shows EarthElbowed | 38.32 s: EarthStrike2, screen of 2, fighter 3, bot, other screen
+100.8 HITS round 2 Player2 |   1 | no reaction | flinch shows SlipSwept | 25.54 s: Slipstream, screen of 2, fighter 2, own screen
+100.8 HITS round 2 Player2 |   1 | not lying | down shows CometThrown, bot, other screen | 21.72 s: after 0.22 s, screen of 2, fighter 3
+100.8 HITS round 2 Player2 |   1 | no reaction | launch shows AirFlung | 19.78 s: AirStrike4, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   1 | no reaction | flinch shows EmberCarried | 14.54 s: EmberRush, screen of 2, fighter 2, own screen
+100.8 HITS round 2 Player2 |   1 | camera swings and returns | picture of a move (hit) | 13.22 s: 27 degrees, hit:AirStrike4, screen of 2
+100.8 HITS round 2 Player2 |   1 | no reaction | flinch shows WaterFolded | 27.85 s: WaterStrike3, screen of 2, fighter 2, own screen
+100.8 HITS round 2 Player2 |   1 | no reaction | flinch shows WheelBatted | 13.32 s: CinderKick, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   1 | no reaction | flinch shows BulwarkBumped | 33.27 s: Bulwark, screen of 2, fighter 1, bot, other screen
+100.8 HITS round 2 Player2 |   1 | no reaction | flinch shows EarthHammered | 28.14 s: EarthStrike1, screen of 2, fighter 2, own screen
+100.8 HITS round 2 Player2 |   1 | camera swings and returns | picture of a move (move) | 32.04 s: 26 degrees, move:Downburst, screen of 2
+100.8 HITS round 2 Player3 |   6 | no reaction | flinch shows AirJaw | 7.36 s: AirStrike1, screen of 1, fighter 1, own screen ; 9.02 s: AirStrike1, screen of 1, fighter 3, bot, other screen ; 11.29 s: AirStrike1, screen of 1, fighter 1, own screen
+100.8 HITS round 2 Player3 |   6 | no reaction | flinch shows FireSnap | 2.12 s: FireStrike1, screen of 1, fighter 1, own screen ; 6.10 s: FireStrike1, screen of 1, fighter 2, bot, other screen ; 14.17 s: FireStrike1, screen of 1, fighter 3, bot, other screen
+100.8 HITS round 2 Player3 |   5 | no reaction | launch shows FaultThrown | 27.53 s: FaultLine, screen of 1, fighter 2, bot, other screen ; 27.53 s: FaultLine, screen of 1, fighter 4, bot, other screen ; 28.89 s: FaultLine, screen of 1, fighter 4, bot, other screen
+100.8 HITS round 2 Player3 |   5 | no reaction | flinch shows AirTurn | 3.85 s: AirStrike2, screen of 1, fighter 1, own screen ; 11.72 s: AirStrike2, screen of 1, fighter 1, own screen ; 12.93 s: AirStrike2, screen of 1, fighter 1, own screen
+100.8 HITS round 2 Player3 |   4 | no reaction | flinch shows FireWhip | 6.72 s: FireStrike2, screen of 1, fighter 2, bot, other screen ; 14.60 s: FireStrike2, screen of 1, fighter 3, bot, other screen ; 17.55 s: FireStrike2, screen of 1, fighter 2, bot, other screen
+100.8 HITS round 2 Player3 |   4 | no reaction | flinch shows AirWinded | 9.73 s: AirStrike3, screen of 1, fighter 3, bot, other screen ; 12.10 s: AirStrike3, screen of 1, fighter 1, own screen ; 19.45 s: AirStrike3, screen of 1, fighter 1, own screen
+100.8 HITS round 2 Player3 |   4 | no reaction | knockdown shows QuakeTossed | 2.71 s: Quake, screen of 1, fighter 1, own screen ; 2.71 s: Quake, screen of 1, fighter 3, bot, other screen ; 15.53 s: Quake, screen of 1, fighter 1, own screen
+100.8 HITS round 2 Player3 |   3 | no reaction | knockdown shows CometThrown | 10.32 s: CometDrive, screen of 1, fighter 3, bot, other screen ; 21.28 s: CometDrive, screen of 1, fighter 3, bot, other screen ; 30.58 s: CometDrive, screen of 1, fighter 1, own screen
+100.8 HITS round 2 Player3 |   3 | camera leaps | fight view | 10.83 s: 13.9 studs and 51 degrees in one picture, screen of 1, nil ; 23.44 s: 84.5 studs and 135 degrees in one picture, screen of 1, nil ; 34.79 s: 6.0 studs and 27 degrees in one picture, screen of 1, nil
+100.9 HITS round 2 Player3 |   3 | no reaction | launch shows SkystepLifted | 2.06 s: Skystep, screen of 1, fighter 3, bot, other screen ; 2.52 s: Skystep, screen of 1, fighter 1, own screen ; 30.40 s: Skystep, screen of 1, fighter 1, own screen
+100.9 HITS round 2 Player3 |   3 | jump | bot, body, after dash | 8.35 s: 8.4 studs in one picture, 0.23 s after dash nil, clip dash, fighter 4 on the screen of 1 ; 28.30 s: 6.1 studs in one picture, 0.21 s after dash nil, clip dash, fighter 4 on the screen of 1 ; 30.09 s: 8.4 studs in one picture, 0.22 s after dash nil, clip dash, fighter 4 on the screen of 1
+100.9 HITS round 2 Player3 |   2 | no reaction | knockdown shows DownburstCrushed | 4.56 s: Downburst, screen of 1, fighter 1, own screen ; 12.60 s: Downburst, screen of 1, fighter 4, bot, other screen
+100.9 HITS round 2 Player3 |   2 | no reaction | flinch shows StoneStruck | 17.87 s: StoneShot, screen of 1, fighter 4, bot, other screen ; 32.38 s: StoneShot, screen of 1, fighter 2, bot, other screen
+100.9 HITS round 2 Player3 |   2 | no reaction | launch shows AirJaw | 3.11 s: AirStrike1, screen of 1, fighter 1, own screen ; 31.03 s: AirStrike1, screen of 1, fighter 1, own screen
+100.9 HITS round 2 Player3 |   2 | no reaction | flinch shows WaterCrossedBack | 26.93 s: WaterStrike2, screen of 1, fighter 2, bot, other screen ; 26.93 s: WaterStrike2, screen of 1, fighter 4, bot, other screen
+100.9 HITS round 2 Player3 |   2 | no reaction | flinch shows FireFold | 15.00 s: FireStrike3, screen of 1, fighter 3, bot, other screen ; 29.82 s: FireStrike3, screen of 1, fighter 1, own screen
+100.9 HITS round 2 Player3 |   2 | no reaction | launch shows AirFlung | 12.46 s: AirStrike4, screen of 1, fighter 1, own screen ; 19.82 s: AirStrike4, screen of 1, fighter 1, own screen
+100.9 HITS round 2 Player3 |   2 | jump | bot, body, after reaction | 10.54 s: 4.2 studs in one picture, 0.22 s after reaction nil, clip CometDrive, fighter 4 on the screen of 1 ; 30.81 s: 6.3 studs in one picture, 0.22 s after reaction nil, clip CometDrive, fighter 4 on the screen of 1
+100.9 HITS round 2 Player3 |   2 | no reaction | flinch shows WaterCrossed | 26.27 s: WaterStrike1, screen of 1, fighter 2, bot, other screen ; 26.27 s: WaterStrike1, screen of 1, fighter 4, bot, other screen
+100.9 HITS round 2 Player3 |   1 | camera leaps | fight view, new opponent faced | 20.80 s: 5.9 studs and 9 degrees in one picture, screen of 1, nil
+100.9 HITS round 2 Player3 |   1 | jump | own body, drawing, after hit | 33.47 s: 4.6 studs in one picture, 0.17 s after hit Bulwark, clip BulwarkBumped, fighter 1 on the screen of 1
+100.9 HITS round 2 Player3 |   1 | camera swings and returns | fight view | 22.03 s: 30 degrees, nil, screen of 1
+100.9 HITS round 2 Player3 |   1 | jump | bot, body, after hit | 29.12 s: 4.9 studs in one picture, 0.23 s after hit FaultLine, clip FaultThrown, fighter 4 on the screen of 1
+100.9 HITS round 2 Player3 |   1 | jump | bot, body, after attune | 2.23 s: 6.7 studs in one picture, 0.29 s after attune nil, clip Skystep, fighter 4 on the screen of 1
+100.9 HITS round 2 Player3 |   1 | camera swings and returns | thrown (hit) | 3.53 s: 39 degrees, hit:EmberRush, screen of 1
+100.9 HITS round 2 Player3 |   1 | hit without touching | seen by the victim | 33.15 s: Bulwark is drawn 4.4 studs away from fighter 1, screen of 1
+100.9 HITS round 2 Player3 |   1 | no reaction | flinch shows SlipSwept | 25.55 s: Slipstream, screen of 1, fighter 2, bot, other screen
+100.9 HITS round 2 Player3 |   1 | no reaction | flinch shows BulwarkBumped | 33.30 s: Bulwark, screen of 1, fighter 1, own screen
+100.9 HITS round 2 Player3 |   1 | no reaction | flinch shows EmberCarried | 14.57 s: EmberRush, screen of 1, fighter 2, bot, other screen
+100.9 HITS round 2 Player3 |   1 | no reaction | flinch shows WheelBatted | 13.33 s: CinderKick, screen of 1, fighter 1, own screen
+100.9 HITS round 2 Player3 |   1 | not lifted | launch, own screen | 3.11 s: AirStrike1: 0.0 of 2.5 studs, from height 2.5, screen of 1, fighter 1
+100.9 HITS round 2 Player3 |   1 | no reaction | flinch shows EarthElbowed | 38.34 s: EarthStrike2, screen of 1, fighter 3, bot, other screen
+100.9 HITS round 2 Player3 |   1 | no reaction | flinch shows TideHooked | 18.83 s: TideWhip, screen of 1, fighter 4, bot, other screen
+100.9 HITS round 2 Player3 |   1 | camera cuts on purpose | face begins | 33.85 s: 15.5 studs and 81 degrees in one picture, screen of 1, move:Sunfall
+100.9 HITS round 2 Player3 |   1 | not lying | down shows CometThrown, bot, other screen | 21.75 s: after 0.23 s, screen of 1, fighter 3
+100.9 HITS round 2 Player3 |   1 | no reaction | flinch shows EarthHammered | 28.18 s: EarthStrike1, screen of 1, fighter 2, bot, other screen
+100.9 HITS round 2 Player3 |   1 | no reaction | flinch shows WaterFolded | 27.85 s: WaterStrike3, screen of 1, fighter 2, bot, other screen
+100.9 HITS round 2 Player3 |   1 | camera cuts on purpose | inside face | 34.45 s: 11.1 studs and 148 degrees in one picture, screen of 1, move:Sunfall
+100.9 HITS round 2 Player1 |   6 | no reaction | flinch shows AirJaw | 7.35 s: AirStrike1, screen of 3, fighter 1, bot, other screen ; 9.00 s: AirStrike1, screen of 3, fighter 3, own screen ; 11.25 s: AirStrike1, screen of 3, fighter 1, bot, other screen
+100.9 HITS round 2 Player1 |   6 | no reaction | flinch shows FireSnap | 2.08 s: FireStrike1, screen of 3, fighter 1, bot, other screen ; 6.06 s: FireStrike1, screen of 3, fighter 2, bot, other screen ; 14.16 s: FireStrike1, screen of 3, fighter 3, own screen
+100.9 HITS round 2 Player1 |   5 | no reaction | flinch shows AirTurn | 3.82 s: AirStrike2, screen of 3, fighter 1, bot, other screen ; 11.70 s: AirStrike2, screen of 3, fighter 1, bot, other screen ; 12.90 s: AirStrike2, screen of 3, fighter 1, bot, other screen
+100.9 HITS round 2 Player1 |   5 | no reaction | launch shows FaultThrown | 27.51 s: FaultLine, screen of 3, fighter 2, bot, other screen ; 27.51 s: FaultLine, screen of 3, fighter 4, bot, other screen ; 28.86 s: FaultLine, screen of 3, fighter 4, bot, other screen
+100.9 HITS round 2 Player1 |   5 | camera leaps | fight view | 4.21 s: 16.5 studs and 83 degrees in one picture, screen of 3, nil ; 4.68 s: 9.1 studs and 102 degrees in one picture, screen of 3, nil ; 6.20 s: 6.8 studs and 25 degrees in one picture, screen of 3, nil
+100.9 HITS round 2 Player1 |   4 | no reaction | knockdown shows QuakeTossed | 2.72 s: Quake, screen of 3, fighter 1, bot, other screen ; 2.72 s: Quake, screen of 3, fighter 3, own screen ; 15.50 s: Quake, screen of 3, fighter 1, bot, other screen
+100.9 HITS round 2 Player1 |   4 | no reaction | flinch shows FireWhip | 6.70 s: FireStrike2, screen of 3, fighter 2, bot, other screen ; 14.58 s: FireStrike2, screen of 3, fighter 3, own screen ; 17.53 s: FireStrike2, screen of 3, fighter 2, bot, other screen
+100.9 HITS round 2 Player1 |   4 | no reaction | flinch shows AirWinded | 9.71 s: AirStrike3, screen of 3, fighter 3, own screen ; 12.07 s: AirStrike3, screen of 3, fighter 1, bot, other screen ; 19.43 s: AirStrike3, screen of 3, fighter 1, bot, other screen
+100.9 HITS round 2 Player1 |   3 | no reaction | launch shows SkystepLifted | 2.03 s: Skystep, screen of 3, fighter 3, own screen ; 2.52 s: Skystep, screen of 3, fighter 1, bot, other screen ; 30.38 s: Skystep, screen of 3, fighter 1, bot, other screen
+100.9 HITS round 2 Player1 |   3 | no reaction | knockdown shows CometThrown | 10.30 s: CometDrive, screen of 3, fighter 3, own screen ; 21.29 s: CometDrive, screen of 3, fighter 3, own screen ; 30.55 s: CometDrive, screen of 3, fighter 1, bot, other screen
+100.9 HITS round 2 Player1 |   2 | no reaction | flinch shows WaterCrossed | 26.26 s: WaterStrike1, screen of 3, fighter 2, bot, other screen ; 26.26 s: WaterStrike1, screen of 3, fighter 4, bot, other screen
+100.9 HITS round 2 Player1 |   2 | jump | bot, body, after dash | 8.33 s: 8.6 studs in one picture, 0.22 s after dash nil, clip dash, fighter 4 on the screen of 3 ; 28.27 s: 6.0 studs in one picture, 0.20 s after dash nil, clip dash, fighter 4 on the screen of 3
+100.9 HITS round 2 Player1 |   2 | jump | bot, body, after attune | 2.22 s: 10.4 studs in one picture, 0.29 s after attune nil, clip Skystep, fighter 4 on the screen of 3 ; 2.74 s: 5.7 studs in one picture, 0.32 s after attune nil, clip Skystep, fighter 2 on the screen of 3
+100.9 HITS round 2 Player1 |   2 | camera swings and returns | fight view, opponent close by | 6.56 s: 28 degrees, nil, screen of 3 ; 38.31 s: 29 degrees, nil, screen of 3
+100.9 HITS round 2 Player1 |   2 | no reaction | knockdown shows DownburstCrushed | 4.53 s: Downburst, screen of 3, fighter 1, bot, other screen ; 12.58 s: Downburst, screen of 3, fighter 4, bot, other screen
+100.9 HITS round 2 Player1 |   2 | no reaction | launch shows AirJaw | 3.10 s: AirStrike1, screen of 3, fighter 1, bot, other screen ; 31.00 s: AirStrike1, screen of 3, fighter 1, bot, other screen
+100.9 HITS round 2 Player1 |   2 | no reaction | flinch shows FireFold | 15.00 s: FireStrike3, screen of 3, fighter 3, own screen ; 29.78 s: FireStrike3, screen of 3, fighter 1, bot, other screen
+100.9 HITS round 2 Player1 |   2 | no reaction | flinch shows StoneStruck | 17.87 s: StoneShot, screen of 3, fighter 4, bot, other screen ; 32.35 s: StoneShot, screen of 3, fighter 2, bot, other screen
+100.9 HITS round 2 Player1 |   2 | jump | bot, body, after reaction | 1.62 s: 8.5 studs in one picture, 0.13 s after reaction nil, clip EmberRush, fighter 1 on the screen of 3 ; 30.81 s: 6.3 studs in one picture, 0.26 s after reaction nil, clip CometDrive, fighter 4 on the screen of 3
+100.9 HITS round 2 Player1 |   2 | no reaction | flinch shows WaterCrossedBack | 26.91 s: WaterStrike2, screen of 3, fighter 2, bot, other screen ; 26.91 s: WaterStrike2, screen of 3, fighter 4, bot, other screen
+100.9 HITS round 2 Player1 |   1 | jump | bot, body, after escape | 1.62 s: 8.8 studs in one picture, 0.00 s after escape nil, clip EmberCarried, fighter 2 on the screen of 3
+100.9 HITS round 2 Player1 |   1 | jump | bot, body, after hit | 29.11 s: 4.9 studs in one picture, 0.25 s after hit FaultLine, clip FaultThrown, fighter 4 on the screen of 3
+100.9 HITS round 2 Player1 |   1 | reaction long after the blow | seen by the attacker | 11.99 s: Downburst lands 0.23 s before the victim reacts, screen of 3
+100.9 HITS round 2 Player1 |   1 | jump | bot, drawing, after hit | 11.45 s: 4.3 studs in one picture, 0.20 s after hit AirStrike1, clip AirJaw, fighter 1 on the screen of 3
+100.9 HITS round 2 Player1 |   1 | camera cuts on purpose | inside face, going home | 5.00 s: 4.1 studs and 19 degrees in one picture, screen of 3, move:Inferno
+100.9 HITS round 2 Player1 |   1 | no reaction | flinch shows EarthElbowed | 38.34 s: EarthStrike2, screen of 3, fighter 3, own screen
+100.9 HITS round 2 Player1 |   1 | no reaction | flinch shows SlipSwept | 25.53 s: Slipstream, screen of 3, fighter 2, bot, other screen
+100.9 HITS round 2 Player1 |   1 | no reaction | flinch shows EarthHammered | 28.15 s: EarthStrike1, screen of 3, fighter 2, bot, other screen
+100.9 HITS round 2 Player1 |   1 | no reaction | flinch shows EmberCarried | 14.55 s: EmberRush, screen of 3, fighter 2, bot, other screen
+100.9 HITS round 2 Player1 |   1 | no reaction | flinch shows WheelBatted | 13.31 s: CinderKick, screen of 3, fighter 1, bot, other screen
+100.9 HITS round 2 Player1 |   1 | not lifted | launch, bot, other screen | 3.10 s: AirStrike1: 1.2 of 2.5 studs, from height 1.9, screen of 3, fighter 1
+100.9 HITS round 2 Player1 |   1 | no reaction | flinch shows BulwarkBumped | 33.28 s: Bulwark, screen of 3, fighter 1, bot, other screen
+100.9 HITS round 2 Player1 |   1 | no reaction | flinch shows TideHooked | 18.82 s: TideWhip, screen of 3, fighter 4, bot, other screen
+100.9 HITS round 2 Player1 |   1 | not lying | down shows CometThrown, own screen | 21.74 s: after 0.22 s, screen of 3, fighter 3
+100.9 HITS round 2 Player1 |   1 | no reaction | launch shows AirFlung | 19.78 s: AirStrike4, screen of 3, fighter 1, bot, other screen
+100.9 HITS round 2 Player1 |   1 | no reaction | flinch shows WaterFolded | 27.83 s: WaterStrike3, screen of 3, fighter 2, bot, other screen
+100.9 HITS round 2 Player1 |   1 | camera swings and returns | coil (move) | 14.30 s: 28 degrees, move:FaultLine, screen of 3
+104.4 HITS round 3 begins: brawl with 6 fighters in TheCrossing
+110.1 RED Player2 (not red) fps 58 worst 106 ms
+110.1 RED Player1 (not red) fps 56 worst 115 ms
+110.2 RED Player3 (not red) fps 58 worst 108 ms
+130.1 RED Player1 (not red) fps 56 worst 74 ms
+130.1 RED Player2 (not red) fps 59 worst 42 ms
+130.2 RED Player3 (not red) fps 58 worst 44 ms
+144.7 HITS round 3 Player3 |   8 | no reaction | flinch shows WaterCrossed | 2.35 s: WaterStrike1, screen of 1, fighter 5, bot, other screen ; 7.73 s: WaterStrike1, screen of 1, fighter 2, bot, other screen ; 16.35 s: WaterStrike1, screen of 1, fighter 6, bot, other screen
+144.7 HITS round 3 Player3 |   6 | no reaction | flinch shows WaterFolded | 3.38 s: WaterStrike3, screen of 1, fighter 5, bot, other screen ; 17.36 s: WaterStrike3, screen of 1, fighter 6, bot, other screen ; 20.23 s: WaterStrike3, screen of 1, fighter 4, bot, other screen
+144.7 HITS round 3 Player3 |   6 | no reaction | flinch shows AirJaw | 13.29 s: AirStrike1, screen of 1, fighter 1, own screen ; 20.71 s: AirStrike1, screen of 1, fighter 4, bot, other screen ; 21.63 s: AirStrike1, screen of 1, fighter 5, bot, other screen
+144.7 HITS round 3 Player3 |   6 | no reaction | flinch shows WaterCrossedBack | 2.83 s: WaterStrike2, screen of 1, fighter 5, bot, other screen ; 16.76 s: WaterStrike2, screen of 1, fighter 6, bot, other screen ; 19.81 s: WaterStrike2, screen of 1, fighter 4, bot, other screen
+144.7 HITS round 3 Player3 |   5 | no reaction | flinch shows AirTurn | 11.65 s: AirStrike1, screen of 1, fighter 4, bot, other screen ; 12.03 s: AirStrike2, screen of 1, fighter 4, bot, other screen ; 19.46 s: AirStrike2, screen of 1, fighter 5, bot, other screen
+144.7 HITS round 3 Player3 |   4 | jump | bot, body, after dash | 18.56 s: 6.3 studs in one picture, 0.20 s after dash nil, clip dash, fighter 5 on the screen of 1 ; 23.72 s: 7.9 studs in one picture, 0.23 s after dash nil, clip dash, fighter 6 on the screen of 1 ; 29.33 s: 5.1 studs in one picture, 0.25 s after dash nil, clip dash, fighter 5 on the screen of 1
+144.7 HITS round 3 Player3 |   3 | no reaction | knockdown shows CometThrown | 17.80 s: CometDrive, screen of 1, fighter 6, bot, other screen ; 29.00 s: CometDrive, screen of 1, fighter 3, bot, other screen ; 39.08 s: CometDrive, screen of 1, fighter 3, bot, other screen
+144.7 HITS round 3 Player3 |   3 | no reaction | launch shows CinderLaunched | 8.15 s: CinderKick, screen of 1, fighter 2, bot, other screen ; 23.91 s: CinderKick, screen of 1, fighter 2, bot, other screen ; 35.95 s: CinderKick, screen of 1, fighter 2, bot, other screen
+144.7 HITS round 3 Player3 |   3 | no reaction | launch shows SkystepLifted | 12.39 s: Skystep, screen of 1, fighter 4, bot, other screen ; 12.68 s: Skystep, screen of 1, fighter 1, own screen ; 25.26 s: Skystep, screen of 1, fighter 4, bot, other screen
+144.7 HITS round 3 Player3 |   3 | no reaction | flinch shows FireFold | 7.24 s: FireStrike3, screen of 1, fighter 1, own screen ; 22.88 s: FireStrike3, screen of 1, fighter 6, bot, other screen ; 26.77 s: FireStrike3, screen of 1, fighter 1, own screen
+144.7 HITS round 3 Player3 |   3 | camera cuts on purpose | scene begins | 2.28 s: 15.5 studs and 111 degrees in one picture, screen of 1, cine:StormEye ; 2.88 s: 1.8 studs and 15 degrees in one picture, screen of 1, cine:StormEye ; 3.26 s: 1.6 studs and 13 degrees in one picture, screen of 1, cine:StormEye
+144.7 HITS round 3 Player3 |   3 | no reaction | flinch shows FireSnap | 6.48 s: FireStrike1, screen of 1, fighter 1, own screen ; 22.04 s: FireStrike1, screen of 1, fighter 6, bot, other screen ; 25.86 s: FireStrike1, screen of 1, fighter 1, own screen
+144.7 HITS round 3 Player3 |   3 | jump | bot, body, after reaction | 2.05 s: 12.7 studs in one picture, 0.17 s after reaction nil, clip CometDrive, fighter 4 on the screen of 1 ; 29.27 s: 6.3 studs in one picture, 0.27 s after reaction nil, clip CometDrive, fighter 4 on the screen of 1 ; 32.40 s: 7.1 studs in one picture, 0.22 s after reaction nil, clip Slipstream, fighter 6 on the screen of 1
+144.7 HITS round 3 Player3 |   2 | no reaction | flinch shows SkystepLifted | 12.68 s: Skystep, screen of 1, fighter 4, bot, other screen ; 25.86 s: Skystep, screen of 1, fighter 2, bot, other screen
+144.7 HITS round 3 Player3 |   2 | jump | bot, body, after hit | 5.27 s: 4.8 studs in one picture, 0.21 s after hit FlareBurst, clip FlareThrown, fighter 4 on the screen of 1 ; 28.33 s: 10.1 studs in one picture, 0.20 s after hit GustPalm, clip GustFold, fighter 5 on the screen of 1
+144.7 HITS round 3 Player3 |   2 | not lying | down shows CometThrown, bot, other screen | 18.28 s: after 0.23 s, screen of 1, fighter 6 ; 29.47 s: after 0.23 s, screen of 1, fighter 3
+144.7 HITS round 3 Player3 |   2 | no reaction | flinch shows FireWhip | 22.44 s: FireStrike2, screen of 1, fighter 6, bot, other screen ; 26.31 s: FireStrike2, screen of 1, fighter 1, own screen
+144.7 HITS round 3 Player3 |   2 | no reaction | flinch shows StoneStruck | 21.21 s: StoneShot, screen of 1, fighter 4, bot, other screen ; 31.65 s: StoneShot, screen of 1, fighter 4, bot, other screen
+144.7 HITS round 3 Player3 |   2 | no reaction | launch shows AirFlung | 25.11 s: AirStrike4, screen of 1, fighter 4, bot, other screen ; 27.59 s: AirStrike4, screen of 1, fighter 2, bot, other screen
+144.7 HITS round 3 Player3 |   2 | no reaction | flinch shows BulwarkBumped | 10.65 s: Bulwark, screen of 1, fighter 2, bot, other screen ; 12.40 s: Bulwark, screen of 1, fighter 5, bot, other screen
+144.7 HITS round 3 Player3 |   2 | no reaction | flinch shows EarthElbowed | 9.09 s: EarthStrike2, screen of 1, fighter 1, own screen ; 31.18 s: EarthStrike2, screen of 1, fighter 5, bot, other screen
+144.7 HITS round 3 Player3 |   2 | no reaction | flinch shows EarthRammed | 9.65 s: EarthStrike3, screen of 1, fighter 1, own screen ; 31.71 s: EarthStrike3, screen of 1, fighter 5, bot, other screen
+144.7 HITS round 3 Player3 |   2 | hit without touching | seen by the victim | 4.73 s: FlareBurst is drawn 7.7 studs away from fighter 1, screen of 1 ; 27.18 s: FlareBurst is drawn 6.7 studs away from fighter 1, screen of 1
+144.7 HITS round 3 Player3 |   2 | no reaction | knockdown shows FlareThrown | 5.06 s: FlareBurst, screen of 1, fighter 4, bot, other screen ; 27.56 s: FlareBurst, screen of 1, fighter 1, own screen
+144.7 HITS round 3 Player3 |   2 | no reaction | knockdown shows UndertowDrowned | 10.09 s: Undertow, screen of 1, fighter 1, own screen ; 23.83 s: Undertow, screen of 1, fighter 6, bot, other screen
+144.7 HITS round 3 Player3 |   2 | camera leaps | fight view | 5.16 s: 9.0 studs and 23 degrees in one picture, screen of 1, nil ; 18.96 s: 85.3 studs and 19 degrees in one picture, screen of 1, nil
+144.7 HITS round 3 Player3 |   2 | no reaction | flinch shows EarthHammered | 8.58 s: EarthStrike1, screen of 1, fighter 1, own screen ; 20.41 s: EarthStrike1, screen of 1, fighter 2, bot, other screen
+144.7 HITS round 3 Player3 |   1 | jump | bot, body, after move Bulwark | 10.45 s: 4.5 studs in one picture, 0.02 s after move Bulwark, clip BulwarkAir, fighter 5 on the screen of 1
+144.7 HITS round 3 Player3 |   1 | jump | bot, body, after attune | 30.93 s: 6.7 studs in one picture, 0.30 s after attune nil, clip Skystep, fighter 6 on the screen of 1
+144.7 HITS round 3 Player3 |   1 | shot cut off | picture of a move by picture of a move | 25.26 s: hit:AirStrike3, after 0.53 of 0.73 s, by hit:Skystep, screen of 1
+144.7 HITS round 3 Player3 |   1 | jump | bot, drawing, after move WaterStrike1 | 11.38 s: 4.3 studs in one picture, 0.01 s after move WaterStrike1, clip WaterStrike1, fighter 2 on the screen of 1
+144.7 HITS round 3 Player3 |   1 | drawn beside the real body | own body, guard | 33.29 s: up to 3.4 studs for more than 0.7 s, clip SlipSwept, fighter 1 on the screen of 1
+144.7 HITS round 3 Player3 |   1 | jump | bot, body, after move EarthStrike1 | 22.78 s: 4.2 studs in one picture, 0.40 s after move EarthStrike1, clip DeflectThrown, fighter 5 on the screen of 1
+144.7 HITS round 3 Player3 |   1 | goes through without a hit | seen by others, stun | 21.28 s: CinderKick, 2.6 studs inside, fighter 4, clip StoneStruck, screen of 1
+144.7 HITS round 3 Player3 |   1 | no reaction | flinch shows CrescentCut | 20.41 s: Crescent, screen of 1, fighter 4, bot, other screen
+144.7 HITS round 3 Player3 |   1 | no reaction | flinch shows SlipSwept | 32.18 s: Slipstream, screen of 1, fighter 1, own screen
+144.7 HITS round 3 Player3 |   1 | reaction cut short | flinch by SkystepLifted, bot, other screen | 9.13 s: Skystep, after 0.07 of 0.43 s, screen of 1, fighter 2
+144.7 HITS round 3 Player3 |   1 | no reaction | launch shows EarthHammeredAir | 9.72 s: EarthStrike1, screen of 1, fighter 2, bot, other screen
+144.7 HITS round 3 Player3 |   1 | no reaction | launch shows FaultThrown | 7.88 s: FaultLine, screen of 1, fighter 1, own screen
+144.7 HITS round 3 Player3 |   1 | reaction cut short | knockdown by FlareThrown, own screen | 5.06 s: FlareBurst, after 0.07 of 0.13 s, screen of 1, fighter 1
+144.7 HITS round 3 Player3 |   1 | no reaction | flinch shows WaterDragged | 35.63 s: WaterStrike4, screen of 1, fighter 2, bot, other screen
+144.7 HITS round 3 Player3 |   1 | no reaction | launch shows EarthElbowedAir | 10.25 s: EarthStrike2, screen of 1, fighter 2, bot, other screen
+144.7 HITS round 3 Player3 |   1 | no reaction | knockdown shows BackdraftThrown | 23.46 s: Backdraft, screen of 1, fighter 2, bot, other screen
+144.7 HITS round 3 Player3 |   1 | camera swings and returns | picture of a move (move) | 20.10 s: 39 degrees, move:Crescent, screen of 1
+144.7 HITS round 3 Player3 |   1 | no reaction | flinch shows AirWinded | 27.24 s: AirStrike3, screen of 1, fighter 2, bot, other screen
+144.7 HITS round 3 Player3 |   1 | no reaction | flinch shows AirFlung | 24.73 s: AirStrike3, screen of 1, fighter 4, bot, other screen
+144.7 HITS round 3 Player3 |   1 | camera swings and returns | fight view, opponent close by | 31.86 s: 26 degrees, nil, screen of 1
+144.7 HITS round 3 Player1 |   8 | no reaction | flinch shows WaterCrossed | 2.32 s: WaterStrike1, screen of 3, fighter 5, bot, other screen ; 7.72 s: WaterStrike1, screen of 3, fighter 2, bot, other screen ; 16.34 s: WaterStrike1, screen of 3, fighter 6, bot, other screen
+144.7 HITS round 3 Player1 |   7 | no reaction | flinch shows AirJaw | 11.66 s: AirStrike1, screen of 3, fighter 4, bot, other screen ; 13.28 s: AirStrike1, screen of 3, fighter 1, bot, other screen ; 20.70 s: AirStrike1, screen of 3, fighter 4, bot, other screen
+144.7 HITS round 3 Player1 |   6 | no reaction | flinch shows WaterFolded | 3.35 s: WaterStrike3, screen of 3, fighter 5, bot, other screen ; 17.34 s: WaterStrike3, screen of 3, fighter 6, bot, other screen ; 20.22 s: WaterStrike3, screen of 3, fighter 4, bot, other screen
+144.7 HITS round 3 Player1 |   6 | no reaction | flinch shows WaterCrossedBack | 2.82 s: WaterStrike2, screen of 3, fighter 5, bot, other screen ; 16.78 s: WaterStrike2, screen of 3, fighter 6, bot, other screen ; 19.79 s: WaterStrike2, screen of 3, fighter 4, bot, other screen
+144.7 HITS round 3 Player1 |   5 | jump | bot, body, after dash | 18.55 s: 6.3 studs in one picture, 0.18 s after dash nil, clip dash, fighter 5 on the screen of 3 ; 28.64 s: 6.5 studs in one picture, 0.18 s after dash nil, clip dash, fighter 6 on the screen of 3 ; 29.30 s: 8.9 studs in one picture, 0.25 s after dash nil, clip dash, fighter 5 on the screen of 3
+144.7 HITS round 3 Player1 |   4 | jump | bot, body, after reaction | 2.05 s: 12.5 studs in one picture, 0.20 s after reaction nil, clip CometDrive, fighter 4 on the screen of 3 ; 29.22 s: 6.3 studs in one picture, 0.21 s after reaction nil, clip CometDrive, fighter 4 on the screen of 3 ; 32.41 s: 7.4 studs in one picture, 0.22 s after reaction nil, clip Slipstream, fighter 6 on the screen of 3
+144.7 HITS round 3 Player1 |   4 | no reaction | flinch shows AirTurn | 12.03 s: AirStrike2, screen of 3, fighter 4, bot, other screen ; 19.47 s: AirStrike2, screen of 3, fighter 5, bot, other screen ; 21.05 s: AirStrike2, screen of 3, fighter 4, bot, other screen
+144.7 HITS round 3 Player1 |   3 | no reaction | launch shows SkystepLifted | 12.37 s: Skystep, screen of 3, fighter 4, bot, other screen ; 12.66 s: Skystep, screen of 3, fighter 1, bot, other screen ; 25.29 s: Skystep, screen of 3, fighter 4, bot, other screen
+144.7 HITS round 3 Player1 |   3 | camera leaps | fight view | 8.37 s: 8.3 studs and 33 degrees in one picture, screen of 3, nil ; 9.92 s: 21.9 studs and 10 degrees in one picture, screen of 3, nil ; 11.68 s: 6.8 studs and 12 degrees in one picture, screen of 3, nil
+144.7 HITS round 3 Player1 |   3 | no reaction | knockdown shows CometThrown | 17.81 s: CometDrive, screen of 3, fighter 6, bot, other screen ; 29.01 s: CometDrive, screen of 3, fighter 3, own screen ; 39.07 s: CometDrive, screen of 3, fighter 3, own screen
+144.7 HITS round 3 Player1 |   3 | no reaction | flinch shows FireSnap | 6.49 s: FireStrike1, screen of 3, fighter 1, bot, other screen ; 22.04 s: FireStrike1, screen of 3, fighter 6, bot, other screen ; 25.87 s: FireStrike1, screen of 3, fighter 1, bot, other screen
+144.7 HITS round 3 Player1 |   3 | no reaction | launch shows CinderLaunched | 8.15 s: CinderKick, screen of 3, fighter 2, bot, other screen ; 23.93 s: CinderKick, screen of 3, fighter 2, bot, other screen ; 35.94 s: CinderKick, screen of 3, fighter 2, bot, other screen
+144.7 HITS round 3 Player1 |   3 | no reaction | flinch shows FireFold | 7.23 s: FireStrike3, screen of 3, fighter 1, bot, other screen ; 22.85 s: FireStrike3, screen of 3, fighter 6, bot, other screen ; 26.77 s: FireStrike3, screen of 3, fighter 1, bot, other screen
+144.7 HITS round 3 Player1 |   2 | no reaction | flinch shows EarthHammered | 8.57 s: EarthStrike1, screen of 3, fighter 1, bot, other screen ; 20.39 s: EarthStrike1, screen of 3, fighter 2, bot, other screen
+144.7 HITS round 3 Player1 |   2 | no reaction | launch shows AirFlung | 25.12 s: AirStrike4, screen of 3, fighter 4, bot, other screen ; 27.57 s: AirStrike4, screen of 3, fighter 2, bot, other screen
+144.7 HITS round 3 Player1 |   2 | no reaction | flinch shows AirWinded | 24.74 s: AirStrike3, screen of 3, fighter 4, bot, other screen ; 27.21 s: AirStrike3, screen of 3, fighter 2, bot, other screen
+144.7 HITS round 3 Player1 |   2 | no reaction | knockdown shows FlareThrown | 5.07 s: FlareBurst, screen of 3, fighter 4, bot, other screen ; 27.56 s: FlareBurst, screen of 3, fighter 1, bot, other screen
+144.7 HITS round 3 Player1 |   2 | no reaction | flinch shows SkystepLifted | 12.66 s: Skystep, screen of 3, fighter 4, bot, other screen ; 25.87 s: Skystep, screen of 3, fighter 2, bot, other screen
+144.7 HITS round 3 Player1 |   2 | no reaction | flinch shows StoneStruck | 21.19 s: StoneShot, screen of 3, fighter 4, bot, other screen ; 31.65 s: StoneShot, screen of 3, fighter 4, bot, other screen
+144.7 HITS round 3 Player1 |   2 | no reaction | flinch shows FireWhip | 22.44 s: FireStrike2, screen of 3, fighter 6, bot, other screen ; 26.27 s: FireStrike2, screen of 3, fighter 1, bot, other screen
+144.7 HITS round 3 Player1 |   2 | no reaction | flinch shows EarthElbowed | 9.10 s: EarthStrike2, screen of 3, fighter 1, bot, other screen ; 31.17 s: EarthStrike2, screen of 3, fighter 5, bot, other screen
+144.7 HITS round 3 Player1 |   2 | no reaction | flinch shows BulwarkBumped | 10.62 s: Bulwark, screen of 3, fighter 2, bot, other screen ; 12.40 s: Bulwark, screen of 3, fighter 5, bot, other screen
+144.7 HITS round 3 Player1 |   2 | no reaction | knockdown shows UndertowDrowned | 10.09 s: Undertow, screen of 3, fighter 1, bot, other screen ; 23.82 s: Undertow, screen of 3, fighter 6, bot, other screen
+144.7 HITS round 3 Player1 |   2 | no reaction | flinch shows EarthRammed | 9.65 s: EarthStrike3, screen of 3, fighter 1, bot, other screen ; 31.70 s: EarthStrike3, screen of 3, fighter 5, bot, other screen
+144.7 HITS round 3 Player1 |   1 | camera cuts on purpose | inside face | 7.50 s: 11.1 studs and 148 degrees in one picture, screen of 3, move:Mountainfall
+144.7 HITS round 3 Player1 |   1 | reaction cut short | knockdown by FlareThrown, bot, other screen | 5.07 s: FlareBurst, after 0.07 of 0.14 s, screen of 3, fighter 1
+144.7 HITS round 3 Player1 |   1 | jump | bot, body, after move EarthStrike1 | 22.79 s: 4.1 studs in one picture, 0.43 s after move EarthStrike1, clip DeflectThrown, fighter 5 on the screen of 3
+144.7 HITS round 3 Player1 |   1 | camera cuts on purpose | face begins | 7.09 s: 25.0 studs and 148 degrees in one picture, screen of 3, move:Mountainfall
+144.7 HITS round 3 Player1 |   1 | drawn beside the real body | bot, idle | 33.32 s: up to 3.2 studs for more than 0.7 s, clip SlipSwept, fighter 1 on the screen of 3
+144.7 HITS round 3 Player1 |   1 | jump | bot, body, after attune | 30.90 s: 6.6 studs in one picture, 0.27 s after attune nil, clip Skystep, fighter 6 on the screen of 3
+144.7 HITS round 3 Player1 |   1 | jump | bot, body, after hit | 28.32 s: 7.4 studs in one picture, 0.19 s after hit GustPalm, clip GustFold, fighter 5 on the screen of 3
+144.7 HITS round 3 Player1 |   1 | jump | bot, drawing, after escape | 25.69 s: 5.8 studs in one picture, 0.02 s after escape nil, clip dash, fighter 4 on the screen of 3
+144.7 HITS round 3 Player1 |   1 | hit without touching | seen by others | 4.74 s: FlareBurst is drawn 9.8 studs away from fighter 1, screen of 3
+144.7 HITS round 3 Player1 |   1 | no reaction | knockdown shows BackdraftThrown | 23.45 s: Backdraft, screen of 3, fighter 2, bot, other screen
+144.7 HITS round 3 Player1 |   1 | no reaction | flinch shows SlipSwept | 32.19 s: Slipstream, screen of 3, fighter 1, bot, other screen
+144.7 HITS round 3 Player1 |   1 | no reaction | launch shows EarthElbowedAir | 10.22 s: EarthStrike2, screen of 3, fighter 2, bot, other screen
+144.7 HITS round 3 Player1 |   1 | no reaction | launch shows EarthHammeredAir | 9.72 s: EarthStrike1, screen of 3, fighter 2, bot, other screen
+144.7 HITS round 3 Player1 |   1 | reaction cut short | flinch by SkystepLifted, bot, other screen | 9.10 s: Skystep, after 0.07 of 0.43 s, screen of 3, fighter 2
+144.7 HITS round 3 Player1 |   1 | no reaction | flinch shows WaterDragged | 35.64 s: WaterStrike4, screen of 3, fighter 2, bot, other screen
+144.7 HITS round 3 Player1 |   1 | no reaction | launch shows FaultThrown | 7.87 s: FaultLine, screen of 3, fighter 1, bot, other screen
+144.7 HITS round 3 Player1 |   1 | no reaction | flinch shows CrescentCut | 20.39 s: Crescent, screen of 3, fighter 4, bot, other screen
+144.7 HITS round 3 Player1 |   1 | not lying | down shows CometThrown, bot, other screen | 18.25 s: after 0.23 s, screen of 3, fighter 6
+144.7 HITS round 3 Player1 |   1 | not lying | down shows CometThrown, own screen | 29.47 s: after 0.23 s, screen of 3, fighter 3
+144.7 HITS round 3 Player1 |   1 | camera swings and returns | fight view, other opponent | 23.54 s: 39 degrees, nil, screen of 3
+144.7 HITS round 3 Player2 |   8 | no reaction | flinch shows WaterCrossed | 2.35 s: WaterStrike1, screen of 2, fighter 5, bot, other screen ; 7.73 s: WaterStrike1, screen of 2, fighter 2, own screen ; 16.35 s: WaterStrike1, screen of 2, fighter 6, bot, other screen
+144.7 HITS round 3 Player2 |   6 | no reaction | flinch shows WaterFolded | 3.38 s: WaterStrike3, screen of 2, fighter 5, bot, other screen ; 17.35 s: WaterStrike3, screen of 2, fighter 6, bot, other screen ; 20.23 s: WaterStrike3, screen of 2, fighter 4, bot, other screen
+144.7 HITS round 3 Player2 |   6 | no reaction | flinch shows AirJaw | 11.65 s: AirStrike1, screen of 2, fighter 4, bot, other screen ; 13.28 s: AirStrike1, screen of 2, fighter 1, bot, other screen ; 20.71 s: AirStrike1, screen of 2, fighter 4, bot, other screen
+144.7 HITS round 3 Player2 |   6 | no reaction | flinch shows WaterCrossedBack | 2.81 s: WaterStrike2, screen of 2, fighter 5, bot, other screen ; 16.77 s: WaterStrike2, screen of 2, fighter 6, bot, other screen ; 19.80 s: WaterStrike2, screen of 2, fighter 4, bot, other screen
+144.7 HITS round 3 Player2 |   5 | jump | bot, body, after dash | 18.58 s: 6.4 studs in one picture, 0.20 s after dash nil, clip dash, fighter 5 on the screen of 2 ; 23.74 s: 7.4 studs in one picture, 0.22 s after dash nil, clip dash, fighter 6 on the screen of 2 ; 28.68 s: 6.7 studs in one picture, 0.22 s after dash nil, clip dash, fighter 6 on the screen of 2
+144.7 HITS round 3 Player2 |   4 | no reaction | flinch shows AirTurn | 12.05 s: AirStrike2, screen of 2, fighter 4, bot, other screen ; 19.46 s: AirStrike2, screen of 2, fighter 5, bot, other screen ; 21.08 s: AirStrike2, screen of 2, fighter 4, bot, other screen
+144.7 HITS round 3 Player2 |   3 | no reaction | launch shows SkystepLifted | 12.40 s: Skystep, screen of 2, fighter 4, bot, other screen ; 12.66 s: Skystep, screen of 2, fighter 1, bot, other screen ; 25.28 s: Skystep, screen of 2, fighter 4, bot, other screen
+144.7 HITS round 3 Player2 |   3 | no reaction | knockdown shows CometThrown | 17.83 s: CometDrive, screen of 2, fighter 6, bot, other screen ; 29.02 s: CometDrive, screen of 2, fighter 3, bot, other screen ; 39.10 s: CometDrive, screen of 2, fighter 3, bot, other screen
+144.7 HITS round 3 Player2 |   3 | no reaction | launch shows CinderLaunched | 8.16 s: CinderKick, screen of 2, fighter 2, own screen ; 23.93 s: CinderKick, screen of 2, fighter 2, own screen ; 35.96 s: CinderKick, screen of 2, fighter 2, own screen
+144.7 HITS round 3 Player2 |   3 | jump | bot, body, after reaction | 2.08 s: 13.3 studs in one picture, 0.23 s after reaction nil, clip CometDrive, fighter 4 on the screen of 2 ; 29.24 s: 6.3 studs in one picture, 0.21 s after reaction nil, clip CometDrive, fighter 4 on the screen of 2 ; 32.48 s: 14.2 studs in one picture, 0.02 s after reaction nil, clip Slipstream, fighter 6 on the screen of 2
+144.7 HITS round 3 Player2 |   3 | no reaction | flinch shows FireSnap | 6.50 s: FireStrike1, screen of 2, fighter 1, bot, other screen ; 22.03 s: FireStrike1, screen of 2, fighter 6, bot, other screen ; 25.88 s: FireStrike1, screen of 2, fighter 1, bot, other screen
+144.7 HITS round 3 Player2 |   3 | no reaction | flinch shows FireFold | 7.23 s: FireStrike3, screen of 2, fighter 1, bot, other screen ; 22.86 s: FireStrike3, screen of 2, fighter 6, bot, other screen ; 26.78 s: FireStrike3, screen of 2, fighter 1, bot, other screen
+144.7 HITS round 3 Player2 |   2 | jump | bot, body, after hit | 28.34 s: 11.5 studs in one picture, 0.19 s after hit GustPalm, clip GustFold, fighter 5 on the screen of 2 ; 31.96 s: 5.9 studs in one picture, 0.30 s after hit StoneShot, clip StoneStruck, fighter 4 on the screen of 2
+144.7 HITS round 3 Player2 |   2 | no reaction | flinch shows EarthHammered | 8.58 s: EarthStrike1, screen of 2, fighter 1, bot, other screen ; 20.40 s: EarthStrike1, screen of 2, fighter 2, own screen
+144.7 HITS round 3 Player2 |   2 | not lying | down shows CometThrown, bot, other screen | 18.28 s: after 0.23 s, screen of 2, fighter 6 ; 29.48 s: after 0.23 s, screen of 2, fighter 3
+144.7 HITS round 3 Player2 |   2 | no reaction | flinch shows StoneStruck | 21.21 s: StoneShot, screen of 2, fighter 4, bot, other screen ; 31.66 s: StoneShot, screen of 2, fighter 4, bot, other screen
+144.7 HITS round 3 Player2 |   2 | no reaction | flinch shows AirWinded | 24.75 s: AirStrike3, screen of 2, fighter 4, bot, other screen ; 27.23 s: AirStrike3, screen of 2, fighter 2, own screen
+144.7 HITS round 3 Player2 |   2 | no reaction | flinch shows FireWhip | 22.45 s: FireStrike2, screen of 2, fighter 6, bot, other screen ; 26.30 s: FireStrike2, screen of 2, fighter 1, bot, other screen
+144.7 HITS round 3 Player2 |   2 | no reaction | knockdown shows FlareThrown | 5.08 s: FlareBurst, screen of 2, fighter 4, bot, other screen ; 27.56 s: FlareBurst, screen of 2, fighter 1, bot, other screen
+144.7 HITS round 3 Player2 |   2 | no reaction | launch shows AirFlung | 25.10 s: AirStrike4, screen of 2, fighter 4, bot, other screen ; 27.61 s: AirStrike4, screen of 2, fighter 2, own screen
+144.7 HITS round 3 Player2 |   2 | no reaction | flinch shows SkystepLifted | 12.66 s: Skystep, screen of 2, fighter 4, bot, other screen ; 25.88 s: Skystep, screen of 2, fighter 2, own screen
+144.7 HITS round 3 Player2 |   2 | no reaction | flinch shows EarthElbowed | 9.11 s: EarthStrike2, screen of 2, fighter 1, bot, other screen ; 31.20 s: EarthStrike2, screen of 2, fighter 5, bot, other screen
+144.7 HITS round 3 Player2 |   2 | no reaction | flinch shows EarthRammed | 9.65 s: EarthStrike3, screen of 2, fighter 1, bot, other screen ; 31.70 s: EarthStrike3, screen of 2, fighter 5, bot, other screen
+144.7 HITS round 3 Player2 |   2 | no reaction | knockdown shows UndertowDrowned | 10.12 s: Undertow, screen of 2, fighter 1, bot, other screen ; 23.84 s: Undertow, screen of 2, fighter 6, bot, other screen
+144.7 HITS round 3 Player2 |   2 | no reaction | flinch shows BulwarkBumped | 10.65 s: Bulwark, screen of 2, fighter 2, own screen ; 12.41 s: Bulwark, screen of 2, fighter 5, bot, other screen
+144.7 HITS round 3 Player2 |   2 | camera leaps | fight view | 6.60 s: 14.5 studs and 47 degrees in one picture, screen of 2, nil ; 17.15 s: 8.1 studs and 12 degrees in one picture, screen of 2, nil
+144.7 HITS round 3 Player2 |   1 | jump | bot, body, after move Skystep | 12.86 s: 6.5 studs in one picture, 0.25 s after move Skystep, clip Skystep, fighter 6 on the screen of 2
+144.7 HITS round 3 Player2 |   1 | jump | bot, body, after move EarthStrike1 | 22.78 s: 4.1 studs in one picture, 0.40 s after move EarthStrike1, clip DeflectThrown, fighter 5 on the screen of 2
+144.7 HITS round 3 Player2 |   1 | camera swings and returns | fight view | 13.02 s: 32 degrees, nil, screen of 2
+144.7 HITS round 3 Player2 |   1 | camera swings and returns | scene (cine) | 6.21 s: 34 degrees, cine:Abyss, screen of 2
+144.7 HITS round 3 Player2 |   1 | jump | bot, drawing, after escape | 25.70 s: 5.3 studs in one picture, 0.02 s after escape nil, clip dash, fighter 4 on the screen of 2
+144.7 HITS round 3 Player2 |   1 | jump | bot, body, after attune | 30.91 s: 6.6 studs in one picture, 0.28 s after attune nil, clip Skystep, fighter 6 on the screen of 2
+144.7 HITS round 3 Player2 |   1 | jump | bot, body, after swap | 9.36 s: 4.1 studs in one picture, 0.00 s after swap nil, clip SkystepAir, fighter 5 on the screen of 2
+144.7 HITS round 3 Player2 |   1 | drawn beside the real body | bot, guard | 33.28 s: up to 3.5 studs for more than 0.7 s, clip SlipSwept, fighter 1 on the screen of 2
+144.7 HITS round 3 Player2 |   1 | camera cuts on purpose | face begins | 13.17 s: 19.0 studs and 115 degrees in one picture, screen of 2, move:Colossus
+144.7 HITS round 3 Player2 |   1 | no reaction | flinch shows CrescentCut | 20.40 s: Crescent, screen of 2, fighter 4, bot, other screen
+144.7 HITS round 3 Player2 |   1 | hit without touching | seen by others | 4.75 s: FlareBurst is drawn 9.8 studs away from fighter 1, screen of 2
+144.7 HITS round 3 Player2 |   1 | reaction cut short | flinch by SkystepLifted, own screen | 9.11 s: Skystep, after 0.07 of 0.43 s, screen of 2, fighter 2
+144.7 HITS round 3 Player2 |   1 | no reaction | launch shows EarthHammeredAir | 9.73 s: EarthStrike1, screen of 2, fighter 2, own screen
+144.7 HITS round 3 Player2 |   1 | no reaction | launch shows FaultThrown | 7.88 s: FaultLine, screen of 2, fighter 1, bot, other screen
+144.7 HITS round 3 Player2 |   1 | reaction cut short | knockdown by FlareThrown, bot, other screen | 5.08 s: FlareBurst, after 0.07 of 0.12 s, screen of 2, fighter 1
+144.7 HITS round 3 Player2 |   1 | reaction long after the blow | seen by the attacker | 12.01 s: Bulwark lands 0.24 s before the victim reacts, screen of 2
+144.7 HITS round 3 Player2 |   1 | no reaction | launch shows EarthElbowedAir | 10.25 s: EarthStrike2, screen of 2, fighter 2, own screen
+144.7 HITS round 3 Player2 |   1 | camera cuts on purpose | inside face | 13.58 s: 11.3 studs and 148 degrees in one picture, screen of 2, move:Colossus
+144.7 HITS round 3 Player2 |   1 | no reaction | flinch shows WaterDragged | 35.65 s: WaterStrike4, screen of 2, fighter 2, own screen
+144.7 HITS round 3 Player2 |   1 | not lying | ko shows nil, bot, other screen | 16.35 s: after 1.10 s, screen of 2, fighter 1
+144.7 HITS round 3 Player2 |   1 | no reaction | flinch shows SlipSwept | 32.20 s: Slipstream, screen of 2, fighter 1, bot, other screen
+144.7 HITS round 3 Player2 |   1 | no reaction | knockdown shows BackdraftThrown | 23.46 s: Backdraft, screen of 2, fighter 2, own screen
+144.7 HITS round 3 Player2 |   1 | camera cuts on purpose | scene begins | 16.59 s: 6.8 studs and 24 degrees in one picture, screen of 2, cine:Colossus
+148.2 HITS round 4 begins: 3v3 with 6 fighters in TidewatchPools
+150.1 RED Player1 (not red) fps 57 worst 127 ms
+150.1 RED Player2 (not red) fps 58 worst 126 ms
+150.2 RED Player3 (not red) fps 58 worst 115 ms
+170.1 RED Player1 (not red) fps 58 worst 44 ms
+170.1 RED Player2 (not red) fps 59 worst 47 ms
+170.3 RED Player3 (not red) fps 59 worst 48 ms
+188.7 HITS round 4 Player3 |   6 | no reaction | launch shows PillarThrown | 1.94 s: Pillar, screen of 1, fighter 6, bot, other screen ; 14.68 s: Pillar, screen of 1, fighter 4, bot, other screen ; 20.18 s: Pillar, screen of 1, fighter 3, bot, other screen
+188.7 HITS round 4 Player3 |   5 | no reaction | flinch shows FireWhip | 3.14 s: FireStrike2, screen of 1, fighter 6, bot, other screen ; 20.93 s: FireStrike2, screen of 1, fighter 3, bot, other screen ; 21.35 s: FireStrike2, screen of 1, fighter 4, bot, other screen
+188.7 HITS round 4 Player3 |   5 | no reaction | flinch shows FireSnap | 2.75 s: FireStrike1, screen of 1, fighter 6, bot, other screen ; 20.53 s: FireStrike1, screen of 1, fighter 3, bot, other screen ; 22.60 s: FireStrike1, screen of 1, fighter 2, bot, other screen
+188.7 HITS round 4 Player3 |   4 | jump | bot, body, after hit | 1.65 s: 6.3 studs in one picture, 0.22 s after hit FlareBurst, clip FlareThrown, fighter 4 on the screen of 1 ; 24.58 s: 5.9 studs in one picture, 0.20 s after hit Pillar, clip PillarThrown, fighter 6 on the screen of 1 ; 28.43 s: 6.4 studs in one picture, 0.22 s after hit CometDrive, clip CometThrown, fighter 5 on the screen of 1
+188.7 HITS round 4 Player3 |   4 | no reaction | flinch shows EarthHammered | 9.01 s: EarthStrike1, screen of 1, fighter 4, bot, other screen ; 11.72 s: EarthStrike1, screen of 1, fighter 4, bot, other screen ; 31.41 s: EarthStrike1, screen of 1, fighter 6, bot, other screen
+188.7 HITS round 4 Player3 |   3 | no reaction | launch shows FaultThrown | 4.95 s: FaultLine, screen of 1, fighter 6, bot, other screen ; 16.28 s: FaultLine, screen of 1, fighter 6, bot, other screen ; 21.48 s: FaultLine, screen of 1, fighter 4, bot, other screen
+188.7 HITS round 4 Player3 |   3 | no reaction | knockdown shows FlareThrown | 9.18 s: FlareBurst, screen of 1, fighter 4, bot, other screen ; 17.15 s: FlareBurst, screen of 1, fighter 6, bot, other screen ; 37.97 s: FlareBurst, screen of 1, fighter 4, bot, other screen
+188.7 HITS round 4 Player3 |   3 | jump | bot, body, after dash | 12.63 s: 6.4 studs in one picture, 0.20 s after dash nil, clip dash, fighter 6 on the screen of 1 ; 23.80 s: 7.7 studs in one picture, 0.25 s after dash nil, clip dash, fighter 4 on the screen of 1 ; 35.66 s: 6.5 studs in one picture, 0.18 s after dash nil, clip dash, fighter 4 on the screen of 1
+188.7 HITS round 4 Player3 |   3 | no reaction | flinch shows WaterCrossed | 3.70 s: WaterStrike1, screen of 1, fighter 3, bot, other screen ; 5.95 s: WaterStrike1, screen of 1, fighter 4, bot, other screen ; 19.18 s: WaterStrike1, screen of 1, fighter 3, bot, other screen
+188.7 HITS round 4 Player3 |   2 | no reaction | knockdown shows UndertowDrowned | 12.15 s: Undertow, screen of 1, fighter 4, bot, other screen ; 36.05 s: Undertow, screen of 1, fighter 5, bot, other screen
+188.7 HITS round 4 Player3 |   2 | jump | bot, drawing, after hit | 2.15 s: 4.3 studs in one picture, 0.21 s after hit Pillar, clip PillarThrown, fighter 6 on the screen of 1 ; 5.24 s: 4.8 studs in one picture, 0.29 s after hit FaultLine, clip FaultThrown, fighter 6 on the screen of 1
+188.7 HITS round 4 Player3 |   2 | no reaction | flinch shows StoneStruck | 19.90 s: StoneShot, screen of 1, fighter 3, bot, other screen ; 29.37 s: StoneShot, screen of 1, fighter 1, own screen
+188.7 HITS round 4 Player3 |   2 | jump | bot, body, after reaction | 23.48 s: 9.3 studs in one picture, 0.22 s after reaction nil, clip EarthStrike4Air, fighter 5 on the screen of 1 ; 28.38 s: 15.0 studs in one picture, 0.25 s after reaction nil, clip CometDrive, fighter 6 on the screen of 1
+188.7 HITS round 4 Player3 |   2 | camera cuts on purpose | face begins | 30.90 s: 21.8 studs and 131 degrees in one picture, screen of 1, move:Mountainfall ; 38.63 s: 9.4 studs and 19 degrees in one picture, screen of 1, move:Mountainfall
+188.7 HITS round 4 Player3 |   2 | reaction long after the blow | seen by the attacker | 23.75 s: Pillar lands 0.28 s before the victim reacts, screen of 1 ; 36.05 s: Pillar lands 0.18 s before the victim reacts, screen of 1
+188.7 HITS round 4 Player3 |   2 | camera cuts on purpose | inside face | 31.31 s: 10.9 studs and 148 degrees in one picture, screen of 1, move:Mountainfall ; 39.05 s: 8.8 studs and 100 degrees in one picture, screen of 1, move:Mountainfall
+188.7 HITS round 4 Player3 |   2 | no reaction | flinch shows EarthElbowed | 6.45 s: EarthStrike2, screen of 1, fighter 4, bot, other screen ; 31.93 s: EarthStrike2, screen of 1, fighter 6, bot, other screen
+188.7 HITS round 4 Player3 |   2 | no reaction | launch shows AirFlung | 8.67 s: AirStrike4, screen of 1, fighter 4, bot, other screen ; 16.60 s: AirStrike4, screen of 1, fighter 6, bot, other screen
+188.7 HITS round 4 Player3 |   2 | no reaction | flinch shows FireFold | 3.77 s: FireStrike3, screen of 1, fighter 6, bot, other screen ; 21.95 s: FireStrike3, screen of 1, fighter 6, bot, other screen
+188.7 HITS round 4 Player3 |   2 | no reaction | flinch shows WaterCrossedBack | 4.14 s: WaterStrike2, screen of 1, fighter 3, bot, other screen ; 19.60 s: WaterStrike2, screen of 1, fighter 3, bot, other screen
+188.7 HITS round 4 Player3 |   2 | no reaction | flinch shows TideHooked | 5.13 s: TideWhip, screen of 1, fighter 4, bot, other screen ; 5.56 s: TideWhip, screen of 1, fighter 6, bot, other screen
+188.7 HITS round 4 Player3 |   2 | no reaction | launch shows CinderLaunched | 3.35 s: CinderKick, screen of 1, fighter 3, bot, other screen ; 29.51 s: CinderKick, screen of 1, fighter 1, own screen
+188.7 HITS round 4 Player3 |   1 | no reaction | flinch shows AirWinded | 8.26 s: AirStrike3, screen of 1, fighter 4, bot, other screen
+188.7 HITS round 4 Player3 |   1 | moves without a pose | bot, after move EarthStrike2 | 22.20 s: 6.9 studs in 0.15 s, clip EarthStrike2Air, step 33 degrees, state startup, fighter 5 on the screen of 1
+188.7 HITS round 4 Player3 |   1 | no reaction | knockdown shows HeelFelled | 2.58 s: EmberRush, screen of 1, fighter 1, own screen
+188.7 HITS round 4 Player3 |   1 | jump | bot, body, after safe Mountainfall | 39.95 s: 4.8 studs in one picture, 0.12 s after safe Mountainfall, clip dash, fighter 4 on the screen of 1
+188.8 HITS round 4 Player3 |   1 | jump | bot, body, after safe Leviathan | 25.56 s: 7.2 studs in one picture, 0.13 s after safe Leviathan, clip dash, fighter 5 on the screen of 1
+188.8 HITS round 4 Player3 |   1 | camera swings and returns | picture of a move (move) | 23.58 s: 60 degrees, move:Undertow, screen of 1
+188.8 HITS round 4 Player3 |   1 | camera swings and returns | fight view | 13.93 s: 30 degrees, nil, screen of 1
+188.8 HITS round 4 Player3 |   1 | no reaction | flinch shows AirTurn | 37.23 s: AirStrike2, screen of 1, fighter 2, bot, other screen
+188.8 HITS round 4 Player3 |   1 | no reaction | flinch shows BulwarkBumped | 32.73 s: Bulwark, screen of 1, fighter 6, bot, other screen
+188.8 HITS round 4 Player3 |   1 | no reaction | flinch shows TideHookedAir | 31.71 s: TideWhip, screen of 1, fighter 3, bot, other screen
+188.8 HITS round 4 Player3 |   1 | no reaction | launch shows WaterCrossedBack | 6.22 s: WaterStrike2, screen of 1, fighter 6, bot, other screen
+188.8 HITS round 4 Player3 |   1 | no reaction | launch shows GeyserTossed | 17.95 s: Geyser, screen of 1, fighter 3, bot, other screen
+188.8 HITS round 4 Player3 |   1 | no reaction | flinch shows AirJaw | 7.03 s: AirStrike1, screen of 1, fighter 4, bot, other screen
+188.8 HITS round 4 Player3 |   1 | no reaction | flinch shows EarthRammed | 32.45 s: EarthStrike3, screen of 1, fighter 6, bot, other screen
+188.8 HITS round 4 Player3 |   1 | no reaction | knockdown shows FireFelled | 20.23 s: FireStrike4, screen of 1, fighter 6, bot, other screen
+188.8 HITS round 4 Player3 |   1 | no reaction | launch shows EarthRammedAir | 22.71 s: EarthStrike3, screen of 1, fighter 4, bot, other screen
+188.8 HITS round 4 Player3 |   1 | no reaction | launch shows EarthElbowedAir | 22.21 s: EarthStrike2, screen of 1, fighter 4, bot, other screen
+188.8 HITS round 4 Player3 |   1 | not lying | down shows CometThrown, bot, other screen | 28.67 s: after 0.23 s, screen of 1, fighter 5
+188.8 HITS round 4 Player3 |   1 | no reaction | knockdown shows CometThrown | 28.21 s: CometDrive, screen of 1, fighter 5, bot, other screen
+188.8 HITS round 4 Player3 |   1 | no reaction | flinch shows WaterFolded | 20.05 s: WaterStrike3, screen of 1, fighter 3, bot, other screen
+188.8 HITS round 4 Player1 |   6 | no reaction | launch shows PillarThrown | 1.93 s: Pillar, screen of 3, fighter 6, bot, other screen ; 14.66 s: Pillar, screen of 3, fighter 4, bot, other screen ; 20.14 s: Pillar, screen of 3, fighter 3, own screen
+188.8 HITS round 4 Player1 |   6 | jump | bot, body, after hit | 1.61 s: 6.6 studs in one picture, 0.21 s after hit FlareBurst, clip FlareThrown, fighter 4 on the screen of 3 ; 2.18 s: 7.3 studs in one picture, 0.24 s after hit Pillar, clip PillarThrown, fighter 6 on the screen of 3 ; 5.18 s: 5.5 studs in one picture, 0.22 s after hit FaultLine, clip FaultThrown, fighter 6 on the screen of 3
+188.8 HITS round 4 Player1 |   5 | no reaction | flinch shows FireSnap | 2.72 s: FireStrike1, screen of 3, fighter 6, bot, other screen ; 20.49 s: FireStrike1, screen of 3, fighter 3, own screen ; 22.56 s: FireStrike1, screen of 3, fighter 2, bot, other screen
+188.8 HITS round 4 Player1 |   4 | no reaction | flinch shows FireWhip | 3.14 s: FireStrike2, screen of 3, fighter 6, bot, other screen ; 21.32 s: FireStrike2, screen of 3, fighter 4, bot, other screen ; 29.22 s: FireStrike2, screen of 3, fighter 1, bot, other screen
+188.8 HITS round 4 Player1 |   4 | no reaction | flinch shows EarthHammered | 8.99 s: EarthStrike1, screen of 3, fighter 4, bot, other screen ; 11.69 s: EarthStrike1, screen of 3, fighter 4, bot, other screen ; 31.39 s: EarthStrike1, screen of 3, fighter 6, bot, other screen
+188.8 HITS round 4 Player1 |   3 | no reaction | flinch shows WaterCrossed | 3.68 s: WaterStrike1, screen of 3, fighter 3, own screen ; 5.92 s: WaterStrike1, screen of 3, fighter 4, bot, other screen ; 19.16 s: WaterStrike1, screen of 3, fighter 3, own screen
+188.8 HITS round 4 Player1 |   3 | no reaction | knockdown shows FlareThrown | 9.14 s: FlareBurst, screen of 3, fighter 4, bot, other screen ; 17.12 s: FlareBurst, screen of 3, fighter 6, bot, other screen ; 37.94 s: FlareBurst, screen of 3, fighter 4, bot, other screen
+188.8 HITS round 4 Player1 |   3 | no reaction | launch shows FaultThrown | 4.96 s: FaultLine, screen of 3, fighter 6, bot, other screen ; 16.26 s: FaultLine, screen of 3, fighter 6, bot, other screen ; 21.44 s: FaultLine, screen of 3, fighter 4, bot, other screen
+188.8 HITS round 4 Player1 |   3 | jump | bot, body, after dash | 12.61 s: 6.4 studs in one picture, 0.22 s after dash nil, clip dash, fighter 6 on the screen of 3 ; 23.77 s: 7.6 studs in one picture, 0.25 s after dash nil, clip dash, fighter 4 on the screen of 3 ; 35.64 s: 6.4 studs in one picture, 0.18 s after dash nil, clip dash, fighter 4 on the screen of 3
+188.8 HITS round 4 Player1 |   2 | no reaction | flinch shows StoneStruck | 19.87 s: StoneShot, screen of 3, fighter 3, own screen ; 29.35 s: StoneShot, screen of 3, fighter 1, bot, other screen
+188.8 HITS round 4 Player1 |   2 | reaction long after the blow | seen by the attacker | 0.78 s: FlareBurst lands 0.27 s before the victim reacts, screen of 3 ; 16.59 s: FlareBurst lands 0.18 s before the victim reacts, screen of 3
+188.8 HITS round 4 Player1 |   2 | no reaction | launch shows CinderLaunched | 3.33 s: CinderKick, screen of 3, fighter 3, own screen ; 29.48 s: CinderKick, screen of 3, fighter 1, bot, other screen
+188.8 HITS round 4 Player1 |   2 | no reaction | launch shows AirFlung | 8.66 s: AirStrike4, screen of 3, fighter 4, bot, other screen ; 16.59 s: AirStrike4, screen of 3, fighter 6, bot, other screen
+188.8 HITS round 4 Player1 |   2 | no reaction | knockdown shows UndertowDrowned | 12.12 s: Undertow, screen of 3, fighter 4, bot, other screen ; 36.03 s: Undertow, screen of 3, fighter 5, bot, other screen
+188.8 HITS round 4 Player1 |   2 | no reaction | flinch shows FireFold | 3.77 s: FireStrike3, screen of 3, fighter 6, bot, other screen ; 21.93 s: FireStrike3, screen of 3, fighter 6, bot, other screen
+188.8 HITS round 4 Player1 |   2 | no reaction | flinch shows TideHooked | 5.13 s: TideWhip, screen of 3, fighter 4, bot, other screen ; 5.55 s: TideWhip, screen of 3, fighter 6, bot, other screen
+188.8 HITS round 4 Player1 |   2 | no reaction | flinch shows WaterCrossedBack | 4.13 s: WaterStrike2, screen of 3, fighter 3, own screen ; 19.56 s: WaterStrike2, screen of 3, fighter 3, own screen
+188.8 HITS round 4 Player1 |   2 | no reaction | flinch shows EarthElbowed | 6.43 s: EarthStrike2, screen of 3, fighter 4, bot, other screen ; 31.92 s: EarthStrike2, screen of 3, fighter 6, bot, other screen
+188.8 HITS round 4 Player1 |   1 | jump | bot, body, after move EarthStrike2 | 22.44 s: 4.3 studs in one picture, 0.42 s after move EarthStrike2, clip EarthStrike2Air, fighter 5 on the screen of 3
+188.8 HITS round 4 Player1 |   1 | jump | bot, body, after reaction | 28.35 s: 14.7 studs in one picture, 0.22 s after reaction nil, clip CometDrive, fighter 6 on the screen of 3
+188.8 HITS round 4 Player1 |   1 | camera cuts on purpose | inside face | 10.42 s: 11.1 studs and 148 degrees in one picture, screen of 3, move:Tempest
+188.8 HITS round 4 Player1 |   1 | camera leaps | fight view | 27.08 s: 28.0 studs and 51 degrees in one picture, screen of 3, nil
+188.8 HITS round 4 Player1 |   1 | jump | bot, body, after safe Mountainfall | 40.01 s: 11.2 studs in one picture, 0.21 s after safe Mountainfall, clip dash, fighter 4 on the screen of 3
+188.8 HITS round 4 Player1 |   1 | shot cut off | thrown by face | 9.99 s: hit:FlareBurst, after 0.85 of 1.17 s, by move:Tempest, screen of 3
+188.8 HITS round 4 Player1 |   1 | shot cut off | picture of a move by thrown | 17.12 s: hit:AirStrike4, after 0.53 of 0.73 s, by hit:FlareBurst, screen of 3
+188.8 HITS round 4 Player1 |   1 | shot cut off | thrown by thrown | 37.94 s: hit:EarthStrike2, after 0.03 of 1.17 s, by hit:FlareBurst, screen of 3
+188.8 HITS round 4 Player1 |   1 | camera swings and returns | picture of a move (move) | 13.43 s: 39 degrees, move:Downburst, screen of 3
+188.8 HITS round 4 Player1 |   1 | camera cuts on purpose | face replaces thrown | 10.01 s: 11.9 studs and 110 degrees in one picture, screen of 3, move:Tempest
+188.8 HITS round 4 Player1 |   1 | camera swings and returns | fight view, opponent close by | 8.21 s: 27 degrees, nil, screen of 3
+188.8 HITS round 4 Player1 |   1 | camera swings and returns | thrown (hit) | 3.33 s: 27 degrees, hit:FlareBurst, screen of 3
+188.8 HITS round 4 Player1 |   1 | goes through without a hit | seen by the attacker, stun | 30.23 s: FlareBurst, 5.3 studs inside, fighter 4, clip FireWhip, screen of 3
+188.8 HITS round 4 Player1 |   1 | no reaction | launch shows EarthRammedAir | 22.71 s: EarthStrike3, screen of 3, fighter 4, bot, other screen
+188.8 HITS round 4 Player1 |   1 | no reaction | flinch shows AirTurn | 37.22 s: AirStrike2, screen of 3, fighter 2, bot, other screen
+188.8 HITS round 4 Player1 |   1 | no reaction | flinch shows AirWinded | 8.22 s: AirStrike3, screen of 3, fighter 4, bot, other screen
+188.8 HITS round 4 Player1 |   1 | no reaction | launch shows GeyserTossed | 17.95 s: Geyser, screen of 3, fighter 3, own screen
+188.8 HITS round 4 Player1 |   1 | no reaction | flinch shows WaterFolded | 20.02 s: WaterStrike3, screen of 3, fighter 3, own screen
+188.8 HITS round 4 Player1 |   1 | no reaction | flinch shows AirJaw | 7.02 s: AirStrike1, screen of 3, fighter 4, bot, other screen
+188.8 HITS round 4 Player1 |   1 | no reaction | knockdown shows HeelFelled | 2.55 s: EmberRush, screen of 3, fighter 1, bot, other screen
+188.8 HITS round 4 Player1 |   1 | no reaction | launch shows WaterCrossedBack | 6.19 s: WaterStrike2, screen of 3, fighter 6, bot, other screen
+188.8 HITS round 4 Player1 |   1 | hit without touching | seen by the victim | 19.79 s: Pillar is drawn 3.5 studs away from fighter 3, screen of 3
+188.8 HITS round 4 Player1 |   1 | no reaction | knockdown shows FireFelled | 20.21 s: FireStrike4, screen of 3, fighter 6, bot, other screen
+188.8 HITS round 4 Player1 |   1 | camera swings and returns | coil (move) | 31.02 s: 80 degrees, move:FlareBurst, screen of 3
+188.8 HITS round 4 Player1 |   1 | no reaction | flinch shows EarthRammed | 32.42 s: EarthStrike3, screen of 3, fighter 6, bot, other screen
+188.8 HITS round 4 Player1 |   1 | no reaction | launch shows EarthElbowedAir | 22.21 s: EarthStrike2, screen of 3, fighter 4, bot, other screen
+188.8 HITS round 4 Player1 |   1 | no reaction | flinch shows TideHookedAir | 31.69 s: TideWhip, screen of 3, fighter 3, own screen
+188.8 HITS round 4 Player1 |   1 | no reaction | knockdown shows CometThrown | 28.17 s: CometDrive, screen of 3, fighter 5, bot, other screen
+188.8 HITS round 4 Player1 |   1 | not lying | down shows CometThrown, bot, other screen | 28.64 s: after 0.22 s, screen of 3, fighter 5
+188.8 HITS round 4 Player1 |   1 | camera cuts on purpose | scene begins | 39.76 s: 3.8 studs and 21 degrees in one picture, screen of 3, cine:Inferno
+188.8 HITS round 4 Player2 |   5 | no reaction | launch shows PillarThrown | 1.92 s: Pillar, screen of 2, fighter 6, bot, other screen ; 14.65 s: Pillar, screen of 2, fighter 4, bot, other screen ; 20.19 s: Pillar, screen of 2, fighter 3, bot, other screen
+188.8 HITS round 4 Player2 |   5 | no reaction | flinch shows FireSnap | 2.75 s: FireStrike1, screen of 2, fighter 6, bot, other screen ; 20.50 s: FireStrike1, screen of 2, fighter 3, bot, other screen ; 22.57 s: FireStrike1, screen of 2, fighter 2, own screen
+188.8 HITS round 4 Player2 |   5 | jump | bot, body, after hit | 2.21 s: 7.1 studs in one picture, 0.29 s after hit Pillar, clip PillarThrown, fighter 6 on the screen of 2 ; 5.19 s: 5.7 studs in one picture, 0.24 s after hit FaultLine, clip FaultThrown, fighter 6 on the screen of 2 ; 24.57 s: 5.9 studs in one picture, 0.18 s after hit Pillar, clip PillarThrown, fighter 6 on the screen of 2
+188.8 HITS round 4 Player2 |   4 | no reaction | flinch shows FireWhip | 3.14 s: FireStrike2, screen of 2, fighter 6, bot, other screen ; 21.35 s: FireStrike2, screen of 2, fighter 4, bot, other screen ; 29.23 s: FireStrike2, screen of 2, fighter 1, bot, other screen
+188.8 HITS round 4 Player2 |   4 | no reaction | flinch shows EarthHammered | 8.99 s: EarthStrike1, screen of 2, fighter 4, bot, other screen ; 11.69 s: EarthStrike1, screen of 2, fighter 4, bot, other screen ; 31.40 s: EarthStrike1, screen of 2, fighter 6, bot, other screen
+188.8 HITS round 4 Player2 |   3 | camera swings and returns | coil (move) | 12.37 s: 29 degrees, move:EmberRush, screen of 2 ; 17.05 s: 38 degrees, move:TideWhip, screen of 2 ; 22.00 s: 33 degrees, move:EmberRush, screen of 2
+188.8 HITS round 4 Player2 |   3 | no reaction | knockdown shows FlareThrown | 9.17 s: FlareBurst, screen of 2, fighter 4, bot, other screen ; 17.14 s: FlareBurst, screen of 2, fighter 6, bot, other screen ; 37.97 s: FlareBurst, screen of 2, fighter 4, bot, other screen
+188.8 HITS round 4 Player2 |   3 | jump | bot, body, after dash | 12.62 s: 6.3 studs in one picture, 0.18 s after dash nil, clip dash, fighter 6 on the screen of 2 ; 23.77 s: 9.9 studs in one picture, 0.23 s after dash nil, clip dash, fighter 4 on the screen of 2 ; 35.67 s: 6.5 studs in one picture, 0.22 s after dash nil, clip dash, fighter 4 on the screen of 2
+188.8 HITS round 4 Player2 |   3 | no reaction | launch shows FaultThrown | 4.95 s: FaultLine, screen of 2, fighter 6, bot, other screen ; 16.27 s: FaultLine, screen of 2, fighter 6, bot, other screen ; 21.47 s: FaultLine, screen of 2, fighter 4, bot, other screen
+188.8 HITS round 4 Player2 |   3 | jump | bot, body, after reaction | 23.47 s: 9.4 studs in one picture, 0.23 s after reaction nil, clip EarthStrike4Air, fighter 5 on the screen of 2 ; 28.35 s: 14.8 studs in one picture, 0.22 s after reaction nil, clip CometDrive, fighter 6 on the screen of 2 ; 30.78 s: 7.8 studs in one picture, 0.26 s after reaction nil, clip gut, fighter 6 on the screen of 2
+188.8 HITS round 4 Player2 |   3 | no reaction | flinch shows WaterCrossed | 3.69 s: WaterStrike1, screen of 2, fighter 3, bot, other screen ; 5.95 s: WaterStrike1, screen of 2, fighter 4, bot, other screen ; 19.19 s: WaterStrike1, screen of 2, fighter 3, bot, other screen
+188.8 HITS round 4 Player2 |   2 | no reaction | flinch shows TideHooked | 5.14 s: TideWhip, screen of 2, fighter 4, bot, other screen ; 31.72 s: TideWhip, screen of 2, fighter 3, bot, other screen
+188.8 HITS round 4 Player2 |   2 | no reaction | launch shows CinderLaunched | 3.36 s: CinderKick, screen of 2, fighter 3, bot, other screen ; 29.47 s: CinderKick, screen of 2, fighter 1, bot, other screen
+188.8 HITS round 4 Player2 |   2 | no reaction | knockdown shows UndertowDrowned | 12.17 s: Undertow, screen of 2, fighter 4, bot, other screen ; 36.04 s: Undertow, screen of 2, fighter 5, bot, other screen
+188.8 HITS round 4 Player2 |   2 | no reaction | launch shows AirFlung | 8.65 s: AirStrike4, screen of 2, fighter 4, bot, other screen ; 16.60 s: AirStrike4, screen of 2, fighter 6, bot, other screen
+188.8 HITS round 4 Player2 |   2 | no reaction | flinch shows StoneStruck | 19.90 s: StoneShot, screen of 2, fighter 3, bot, other screen ; 29.35 s: StoneShot, screen of 2, fighter 1, bot, other screen
+188.8 HITS round 4 Player2 |   2 | no reaction | flinch shows WaterCrossedBack | 4.15 s: WaterStrike2, screen of 2, fighter 3, bot, other screen ; 19.59 s: WaterStrike2, screen of 2, fighter 3, bot, other screen
+188.8 HITS round 4 Player2 |   2 | no reaction | flinch shows FireFold | 3.77 s: FireStrike3, screen of 2, fighter 6, bot, other screen ; 21.92 s: FireStrike3, screen of 2, fighter 6, bot, other screen
+188.8 HITS round 4 Player2 |   2 | no reaction | flinch shows EarthElbowed | 6.47 s: EarthStrike2, screen of 2, fighter 4, bot, other screen ; 31.94 s: EarthStrike2, screen of 2, fighter 6, bot, other screen
+188.8 HITS round 4 Player2 |   1 | reaction long after the blow | seen by the attacker | 37.80 s: Pillar lands 0.22 s before the victim reacts, screen of 2
+188.8 HITS round 4 Player2 |   1 | jump | bot, body, after move EarthStrike2 | 22.47 s: 4.3 studs in one picture, 0.43 s after move EarthStrike2, clip EarthStrike2Air, fighter 5 on the screen of 2
+188.8 HITS round 4 Player2 |   1 | jump | bot, body, after safe Mountainfall | 40.02 s: 11.4 studs in one picture, 0.22 s after safe Mountainfall, clip dash, fighter 4 on the screen of 2
+188.8 HITS round 4 Player2 |   1 | no reaction | flinch shows AirTurn | 37.24 s: AirStrike2, screen of 2, fighter 2, own screen
+188.8 HITS round 4 Player2 |   1 | jump | bot, body, after safe Leviathan | 25.55 s: 7.2 studs in one picture, 0.12 s after safe Leviathan, clip dash, fighter 5 on the screen of 2
+188.8 HITS round 4 Player2 |   1 | camera cuts on purpose | face begins | 38.80 s: 18.9 studs and 139 degrees in one picture, screen of 2, move:Inferno
+188.8 HITS round 4 Player2 |   1 | camera swings and returns | fight view, other opponent | 36.27 s: 29 degrees, nil, screen of 2
+188.8 HITS round 4 Player2 |   1 | no reaction | flinch shows BulwarkBumped | 32.72 s: Bulwark, screen of 2, fighter 6, bot, other screen
+188.8 HITS round 4 Player2 |   1 | no reaction | flinch shows WaterFolded | 20.05 s: WaterStrike3, screen of 2, fighter 3, bot, other screen
+188.8 HITS round 4 Player2 |   1 | not lying | down shows CometThrown, bot, other screen | 28.65 s: after 0.24 s, screen of 2, fighter 5
+188.8 HITS round 4 Player2 |   1 | no reaction | flinch shows AirJaw | 7.05 s: AirStrike1, screen of 2, fighter 4, bot, other screen
+188.8 HITS round 4 Player2 |   1 | no reaction | flinch shows AirWinded | 8.25 s: AirStrike3, screen of 2, fighter 4, bot, other screen
+188.8 HITS round 4 Player2 |   1 | no reaction | launch shows WaterCrossedBack | 6.22 s: WaterStrike2, screen of 2, fighter 6, bot, other screen
+188.8 HITS round 4 Player2 |   1 | no reaction | knockdown shows HeelFelled | 2.55 s: EmberRush, screen of 2, fighter 1, bot, other screen
+188.8 HITS round 4 Player2 |   1 | no reaction | flinch shows EarthRammed | 32.44 s: EarthStrike3, screen of 2, fighter 6, bot, other screen
+188.8 HITS round 4 Player2 |   1 | no reaction | launch shows GeyserTossed | 17.96 s: Geyser, screen of 2, fighter 3, bot, other screen
+188.8 HITS round 4 Player2 |   1 | no reaction | knockdown shows FireFelled | 20.24 s: FireStrike4, screen of 2, fighter 6, bot, other screen
+188.8 HITS round 4 Player2 |   1 | no reaction | knockdown shows CometThrown | 28.20 s: CometDrive, screen of 2, fighter 5, bot, other screen
+188.8 HITS round 4 Player2 |   1 | camera cuts on purpose | inside face | 39.25 s: 10.4 studs and 122 degrees in one picture, screen of 2, move:Inferno
+188.8 HITS round 4 Player2 |   1 | no reaction | launch shows EarthRammedAir | 22.70 s: EarthStrike3, screen of 2, fighter 4, bot, other screen
+188.8 HITS round 4 Player2 |   1 | no reaction | launch shows EarthElbowedAir | 22.20 s: EarthStrike2, screen of 2, fighter 4, bot, other screen
+188.8 HITS round 4 Player2 |   1 | camera cuts on purpose | scene begins | 39.76 s: 2.1 studs and 17 degrees in one picture, screen of 2, cine:Inferno
+190.1 RED Player1 (not red) fps 59 worst 124 ms
+190.2 RED Player2 (not red) fps 59 worst 130 ms
+190.3 RED Player3 (not red) fps 60 worst 118 ms
+192.2 HITS round 5 begins: duel with 2 fighters in PlazaRing
+210.1 RED Player1 (not red) fps 56 worst 125 ms
+210.1 RED Player2 (not red) fps 59 worst 129 ms
+210.3 RED Player3 (not red) fps 58 worst 59 ms
+230.1 RED Player1 (not red) fps 59 worst 31 ms
+230.1 RED Player2 (not red) fps 59 worst 49 ms
+230.3 RED Player3 (not red) fps 58 worst 52 ms
+232.5 HITS round 5 Player2 |   4 | no reaction | flinch shows AirWinded | 11.26 s: AirStrike3, screen of 1, fighter 2, bot, other screen ; 12.69 s: AirStrike2, screen of 1, fighter 2, bot, other screen ; 13.16 s: AirStrike3, screen of 1, fighter 2, bot, other screen
+232.5 HITS round 5 Player2 |   4 | no reaction | flinch shows AirJaw | 8.46 s: AirStrike1, screen of 1, fighter 2, bot, other screen ; 10.24 s: AirStrike1, screen of 1, fighter 2, bot, other screen ; 12.26 s: AirStrike1, screen of 1, fighter 2, bot, other screen
+232.5 HITS round 5 Player2 |   3 | reaction long after the blow | seen by the attacker | 5.84 s: Bulwark lands 0.24 s before the victim reacts, screen of 1 ; 17.08 s: Geyser lands 0.28 s before the victim reacts, screen of 1 ; 24.24 s: Bulwark lands 0.26 s before the victim reacts, screen of 1
+232.5 HITS round 5 Player2 |   3 | no reaction | flinch shows AirTurn | 8.84 s: AirStrike2, screen of 1, fighter 2, bot, other screen ; 10.89 s: AirStrike2, screen of 1, fighter 2, bot, other screen ; 31.55 s: AirStrike2, screen of 1, fighter 1, own screen
+232.5 HITS round 5 Player2 |   2 | camera leaps | fight view | 20.39 s: 20.3 studs and 146 degrees in one picture, screen of 1, nil ; 35.70 s: 20.2 studs and 51 degrees in one picture, screen of 1, nil
+232.5 HITS round 5 Player2 |   2 | no reaction | flinch shows EarthElbowed | 15.01 s: EarthStrike2, screen of 1, fighter 2, bot, other screen ; 29.61 s: EarthStrike2, screen of 1, fighter 2, bot, other screen
+232.5 HITS round 5 Player2 |   2 | no reaction | flinch shows BulwarkBumped | 6.24 s: Bulwark, screen of 1, fighter 2, bot, other screen ; 24.66 s: Bulwark, screen of 1, fighter 2, bot, other screen
+232.5 HITS round 5 Player2 |   2 | camera cuts on purpose | inside face | 20.86 s: 1.5 studs and 24 degrees in one picture, screen of 1, move:StormEye ; 33.64 s: 11.1 studs and 148 degrees in one picture, screen of 1, move:Colossus
+232.5 HITS round 5 Player2 |   2 | no reaction | launch shows AirFlung | 9.60 s: AirStrike4, screen of 1, fighter 2, bot, other screen ; 11.63 s: AirStrike4, screen of 1, fighter 2, bot, other screen
+232.5 HITS round 5 Player2 |   1 | hit without touching | seen by the attacker | 24.24 s: Bulwark is drawn 5.8 studs away from fighter 2, screen of 1
+232.5 HITS round 5 Player2 |   1 | drawn beside the real body | bot, stun | 30.38 s: up to 3.9 studs for more than 0.7 s, clip EarthRammed, fighter 2 on the screen of 1
+232.5 HITS round 5 Player2 |   1 | camera cuts on purpose | inside face, going home | 21.21 s: 2.5 studs and 14 degrees in one picture, screen of 1, move:StormEye
+232.5 HITS round 5 Player2 |   1 | camera swings and returns | fight view, opponent close by | 7.80 s: 26 degrees, nil, screen of 1
+232.5 HITS round 5 Player2 |   1 | goes through without a hit | seen by the victim, idle | 16.28 s: Downburst, 6.2 studs inside, fighter 1, clip WaterStrike1, screen of 1
+232.5 HITS round 5 Player2 |   1 | no reaction | flinch shows EarthHammered | 29.09 s: EarthStrike1, screen of 1, fighter 2, bot, other screen
+232.5 HITS round 5 Player2 |   1 | camera cuts on purpose | face begins | 33.23 s: 28.5 studs and 21 degrees in one picture, screen of 1, move:Colossus
+232.5 HITS round 5 Player2 |   1 | no reaction | flinch shows CrescentCut | 6.99 s: Crescent, screen of 1, fighter 2, bot, other screen
+232.5 HITS round 5 Player2 |   1 | no reaction | flinch shows EarthRammed | 30.15 s: EarthStrike3, screen of 1, fighter 2, bot, other screen
+232.5 HITS round 5 Player2 |   1 | no reaction | flinch shows AirFlung | 9.23 s: AirStrike3, screen of 1, fighter 2, bot, other screen
+232.5 HITS round 5 Player2 |   1 | no reaction | flinch shows WaterCrossed | 19.14 s: WaterStrike1, screen of 1, fighter 2, bot, other screen
+232.5 HITS round 5 Player2 |   1 | no reaction | launch shows GeyserTossed | 17.71 s: Geyser, screen of 1, fighter 2, bot, other screen
+232.5 HITS round 5 Player2 |   1 | camera swings and returns | whip (swap) | 39.61 s: 34 degrees, swap, screen of 1
+232.6 HITS round 5 Player1 |   4 | no reaction | flinch shows AirTurn | 8.87 s: AirStrike2, screen of 2, fighter 2, own screen ; 10.88 s: AirStrike2, screen of 2, fighter 2, own screen ; 12.71 s: AirStrike2, screen of 2, fighter 2, own screen
+232.6 HITS round 5 Player1 |   4 | no reaction | flinch shows AirJaw | 8.49 s: AirStrike1, screen of 2, fighter 2, own screen ; 10.25 s: AirStrike1, screen of 2, fighter 2, own screen ; 12.26 s: AirStrike1, screen of 2, fighter 2, own screen
+232.6 HITS round 5 Player1 |   4 | no reaction | flinch shows AirWinded | 9.21 s: AirStrike3, screen of 2, fighter 2, own screen ; 11.25 s: AirStrike3, screen of 2, fighter 2, own screen ; 13.18 s: AirStrike3, screen of 2, fighter 2, own screen
+232.6 HITS round 5 Player1 |   2 | camera cuts on purpose | inside face | 21.11 s: 8.7 studs and 100 degrees in one picture, screen of 2, move:StormEye ; 33.41 s: 11.1 studs and 148 degrees in one picture, screen of 2, move:Colossus
+232.6 HITS round 5 Player1 |   2 | no reaction | flinch shows BulwarkBumped | 6.25 s: Bulwark, screen of 2, fighter 2, own screen ; 24.66 s: Bulwark, screen of 2, fighter 2, own screen
+232.6 HITS round 5 Player1 |   2 | camera cuts on purpose | face begins | 20.60 s: 24.3 studs and 93 degrees in one picture, screen of 2, move:StormEye ; 33.00 s: 18.9 studs and 149 degrees in one picture, screen of 2, move:Colossus
+232.6 HITS round 5 Player1 |   2 | hit without touching | seen by the victim | 6.08 s: Bulwark is drawn 5.0 studs away from fighter 2, screen of 2 ; 24.48 s: Bulwark is drawn 7.6 studs away from fighter 2, screen of 2
+232.6 HITS round 5 Player1 |   2 | no reaction | flinch shows EarthElbowed | 15.01 s: EarthStrike2, screen of 2, fighter 2, own screen ; 29.64 s: EarthStrike2, screen of 2, fighter 2, own screen
+232.6 HITS round 5 Player1 |   2 | camera swings and returns | fight view, opponent close by | 28.83 s: 33 degrees, nil, screen of 2 ; 39.60 s: 36 degrees, nil, screen of 2
+232.6 HITS round 5 Player1 |   2 | no reaction | launch shows AirFlung | 9.59 s: AirStrike4, screen of 2, fighter 2, own screen ; 11.61 s: AirStrike4, screen of 2, fighter 2, own screen
+232.6 HITS round 5 Player1 |   1 | camera swings and returns | fight view | 6.90 s: 42 degrees, nil, screen of 2
+232.6 HITS round 5 Player1 |   1 | camera swings and returns | picture of a move (move) | 16.80 s: 26 degrees, move:Downburst, screen of 2
+232.6 HITS round 5 Player1 |   1 | goes through without a hit | seen by the attacker, idle | 16.01 s: Downburst, 5.9 studs inside, fighter 1, clip Bulwark, screen of 2
+232.6 HITS round 5 Player1 |   1 | no reaction | flinch shows EarthHammered | 29.10 s: EarthStrike1, screen of 2, fighter 2, own screen
+232.6 HITS round 5 Player1 |   1 | camera swings and returns | coil (move) | 32.53 s: 29 degrees, move:EmberRush, screen of 2
+232.6 HITS round 5 Player1 |   1 | no reaction | flinch shows CrescentCut | 7.00 s: Crescent, screen of 2, fighter 2, own screen
+232.6 HITS round 5 Player1 |   1 | no reaction | flinch shows EarthRammed | 30.13 s: EarthStrike3, screen of 2, fighter 2, own screen
+232.6 HITS round 5 Player1 |   1 | no reaction | launch shows GeyserTossed | 17.67 s: Geyser, screen of 2, fighter 2, own screen
+232.6 HITS round 5 Player1 |   1 | no reaction | flinch shows WaterCrossed | 19.15 s: WaterStrike1, screen of 2, fighter 2, own screen
+232.6 HITS round 5 Player1 |   1 | camera leaps | fight view | 35.70 s: 20.4 studs and 48 degrees in one picture, screen of 2, nil
+236.2 HITS round 6 begins: brawl with 12 fighters in TheCrossing
+250.1 RED Player1 (not red) fps 56 worst 139 ms
+250.1 RED Player2 (not red) fps 57 worst 131 ms
+250.3 RED Player3 (not red) fps 57 worst 150 ms
+270.1 RED Player1 (not red) fps 55 worst 71 ms
+270.2 RED Player2 (not red) fps 57 worst 74 ms
+270.3 RED Player3 (not red) fps 57 worst 51 ms
+277.0 HITS round 6 Player3 |  18 | no reaction | flinch shows FireSnap | 10.34 s: FireStrike1, screen of 1, fighter 7, bot, other screen ; 11.13 s: FireStrike1, screen of 1, fighter 1, own screen ; 11.33 s: FireStrike1, screen of 1, fighter 8, bot, other screen
+277.0 HITS round 6 Player3 |  12 | no reaction | flinch shows WaterCrossed | 1.59 s: WaterStrike1, screen of 1, fighter 9, bot, other screen ; 2.59 s: WaterStrike1, screen of 1, fighter 10, bot, other screen ; 3.37 s: WaterStrike1, screen of 1, fighter 12, bot, other screen
+277.0 HITS round 6 Player3 |  11 | no reaction | flinch shows EarthHammered | 2.59 s: EarthStrike1, screen of 1, fighter 1, own screen ; 4.50 s: EarthStrike1, screen of 1, fighter 8, bot, other screen ; 8.51 s: EarthStrike1, screen of 1, fighter 8, bot, other screen
+277.0 HITS round 6 Player3 |  10 | no reaction | flinch shows AirJaw | 9.67 s: AirStrike1, screen of 1, fighter 3, bot, other screen ; 9.67 s: AirStrike1, screen of 1, fighter 8, bot, other screen ; 10.06 s: AirStrike1, screen of 1, fighter 1, own screen
+277.0 HITS round 6 Player3 |  10 | no reaction | flinch shows FireWhip | 11.22 s: FireStrike2, screen of 1, fighter 7, bot, other screen ; 11.55 s: FireStrike2, screen of 1, fighter 1, own screen ; 16.28 s: FireStrike2, screen of 1, fighter 1, own screen
+277.0 HITS round 6 Player3 |   9 | no reaction | flinch shows WaterCrossedBack | 4.52 s: WaterStrike2, screen of 1, fighter 9, bot, other screen ; 4.92 s: WaterStrike2, screen of 1, fighter 10, bot, other screen ; 9.50 s: WaterStrike2, screen of 1, fighter 4, bot, other screen
+277.0 HITS round 6 Player3 |   8 | jump | bot, body, after dash | 8.17 s: 5.3 studs in one picture, 0.20 s after dash nil, clip dash, fighter 8 on the screen of 1 ; 13.64 s: 8.4 studs in one picture, 0.22 s after dash nil, clip dash, fighter 12 on the screen of 1 ; 13.85 s: 9.4 studs in one picture, 0.25 s after dash nil, clip dash, fighter 8 on the screen of 1
+277.0 HITS round 6 Player3 |   8 | no reaction | flinch shows WaterFolded | 4.97 s: WaterStrike3, screen of 1, fighter 9, bot, other screen ; 5.48 s: WaterStrike3, screen of 1, fighter 10, bot, other screen ; 9.94 s: WaterStrike3, screen of 1, fighter 4, bot, other screen
+277.0 HITS round 6 Player3 |   8 | no reaction | knockdown shows FlareThrown | 2.06 s: FlareBurst, screen of 1, fighter 7, bot, other screen ; 6.57 s: FlareBurst, screen of 1, fighter 9, bot, other screen ; 11.92 s: FlareBurst, screen of 1, fighter 7, bot, other screen
+277.0 HITS round 6 Player3 |   7 | jump | bot, body, after reaction | 3.28 s: 14.9 studs in one picture, 0.26 s after reaction nil, clip gut, fighter 5 on the screen of 1 ; 10.68 s: 6.6 studs in one picture, 0.19 s after reaction nil, clip EmberRush, fighter 10 on the screen of 1 ; 13.05 s: 11.3 studs in one picture, 0.00 s after reaction nil, clip Slipstream, fighter 11 on the screen of 1
+277.0 HITS round 6 Player3 |   7 | no reaction | flinch shows AirTurn | 10.02 s: AirStrike2, screen of 1, fighter 8, bot, other screen ; 10.44 s: AirStrike2, screen of 1, fighter 1, own screen ; 14.39 s: AirStrike2, screen of 1, fighter 4, bot, other screen
+277.0 HITS round 6 Player3 |   7 | no reaction | knockdown shows QuakeTossed | 7.13 s: Quake, screen of 1, fighter 3, bot, other screen ; 22.87 s: Quake, screen of 1, fighter 6, bot, other screen ; 32.50 s: Quake, screen of 1, fighter 6, bot, other screen
+277.0 HITS round 6 Player3 |   7 | not lying | down shows CometThrown, bot, other screen | 1.78 s: after 0.24 s, screen of 1, fighter 12 ; 3.62 s: after 0.23 s, screen of 1, fighter 2 ; 13.55 s: after 0.25 s, screen of 1, fighter 2
+277.0 HITS round 6 Player3 |   7 | no reaction | flinch shows EarthElbowed | 3.09 s: EarthStrike2, screen of 1, fighter 1, own screen ; 9.01 s: EarthStrike2, screen of 1, fighter 8, bot, other screen ; 20.42 s: EarthStrike2, screen of 1, fighter 1, own screen
+277.0 HITS round 6 Player3 |   6 | no reaction | flinch shows StoneStruck | 3.85 s: StoneShot, screen of 1, fighter 12, bot, other screen ; 10.56 s: StoneShot, screen of 1, fighter 11, bot, other screen ; 15.28 s: StoneShot, screen of 1, fighter 11, bot, other screen
+277.0 HITS round 6 Player3 |   6 | camera leaps | fight view | 22.35 s: 7.1 studs and 62 degrees in one picture, screen of 1, nil ; 24.03 s: 26.2 studs and 39 degrees in one picture, screen of 1, nil ; 28.12 s: 96.0 studs and 91 degrees in one picture, screen of 1, nil
+277.0 HITS round 6 Player3 |   6 | no reaction | knockdown shows CometThrown | 3.15 s: CometDrive, screen of 1, fighter 2, bot, other screen ; 13.05 s: CometDrive, screen of 1, fighter 2, bot, other screen ; 15.25 s: CometDrive, screen of 1, fighter 4, bot, other screen
+277.0 HITS round 6 Player3 |   5 | no reaction | flinch shows TideHooked | 2.06 s: TideWhip, screen of 1, fighter 10, bot, other screen ; 6.68 s: TideWhip, screen of 1, fighter 10, bot, other screen ; 19.32 s: TideWhip, screen of 1, fighter 10, bot, other screen
+277.0 HITS round 6 Player3 |   4 | no reaction | flinch shows AirWinded | 14.78 s: AirStrike3, screen of 1, fighter 4, bot, other screen ; 14.78 s: AirStrike3, screen of 1, fighter 12, bot, other screen ; 27.31 s: AirStrike3, screen of 1, fighter 5, bot, other screen
+277.0 HITS round 6 Player3 |   4 | jump | bot, body, after escape | 12.52 s: 4.5 studs in one picture, 0.27 s after escape nil, clip dash, fighter 7 on the screen of 1 ; 19.55 s: 4.8 studs in one picture, 0.23 s after escape nil, clip dash, fighter 4 on the screen of 1 ; 30.41 s: 4.3 studs in one picture, 0.26 s after escape nil, clip dash, fighter 10 on the screen of 1
+277.0 HITS round 6 Player3 |   4 | no reaction | knockdown shows DownburstCrushed | 5.67 s: Downburst, screen of 1, fighter 2, bot, other screen ; 5.67 s: Downburst, screen of 1, fighter 10, bot, other screen ; 14.39 s: Downburst, screen of 1, fighter 9, bot, other screen
+277.0 HITS round 6 Player3 |   4 | no reaction | flinch shows FireFold | 12.00 s: FireStrike3, screen of 1, fighter 1, own screen ; 16.67 s: FireStrike3, screen of 1, fighter 1, own screen ; 37.30 s: FireStrike3, screen of 1, fighter 4, bot, other screen
+277.0 HITS round 6 Player3 |   3 | jump | bot, body, after hit | 2.28 s: 6.3 studs in one picture, 0.22 s after hit FlareBurst, clip FlareThrown, fighter 7 on the screen of 1 ; 6.93 s: 4.1 studs in one picture, 0.25 s after hit TideWhip, clip TideHooked, fighter 10 on the screen of 1 ; 31.40 s: 4.4 studs in one picture, 0.26 s after hit StoneShot, clip StoneStruck, fighter 11 on the screen of 1
+277.0 HITS round 6 Player3 |   3 | no reaction | flinch shows EarthRammed | 18.73 s: EarthStrike3, screen of 1, fighter 1, own screen ; 20.93 s: EarthStrike3, screen of 1, fighter 1, own screen ; 24.34 s: EarthStrike3, screen of 1, fighter 7, bot, other screen
+277.0 HITS round 6 Player3 |   3 | camera cuts on purpose | scene begins | 22.93 s: 12.7 studs and 56 degrees in one picture, screen of 1, cine:Upheaval ; 37.26 s: 1.8 studs and 15 degrees in one picture, screen of 1, cine:StormEye ; 37.61 s: 21.6 studs and 164 degrees in one picture, screen of 1, cine:StormEye
+277.0 HITS round 6 Player3 |   3 | no reaction | flinch shows EmberCarried | 10.56 s: EmberRush, screen of 1, fighter 2, bot, other screen ; 22.15 s: EmberRush, screen of 1, fighter 5, bot, other screen ; 32.02 s: EmberRush, screen of 1, fighter 2, bot, other screen
+277.0 HITS round 6 Player3 |   3 | no reaction | launch shows CinderLaunched | 10.31 s: CinderKick, screen of 1, fighter 8, bot, other screen ; 16.94 s: CinderKick, screen of 1, fighter 1, own screen ; 37.52 s: CinderKick, screen of 1, fighter 3, bot, other screen
+277.0 HITS round 6 Player3 |   2 | no reaction | knockdown shows UndertowDrowned | 5.11 s: Undertow, screen of 1, fighter 8, bot, other screen ; 30.84 s: Undertow, screen of 1,... (truncated)
