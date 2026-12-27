@@ -95,7 +95,8 @@ Video and list: media/checks/hits on claude/four-elements-hits. No red errors, 5
 - 786 of the 798 "no reaction" cases are false: Studio's judge was never given the acts, so it did not know the new
   poses' names. The other 12 are the air forms of Earth's strikes (EarthHammeredAir and so on), also hurt poses. So
   no blow without a reaction is left in the list; what was cut off in round 6 is unknown.
-- The 17 camera leaps looked at (of 26) are cuts of an ultimate, or a comeback after a knockout.
+- Of 26 camera leaps, 17 were looked at on film: most are plainly cuts of an ultimate or a comeback after a knockout.
+  Three could not be settled from the film: round 2 at 20.80 and 23.44 s, round 6 at 24.03 s, all on screen 1.
 - Jumps of a body after a dash are read before the picture's own correction. The judge now reads just after the picture
   is drawn, with the root attachment's shift.
 
