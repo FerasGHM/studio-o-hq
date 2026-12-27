@@ -374,7 +374,10 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	cineend = function(e)
 		Cine.finish(e.id)
+		-- Only the ultimate's own act may shape the fall, not that of someone else striking close by.
+		Anim.by = match.fighters[e.from].model
 		Anim.play(match.fighters[e.id].model, "fly", 0.05, 0.4, 0.4, true)
+		Anim.by = nil
 		local def = Moves.ById[e.move]
 		if def then push(e.id, e.from, def.push, def.lift) end
 		Anim.stop(match.fighters[e.from].model)
