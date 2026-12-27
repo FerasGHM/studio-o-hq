@@ -1,11 +1,11 @@
 --!strict
 -- Walking up to things: the signs over them, one button for whatever the player stands at, the practice
--- rings, the battle spots, the mentors, the board of fastest times and the Great Bell.
+-- rings, the battle pads, the stage, the mentors, the board of fastest times and the Great Bell.
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Bus = require(Shared.api.Bus)
 local Net = require(Shared.api.Net)
-local Modes = require(Shared.content.Modes)
+local Flags = require(Shared.content.Flags)
 local Text = require(Shared.api.Text)
 local Skills = require(Shared.content.Skills)
 local Temples = require(Shared.economy.Temples)
@@ -17,6 +17,7 @@ local Ui = require(Client.common.Ui)
 local Home = require(script.Parent.Home)
 local Panel = require(script.Parent.Panel)
 local Rigs = require(script.Parent.Rigs)
+local Stage = require(script.Parent.Stage)
 local Trial = require(script.Parent.Trial)
 local World = require(script.Parent.World)
 local Kit = require(script.Parent.world.Kit)
@@ -105,9 +106,7 @@ end
 function Nav.leave()
 	lesson = nil
 	Trial.close()
-	-- Back to the plaza, looking at the battle spots.
-	local x, z = Layout.at(Layout.Ways.battle, 0, 27)
-	World.place(CFrame.lookAt(Vector3.new(x, 3.4, z), Vector3.new(x * 2, 3.4, z * 2)))
+	World.place(Layout.arrive(Players.LocalPlayer.UserId)) -- the pads and the stage in view
 end
 local function watch(at: Vector3)
 	local l = lesson :: { element: string, gone: () -> () }
@@ -121,7 +120,7 @@ function Nav.talk(e: string, n: number?)
 	local t, d, at = Layout.Temples[e], Save.data(), n or 1
 	local replies: { Home.Reply } = {}
 	local open = Temples.open(d)
-	if e == d.start and #open > 0 then
+	if Flags.modes.story and e == d.start and #open > 0 then
 		table.insert(replies, { text = say("nextChapter"), main = true, fn = function() Home.hush(); if #open == 1 then Story.play(open[1]) else Bus.fire("open", "story") end end })
 	end
 	table.insert(replies, { text = say("another"), fn = function() Nav.talk(e, at % TIPS + 1) end })
@@ -138,12 +137,19 @@ local function use(s: Layout.Station): (string?, (() -> ())?)
 		return say("look"), function() Home.toast(say(if World.awake(d, e) then "roostAwake" else "roostAsleep", { guardian = t.guardian })) end
 	end
 	if s.id == "altar" and e then return say("openAltar"), function() Altar.open(e) end end
-	-- The mirror opens the shop until looks can be tried on.
-	local screen = if s.opens == "tryon" then "shop" else s.opens
-	if not screen then return nil, nil end
-	return say("use_" .. s.id), function() Bus.fire("open", screen, if s.id == "vip" or s.id == "limited" then s.id else nil) end
+	if not s.opens then return nil, nil end
+	return say("use_" .. s.id), function() Bus.fire("open", s.opens) end
 end
 local function stations(at: Vector3)
+	-- The stage: the button names the thing the player stands before and opens it to try on.
+	local item = if ring then nil else Stage.near(at)
+	if item then
+		local key = "stage" .. item.id
+		if key == near then return end
+		near = key
+		Home.prompt(say("use_stage", { name = item.name }), function() Bus.fire("open", "shop", item.id) end)
+		return
+	end
 	local best, dist = nil :: Layout.Station?, math.huge
 	for _, s in Layout.Stations do
 		local d = math.sqrt((s.x - at.X) ^ 2 + (s.z - at.Z) ^ 2)
@@ -161,7 +167,6 @@ local function spots(at: Vector3)
 	local id = p and p.id
 	if id == on then return end
 	on = id
-	if id == "quick" then Bus.fire("open", "play") elseif id == "pc" then Bus.fire("open", "versus") end
 end
 
 ---------------------------------------------------------------- Signs and spots
@@ -173,14 +178,13 @@ local function sign(name: string, text: string, tint: Color3, size: number, far:
 	local at = find(name)
 	return if at then Kit.sign(World.kit :: any, at, text, tint, size, far) else nil
 end
--- Two lines a child can read from the Bell: what it is, and how many are in or when it starts.
+-- Over a pad only while somebody stands on it: who can start, or when it starts. What the pad is for
+-- stands once, in large letters, on its group's board.
 local function padText(p: Layout.Pad): string
 	local s = pads[p.id]
-	local name = string.upper(if p.mode == "quick" then say("quick") elseif p.mode == "pc" then say("pc") else Modes.ById[p.mode].name)
-	if p.mode == "quick" or p.mode == "pc" then return name end
-	if not s or s.count == 0 then return name .. "\n" .. say("padEmpty") end
-	if s.ends then return name .. "\n" .. Text.get("queue.spotStarts", { got = s.count, n = math.max(0, math.ceil(s.ends - workspace:GetServerTimeNow())) }) end
-	return name .. "\n" .. Text.get("queue.spotWait", { got = s.count, name = Home.nameOf(s.starter) })
+	if not s or s.count == 0 then return "" end
+	if s.ends then return Text.get("queue.spotStarts", { got = s.count, n = math.max(0, math.ceil(s.ends - workspace:GetServerTimeNow())) }) end
+	return Text.get("queue.spotWait", { got = s.count, name = Home.nameOf(s.starter) })
 end
 -- On a challenge spot everyone sees how many sets each fighter brings.
 local function setCounts()
@@ -237,11 +241,15 @@ function Nav.start()
 end
 -- Once the plaza stands.
 function Nav.open()
-	for _, x in { { "battle", 9 }, { "story", 8 }, { "guardian", 8 }, { "market", 5 }, { "mirror", 2.6 }, { "limited", 2.6 }, { "vip", 2.6 } } :: { { any } } do
-		sign("Sign_" .. x[1], say("sign_" .. x[1]), Ui.GOLD, x[2], if x[2] > 4 then 260 else 60)
+	-- Those of the two gates find nothing to hang on while the gates are away.
+	for id, size in { stage = 4.2, story = 8, guardian = 8 } do sign("Sign_" .. id, say("sign_" .. id), Ui.GOLD, size, 260) end
+	for _, g in Layout.Groups do
+		local at = find("Board_" .. g.mode)
+		if at then Kit.board(at, say("sign_" .. g.mode), Color3.new(1, 1, 1)) end
 	end
+	Stage.open()
 	for e, t in Layout.Temples do
-		sign("Sign_temple_" .. e, string.upper(t.name), Ui.TINT[e], 8, 300)
+		sign("Sign_temple_" .. e, say("sign_temple", { element = string.upper(e) }), Ui.TINT[e], 8, 300)
 		sign("Sign_altar_" .. e, say("sign_altar"), Ui.PAPER, 2.8, 80)
 		task.spawn(function()
 			local m = Layout.MENTOR
@@ -251,7 +259,7 @@ function Nav.open()
 		end)
 	end
 	for _, p in Layout.Pads do
-		local l = sign("Pad_" .. p.id, padText(p), if p.id == "quick" then Panel.GO else Ui.PAPER, if p.sides > 1 or p.places > 1 then 3 else 2, 110)
+		local l = sign("Pad_" .. p.id, padText(p), Panel.GO, 1.8, 140)
 		if l then padSigns[p.id] = l end
 	end
 	local turn = 0
@@ -269,7 +277,7 @@ function Nav.open()
 				local l, s = padSigns[p.id], pads[p.id]
 				if not l then continue end
 				l.Text = padText(p)
-				l.TextColor3 = if s and s.ends then Ui.GOLD elseif p.id == "quick" or (s and s.count > 0) then Panel.GO else Ui.PAPER
+				l.TextColor3 = if s and s.ends then Ui.GOLD else Panel.GO
 			end
 			turn += 1
 			if r and turn % 20 == 1 then

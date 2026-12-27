@@ -4,6 +4,8 @@
 local fs = require("@lune/fs")
 local C = require("../lib/check")
 local R = require("./roblox")
+local Flags = require("../../src/shared/content/Flags")
+Flags.modes.story, Flags.modes.guardian = false, false
 local Layout = require("../../src/shared/lobby/Layout")
 local Modes = require("../../src/shared/content/Modes")
 local Words = require("../../src/shared/content/Strings/Lobby")
@@ -29,9 +31,10 @@ for detail = 1, 3 do
 	C.that("level " .. detail .. ": no warnings", #w.warnings == 0, w.warnings[1])
 	-- Every sign the client writes on has its part.
 	local missing = {}
-	local want = { "Times", "Sign_battle", "Sign_story", "Sign_guardian", "Sign_market", "Sign_mirror", "Sign_limited", "Sign_vip" }
+	local want = { "Sign_stage", "Sign_show1", "Sign_show2", "Sign_show3", "Sign_show4" }
 	for e in Layout.Temples do table.insert(want, "Sign_temple_" .. e); table.insert(want, "Sign_altar_" .. e) end
 	for _, p in Layout.Pads do table.insert(want, "Pad_" .. p.id) end
+	for _, g in Layout.Groups do table.insert(want, "Board_" .. g.mode) end
 	for _, n in want do if not k.folder:FindFirstChild(n, true) then table.insert(missing, n) end end
 	C.that("level " .. detail .. ": every sign has a place", #missing == 0, table.concat(missing, ", "))
 	-- Dropping from level 3 to 1 while playing leaves no more than a level 1 lobby would have.
@@ -56,11 +59,12 @@ for _, p in Layout.Pads do
 		local at = Layout.padAt(x, z)
 		if at ~= p then table.insert(bad, p.id) end
 	end end
-	if p.mode ~= "quick" and p.mode ~= "pc" and not Modes.ById[p.mode] then table.insert(bad, p.id .. " is no mode") end
+	if not Modes.ById[p.mode] then table.insert(bad, p.id .. " is no mode") end
 end
 C.that("every corner of every battle spot belongs to it", #bad == 0, table.concat(bad, ", "))
--- Every battle spot lies in open ground: nothing of the lobby stands on it or over it, nothing solid stands
--- between it and the steps of the Bell, and no shop, gate or temple reaches it. Checked on what is really built.
+-- Every battle pad lies in open ground: nothing of the lobby stands on it or over it, and nothing solid stands
+-- between it and a player who has just arrived. The boards and the stage are seen from there too, side by side.
+-- Checked on what is really built.
 do
 	local w = R.new()
 	local k = w.load("client/lobby/world/Kit").new("Lobby", 3)
@@ -83,28 +87,46 @@ do
 		return nil
 	end
 	local WAY = Layout.Ways.battle
+	local EYE = V3.new(0, 9.4, 78) -- the camera of a player who has just arrived
 	local over, hidden, close, shops = {}, {}, {}, {}
+	local function line(to) local out = {}; for i = 0, 57 do table.insert(out, EYE:Lerp(to, i / 60)) end; return out end
 	for _, p in Layout.Pads do
-		local column, sight = {}, {}
+		local column = {}
 		for s = -4, 4 do for o = -4, 4 do for y = 2, 18, 2 do
 			local x, z = Layout.at(WAY, p.side + s / 4 * (p.wide / 2 - 0.4), p.out + o / 4 * (p.deep / 2 - 0.4))
 			table.insert(column, V3.new(x, y, z))
 		end end end
 		local what = clear(column, 0.05, false)
 		if what then table.insert(over, p.id .. " (" .. what .. ")") end
-		local fx, fz = Layout.at(WAY, 0, 22)
-		for i = 0, 60 do table.insert(sight, V3.new(fx, 6, fz):Lerp(V3.new(p.x, 6, p.z), i / 60)) end
-		what = clear(sight, 0.05, true)
+		what = clear(line(V3.new(p.x, 1.3, p.z)), 0.05, true)
 		if what then table.insert(hidden, p.id .. " (" .. what .. ")") end
 		for _, q in Layout.Pads do
 			if p ~= q and math.abs(p.side - q.side) < (p.wide + q.wide) / 2 + 1.8 and math.abs(p.out - q.out) < (p.deep + q.deep) / 2 + 1.8 then table.insert(close, p.id .. " and " .. q.id) end
 		end
-		for _, s in Layout.Stations do if math.sqrt((s.x - p.x) ^ 2 + (s.z - p.z) ^ 2) < s.radius + p.wide / 2 + 6 then table.insert(shops, p.id .. " and " .. s.id) end end
+if (V3.new(p.x, 0, p.z) - V3.new(0, 0, Layout.STAGE.z)).Magnitude < Layout.STAGE.wide + 3 + p.wide / 2 then table.insert(shops, p.id) end
 	end
 	C.that("nothing stands on or over a battle spot", #over == 0, table.concat(over, "; "))
-	C.that("every battle spot is in plain sight of the Bell", #hidden == 0, table.concat(hidden, "; "))
+	C.that("every battle spot is in plain sight on arrival", #hidden == 0, table.concat(hidden, "; "))
 	C.that("there is room to walk between the battle spots", #close == 0, table.concat(close, "; "))
-	C.that("no battle spot is near a shop or a gate's door", #shops == 0, table.concat(shops, "; "))
+	C.that("no battle spot reaches the stage", #shops == 0, table.concat(shops, "; "))
+	-- The boards: each seen whole on a phone's screen, none behind another.
+	local boards, behind = {}, {}
+	for _, g in Layout.Groups do
+		local p = k.folder:FindFirstChild("Board_" .. g.mode)
+		local a, z = math.huge, -math.huge
+		for s = -1, 1, 2 do local d = p.Position + V3.new(s * p.Size.X / 2, 0, 0) - EYE; local at = math.deg(math.atan2(d.X, -d.Z)); a, z = math.min(a, at), math.max(z, at) end
+		if a < -55 or z > 55 then table.insert(behind, g.mode .. " off the screen") end
+		for _, q in boards do if a < q[2] and z > q[1] then table.insert(behind, g.mode .. " and " .. q[3]) end end
+		table.insert(boards, { a, z, g.mode })
+	end
+	C.that("the four boards stand side by side in the first picture", #boards == 4 and #behind == 0, table.concat(behind, "; "))
+	local lost = {}
+	for i = 1, 4 do
+		local what = clear(line(w.load("shared/lobby/Layout").figure(i, 4).Position + V3.new(0, 3, 0)), 0.05, false)
+		if what then table.insert(lost, i .. " (" .. what .. ")") end
+	end
+	C.that("everything on the stage is seen on arrival", #lost == 0, table.concat(lost, "; "))
+	C.that("the first version has no Story Gate and no Guardian Gate", k.folder:FindFirstChild("Sign_story") == nil and k.folder:FindFirstChild("Sign_guardian") == nil)
 	local n = {}
 	for _, p in Layout.Pads do n[p.mode] = (n[p.mode] or 0) + 1 end
 	C.that("more than one spot for every way to fight", n.duel >= 4 and n["2v2"] >= 2 and n["3v3"] >= 2 and n.brawl >= 2)
@@ -136,8 +158,7 @@ Spots.look(me, on("duel", -3), 0.6, queue); Spots.look(me, away, 0.8, queue); Sp
 C.that("walking away gives it up", heard() == "off")
 Spots.look(me, on("2v2", 3), 2, queue); Spots.look(me, on("2v2", -3), 2.2, queue)
 C.that("crossing the line changes sides", heard() == "2v22 off 2v21")
-Spots.look(me, on("pc"), 3, queue); Spots.look(me, on("pc"), 4, queue)
-C.that("the PC spot holds no place", heard() == "off")
+Spots.look(me, away, 3, queue); Spots.look(me, away, 4, queue); heard()
 full = true
 Spots.look(me, on("duel", 3), 5, queue); Spots.look(me, on("duel", 3), 5.2, queue)
 full = false

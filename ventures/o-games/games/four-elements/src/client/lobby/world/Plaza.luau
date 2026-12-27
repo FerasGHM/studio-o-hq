@@ -1,7 +1,10 @@
 --!strict
--- The round plaza: the Great Bell, the floor, the Set Table, the three gates, the Market, the wall
--- and the Event Ground. Where things stand is in shared/lobby/Layout.
-local Layout = require(game:GetService("ReplicatedStorage").Shared.lobby.Layout)
+-- The round plaza: the Great Bell, the stage in front of it, the battle pads and the wall. The Story Gate and
+-- the Guardian Gate stand only while their switch is on. Where things stand is in shared/lobby/Layout.
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Flags = require(Shared.content.Flags)
+local Market = require(Shared.content.Market)
+local Layout = require(Shared.lobby.Layout)
 local Kit = require(script.Parent.Kit)
 local Plaza = {}
 local M, C = Enum.Material, Color3.fromRGB
@@ -99,35 +102,13 @@ local function bell(k: Kit.Kit)
 	k.folder:GetAttributeChangedSignal("Rung"):Connect(function() rung = os.clock() end)
 end
 
-local function set_table(k: Kit.Kit)
-	local f = Plaza.frame(Layout.Ways.east, 14, 30)
-	Kit.pillar(k, f, 0, 0.3, 0, 6.4, 0.6, STONE, M.Marble)
-	Kit.pillar(k, f, 0, 0.9, 0, 1.6, 2.2, DARK, M.Marble)
-	Kit.pillar(k, f, 0, 3.1, 0, 4, 0.6, WOOD, M.Wood)
-	Kit.pillar(k, f, 0, 3.0, 0, 4.2, 0.35, GOLD, M.Metal, { solid = false })
-	-- Two sets lie on it: three stones and a crown each.
-	for s = -1, 1, 2 do
-		Kit.box(k, f, s * 1.9, 3.7, 0, 2.9, 0.12, 4, if s < 0 then C(120, 40, 44) else C(38, 74, 120), M.Fabric, { solid = false })
-		for i = -1, 1 do
-			local tint = TINT[ORDER[(i + 1 + (if s > 0 then 2 else 0)) % 4 + 1]]
-			local gem = Kit.box(k, f, s * 1.9, 4.2, i * 1.2, 0.7, 0.7, 0.7, tint, M.Neon, { solid = false, d = 2 })
-			local base = gem.CFrame
-			Kit.move(k, base.Position, function(t) gem.CFrame = base * CFrame.new(0, math.sin(t * 2 + i + s) * 0.15, 0) * CFrame.Angles(t, math.pi / 4, 0) end)
-		end
-	end
-	for s = -1, 1, 2 do
-		Kit.box(k, f, s * 5.4, 0.9, 1.6, 0.6, 7.4, 0.6, WOOD, M.Wood)
-		Kit.box(k, f, s * 5.4, 7, 0.6, 1.3, 1.8, 1.3, C(255, 214, 130), M.Neon, { solid = false })
-		Kit.box(k, f, s * 5.4, 8.7, 0.8, 1.7, 0.4, 1.7, GOLD, M.Metal, { solid = false })
-	end
-end
-
 -- Lamps, trees and benches between the stations.
 local function furnish(k: Kit.Kit)
 	for _, e in ORDER do
+		if e == "Water" then continue end -- the path between the pads stays open
 		local f = Plaza.frame(Layout.Temples[e].way, 0, 0)
-		for i = 0, 2 do for s = -1, 1, 2 do
-			local o = 40 + i * 22
+		for i = 0, 1 do for s = -1, 1, 2 do
+			local o = 48 + i * 30
 			Kit.box(k, f, s * 10, 0.4, o, 1.6, 1, 1.6, STONE, M.Marble)
 			Kit.box(k, f, s * 10, 1.4, o, 0.4, 7.4, 0.4, C(84, 66, 62), M.Metal)
 			Kit.box(k, f, s * 10, 8.8, o, 1.1, 1.5, 1.1, TINT[e]:Lerp(C(255, 240, 200), 0.35), M.Neon, { solid = false })
@@ -135,9 +116,9 @@ local function furnish(k: Kit.Kit)
 			Kit.box(k, f, s * 10, 10.7, o, 0.7, 0.5, 0.7, GOLD, M.Metal, { solid = false, d = 2 })
 		end end
 	end
-	-- None in the battle quarter (0 to 90 degrees), whose ground stays open.
-	for i, a in { 112, 158, 202, 248, 292, 338 } do
-		local r = 45
+	-- Only in the half behind the Bell; the other half belongs to the pads.
+	for i, a in { 28, 62, 298, 332 } do
+		local r = 60
 		local f = CFrame.Angles(0, -math.rad(a), 0) * CFrame.new(0, 0, -r)
 		Kit.pillar(k, f, 0, 0, 0, 5.4, 1.5, STONE, M.Marble)
 		Kit.pillar(k, f, 0, 0.1, 0, 5.7, 0.5, GOLD, M.Metal, { solid = false, d = 2 })
@@ -151,14 +132,13 @@ local function furnish(k: Kit.Kit)
 	end
 end
 
--- The low wall round the plaza, open at the temples and towards the Event Ground.
+-- The low wall round the plaza, open at the temples.
 local function wall(k: Kit.Kit)
 	local n = 72
 	for i = 1, n do
 		local a = i / n * 360
 		local gap = false
 		for _, open in { 0, 90, 180, 270, 360 } do if math.abs(a - open) < 21.5 then gap = true end end
-		if math.abs(a - 225) < 8.5 then gap = true end
 		if gap then continue end
 		local f = CFrame.Angles(0, -math.rad(a), 0) * CFrame.new(0, 0, -100)
 		Kit.box(k, f, 0, -2, 0, 8.9, 6.4, 2.4, PALE:Lerp(STONE, (i % 3) / 3), M.Limestone)
@@ -171,63 +151,86 @@ local function wall(k: Kit.Kit)
 	end
 end
 
--- NE. A tall war gate with a pad for each way into a battle in front of it.
+local MODE: { [string]: Color3 } = { duel = C(236, 74, 66), ["2v2"] = C(58, 132, 240), ["3v3"] = C(76, 186, 92), brawl = C(255, 158, 44) }
+Plaza.MODE = MODE
+Plaza.STANDS = #Market.featured()
+local NIGHT = C(58, 48, 70)
+
+-- The pads: a carpet in the colour of each way to fight, its pads on it, and one tall frame for its sign.
 local function battle(k: Kit.Kit)
-	local w = Layout.Ways.battle
-	local f = Plaza.frame(w, 0, 0)
-	local red, night, green = C(196, 58, 52), C(70, 60, 82), C(76, 224, 120)
-	for s = -1, 1, 2 do
-		Kit.box(k, f, s * 17, 0, 92, 9, 3, 9, STONE, M.Marble)
-		Kit.box(k, f, s * 17, 3, 92, 7, 24, 7, night, M.Slate)
-		for i = 0, 2 do Kit.box(k, f, s * 17, 8 + i * 8, 92, 7.6, 0.8, 7.6, GOLD, M.Metal, { solid = false, d = if i == 1 then 2 else 1 }) end
-		Kit.roof(k, f, s * 17, 28, 92, 11, 11, 6, red, GOLD)
-		Kit.box(k, f, s * 17, 9, 88.2, 4.4, 14, 0.3, red, M.Fabric, { solid = false })
-		Kit.box(k, f, s * 17, 13, 88, 2, 2, 0.3, GOLD, M.Metal, { rz = math.pi / 4, solid = false })
-		-- Two huge swords crossed over the gate.
-		local a, b = V(-s * 13, 19, 88), V(s * 13, 43, 88)
-		Kit.bar(k, f, a, b, 0.7, 3, C(214, 222, 236), M.Metal, { shine = 0.2, solid = false })
-		Kit.bar(k, f, a, b, 0.85, 0.5, GOLD, M.Metal, { solid = false, d = 2 })
-		local dir = (b - a).Unit
-		Kit.bar(k, f, a - dir * 1.4 + V(-dir.Y, dir.X, 0) * 3.4, a - dir * 1.4 - V(-dir.Y, dir.X, 0) * 3.4, 1.2, 1.2, GOLD, M.Metal, { solid = false })
-		Kit.bar(k, f, a - dir * 1.4, a - dir * 7, 1.2, 1.2, C(96, 48, 40), M.Wood, { solid = false })
-		Kit.ball(k, f, (a - dir * 7.6).X, (a - dir * 7.6).Y, 88, 1.2, GOLD, M.Metal, { solid = false })
+	local f = Plaza.frame(Layout.Ways.battle, 0, 0)
+	for _, g in Layout.Groups do
+		local tint = MODE[g.mode]
+		Kit.box(k, f, g.side, 0, g.out, g.wide + 1.4, 0.66, g.deep + 1.4, GOLD, M.Metal, { shadow = false })
+		Kit.box(k, f, g.side, 0, g.out, g.wide, 0.72, g.deep, tint:Lerp(NIGHT, 0.62), M.Fabric, { shadow = false })
+		-- The frame stands behind its pads, seen from where players arrive.
+		local back, half = g.out - g.deep / 2 - 1.6, 7.4
+		for s = -1, 1, 2 do
+			Kit.box(k, f, g.side + s * half, 0, back, 1.7, 13, 1.7, tint, M.Wood)
+			Kit.box(k, f, g.side + s * half, 0, back, 2.6, 1.4, 2.6, STONE, M.Marble)
+		end
+		Kit.box(k, f, g.side, 11.4, back, half * 2 + 6, 1.1, 2, tint, M.Wood, { solid = false })
+		Kit.box(k, f, g.side, 13, back, half * 2 + 9, 1.3, 2.6, NIGHT, M.Wood, { solid = false })
+		Kit.box(k, f, g.side, 14.3, back, half * 2 + 9.4, 0.4, 3, GOLD, M.Metal, { solid = false, shadow = false })
+		Kit.box(k, f, g.side, 3.4, back, 13, 7.4, 0.6, NIGHT, M.SmoothPlastic, { shadow = false, solid = false, name = "Board_" .. g.mode })
 	end
-	Kit.box(k, f, 0, 23, 92, 27, 4, 5, night, M.Slate, { solid = false })
-	Kit.box(k, f, 0, 22.4, 92, 27.4, 0.8, 5.6, GOLD, M.Metal, { solid = false })
-	local veil = Kit.box(k, f, 0, 0.3, 93, 27, 22, 0.5, C(120, 255, 170), M.Neon, { t = 0.72, shadow = false })
-	Kit.move(k, veil.Position, function(t) veil.Transparency = 0.72 + math.sin(t * 1.6) * 0.07 end)
-	Kit.pillar(k, f, 0, 28.6, 86.4, 4.2, 1, GOLD, M.Metal, { rx = math.pi / 2, solid = false })
-	Kit.pillar(k, f, 0, 28.6, 86, 3.3, 1, green, M.Neon, { rx = math.pi / 2, solid = false })
 	for _, p in Layout.Pads do
-		local tint = if p.mode == "quick" then green elseif p.mode == "pc" then C(150, 162, 190) elseif p.mode == "brawl" then C(255, 150, 60) else C(240, 90, 84)
-		Kit.box(k, f, p.side, 0, p.out, p.wide + 1.6, 0.7, p.deep + 1.6, GOLD, M.Metal, { shadow = false })
-		Kit.box(k, f, p.side, 0, p.out, p.wide + 0.6, 0.85, p.deep + 0.6, night, M.Slate, { shadow = false })
+		local tint = MODE[p.mode]
+		Kit.box(k, f, p.side, 0, p.out, p.wide, 0.86, p.deep, C(250, 244, 232), M.Marble, { shadow = false })
 		if p.sides == 2 then
 			for s = -1, 1, 2 do
-				Kit.box(k, f, p.side + s * p.wide / 4, 0, p.out, p.wide / 2 - 0.9, 0.98, p.deep - 0.8, if s < 0 then C(70, 140, 240) else C(240, 84, 76), M.Neon, { t = 0.25, shadow = false, name = p.id .. (if s < 0 then "1" else "2") })
+				Kit.box(k, f, p.side + s * p.wide / 4, 0, p.out, p.wide / 2 - 0.9, 0.98, p.deep - 0.9, tint, M.Neon, { shadow = false, name = p.id .. (if s < 0 then "1" else "2") })
 			end
-			Kit.box(k, f, p.side, 0, p.out, 0.6, 1.1, p.deep + 0.6, GOLD, M.Metal, { shadow = false })
 		else
-			Kit.box(k, f, p.side, 0, p.out, p.wide - 0.8, 0.98, p.deep - 0.8, tint, M.Neon, { t = 0.25, shadow = false, name = p.id .. "1" })
+			Kit.box(k, f, p.side, 0, p.out, p.wide - 0.9, 0.98, p.deep - 0.9, tint, M.Neon, { shadow = false, name = p.id .. "1" })
 		end
-		-- One round stone per place.
-		for i = 1, p.places do
-			local each = p.places / p.sides
-			local s = if p.sides == 2 then (if i <= each then -1 else 1) else 0
-			local n = (i - 1) % each
-			local row, col = n // 4, n % 4
-			local cols = math.min(4, each)
-			local x = if p.sides == 2 then p.side + s * p.wide / 4 + (if each == 3 then (n - 1) * 0.2 else 0) else p.side + (col - (cols - 1) / 2) * 3.8
-			local o = if p.sides == 2 then p.out + (n - (each - 1) / 2) * 3.8 else p.out + (row - (math.ceil(each / 4) - 1) / 2) * 3.8
-			Kit.pillar(k, f, x, 0, o, 1.35, 1.12, C(250, 244, 232), M.Marble, { shadow = false })
+		-- One stone for each fighter, so the size of the fight is seen before it is read.
+		if p.sides == 2 then
+			local each = p.places / 2
+			for i = 1, p.places do
+				local s, n = if i <= each then -1 else 1, (i - 1) % each
+				local ahead = if each == 3 and n == 1 then 1.5 else 0
+				Kit.pillar(k, f, p.side + s * (p.wide / 4 + ahead - (if each == 3 then 0.7 else 0)), 0, p.out + (n - (each - 1) / 2) * 3.1, 1.15, 1.1, C(250, 244, 232), M.Marble, { shadow = false })
+			end
 		end
-		for sx = -1, 1, 2 do
-			Kit.box(k, f, p.side + sx * (p.wide / 2 + 0.4), 0.7, p.out + p.deep / 2 + 0.4, 0.8, 3.4, 0.8, GOLD, M.Metal, { d = 2 })
-			Kit.ball(k, f, p.side + sx * (p.wide / 2 + 0.4), 4.5, p.out + p.deep / 2 + 0.4, 0.5, tint, M.Neon, { d = 2 })
-		end
-		Kit.spot(k, f, p.side, 6 + (p.out - 39) * 0.09, p.out).Name = "Pad_" .. p.id
+		Kit.spot(k, f, p.side, 8, p.out).Name = "Pad_" .. p.id
 	end
-	Kit.spot(k, f, 0, 48, 90).Name = "Sign_battle"
+end
+
+-- The stage: a half-round floor against the Bell's steps, and a great open fan behind the figures so that they
+-- stand out from everything else. What stands on it comes from client/lobby/Stage.
+local function stage(k: Kit.Kit)
+	local S = Layout.STAGE
+	local f = CFrame.new(0, 0, S.z)
+	local red, plum = C(150, 34, 48), C(106, 26, 46)
+	for i = 0, 2 do
+		Kit.pillar(k, f, 0, 0, 0, S.wide + 3 - i * 1.5, S.floor - 1.4 + i * 0.7, if i == 1 then GOLD else PALE, if i == 1 then M.Metal else M.Marble, { shadow = false })
+	end
+	Kit.pillar(k, f, 0, 0, 0, S.wide - 0.8, S.floor + 0.04, C(74, 34, 52), M.Fabric, { shadow = false })
+	-- The fan: ribs from one point, closed by a gold rim.
+	local n, hub = 13, 1.6
+	for i = 1, n do
+		local a = (i - (n + 1) / 2) / n * math.pi * 0.98
+		local rib = f * CFrame.new(0, S.floor + hub, -4.6 - (i % 2) * 0.25) * CFrame.Angles(0, 0, a)
+		Kit.box(k, rib, 0, 1.5, 0, 3.75, 14, 0.3, if i % 2 == 0 then plum else red, M.Fabric, { solid = false })
+		Kit.box(k, rib, 0, 0, -0.3, 0.35, 16.2, 0.3, GOLD, M.Metal, { solid = false, d = 2, shadow = false })
+		Kit.box(k, rib, 0, 15.3, 0, 4, 0.7, 0.8, GOLD, M.Metal, { solid = false })
+	end
+	-- One stand for each thing on show; client/lobby/Stage takes as many as it needs.
+	for n = 1, Plaza.STANDS do
+		local at = Layout.figure(n, Plaza.STANDS)
+		Kit.pillar(k, at, 0, S.floor - S.stand, 0, S.across / 2 + 0.3, S.stand - S.floor - 0.3, STONE, M.Marble)
+		Kit.pillar(k, at, 0, -0.5, 0, S.across / 2, 0.5, GOLD, M.Metal)
+		Kit.pillar(k, at, 0, -0.1, 0, S.across / 2 - 0.5, 0.12, C(255, 226, 160), M.Neon, { shadow = false })
+		Kit.spot(k, at, 0, 7.6, 0).Name = "Sign_show" .. n
+	end
+	-- Lamps at both ends.
+	for s = -1, 1, 2 do
+		Kit.box(k, f, s * (S.wide - 0.4), S.floor, 1, 0.7, 7, 0.7, WOOD, M.Wood, { solid = false })
+		local lamp = Kit.ball(k, f, s * (S.wide - 0.4), S.floor + 8, 1, 1.5, C(255, 206, 120), M.Neon, { solid = false })
+		Kit.light(k, lamp, C(255, 214, 150), 26, 1.4)
+	end
+	Kit.spot(k, f, 0, S.floor + 21, 3).Name = "Sign_stage"
 end
 
 -- NW. A round moon gate; the four temples' emblems sit on its ring.
@@ -295,88 +298,9 @@ local function guardians(k: Kit.Kit)
 	Kit.spot(k, f, 0, 34, 0).Name = "Sign_guardian"
 end
 
-local function stall(k: Kit.Kit, f: CFrame, wide: number, a: Color3, b: Color3)
-	for sx = -1, 1, 2 do for so = -1, 1, 2 do Kit.box(k, f, sx * wide / 2, 0.4, so * 3.2, 0.7, if so > 0 then 10 else 8.4, 0.7, WOOD, M.Wood) end end
-	Kit.box(k, f, 0, 0.4, -2.4, wide - 0.6, 3, 2, C(150, 102, 68), M.WoodPlanks)
-	Kit.box(k, f, 0, 3.4, -2.4, wide, 0.4, 2.8, WOOD, M.Wood)
-	Kit.box(k, f, 0, 0.4, 3, wide - 0.6, 9, 0.5, C(150, 102, 68), M.WoodPlanks)
-	local n = math.floor(wide / 2)
-	local each = (wide + 1.6) / n
-	for i = 1, n do
-		local x = -(wide + 1.6) / 2 + (i - 0.5) * each
-		local c = if i % 2 == 0 then a else b
-		Kit.bar(k, f, V(x, 10.9, 4.2), V(x, 8.8, -4.6), each, 0.35, c, M.Fabric, { solid = false })
-		Kit.box(k, f, x, 7.5, -4.8, each, 1.4, 0.25, c, M.Fabric, { solid = false, d = 2 })
-	end
-end
--- SW. Stalls on both sides of the way to the Event Ground.
-local function market(k: Kit.Kit)
-	local w = Layout.Ways.event
-	local cream = C(250, 238, 214)
-	local f = Plaza.frame(w, -22, 68) * CFrame.Angles(0, math.pi / 2 - 0.12, 0)
-	stall(k, f * CFrame.new(-8.6, 0, 0), 14, C(224, 92, 84), cream)
-	stall(k, f * CFrame.new(8.6, 0, 0), 14, C(70, 160, 190), cream)
-	-- Goods on the counters: small treasures in every colour.
-	for i = 0, 7 do
-		local tint = TINT[ORDER[i % 4 + 1]]
-		local at = f * CFrame.new(-14 + i * 3.4 + (if i > 3 then 4 else 0), 0, 0)
-		Kit.pillar(k, at, 0, 3.8, -2.4, 0.6, 0.8, GOLD, M.Metal, { solid = false, d = 2 })
-		Kit.ball(k, at, 0, 5.3, -2.4, 0.75, tint, M.Neon, { d = 2 })
-	end
-	Kit.spot(k, f, 0, 15, 0).Name = "Sign_market"
-	-- The mirror.
-	f = Plaza.frame(w, 20, 60) * CFrame.Angles(0, -math.pi / 2 + 0.1, 0)
-	Kit.pillar(k, f, 0, 0.2, -3, 5, 0.7, PALE, M.Marble)
-	Kit.box(k, f, 0, 0.4, 2, 8.4, 1.4, 3, STONE, M.Marble)
-	Kit.egg(k, f, 0, 8, 2, 8.4, 13.4, 0.9, GOLD, M.Metal, { solid = false })
-	Kit.egg(k, f, 0, 8, 1.7, 7.1, 11.9, 0.9, C(196, 224, 240), M.Glass, { shine = 0.55, solid = false })
-	Kit.ball(k, f, 0, 15.2, 2, 1, C(255, 226, 150), M.Neon, { solid = false })
-	Kit.spot(k, f, 0, 17.4, 0).Name = "Sign_mirror"
-	-- The pedestal of limited items.
-	f = Plaza.frame(w, 26, 75) * CFrame.Angles(0, -math.pi / 2, 0)
-	Kit.pillar(k, f, 0, 0, 0, 4.4, 1, STONE, M.Marble)
-	Kit.pillar(k, f, 0, 1, 0, 2.6, 3, PALE, M.Marble)
-	Kit.pillar(k, f, 0, 4, 0, 3.1, 0.6, GOLD, M.Metal)
-	for i = 0, 1 do
-		local star = Kit.box(k, f, 0, 7, 0, 2.6, 2.6, 0.7, C(255, 196, 120), M.Neon, { solid = false })
-		local base = f * CFrame.new(0, 7.6, 0)
-		Kit.move(k, base.Position, function(t) star.CFrame = base * CFrame.new(0, math.sin(t * 1.4) * 0.4, 0) * CFrame.Angles(0, t * 0.9, i * math.pi / 4) end)
-	end
-	Kit.spot(k, f, 0, 11.4, 0).Name = "Sign_limited"
-	-- The VIP chest.
-	f = Plaza.frame(w, 39, 73) * CFrame.Angles(0, -math.pi / 2 - 0.3, 0)
-	Kit.box(k, f, 0, 0, 0, 9, 0.9, 7, C(104, 40, 70), M.Fabric)
-	Kit.box(k, f, 0, 0.9, 0, 6, 2.8, 4, C(150, 60, 84), M.Wood)
-	Kit.pillar(k, f, 0, 0.7, 0, 2, 6, C(170, 70, 94), M.Wood, { rz = math.pi / 2, solid = false })
-	for _, x in { -2.6, 0, 2.6 } do Kit.box(k, f, x, 0.9, 0, 0.7, 4.2, 4.3, GOLD, M.Metal, { solid = false }) end
-	Kit.box(k, f, 0, 2.6, -2.2, 1.4, 1.6, 0.5, C(255, 226, 140), M.Neon, { solid = false })
-	Kit.spot(k, f, 0, 8, 0).Name = "Sign_vip"
-end
-
--- SW. Nothing but grass and a ring of standing stones.
-local function event(k: Kit.Kit)
-	local w = Layout.Ways.event
-	local f = Plaza.frame(w, 0, 0)
-	for s = -1, 1, 2 do
-		Kit.box(k, f, s * 13, -1, 100, 5, 14, 5, PALE, M.Limestone)
-		Kit.box(k, f, s * 13, 13, 100, 6, 1, 6, GOLD, M.Metal, { solid = false })
-		Kit.ball(k, f, s * 13, 15.8, 100, 2, C(255, 226, 160), M.Neon, { solid = false })
-	end
-	for i = 0, 9 do Kit.box(k, f, (i % 2 - 0.5) * 2.4, -0.6, 99 + i * 4.6, 8, 1.2, 3.6, STONE:Lerp(DARK, (i % 3) / 4), M.Slate, { ry = (i % 3 - 1) * 0.14, shadow = false }) end
-	local e = Layout.EVENT
-	for i = 1, e.stones do
-		local a = i / e.stones * math.pi * 2 + math.pi / 12
-		local g = Plaza.frame(w, 0, e.out) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -(e.radius - 8))
-		local h = 13 + (i * 7) % 5 * 1.6
-		Kit.box(k, g, 0, -2, 0, 5.4, h, 3.4, C(150, 148, 146), M.Rock, { ry = (i % 3 - 1) * 0.16, rz = (i % 4 - 1.5) * 0.04 })
-		Kit.box(k, g, 0, h - 5.5, -1.75, 0.7, 2.6, 0.3, TINT[ORDER[i % 4 + 1]], M.Neon, { solid = false, d = 2 })
-		if i % 3 == 0 then Kit.box(k, g, 5.8, h - 2.4, 0, 14, 2.6, 3.8, C(164, 160, 154), M.Rock, { rz = 0.02 }) end
-		if i % 3 == 0 then Kit.box(k, g, 11.6, -2, 0.6, 5, h, 3.2, C(142, 140, 138), M.Rock) end
-	end
-end
-
 function Plaza.build(k: Kit.Kit)
-	floor(k); bell(k); set_table(k); furnish(k); wall(k)
-	battle(k); story(k); guardians(k); market(k); event(k)
+	floor(k); bell(k); stage(k); furnish(k); wall(k); battle(k)
+	if Flags.modes.story then story(k) end
+	if Flags.modes.guardian then guardians(k) end
 end
 return Plaza

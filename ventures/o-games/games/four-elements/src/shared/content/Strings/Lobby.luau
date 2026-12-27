@@ -11,8 +11,8 @@ return {
 	door_how = "Learn it in a minute", door_more = "Quests, friends and more", door_party = "Fight side by side", door_emotes = "Wave, clap, dance",
 	screen_more = "More", screen_versus = "Versus PC", powers = "POWERS", moreSkills = "GET MORE SKILLS", withFriends = "PLAY WITH FRIENDS", pcLevels = "Or tap a level. 1 is easy, 8 is very hard.",
 	schoolOffer = "Welcome! Shall I show you how to fight? It takes one minute.", showMe = "SHOW ME", skip = "SKIP", goOn = "OK",
-	schoolDone = "Well done! To fight, press PLAY or step on a coloured spot. To change your skills, press POWERS.",
-	schoolSkipped = "To fight, press PLAY or step on a coloured spot. To change your skills, press POWERS. You can learn more in the MENU.",
+	schoolDone = "Well done! To fight, press PLAY or step on a coloured pad. To change your skills, press POWERS.",
+	schoolSkipped = "To fight, press PLAY or step on a coloured pad. To change your skills, press POWERS. You can learn more in the MENU.",
 	screen_menu = "Menu", screen_play = "Tap to fight", screen_sets = "Powers", screen_skills = "Skills", screen_story = "Story", screen_guardians = "Guardians", screen_shop = "Shop", screen_wheel = "My emotes",
 	screen_quests = "Daily quests", screen_profile = "Profile", screen_settings = "Settings", screen_party = "Friends", screen_emotes = "Emotes",
 	door_play = "Find a battle now", door_sets = "Choose what you fight with", door_story = "Wake the silent temples",
@@ -21,7 +21,7 @@ return {
 	-- Always on the screen
 	menu = "MENU", play = "PLAY", party = "PARTY", partyN = "PARTY {n}", emote = "EMOTE", of = "{got} / {n}", yours = "Yours", try = "TRY",
 	travelling = "Battle found! Taking you there", searching = "Looking for {mode}   {time}", cancel = "CANCEL",
-	padEmpty = "Step here", someone = "The first player", spotStarts = "{mode}: {got} in. Starts in {n}", oneSet = "1 set", twoSets = "2 sets",
+	someone = "The first player", spotStarts = "{mode}: {got} in. Starts in {n}", oneSet = "1 set", twoSets = "2 sets",
 	invitedBy = "{name} invites you to their party", join = "JOIN", no = "NOT NOW",
 	welcome = "Press the green PLAY button for your first battle", bell = "{name} has woken every temple!",
 	screen_pick = "New element", pickWon = "{element} is yours. Keep 2 of these 3 skills   ({n} / 2)", pickWonSays = "The third one can be bought later at the Altar of Skills.", keep = "KEEP THESE",
@@ -55,7 +55,7 @@ return {
 	questsSays = "Each one pays {n} Essence. New ones in {h} h {m} min.", questPaid = "Paid", noQuests = "New quests come with your next battle.",
 	battlesPlayed = "Battles played", battlesWon = "Won", battlesLost = "Lost", column_played = "Played", column_won = "Won", column_lost = "Lost", drawn = "Drawn", leftEarly = "Left early", earlier = "Older battles", guardianFights = "Guardian Fights", top3 = "Top 3: {n}", tab_battles = "BATTLES", tab_looks = "LOOKS", noBattles = "No battles yet. Press PLAY to fight your first one.", noTitle = "No title yet", skillsOwned = "Skills", ultsOwned = "Ultimates", templesAwake = "Temples awake", guardiansBeaten = "Guardians beaten",
 	toShop = "SHOP", noLooks = "Nothing here yet. Guardians and the story give looks, and the shop sells some.", worn = "On", wear = "Put on",
-	partySays = "Up to three people fight on your side in 2v2, 3v3 and Brawl, and up to four against a Guardian.", leaveParty = "LEAVE PARTY", invite = "INVITE", invited = "ASKED", inParty = "With you", alone = "Nobody else is here right now.",
+	partySays = "Up to three people fight on your side in 2v2, 3v3 and Free for All, and up to four against a Guardian.", leaveParty = "LEAVE PARTY", invite = "INVITE", invited = "ASKED", inParty = "With you", alone = "Nobody else is here right now.",
 
 	-- Settings
 	set_music = "Music", setSays_music = "In the lobby and in battles", set_sound = "Sounds", setSays_sound = "Hits, moves and buttons", set_motion = "Camera movement", setSays_motion = "Off: the camera stays calmer",
@@ -64,8 +64,8 @@ return {
 	auto = "Auto", low = "Low", medium = "Medium", high = "High", controlsNormal = "Normal", controlsBig = "Big",
 
 	-- Signs and things to walk up to
-	sign_battle = "BATTLE GATE", sign_story = "STORY GATE", sign_guardian = "GUARDIAN GATE", sign_market = "MARKET", sign_mirror = "MIRROR", sign_limited = "LIMITED", sign_vip = "VIP", sign_altar = "ALTAR OF SKILLS",
-	use_table = "BUILD YOUR SETS", use_story = "OPEN THE STORY", use_guardian = "CHOOSE A GUARDIAN", use_market = "OPEN THE SHOP", use_mirror = "SEE THE LOOKS", use_limited = "SEE THE LIMITED ITEMS", use_vip = "SEE VIP",
+	sign_duel = "1v1", sign_2v2 = "2v2", sign_3v3 = "3v3", sign_brawl = "FREE\nFOR ALL", sign_stage = "NEW IN THE SHOP", sign_temple = "{element} TEMPLE", sign_story = "STORY GATE", sign_guardian = "GUARDIAN GATE", sign_altar = "ALTAR OF SKILLS",
+	use_stage = "TRY {name}", stageLimited = "Limited: {n} Robux", stagePrice = "{n} Robux", use_story = "OPEN THE STORY", use_guardian = "CHOOSE A GUARDIAN", 
 	openAltar = "TRY AND BUY SKILLS", talkTo = "TALK TO {name}", look = "LOOK CLOSER", roostAsleep = "{guardian} sleeps. Only the story can wake it.", roostAwake = "{guardian} watches you, wide awake.",
 
 	-- Practice buttons

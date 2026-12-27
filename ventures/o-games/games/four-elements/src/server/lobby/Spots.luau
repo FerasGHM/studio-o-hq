@@ -17,7 +17,6 @@ local on: { [Player]: On } = {}
 function Spots.look(p: any, at: Vector3?, now: number, queue: any)
 	local pad, side = nil :: Layout.Pad?, 1
 	if at and at.Y > -5 and at.Y < 14 then pad, side = Layout.padAt(at.X, at.Z) end
-	if pad and pad.id == "pc" then pad = nil end -- one tap on the screen starts that one
 	local was, key = on[p], if pad then pad.id .. side else nil
 	if was and was.key == key then
 		was.off = nil

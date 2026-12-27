@@ -62,7 +62,7 @@ C.that("no warnings on the way", #w.warnings == 0, w.warnings[1])
 local function texts(o) local out = {}; for _, x in o:GetDescendants() do if x.ClassName == "TextLabel" then table.insert(out, x.Text) end end return table.concat(out, " ") end
 path("the profile's battles", { "Door_more", "Door_profile" }, seen("Row_duel"))
 C.that("totals: 22 played, 12 won, 7 lost", texts(w.find("Total_battlesPlayed")) == "22 Battles played" and texts(w.find("Total_battlesWon")) == "12 Won" and texts(w.find("Total_battlesLost")) == "7 Lost")
-C.that("duels from both ways are one row", #w.find("Row_duel"):GetChildren() > 0 and string.find(texts(w.find("Row_duel")), "Duel") ~= nil and string.find(texts(w.find("Row_duel")), "7") ~= nil and string.find(texts(w.find("Row_duel")), "4") ~= nil, texts(w.find("Row_duel")))
+C.that("duels from both ways are one row", #w.find("Row_duel"):GetChildren() > 0 and string.find(texts(w.find("Row_duel")), "1v1") ~= nil and string.find(texts(w.find("Row_duel")), "7") ~= nil and string.find(texts(w.find("Row_duel")), "4") ~= nil, texts(w.find("Row_duel")))
 C.that("Guardian Fights have their own row", w.find("Row_guardian") ~= nil)
 C.that("draws, early exits and older battles are said", string.find(texts(w.gui.Panel), "Drawn 1 Left early 2 Older battles 3") ~= nil)
 local fresh = World.new(R, { touch = true, save = Saves.new })
@@ -159,5 +159,25 @@ C.that("the first one steps off: START passes on", w3.find("Fill") ~= nil and w3
 queue:Fire("pad", { on = false }); w3.pass(0.5)
 queue:Fire("found", { mode = "duel" }); w3.pass(0.5)
 C.that("found: nothing left to press", not w3.seen(w3.find("Play")) and w3.seen(w3.find("Status")))
+-- The stage: one button for the thing the player stands before, and the shop opens on it.
+do
+	local w4 = World.new(R, { touch = true, save = function(p) Saves.middle(p); p.settings.guided = true end })
+	w4.start(); w4.pass(3); w4.load("client/lobby/Home").hush()
+	local Layout, list = w4.load("shared/lobby/Layout"), w4.load("shared/content/Market").featured()
+	local opened, bad = {}, {}
+	w4.load("shared/api/Bus").on("open", function(what, id) table.insert(opened, what .. " " .. tostring(id)) end)
+	local prompt
+	for n, item in list do
+		w4.body.HumanoidRootPart.CFrame = Layout.figure(n, #list) * w4.env.CFrame.new(0, 0, -6)
+		w4.pass(0.5)
+		prompt = w4.find("Prompt")
+		if not w4.seen(prompt) or not string.find(prompt.Text, item.name, 1, true) then table.insert(bad, item.id .. ": " .. prompt.Text) else w4.tap("Prompt") end
+		w4.load("client/lobby/Panel").close()
+		if opened[#opened] ~= "shop " .. item.id then table.insert(bad, item.id .. " opened " .. tostring(opened[#opened])) end
+	end
+	C.that("before each figure on the stage: TRY it, and the shop opens on it", #list >= 3 and #bad == 0, table.concat(bad, "; "))
+	w4.body.HumanoidRootPart.CFrame = Layout.arrive(1); w4.pass(0.5)
+	C.that("at the arrival point nothing asks for a tap", not w4.seen(w4.find("Prompt")))
+end
 C.that("no warnings from the queue", #w3.warnings == 0, w3.warnings[1])
 C.done()
