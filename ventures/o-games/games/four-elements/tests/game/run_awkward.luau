@@ -35,6 +35,7 @@ local function case(name, fn)
 		checks += p.checks
 		for _, f in p.failed do table.insert(failed, f) end
 	end
+	if net.missing > 0 then table.insert(failed, net.missing .. " times sent to a server that had closed") end
 	if #all == 0 or all[1].loose then net.warnings = {} end
 	for _, e in net.errors do table.insert(failed, e) end
 	print((if #failed == 0 then "ok    " else "FAULT ") .. name)
@@ -247,6 +248,28 @@ case("Roblox refuses the journey into a battle, a chapter and home", function(ne
 	p:check(p:ask("chapter", "Water2") == false, "the next chapter said yes")
 	net.refuse = nil; net.warnings = {}
 	p:chapter("Water2"); p:home()
+end)
+case("back from a battle: the lobby has closed, or a third one kept it open", function(net, new)
+	local a, b = new("Ann"), new("Ben")
+	local function fight()
+		net:run(5)
+		a:ask("play", "2v2")
+		net:till(60, function() return a.who.at and a.who.at.battle and b.who.at == a.who.at and a.who.at.battle.session end)
+		started(a); a:fight({ win = true }); net:run(8)
+	end
+	a:ask("party", "invite", b.who.id); b:ask("party", "accept", a.who.id)
+	local first = a.who.at
+	fight()
+	a:check(first.closing ~= nil or first.dead, "the empty lobby is still open")
+	a:home(); b:home()
+	a:same(a.who.at, b.who.at, "back in different lobbies"); a:check(a.who.at ~= first, "back in a closed lobby")
+	local c = new("Cat")
+	local second = a.who.at
+	a:same(c.who.at, second, "the third one is elsewhere")
+	fight()
+	a:home(); b:home()
+	a:same(a.who.at, second, "not back in their own lobby"); a:same(b.who.at, second, "the friend is not back in their own lobby")
+	a:ask("party", "leave")
 end)
 case("buys, builds a set and travels in the same breath", function(net, new)
 	local p = new("Dana", nil, function(d) d.essence = 3150 end)

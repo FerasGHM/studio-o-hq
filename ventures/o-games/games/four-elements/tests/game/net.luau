@@ -22,7 +22,7 @@ function Net.new(o)
 	local self = setmetatable({
 		t = 100, skipped = 0, slow = 0.1, fail = nil, saves = {}, maps = {}, topics = {}, places = {}, people = {}, errors = {}, warnings = {}, trips = {},
 		story = not o.released, public = o.released, -- released: the public files, without the story, the Guardian Fights and the test version
-		seed = o.seed or 1, frame = o.frame or 1 / 30, screen = o.screen, made = 0, opened = 0, refuse = nil, later = {},
+		seed = o.seed or 1, frame = o.frame or 1 / 30, screen = o.screen, made = 0, opened = 0, missing = 0, refuse = nil, later = {},
 	}, Net)
 	return self
 end
@@ -145,6 +145,15 @@ function Net.connect(self, w, service, _make, raw, signal, copy)
 			local back = own.props.ServerInstanceId
 			local people = {}
 			for _, p in list do table.insert(people, self:who(w, p)) end
+			-- A server that has closed: Roblox shows the player an error and leaves them where they are.
+			local open = back == nil
+			for _, x in self.places do if x.job == back and not x.closing then open = true end end
+			if not open then
+				self.missing += 1
+				local Results = w.server.env.Enum.TeleportResult
+				self:at(0.5, function() for _, p in list do if p.Parent then failed:Fire(p, Results.GameEnded, "the server is gone") end end end)
+				return
+			end
 			for _, who in people do
 				who.moving = place
 				local from = who.at
