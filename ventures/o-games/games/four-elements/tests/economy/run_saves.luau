@@ -138,6 +138,22 @@ do -- between servers
 	C.that("a server that closes saves everyone", stored().essence == total + 77)
 end
 
+do -- leaving while the save is still being opened, and coming straight back to the same server
+	reset()
+	local a = open()
+	local p = a.join(ID); W.run(5); a.ask(p, "choose", "Air"); earn(a, p, 900); a.leave(p); W.run(10)
+	local usual, bad = W.latency, {}
+	W.latency = 2
+	for i = 0, 12 do
+		local early = a.join(ID); W.run(i / 2 + 0.1); a.leave(early); W.run(0.3)
+		p = a.join(ID); W.run(40)
+		if not a.Data.safe(p) or not a.Data.get(p) or a.Data.get(p).essence ~= 900 then table.insert(bad, i / 2) end
+		a.leave(p); W.run(20)
+	end
+	W.latency = usual
+	C.that("leaving while loading and coming straight back: the save opens", #bad == 0, table.concat(bad, " "))
+end
+
 do -- the store is down
 	reset()
 	local a = open()

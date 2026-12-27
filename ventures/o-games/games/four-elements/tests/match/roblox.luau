@@ -386,7 +386,7 @@ function World.new(options)
 	service("PhysicsService", { RegisterCollisionGroup = function() end, CollisionGroupSetCollidable = function() end })
 	service("ContentProvider", { PreloadAsync = function() end })
 	service("Debris", { AddItem = function(_, o, s) assert(raw(o), "AddItem wants an instance"); task.delay(s or 10, function() o:Destroy() end) end })
-	service("HttpService", { GenerateGUID = function() w.made += 1; return "id" .. w.made end, JSONEncode = function(_, v) return tostring(v) end })
+	service("HttpService", { GenerateGUID = function() w.made += 1; return (if options.place and options.place.job then options.place.job .. "-" else "") .. "id" .. w.made end, JSONEncode = function(_, v) return tostring(v) end })
 	service("UserInputService"); raw(services.UserInputService).props.PreferredInput = roblox.Enum.PreferredInput.Touch
 	raw(services.UserInputService).props.TouchEnabled = SCREEN.X < 1200
 	service("MarketplaceService", { UserOwnsGamePassAsync = function() return false end, GetProductInfoAsync = function() return { PriceInRobux = 5 } end, PromptProductPurchase = function() end, PromptGamePassPurchase = function() end })

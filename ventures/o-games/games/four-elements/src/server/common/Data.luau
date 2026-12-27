@@ -75,8 +75,11 @@ function Data.load(p: Player)
 		if closing[p.UserId] then break end
 		-- It errors while this same server still holds the save, when a player rejoins very fast.
 		local fine, res = pcall(function() return store:StartSessionAsync("p_" .. p.UserId, { Cancel = over }) end)
-		if fine then session = res else warn("save of", p.UserId, "not opened yet:", res); task.wait(1) end
-	until fine or over()
+		if fine then session = res else warn("save of", p.UserId, "not opened yet:", res) end
+		-- Nothing, without an error: a visit just before this one was still asking for the save, here or on another
+		-- server. That passes. The wait lets this server notice first if it is the player who has moved on.
+		if not session and not over() then task.wait(if fine then 2 else 1) end
+	until session or ProfileStore.IsClosing or over()
 	if session then
 		session:AddUserId(p.UserId)
 		-- A save that cannot be understood is left exactly as it is, and this visit is not kept.
