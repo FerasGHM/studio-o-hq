@@ -24,6 +24,7 @@ if not ticket and RunService:IsStudio() then
 	local guardian = workspace:GetAttribute("Guardian")
 	ticket = { kind = if guardian then "guardian" else "story", mode = guardian or workspace:GetAttribute("Chapter") or "Prologue", seats = seats, source = "story", made = os.time() } :: any
 end
+if not ticket then Travel.turnAway(); return end
 local host: any = nil
 if ticket then
 	host = if ticket.kind == "guardian" then (Guardians.run :: any)(ticket) else Runner.start(ticket)

@@ -115,7 +115,14 @@ function Queue.stand(p: Player, pad: string, side: number): boolean return desk:
 function Queue.step(p: Player) desk:step(p) end
 function Queue.onPad(fn: (any) -> ()) table.insert(desk.watchers, fn) end
 function Queue.pads(): { any } return desk:states() end
-function Queue.joined(p: Player) desk:joined(p) end
+function Queue.joined(p: Player)
+	task.spawn(function()
+		local visit = Travel.visit(p)
+		-- Someone new chooses an element first; the words would come long after.
+		if visit and Data.get(p) then Net.Toast:FireClient(p, if visit == "here" then "queue.friendHere" else "queue.friendAway") end
+	end)
+	desk:joined(p)
+end
 function Queue.leave(p: Player) desk:leave(p) end
 function Queue.party(p: Player): { Player } return desk.parties:members(p) end
 return Queue

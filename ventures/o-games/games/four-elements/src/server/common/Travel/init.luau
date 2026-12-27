@@ -5,6 +5,8 @@
 --   Travel.send(players, "match" | "story", ticket)  a new server for this ticket
 --   Travel.ticket()                                  on arrival: what this server must run
 --   Travel.home(players)                             back to the lobby each one came from, while it is open
+--   Travel.turnAway()                                a server opened without a ticket: everyone to the lobby
+--   Travel.visit(player)                             in the lobby, on arrival: whether they come from such a server
 --   Travel.lobby()                                   a lobby says that it is open; call once
 --   Travel.open(ticket) / Travel.shut()              a Brawl server that Quick Match may fill
 --   Travel.party(player)                             the party this player is in, as a name to compare
@@ -12,6 +14,7 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
 local Shared = game:GetService("ReplicatedStorage").Shared
+local Net = require(Shared.api.Net)
 local Places = (require(Shared.content.Places).of(game.GameId) :: any) :: { [string]: number }
 local Types = require(Shared.api.Types)
 local Data = require(script.Parent.Data)
@@ -19,12 +22,15 @@ local Open = require(script.Open)
 local Store = require(script.Store)
 local Travel = {}
 local KEEP = 900 -- seconds a ticket is kept
+local FROM = 3600 -- seconds it is remembered from which lobby somebody left
 local TRIES = 4
 local STUCK = 45 -- seconds after which someone who is still here counts as not travelling
 
 -- Everyone on their way out of this server.
 type Trip = { place: number, tries: number, at: number, server: string?, back: string? }
 local moving: { [Player]: Trip } = {}
+-- Everyone who shall go home, until they are gone: a refused journey is tried again.
+local going: { [Player]: string } = {} -- the lobby they came from, "" when it is not known
 local onMoving: { (Player) -> () } = {}
 local onFailed: { (Player) -> () } = {}
 function Travel.onMoving(fn: (Player) -> ()) table.insert(onMoving, fn) end
@@ -89,7 +95,7 @@ TeleportService.TeleportInitFailed:Connect(function(p: Player, result: Enum.Tele
 		go(list)
 	end)
 end)
-Players.PlayerRemoving:Connect(function(p) moving[p] = nil end)
+Players.PlayerRemoving:Connect(function(p) moving[p], going[p] = nil, nil end)
 
 local function depart(players: { Player }, place: number, server: string?, back: string?): { Player }
 	local out = {}
@@ -109,7 +115,12 @@ function Travel.join(players: { Player }, place: string, server: string): boolea
 	if not id or id == 0 then return false end
 	local out = depart(players, id, server)
 	if #out == 0 then return false end
-	for _, p in out do Data.save(p) end
+	for _, p in out do
+		going[p] = nil -- they chose another way than home
+		-- For a friend who follows them through Roblox (Travel.turnAway).
+		if game.PrivateServerId == "" then task.spawn(Store.put, "from", tostring(p.UserId), game.JobId, FROM) end
+		Data.save(p)
+	end
 	return go(out)
 end
 function Travel.stored(server: string, ticket: Types.Ticket): boolean return Store.put("tickets", server, ticket, KEEP) end
@@ -147,36 +158,105 @@ local function isOpen(lobby: string, count: number): boolean
 	local good, free = Store.get("lobbies", lobby)
 	return good and type(free) == "number" and free >= count + LOBBY.spare
 end
+-- The lobby itself when it is open, else the one that took its place (Travel.visit), else nil: any.
+local function lobbyFor(back: string, count: number): string?
+	for _ = 1, 3 do
+		if isOpen(back, count) then return back end
+		local good, new = Store.get("instead", back)
+		if not good or type(new) ~= "string" then return nil end
+		back = new
+	end
+	return nil
+end
+local AGAIN = 10 -- seconds between tries
 -- Players who came from the same lobby go back to it together. Those whose lobby is closed or full go
 -- together to one that Roblox picks.
-function Travel.home(players: { Player }): boolean
-	if Places.lobby == 0 or #players == 0 then return false end
-	local groups: { [string]: { Player } } = {}
-	for _, p in players do
-		local data = p:GetJoinData().TeleportData
-		local back = if type(data) == "table" and type(data.back) == "string" and #data.back <= 64 then data.back else ""
-		groups[back] = groups[back] or {}
-		table.insert(groups[back], p)
+local function homeward(players: { Player }): boolean
+	local from: { [string]: { Player } } = {}
+	local function put(groups: { [string]: { Player } }, key: string, list: { Player })
+		groups[key] = groups[key] or {}
+		table.move(list, 1, #list, #groups[key] + 1, groups[key])
 	end
-	local lost = groups[""] or {}
-	for back, list in groups do
-		if back ~= "" and not isOpen(back, #list) then
-			table.move(list, 1, #list, #lost + 1, lost)
-			groups[back] = nil
-		end
-	end
-	groups[""] = if #lost > 0 then lost else nil
+	for _, p in players do if going[p] then put(from, going[p], { p }) end end
+	local to: { [string]: { Player } } = {}
+	for back, list in from do put(to, if back == "" then "" else lobbyFor(back, #list) or "", list) end
 	local good, left = true, 0
-	for back, list in groups do
+	for lobby, list in to do
 		left += 1
 		task.spawn(function()
-			local out = depart(list, Places.lobby, nil, if back ~= "" then back else nil)
+			local out = depart(list, Places.lobby, nil, if lobby ~= "" then lobby else nil)
 			if #out == 0 or not go(out) then good = false end
 			left -= 1
 		end)
 	end
 	while left > 0 do task.wait() end
 	return good
+end
+local trying = false
+local function keepTrying()
+	if trying then return end
+	trying = true
+	task.spawn(function()
+		while next(going) do
+			task.wait(AGAIN)
+			local still = {}
+			for p in going do if not Travel.moving(p) then table.insert(still, p) end end
+			if #still > 0 then homeward(still) end
+		end
+		trying = false
+	end)
+end
+-- Only a wish, so it may come with the player.
+local function cameFrom(p: Player): string?
+	local data = p:GetJoinData().TeleportData
+	return if type(data) == "table" and type(data.back) == "string" and #data.back <= 64 then data.back else nil
+end
+function Travel.home(players: { Player }): boolean
+	if Places.lobby == 0 or #players == 0 then return false end
+	for _, p in players do if not going[p] and p.Parent then going[p] = cameFrom(p) or "" end end
+	keepTrying()
+	return homeward(players)
+end
+
+-- Roblox's "Join" on a friend who is in a battle cannot lead into that reserved server: it opens an ordinary
+-- one of the same place, without a ticket. So does a direct link. Nothing runs there and no save is opened:
+-- everyone goes to the lobby, the friend's own when Roblox tells whom they followed.
+function Travel.turnAway()
+	local function away(p: Player)
+		task.spawn(function()
+			while p.Parent do
+				Net.Toast:FireClient(p, "match.leaving")
+				task.wait(5)
+			end
+		end)
+		local lobby = cameFrom(p) -- known when their ticket could not be read
+		if not lobby then
+			lobby = ""
+			if p.FollowUserId ~= 0 then
+				local good, from = Store.get("from", tostring(p.FollowUserId))
+				if good and type(from) == "string" then lobby = from end
+			end
+			Store.put("visits", tostring(p.UserId), lobby, 180)
+		end
+		if not p.Parent then return end
+		going[p] = lobby
+		keepTrying()
+		homeward({ p })
+	end
+	Players.PlayerAdded:Connect(away)
+	for _, p in Players:GetPlayers() do task.spawn(away, p) end
+end
+-- In the lobby, for someone who has just arrived. "here": they followed a friend who will come back to this
+-- lobby. "away": turned away, but that is not known. nil: an ordinary arrival.
+function Travel.visit(p: Player): string?
+	local key = tostring(p.UserId)
+	local good, lobby = Store.get("visits", key)
+	if not good or type(lobby) ~= "string" then return nil end
+	task.spawn(Store.remove, "visits", key)
+	if lobby == game.JobId then return "here" end
+	if lobby == "" or game.PrivateServerId ~= "" or lobbyFor(lobby, 0) then return "away" end
+	-- The friend's lobby has closed. From now on this one stands in for it, for all who left it.
+	return if Store.put("instead", lobby, game.JobId, FROM) then "here" else "away"
 end
 -- The ticket this server was opened with, or nil when it was opened without one (a test, or the lobby).
 function Travel.ticket(): Types.Ticket?
