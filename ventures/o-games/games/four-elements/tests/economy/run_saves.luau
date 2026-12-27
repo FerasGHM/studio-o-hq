@@ -233,6 +233,43 @@ do -- the private test version: free sets that never touch what is owned
 	C.that("the same save elsewhere: own set, nothing shown", #d.load("shared/economy/Profile").kit(d.Data.get(p)).sets == 1 and d.ask(p, "hello").data.tester == nil)
 	W.game = nil
 end
+do -- START OVER, in the private test version only
+	reset()
+	W.stores.progress_v1[key] = W.copy(OLD)
+	W.stores.player_v3.p_777 = nil
+	W.game = 10794475950
+	local a = open()
+	local function kick(p) p.Kick = function(_, why) p.out = why; a.leave(p) end; return p end
+	local p, friend = kick(a.join(ID)), a.join(777); W.run(5)
+	a.ask(friend, "choose", "Earth"); earn(a, friend, 900)
+	earn(a, p, 4000); a.ask(p, "test", true); a.Data.save(p); a.Data.save(friend); W.run(15)
+	C.that("before: the old progress and all powers", stored().essence >= 4000 and stored().tester.on and #stored().elements == 2)
+	a.fighting[p] = true
+	C.that("not during a fight", a.ask(p, "startOver") == false and a.Data.get(p) ~= nil)
+	a.fighting[p] = false
+	a.ask(p, "startOver")
+	C.that("start over sends the player out with a word", type(p.out) == "string" and #p.out > 10)
+	local again = a.join(ID); W.run(8)
+	local v = a.ask(again, "hello")
+	C.that("back at once, they choose their first element", a.Data.safe(again) and v.choose and v.data == nil)
+	a.leave(again); W.run(5)
+	local b = open()
+	local later = b.join(ID); W.run(8)
+	C.that("also on another server, without the very old save", b.Data.safe(later) and b.ask(later, "hello").choose)
+	local new = b.ask(later, "choose", "Fire")
+	C.that("and start with nothing", new.data.essence == 0 and new.data.fights == 0 and #new.data.elements == 1 and not new.data.tester.on and next(new.data.story.done) == nil)
+	b.leave(later); W.run(5)
+	local c = open()
+	local third = c.join(ID); W.run(8)
+	C.that("the new save is kept like any other", c.Data.get(third) ~= nil and c.Data.get(third).start == "Fire")
+	C.that("nobody else's save is touched", a.Data.get(friend).essence == 900 and stored(777).start == "Earth")
+	c.leave(third); a.leave(friend); W.run(5)
+	W.game = nil
+	local d = open()
+	local q = d.join(ID); W.run(8)
+	C.that("no such thing in any other game", d.ask(q, "startOver") == false and d.Data.get(q).start == "Fire")
+	d.leave(q); W.run(5)
+end
 W.fail = nil
 W.run(200)
 C.that("no errors in any server", #W.errors == 0, W.errors[1])

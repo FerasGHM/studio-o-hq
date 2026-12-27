@@ -43,6 +43,7 @@ Remotes.Actions = {
 	setSave = { owner = "economy", args = { SLOT, Check.shape({ skills = Check.list(ID, 3), ult = Check.maybe(ID), lead = ELEMENT, name = Check.maybe(Check.text(24)) }) }, says = "set number, set -> View" },
 	test = { owner = "economy", args = { Check.bool }, says = "private test version: fight with everything open, or with the own sets again -> View" },
 	testSave = { owner = "economy", args = { SLOT, Check.shape({ skills = Check.list(ID, 3), ult = Check.maybe(ID), lead = ELEMENT, name = Check.maybe(Check.text(24)) }) }, says = "private test version: set number, a set of any skills and ultimate -> View" },
+	startOver = { owner = "economy", args = {}, says = "private test version: clears the player's own save and sends them out; the next visit is a first one -> false when it could not" },
 	setting = { owner = "economy", args = { Check.text(24), Check.any(Check.bool, Check.number(0, 10)) }, says = "key, value -> true" },
 	play = { owner = "queue", args = { MODE }, says = "join Quick Match -> true" },
 	cancel = { owner = "queue", args = {}, says = "leave the queue -> true" },

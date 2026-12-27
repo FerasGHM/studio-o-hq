@@ -176,6 +176,7 @@ local function save()
 	local d = Save.data()
 	if not d then return end
 	ref.essence.Text = Panel.money(d.essence)
+	ref.over.Visible = d.tester ~= nil
 	ref.powers.Text = say(if d.tester then "testOpen" else "powers")
 	for _, c in ref.quests:GetChildren() do if c.Name == "Line" then c:Destroy() end end
 	-- A phone shows only the next one; the rest are one tap away.
@@ -219,6 +220,23 @@ function Home.start()
 	-- In the private test version this opens every skill and ultimate, free to choose.
 	ref.powers = Panel.button(left, say("powers"), Color3.fromRGB(186, 150, 255), 156, 58, function() if Save.data().tester then Sets.openAll() else Sets.openMine() end end)
 	ref.powers.Position, ref.powers.Name = UDim2.fromOffset(0, 122), "Powers"
+	-- And this one makes the tester a new player. Two taps, a moment apart, so that nobody does it by accident.
+	local asked = -math.huge
+	ref.over = Panel.button(left, say("startOver"), Ui.PAPER, 156, 44, function()
+		local since = os.clock() - asked
+		if since < 0.7 then return end
+		if since < 5 then
+			asked = -math.huge
+			ref.over.Text = say("startOver")
+			Save.call("startOver")
+			return
+		end
+		asked = os.clock()
+		local mine = asked
+		ref.over.Text = say("startOverSure")
+		task.delay(5, function() if asked == mine and ref.over then ref.over.Text = say("startOver") end end)
+	end, true)
+	ref.over.Position, ref.over.Name, ref.over.TextSize, ref.over.Visible = UDim2.fromOffset(0, 190), "StartOver", 16, false
 
 	local quests = Ui.make("TextButton", gui, { Name = "Quests", Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 62), Size = UDim2.fromOffset(352, 166), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.18, Visible = false })
 	Panel.scale(quests, 1000, 540, 1.2)
