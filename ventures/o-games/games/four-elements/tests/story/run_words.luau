@@ -89,11 +89,13 @@ for _, size in if process.args[1] == "camera" then {} else { { 667, 375 }, { 640
 		end
 	end
 end
+local allSeen, allHidden = 0, 0
 -- How the bots fight differs from run to run, so a few moments may be hidden.
 -- Both fighters are seen under the words and left of the buttons, in fights of every kind.
 for _, id in { "Prologue", "Ash1", "Ash2", "Fire1", "Water1", "Earth1", "Air2", "Finale1" } do
 	local wide, high = 734, 372
 	local s = Play.open({ chapter = id, screen = V2.new(wide, high), save = function(d) if id ~= "Prologue" then d.story.done.Prologue = 1; d.story.temples = { "Water", "Earth" } end end })
+	s.w.floorY = 0
 	Play.drive(s, 1, 5)
 	local gui, cam = s.w.me.PlayerGui, s.w.workspace.CurrentCamera
 	local Cine, Camera, Director = s.w.client.load("client/fx/Cine"), s.w.client.load("client/fx/Camera"), s.w.client.load("client/fx/Director")
@@ -104,7 +106,7 @@ for _, id in { "Prologue", "Ash1", "Ash2", "Fire1", "Water1", "Earth1", "Air2", 
 		return fight(me, foe, ...)
 	end
 	local th = math.tan(math.rad(cam.FieldOfView) / 2)
-	local up, seen, hidden, worst = 0, 0, 0, 0
+	local up, calm, seen, hidden, worst = 0, 1, 0, 0, 0
 	local from = os.clock()
 	for _ = 1, 1500 do
 		s.w.run(0.1)
@@ -113,7 +115,8 @@ for _, id in { "Prologue", "Ash1", "Ash2", "Fire1", "Water1", "Earth1", "Air2", 
 		up = if card and card.Visible then up + 0.1 else 0
 		local two = pair
 		pair = nil
-		if up < 1 or not two or Cine.active() or Director.busy() then continue end -- a move's own shot frames what it wants to show
+		calm = if Cine.active() or Director.busy() then 0 else calm + 0.1 -- a move's own shot frames what it wants to show, and then glides back
+		if up < 1 or not two or calm < 1 then continue end
 		seen += 1
 		local free = true
 		for _, root in two do
@@ -125,8 +128,11 @@ for _, id in { "Prologue", "Ash1", "Ash2", "Fire1", "Water1", "Earth1", "Air2", 
 		end
 		if not free then hidden += 1 end
 	end
-	check(id .. ": both fighters stand below the words", seen > 0 and hidden <= seen * 0.12, string.format("%d of %d moments hidden, by %.0f points at worst", hidden, seen, worst))
+	allSeen += seen; allHidden += hidden
+	-- One launch high into the air is a whole second in a short fight, so each chapter gets some room and all together little.
+	check(id .. ": both fighters stand below the words", seen > 0 and hidden <= math.max(12, seen * 0.12), string.format("%d of %d moments hidden, by %.0f points at worst", hidden, seen, worst))
 	check(id .. ": nothing went wrong", #s.w.errors == 0, s.w.errors[1])
 end
+check("in all the fights together the words are rarely in the way", allHidden <= allSeen * 0.06, string.format("%d of %d", allHidden, allSeen))
 print(passed .. " passed, " .. failed .. " failed")
 process.exit(if failed > 0 then 1 else 0)

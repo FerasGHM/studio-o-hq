@@ -85,9 +85,12 @@ local function enemies(of: number): { Target.Seen }
 	return list
 end
 local faced = 0 -- when the present opponent was taken
+-- A newly faced enemy keeps the view for STAY seconds, and one just left does not get it back for BACK,
+-- so it never flips between two.
+local STAY, BACK, left = 0.9, 2.2, nil :: number?
 local function face(id: number?)
 	if id == target then return end
-	target, faced = id, os.clock()
+	left, target, faced = target, id, os.clock()
 	local mine, foe = match.fighters[match.you], id and match.fighters[id]
 	if mine.model then Push.aim(mine.model, if foe then foe.model else nil) end
 	Hud.target(foe)
@@ -108,6 +111,8 @@ local function aim()
 		local root = rootOf(id)
 		if not root or dead(id) or (root.Position - me.Position).Magnitude > REACH + (if target == id then 8 else 0) then id = nil end
 	end
+	-- After a knockout in a team battle you may look through the very fighter you faced: then move on at once.
+	if not lock and target and target ~= who and id and match.fighters[target] and match.fighters[target].team ~= match.fighters[who].team and not dead(target) and not coming[target] and os.clock() - faced < (if id == left then BACK else STAY) then return end
 	face(id)
 end
 -- Tap an enemy to hold on to it, tap it again to let go.
