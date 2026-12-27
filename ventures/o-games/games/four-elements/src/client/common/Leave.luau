@@ -1,12 +1,13 @@
 --!strict
 -- The way out of a running battle: a small LEAVE button at the left edge, and one question before it
 -- happens that says what leaving costs. The fight goes on behind the question.
+local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Modes = require(Shared.content.Modes)
 local Text = require(Shared.api.Text)
 local Ui = require(script.Parent.Ui)
 local Leave = {}
-local card: Frame? = nil
+local card: ScreenGui? = nil
 local function say(key: string, args: any?): string return Text.get("match." .. key, args) end
 
 function Leave.close()
@@ -17,10 +18,12 @@ local function cost(mode: string): string
 	if mode == "pc" then return say("leavePc") elseif mode == "brawl" then return say("leaveBrawl") end
 	return say("leaveMatch", { n = Modes.Queue.leaves, minutes = Modes.Queue.leavePause // 60 })
 end
-local function ask(g: Instance, mode: string, go: () -> ())
+local function ask(mode: string, go: () -> ())
 	if card then Leave.close(); return end
+	-- Its own layer, over the first fight's lesson box (Coach).
+	local g = Ui.make("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "LeaveAsk", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, DisplayOrder = 10 })
+	card = g
 	local f = Ui.make("Frame", g, { Name = "Leave", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(400, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.04, Active = true, ZIndex = 10 })
-	card = f
 	Ui.round(f, 18)
 	Ui.scale(f, 0.8)
 	Ui.make("UIPadding", f, { PaddingTop = UDim.new(0, 18), PaddingBottom = UDim.new(0, 18), PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 22) })
@@ -35,7 +38,7 @@ local function ask(g: Instance, mode: string, go: () -> ())
 end
 -- `plain` leaves without asking: the training dummy, where nothing counts.
 function Leave.button(g: Instance, mode: string, plain: boolean, go: () -> ())
-	local b = Ui.button(g, say("leave"), Ui.INK, function() if plain then go() else ask(g, mode, go) end end)
+	local b = Ui.button(g, say("leave"), Ui.INK, function() if plain then go() else ask(mode, go) end end)
 	b.Name, b.AnchorPoint, b.Position, b.Size = "LeaveButton", Vector2.zero, UDim2.fromOffset(6, 76), UDim2.fromOffset(50, 44)
 	b.TextSize, b.TextColor3, b.BackgroundTransparency = 12, Ui.PAPER, 0.25
 end

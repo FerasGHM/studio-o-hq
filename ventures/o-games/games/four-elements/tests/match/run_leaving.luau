@@ -155,7 +155,7 @@ do
 end
 -- The LEAVE button during a battle
 local function hit(w, p, name)
-	local b = p.PlayerGui.FightHud:FindFirstChild(name, true)
+	local b = p.PlayerGui:FindFirstChild(name, true)
 	if b then b.Activated:Fire(); w.run(0.1) end
 	return b ~= nil
 end
@@ -168,14 +168,14 @@ for n, o in { { mode = "duel", people = 2, says = "loss" }, { mode = "2v2", peop
 	local Data = w.server.load("server/common/Data")
 	local before = Data.get(P[1])
 	local essence, fights, quits = before.essence, before.fights, #before.quits
-	C.that(name .. ": the button asks first", hit(w, P[1], "LeaveButton") and P[1].PlayerGui.FightHud:FindFirstChild("Leave") ~= nil and w.results[P[1]] == nil)
+	C.that(name .. ": the button asks first", hit(w, P[1], "LeaveButton") and P[1].PlayerGui:FindFirstChild("LeaveAsk") ~= nil and w.results[P[1]] == nil)
 	local told = false
 	for _, t in w.words() do if string.find(t, o.says, 1, true) then told = true end end
 	C.that(name .. ": and says what it costs", told)
 	hit(w, P[1], "Stay")
-	C.that(name .. ": STAY closes the question", P[1].PlayerGui.FightHud:FindFirstChild("Leave") == nil and w.results[P[1]] == nil)
+	C.that(name .. ": STAY closes the question", P[1].PlayerGui:FindFirstChild("LeaveAsk") == nil and w.results[P[1]] == nil)
 	hit(w, P[1], "LeaveButton"); hit(w, P[1], "Go")
-	C.that(name .. ": they go home", w.run(8, gone(w, P[1])) and P[1].PlayerGui:FindFirstChild("FightHud") == nil)
+	C.that(name .. ": they go home", w.run(8, gone(w, P[1])) and P[1].PlayerGui:FindFirstChild("LeaveAsk") == nil and P[1].PlayerGui:FindFirstChild("FightHud") == nil)
 	local r = w.results[P[1]] and w.results[P[1]].r
 	C.that(name .. ": it is reported as leaving", r and r.left and not r.won)
 	local d = Data.get(P[1]) or before
