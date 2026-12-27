@@ -477,7 +477,8 @@ Cine.add("Tempest", {
 		end },
 		{ 0.92, function(s: Set)
 			local look = s.bag.look
-			s.bag.storm = Storm.rise(look, s.b, 11, 27)
+			s.bag.storm = Storm.rise(look, s.b, 11, 27, nil, 8)
+			Sky.dim(0.14, 1.1)
 			Wind.gust(s.dir, 70, 1.4)
 			for i = 1, 6 do Wind.dust(look, CFrame.lookAt(s.b + V(0, 0.6, 0), s.b + V(math.cos(i), 0.15, math.sin(i))), 3, 4, 60, 20, 0.9, 0.1) end
 			for i = 1, 4 do local a = CFrame.new(s.b) * CFrame.Angles(0, i * 1.6, 0); Scars.slab((a * CFrame.new(0, 0, -4)).Position, a.LookVector, 2.8, 0.7) end
@@ -492,7 +493,7 @@ Cine.add("Tempest", {
 			Cine.white()
 			if s.bag.storm then s.bag.storm.burst(); s.bag.storm = nil end
 			Wind.star(look, s.b + V(0, 2, 0), 15, 0.12)
-			Storm.wake(look, s.b, s.dir, 11)
+			Storm.wake(look, s.b, s.dir, 11, 1.25)
 			Wind.gust(s.dir, 120, 1.8)
 			Sfx.play("EarthUlt", s.b, 0.9); Sfx.play(look.sound.crack, s.b, 0.8); Sfx.play(look.sound.rush, s.b, 0.8); Fx.kick(1.7)
 		end },

@@ -51,6 +51,9 @@ w = new(function(p) Saves.middle(p); p.learned["pick:Fire"] = true end); w.tap("
 local t = World.new(R, { touch = true, view = require("@lune/roblox").Vector2.new(W, H), save = Saves.new, testing = true })
 t.start(); t.pass(3); t.load("client/lobby/Home").hush(); t.pass(4); write(t, "test-button")
 t.tap("Powers"); t.pass(0.3); t.tap("Set2"); t.pass(0.2); t.tap("Place2"); t.pass(0.2); t.tap("Tab_Water"); t.pass(0.2); write(t, "test-sets")
+for _, name in { "essence", "vip", "limited", "theme", "finisher", "pose", "emote", "trail" } do
+	t.load("shared/api/Bus").fire("open", "shop", name); t.pass(0.3); write(t, "shop-" .. name)
+end
 t.load("client/lobby/Panel").close()
 t.tap("Menu"); t.tap("Door_how"); t.pass(2); write(t, "guide-first")
 t.load("client/common/Coach").skip(); t.pass(0.3); write(t, "guide-end")

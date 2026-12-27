@@ -42,6 +42,19 @@ for _, plain in list do
 	w.task.spawn(function() w.client.load("client/fx/Ground").build(V3.zero, arena.ground, arena.grid, w.client.load("client/match/Sceneries")[arena.id]) end)
 	w.run(2)
 	C.that(arena.id .. ": no errors", #w.errors == 0, w.errors[1])
+	local fires = {}
+	for _, d in w.workspace:GetDescendants() do if d.ClassName == "Fire" then table.insert(fires, d) end end
+	if fires[1] then
+		local cam = w.workspace.CurrentCamera
+		local was = cam.CFrame
+		cam.CFrame = w.roblox.CFrame.new(fires[1].Parent.Parent.Position + V3.new(3, 0, 0))
+		w.run(0.1)
+		local near = fires[1].Enabled
+		cam.CFrame = w.roblox.CFrame.new(fires[1].Parent.Parent.Position + V3.new(0, 0, 60))
+		w.run(0.1)
+		C.that(arena.id .. ": a torch goes out only while the camera stands in it", near == false and fires[1].Enabled == true)
+		cam.CFrame = was
+	end
 	measure(w.terrain)
 	local half = arena.grid / 2
 	local wrong, cells = 0, 0

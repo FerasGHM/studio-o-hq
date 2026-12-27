@@ -34,9 +34,9 @@ local player = Players.LocalPlayer
 -- What shows a theme best: three skills that differ, and the ultimate's sounds stay for the fight.
 local MOVES: { [string]: { string } } = { Fire = { "FlareBurst", "CinderKick", "CometDrive" }, Water = { "Geyser", "TideWhip", "Undertow" }, Earth = { "Pillar", "StoneShot", "Quake" }, Air = { "GustPalm", "Crescent", "Downburst" } }
 type Item = Rules.Item
-type Act = (Item) -> (string, (() -> ())?)
+type Act = (Item) -> (string, (() -> ())?, string?)
 type Show = { step: (number) -> (), stop: () -> (), eye: Vector3, look: Vector3, film: boolean? }
-type Open = { items: { Item }, at: number, act: Act, done: () -> (), folder: Folder, show: Show?, gui: ScreenGui, held: BasePart?, was: CFrame, kind: Enum.CameraType, name: TextLabel, says: TextLabel, go: TextButton, run: (() -> ())?, hid: { [ScreenGui]: boolean } }
+type Open = { items: { Item }, at: number, act: Act, done: () -> (), folder: Folder, show: Show?, gui: ScreenGui, held: BasePart?, was: CFrame, kind: Enum.CameraType, name: TextLabel, says: TextLabel, go: TextButton, buy: TextButton, run: (() -> ())?, hid: { [ScreenGui]: boolean } }
 local now: Open? = nil
 
 ---------------------------------------------------------------- The stage
@@ -205,9 +205,13 @@ local function words(o: Open)
 	local i = o.items[o.at]
 	o.name.Text = i.name
 	o.says.Text = if i.look then say((string.match(i.look.place, "^%w+") :: string) .. "Says", { element = string.match(i.look.place, ":(%w+)$") }) else say("vipTry")
-	local text, fn = o.act(i)
+	local text, fn, price = o.act(i)
 	o.go.Text, o.run = text, fn
 	o.go.AutoButtonColor, o.go.BackgroundTransparency = fn ~= nil, if fn then 0 else 0.5
+	-- With a price (the test version) both stand side by side, or the price alone when there is nothing to wear.
+	o.buy.Text, o.buy.Visible, o.go.Visible = price or "", price ~= nil, price == nil or fn ~= nil
+	o.buy.Size, o.buy.Position = UDim2.fromOffset(if fn then 244 else 500, 48), UDim2.fromOffset(if fn then 522 else 266, 72)
+	o.go.Size = UDim2.fromOffset(if price then 244 else 500, 48)
 end
 local function wear(o: Open)
 	if o.show then o.show.stop(); o.show = nil end
@@ -254,7 +258,8 @@ function Tryon.open(items: { Item }, at: number, act: Act, done: () -> ())
 	local says = Ui.text(bar, "", 16, { Name = "Says", Font = Enum.Font.GothamMedium, TextColor3 = Ui.MUTE, Position = UDim2.fromOffset(80, 38), Size = UDim2.fromOffset(620, 22), TextWrapped = false })
 	button("Back", say("back"), Ui.PAPER, 14, 72, 240, 48, Tryon.close)
 	local go = button("Go", "", Ui.GOLD, 266, 72, 500, 48, function() if o.run then o.run() end end)
-	o = { items = items, at = at, act = act, done = done, folder = build(), show = nil, gui = g, held = root, was = cam.CFrame, kind = cam.CameraType, name = name, says = says, go = go, run = nil, hid = {} }
+	local buy = button("Buy", "", Ui.PAPER, 522, 72, 244, 48, function() o.says.Text = say("testBuy") end)
+	o = { items = items, at = at, act = act, done = done, folder = build(), show = nil, gui = g, held = root, was = cam.CFrame, kind = cam.CameraType, name = name, says = says, go = go, buy = buy, run = nil, hid = {} }
 	if root then root.Anchored = true end -- the real body waits where it was
 	for _, x in { "Home", "TouchGui" } do
 		local other = (g.Parent :: Instance):FindFirstChild(x) :: ScreenGui?

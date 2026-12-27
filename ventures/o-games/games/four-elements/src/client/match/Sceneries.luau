@@ -108,6 +108,7 @@ local function flame(f: Instance, p: Vector3, size: number)
 	local fire = Instance.new("Fire")
 	fire.Size, fire.Heat, fire.Color, fire.SecondaryColor = size, 10, rgb(255, 160, 60), rgb(220, 50, 20)
 	fire.Parent = a
+	Scene.torch(fire, p)
 end
 -- A house: walls, a two-sided roof with deep eaves, and a lit doorway towards the arena.
 local function house(f: Instance, cf: CFrame, w: number, h: number, d: number, wall: Color3, roof: Color3, glow: Color3)

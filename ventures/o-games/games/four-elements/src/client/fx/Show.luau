@@ -220,6 +220,7 @@ local handlers: { [string]: (any) -> () } = {
 		acting[e.id] = nil
 		local stop = if e.heavy then 0.13 else 0.06
 		Anim.by = from and from.model
+		if e.id == match.you and e.from ~= match.you then Director.struck(0.5) end -- your own view for what follows
 		local before = Anim.doing(f.model)
 		-- A knockdown stays airborne until the "down" event lays the body on the floor.
 		if e.down then
@@ -374,7 +375,10 @@ local handlers: { [string]: (any) -> () } = {
 	end,
 	cineend = function(e)
 		Cine.finish(e.id)
+		-- Only the ultimate's own act may shape the fall, not that of someone else striking close by.
+		Anim.by = match.fighters[e.from].model
 		Anim.play(match.fighters[e.id].model, "fly", 0.05, 0.4, 0.4, true)
+		Anim.by = nil
 		local def = Moves.ById[e.move]
 		if def then push(e.id, e.from, def.push, def.lift) end
 		Anim.stop(match.fighters[e.from].model)

@@ -220,6 +220,15 @@ do
 	C.that("every look on sale can be tried on (" .. #items .. ")", #empty == 0, table.concat(empty, " "))
 	C.that("the camera never goes behind the stage's wall", far < Tryon.WALL - 1 and far > 20, far)
 	C.that("without an error", #wrong == 0, wrong[1])
+	-- The test version's third answer: a price beside the button, or alone.
+	Tryon.open(items, 9, function(i) return "Wear", (if i.id == "vip" then nil else function() end), "249" end, function() end)
+	local bar = w.gui.Tryon.Bar
+	local both = bar.Buy.Visible and bar.Go.Visible
+	bar.Buy.Activated:Fire()
+	local told = bar.Says.Text
+	while bar.Look.Text ~= "VIP" do bar.Next.Activated:Fire() end
+	C.that("a price stands beside the wear button and only says that nothing is sold yet", both and string.find(told, "no Robux were used", 1, true) ~= nil, told)
+	C.that("alone where there is nothing to wear", bar.Buy.Visible and not bar.Go.Visible)
 	Tryon.close()
 	s.pass(6)
 	C.that("afterwards everything is as it was", closed == 1 and cam.CFrame == was and home.Enabled and not p[1].Character.HumanoidRootPart.Anchored and not w.gui:FindFirstChild("Tryon") and not w.workspace:FindFirstChild("Tryon"))

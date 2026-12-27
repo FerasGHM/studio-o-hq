@@ -5,7 +5,7 @@
 export type Set = { lobby: number, match: number, story: number }
 local Places = {}
 Places.ByGame = {
-	[10794475950] = { lobby = 75213009679455, match = 106441035816891, story = 0 }, -- "Four Elements Test"
+	[10794475950] = { lobby = 75213009679455, match = 106441035816891, story = 113162958013648 }, -- "Four Elements Test"
 } :: { [number]: Set }
 -- Always the same table for an experience, so a number found later is seen by everyone who asked before.
 function Places.of(gameId: number): Set
