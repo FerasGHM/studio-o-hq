@@ -8,7 +8,7 @@
 --   net:run(5)   net:till(60, function() return ... end)
 --   net:ask(who, "buy", "skill:Quake")   a request, as their machine sends it; waits for the answer
 --   net:save(who)           the live save where they are     net:stored(who)   what Roblox has kept
---   net.skipped += 86400    another day          net.slow = 5   seconds a store takes to answer
+--   net:nextDay()           another day          net.slow = 5   seconds a store takes to answer
 --   net:crash(place)        a server that dies at once, with nothing saved
 local World = require("../match/roblox")
 local Net = {}
@@ -29,6 +29,14 @@ end
 function Net.roll(self)
 	self.seed = self.seed * 48271 % 2147483647
 	return self.seed / 2147483647
+end
+-- The clock jumps, but nobody has been away for it: a save that is open stays as fresh as it was, or other
+-- servers would take its owner for dead.
+function Net.nextDay(self)
+	self.skipped += 86400
+	for _, s in self.saves do for _, v in s do
+		if type(v) == "table" and type(v.MetaData) == "table" and v.MetaData.LastUpdate then v.MetaData.LastUpdate += 86400 end
+	end end
 end
 function Net.at(self, seconds, fn) table.insert(self.later, { t = self.t + seconds, fn = fn }) end
 
@@ -211,7 +219,7 @@ function Net.out(self, who, late)
 	who.at, who.p = nil, nil
 	at.people[who] = nil
 	if next(at.people) == nil then at.empty = self.t end
-	if late then at.empty = nil; self:at(0.4, function() if not at.dead then at.w.leave(p); at.empty = self.t end end) else at.w.leave(p) end
+	if late then at.empty = nil; self:at(0.4, function() if at.dead then return end; at.w.leave(p); if next(at.people) == nil then at.empty = self.t end end) else at.w.leave(p) end
 end
 function Net.quit(self, who) who.quit, who.moving = true, nil; self:out(who) end
 local function gather(self, x)
