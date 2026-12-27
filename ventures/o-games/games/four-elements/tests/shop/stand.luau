@@ -40,6 +40,20 @@ local function at(seq, k, plain) -- a NumberSequence or ColorSequence at 0 to 1;
 	return keys[#keys].Value
 end
 
+-- The limbs of a body around its root part, each on its joint.
+function Stand.limbs(new, m, cloth)
+	for _, l in LIMBS do
+		local p = new("Part")
+		p.Name, p.Size, p.Transparency = l[2], l[4], 0
+		p.Color = if string.find(l[2], "Torso") then cloth or rbx.Color3.fromRGB(72, 120, 158) elseif string.find(l[2], "Leg") or string.find(l[2], "Foot") then rbx.Color3.fromRGB(52, 50, 66) else rbx.Color3.fromRGB(224, 172, 136)
+		p.Material = rbx.Enum.Material.SmoothPlastic
+		p.Parent = m
+		local j = new("Motor6D")
+		j.Name, j.C0, j.C1, j.Transform = l[1], CF.new(l[5]), CF.new(l[6]), CF.new()
+		j.Part0, j.Part1 = m:FindFirstChild(l[3]), p
+		j.Parent = p
+	end
+end
 function Stand.new(o)
 	local w = R.new(o)
 	local s = { w = w, bodies = {}, sounds = {} }
@@ -109,17 +123,7 @@ function Stand.new(o)
 		local root = new("Part")
 		root.Name, root.Size, root.Transparency, root.CFrame, root.AssemblyLinearVelocity = "HumanoidRootPart", V3.new(2, 2, 1), 1, cf * CF.new(0, 3, 0), V3.zero
 		root.Parent = m
-		for _, l in LIMBS do
-			local p = new("Part")
-			p.Name, p.Size, p.Transparency = l[2], l[4], 0
-			p.Color = if string.find(l[2], "Torso") then cloth or rbx.Color3.fromRGB(72, 120, 158) elseif string.find(l[2], "Leg") or string.find(l[2], "Foot") then rbx.Color3.fromRGB(52, 50, 66) else rbx.Color3.fromRGB(224, 172, 136)
-			p.Material = rbx.Enum.Material.SmoothPlastic
-			p.Parent = m
-			local j = new("Motor6D")
-			j.Name, j.C0, j.C1, j.Transform = l[1], CF.new(l[5]), CF.new(l[6]), CF.new()
-			j.Part0, j.Part1 = m:FindFirstChild(l[3]), p
-			j.Parent = p
-		end
+		Stand.limbs(new, m, cloth)
 		local h = new("Humanoid")
 		h.HipHeight, h.Parent = 2, m
 		m.Parent = w.workspace

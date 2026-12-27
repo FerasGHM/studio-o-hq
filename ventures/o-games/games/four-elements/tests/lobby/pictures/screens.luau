@@ -5,6 +5,8 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local R = require("../roblox")
+local rbx = require("@lune/roblox")
+local Stand = require("../../shop/stand")
 local World = require("../world")
 local Saves = require("../saves")
 local out, W, H = process.args[1], tonumber(process.args[2] or "1280"), tonumber(process.args[3] or "720")
@@ -27,6 +29,22 @@ end
 local function tree(o)
 	local n = { c = o.ClassName, p = {}, k = {} }
 	for k, v in o.__props do n.p[k] = plain(v) end
+	-- A body in a picture: its parts as flat shapes, the farthest first.
+	if o.ClassName == "ViewportFrame" and o.CurrentCamera then
+		local cam = o.CurrentCamera.CFrame
+		n.v = {}
+		for _, p in o:GetDescendants() do
+			if not p:IsA("BasePart") or not p.Size or p.Transparency == 1 then continue end
+			local s = { z = -cam:PointToObjectSpace(p.CFrame.Position).Z, color = plain(p.Color) or { 200, 190, 180 }, at = {} }
+			for _, x in { -0.5, 0.5 } do for _, y in { -0.5, 0.5 } do for _, z in { -0.5, 0.5 } do
+				local q = cam:PointToObjectSpace(p.CFrame:PointToWorldSpace(rbx.Vector3.new(p.Size.X * x, p.Size.Y * y, p.Size.Z * z)))
+				local k = 1 / (-q.Z * math.tan(math.rad(o.CurrentCamera.FieldOfView / 2)))
+				table.insert(s.at, { q.X * k, -q.Y * k })
+			end end end
+			table.insert(n.v, s)
+		end
+		return n
+	end
 	for _, c in o:GetChildren() do table.insert(n.k, tree(c)) end
 	return n
 end
@@ -51,8 +69,17 @@ w = new(function(p) Saves.middle(p); p.learned["pick:Fire"] = true end); w.tap("
 local t = World.new(R, { touch = true, view = require("@lune/roblox").Vector2.new(W, H), save = Saves.new, testing = true })
 t.start(); t.pass(3); t.load("client/lobby/Home").hush(); t.pass(4); write(t, "test-button")
 t.tap("Powers"); t.pass(0.3); t.tap("Set2"); t.pass(0.2); t.tap("Place2"); t.pass(0.2); t.tap("Tab_Water"); t.pass(0.2); write(t, "test-sets")
-for _, name in { "essence", "vip", "limited", "theme", "finisher", "pose", "emote", "trail" } do
-	t.load("shared/api/Bus").fire("open", "shop", name); t.pass(0.3); write(t, "shop-" .. name)
+-- The shop's pictures show the player's own body, so it needs all its limbs here.
+local whole = t.make("Model", "Whole")
+local root = t.make("Part", "HumanoidRootPart")
+root.CFrame, root.Size, root.Transparency, root.Parent = rbx.CFrame.new(0, 4, 0), rbx.Vector3.new(2, 2, 1), 1, whole
+Stand.limbs(t.env.Instance.new, whole)
+t.make("Humanoid").Parent = whole
+whole.Parent = t.workspace
+t.player.Character = whole
+for _, name in { "featured", "looks", "emotes", "essence" } do
+	t.load("shared/api/Bus").fire("open", "shop", name); t.pass(1.5); write(t, "shop-" .. name)
+	for _, s in t.gui.Panel:GetDescendants() do if s.ClassName == "ScrollingFrame" and name ~= "featured" then for _, x in s:GetChildren() do if x.Position then x.Position -= rbx.UDim2.fromOffset(0, 390) end end; write(t, "shop-" .. name .. "2") end end
 end
 t.load("client/lobby/Panel").close()
 t.tap("Menu"); t.tap("Door_how"); t.pass(2); write(t, "guide-first")

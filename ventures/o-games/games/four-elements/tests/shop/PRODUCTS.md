@@ -2,9 +2,10 @@
 
 Create these in the game's Creator Hub page (Monetization), then put the number Roblox gives each one in the place named in the last column. An item whose number is 0 is not shown in the shop. Nothing here has been created yet.
 
-- **Listed** items can also be bought on Roblox's own pages, outside the game. Looks and the emote pack are **Unlisted**: Roblox lets a product be bought again and again, and only our shop knows what a player already owns.
+- **Listed** items can also be bought on Roblox's own pages, outside the game. Looks are **Unlisted**: Roblox lets a product be bought again and again, and only our shop knows what a player already owns.
 - VIP is a pass, bought once. Leave free trials off.
-- Also needed: the Roblox group's number (`GROUP` in `content/Looks.luau`) and the date of the public launch (`LAUNCH`, same file). The limited items and the free Founder looks end 30 days after it; without that date the limited items are not sold.
+- Also needed: the Roblox group's number (`GROUP` in `content/Looks.luau`) and `LAUNCHED = true` at the public launch (same file).
+- Limited items: `LIMITED` in the same file names the two or three on sale now. To swap them, change that one line; the others marked "limited" below are drawn and waiting. The free Founder looks are given out until `FOUNDER` is set to false.
 - All looks are drawn, so every item in this list can be created. In the private test version, testers can try and wear all of them before that.
 
 | Item | Worn as | Robux | Create as | Number goes in |
@@ -14,8 +15,7 @@ Create these in the game's Creator Hub page (Monetization), then put the number 
 | 1,200 Essence | - | 99 | product, Listed | Shop essence1200 |
 | 3,000 Essence | - | 229 | product, Listed | Shop essence3000 |
 | 7,000 Essence | - | 499 | product, Listed | Shop essence7000 |
-| Double Essence, 1 hour | - | 59 | product, Listed | Shop boost |
-| Any 5 emotes | - | 199 | product, Unlisted | Shop emotes5 |
+| Double Essence | - | 59 | product, Listed | Shop boost |
 | Dragon Lantern | theme:Fire | 249 | product, Unlisted | Looks PRODUCT.DragonLantern |
 | Koi Stream | theme:Water | 249 | product, Unlisted | Looks PRODUCT.KoiStream |
 | Crystal Vein | theme:Earth | 249 | product, Unlisted | Looks PRODUCT.CrystalVein |

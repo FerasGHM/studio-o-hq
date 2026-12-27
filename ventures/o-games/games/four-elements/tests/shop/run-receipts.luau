@@ -8,10 +8,10 @@ local OLD = { essence500 = 102, boost = 106, emotes5 = 107, vip = 101 } -- numbe
 local function world(seed: number): any
 	local w = World.new(seed)
 	function w.tune(load: (string) -> any)
-		for n, o in load("src/shared/content/Shop") do o.product = 100 + n end
+		for n, o in load("src/shared/content/Shop") do o.product, o.off = 100 + n, nil end
 		local looks = load("src/shared/content/Looks")
 		for n, l in looks.List do l.product, l.ready = 5000 + n, true end
-		looks.LIMITED_UNTIL, looks.GROUP = 1900000000, 77
+		looks.GROUP = 77
 		w.looks = looks
 	end
 	return w

@@ -8,6 +8,7 @@ local rbx = require("@lune/roblox")
 local R = {}
 
 local PARENT: { [string]: string } = {
+	Motor6D = "JointInstance", Motor = "JointInstance", Weld = "JointInstance", JointInstance = "Instance",
 	Part = "BasePart", WedgePart = "BasePart", CornerWedgePart = "BasePart", MeshPart = "BasePart", BasePart = "PVInstance", Model = "PVInstance", PVInstance = "Instance", Folder = "Instance",
 	Frame = "GuiObject", TextLabel = "GuiObject", TextButton = "GuiButton", GuiButton = "GuiObject", ImageLabel = "GuiObject", ScrollingFrame = "GuiObject", ViewportFrame = "GuiObject", TextBox = "GuiObject", CanvasGroup = "GuiObject", GuiObject = "GuiBase2d",
 	ScreenGui = "LayerCollector", BillboardGui = "LayerCollector", SurfaceGui = "LayerCollector", LayerCollector = "GuiBase2d", GuiBase2d = "Instance",
@@ -128,10 +129,14 @@ function R.new(options: { [string]: any }?)
 	function M:GetAttribute(k) return self.__attr[k] end
 	function M:GetAttributeChangedSignal(k) self.__changed["@" .. k] = self.__changed["@" .. k] or signal(); return self.__changed["@" .. k] end
 	function M:GetPropertyChangedSignal(k) self.__changed[k] = self.__changed[k] or signal(); return self.__changed[k] end
-	function M:Clone()
+	function M:Clone(pairs_)
+		local map = pairs_ or {}
 		local o = make(self.ClassName, self.Name)
+		map[self] = o
 		for k, v in self.__props do o.__props[k] = v end
-		for _, c in self.__kids do c:Clone().Parent = o end
+		for _, c in self.__kids do c:Clone(map).Parent = o end
+		-- What points inside the copied thing (a joint's two parts) points inside the copy, as in Roblox.
+		if not pairs_ then for _, new in map do for k, v in new.__props do if map[v] then new.__props[k] = map[v] end end end end
 		return o
 	end
 	function M:PivotTo(cf)

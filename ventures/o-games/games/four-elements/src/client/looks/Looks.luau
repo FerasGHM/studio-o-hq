@@ -22,6 +22,7 @@ local After = require(script.Parent.After)
 local Auras = require(script.Parent.Auras)
 local Dances = require(script.Parent.Dances)
 local Finishers = require(script.Parent.Finishers)
+local Halo = require(script.Parent.Halo)
 local Play = require(script.Parent.Play)
 local Tags = require(script.Parent.Tags)
 local Themes = require(script.Parent.Themes)
@@ -257,12 +258,29 @@ local function elementOf(p: Player): string
 	local d = if p == Players.LocalPlayer then Save.data() else nil
 	return if d and d.elements then d.elements[1] else ELEMENTS[p.UserId % 4 + 1]
 end
+-- The elements over every head: all players in the lobby, all fighters in a battle and at its results. Not in the story.
+local function halos()
+	local list: { [Model]: string } = {}
+	if lobby then
+		for _, p in Players:GetPlayers() do
+			local own = Looks.worn(p.UserId).elements
+			if p.Character and own then list[p.Character] = own end
+		end
+	else
+		local now: any = if match and match.mode then match else after
+		for _, f in if now then now.fighters else {} do
+			if f.model then list[f.model] = Looks.worn(f.userId).elements or table.concat(f.elements or {}, ",") end
+		end
+	end
+	Halo.show(list)
+end
 local due = 0
 local function step(dt: number)
 	afterwards()
 	local now, eye = os.clock(), workspace.CurrentCamera.CFrame.Position
-	if lobby and now > due then
-		due = now + 0.25
+	local again = now > due
+	if again then due = now + 0.25; halos() end
+	if lobby and again then
 		for _, p in Players:GetPlayers() do
 			local m, w = p.Character, worn[p.UserId]
 			local root = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
