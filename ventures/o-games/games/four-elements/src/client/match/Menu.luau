@@ -195,7 +195,7 @@ function Menu.home()
 			local got = Save.call("play", m[1])
 			status.Text = if got == "waiting" then "Waiting for another player. You can still press anything else." elseif got ~= true then BUSY else ""
 		end)
-		b.Size = UDim2.new(0.25, -9, 1, 0)
+		b.Size, b.TextSize = UDim2.new(0.25, -9, 1, 0), if #m[2] > 3 then 12 else 18
 	end
 	Ui.button(f, "SKILLS", Ui.MUTE, Menu.skills)
 	if #d.elements < 4 then
