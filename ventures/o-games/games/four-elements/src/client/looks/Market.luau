@@ -18,7 +18,9 @@ local Tryon = require(script.Parent.Tryon)
 local Screen = {}
 local TABS = { "essence", "vip", "limited", "theme", "finisher", "pose", "emote", "trail" }
 local PLAY = { essence500 = "15 minutes", essence1200 = "40 minutes", essence3000 = "1.5 hours", essence7000 = "4 hours" }
-local GOLD, ROBUX = Ui.GOLD, utf8.char(0xE002)
+-- Gold and the diamond mean Essence. Prices in Robux say the word and stand on white, because a bare number beside
+-- the balance was taken for Essence.
+local GOLD, MONEY = Ui.GOLD, Ui.PAPER
 local Panel: any = nil -- the lobby's window; handed over by the place, because other places have none
 local tab = "essence"
 local picking: { string }? = nil -- the emotes marked so far, while choosing
@@ -81,16 +83,16 @@ end
 local function robux(id: string): string
 	local i = Rules.ById[id]
 	local n = if unsold(i) then i.robux else prices[id]
-	return if n then ROBUX .. " " .. say("price", { n = Panel.money(n) }) else say("see")
+	return if n then say("price", { n = Panel.money(n) }) else say("see")
 end
 -- One card: a name, a line or two, and one button at the bottom.
-local function card(parent: Instance, title: string, body: string, tint: Color3, lit: boolean, button: string, click: (() -> ())?): any
+local function card(parent: Instance, title: string, body: string, tint: Color3, lit: boolean, button: string, click: (() -> ())?, money: boolean?): any
 	local f = Panel.card(parent, tint, lit)
 	Panel.heading(f, title, 21, tint, { Position = UDim2.fromOffset(16, 12), Size = UDim2.new(1, -32, 0, 26) })
 	Panel.words(f, body, 17, Ui.MUTE, { Position = UDim2.fromOffset(16, 42), Size = UDim2.new(1, -32, 1, -106) })
 	local b: any
 	if click then
-		b = Panel.button(f, button, tint, 100, 46, click)
+		b = Panel.button(f, button, if money then MONEY else tint, 100, 46, click)
 	else
 		b = Ui.text(f, button, 19, { TextColor3 = tint })
 	end
@@ -145,8 +147,9 @@ local function lookCard(parent: Instance, i: Rules.Item, d: any): any
 	local n = d.looks.numbers[l.id]
 	if n then body = say("number", { n = n }) .. "\n" .. body end
 	local text, click, price = act(i)
-	if not price then return card(parent, l.name, body, tint, on, text, click) end
-	local c = card(parent, l.name, body, tint, on, price, function() order(i) end)
+	if not price then return card(parent, l.name, body, tint, on, text, click, not Rules.owns(d, l.id)) end
+	local c = card(parent, l.name, body, tint, on, price, function() order(i) end, true)
+	c:FindFirstChild("Go").TextSize = 16
 	local b = Panel.button(c, text, Ui.PAPER, 80, 46, click :: () -> (), true)
 	b.Name, b.AnchorPoint, b.Position, b.TextSize, b.TextWrapped = "Wear", Vector2.new(0, 1), UDim2.new(0, 86, 1, -12), 15, true
 	return c
@@ -167,7 +170,7 @@ local function drawPicking(body: Frame, top: number, d: any, marked: { string })
 		Panel.heading(c, Looks.ById[id].name, 20, if at then GOLD else Ui.PAPER, { Size = UDim2.new(1, 0, 1, 0), TextXAlignment = Enum.TextXAlignment.Center })
 	end
 	local ready = if owed > 0 then #marked > 0 else #marked == most
-	local go = Panel.button(body, if owed > 0 then say("take", { n = #marked }) else say("chosen", { n = #marked, most = most }) .. "   " .. robux("emotes5"), if ready then GOLD else Ui.MUTE, 380, 54, function()
+	local go = Panel.button(body, if owed > 0 then say("take", { n = #marked }) else say("chosen", { n = #marked, most = most }) .. "   " .. robux("emotes5"), if not ready then Ui.MUTE elseif owed > 0 then GOLD else MONEY, 380, 54, function()
 		if ready then if owed > 0 then ask("order", "emotes5", marked) else order(Rules.ById.emotes5, marked) end end
 	end)
 	go.Name, go.AnchorPoint, go.Position = "TakePack", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, 0)
@@ -214,7 +217,7 @@ local function draw(body: Frame)
 	end
 	if tab == "vip" then
 		local has = d.passes.vip == true
-		local c = card(body, items[1].name, say("vipSays"), GOLD, has, if has then say("owned") else robux("vip"), if has then nil else function() order(items[1]) end)
+		local c = card(body, items[1].name, say("vipSays"), GOLD, has, if has then say("owned") else robux("vip"), if has then nil else function() order(items[1]) end, true)
 		c.Name, c.Position, c.Size = "Item_vip", UDim2.fromOffset(2, top), UDim2.new(1, -4, 0, 260)
 		try(c, items, 1)
 		return
@@ -227,10 +230,10 @@ local function draw(body: Frame)
 			try(c, items, n)
 		elseif i.id == "emotes5" then
 			if #Rules.missing(d) < Rules.PACK then continue end
-			c = card(grid, i.name, say("fiveSays"), GOLD, false, robux(i.id), function() picking = {}; Panel.tell(nil) end)
+			c = card(grid, i.name, say("fiveSays"), GOLD, false, robux(i.id), function() picking = {}; Panel.tell(nil) end, true)
 		else
 			local text = if i.id == "boost" then (if d.boost > 0 then say("boostLeft", { n = math.ceil(d.boost / 60) }) else say("boostSays")) else say("packSays", { time = (PLAY :: any)[i.id] })
-			c = card(grid, i.name, text, GOLD, false, robux(i.id), function() order(i) end)
+			c = card(grid, i.name, text, GOLD, false, robux(i.id), function() order(i) end, true)
 		end
 		c.Name, c.LayoutOrder = "Item_" .. i.id, n
 	end

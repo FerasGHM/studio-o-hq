@@ -4,7 +4,7 @@
 return {
 	empty = "Nothing is on sale right now.",
 	essence = "Essence", vip = "VIP", limited = "Limited", ["theme"] = "Effects", finisher = "Finishers", pose = "Win poses", emote = "Emotes", trail = "Trails",
-	price = "{n}", see = "See price", wear = "Wear", off = "Take off", owned = "Yours", number = "No. {n}", chosen = "{n} of {most}", take = "Take {n}",
+	price = "{n} Robux", see = "See price", wear = "Wear", off = "Take off", owned = "Yours", number = "No. {n}", chosen = "{n} of {most}", take = "Take {n}",
 	essenceSays = "Essence buys skills, ultimates, elements and the second set. All of them can also be earned by playing.",
 	packSays = "About {time} of play",
 	boostSays = "Matches pay double. The hour only runs while you are in a match.", boostLeft = "{n} minutes left",
