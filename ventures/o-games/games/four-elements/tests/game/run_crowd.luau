@@ -8,7 +8,21 @@ local Net = require("./net")
 local process = require("@lune/process")
 local seed, minutes, many = tonumber(process.args[1]) or 7, tonumber(process.args[2]) or 10, tonumber(process.args[3]) or 8
 local net = Net.new({ seed = seed })
-net.prepare = Life.prepare
+net.prepare = function(place)
+	Life.prepare(place)
+	-- What a person has is noted at every change, not only when this test looks: a battle can pay in the
+	-- moment they leave. A change made on a visit that is not kept does not count.
+	local D = place.w.server.load("server/common/Data")
+	local change = D.change
+	D.change = function(p, fn)
+		local out = table.pack(change(p, fn))
+		for _, who in net.people do
+			local d = who.id == p.UserId and D.safe(p) and D.get(p)
+			if d then who.had = { job = place.job, d = Life.copy(d), essence = d.essence, fights = d.fights, t = net.t } end
+		end
+		return table.unpack(out, 1, out.n)
+	end
+end
 local dice = seed * 7919 % 2147483647
 local function roll(n) dice = dice * 48271 % 2147483647; return dice % n + 1 end
 local function any(list) return list[roll(#list)] end
@@ -125,8 +139,13 @@ local function check(who)
 	local at = who.at
 	local D = at and net:data(who)
 	local d = D and D.loaded(who.p) and D.get(who.p)
-	if d and not D.safe(who.p) then who.unkept = true; return end -- a visit that is not kept is said so
-	if d and who.unkept then who.unkept = false end
+	if D and D.loaded(who.p) and not D.safe(who.p) then
+		-- A visit that is not kept. Only failing stores or a dead server may cause one.
+		who.unkept = who.unkept or net.t
+		if net.t - who.unkept > 1.5 and net.t > (who.risk or -1) then fault(who, "plays in " .. at.job .. " without a save"); who.unkept = math.huge end
+		return
+	end
+	who.unkept = nil
 	if not d then
 		if D and D.loaded(who.p) and D.safe(who.p) and who.had then fault(who, "a player with a save is asked to choose again") end
 		return
@@ -189,7 +208,7 @@ while net.t < till do
 			count("trouble: failing stores")
 		elseif kind == 3 then net.refuse = function() return if net.t - from < long then "refused" else nil end; count("trouble: refused journeys")
 		elseif kind == 4 then net.early = true; count("trouble: early arrivals")
-		elseif kind == 5 then net.skipped += 86400; count("trouble: a new day")
+		elseif kind == 5 then net:nextDay(); count("trouble: a new day")
 		else
 			local x = any(net.places)
 			for who in x.people do who.risk = math.huge end

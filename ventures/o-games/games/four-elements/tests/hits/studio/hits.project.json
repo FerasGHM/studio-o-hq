@@ -66,6 +66,9 @@
             "$className": "Folder",
             "Sceneries": {
               "$path": "../../../src/client/match/Sceneries.luau"
+            },
+            "stages": {
+              "$path": "../../../src/client/match/stages"
             }
           }
         },

@@ -43,15 +43,22 @@ function Play.draw(body: Frame)
 		people(c, id, TINT[id])
 		Panel.words(c, say("mode_" .. id), 18, Ui.PAPER, { Position = UDim2.fromOffset(20, 124), Size = UDim2.new(1, -34, 0, 50) })
 	end
-	local friends = Panel.button(body, say("withFriends"), Ui.TINT.Water, 584, 72, function() Bus.fire("open", "party") end, true)
+	local friends = Panel.button(body, say("withFriends"), Ui.TINT.Water, if Flags.modes.guardian then 584 else 948, 72, function() Bus.fire("open", "party") end, true)
 	friends.Name, friends.Position, friends.TextSize = "Friends", UDim2.fromOffset(0, 398), 24
 	for i, x in { { "versus", Ui.GOLD, "pc", "pcSays" }, { "guardians", RED, "screen_guardians", "door_guardians" } } :: { { any } } do
 		if x[1] == "guardians" and not Flags.modes.guardian then continue end
 		local c = Panel.card(body, x[2], true, function() Bus.fire("open", x[1]) end)
 		c.Name = "Open_" .. x[1]
-		c.Position, c.Size = UDim2.fromOffset(612, (i - 1) * 242), UDim2.fromOffset(336, if Flags.modes.guardian then 228 else 470)
+		c.Position, c.Size = UDim2.fromOffset(612, (i - 1) * 242), UDim2.fromOffset(336, if Flags.modes.guardian then 228 else 384)
 		Panel.heading(c, say(x[3]), 32, x[2], { Position = UDim2.fromOffset(20, 40), Size = UDim2.new(1, -30, 0, 40) })
 		Panel.words(c, say(x[4]), 20, Ui.PAPER, { Position = UDim2.fromOffset(20, 92), Size = UDim2.new(1, -40, 0, 100) })
+		if Flags.modes.guardian then continue end
+		-- The eight levels, the one that suits the player lit.
+		local best = Save.data().botLevel or 1
+		for n = 1, 8 do
+			local l = Panel.heading(c, tostring(n), 26, if n == best then Ui.INK else Ui.GOLD, { Position = UDim2.fromOffset(20 + (n - 1) % 4 * 75, 206 + (n - 1) // 4 * 78), Size = UDim2.fromOffset(66, 66), TextXAlignment = Enum.TextXAlignment.Center, BackgroundTransparency = if n == best then 0 else 0.85, BackgroundColor3 = Ui.GOLD })
+			Ui.round(l, 14)
+		end
 	end
 end
 

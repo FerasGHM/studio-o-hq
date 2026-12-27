@@ -61,6 +61,11 @@ local function questCard()
 	local d = Save.data()
 	if ref.quests then ref.quests.Visible = d ~= nil and #d.quests.list > 0 and not (ref.quiet or ref.speech or ref.busy) end
 end
+-- The mentor's card stands at the top, clear of the player's own body and of the buttons on the left; under the
+-- strip that says what is going on, when that is there.
+local function speechAt()
+	if ref.speech then ref.speech.Position = UDim2.new(0.53, 0, 0, if ref.busy then 104 else 10) end
+end
 function Home.hush()
 	if ref.speech then ref.speech:Destroy(); ref.speech = nil end
 	questCard()
@@ -68,15 +73,16 @@ end
 export type Reply = { text: string, fn: () -> (), main: boolean? }
 function Home.speak(who: string, tint: Color3, text: string, replies: { Reply })
 	Home.hush()
-	local f = Ui.make("Frame", gui, { Name = "Speech", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -112), Size = UDim2.fromOffset(700, 168), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.04, ZIndex = 5 })
+	local f = Ui.make("Frame", gui, { Name = "Speech", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(620, 142), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.04, ZIndex = 5 })
 	ref.speech = f
+	speechAt()
 	questCard()
 	Panel.scale(f, 1000, 500, 1.2)
 	Ui.round(f, 18)
 	Ui.line(f, tint, 2.5)
-	Panel.heading(f, who, 22, tint, { Position = UDim2.fromOffset(22, 12), Size = UDim2.new(1, -44, 0, 28), ZIndex = 5 })
-	Panel.words(f, text, 19, Ui.PAPER, { Position = UDim2.fromOffset(22, 42), Size = UDim2.new(1, -44, 0, 60), ZIndex = 5 })
-	local r = Panel.row(f, 48, 10, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 22, 1, -12), Size = UDim2.new(1, -44, 0, 48), ZIndex = 5 })
+	Panel.heading(f, who, 22, tint, { Position = UDim2.fromOffset(20, 7), Size = UDim2.new(1, -40, 0, 26), ZIndex = 5 })
+	Panel.words(f, text, 18, Ui.PAPER, { Position = UDim2.fromOffset(20, 34), Size = UDim2.new(1, -40, 0, 46), ZIndex = 5 })
+	local r = Panel.row(f, 48, 10, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -10), Size = UDim2.new(1, -40, 0, 48), ZIndex = 5 })
 	for i, x in replies do
 		local b = Panel.button(r, x.text, if x.main then Panel.GO else Ui.PAPER, if x.main then 260 else 180, 48, x.fn, not x.main)
 		b.Name, b.LayoutOrder, b.ZIndex = "Reply" .. i, i, 5
@@ -95,6 +101,7 @@ end
 local function status(text: string?, buttons: { { any } }?)
 	local s = ref.status
 	s.Visible, ref.busy = text ~= nil, text ~= nil
+	speechAt()
 	questCard()
 	if not text then return end
 	ref.statusText.Text = text

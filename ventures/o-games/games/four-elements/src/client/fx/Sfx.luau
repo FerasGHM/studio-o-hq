@@ -149,8 +149,12 @@ function Sfx.play(name: string, at: Vector3?, pitch: number?, level: number?): A
 end
 
 -- Loops. Files differ a lot in loudness, so each has its own volume.
-local LOOP: { [string]: { number } } = { -- asset, volume, start
-	menu = { 9043208263, 0.34, 0 }, fight = { 1838618449, 0.2, 12 },
+local LOOP: { [string]: { number } } = { -- asset, volume, start; then where it jumps back to and from, if not the whole file
+	menu = { 9040306872, 0.13, 0, 33.05, 123.4 }, -- Dojo Moves
+	-- Battle songs open quietly, so each starts on the beat where its drums come in.
+	fight1 = { 81035874477631, 0.2, 12.55, 35.53, 148.59 }, -- Thunder over Kyoto
+	fight2 = { 81644581161031, 0.2, 15.15, 17.72, 137.75 }, -- Storm of the Shogun
+	fight3 = { 73343296335833, 0.2, 15.2, 25.01, 175.07 }, -- Awakening of the Warrior
 	birds = { 9112832297, 1.5, 0 }, falls = { 9120549625, 1.1, 0 },
 	fire = { 9112780212, 4, 0 }, steam = { 9119525650, 2.5, 0.4 },
 }
@@ -161,6 +165,7 @@ local function loop(name: string, group: SoundGroup, at: Vector3?): any
 		s = Instance.new("Sound")
 		s.Name, s.SoundId, s.SoundGroup = name, "rbxassetid://" .. LOOP[name][1], group
 		s.Looped, s.Volume, s.TimePosition = true, 0, LOOP[name][3]
+		if LOOP[name][4] then s.PlaybackRegionsEnabled, s.LoopRegion = true, NumberRange.new(LOOP[name][4], LOOP[name][5]) end
 		if at then
 			local p = Instance.new("Attachment")
 			p.Name, p.Parent = "Loop", workspace.Terrain
@@ -181,8 +186,14 @@ local function fade(name: string, s: any, share: number, time: number)
 	if share == 0 then task.delay(time + 0.05, function() if s.Volume < 0.001 then s:Pause() end end) end
 end
 
+local SONGS = { "fight1", "fight2", "fight3" }
+local song = math.random(#SONGS)
+-- A new battle: another song than the last one. Its rounds share it.
+function Sfx.battle() song = (song + math.random(#SONGS - 1) - 1) % #SONGS + 1 end
+-- "menu", "fight" or nil for silence.
 function Sfx.music(name: string?)
-	for _, n in { "menu", "fight" } do
+	if name == "fight" then name = SONGS[song] end
+	for _, n in { "menu", table.unpack(SONGS) } do
 		if n == name or loops[n] then
 			local s = loop(n, music)
 			if n == name and not s.IsPlaying then s.TimePosition = LOOP[n][3] end

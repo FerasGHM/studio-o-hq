@@ -374,6 +374,7 @@ local function open(info: any)
 	hideArrow()
 	floor(info)
 	Sfx.music(nil)
+	if (info.round or 1) == 1 then Sfx.battle() end
 	if you.model then Push.attach(you.model, nil) end
 	crowd()
 	Hud.open(info)

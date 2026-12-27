@@ -15,6 +15,7 @@ local Moves = require(Shared.rules.Moves)
 local Text = require(Shared.api.Text)
 local K = require(Shared.content.FightRules)
 local Icon = require(script.Parent.Icon)
+local Leave = require(script.Parent.Leave)
 local Save = require(script.Parent.Save)
 local Ui = require(script.Parent.Ui)
 local Hud = {}
@@ -29,7 +30,8 @@ local onPress: (string, any) -> () = function() end
 function Hud.connect(fn: (string, any) -> ()) onPress = fn end
 
 local function bar(parent: Instance, pos: UDim2, size: UDim2, color: Color3, right: boolean): (Frame, Frame, Frame)
-	local back = Ui.make("Frame", parent, { Position = pos, Size = size, BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.25 })
+	local back = Ui.make("Frame", parent, { Position = pos, Size = size, BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.1 })
+	Ui.line(back, Ui.INK, 2.5) -- stands out from pale buildings and bright skies
 	Ui.round(back, 6)
 	local anchor, at = if right then Vector2.new(1, 0) else Vector2.zero, if right then UDim2.fromScale(1, 0) else UDim2.new()
 	local ghost = Ui.make("Frame", back, { AnchorPoint = anchor, Position = at, Size = UDim2.fromScale(1, 1), BackgroundColor3 = Ui.PAPER, BackgroundTransparency = 0.35 })
@@ -108,7 +110,7 @@ local function side(top: Instance, right: boolean): any
 	local f = Ui.make("Frame", top, { BackgroundTransparency = 1, AnchorPoint = Vector2.new(if right then 0 else 1, 0), Position = UDim2.new(0.5, if right then 50 else -50, 0, 0), Size = UDim2.new(0.34, 0, 1, 0) })
 	local at = if right then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
 	local r: any = { frame = f, right = right }
-	r.name = Ui.text(f, "", 15, { Position = UDim2.fromScale(if right then 0.4 else 0, 0), Size = UDim2.new(0.6, 0, 0, 20), TextStrokeTransparency = 0.6, TextXAlignment = at, TextTruncate = Enum.TextTruncate.AtEnd, TextWrapped = false })
+	r.name = Ui.text(f, "", 15, { Position = UDim2.fromScale(if right then 0.4 else 0, 0), Size = UDim2.new(0.6, 0, 0, 20), TextStrokeTransparency = 0.15, TextXAlignment = at, TextTruncate = Enum.TextTruncate.AtEnd, TextWrapped = false })
 	r.badge = Ui.make("Frame", f, { BackgroundTransparency = 1, Size = UDim2.fromOffset(18, 18), Position = UDim2.fromOffset(0, 1), Visible = false })
 	Icon.draw(r.badge, "Bot", Ui.PAPER, 18)
 	r.hp, r.ghost = bar(f, UDim2.fromOffset(0, 23), UDim2.new(1, 0, 0, 20), Ui.PAPER, right)
@@ -188,7 +190,7 @@ function Hud.open(info: any)
 		end
 	end
 
-	ref.combo = Ui.text(g, "", 44, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 34, if info.mode == "brawl" or info.chapter then 0.46 else 0.3, 0), Size = UDim2.fromOffset(300, 60), TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 0.5 })
+	ref.combo = Ui.text(g, "", 44, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 34, 0.46, 0), Size = UDim2.fromOffset(300, 60), TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 0.5 })
 	ref.banner = Ui.text(g, "", 74, { Font = Enum.Font.GothamBlack, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.32), Size = UDim2.new(1, 0, 0, 90), TextStrokeTransparency = 0.4 })
 	Ui.scale(ref.banner, 0.7)
 	ref.move = Ui.text(g, "", 26, { Font = Enum.Font.GothamBlack, Position = UDim2.new(0, 0, 0.72, 0) })
@@ -232,13 +234,11 @@ function Hud.open(info: any)
 			ref.tabs[n] = { button = b, stroke = line }
 		end
 	end
-	if info.dummy then
-		local b = Ui.button(g, Text.get("match.leave"), Ui.INK, function() onPress("home", true) end)
-		b.Position, b.Size, b.TextSize, b.TextColor3 = UDim2.new(0, 34, 0, 84), UDim2.fromOffset(96, 44), 15, Ui.PAPER
-	end
+	if info.mode then Leave.button(g, info.mode, info.dummy == true, function() onPress("home", true) end) end
 	Hud.set(1, you.kit.sets[1].lead)
 end
 function Hud.close()
+	Leave.close()
 	if gui then gui:Destroy(); gui = nil end
 	table.clear(ref)
 end

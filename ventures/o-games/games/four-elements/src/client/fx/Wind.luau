@@ -265,12 +265,12 @@ function Wind.palmHit(look: Look, at: Vector3, dir: Vector3, floor: number, vict
 		end
 		Wind.lane(look, foot, far, 7, time)
 		Wind.streaks(look, cf, 26, 4.4, 15, far / time, time, 2.4)
-		Wind.dust(look, foot * CFrame.new(0, 0.6, 0) * CFrame.Angles(0.1, 0, 0), 14, 3.6, 90, 18, 0.9)
+		Wind.dust(look, foot * CFrame.new(0, 0.6, 0) * CFrame.Angles(0.1, 0, 0), 8, 3.4, 90, 18, 0.8) -- thin enough to see who flies through it
 		-- It keeps coming for a while, thinning from the palm outwards.
 		for i = 1, 4 do
 			Tempo.after(i * 0.085, function()
 				Wind.streaks(look, cf * CFrame.new(0, 0, -6 * i), 13 - i * 2, 4.4, 14, far / time, time * 0.9, 2.4)
-				Wind.dust(look, foot * CFrame.new((rnd() - 0.5) * 3, 0.6, -7 * i) * CFrame.Angles(0.08, 0, 0), 5, 3.4, 70, 16, 0.9, 0.15)
+				Wind.dust(look, foot * CFrame.new((rnd() - 0.5) * 3, 0.6, -7 * i) * CFrame.Angles(0.08, 0, 0), 3, 3.2, 70, 16, 0.8, 0.15)
 			end)
 		end
 		Wind.flatten(foot, far, 8, 0.45)
@@ -285,7 +285,7 @@ function Wind.palmHit(look: Look, at: Vector3, dir: Vector3, floor: number, vict
 			Scars.slab((foot * CFrame.new(side * (2.4 + i * 0.35), 0, -2 - i * 2.4)).Position, (foot * CFrame.Angles(0, -side * 1.1, 0)).LookVector, 3 - i * 0.2, 0.6)
 		end
 		-- Loose stones fly well past where the body lands.
-		for i = 1, Quality.n(6) do Scars.chunk((foot * CFrame.new((rnd() - 0.5) * 5, 0.6, -2 - rnd() * 3)).Position, dir * (50 + rnd() * 45) + V((rnd() - 0.5) * 16, 14 + rnd() * 20, (rnd() - 0.5) * 16), 0.7 + rnd() * 1.1) end
+		for i = 1, Quality.n(4) do Scars.chunk((foot * CFrame.new((rnd() - 0.5) * 5, 0.6, -2 - rnd() * 3)).Position, dir * (50 + rnd() * 45) + V((rnd() - 0.5) * 16, 14 + rnd() * 20, (rnd() - 0.5) * 16), 0.7 + rnd() * 1.1) end
 		local s = Sfx.play(look.sound.rush, at)
 		if s then Tempo.run(0.7, function(k) if s.Parent then s.WorldPosition = at + dir * far * 1.3 * k end end) end
 		if victim then Wind.tumble(look, victim, floor, dir, "GustFold", 0.56, 0.76, 1.1) end

@@ -11,7 +11,11 @@ return {
 	damage = "{n} damage", hits = "{n} hits", best = "Best {n}",
 	feed = "{by} knocked out {fallen}",
 	gainKo = "+{n}  K.O.", gainAssist = "+{n}  Assist", gainStreak = "+{n}  Streak ended",
-	leave = "LEAVE",
+	leave = "LEAVE", stay = "STAY", leaveAsk = "Leave this battle?",
+	leaveMatch = "It counts as a loss and pays no Essence. After {n} in an hour, Quick Match closes for {minutes} minutes.",
+	leaveBrawl = "You keep the Essence you have earned in this round.",
+	leavePc = "It pays no Essence and does not count.",
+	leaving = "Going back to the lobby...",
 	-- buttons
 	strike = "STRIKE", guard = "GUARD", dash = "DASH", jump = "JUMP", ult = "ULT", escape = "ESCAPE", escapeReady = "ESCAPE READY",
 	-- results

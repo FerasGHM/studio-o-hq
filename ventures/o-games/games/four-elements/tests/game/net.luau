@@ -8,7 +8,7 @@
 --   net:run(5)   net:till(60, function() return ... end)
 --   net:ask(who, "buy", "skill:Quake")   a request, as their machine sends it; waits for the answer
 --   net:save(who)           the live save where they are     net:stored(who)   what Roblox has kept
---   net.skipped += 86400    another day          net.slow = 5   seconds a store takes to answer
+--   net:nextDay()           another day          net.slow = 5   seconds a store takes to answer
 --   net:crash(place)        a server that dies at once, with nothing saved
 local World = require("../match/roblox")
 local Net = {}
@@ -21,7 +21,7 @@ function Net.new(o)
 	o = o or {}
 	local self = setmetatable({
 		t = 100, skipped = 0, slow = 0.1, fail = nil, saves = {}, maps = {}, topics = {}, places = {}, people = {}, errors = {}, warnings = {}, trips = {},
-		story = not o.released, -- released: as in content/Flags, without the story and the Guardian Fights
+		story = not o.released, public = o.released, -- released: the public files, without the story, the Guardian Fights and the test version
 		seed = o.seed or 1, frame = o.frame or 1 / 30, screen = o.screen, made = 0, opened = 0, refuse = nil, later = {},
 	}, Net)
 	return self
@@ -29,6 +29,14 @@ end
 function Net.roll(self)
 	self.seed = self.seed * 48271 % 2147483647
 	return self.seed / 2147483647
+end
+-- The clock jumps, but nobody has been away for it: a save that is open stays as fresh as it was, or other
+-- servers would take its owner for dead.
+function Net.nextDay(self)
+	self.skipped += 86400
+	for _, s in self.saves do for _, v in s do
+		if type(v) == "table" and type(v.MetaData) == "table" and v.MetaData.LastUpdate then v.MetaData.LastUpdate += 86400 end
+	end end
 end
 function Net.at(self, seconds, fn) table.insert(self.later, { t = self.t + seconds, fn = fn }) end
 
@@ -154,7 +162,7 @@ end
 function Net.open(self, kind, key)
 	self.opened += 1
 	local job = kind .. self.opened
-	local w = World.new({ net = self, story = self.story, t = self.t, seed = 1 + math.floor(self:roll() * 1e6), frame = self.frame, screen = self.screen, place = { id = ({ lobby = 75213009679455, match = 106441035816891, story = 113162958013648 })[kind], game = Net.GAME, job = job, private = key or "" } })
+	local w = World.new({ net = self, story = self.story, public = self.public, t = self.t, seed = 1 + math.floor(self:roll() * 1e6), frame = self.frame, screen = self.screen, place = { id = ({ lobby = 75213009679455, match = 106441035816891, story = 113162958013648 })[kind], game = Net.GAME, job = job, private = key or "" } })
 	local place = { w = w, kind = kind, key = key, job = job, people = {}, since = self.t }
 	table.insert(self.places, place)
 	w.heard = function(p, remote, a, b)
@@ -211,7 +219,7 @@ function Net.out(self, who, late)
 	who.at, who.p = nil, nil
 	at.people[who] = nil
 	if next(at.people) == nil then at.empty = self.t end
-	if late then at.empty = nil; self:at(0.4, function() if not at.dead then at.w.leave(p); at.empty = self.t end end) else at.w.leave(p) end
+	if late then at.empty = nil; self:at(0.4, function() if at.dead then return end; at.w.leave(p); if next(at.people) == nil then at.empty = self.t end end) else at.w.leave(p) end
 end
 function Net.quit(self, who) who.quit, who.moving = true, nil; self:out(who) end
 local function gather(self, x)

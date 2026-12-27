@@ -3,7 +3,7 @@
 -- place = where it is worn: theme:<element> | finisher | pose | emote | trail | aura | title
 -- from = how it is obtained: robux | vip | founder | free | group | story | guardian
 -- A look never changes a shape, a size, a timing or a windup.
--- product = the number Roblox gave the look as a developer product (content/Products); 0 = not created yet.
+-- product = the number Roblox gave the look as a developer product (content/Products); 0 = not created yet, or the private test version, which sells nothing.
 -- ready = it is drawn, and can be tried on. Nothing is sold before both are filled in.
 -- Every look below is drawn by now (client/looks; tests/shop/run-looks checks it); set ready to false for a new one.
 export type Look = { id: string, name: string, place: string, from: string, robux: number?, limited: boolean?, product: number, ready: boolean }
@@ -19,7 +19,7 @@ local LAUNCHED = false -- true from the public launch on; closes the test versio
 local GROUP = 0 -- the number of our Roblox group, for the joining reward; 0 = no group yet
 local L: { Look } = {}
 local function add(place: string, from: string, robux: number?, names: { { string } }, limited: boolean?)
-	for _, n in names do table.insert(L, { id = n[1], name = n[2] or n[1], place = place, from = from, robux = robux, limited = limited, product = PRODUCT[n[1]] or 0, ready = true }) end
+	for _, n in names do table.insert(L, { id = n[1], name = n[2] or n[1], place = place, from = from, robux = robux, limited = limited, product = if LAUNCHED then PRODUCT[n[1]] or 0 else 0, ready = true }) end
 end
 for _, t in {
 	{ "Fire", "DragonLantern", "Dragon Lantern", 249 }, { "Water", "KoiStream", "Koi Stream", 249 }, { "Earth", "CrystalVein", "Crystal Vein", 249 }, { "Air", "CherryBlossom", "Cherry Blossom", 249 },
