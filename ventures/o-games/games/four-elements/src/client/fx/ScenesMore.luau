@@ -13,6 +13,7 @@ local Sfx = require(script.Parent.Sfx)
 local Sky = require(script.Parent.Sky)
 local Storm = require(script.Parent.Storm)
 local Tempo = require(script.Parent.Tempo)
+local Quality = require(script.Parent.Quality)
 local Wind = require(script.Parent.Wind)
 type Set = Cine.Set
 local V, UPWARD = Vector3.new, Grand.UPWARD
@@ -476,14 +477,15 @@ Cine.add("Tempest", {
 			Fx.kick(0.5)
 			-- Small whirlwinds rise behind the two while the blow is held, circle in and become the storm.
 			local small = {}
-			for i = 1, 3 do
-				small[i] = Storm.rise(look, s.b - s.side * 12, 2.2, 11 + 2 * i, 0.35, nil, { rows = 5, stones = 1, thick = 0.42 })
+			-- Only where there is power to draw them thick enough to read as whirlwinds.
+			for i = 1, if Quality.at(3) then 2 else 0 do
+				small[i] = Storm.rise(look, s.b - s.side * 12, 2.2, 10 + 4 * i, 0.35, nil, { rows = 7, stones = 1, thick = 0.6, long = 1.3 })
 			end
 			s.bag.small = small
 			Tempo.run(0.52, function(k)
 				for i, w in small do
 					-- on the far side of the two from the lens, closing in at the end
-					local a = (i - 2) * 0.95 + k * 0.45 * (if i % 2 == 0 then -1 else 1)
+					local a = (i - 1.5) * 1.5 + k * 0.45 * (if i % 2 == 0 then -1 else 1)
 					local far = 13 - 3 * k - 5 * math.clamp((k - 0.72) / 0.28, 0, 1) ^ 2
 					w.move(s.b + (-s.side * math.cos(a) + s.dir * math.sin(a)) * far)
 				end
@@ -495,7 +497,7 @@ Cine.add("Tempest", {
 		{ 0.92, function(s: Set)
 			local look = s.bag.look
 			if s.bag.small then for _, w in s.bag.small do w.stop() end; s.bag.small = nil end
-			s.bag.storm = Storm.rise(look, s.b, 13, 30, nil, 8, { thick = 1.25, mist = true })
+			s.bag.storm = Storm.rise(look, s.b, 13, 30, nil, 8, { thick = 1.4, mist = true, long = 1.35 })
 			-- The carried body stays lit: inside the funnel it would be a dark shape against the sky.
 			local lit = Grand.holder(CFrame.new(s.to()))
 			local l = Instance.new("PointLight")
