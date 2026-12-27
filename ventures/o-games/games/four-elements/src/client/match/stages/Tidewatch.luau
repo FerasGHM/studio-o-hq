@@ -22,10 +22,10 @@ local function hours(): ({ Scene.Light }, { [number]: Scene.Light })
 	return {
 		{ clock = 12.7, bright = 2.2, expose = 0.02, ambient = rgb(130, 134, 138), outdoor = rgb(150, 156, 160), air = rgb(196, 236, 246), decay = rgb(120, 190, 214), haze = 1, density = 0.24, glare = 0.2, tint = rgb(255, 252, 244), sat = 0.14, contrast = 0.1 },
 		{ clock = 14.2, bright = 1.2, expose = 0.02, ambient = rgb(128, 138, 152), outdoor = rgb(140, 152, 168), air = rgb(150, 176, 194), decay = rgb(104, 132, 154), haze = 2.4, density = 0.42, glare = 0, tint = rgb(236, 246, 255), sat = 0.04, contrast = 0.08 },
-		{ clock = 17.35, bright = 2.1, expose = 0.05, ambient = rgb(138, 122, 116), outdoor = rgb(160, 144, 134), air = rgb(255, 208, 142), decay = rgb(226, 130, 90), haze = 1.6, density = 0.26, glare = 0.5, tint = rgb(255, 246, 230), sat = 0.14, contrast = 0.1 },
+		{ clock = 17.7, bright = 2, expose = 0.05, ambient = rgb(138, 122, 116), outdoor = rgb(160, 144, 134), air = rgb(255, 208, 142), decay = rgb(226, 130, 90), haze = 1.6, density = 0.26, glare = 0.5, tint = rgb(255, 246, 230), sat = 0.14, contrast = 0.1 },
 	}, {
 		[2] = { clock = 14.9, bright = 2.1, expose = 0.03, ambient = rgb(128, 134, 138), outdoor = rgb(146, 154, 158), air = rgb(206, 238, 240), decay = rgb(140, 196, 210), haze = 1, density = 0.22, glare = 0.3, tint = rgb(255, 250, 238), sat = 0.16, contrast = 0.1 },
-		[3] = { clock = 17.8, bright = 1.9, expose = 0.1, ambient = rgb(130, 126, 146), outdoor = rgb(150, 146, 168), air = rgb(238, 140, 132), decay = rgb(96, 92, 150), haze = 1.6, density = 0.26, glare = 0.3, tint = rgb(255, 244, 242), sat = 0.14, contrast = 0.1 },
+		[3] = { clock = 18.1, bright = 1.8, expose = 0.1, ambient = rgb(130, 126, 146), outdoor = rgb(150, 146, 168), air = rgb(238, 140, 132), decay = rgb(96, 92, 150), haze = 1.6, density = 0.26, glare = 0.3, tint = rgb(255, 244, 242), sat = 0.14, contrast = 0.1 },
 	}
 end
 local RAIN = 24 -- seconds the shower of round 2 lasts
