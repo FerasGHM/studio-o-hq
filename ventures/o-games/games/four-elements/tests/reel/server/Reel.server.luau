@@ -118,6 +118,11 @@ local function film(take)
 	local from = os.clock()
 	while not ready and os.clock() - from < 25 do task.wait() end
 	task.wait(SETTLE)
+	-- Step = true: each take waits until Go names it, so every take gets a recording of its own.
+	if workspace:GetAttribute("Step") then
+		print("REEL READY " .. take.id)
+		while workspace:GetAttribute("Go") ~= take.id do task.wait() end
+	end
 	line:FireClient(p, "roll", take.id, take.seconds)
 	task.wait(0.5)
 	now.live = true
@@ -138,6 +143,7 @@ local function film(take)
 		end
 	end
 	line:FireClient(p, "cut", take.id)
+	print("REEL DONE " .. take.id)
 	task.wait(1)
 	session, now.over, hero = nil, true, nil
 	now:clean()

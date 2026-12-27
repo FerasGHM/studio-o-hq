@@ -5,7 +5,7 @@ local process = require("@lune/process")
 local World = require("../match/roblox")
 local R = require("@lune/roblox")
 local only = process.args[1] or ""
-local w = World.new({ seed = 3, screen = R.Vector2.new(1080, 1920), studio = true })
+local w = World.new({ seed = 3, screen = R.Vector2.new(1920, 1080), studio = true })
 w.workspace:SetAttribute("Only", only)
 local lines = {}
 for _, side in { w.server, w.client } do side.env.print = function(...) table.insert(lines, table.concat({ ... }, " ")) end end

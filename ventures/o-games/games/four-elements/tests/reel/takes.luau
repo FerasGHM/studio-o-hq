@@ -1,6 +1,7 @@
 --!strict
 -- What is filmed. Each take is one fight or part of one; the fighters do what `plan` says through the same
 -- buttons a player has, and the rules decide what comes of it: nobody gets extra energy, health or damage.
+-- No take is longer than 27 s: Studio records 30 at most.
 -- A take begins like the middle of a match (full ultimate, some health gone), which any real match can reach.
 -- Steps of a plan:
 --   { "wait", s }          stands ready              { "go", d }      walks up to d studs
@@ -64,14 +65,14 @@ add({ id = "duel-earth-air", arena = "SkyhavenGarden", round = 3, seconds = 26, 
 
 -- Nobody tells these what to do: the game's strongest computer players.
 for i, x in { { "PlazaRing", FIRE, EARTH, WATER, AIR }, { "TidewatchPools", AIR, WATER, FIRE, EARTH }, { "StonereachQuarry", EARTH, FIRE, AIR, WATER } } :: { { any } } do
-	add({ id = "free-" .. i, arena = x[1], round = 3, seconds = 30, view = ({ "game", "side", "low" })[i], seed = 10 + i, ko = true, fighters = {
+	add({ id = "free-" .. i, arena = x[1], round = 3, seconds = 26, view = ({ "back", "side", "low" })[i], seed = 10 + i, ko = true, fighters = {
 		{ lead = x[2].lead, sets = { x[2], x[3] }, at = { -12, 0 }, ult = 60, plan = { { "brain", 8 } } },
 		{ lead = x[4].lead, sets = { x[4], x[5] }, at = { 12, 0 }, ult = 50, plan = { { "brain", 7 } } },
 	} })
 end
 
 -- Twelve at once.
-for i, view in { "game", "crane" } do
+for i, view in { "back", "crane" } do
 	local list: { Fighter } = {}
 	for n = 1, 12 do
 		local e = ({ "Fire", "Water", "Earth", "Air" })[(n - 1) % 4 + 1]
@@ -79,7 +80,7 @@ for i, view in { "game", "crane" } do
 		local a = n * 2.39996
 		table.insert(list, { lead = e, sets = { with(e, u) }, at = { math.cos(a) * (10 + n * 1.6), math.sin(a) * (10 + n * 1.6) }, ult = 40 + (n * 37) % 60, plan = { { "brain", 6 + n % 3 } } })
 	end
-	add({ id = "brawl-" .. view, arena = "TheCrossing", round = 1, seconds = 35, view = view, ring = true, seed = 20 + i, fighters = list })
+	add({ id = "brawl-" .. view, arena = "TheCrossing", round = 1, seconds = 26, view = view, ring = true, seed = 20 + i, fighters = list })
 end
 
 -- The places: two stand ready, the view goes slowly round them.

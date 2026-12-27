@@ -107,14 +107,27 @@ local function rootOf(id)
 end
 local WIDE = 1.42 -- how much taller an upright picture sees than the game's own
 local own, side = false, 1
+local rival, taken = 2, 0 -- in the brawl: the nearest opponent, kept for a while
 local eye, aim = nil, nil
 local function smooth(was, to, dt, rate) return if was then was:Lerp(to, 1 - math.exp(-dt * rate)) else to end
 RunService:BindToRenderStep("ReelView", Enum.RenderPriority.Camera.Value + 3, function(dt)
 	own = false
 	local a, b = rootOf(1), rootOf(2)
+	if info and a and info.mode == "brawl" then
+		if os.clock() - taken > 1.4 or not rootOf(rival) then
+			local near = 1e9
+			for id in info.fighters do
+				id = tonumber(id)
+				local o = id ~= 1 and rootOf(id)
+				local d = if o then (o.Position - a.Position).Magnitude else 1e9
+				if d < near then near, rival, taken = d, id, os.clock() end
+			end
+		end
+		b = rootOf(rival)
+	end
 	if not info or not a or not b then eye = nil; return end
 	local view = info.view
-	if view == "game" or Cine.active() or os.clock() < yieldTill then eye, aim = nil, nil; return end
+	if Cine.active() or os.clock() < yieldTill then eye, aim = nil, nil; return end
 	local cam = workspace.CurrentCamera
 	local floor = info.origin.Y
 	local p, q = a.Position, b.Position
@@ -129,6 +142,11 @@ RunService:BindToRenderStep("ReelView", Enum.RenderPriority.Camera.Value + 3, fu
 		to = p - dir * (6.4 + gap * 0.12) + right * 5 - UP * 0.6
 		look = p:Lerp(q, 0.62) + UP * 1.6
 		rate = 7
+	elseif view == "back" then -- higher, both and the place around them
+		local g = math.min(gap, 22)
+		to = p - dir * (8 + g * 0.35) + right * 4.2 + UP * (2.6 + g * 0.14)
+		look = p:Lerp(q, math.min(0.55, 12 / math.max(gap, 1))) + UP * 1
+		rate = 6
 	elseif view == "side" then
 		-- The side with more arena behind it, kept for the whole take so left stays left.
 		if not eye then side = if (mid + right * 20 - info.origin).Magnitude < (mid - right * 20 - info.origin).Magnitude then 1 else -1 end
@@ -158,9 +176,8 @@ RunService:BindToRenderStep("ReelView", Enum.RenderPriority.Camera.Value + 3, fu
 end)
 -- After the game has set its own (Fx, Camera + 5).
 RunService:BindToRenderStep("ReelLens", Enum.RenderPriority.Camera.Value + 6, function()
+	-- The lens angle counts from top to bottom, so the middle of a wide picture is the same as an upright one.
 	local cam = workspace.CurrentCamera
-	local v = cam.ViewportSize
-	if v.X >= v.Y then return end
 	cam.FieldOfView = math.clamp(math.deg(2 * math.atan(math.tan(math.rad(cam.FieldOfView) / 2) * (if own then 1.12 else WIDE))), 30, 100)
 end)
 
