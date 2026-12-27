@@ -5,7 +5,9 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Text = require(Shared.api.Text)
 local Economy = require(Shared.economy.Economy)
 local Profile = require(Shared.economy.Profile)
+local Pay = require(Shared.content.Pay)
 local Actions = require(script.Parent.Actions)
+local Config = require(script.Parent.Config)
 local Data = require(script.Parent.Data)
 local Saves = {}
 local SETTINGS = { music = "boolean", sound = "boolean", motion = "boolean", flashes = "boolean", standardLooks = "boolean", guided = "boolean", quality = "number", controls = "number" }
@@ -19,6 +21,8 @@ function Saves.start(inFight: (Player) -> boolean)
 	end)
 	Actions.on("choose", function(p, element, picks, ult)
 		local new = if Data.loaded(p) and not Data.get(p) then Profile.new(element, picks, ult) else nil
+		-- The prologue pays for the third skill; without the story the player starts with that much.
+		if new and not Config.on("story") then new.essence += Pay.story.prologue end
 		if new then Data.create(p, new) end
 		return Data.view(p)
 	end)

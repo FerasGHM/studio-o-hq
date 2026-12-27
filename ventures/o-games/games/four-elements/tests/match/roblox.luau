@@ -682,8 +682,16 @@ function World.new(options)
 					end
 					return load(n())
 				end
-				compiled[path] = compiled[path] or luau.compile(source[path], { optimizationLevel = 1, debugLevel = 1 })
-				local out = luau.load(compiled[path], { debugName = path, environment = e, injectGlobals = false })()
+				-- options.story: a release that has the story and the Guardian Fights switched on.
+				local on = options.story and path == "shared/content/Flags"
+				local key = if on then path .. " with the story" else path
+				if not compiled[key] then
+					local text, n = source[path], 1
+					if on then text, n = string.gsub(text, "story = false, guardian = false", "story = true, guardian = true") end
+					assert(n == 1, "the switches in content/Flags have moved")
+					compiled[key] = luau.compile(text, { optimizationLevel = 1, debugLevel = 1 })
+				end
+				local out = luau.load(compiled[key], { debugName = path, environment = e, injectGlobals = false })()
 				loaded[path] = if out == nil then true else out
 			end
 			return loaded[path]

@@ -32,7 +32,7 @@ do
 	end
 	for _, s in Skills.List do Economy.buy(p, "skill:" .. s.id, 0) end
 	for _, u in Skills.Ultimates do Economy.buy(p, "ult:" .. u.id, 0) end
-	C.that("a story player's whole game costs 49,050", before - p.essence == 49050, before - p.essence)
+	C.that("a story player's whole game costs 21,450", before - p.essence == 21450, before - p.essence)
 	local n = 0
 	for _ in p.skills do n += 1 end
 	C.that("and is everything", n == 20 and clean(p) and Economy.price(p, "skill:Quake") == nil, why(p))
@@ -43,16 +43,16 @@ end
 do
 	local p = Profile.new("Air") :: any
 	p.essence = 100000
-	C.that("second element 3,000 at once", Economy.price(p, "element:Fire") == 3000 and Economy.buy(p, "element:Fire", 7, { "Backdraft", "FlareBurst" }) and p.skills.Backdraft and not p.skills.EmberRush)
+	C.that("second element 2,500 at once", Economy.price(p, "element:Fire") == 2500 and Economy.buy(p, "element:Fire", 7, { "Backdraft", "FlareBurst" }) and p.skills.Backdraft and not p.skills.EmberRush)
 	C.that("third element needs 15 fights", select(2, Economy.price(p, "element:Water")) == "fights")
 	p.fights = 15
-	C.that("third element 6,000", Economy.price(p, "element:Water") == 6000 and Economy.buy(p, "element:Water", 8))
-	C.that("fourth needs 30 fights, 10,000", Economy.price(p, "element:Earth") == nil)
+	C.that("third element 4,000", Economy.price(p, "element:Water") == 4000 and Economy.buy(p, "element:Water", 8))
+	C.that("fourth needs 30 fights", Economy.price(p, "element:Earth") == nil)
 	p.fights = 30
-	C.that("fourth element 10,000", Economy.price(p, "element:Earth") == 10000)
+	C.that("fourth element 5,500", Economy.price(p, "element:Earth") == 5500)
 	Economy.buy(p, "slot:2", 9)
 	local e = p.essence
-	C.that("the story pays back what was bought", Economy.award(p, "element:Fire") == 3000 and Economy.award(p, "slot:2") == 5000 and p.essence == e + 8000 and Economy.award(p, "slot:2") == 0)
+	C.that("the story pays back what was bought", Economy.award(p, "element:Fire") == 2500 and Economy.award(p, "slot:2") == 3000 and p.essence == e + 5500 and Economy.award(p, "slot:2") == 0)
 	C.that("skills of an element not owned are refused", select(2, Economy.price(p, "skill:Pillar")) == "element" and not Economy.give(p, "skill:Pillar"))
 	C.that("a failed choice costs nothing", (function() local x = p.essence; local ok = Economy.buy(p, "element:Earth", 1, { "Quake", "Pillar" }); return not ok and p.essence == x and #p.elements == 3 end)())
 	C.that("the save stays valid", clean(p), why(p))
@@ -122,7 +122,7 @@ do
 
 	-- A whole story, in the player's own order
 	local s = Profile.new("Earth") :: any
-	s.essence = 3000 + 5000 + 6000
+	s.essence = 2500 + 3000 + 2000
 	Economy.buy(s, "element:Air", 0); Economy.buy(s, "slot:2", 0); Economy.buy(s, "ult:StormEye", 0)
 	local function go(id: string, kind: string?, picks: any?): any return Rewards.chapter(s, { id = id, kind = kind or "fight" }, { cleared = true, picks = picks }) end
 	C.that("only the prologue is open at first", table.concat(Temples.open(s), " ") == "Prologue" and go("Fire1").essence == 50 and not s.story.done.Fire1)
@@ -136,7 +136,7 @@ do
 	go("Air1")
 	C.that("a temple once begun is finished first", table.concat(Temples.open(s), " ") == "Air2" and s.essence == 300)
 	C.that("losing gives nothing", Rewards.chapter(s, { id = "Air2", kind = "fight" }, { cleared = false }).essence == 0 and not s.story.done.Air2)
-	C.that("the first Guardian pays back element, ultimate and second set", temple("Air").essence == 1500 + 14000 and s.essence == 1500 + 14000 + 6 * 300 + 2 * 600 + 50 and Economy.owns(s, "slot:2"), s.essence)
+	C.that("the first Guardian pays back element, ultimate and second set", temple("Air").essence == 1500 + 7500 and s.essence == 1500 + 7500 + 6 * 300 + 2 * 600 + 50 and Economy.owns(s, "slot:2"), s.essence)
 	C.that("beating it again pays only the replay", go("Air9", "guardian").essence == 50 and #s.story.temples == 1)
 	C.that("the second temple waits for 15 fights", table.concat(Temples.open(s), " ") == "Ash1")
 	s.fights = 15; go("Ash1", "midboss")

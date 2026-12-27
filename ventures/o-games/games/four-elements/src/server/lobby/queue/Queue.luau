@@ -21,6 +21,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Net = require(Shared.api.Net)
 local Arenas = require(Shared.content.Arenas)
+local Flags = require(Shared.content.Flags)
 local Modes = require(Shared.content.Modes)
 local Skills = require(Shared.content.Skills)
 local Profile = require(Shared.economy.Profile)
@@ -36,6 +37,7 @@ local Open = require(Server.common.Travel.Open)
 local Standing = require(Server.common.Travel.Standing)
 local Store = require(Server.common.Travel.Store)
 local Desk = require(script.Parent.Desk)
+local Parties = require(script.Parent.Parties)
 local Search = require(script.Parent.Search)
 local Queue = {}
 
@@ -43,6 +45,11 @@ local Queue = {}
 local rules = setmetatable({}, { __index = function(_, key) return Config.number("Modes.Queue." .. key, (Modes.Queue :: any)[key]) end }) :: any
 local modes = table.clone(Modes.ById) :: any
 modes.brawlBots, modes.brawlPadBots = Modes.Brawl.bots, Modes.Brawl.padBots
+
+-- Only a Guardian Fight has room for a fourth.
+local function size() Parties.MAX = if Config.on("guardian") then 4 else 3 end
+Flags.onChange(size)
+size()
 
 local desk = Desk.new({
 	now = function() return workspace:GetServerTimeNow() end,

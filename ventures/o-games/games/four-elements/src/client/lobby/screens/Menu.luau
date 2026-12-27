@@ -1,7 +1,8 @@
 --!strict
--- The menu: four big doors, how to play, and everything else one level deeper behind MORE.
+-- The menu: the big doors, how to play, and everything else one level deeper behind MORE.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Bus = require(Shared.api.Bus)
+local Flags = require(Shared.content.Flags)
 local Client = script.Parent.Parent.Parent
 local Icon = require(Client.common.Icon)
 local Save = require(Client.common.Save)
@@ -48,8 +49,8 @@ local function door(body: Instance, id: string, tint: Color3, x: number, y: numb
 end
 
 function Menu.draw(body: Frame)
-	door(body, "play", Panel.GO, 0, 0, 466, 172, say("door_play"))
-	door(body, "story", VIOLET, 482, 0, 466, 172, say("door_story"))
+	door(body, "play", Panel.GO, 0, 0, if Flags.modes.story then 466 else 948, 172, say("door_play"))
+	if Flags.modes.story then door(body, "story", VIOLET, 482, 0, 466, 172, say("door_story")) end
 	door(body, "sets", T.Fire, 0, 186, 466, 172, say("door_sets"), Sets.openMine)
 	door(body, "shop", Ui.GOLD, 482, 186, 466, 172, say("door_shop"))
 	door(body, "how", T.Air, 0, 372, 466, 104, say("door_how"), function() Menu.how() end)

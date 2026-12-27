@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Text = require(Shared.api.Text)
+local Flags = require(Shared.content.Flags)
 local Client = script.Parent.Parent
 local Sfx = require(Client.fx.Sfx)
 local Save = require(Client.common.Save)
@@ -44,9 +45,9 @@ function Lobby.start()
 	Market.start(Panel)
 	Emotes.start()
 	if not Save.data() then Choice.run() end
-	-- The prologue comes first. When it cannot open, the lobby does, and the mentor offers it there.
+	-- With the story on, the prologue comes first. When it cannot open, the lobby does, and the mentor offers it there.
 	local d = Save.data()
-	if not d.story.done.Prologue and d.fights == 0 and not Save.lost() then
+	if Flags.modes.story and not d.story.done.Prologue and d.fights == 0 and not Save.lost() then
 		World.veil(Text.get("lobby.toPrologue"))
 		if Save.call("chapter", "Prologue") == true then
 			local left = false

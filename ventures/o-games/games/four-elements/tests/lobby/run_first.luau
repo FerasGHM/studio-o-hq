@@ -4,7 +4,8 @@
 local C = require("../lib/check")
 local R = require("./roblox")
 local World = require("./world")
-local w = World.new(R, { touch = true })
+local STORY = { story = true, guardian = true }
+local w = World.new(R, { touch = true, modes = STORY })
 
 local tapped = 0
 local function read() w.pass(3) end -- a moment to look before every tap
@@ -63,7 +64,7 @@ local PROLOGUE = 120
 C.that("lobby reached in under 5 minutes, with the prologue", w.now + PROLOGUE < 300, string.format("%.0f s + %d s of prologue", w.now, PROLOGUE))
 
 -- Back from the prologue: the mentor leads to the third skill, which costs what the prologue paid.
-local w2 = World.new(R, { touch = true, save = function(p) p.story.done.Prologue = 1; p.essence = 150 end })
+local w2 = World.new(R, { touch = true, modes = STORY, save = function(p) p.story.done.Prologue = 1; p.essence = 150 end })
 w2.start()
 w2.pass(3)
 C.that("the mentor offers the guide first", w2.find("Speech") ~= nil and w2.find("Reply1").Text == "SHOW ME")
@@ -77,5 +78,19 @@ C.that("buying asks again", w2.save.essence == 150)
 w2.tap("Buy"); w2.pass(0.5)
 C.that("the third skill is bought and in the set", w2.save.essence == 0 and #w2.save.sets[1].skills == 3, w2.save.essence .. " left, " .. #w2.save.sets[1].skills .. " in the set")
 C.that("then the mentor points at PLAY", w2.find("Speech") ~= nil and w2.find("Reply1").Text == "PLAY")
+-- As released, without the story: straight from the choice to the lobby, the mentor and the third skill.
+local w3 = World.new(R, { touch = true })
+local choose = w3.answers.choose
+w3.answers.choose = function(...) local v = choose(...); w3.save.essence = 150; return if type(v) == "table" and v.data then w3.answers.hello() else v end -- as server/common/Saves gives it (tests/game/run_released.luau)
+w3.start(); w3.pass(2)
+w3.tap("Go_Water"); w3.pass(0.5); w3.tap("Choose"); w3.pass(0.5)
+w3.tap("Geyser"); w3.pass(4); w3.tap("TideShell"); w3.pass(4); w3.tap("Next"); w3.pass(0.5); w3.tap("Abyss"); w3.pass(6)
+w3.tap("Next")
+w3.pass(8)
+C.that("without the story: into the lobby, no prologue asked for", w3.called.chapter == nil and w3.world.showing == "lobby", tostring(w3.world.showing))
+C.that("without the story: the mentor offers the guide", w3.find("Reply1") ~= nil and w3.find("Reply1").Text == "SHOW ME")
+w3.tap("Reply2"); w3.pass(0.3); w3.tap("Reply1"); w3.pass(0.5); w3.tap("Buy"); w3.pass(0.2); w3.tap("Buy"); w3.pass(0.5)
+C.that("without the story: the third skill is bought", w3.save.essence == 0 and #w3.save.sets[1].skills == 3)
+C.that("without the story: no warnings", #w3.warnings == 0, w3.warnings[1])
 C.that("no warnings", #w2.warnings == 0 and #w.warnings == 0, w2.warnings[1] or w.warnings[1])
 C.done()

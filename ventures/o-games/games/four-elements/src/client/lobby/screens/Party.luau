@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local Save = require(script.Parent.Parent.Parent.common.Save)
 local Ui = require(script.Parent.Parent.Parent.common.Ui)
+local Flags = require(game:GetService("ReplicatedStorage").Shared.content.Flags)
 local Panel = require(script.Parent.Parent.Panel)
 local Party = {}
 local say = Panel.say
@@ -11,7 +12,7 @@ local asked: { [number]: number } = {}
 
 function Party.draw(body: Frame)
 	local me = Players.LocalPlayer
-	Panel.words(body, say("partySays"), 18, Ui.MUTE, { Size = UDim2.new(1, -220, 0, 48) })
+	Panel.words(body, say(if Flags.modes.guardian then "partySays" else "partyBattles"), 18, Ui.MUTE, { Size = UDim2.new(1, -220, 0, 48) })
 	if #Party.members > 0 then
 		local b = Panel.button(body, say("leaveParty"), Ui.PAPER, 200, 50, function() Save.call("party", "leave"); Panel.redraw() end, true)
 		b.AnchorPoint, b.Position = Vector2.new(1, 0), UDim2.fromScale(1, 0)
