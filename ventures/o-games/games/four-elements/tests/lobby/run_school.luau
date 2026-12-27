@@ -73,7 +73,7 @@ do
 	C.that("first visit: from the choice into the lobby, with the guide on offer", v.world.showing == "lobby" and v.called.chapter == nil and v.find("Reply1") ~= nil and v.find("Reply1").Text == "SHOW ME")
 	v.tap("Reply1"); v.pass(2)
 	-- Roblox shows its jump arrow again by itself, on top of STRIKE.
-	local jump = v.make("ImageButton", "JumpButton")
+	local jump = v.make("TextButton", "JumpButton")
 	local touch = v.make("ScreenGui", "TouchGui"); touch.Parent = v.gui
 	jump.Parent = touch; v.gui.DescendantAdded:Fire(jump); v.pass(0.1)
 	local first = jump.Visible
