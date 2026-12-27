@@ -56,6 +56,8 @@ def that(what, good, more=""):
 first = numbers.read_text()
 code, out = run()
 that("without --go nothing is created or written", code == 0 and not log and numbers.read_text() == first, out)
+code, out = run("--go", "--only=essence500")
+that("one item alone can be tried first", code == 0 and [m["name"] for m in store["developer-products"]] == ["500 Essence"] and not store["game-passes"] and "price 49, wanted 49" in out, out)
 trouble["fail"] = items[9]["name"]; trouble["busy"] = 1
 code, out = run("--go")
 that("a failure stops it, and what was created is kept", code != 0 and len(re.findall(r"= \d+,", numbers.read_text())) == 9, out)

@@ -2,7 +2,7 @@
 
 The list is `tools/products/list.json` (49 items: names, prices, texts, most important first) with a picture for each in `tools/products/icons/`. Both are made from the game by `tools/products/list.luau` and `icons.cjs`; make them again after a change of prices, names or limited items.
 
-`tools/products/create.py` creates them all and writes their numbers into `src/shared/content/Products.luau`. An item without a number is not shown in the public shop. **Nothing has been created yet; it needs Feras's go-ahead and a key made in Feras's account.** `python3 tests/shop/products.py` tries it against a pretend Roblox.
+`tools/products/create.py` creates them all and writes their numbers into `src/shared/content/Products.luau`. An item without a number is not shown in the public shop. Create one first (`--only=essence500`), look at it on the Creator Hub, then the rest. **Nothing has been created yet; it needs Feras's go-ahead and a key made in Feras's account.** `python3 tests/shop/products.py` tries it against a pretend Roblox.
 
 - The numbers belong to one experience, so use the one that will be public.
 - VIP is a pass, bought once; everything else is a developer product. Leave free trials off.

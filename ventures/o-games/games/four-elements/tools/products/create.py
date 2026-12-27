@@ -3,6 +3,8 @@
 
   python3 tools/products/create.py <experience number>         says what it would do, changes nothing
   python3 tools/products/create.py <experience number> --go    creates what is missing
+  python3 tools/products/create.py <experience number> --go --only=essence500    one item first, and shows it as
+                                                                 Roblox has it; check it before all the others
 
 Needs an API key from https://create.roblox.com/dashboard/credentials with "Developer Products" and "Game Passes",
 read and write, for that one experience. It is asked for without showing it, or read from ROBLOX_API_KEY; it is
@@ -75,6 +77,9 @@ def main():
         sys.exit(__doc__)
     universe, go = names[0], "--go" in sys.argv
     items = json.loads((HERE / "list.json").read_text())
+    only = next((a[7:] for a in sys.argv if a.startswith("--only=")), None)
+    if only and only not in [i["id"] for i in items]:
+        sys.exit(f"There is no item {only} in list.json")
     key = os.environ.get("ROBLOX_API_KEY") or getpass.getpass("Roblox API key (not shown): ").strip()
     have = {kind: existing(key, kind, universe) for kind in KINDS}
     numbers, made = {}, 0
@@ -84,6 +89,8 @@ def main():
         if old:
             numbers[i["id"]] = old[0]
             print(f"  is there  {i['name']}" + (f"   PRICE THERE IS {old[1]}, OURS {i['robux']}" if old[1] not in (None, i["robux"]) else ""))
+            continue
+        if only and i["id"] != only:
             continue
         if not go:
             print(f"  to create {i['name']}, {i['robux']} Robux, {i['kind']}")
@@ -96,6 +103,15 @@ def main():
         write(numbers)  # after each one, so that nothing is lost if the next fails
         print(f"  created   {i['name']}: {new[number]}")
         time.sleep(pause)
+    if go and only:
+        # Read back from Roblox: is it what we wanted?
+        i = next(i for i in items if i["id"] == only)
+        now = existing(key, i["kind"], universe).get(i["name"])
+        good = now is not None and now[0] == numbers.get(only) and now[1] in (None, i["robux"])
+        print(f"Roblox has {i['name']}: number {now and now[0]}, price {now and now[1]}, wanted {i['robux']}")
+        if not good:
+            sys.exit("That is not what was sent. Do not create the others.")
+        print("Look at its picture and text on the Creator Hub too. Then run it without --only.")
     if go:
         write(numbers)
         print(f"{made} created, {len(numbers)} of {len(items)} have a number in src/shared/content/Products.luau")
