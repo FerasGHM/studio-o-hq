@@ -43,6 +43,9 @@ do -- the ordinary case
 	C.that("the emote pack asks for five first", a.ask(p, "order", "emotes5").why == "picks" and a.ask(p, "order", "emotes5", five).ok)
 	w.buy(a, 1, OLD.emotes5, 199); w.run(5)
 	C.that("and delivers those five", w.saved(1).looks.owned.TeaBreak and w.saved(1).looks.owed == 0)
+	local function heard(): number local n = 0; for _, m in a.told do if m[1] == "emote" then n += 1 end end return n end
+	C.that("everyone hears of an emote that is owned", a.ask(p, "emote", "Flex") == true and heard() == 1)
+	C.that("not of one that is not, nor of another kind of look", a.ask(p, "emote", "ShadowBox") == false and a.ask(p, "emote", "Embers") == false and heard() == 1)
 	C.that("no errors", #w.errors == 0, w.errors[1])
 end
 

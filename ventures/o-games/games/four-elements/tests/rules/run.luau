@@ -88,31 +88,65 @@ do
 		end
 	end
 	check("no move misses an enemy right in front", #missed == 0, table.concat(missed, ", "))
-	local late, holes = 0, 0
-	for _, guard in { false, true } do
-		for gap = 1, 12 do
-			for x = 0, 3 do
-				local f, seen, run = stage(gap, H.one({ "Bulwark" }), nil, x)
-				local up = 0
-				for step = 1, 95 do
-					local before = #of(seen, "wall")
-					run({ skill = if step == 1 then 1 else nil, foe = { guard = guard } }, 1 / 60)
-					for n = before + 1, #of(seen, "wall") do
-						for _, c in seen.wall[n].cells do
-							up += 1
-							local cx, cz = f.arena:centre(c)
-							local o = f.fighters[2]
-							if math.abs(o.x - cx) < 3 and math.abs(o.z - cz) < 3 then table.insert(inside, gap) end
-						end
-						if n > 1 then late += 1 end
-					end
-				end
-				if up < 3 then holes += 1 end
+	-- Bulwark against somebody who does not move, from every side, with a body that has a width: a slab
+	-- that stands catches it, as in Roblox.
+	local function stopped(f: any, x: number, z: number): boolean
+		for i, c in f.arena.cells do
+			if c.wall > 0 then
+				local cx, cz = f.arena:centre(i)
+				if math.max(math.abs(x - cx) - 2.15, 0) ^ 2 + math.max(math.abs(z - cz) - 2.15, 0) ^ 2 < 1 then return true end
 			end
 		end
+		return false
 	end
-	check("a wall never rises inside somebody", #inside == 0 and late > 0, table.concat(inside, " "))
-	check("a wall shoves everybody clear and is whole, guarded or not", holes == 0, holes)
+	local tries, holes = 0, {}
+	for angle = 0, 345, 15 do
+		local ux, uz = math.cos(math.rad(angle)), math.sin(math.rad(angle))
+		for _, gap in { 2, 3, 4, 7, 10 } do for _, side in { -2, 0, 2 } do for _, at in { { 0, 0 }, { 2.4, 3.1 } } do for _, guard in { false, true } do
+			local f = H.world(H.rng(1))
+			f:add(1, { sets = H.one({ "Bulwark" }) }); f:add(2, { sets = H.basics("Air") })
+			local a, b = f.fighters[1], f.fighters[2]
+			a.x, a.z = at[1], at[2]
+			b.x, b.z = a.x + ux * gap - uz * side, a.z + uz * gap + ux * side
+			local whole = #f.arena:wallCells(a.x + ux * 7, a.z + uz * 7, ux, uz)
+			local vx, vy, vz, held, up = 0, 0, 0, 0, 0
+			for step = 1, 90 do
+				for _, e in f:step(1 / 60, { { moveX = 0, moveZ = 0, faceX = ux, faceZ = uz, skill = if step == 1 then 1 else nil }, { moveX = 0, moveZ = 0, faceX = -ux, faceZ = -uz, guard = guard } }) do
+					if e.type == "wall" then
+						up += #e.cells
+						if stopped(f, b.x, b.z) then table.insert(inside, angle) end
+					elseif e.type == "impulse" and e.id == 2 then
+						vx, vz, held = e.x, e.z, 0.22
+						if e.y ~= 0 then vy = e.y end
+					end
+				end
+				vy -= H.GRAVITY / 60
+				b.y = math.max(0, b.y + vy / 60)
+				b.grounded = b.y == 0
+				if b.grounded then vy = 0 end
+				if held > 0 or not b.grounded then
+					for _ = 1, 4 do
+						if not stopped(f, b.x + vx / 240, b.z) then b.x += vx / 240 end
+						if not stopped(f, b.x, b.z + vz / 240) then b.z += vz / 240 end
+					end
+				end
+				held -= 1 / 60
+			end
+			tries += 1
+			if up < whole then table.insert(holes, string.format("%d degrees, %d studs", angle, gap)) end
+		end end end end
+	end
+	check("a wall never rises inside somebody", #inside == 0, #inside)
+	check("a wall shoves everybody clear and is whole, from every side", #holes == 0, string.format("%d of %d with a gap %s", #holes, tries, holes[1] or ""))
+end
+
+-- A pull brings the enemy closer
+do
+	local _, seen, run = stage(9, H.one({ "TideWhip" }))
+	run({ skill = 1 }, 1)
+	local x = 0
+	for _, e in of(seen, "impulse") do if e.id == 2 then x = math.min(x, e.x) end end
+	check("Tide Whip pulls the enemy closer", x < -20, x)
 end
 
 -- Launch, chase, slam, edge splat and ultimate scenes

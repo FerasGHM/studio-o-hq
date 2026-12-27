@@ -9,6 +9,7 @@
 local Lead = {}
 Lead.HOLD = 0.22 -- as Push.HOLD
 Lead.PATIENCE = 0.8 -- a body that has not followed by then is not going to
+Lead.LATE = 0.5 -- the longest a push takes to reach a body another machine moves
 local LONGEST = 1 -- never away from the real body longer than this
 local EASE = 9 -- how quickly it lets go
 local FAR, HIGH, FALL = 20, 10, 196.2 -- most studs ahead, level and up; gravity
@@ -35,6 +36,12 @@ function Lead.off(l: Lead, body: Vector3, now: number): Vector3?
 	local first = l.first or body
 	l.first = first
 	if (body - first).Magnitude > 0.6 and not l.went then l.went, l.wentAt = true, now end
+	-- A body that walks off some other way is not following this push: it was held (a wall, a guard) or is
+	-- free again, and would otherwise be drawn standing still while it walks. (Before LATE it may still be
+	-- finishing what it did before the blow.)
+	local gone = (body - first) * Vector3.new(1, 0, 1)
+	local along = Vector3.new(l.v.X, 0, l.v.Z)
+	if not l.let and t > Lead.LATE and gone.Magnitude > 1.5 and gone:Dot(along) < 0.3 * gone.Magnitude * along.Magnitude then l.let = now end
 	local off = l.at + Lead.path(l, t) - body
 	if off.Magnitude > REACH * 1.5 then return nil end -- put somewhere else meanwhile
 	local flat = Vector3.new(off.X, 0, off.Z)

@@ -139,6 +139,11 @@ local function film(element, id, theme)
 	for _ = 1, 5 do
 		s.pass(0.12)
 		for _, p in w.workspace:GetDescendants() do
+			-- Wind is mostly ribbons: they show the theme as well as solid pieces do.
+			if p:IsA("Beam") and p.Color then
+				for _, x in p.Color.Keypoints do table.insert(colors, string.format("%.2f%.2f%.2f", x.Value.R, x.Value.G, x.Value.B)) end
+				continue
+			end
 			if not p:IsA("BasePart") or not p.Size or (p.Transparency or 0) >= 1 or p:IsDescendantOf(m) then continue end
 			local c = p.CFrame
 			table.insert(parts, string.format("%s %.2f %.2f %.2f at %.1f %.1f %.1f", p.ClassName, p.Size.X, p.Size.Y, p.Size.Z, c.X, c.Y, c.Z))
@@ -159,14 +164,14 @@ for _, e in ELEMENTS do
 			if string.match(l.place, ":(%w+)$") ~= e then continue end
 			local parts, colors, warnings = film(e, id, l.id)
 			if table.concat(parts, "\n") ~= table.concat(plain, "\n") then table.insert(reshaped, l.id .. "/" .. id) end
-			if colors == paint and #parts > 0 then table.insert(same, l.id .. "/" .. id) end
+			if colors == paint and paint ~= "" then table.insert(same, l.id .. "/" .. id) end
 			if #warnings > 0 then table.insert(wrong, l.id .. "/" .. id .. " " .. warnings[1]) end
 		end
 	end
 end
 C.that("without a theme nothing changes", #changed == 0, join(changed))
 C.that("a theme keeps every shape, size, place and moment", #reshaped == 0, join(reshaped))
-C.that("a theme can be seen on every move", #same <= 6, join(same))
+C.that("a theme can be seen on every move", #same == 0, join(same))
 C.that("and none of them fails", #wrong == 0, join(wrong))
 
 do -- names of sounds, and prices that keep their promise: only the 399 and the limited ones bring new sounds

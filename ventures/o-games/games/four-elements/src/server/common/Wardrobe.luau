@@ -45,6 +45,15 @@ function Wardrobe.start()
 		if d and not Market.bought(d, "Salute") and inGroup(p) and Data.get(p) then Data.change(p, Market.group) end
 		return Data.view(p)
 	end)
+	-- Everyone sees an emote, so the server checks that it is owned. In the lobby, and beside the results of a
+	-- battle; during one, every client ignores it (client/looks/Looks).
+	Actions.on("emote", function(p, id)
+		local d = Data.get(p)
+		local l = Looks.ById[id]
+		if not d or not l or l.place ~= "emote" or not Market.owns(d, id) then return false end
+		Net.Lobby:FireAllClients("emote", { userId = p.UserId, id = id })
+		return true
+	end)
 	Data.onChange(show)
 	local function join(p: Player)
 		for other in shown do

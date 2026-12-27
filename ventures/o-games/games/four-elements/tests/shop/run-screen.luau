@@ -98,7 +98,7 @@ local function has(s: string): boolean
 	for _, o in window():GetDescendants() do if (o:IsA("TextLabel") or o:IsA("TextButton")) and string.find(o.Text, s, 1, true) then return true end end
 	return false
 end
-local ROBUX = utf8.char(0xE002) .. " "
+local ROBUX = " Robux"
 
 Panel.start()
 Screen.start(Panel)
@@ -109,7 +109,7 @@ C.that("before anything is on sale the shop says so", Panel.now() == "shop" and 
 for n, i in Rules.Items do i.product = 1000 + n end
 shop()
 C.that("only what is drawn is on show", find("Item_essence500") ~= nil and not find("Tab_trail") and not find("Tab_vip"))
-C.that("prices are the ones Roblox gives", find("Item_essence500").Go.Text == ROBUX .. "1,002", find("Item_essence500").Go.Text)
+C.that("prices are the ones Roblox gives", find("Item_essence500").Go.Text == "1,002" .. ROBUX, find("Item_essence500").Go.Text)
 buy("essence500")
 C.that("a pack asks for itself", asked[#asked][1] == "order" and asked[#asked][2] == "essence500")
 
@@ -173,18 +173,54 @@ table.remove(save.looks.emotes, 1)
 Bus.fire("profile", save); press("Wheel_Bow")
 C.that("then there is room", #asked[#asked][2] == 4 and asked[#asked][2][4] == "Bow")
 
--- The private test version: everything can be worn, nothing counts as bought.
-for _, i in Rules.Items do if i.look then i.product = 0 end end
+-- The private test version: the whole shop with its prices, every look can be worn, nothing can be bought.
+for _, i in Rules.Items do i.product = 0 end
+;(Looks :: any).LIMITED_UNTIL = 0
 save.receipts = nil
 shop("theme")
-local hidden = not find("Item_KoiStream")
-save.tester = { on = true, sets = {} }
+C.that("elsewhere nothing without a product is on show", has("Nothing is on sale"))
+save.looks.owned, save.looks.worn, save.looks.owed = {}, {}, 0
+save.tester = { on = false, sets = {} } -- as the server sends it before ALL POWERS is pressed
+local seen: { [string]: boolean } = {}
+local gone, wrongPrice, silent = {}, {}, {}
+calls = #asked
+for _, t in { "essence", "vip", "limited", "theme", "finisher", "pose", "emote", "trail" } do
+	shop(t)
+	if not find("Tab_" .. t) then table.insert(gone, t) end
+	for _, i in Rules.Items do
+		local card = find("Item_" .. i.id)
+		if not card then continue end
+		seen[i.id] = true
+		if card.Go.Text ~= i.robux .. ROBUX then table.insert(wrongPrice, i.id .. " " .. card.Go.Text) end
+		if card.Go.BackgroundColor3 == Ui.GOLD then table.insert(wrongPrice, i.id .. " looks like Essence") end
+		if i.id == "emotes5" then continue end
+		buy(i.id)
+		if not has("no Robux were used") then table.insert(silent, i.id) end
+		shop(t)
+	end
+end
+for _, i in Rules.Items do if not seen[i.id] then table.insert(gone, i.id) end end
+C.that("testers see the whole shop", #gone == 0, table.concat(gone, " "))
+C.that("with the planned price on everything", #wrongPrice == 0, table.concat(wrongPrice, " "))
+C.that("a price says kindly that nothing can be bought, and the server is not asked", #silent == 0 and #asked == calls, table.concat(silent, " "))
+shop("emote"); buy("emotes5")
+for _, id in { "Bow", "Flex", "Spin", "Meditate", "TeaBreak" } do if find("Pick_" .. id) then press("Pick_" .. id) end end
+for _, id in { "ShadowBox", "KiteSpin", "Stretch", "ThumbsUp", "RockBalance" } do if string.find(find("TakePack").Text, "5 of 5", 1, true) then break end; if find("Pick_" .. id) then press("Pick_" .. id) end end
+press("TakePack")
+C.that("the emote pack too, after choosing five", has("no Robux were used") and #asked == calls)
 shop("theme")
-C.that("testers see every look, others only what is on sale", hidden and find("Item_KoiStream") ~= nil and find("Item_KoiStream").Go.Text == "Wear")
+C.that("beside the price a look can be worn from the start", has("free to try and wear") and find("Item_KoiStream").Wear.Text == "Wear")
+clicks[find("Item_KoiStream").Wear](); settle()
+C.that("which asks the server", asked[#asked][1] == "wear" and asked[#asked][3] == "KoiStream")
+clicks[find("Item_KoiStream").Try](); settle()
+local worn_, does, price = tried.act(tried.items[tried.at])
+C.that("the try-on stage has both as well", worn_ == "Wear" and does ~= nil and price == "249" .. ROBUX, price)
+tried.done(); settle()
 C.that("and still have bought nothing", not Rules.bought(save, "KoiStream") and #Rules.missing(save) > 5)
 save.receipts = {}
 C.that("on a server that is not a test one they own nothing", not Rules.owns(save, "KoiStream"))
 save.tester, save.receipts = nil, nil
+for n, i in Rules.Items do i.product = 1000 + n end
 shop("essence")
 
 onShop("granted", { item = "Sunbeam", number = 12 })

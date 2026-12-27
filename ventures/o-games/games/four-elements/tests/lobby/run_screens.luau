@@ -119,6 +119,17 @@ w5.tap("TestOff"); w5.pass(0.2)
 C.that("back to the own sets", Free.same(Free.kit(w5.save), ownKit) and w5.load("client/lobby/Panel").now() == nil)
 w5.tap("Powers"); w5.pass(0.2)
 C.that("the free sets are remembered", Free.kit(w5.save).sets[2].ult == "Tempest")
+if w5.load("client/lobby/Panel").now() then w5.load("client/lobby/Panel").close() end
+w5.pass(0.3)
+C.that("start over stands under it, only here", w5.seen(w5.find("StartOver")) and not w.find("StartOver").Visible)
+w5.tap("StartOver"); w5.pass(0.2); w5.tap("StartOver"); w5.pass(0.2)
+C.that("one tap or a quick double tap only asks", w5.startedOver == nil and w5.find("StartOver").Text == "ERASE ALL? TAP AGAIN")
+w5.pass(6)
+C.that("the question goes away by itself", w5.find("StartOver").Text == "START OVER")
+w5.tap("StartOver"); w5.pass(6); w5.tap("StartOver"); w5.pass(1)
+C.that("a late tap asks again", w5.startedOver == nil)
+w5.tap("StartOver"); w5.pass(0.2)
+C.that("the second tap does it, once", w5.startedOver == 1)
 C.that("no warnings from the test version", #w5.warnings == 0, w5.warnings[1])
 
 -- What the queue says is on the screen, and can be left.

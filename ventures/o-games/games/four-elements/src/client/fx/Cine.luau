@@ -30,6 +30,7 @@ export type Scene = {
 	caster: { { any } }, victim: { { any } }, -- { time, clip, startup, active, recovery, hold? }
 	rise: { { number } }, lift: { { number } }, -- { time, height } for caster and victim
 	acts: { { any } }, -- { time, function(set) }
+	stills: { { t: number, high: number, far: number } }?, -- "reduced motion" for a scene too tall for one picture: cuts between still ones, each `far` back and looking `high` above the floor
 	path: ((who: string, t: number, s: Set) -> Vector3)?, -- "caster" or "victim": drawn away from where the rules hold them; replaces rise and lift
 	stop: ((s: Set) -> ())?,
 	beat: ((s: Set, n: number, of: number) -> ())?, -- each blow the server deals
@@ -105,11 +106,12 @@ function Cine.open(time: number)
 end
 -- One white picture on the greatest blow of a scene; never more than one a second.
 local whitened = 0
-function Cine.white()
+-- `soft`: how see-through the white is (0.08 unless given).
+function Cine.white(soft: number?)
 	if not bars or Tempo.quiet() or os.clock() - whitened < 1 then return end
 	whitened = os.clock()
 	local f = Instance.new("Frame")
-	f.BorderSizePixel, f.BackgroundColor3, f.Size, f.BackgroundTransparency, f.ZIndex = 0, Color3.new(1, 1, 1), UDim2.fromScale(1, 1), if Quality.calm then 0.6 else 0.08, 5
+	f.BorderSizePixel, f.BackgroundColor3, f.Size, f.BackgroundTransparency, f.ZIndex = 0, Color3.new(1, 1, 1), UDim2.fromScale(1, 1), if Quality.calm then 0.6 else soft or 0.08, 5
 	f.Parent = bars
 	task.delay(0.034, function()
 		local t = TweenService:Create(f, TweenInfo.new(0.16), { BackgroundTransparency = 1 })
@@ -224,6 +226,12 @@ function Cine.play(id: string, fighters: { any }, victimId: number, fromId: numb
 		Director.play(function()
 			if still then
 				local mid = (a + b) / 2
+				if scene.stills then
+					local pic = scene.stills[1]
+					for _, x in scene.stills do if s >= x.t then pic = x end end
+					local at = mid + Vector3.new(0, pic.high, 0)
+					return at + side * pic.far - dir * pic.far * 0.25, at
+				end
 				return mid + side * far - dir * far * 0.25 + Vector3.new(0, 3 + high * 0.3, 0), mid + Vector3.new(0, 2 + high * 0.5, 0)
 			end
 			local shot, till = scene.shots[1], scene.length

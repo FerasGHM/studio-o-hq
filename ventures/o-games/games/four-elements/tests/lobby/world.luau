@@ -65,6 +65,7 @@ function World.new(R, o)
 		buy = function(item, picks) Economy.buy(w.save, item, 1000, picks); return view() end,
 		setSave = function(slot, set) Economy.saveSet(w.save, slot, set); return view() end,
 		test = function(on) Profile.test(w.save, on); return view() end,
+		startOver = function() w.startedOver = (w.startedOver or 0) + 1; return true end,
 		testSave = function(slot, set) Profile.testSave(w.save, slot, set); return view() end,
 		setting = function(k, v) w.save.settings[k] = v; return true end,
 		claim = function(e, two) if not Picks.claim(w.save, e, two) then return false end w.remotes.Profile.OnClientEvent:Fire(view()) return true end, -- as the server does: true, and the save by itself

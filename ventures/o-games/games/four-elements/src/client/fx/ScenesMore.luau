@@ -411,7 +411,7 @@ local function part(t: number, a: number, b: number): number return math.clamp((
 local function smooth(k: number): number return k * k * (3 - 2 * k) end
 local HIGH = 21
 Cine.add("Tempest", {
-	length = 2.5, beats = { 0.4, 0.8, 1.2, 1.6, 2.2 }, stand = 27,
+	length = 2.5, beats = { 0.4, 0.8, 1.2, 1.6, 2.2 }, stand = 30,
 	rise = { { 0, 0 }, { 2.5, 0 } }, lift = { { 0, 0 }, { 1.7, HIGH }, { 2.2, 0 }, { 2.5, 0 } },
 	path = function(who, t, s)
 		local reach = (s.b - s.a) * V(1, 0, 1)
@@ -448,7 +448,7 @@ Cine.add("Tempest", {
 		end },
 		{ t = 1.36, cam = function(k, s) -- round with the body in the wind
 			local a = 0.5 + 1.5 * k
-			return s.b + (s.side * math.cos(a) + s.dir * math.sin(a)) * (19 - 4 * k) + V(0, s.to().Y - s.b.Y - 5 + 4 * k, 0), s.to(), 4, 9 - 14 * k
+			return s.b + (s.side * math.cos(a) + s.dir * math.sin(a)) * (22 - 4 * k) + V(0, s.to().Y - s.b.Y - 5 + 4 * k, 0), s.to(), 4, 9 - 14 * k
 		end },
 		{ t = 1.95, cam = function(k, s) -- down with them
 			return s.b + s.side * 8 - s.dir * 5 + V(0, math.max(3, s.to().Y - s.b.Y + 6), 0), s.to() - V(0, 5, 0), 14, -8
@@ -474,10 +474,37 @@ Cine.add("Tempest", {
 			Scars.crack(CFrame.lookAt(s.b, s.b + s.dir), 4, 4, 360)
 			Sfx.play(look.sound.inhale, at, 0.7) -- the world draws breath while the blow is held
 			Fx.kick(0.5)
+			-- Small whirlwinds rise behind the two while the blow is held, circle in and become the storm.
+			local small = {}
+			for i = 1, 3 do
+				small[i] = Storm.rise(look, s.b - s.side * 12, 2.2, 11 + 2 * i, 0.35, nil, { rows = 5, stones = 1, thick = 0.42 })
+			end
+			s.bag.small = small
+			Tempo.run(0.52, function(k)
+				for i, w in small do
+					-- on the far side of the two from the lens, closing in at the end
+					local a = (i - 2) * 0.95 + k * 0.45 * (if i % 2 == 0 then -1 else 1)
+					local far = 13 - 3 * k - 5 * math.clamp((k - 0.72) / 0.28, 0, 1) ^ 2
+					w.move(s.b + (-s.side * math.cos(a) + s.dir * math.sin(a)) * far)
+				end
+			end, function()
+				for _, w in small do w.stop() end
+				s.bag.small = nil
+			end)
 		end },
 		{ 0.92, function(s: Set)
 			local look = s.bag.look
-			s.bag.storm = Storm.rise(look, s.b, 11, 27)
+			if s.bag.small then for _, w in s.bag.small do w.stop() end; s.bag.small = nil end
+			s.bag.storm = Storm.rise(look, s.b, 13, 30, nil, 8, { thick = 1.25, mist = true })
+			-- The carried body stays lit: inside the funnel it would be a dark shape against the sky.
+			local lit = Grand.holder(CFrame.new(s.to()))
+			local l = Instance.new("PointLight")
+			l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = look.soft:Lerp(Color3.new(1, 1, 1), 0.6), 18, 0, false, lit
+			Tempo.run(1.4, function(k)
+				local on = s.to()
+				lit.Position = on + (workspace.CurrentCamera.CFrame.Position - on).Unit * 4.5 + V(0, 2, 0)
+				l.Brightness = 1.5 * math.min(1, k * 6) * math.min(1, (1 - k) * 8)
+			end, function() lit:Destroy() end)
 			Wind.gust(s.dir, 70, 1.4)
 			for i = 1, 6 do Wind.dust(look, CFrame.lookAt(s.b + V(0, 0.6, 0), s.b + V(math.cos(i), 0.15, math.sin(i))), 3, 4, 60, 20, 0.9, 0.1) end
 			for i = 1, 4 do local a = CFrame.new(s.b) * CFrame.Angles(0, i * 1.6, 0); Scars.slab((a * CFrame.new(0, 0, -4)).Position, a.LookVector, 2.8, 0.7) end
@@ -489,15 +516,18 @@ Cine.add("Tempest", {
 		end },
 		{ 2.2, function(s: Set)
 			local look = s.bag.look
-			Cine.white()
+			Cine.white(0.5)
 			if s.bag.storm then s.bag.storm.burst(); s.bag.storm = nil end
 			Wind.star(look, s.b + V(0, 2, 0), 15, 0.12)
-			Storm.wake(look, s.b, s.dir, 11)
+			Storm.wake(look, s.b, s.dir, 13, 1.25)
 			Wind.gust(s.dir, 120, 1.8)
 			Sfx.play("EarthUlt", s.b, 0.9); Sfx.play(look.sound.crack, s.b, 0.8); Sfx.play(look.sound.rush, s.b, 0.8); Fx.kick(1.7)
 		end },
 	},
-	stop = function(s) if s.bag.storm then s.bag.storm.stop(); s.bag.storm = nil end end,
+	stop = function(s)
+		if s.bag.storm then s.bag.storm.stop(); s.bag.storm = nil end
+		if s.bag.small then for _, w in s.bag.small do w.stop() end; s.bag.small = nil end
+	end,
 	beat = function(s, n, of)
 		if n ~= 3 and n ~= 4 then return end
 		-- Struck by the wind itself on the way up.

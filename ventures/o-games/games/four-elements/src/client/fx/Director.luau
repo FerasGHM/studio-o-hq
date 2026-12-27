@@ -9,11 +9,16 @@ local Director = { fov = 0, roll = 0, reach = 74 } -- reach: how far from the ar
 export type Stage = { me: Vector3, foe: Vector3, dir: Vector3, side: Vector3, gap: number, origin: Vector3 }
 -- Returns camera position, look-at point, extra field of view, roll in degrees.
 export type Path = (k: number, s: Stage) -> (Vector3, Vector3, number?, number?)
-type Shot = { path: Path, time: number, t: number, fade: number, back: number, rank: number }
+type Shot = { path: Path, time: number, t: number, fade: number, back: number, rank: number, axis: Vector3?, flip: boolean?, at: Vector3?, look: Vector3? }
 local shot: Shot? = nil
 -- A shot that takes over from another, or from one on its way home, starts from the picture on
 -- screen and crosses to its own over CROSS seconds. Shots that fade in at once are cuts and stay cuts.
 local CROSS, GAP = 0.2, 0.45
+-- Only an ultimate may cut to another side. The shot of an ordinary move stays on the side of the two
+-- where the view stands, turns it at most TURN degrees away and glides there and back; and they
+-- keep a REST between them, so the fight is seen from one place most of the time.
+local ORDINARY, TURN, REST = 5, 38, 1.4
+local ended = -10 -- when the last shot of an ordinary move began to go home
 local shown: CFrame? = nil -- what was on screen last
 local crossFrom: CFrame?, crossT = nil, 0
 local began = -10 -- when the last shot started
@@ -23,18 +28,58 @@ local lastFov, lastRoll = 0, 0
 local UP = Vector3.yAxis
 
 local function ease(k: number): number return k * k * (3 - 2 * k) end
+-- When you are the one who is hit, the close-up is your own: the view pushes in from where it stands,
+-- stays on your body (the duel view follows it) and does not turn to the attacker's angle.
+local struckUntil = -10
+function Director.struck(time: number) struckUntil = os.clock() + time end
+local function own(time: number): Path
+	return function(k, s)
+		local base = (s :: any).base :: CFrame
+		local t = k * time
+		local a = math.min(1, t / 0.1) * (1 - ease(math.clamp((k - 0.55) / 0.45, 0, 1)))
+		local at = base.Position + base.LookVector * (3.4 * a)
+		return at, at + base.LookVector * 30, -8 * a, 2.5 * a
+	end
+end
 function Director.play(path: Path, time: number, rank: number, fade: number?, back: number?, always: boolean?)
 	if (Quality.calm and not always) or Tempo.quiet() then return end
 	if shot and shot.rank > rank then return end
 	-- The small shots of ordinary blows keep a breath between them; a stronger shot may always take over.
 	local now = os.clock()
 	if rank <= 4 and now - began < GAP and not (shot and rank > shot.rank) then return end
+	if rank <= ORDINARY then
+		if not shot and now - ended < REST then return end
+		fade, back = math.max(fade or 0.12, 0.16), math.max(back or 0.26, 0.4)
+		if now < struckUntil then path = own(time) end
+	end
 	began = now
 	if weight > 0.02 and shown and (fade or 0.12) > 0.05 then crossFrom, crossT = shown, 0 end
 	shot = { path = path, time = time, t = 0, fade = fade or 0.12, back = back or 0.26, rank = rank }
 end
 function Director.stop() if shot then shot.t = math.max(shot.t, shot.time) end end
 function Director.busy(): boolean return shot ~= nil end
+
+-- The same shot, from the side of the two where the view already stands and not far round from it.
+-- Which side that is gets settled with the first picture: two who pass each other do not flip it.
+function Director.near(now: Shot, base: CFrame, s: Stage, at: Vector3, look: Vector3, roll: number): (Vector3, Vector3, number)
+	local axis = now.axis or s.side
+	if not now.axis then now.axis, now.flip = axis, (at - s.me):Dot(axis) * (base.Position - s.me):Dot(axis) < 0 end
+	if now.flip then
+		local mid = (s.me + s.foe) / 2
+		at -= axis * 2 * (at - mid):Dot(axis)
+		look -= axis * 2 * (look - mid):Dot(axis)
+		roll = -roll
+	end
+	local flat = Vector3.new(1, 0, 1)
+	local want, is = (at - look) * flat, (base.Position - look) * flat
+	if want.Magnitude < 0.1 or is.Magnitude < 0.1 then return at, look, roll end
+	local angle = math.atan2(is:Cross(want).Y, is:Dot(want))
+	local most = math.rad(TURN)
+	if math.abs(angle) > most then
+		at = look + CFrame.fromAxisAngle(UP, math.sign(angle) * most - angle):VectorToWorldSpace(at - look)
+	end
+	return at, look, roll
+end
 
 -- Called once a frame with the duel camera's own answer.
 function Director.frame(base: CFrame, s: Stage, dt: number): CFrame
@@ -44,6 +89,13 @@ function Director.frame(base: CFrame, s: Stage, dt: number): CFrame
 		now.t += dt
 		local k = math.min(1, now.t / now.time)
 		local at, look, fov, roll = now.path(k, s)
+		if now.rank <= ORDINARY then
+			at, look, roll = Director.near(now, base, s, at, look, roll or 0)
+			-- It glides from one framing to the next instead of cutting.
+			local e = 1 - math.exp(-dt * 13)
+			if now.at and now.look then at, look = now.at:Lerp(at, e), now.look:Lerp(look, e) end
+			now.at, now.look = at, look
+		end
 		-- Stay inside the arena and above the floor.
 		local flat = (at - s.origin) * Vector3.new(1, 0, 1)
 		if flat.Magnitude > Director.reach then at = s.origin + flat.Unit * Director.reach + Vector3.new(0, at.Y - s.origin.Y, 0) end
@@ -52,6 +104,7 @@ function Director.frame(base: CFrame, s: Stage, dt: number): CFrame
 		last, lastFov, lastRoll = CFrame.lookAt(at, look), fov or 0, roll or 0
 		if now.t >= now.time then
 			weight = math.max(0, weight - dt / now.back)
+			if now.rank <= ORDINARY then ended = os.clock() end
 			if weight <= 0 then shot = nil end
 		else
 			weight = math.min(1, weight + dt / now.fade)
@@ -214,7 +267,7 @@ end
 -- On the blow, then after the body it threw, then easing back.
 function Director.thrown(by: Model, to: Model, dir: Vector3, hold: number)
 	local side = dir:Cross(UP)
-	local time = hold + 1.05
+	local time = hold + 1.2
 	Director.play(function(k)
 		local t, a, b = k * time, Anim.where(by), Anim.where(to)
 		if t < hold then
@@ -222,10 +275,12 @@ function Director.thrown(by: Model, to: Model, dir: Vector3, hold: number)
 			return mid + side * (6.4 - 5 * t) - dir * 2.6 + UP * -0.9, mid + UP * 0.3, -9, -6
 		end
 		-- Slides alongside at half the body's pace, so it is seen to outrun the lens.
-		local q = out(math.min(1, (t - hold) / 0.75))
+		-- It stays close for the release and only then lets the body outrun it.
+		local q = out(math.clamp((t - hold - 0.16) / 0.75, 0, 1))
 		local far = math.max(0, (b - a):Dot(dir))
-		local at = a + dir * (far * 0.42 * q - 3.4) + side * (7 + 4.5 * q) + UP * (-0.8 + 2.4 * q)
-		return at, a:Lerp(b, 0.62 + 0.2 * (1 - q)) + UP * 0.2, 14 * (1 - q), 5 * (1 - q)
+		local at = a + dir * (far * 0.42 * q - 3.4) + side * (5.2 + 5.3 * q) + UP * (-0.8 + 2.4 * q)
+		-- Still narrow at the release; it widens as the body leaves and comes home after.
+		return at, a:Lerp(b, 0.62 + 0.2 * (1 - q)) + UP * 0.2, -8 * (1 - q) + 11 * math.sin(q * math.pi), 5 * (1 - q)
 	end, time, 5, 0.03, 0.4)
 end
 return Director

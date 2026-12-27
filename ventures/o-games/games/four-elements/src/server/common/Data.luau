@@ -82,7 +82,7 @@ function Data.load(p: Player)
 		-- A save that cannot be understood is left exactly as it is, and this visit is not kept.
 		local good, saved = pcall(function() return Profile.migrate(Profile.copy(session.Data)) end)
 		if not good then warn("save of", p.UserId, "cannot be read:", saved) end
-		if good and not saved and not RunService:IsStudio() then
+		if good and not saved and not session.Data.fresh and not RunService:IsStudio() then
 			local old, read = oldSave(p)
 			good, saved = read, nil
 			if read then
@@ -137,6 +137,15 @@ function Data.create(p: Player, new: Types.Profile): boolean
 	end
 	Data.changed(p)
 	Data.saveSoon(p)
+	return true
+end
+-- The private test version: this player's save becomes that of someone who has never played. False when that
+-- cannot be done. `fresh` keeps the save of the first test version (progress_v1) from coming back.
+function Data.startOver(p: Player): boolean
+	local slot = cache[p]
+	if not Testing.open or not slot or not slot.safe or not slot.data or not slot.session or not slot.session:IsActive() then return false end
+	slot.data = nil
+	slot.session.Data = { visit = slot.session.Data.visit, fresh = true }
 	return true
 end
 -- The one way to change a save: Data.change(player, function(save) ... end). `fn` must not yield.

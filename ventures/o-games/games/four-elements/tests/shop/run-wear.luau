@@ -11,8 +11,8 @@ local function place(names, settings)
 	local s = Stand.new()
 	local w = s.w
 	w.warnings = {}
-	local save = { settings = settings or {}, elements = { "Water" }, looks = { worn = {}, owned = {}, emotes = {}, numbers = {} }, passes = {} }
-	w.fake["client/common/Save"] = { data = function() return save end, call = function() return false end }
+	local save = { settings = settings or {}, elements = { "Water" }, looks = { worn = {}, owned = { Flex = true }, emotes = { "Wave", "Flex", "Sit" }, numbers = {} }, passes = {} }
+	w.fake["client/common/Save"] = { data = function() return save end, call = function(...) s.asked = { ... } return true end }
 	local Players = w.game:GetService("Players")
 	local people = {}
 	for i, name in names do
@@ -105,11 +105,43 @@ do
 	local seen = cam.CFrame:PointToObjectSpace(ann.HumanoidRootPart.Position)
 	C.that("the winner poses beside the results", w.load("client/looks/Play").now(ann) and seen.Z < -8 and seen.X < -4, tostring(seen))
 	C.that("with aura and title", #Props:GetChildren() > 0 and ann.Head:FindFirstChild("Tag") ~= nil)
+	-- Emotes beside the results.
+	local Play, lobby = w.load("client/looks/Play"), w.remotes.Lobby.OnClientEvent
+	local function inView(m) local p = cam.CFrame:PointToObjectSpace(m.HumanoidRootPart.Position); return p.Z < -8 and p.Z > -15 and p.X < -4 and p.X > -12 end
+	local bar = results:FindFirstChild("Emotes")
+	C.that("the wheel's emotes stand beside the results, without sitting down", bar ~= nil and bar.List:FindFirstChild("Emote_Flex") ~= nil and bar.List:FindFirstChild("Emote_Wave") ~= nil and not bar.List:FindFirstChild("Emote_Sit"))
+	bar.Open.Activated:Fire()
+	bar.List.Emote_Flex.Activated:Fire()
+	C.that("one tap asks the server, and closes the list", s.asked[1] == "emote" and s.asked[2] == "Flex" and not bar.List.Visible)
+	lobby:Fire("emote", { userId = 2, id = "Flex" })
+	s.pass(0.5)
+	C.that("the loser's body comes back for an emote and takes the stage", ben.Head.LocalTransparencyModifier == 0 and Play.now(ben) and not Play.now(ann) and inView(ben))
+	s.pass(4.5)
+	C.that("then the winner stands there again", Play.now(ann) and not Play.now(ben) and inView(ann))
+	local played
+	local animator = ann.Humanoid:FindFirstChildOfClass("Animator") or w.make("Animator")
+	animator.Parent = ann.Humanoid
+	animator.LoadAnimation = function(_, a) return { Play = function() played = a.AnimationId end, Stop = function() end } end
+	lobby:Fire("emote", { userId = 1, id = "Wave" })
+	s.pass(0.5)
+	C.that("the free ones are Roblox's own", played == "rbxassetid://507770239" and inView(ann) and not Play.now(ann), tostring(played))
+	lobby:Fire("emote", { userId = 3, id = "Spin" })
+	s.pass(0.5)
+	p[3].Character.Parent = nil
+	s.pass(0.5)
+	C.that("someone who leaves in the middle gives the stage back", Play.now(ann) and inView(ann))
+	p[3].Character.Parent = w.workspace
 	results:Destroy()
 	s.pass(4)
 	C.that("and all of it goes with the results", not w.load("client/looks/Play").now(ann) and not ann.Head:FindFirstChild("Tag") and cam.CameraType.Name == "Custom")
+	lobby:Fire("emote", { userId = 1, id = "Flex" })
+	s.pass(0.3)
+	C.that("nor is there an emote once the results are gone", not Play.now(ann))
 	Bus.fire("fight", "start", info)
-	s.pass(2.5)
+	s.pass(0.5)
+	lobby:Fire("emote", { userId = 1, id = "Flex" })
+	C.that("nor in a fight", not Play.now(ann))
+	s.pass(2)
 	C.that("the next fight finds every body whole", ben.Head.LocalTransparencyModifier == 0 and #Props:GetChildren() == 0, #Props:GetChildren())
 	C.that("nothing goes wrong in a fight", #w.warnings == 0, w.warnings[1])
 end
@@ -131,6 +163,34 @@ do -- time ran out and the other side won; nobody struck last
 	C.that("nothing goes wrong then", #w.warnings == 0, w.warnings[1])
 end
 
+do -- the fight buttons make room for a finisher, and only for that
+	for _, wins in { { 2, 0 }, { 0, 0 } } do
+		local s, w, _, info, _, Show = fight({}, "duel", wins)
+		local Hud, watching = w.load("client/common/Hud"), false
+		Hud.watching = function(on) watching = on end
+		Hud.banner = function() end
+		Show.open(info)
+		Show.event({ type = "ko", id = 2, from = 1, last = true })
+		s.pass(0.5)
+		C.that(if wins[1] == 2 then "the fight buttons are put away for a finisher" else "but stay between rounds", watching == (wins[1] == 2) and #w.warnings == 0, w.warnings[1])
+	end
+end
+do -- Brawl: the podium
+	local s, w, p, _, _, _, Bus = fight({}, "brawl", { 0, 0 })
+	Bus.fire("fight", "end", { top = { 2, 1, 4 }, rows = {}, wins = { 0, 0 } })
+	local results = w.make("ScreenGui", "Results")
+	results.Parent = w.gui
+	s.pass(0.5)
+	local Play, lobby = w.load("client/looks/Play"), w.remotes.Lobby.OnClientEvent
+	C.that("on the podium there is an emote button too", results:FindFirstChild("Emotes") ~= nil)
+	lobby:Fire("emote", { userId = 1, id = "Flex" })
+	lobby:Fire("emote", { userId = 3, id = "Flex" })
+	s.pass(0.5)
+	C.that("those on it play theirs, those beside it are not in the picture", Play.now(p[1].Character) and not Play.now(p[3].Character))
+	s.pass(5)
+	C.that("and pose again afterwards", Play.now(p[1].Character) and #w.warnings == 0, w.warnings[1])
+end
+
 ---------------------------------------------------------------- The try-on stage
 do
 	local s, w, p = place({ "Ann" })
@@ -145,9 +205,11 @@ do
 	local parts = #w.workspace:GetDescendants()
 	Tryon.open(items, 1, function(i) return i.name, nil end, function() closed += 1 end)
 	C.that("the lobby's buttons step aside", home.Enabled == false and p[1].Character.HumanoidRootPart.Anchored == true)
-	local empty, wrong = {}, {}
+	local empty, wrong, far = {}, {}, 0
+	local rest_ = w.steps.Tryon
+	w.steps.Tryon = function(dt) rest_(dt); far = math.max(far, (cam.CFrame.Position * V3.new(1, 0, 1)).Magnitude) end
 	for n, i in items do
-		s.pass(if n % 6 == 0 then 4 else 1.4)
+		s.pass(if n % 6 == 0 or i.look and i.look.place == "finisher" then 4 else 1.4)
 		local bodies = 0
 		for _, m in w.workspace.Tryon:GetChildren() do if m.ClassName == "Model" then bodies += 1 end end
 		local bar = w.gui.Tryon.Bar
@@ -156,7 +218,17 @@ do
 		bar.Next.Activated:Fire()
 	end
 	C.that("every look on sale can be tried on (" .. #items .. ")", #empty == 0, table.concat(empty, " "))
+	C.that("the camera never goes behind the stage's wall", far < Tryon.WALL - 1 and far > 20, far)
 	C.that("without an error", #wrong == 0, wrong[1])
+	-- The test version's third answer: a price beside the button, or alone.
+	Tryon.open(items, 9, function(i) return "Wear", (if i.id == "vip" then nil else function() end), "249" end, function() end)
+	local bar = w.gui.Tryon.Bar
+	local both = bar.Buy.Visible and bar.Go.Visible
+	bar.Buy.Activated:Fire()
+	local told = bar.Says.Text
+	while bar.Look.Text ~= "VIP" do bar.Next.Activated:Fire() end
+	C.that("a price stands beside the wear button and only says that nothing is sold yet", both and string.find(told, "no Robux were used", 1, true) ~= nil, told)
+	C.that("alone where there is nothing to wear", bar.Buy.Visible and not bar.Go.Visible)
 	Tryon.close()
 	s.pass(6)
 	C.that("afterwards everything is as it was", closed == 1 and cam.CFrame == was and home.Enabled and not p[1].Character.HumanoidRootPart.Anchored and not w.gui:FindFirstChild("Tryon") and not w.workspace:FindFirstChild("Tryon"))

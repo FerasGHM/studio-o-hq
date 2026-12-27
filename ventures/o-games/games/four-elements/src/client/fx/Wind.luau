@@ -254,6 +254,10 @@ function Wind.palmHit(look: Look, at: Vector3, dir: Vector3, floor: number, vict
 	Wind.star(look, at, 8, hold)
 	Tempo.after(hold, function()
 		local far, time = 36, 0.34
+		-- The release: a second, wider burst as the held air lets go.
+		Wind.star(look, at + dir * 0.8, 12, 0.07)
+		for j = 0, 2 do Wind.arc(look, cf * CFrame.new(0, 0, -0.6), { r0 = 1.5, r1 = 8.5, from = j / 3, sweep = 0.3, spin = 0.5, wide = 1.1, time = 0.22, back = -3 }) end
+		Sfx.play(look.sound.crack, at, 0.7)
 		-- the pressure ring at the palm
 		for j = 0, 1 do
 			Wind.arc(look, cf, { r0 = 0.8, r1 = 5, from = j / 2, sweep = 0.54, spin = 0.3, wide = 0.85, time = 0.2, back = -2 })

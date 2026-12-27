@@ -8,6 +8,8 @@ local Hud = require(script.Parent.Hud)
 local Sfx = require(script.Parent.Parent.fx.Sfx)
 local Ui = require(script.Parent.Ui)
 local Coach = {}
+local WIDE, HIGH = 480, 84 -- room for two lines and the step under them
+Coach.at = nil :: Vector2? -- a fixed place for its top left corner, where other words share the strip
 
 local REACT = { Fire = "%s your opponent to set the grass alight", Water = "%s the flames to make steam", Earth = "%s the wet ground to make mud", Air = "%s the flames to spread them" }
 -- Words per step: touch, keyboard and mouse, gamepad. %s is the control.
@@ -53,12 +55,12 @@ UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(write)
 local function open()
 	local g = Ui.make("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "Coach", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 2, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets })
 	gui = g
-	card = Ui.make("Frame", g, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 104), Size = UDim2.fromOffset(560, 68), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.08 })
+	card = Ui.make("Frame", g, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 104), Size = UDim2.fromOffset(WIDE, HIGH), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.08 })
 	Ui.round(card, 16)
 	Ui.scale(card, 0.7)
-	label = Ui.text(card, "", 24, { Position = UDim2.fromOffset(20, 6), Size = UDim2.new(1, -124, 1, -22), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextScaled = true })
-	Ui.make("UITextSizeConstraint", label, { MaxTextSize = 24, MinTextSize = 14 })
-	dots = Ui.text(card, "", 13, { Position = UDim2.new(0, 20, 1, -21), Size = UDim2.new(1, -124, 0, 14), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.GOLD })
+	label = Ui.text(card, "", 24, { Position = UDim2.fromOffset(20, 6), Size = UDim2.new(1, -124, 1, -32), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, TextScaled = true })
+	Ui.make("UITextSizeConstraint", label, { MaxTextSize = 23, MinTextSize = 14 })
+	dots = Ui.text(card, "", 13, { Position = UDim2.new(0, 20, 1, -22), Size = UDim2.new(1, -124, 0, 14), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.GOLD })
 	local b = Ui.button(card, "SKIP", Ui.INK, Coach.skip)
 	b.AnchorPoint, b.Position, b.Size = Vector2.new(1, 0.5), UDim2.new(1, -10, 0.5, 0), UDim2.fromOffset(84, 48)
 	b.TextColor3, b.TextSize = Ui.PAPER, 16
@@ -69,6 +71,12 @@ function Coach.close()
 	Hud.point(nil)
 	if gui then gui:Destroy(); gui = nil end
 	now = nil
+end
+-- Its right and lower edge in points; nil while no lesson is up.
+function Coach.edge(): (number?, number?)
+	if not gui then return nil, nil end
+	local k = (card:FindFirstChildOfClass("UIScale") :: UIScale).Scale
+	return (if Coach.at then Coach.at.X else (gui :: ScreenGui).AbsoluteSize.X / 2 - WIDE * k / 2) + WIDE * k, (if Coach.at then Coach.at.Y else 104) + HIGH * k
 end
 function Coach.say(m: any)
 	if m.step == "done" then
@@ -101,8 +109,11 @@ function Coach.say(m: any)
 		-- With two sets their buttons stand top right, and on a phone a card in the middle would cover the first.
 		local hud = Players.LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("FightHud")
 		local x = if m.step == "swap" or (hud and hud:FindFirstChild("Set1", true)) then 0.34 else 0.5
-		card.Position = UDim2.new(x, 0, 0, 84)
-		TweenService:Create(card, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(x, 0, 0, 104) }):Play()
+		local y, at = 104, Coach.at
+		if at then x, y, card.AnchorPoint = 0, at.Y, Vector2.zero end
+		local along = if at then at.X else 0
+		card.Position = UDim2.new(x, along, 0, y - 20)
+		TweenService:Create(card, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(x, along, 0, y) }):Play()
 	end
 end
 return Coach

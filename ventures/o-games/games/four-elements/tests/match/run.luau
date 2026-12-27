@@ -57,6 +57,10 @@ do
 	local near, far, behind = { id = 1, x = 8, z = 0, down = false }, { id = 2, x = 11, z = 0, down = false }, { id = 3, x = -5, z = 0, down = false }
 	that("the enemy ahead, not the closer one behind", T.pick({ near, behind }, 0, 0, 1, 0, nil) == 1)
 	that("it does not jump to one that is only a little closer", T.pick({ near, far }, 0, 0, 1, 0, 2) == 2)
+	near.x = 3
+	that("a clearly closer one is taken", T.pick({ near, far }, 0, 0, 1, 0, 2, nil, 5) == 1)
+	that("but not right after a change", T.pick({ near, far }, 0, 0, 1, 0, 2, nil, 0.3) == 2)
+	near.x = 8
 	that("a locked one stays", T.pick({ near, far, behind }, 0, 0, 1, 0, nil, 3) == 3)
 	near.down = true
 	that("fallen ones are passed over", T.pick({ near, far }, 0, 0, 1, 0, 1) == 2)

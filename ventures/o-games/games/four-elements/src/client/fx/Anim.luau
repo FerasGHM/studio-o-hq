@@ -2,6 +2,7 @@
 -- Plays the key poses in Clips on R15 rigs, by code, locked to each move's own timing.
 -- The hips lead and the hands arrive last, so a hit travels through the body.
 local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
 local Acts = require(script.Parent.Acts)
 local Clips = require(script.Parent.Clips)
 local Lead = require(script.Parent.Lead)
@@ -21,9 +22,15 @@ type Rig = {
 	name: string?, snap: boolean, wide: number, -- clip playing; an attack, played with a sharp wind-up and a held hit; hip turn
 	act: Acts.Act?, pinAt: Vector3?, pin: number, slip: Vector3, turn: number, swing: Vector3, ran: number, -- see Acts
 	lead: Lead.Lead?, led: Vector3, jolt: Vector3, recoil: number, dashed: number, rush: number, -- see Anim.push, Anim.jolt, Anim.recoil
+	held: { any }?, -- the root joint's attachment moved for one picture, and where it belongs (see PreRender)
+	seen: Vector3?, stood: Vector3, -- where the body was drawn and where it really was one picture ago, see QUICKEST
 	offset: Vector3, lean: Vector3, air: number, -- drawn away from the real body; tilt into the run; how airborne
 }
 local rigs: { [Model]: Rig } = {}
+-- A body drawn away from its real place goes back at most this fast (studs a second), or as fast as the real
+-- one moves: let go from ten studs ahead it would otherwise cross half of them in one picture.
+local LEAP, LEAPING = 2.5, 220 -- studs in one picture, and studs a second, from which a step is a leap
+local QUICKEST, ELSEWHERE = 105, 12 -- a real body further away than ELSEWHERE one picture later was put there
 
 local function jointsOf(model: Model): { [string]: any }
 	local joints: { [string]: any } = {}
@@ -36,7 +43,7 @@ local function jointsOf(model: Model): { [string]: any }
 end
 function Anim.attach(model: Model, element: string)
 	local joints = jointsOf(model)
-	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, name = nil, snap = false, wide = 1, offset = Vector3.zero, lean = Vector3.zero, air = 0, act = nil, pinAt = nil, pin = 0, slip = Vector3.zero, turn = 0, swing = Vector3.zero, ran = 0, lead = nil, led = Vector3.zero, jolt = Vector3.zero, recoil = 0, dashed = -9, rush = 0 }
+	rigs[model] = { model = model, joints = joints, element = element, stance = 0, guard = false, clip = nil, t = 0, a = 0, b = 0, c = 0, hold = false, freeze = 0, shake = 0, wait = 0, drop = 0, cur = {}, wrote = {}, from = {}, seed = math.random() * 10, name = nil, snap = false, wide = 1, offset = Vector3.zero, lean = Vector3.zero, air = 0, act = nil, pinAt = nil, pin = 0, slip = Vector3.zero, turn = 0, swing = Vector3.zero, ran = 0, lead = nil, led = Vector3.zero, seen = nil, stood = Vector3.zero, jolt = Vector3.zero, recoil = 0, dashed = -9, rush = 0 }
 end
 function Anim.detach(model: Model) rigs[model] = nil end
 function Anim.element(model: Model, e: string) if rigs[model] then rigs[model].element = e end end
@@ -165,7 +172,8 @@ local function react(model: Model, r: Rig): boolean
 	perform(r, act.foe, 0.02)
 	local to = root.CFrame:VectorToObjectSpace((from.Position - root.Position) * Vector3.new(1, 0, 1))
 	if to.Magnitude > 0.1 then r.turn = math.atan2(-to.X, -to.Z) end
-	r.pinAt, r.pin = root.Position + r.led, act.stop or 0.1
+	-- Held where it is drawn, which in the middle of another throw is not where that throw would end.
+	r.pinAt, r.pin = root.Position + r.led + r.slip, act.stop or 0.1
 	return true
 end
 
@@ -188,7 +196,7 @@ function Anim.doing(model: Model): (string?, number)
 end
 function Anim.move(model: Model, id: string, air: boolean, startup: number, active: number, recovery: number)
 	local was = rigs[model]
-	if was and was.lead and was.lead.patience then Anim.settle(model) end -- a dash cut short by a move
+	if was and was.lead then Anim.settle(model) end -- whoever strikes is where they are, no longer on the way a blow sent them
 	local r = rigs[model]
 	-- In the air a move plays the act called <Move>Air, if it has one; without it, its old clip.
 	local own = if air then id .. "Air" else id
@@ -324,6 +332,10 @@ end
 (Anim.Tools :: any).sink = sink
 
 RunService.PreSimulation:Connect(function(dt)
+	local real = dt
+	for _, r in rigs do
+		if r.held then r.held[1].CFrame, r.held = r.held[2], nil end
+	end
 	dt *= Tempo.rate
 	for model, r in rigs do
 		if not model.Parent then rigs[model] = nil; continue end
@@ -363,10 +375,20 @@ RunService.PreSimulation:Connect(function(dt)
 			r.slip *= math.exp(-dt * 17)
 			if r.slip.Magnitude < 0.05 then r.slip = Vector3.zero end
 		end
+		local drawn, late = root.Position + r.slip + r.led, Vector3.zero
+		local moved = (root.Position - r.stood).Magnitude
+		-- Another player's or a bot's body can arrive in one leap: it stood still while its dash was on the way
+		-- to this device, and then stands 5 to 16 studs further on. That leap is drawn as a quick run instead.
+		local leap = moved > LEAP and moved < ELSEWHERE * 1.7 and moved / math.max(real, 1 / 240) > LEAPING and model ~= Players.LocalPlayer.Character and not r.lead and r.led == Vector3.zero and r.slip == Vector3.zero -- a pushed body is drawn ahead already
+		if r.seen and (moved < ELSEWHERE or leap) then
+			local go, most = drawn - r.seen, if leap then QUICKEST * real else math.max(QUICKEST * real, moved * 1.1)
+			if go.Magnitude > most then late = go.Unit * most - go end
+		end
+		r.seen, r.stood = drawn + late, root.Position
 		-- A body moved elsewhere takes its next step after the pose is set: allow for it, or the lead
 		-- would run ahead by that step. (Moving the root itself instead stops Roblox from updating it.)
 		local step = if ahead then root.AssemblyLinearVelocity * Vector3.new(1, 0, 1) * math.min(dt, 1 / 30) else Vector3.zero
-		local away = root.CFrame:VectorToObjectSpace(r.offset + r.slip + r.led + r.jolt - step)
+		local away = root.CFrame:VectorToObjectSpace(r.offset + r.slip + r.led + late + r.jolt - step)
 		if r.freeze > 0 and r.wait <= 0 then
 			r.freeze -= dt
 			for key, j in r.joints do if r.cur[key] then j.Transform = r.cur[key] end end
@@ -388,10 +410,13 @@ RunService.PreSimulation:Connect(function(dt)
 		if r.clip and r.clip.land and r.t > 0.3 and v.Y < 2 and hum.FloorMaterial ~= Enum.Material.Air and r.led.Y < 1 then -- not while it is still drawn in the air
 			Anim.play(model, r.clip.land, 0.06, 0.14, 0.26)
 		end
-		-- A body thrown forward late, when its dash or rush has already played out, still needs the pose.
-		if speed > 48 and not r.clip and not r.act and not r.guard and not flying and not HURTS[r.name or ""] then Anim.play(model, "dash", 0.05, 0.12, 0.14) end
+		-- A body thrown forward late, when its dash or rush has already played out, still needs the pose:
+		-- on the ground or in the air, and also when it already guards or has just swapped its element.
+		if speed > 48 and not r.clip and not r.act and not HURTS[r.name or ""] then Anim.play(model, "dash", 0.05, 0.12, 0.14) end
 		local clip = r.clip
-		local rushing = speed > 40 and os.clock() - r.dashed < 0.6 and r.name ~= "dash" and (r.clip ~= nil or r.act ~= nil) and not HURTS[r.name or ""]
+		-- A strike's own legs lunge wider than a dash's: from just before its contact on they are the ones to show.
+		local lunging = r.act ~= nil and string.find(r.name or "", "Strike") ~= nil and r.t > r.a * 0.6
+		local rushing = speed > 40 and os.clock() - r.dashed < 0.6 and not lunging and r.name ~= "dash" and (r.clip ~= nil or r.act ~= nil) and not HURTS[r.name or ""]
 		r.rush += ((if rushing then 1 else 0) - r.rush) * math.min(1, dt * 22)
 		local pose: { [string]: CFrame }? = nil
 		local intro, melt, off = 1, 0, 0
@@ -490,6 +515,33 @@ RunService.PreSimulation:Connect(function(dt)
 		r.drop += (want - r.drop) * math.min(1, dt * (if clip or act then 45 else 16))
 		if r.joints.Rt then r.joints.Rt.Transform = CFrame.new(away) * CFrame.new(0, -r.drop, 0) * r.cur.Rt end
 		for key, j in r.joints do r.wrote[key] = j.Transform end
+	end
+end)
+-- The picture is drawn from where the body stands now and the pose set one step ago. A body that has
+-- just arrived in one leap (see LEAP) would so be seen at its new place for one picture and then pulled
+-- back to run there: hold it where it was drawn until the pose above takes the run over.
+RunService.PreRender:Connect(function(dt)
+	local mine = Players.LocalPlayer.Character
+	for model, r in rigs do
+		if model == mine or not r.seen then continue end
+		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local rt = r.joints.Rt
+		if not root or not rt then continue end
+		local step = root.Position - r.stood
+		local moved = step.Magnitude
+		if moved > LEAP and moved < ELSEWHERE * 1.7 and moved / math.max(dt, 1 / 240) > LEAPING and not r.lead and r.led == Vector3.zero and r.slip == Vector3.zero then
+			-- Roblox does not use a Transform set now for the picture about to be drawn (seen in Studio);
+			-- the joint's attachment in the root it does use. It is put back at the next PreSimulation.
+			local back = CFrame.new(root.CFrame:VectorToObjectSpace(-step))
+			local a = (rt :: any):IsA("AnimationConstraint") and (rt :: any).Attachment0
+			if a then
+				if not r.held then r.held = { a, a.CFrame } end
+				a.CFrame = back * a.CFrame
+			else
+				rt.Transform = back * rt.Transform
+				if r.wrote then r.wrote.Rt = rt.Transform end
+			end
+		end
 	end
 end)
 return Anim
