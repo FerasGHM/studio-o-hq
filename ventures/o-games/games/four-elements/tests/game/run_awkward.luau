@@ -271,6 +271,134 @@ case("back from a battle: the lobby has closed, or a third one kept it open", fu
 	a:same(a.who.at, second, "not back in their own lobby"); a:same(b.who.at, second, "the friend is not back in their own lobby")
 	a:ask("party", "leave")
 end)
+-- Roblox's own "Join" button on somebody who is in a battle or a chapter.
+local function follows(net, who, friend, quiet)
+	net:run(5)
+	if who.at then net:quit(who); net:run(1) end
+	who.toasts, who.last = {}, {}
+	net:follow(who, friend, quiet)
+	local place = who.at
+	if net.closed then return place, net:till(30, function() return who.at and net:data(who).loaded(who.p) end) end
+	place.w.server.load("server/common/Data").load = function() error("a save was opened") end
+	return place, net:till(30, function() return who.at and who.at.kind == "lobby" and net:data(who).loaded(who.p) end)
+end
+case("joins a friend who is in a battle: the lobby, never a menu", function(net, new)
+	local a, sam, cat = new("Ann"), new("Sam"), new("Cat")
+	local lobby = a.who.at
+	local d = same(cat:save())
+	a:ask("play", "duel")
+	net:till(60, function() return a.who.at and a.who.at.battle and a.who.at.battle.session end)
+	started(a)
+	local other = net:open("lobby") -- where Roblox sends those who name no lobby
+	local place, went = follows(net, cat.who, a.who)
+	a:check(place ~= a.who.at and place.key == nil and place.battle == nil, "a battle in an ordinary server")
+	a:check(went, "not sent to a lobby")
+	a:same(cat.who.at, lobby, "not in the friend's lobby")
+	net:run(1)
+	a:same(cat.who.toasts[#cat.who.toasts], "queue.friendHere", "told why")
+	a:same(Life.diff(d, cat:save()), nil, "the save")
+	a:check(select(2, follows(net, cat.who, a.who, true)), "not sent to a lobby when Roblox names no friend")
+	net:run(1)
+	a:same(cat.who.toasts[#cat.who.toasts], "queue.friendAway", "told in general words")
+	-- Never played before: chooses an element, as in any lobby.
+	local n = net:person("New")
+	a:check(select(2, follows(net, n, a.who)), "someone new is not sent to a lobby")
+	net:run(1)
+	a:same(n.at, lobby, "someone new is not in the friend's lobby"); a:same(net:ask(n, "hello").choose, true, "someone new is asked to choose")
+	net:quit(n)
+	a:fight({ win = true }); net:run(1); a:home()
+	a:same(a.who.at, lobby, "back in another lobby")
+	sam:ask("hello")
+end)
+case("the same with the places closed to outsiders: Roblox picks a lobby, ours is the friend's", function(net, new)
+	net.closed = true
+	local a, sam, cat = new("Ann"), new("Sam"), new("Cat")
+	local lobby = a.who.at
+	a:ask("play", "duel")
+	net:till(60, function() return a.who.at and a.who.at.battle and a.who.at.battle.session end)
+	started(a)
+	local other = net:open("lobby")
+	local place = follows(net, cat.who, a.who)
+	a:same(place, other, "Roblox's choice")
+	a:check(net:till(20, function() return cat.who.at == lobby and net:data(cat.who).loaded(cat.who.p) end), "not brought to the friend's lobby")
+	net:run(2)
+	a:same(cat.who.toasts[#cat.who.toasts], "queue.friendHere", "told why")
+	a:fight({ win = true }); net:run(1); a:home(); net:run(3)
+	a:same(a.who.at, lobby, "back in another lobby")
+	-- Ann is in a lobby again: whoever follows her now is an ordinary arrival, wherever Roblox puts them.
+	net:quit(cat.who); net:run(1); cat.who.toasts = {}
+	net:enter(cat.who, { follow = a.who.id }); net:run(5)
+	a:same(#cat.who.toasts, 0, "words about a battle that is over")
+	sam:ask("hello")
+end)
+for _, closed in { false, true } do
+case("follows a party whose lobby has closed: the party comes to the newcomer" .. (if closed then ", places closed" else ""), function(net, new)
+	net.closed = closed
+	local a, b = new("Ann"), new("Ben")
+	a:ask("party", "invite", b.who.id); b:ask("party", "accept", a.who.id)
+	local lobby = a.who.at
+	a:ask("play", "2v2")
+	net:till(60, function() return a.who.at and a.who.at.battle and b.who.at == a.who.at and a.who.at.battle.session end)
+	started(a); net:run(8)
+	a:check(lobby.closing ~= nil or lobby.dead, "the empty lobby is still open")
+	local cat = net:person("Cat")
+	a:check(select(2, follows(net, cat, b.who)), "not sent to a lobby")
+	net:ask(cat, "choose", "Fire", { "EmberRush", "Backdraft" }, "Inferno")
+	net:run(5)
+	local new_ = cat.at
+	net:open("lobby") -- Roblox would now pick this one
+	a:fight({ win = true }); net:run(1)
+	a:home(); net:run(6); b:home()
+	a:same(a.who.at, new_, "Ann is not with the newcomer"); a:same(b.who.at, new_, "Ben is not with the newcomer")
+	net:quit(cat)
+end)
+end
+case("on real screens: joins a friend who is in a battle, for the first time ever", function(net, new, all)
+	local a = new("Ann")
+	a:ask("play", "duel")
+	net:till(60, function() return a.who.at and a.who.at.battle and a.who.at.battle.session end)
+	local me = Hand.new({ net = net, name = "New" })
+	me.loose, me.unkept = true, true
+	table.insert(all, me)
+	net.refuse = function() return "Teleport is not available" end -- so that they stay a while
+	net:follow(me.who, a.who)
+	local place = me.who.at
+	me:check(net:till(12, function() return me:sees("Going back to the lobby") end), "no words while waiting: " .. table.concat(me:words(), " | "))
+	me:check(#me:buttons() == 0, "buttons in an ordinary match server")
+	net.refuse, net.warnings = nil, {}
+	me:check(net:till(25, function() return me.who.at and me.who.at ~= place and #me:buttons() >= 4 end), "the choice never appeared")
+	net:run(4)
+	me:ask("choose", "Fire", { "EmberRush", "Backdraft" }, "Inferno")
+	-- They may be on the way into the prologue already.
+	me:check(net:till(20, function() local d = me:save(); return d ~= nil and d.start == "Fire" end), "nothing was chosen")
+	net:quit(a.who); a.unkept = true
+end)
+case("an ordinary server of the story place", function(net, new)
+	local p = new("Dana")
+	p:travel("story", function() p:ask("chapter", "Water1") end)
+	local who = net:person("Finn")
+	local place, went = follows(net, who, p.who)
+	p:check(place.stage == nil, "a chapter in an ordinary server"); p:check(went, "not sent to a lobby")
+	net:quit(who)
+	p.unkept = true
+end)
+case("Roblox refuses the way home for two minutes", function(net, new)
+	local p, q = new("Dana"), new("Finn")
+	p:battle({ how = "pc", mode = "pc", win = true, stay = true })
+	net.refuse = function(place) return if place == "lobby" then "Teleport is not available" else nil end
+	p:ask("home"); net:run(60)
+	p:same(p.who.at and p.who.at.kind, "match", "left all the same")
+	-- A visitor has no button to ask again.
+	net:quit(q.who); net:run(1)
+	net:follow(q.who, p.who); net:run(60)
+	q:same(q.who.at and q.who.at.kind, "match", "the visitor left all the same")
+	q:check(#q.who.toasts >= 10, "the visitor looks at an empty screen")
+	net.refuse, net.warnings = nil, {}
+	local home = net:till(25, function() return p.who.at and p.who.at.kind == "lobby" and q.who.at and q.who.at.kind == "lobby" end)
+	p:check(home, "still on an empty screen")
+	net:run(5)
+	net.warnings = {}
+end)
 case("buys, builds a set and travels in the same breath", function(net, new)
 	local p = new("Dana", nil, function(d) d.essence = 3150 end)
 	p:ask("pc", 1)

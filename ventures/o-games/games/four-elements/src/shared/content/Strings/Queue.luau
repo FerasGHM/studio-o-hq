@@ -15,6 +15,8 @@ return {
 	why_player = "Search cancelled.",
 	why_party = "Your party changed. Press Play to search again.",
 	why_travel = "The battle could not start. Please try again.",
+	friendHere = "Your friend is in a battle. Meet them here when it ends.", 
+	friendAway = "Battles start here. If your friend is in a battle, join them again when it ends.",
 	trainee = "Trainee",
 	quick = "Quick Match",
 } :: { [string]: string }

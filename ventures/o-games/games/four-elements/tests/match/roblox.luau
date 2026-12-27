@@ -500,7 +500,7 @@ function World.new(options)
 	function w.player(name, o)
 		o = o or {}
 		local p = make("Player", { Name = name })
-		raw(p).props.UserId, raw(p).props.DisplayName = o.id or (100 + #list), name
+		raw(p).props.UserId, raw(p).props.DisplayName, raw(p).props.FollowUserId = o.id or (100 + #list), name, o.follow or 0
 		make("PlayerGui", { Name = "PlayerGui", Parent = p })
 		local own = raw(p).own
 		own.GetNetworkPing = function() return 0.06 end

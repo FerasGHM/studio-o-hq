@@ -1,6 +1,6 @@
 --!strict
--- The Match place. A ticket (common/Travel) says which match this server runs: Room. Without one it
--- is the practice server: Practice.
+-- The Match place. A ticket (common/Travel) says which match this server runs: Room. Without one nothing
+-- runs and everyone is sent to the lobby; only in Studio it is the practice server: Practice.
 local RunService = game:GetService("RunService")
 local Server = script.Parent.Parent
 local Boot = require(Server.common.Boot)
@@ -9,6 +9,11 @@ local Guard = require(Server.common.Guard)
 local Travel = require(Server.common.Travel)
 
 local ticket = Travel.ticket()
+if not (ticket and ticket.kind == "match") and not RunService:IsStudio() then
+	workspace:SetAttribute("Host", "away")
+	Travel.turnAway()
+	return
+end
 local host: any = if ticket and ticket.kind == "match" then require(script.Parent.Room).start(ticket) else require(script.Parent.Practice).start()
 workspace:SetAttribute("Host", if ticket then "room" else "practice") -- tells each client whether to show the home screen
 

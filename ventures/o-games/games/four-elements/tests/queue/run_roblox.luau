@@ -112,7 +112,7 @@ local function server(memory: any, private: string): any
 	function s.join(id: number, sets: number?, back: string?): any
 		local list = {}
 		for i = 1, sets or 1 do list[i] = {} end
-		local p: any = { UserId = id, DisplayName = "P" .. id, Parent = players, save = { slots = 2, sets = list, stats = { quick = 20 }, fights = 40, quits = {}, skill = { duel = 3 }, settings = {} } }
+		local p: any = { UserId = id, DisplayName = "P" .. id, FollowUserId = 0, Parent = players, save = { slots = 2, sets = list, stats = { quick = 20 }, fights = 40, quits = {}, skill = { duel = 3 }, settings = {} } }
 		function p:GetJoinData() return { TeleportData = if back then { back = back } else nil } end
 		function p:IsFriendsWithAsync() return true end
 		table.insert(players.list, p)
