@@ -3,11 +3,11 @@
 -- place = where it is worn: theme:<element> | finisher | pose | emote | trail | aura | title
 -- from = how it is obtained: robux | vip | founder | free | group | story | guardian
 -- A look never changes a shape, a size, a timing or a windup.
--- product = the number Roblox gives the look once it is created there as a developer product; 0 = not yet.
+-- product = the number Roblox gave the look as a developer product (content/Products); 0 = not created yet.
 -- ready = it is drawn, and can be tried on. Nothing is sold before both are filled in.
 -- Every look below is drawn by now (client/looks; tests/shop/run-looks checks it); set ready to false for a new one.
 export type Look = { id: string, name: string, place: string, from: string, robux: number?, limited: boolean?, product: number, ready: boolean }
-local PRODUCT: { [string]: number } = {} -- look id -> developer product number
+local PRODUCT = require("./Products")
 -- THE LIMITED ITEMS ON SALE NOW: two or three ids. To bring new ones, change this line and publish; the shop's first
 -- page and the lobby's show stage follow it. What leaves the list is no longer sold, and those who bought it keep it.
 -- Drawn and waiting for their turn: every other look below that is added with `limited`.
