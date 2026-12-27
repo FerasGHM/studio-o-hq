@@ -19,6 +19,22 @@ for _, plain in World.new({}).client.load("shared/content/Arenas") do
 		w.run(1)
 		local name = arena.id .. ", level " .. level
 		local ring = arena.grid * 2 - 0.5
+		-- Seen as a player sees it: what is behind the camera at the start must not lie about in the ring.
+		local cam = w.workspace.CurrentCamera
+		local lies
+		for turn = 0, 1 do
+			local look = V3.new(1 - turn * 2, 0, 0)
+			cam.CFrame = CF.lookAt(look * -18 + V3.new(0, 9, 0), look * 20 + V3.new(0, 4, 0))
+			if turn == 1 then Ground.build(V3.zero, arena.ground, arena.grid, Sceneries[arena.id]) end
+			w.run(1)
+			for _, d in w.workspace:GetDescendants() do
+				if d:IsA("BasePart") and d.ClassName ~= "Terrain" and d.Transparency < 1 and d.Material.Name ~= "WoodPlanks" then
+					local at, s = d.Position, d.Size
+					if math.sqrt(at.X ^ 2 + at.Z ^ 2) < ring - math.max(s.X, s.Z) / 2 and at.Y + s.Y / 2 > 0 and at.Y - s.Y / 2 < 14 and s.X * s.Y * s.Z > 3 then lies = tostring(at) .. " size " .. tostring(s) end
+				end
+			end
+		end
+		C.that(name .. ": nothing lies in the ring at the start", lies == nil, lies)
 		local most, moved, low = 0, 0, nil
 		local real = w.workspace.BulkMoveTo
 		local bulk = w.raw(w.workspace).own
@@ -34,7 +50,6 @@ for _, plain in World.new({}).client.load("shared/content/Arenas") do
 			return real(self, parts, places, mode)
 		end
 		Life.all = true
-		local cam = w.workspace.CurrentCamera
 		for round = 1, 4 do
 			Life.tell("round", { round = round })
 			for k, what in { "heavy", "ult", "ko", "ko", "end" } do
