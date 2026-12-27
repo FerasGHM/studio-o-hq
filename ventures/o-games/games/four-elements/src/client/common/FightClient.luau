@@ -49,7 +49,7 @@ local guess: Guess.Guess? = nil
 local guarding = 0 -- when the guard button went down; 0 while it is up
 local target: number?, lock: number? = nil, nil -- the opponent the camera and body face; the one held by a tap
 local looked = 0 -- when the target was last chosen
-local coming: { [number]: { e: any, since: number } } = {} -- knocked out and on the way back, see below
+local coming: { [number]: { e: any, since: number, kept: { any } } } = {} -- knocked out and on the way back, see below
 local built = "" -- which floor stands
 local ended: (any) -> () = function() end
 
@@ -210,6 +210,7 @@ end
 -- The news travels faster than the body, which another machine moves. Until the body stands at its new
 -- place nobody sees it: otherwise it would get up where it fell and leap across the arena.
 local NEAR, LONGEST = 10, 1 -- studs from the new place; seconds after which it is shown wherever it is
+local STRUCK = { hit = true, ko = true, cine = true, down = true } -- done to them by someone else: shows them at once
 local function hide(id: number, on: boolean)
 	local f = match.fighters[id]
 	for _, d in if f and f.model then f.model:GetDescendants() else {} do
@@ -223,6 +224,8 @@ local function arrive(id: number)
 	hide(id, false)
 	Marks.down(id, false)
 	Show.event(c.e)
+	-- What it began meanwhile, unless that is over by now.
+	for _, x in c.kept do if os.clock() - x.at < 0.35 then Show.event(x.e) end end
 	if id == match.you then Hud.watching(false); Hud.note(""); match.backAt = nil end
 end
 local function arrivals()
@@ -242,7 +245,7 @@ local function take(e: any)
 		return
 	end
 	if e.type == "respawn" then
-		coming[e.id] = { e = e, since = os.clock() }
+		coming[e.id] = { e = e, since = os.clock(), kept = {} }
 		hide(e.id, true)
 		arrivals()
 		return
@@ -265,10 +268,14 @@ local function onEvents(batch: { any }, time: number?)
 	for _, e in batch do
 		-- A fighter this client has not been told about yet, or no longer: nothing to show it on.
 		if e.id and not match.fighters[e.id] or e.from and not match.fighters[e.from] then continue end
-		if coming[e.id] then arrive(e.id) end
-		if coming[e.from] then arrive(e.from) end
+		if coming[e.id] and STRUCK[e.type] then arrive(e.id) end
 		local was = guess and guess.state
-		if not (guess and guess:event(e, os.clock())) then take(e) end
+		if not (guess and guess:event(e, os.clock())) then
+			-- Someone still on the way back may already strike or dash: shown when the body is there,
+			-- not where it fell.
+			local c = coming[e.id]
+			if c and (e.type == "move" or e.type == "dash" or e.type == "swap") then table.insert(c.kept, { e = e, at = os.clock() }) else take(e) end
+		end
 		if match and guess and guess.state ~= was then match.told = time; jumping(jumper, mayJump()) end
 	end
 end
