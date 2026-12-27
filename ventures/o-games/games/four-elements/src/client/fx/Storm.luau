@@ -16,27 +16,36 @@ export type Storm = { pull: (number) -> (), burst: () -> (), stop: () -> () }
 local function out(k: number): number return 1 - (1 - k) ^ 3 end
 
 -- `eye`: how wide the foot is against the top (0.2 is a funnel; near 1 leaves room to stand inside).
-function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, eye: number?): Storm
+-- `crown`: so many slow, wide crescents turn above it like a cloud the storm has drawn down.
+function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, eye: number?, crown: number?): Storm
 	local host = Grand.holder(CFrame.new(foot))
 	local rows = if Quality.at(3) then 13 elseif Quality.at(2) then 9 else 6
 	local dark = look.shade:Lerp(Color3.fromRGB(24, 40, 58), 0.6)
 	local TONE = { { look.edge, look.soft }, { look.soft, look.shade }, { dark, look.shade }, { look.edge, dark } }
 	local arcs = {}
+	local function ribbon(tone: { Color3 }, u: number, big: number, q: number, spin: number, long: number, thick: number, top: boolean)
+		local a, m, b = Grand.spot(host), Grand.spot(host), Grand.spot(host)
+		local pair = {}
+		for n = 1, 2 do
+			local x = Instance.new("Beam")
+			x.Attachment0, x.Attachment1 = if n == 1 then a else m, if n == 1 then m else b
+			x.Color = if n == 1 then ColorSequence.new(tone[2], tone[1]) else ColorSequence.new(tone[1], tone[2])
+			x.LightEmission, x.LightInfluence, x.FaceCamera, x.Segments, x.Parent = 0.1, 0, not top, 14, host
+			pair[n] = x
+		end
+		table.insert(arcs, { a = a, m = m, b = b, one = pair[1], two = pair[2], u = u, big = big, q = q, spin = spin, long = long, thick = thick, top = top })
+	end
 	for i = 1, rows do
 		local u = (i - 0.5) / rows
 		for j = 0, 1 do
-			local a, m, b = Grand.spot(host), Grand.spot(host), Grand.spot(host)
-			local tone = TONE[(i + j * 2) % 4 + 1]
-			local pair = {}
-			for n = 1, 2 do
-				local x = Instance.new("Beam")
-				x.Attachment0, x.Attachment1 = if n == 1 then a else m, if n == 1 then m else b
-				x.Color = if n == 1 then ColorSequence.new(tone[2], tone[1]) else ColorSequence.new(tone[1], tone[2])
-				x.LightEmission, x.LightInfluence, x.FaceCamera, x.Segments, x.Parent = 0.1, 0, true, 14, host
-				pair[n] = x
-			end
-			table.insert(arcs, { a = a, m = m, b = b, one = pair[1], two = pair[2], u = u + (rnd() - 0.5) * 0.4 / rows, big = 0.86 + rnd() * 0.3, q = i * 1.9 + j * math.pi + rnd() * 0.5, spin = 15 - 6 * u + rnd() * 2, long = 1.6 + rnd() * 0.6, thick = high / rows * (0.9 + rnd() * 1.1) })
+			ribbon(TONE[(i + j * 2) % 4 + 1], u + (rnd() - 0.5) * 0.4 / rows, 0.86 + rnd() * 0.3, i * 1.9 + j * math.pi + rnd() * 0.5, 15 - 6 * u + rnd() * 2, 1.6 + rnd() * 0.6, high / rows * (0.9 + rnd() * 1.1), false)
 		end
+	end
+	-- The cloud above: flat, wide and slow, dark underneath, so the column looks like it hangs from the sky.
+	local caps = if crown then (if Quality.at(3) then crown elseif Quality.at(2) then math.floor(crown * 0.4) else 0) else 0
+	for i = 1, caps do
+		local k = (i - 1) / math.max(1, caps - 1)
+		ribbon(if i % 2 == 0 then { dark, look.shade } else { look.soft, dark }, 1 + 0.05 * (i % 3), 1.35 + 0.95 * k, i * 2.4, (5.5 - 2.5 * k) * (if i % 2 == 0 then 1 else 0.8), 1.25 + rnd() * 0.3, r * (0.5 + 0.35 * k), true)
 	end
 	local c, m = Scars.ground(foot)
 	local stones = {}
@@ -67,7 +76,7 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 		local slim = if eye then 0.32 + 0.68 * math.clamp((((lens - foot) * V(1, 0, 1)).Magnitude / r - 0.75) / 0.5, 0, if Quality.calm then 0.15 else 1) else 1 -- a still lens stands outside all the time
 		for _, s in arcs do
 			-- The floor of it opens first and the top follows.
-			local up = math.clamp(open * 1.6 - s.u * 0.6, 0, 1)
+			local up = if s.top then out(math.clamp((t - 0.12) / 0.45, 0, 1)) else math.clamp(open * 1.6 - s.u * 0.6, 0, 1)
 			local rr = wide(s.u) * s.big * (0.3 + 0.7 * up)
 			s.q += s.spin * (1 + tight * 0.8) * dt
 			local shift = sway(s.u) + V(0, high * s.u * open + 0.5, 0)
@@ -77,12 +86,12 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 			s.a.CFrame, s.m.CFrame, s.b.CFrame = on(s.q - s.long), on(s.q), on(s.q + s.long)
 			local bend = 4 / 3 * math.tan(s.long / 4) * rr
 			s.one.CurveSize0, s.one.CurveSize1, s.two.CurveSize0, s.two.CurveSize1 = bend, bend, bend, bend
-			local w = s.thick * up * slim
+			local w = s.thick * up * (if s.top then 1 else slim)
 			s.one.Width0, s.one.Width1, s.two.Width0, s.two.Width1 = 0, w, w, 0
 			-- The near side is thin, so the bodies inside stay in sight.
 			local side = V(math.cos(s.q), 0, math.sin(s.q))
 			local toward = side:Dot(((lens - foot) * V(1, 0, 1)).Unit)
-			local clear = 0.04 + 0.6 * math.clamp(toward * 1.4 + 0.1, 0, 1)
+			local clear = if s.top then 0.3 + 0.35 * math.clamp(toward, 0, 1) else 0.04 + 0.6 * math.clamp(toward * 1.4 + 0.1, 0, 1)
 			if Grand.covers(s.m.WorldPosition, 6) then clear = 0.92 end
 			local k = NumberSequence.new(clear + (1 - clear) * (1 - up))
 			s.one.Transparency, s.two.Transparency = k, k
@@ -126,7 +135,8 @@ function Storm.rise(look: Palette.Look, foot: Vector3, r: number, high: number, 
 	}
 end
 -- What it leaves: a wave of dust, a ring of torn earth and grass pressed flat outwards.
-function Storm.wake(look: Palette.Look, foot: Vector3, dir: Vector3, r: number)
+-- `big` (1 or more): a second, wider ring of torn floor, longer cracks and more thrown earth.
+function Storm.wake(look: Palette.Look, foot: Vector3, dir: Vector3, r: number, big: number?)
 	local at = CFrame.lookAt(foot, foot + dir)
 	local n = Quality.n(12)
 	for i = 1, n do
@@ -142,7 +152,23 @@ function Storm.wake(look: Palette.Look, foot: Vector3, dir: Vector3, r: number)
 			Wind.arc(look, CFrame.new(foot + V(0, 0.8 + i * 1.2, 0)) * UPWARD, { r0 = 3, r1 = 36 - i * 7, from = open + 0.21 + j / 2, sweep = 0.36, spin = 0.25, wide = 1.1 - i * 0.25, time = 0.3, dark = i == 1 })
 		end
 	end
-	Scars.crack(at, r * 1.5, 7, 360)
+	Scars.crack(at, r * 1.5 * (big or 1), if big then 9 else 7, 360)
+	if big then
+		for i = 1, Quality.n(10) do
+			local a = at * CFrame.Angles(0, (i + 0.5) / 10 * math.pi * 2 + rnd() * 0.3, 0)
+			Scars.slab((a * CFrame.new(0, 0, -r * (1.05 + rnd() * 0.3) * big)).Position, a.LookVector, 3 + rnd() * 1.6, 0.75)
+		end
+		for i = 1, Quality.n(5) do
+			local a = at * CFrame.Angles(0, rnd() * 6.3, 0)
+			Scars.chunk((a * CFrame.new(0, 1, -5)).Position, a.LookVector * (30 + rnd() * 30) + V(0, 38 + rnd() * 26, 0), 1.4 + rnd() * 1.4)
+		end
+		Tempo.after(0.12, function()
+			for i = 1, n, 2 do
+				local a = at * CFrame.Angles(0, (i + 0.5) / n * math.pi * 2, 0)
+				Wind.dust(look, a * CFrame.new(0, 0.9, -r * 0.8) * CFrame.Angles(0.2, 0, 0), 2, 5, 70, 14, 1.1, 0.05)
+			end
+		end)
+	end
 	for i = 1, 8 do
 		local a = at * CFrame.Angles(0, i / 8 * math.pi * 2 + rnd() * 0.4, 0)
 		Scars.slab((a * CFrame.new(0, 0, -r * (0.55 + rnd() * 0.25))).Position, a.LookVector, 2.2 + rnd() * 1.1, 0.6)
