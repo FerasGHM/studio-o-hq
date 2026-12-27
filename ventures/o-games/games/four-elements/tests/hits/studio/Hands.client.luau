@@ -13,6 +13,7 @@ local Hud = require(Client.common.Hud)
 local FightClient = require(Client.common.FightClient)
 local Sceneries = require(Client.match.Sceneries)
 local Judge = require(ReplicatedStorage:WaitForChild("Judge").judge)
+local Acts = require(Client.fx.Acts)
 local parts = { Anim = require(Client.fx.Anim), Show = require(Client.fx.Show), Director = require(Client.fx.Director), Camera = require(Client.fx.Camera) }
 local remote = ReplicatedStorage:WaitForChild("Hits")
 
@@ -48,6 +49,7 @@ Net.Match.OnClientEvent:Connect(function(kind, info)
 	local me = now.seats[info.you]
 	me.world, me.client = { t = 0, workspace = workspace }, FightClient
 	for name, m in parts do me[name] = m end
+	me.Acts = Acts -- the judge learns the new moves' poses from it
 	me.models = {}
 	for id, f in info.fighters do me.models[tonumber(id)] = f.model end
 	judge, s = Judge.new(now), now
@@ -56,7 +58,9 @@ Net.Events.OnClientEvent:Connect(function(list)
 	if not s then return end
 	for _, seat in s.seats do if seat.world then s.watch.fired(seat, list) end end
 end)
-RunService:BindToRenderStep("HitsWatch", 1e6, function()
+-- Just after a picture was drawn, when everything still stands as it was seen: a leaping body is held back
+-- by its root attachment only for the picture itself (Anim, PreRender).
+RunService.PreAnimation:Connect(function()
 	if not s then return end
 	s.t = os.clock() - from
 	clock.Text = string.format("round %d  %6.2f s", round, s.t)

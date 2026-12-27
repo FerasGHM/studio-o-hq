@@ -65,6 +65,12 @@ branches' own poses, A7 by eddc9fa (an act may shape its victim up to 0.6 s afte
 | A13 | A body hit in the middle of a throw snaps up to 6 studs | `react` pins it where that throw would end, not where it is drawn | 380424b |
 | A14 | A body slides at over 48 studs/s with no pose | The dash or rush has played out before the late body sets off | 3f79cfe |
 | C7 | In a crowd the view flips between two opponents within 0.13 s | `aim()` chooses again every 0.12 s and the direction of the stick weighs more than the present opponent | 1289304: 2.2 to 0 a fight in the 16 fights that flipped most. 7755658 alone is not enough: with it the merged build 52b9e29 still flips 0.85 times a fight |
+| N5 | Someone just back from a knockout strikes, and leaps 6 to 85 studs across the arena | Any event about a fighter on the way back showed them at once, so also their own first strike, while the body still lay where it fell | proposal last-teleports.diff: own moves wait for the body, blows by others still show it |
+| A15 | A body 5 to 11 studs from its real place crosses half of that in one picture (escape, end of a throw) | `Lead.off` and the pin let go by a share of the distance, with no top speed | same diff: `QUICKEST` 105 studs/s in Anim |
+| A16 | An ultimate ends and the victim is thrown by somebody else's blow close by | `cineend` did not say whose act shapes the fall | same diff: `Anim.by` |
+| A17 | A strike slides: 7 to 15 studs with the feet close together | The running legs of a late dash covered the strike's own lunge, which is far wider (Water's first: about 110 degrees) | same diff: the strike's legs win from just before contact |
+| A18 | A slide with no pose while guarding, after a swap, in the air behind a Skystep | The rule of A14 left out guard and air | same diff |
+| A19 | A body stands still up to 1 s while its owner walks off, then is drawn after them | The Lead waited for a push that a wall or a guard had stopped | same diff: let go when the body goes another way after 0.5 s, or strikes |
 
 Left after 240 new fights (seeds 12000 to 12239), all small: a body drawn 2 to 5 studs beside the real one for more than
 0.7 s with slow connections (0.5 a fight); PillarThrown and the escape dash jump 4 to 5 studs in one picture (0.3); a
@@ -75,3 +81,29 @@ moves both fighters stay in the picture (worst: TideWhip 5% of its pictures, the
 an ultimate leaves one out on purpose. A first count blamed Downburst: that was the test's floor, which lay four studs
 under whatever a ray started from. `screens.luau` now has a real floor; other tests that use the default of
 `tests/match/roblox.luau` without `w.floorY` can be misled the same way.
+
+last-teleports.diff over 200 fights with the seeds of 7428a39: moves without a pose 0.51 to 0.14 a fight, jumps 0.34 to
+0.21, everything else level. What is left of the jumps is mostly 4 to 5 studs in one picture; bigger ones came at 12
+moments in 200 fights: 4 of them the own body put back after a knockout, the rest a body that turns round (escape, first
+strike, end of an ultimate) in the very picture in which it is still drawn beside its real place. Whether real Roblox
+shows that turn in the same order is to be seen in the Studio recording.
+
+## The first recording in real Roblox (27 December, build 9b9fa31, three players, 0.1 s lag)
+
+Video and list: media/checks/hits on claude/four-elements-hits. No red errors, 55 to 60 pictures a second.
+
+- 786 of the 798 "no reaction" cases are false: Studio's judge was never given the acts, so it did not know the new
+  poses' names. The other 12 are the air forms of Earth's strikes (EarthHammeredAir and so on), also hurt poses. So
+  no blow without a reaction is left in the list; what was cut off in round 6 is unknown.
+- Of 26 camera leaps, 17 were looked at on film: most are plainly cuts of an ultimate or a comeback after a knockout.
+  Three could not be settled from the film: round 2 at 20.80 and 23.44 s, round 6 at 24.03 s, all on screen 1.
+- Jumps of a body after a dash are read before the picture's own correction. The judge now reads just after the picture
+  is drawn, with the root attachment's shift.
+
+| # | What a player sees | Cause | State |
+|---|---|---|---|
+| C8 | An ultimate's first close-up shows an arm or a body instead of the face; seen on film in Eye of the Storm (round 5, 20.9 s) and Inferno (round 2, 4.2 s) | `Director.face` stands in one place, whatever is raised or stands in between | proposal clear-close-ups.diff: the lens takes the nearest place from which the face is free |
+| C9 | The view swings 25 to 40 degrees aside and back when some skills begin | `Director.coil` followed the chest, which swings with the wind-up | same diff: it follows where the body stands |
+
+The cloud test missed both because its heads, chests and hands never followed the pose. They do now (screens.luau, with
+the joints worked out in lens.luau), so camera counts from before this change cannot be compared with later ones.

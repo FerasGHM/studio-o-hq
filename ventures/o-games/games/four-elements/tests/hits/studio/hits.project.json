@@ -13,6 +13,9 @@
         },
         "expect": {
           "$path": "../expect.luau"
+        },
+        "lens": {
+          "$path": "../lens.luau"
         }
       }
     },
