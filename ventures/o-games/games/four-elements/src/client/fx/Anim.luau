@@ -2,6 +2,7 @@
 -- Plays the key poses in Clips on R15 rigs, by code, locked to each move's own timing.
 -- The hips lead and the hands arrive last, so a hit travels through the body.
 local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
 local Acts = require(script.Parent.Acts)
 local Clips = require(script.Parent.Clips)
 local Lead = require(script.Parent.Lead)
@@ -21,12 +22,14 @@ type Rig = {
 	name: string?, snap: boolean, wide: number, -- clip playing; an attack, played with a sharp wind-up and a held hit; hip turn
 	act: Acts.Act?, pinAt: Vector3?, pin: number, slip: Vector3, turn: number, swing: Vector3, ran: number, -- see Acts
 	lead: Lead.Lead?, led: Vector3, jolt: Vector3, recoil: number, dashed: number, rush: number, -- see Anim.push, Anim.jolt, Anim.recoil
+	held: { any }?, -- the root joint's attachment moved for one picture, and where it belongs (see PreRender)
 	seen: Vector3?, stood: Vector3, -- where the body was drawn and where it really was one picture ago, see QUICKEST
 	offset: Vector3, lean: Vector3, air: number, -- drawn away from the real body; tilt into the run; how airborne
 }
 local rigs: { [Model]: Rig } = {}
 -- A body drawn away from its real place goes back at most this fast (studs a second), or as fast as the real
 -- one moves: let go from ten studs ahead it would otherwise cross half of them in one picture.
+local LEAP, LEAPING = 2.5, 220 -- studs in one picture, and studs a second, from which a step is a leap
 local QUICKEST, ELSEWHERE = 105, 12 -- a real body further away than ELSEWHERE one picture later was put there
 
 local function jointsOf(model: Model): { [string]: any }
@@ -330,6 +333,9 @@ end
 
 RunService.PreSimulation:Connect(function(dt)
 	local real = dt
+	for _, r in rigs do
+		if r.held then r.held[1].CFrame, r.held = r.held[2], nil end
+	end
 	dt *= Tempo.rate
 	for model, r in rigs do
 		if not model.Parent then rigs[model] = nil; continue end
@@ -371,8 +377,11 @@ RunService.PreSimulation:Connect(function(dt)
 		end
 		local drawn, late = root.Position + r.slip + r.led, Vector3.zero
 		local moved = (root.Position - r.stood).Magnitude
-		if r.seen and moved < ELSEWHERE then
-			local go, most = drawn - r.seen, math.max(QUICKEST * real, moved * 1.1)
+		-- Another player's or a bot's body can arrive in one leap: it stood still while its dash was on the way
+		-- to this device, and then stands 5 to 16 studs further on. That leap is drawn as a quick run instead.
+		local leap = moved > LEAP and moved < ELSEWHERE * 1.7 and moved / math.max(real, 1 / 240) > LEAPING and model ~= Players.LocalPlayer.Character and not r.lead and r.led == Vector3.zero and r.slip == Vector3.zero -- a pushed body is drawn ahead already
+		if r.seen and (moved < ELSEWHERE or leap) then
+			local go, most = drawn - r.seen, if leap then QUICKEST * real else math.max(QUICKEST * real, moved * 1.1)
 			if go.Magnitude > most then late = go.Unit * most - go end
 		end
 		r.seen, r.stood = drawn + late, root.Position
@@ -506,6 +515,33 @@ RunService.PreSimulation:Connect(function(dt)
 		r.drop += (want - r.drop) * math.min(1, dt * (if clip or act then 45 else 16))
 		if r.joints.Rt then r.joints.Rt.Transform = CFrame.new(away) * CFrame.new(0, -r.drop, 0) * r.cur.Rt end
 		for key, j in r.joints do r.wrote[key] = j.Transform end
+	end
+end)
+-- The picture is drawn from where the body stands now and the pose set one step ago. A body that has
+-- just arrived in one leap (see LEAP) would so be seen at its new place for one picture and then pulled
+-- back to run there: hold it where it was drawn until the pose above takes the run over.
+RunService.PreRender:Connect(function(dt)
+	local mine = Players.LocalPlayer.Character
+	for model, r in rigs do
+		if model == mine or not r.seen then continue end
+		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local rt = r.joints.Rt
+		if not root or not rt then continue end
+		local step = root.Position - r.stood
+		local moved = step.Magnitude
+		if moved > LEAP and moved < ELSEWHERE * 1.7 and moved / math.max(dt, 1 / 240) > LEAPING and not r.lead and r.led == Vector3.zero and r.slip == Vector3.zero then
+			-- Roblox does not use a Transform set now for the picture about to be drawn (seen in Studio);
+			-- the joint's attachment in the root it does use. It is put back at the next PreSimulation.
+			local back = CFrame.new(root.CFrame:VectorToObjectSpace(-step))
+			local a = (rt :: any):IsA("AnimationConstraint") and (rt :: any).Attachment0
+			if a then
+				if not r.held then r.held = { a, a.CFrame } end
+				a.CFrame = back * a.CFrame
+			else
+				rt.Transform = back * rt.Transform
+				if r.wrote then r.wrote.Rt = rt.Transform end
+			end
+		end
 	end
 end)
 return Anim
