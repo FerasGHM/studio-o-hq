@@ -1,0 +1,709 @@
+{
+ "date": "2026-12-29",
+ "trend_note": "The 28 Dec scan found the CrazyGames FAQ unchanged, and the weekly scan reported no web-portal trend change. Games only, apps paused. Today's seed was themes barely used before: kaiju, aliens and space, mechs, and ball sports. Ideas were checked against all earlier names, pitches and the queue's mechanics, and against our own live Roblox fighter, Fourstorm.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3. Taste test (from 27 Dec): every pass also says whether Feras would pick it over a game he likes (Echo Pip, or his four-element Roblox fighter). A pass that fails it is marked 'craft pass, taste doubt' and stays off the build shortlist.",
+ "app_rule": "App ideas are paused while the games-only focus holds (GM filter review, 26 Dec).",
+ "games": [
+  [
+   "Baby Kaiju",
+   "A baby kaiju waddles through a toy-like city; hold to charge a roar of fire that topples towers, but the army grows with every block you smash.",
+   [
+    5,
+    2,
+    3,
+    5,
+    4,
+    3
+   ],
+   "cut",
+   "22/30, but cut on Originality 2. Cute creature plus godly power fantasy, so it fits both taste references, but city-smash games are a big genre (Rampage lineage, many io smashers)."
+  ],
+  [
+   "Alien Stowaway",
+   "An alien hides on a farm at night by copying the animals; when the farmer's torch sweeps past, you must be doing what the cows do.",
+   [
+    4,
+    4,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "21/30. Fresh 'hide by imitation' rule, cute and atmospheric, but the copy-the-crowd loop gets samey after a few fields. Close to the bar."
+  ],
+  [
+   "Pocket Mech",
+   "A kid pilots a giant mech by tapping each leg in turn; walk it to stomp a robot boss.",
+   [
+    4,
+    3,
+    2,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "18/30. Clumsy-walk physics games (QWOP lineage); costly to tune."
+  ],
+  [
+   "Elemental Hoops",
+   "Basketball where each shot carries an element: fire burns the net, ice freezes the defender.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Gimmick on a shooting game."
+  ],
+  [
+   "Kart Ghost",
+   "Race karts against your own ghost; touching it swaps places.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Kart racing is costly to the bar."
+  ],
+  [
+   "Penalty Ghost",
+   "Take penalties against a ghost keeper who turns invisible at the last moment.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Penalty games are common; thin."
+  ],
+  [
+   "Jetpack Courier",
+   "A jetpack courier delivers pizzas up skyscrapers; fuel runs on pizza heat.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Jetpack flyers are common."
+  ],
+  [
+   "Grapple Cat",
+   "A cat with a grappling claw swings across rooftops at night.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Swing genre."
+  ],
+  [
+   "Robot Dog Fetch",
+   "A robot dog fetches balls but its battery drains; recharge in sunbeams.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Thin."
+  ],
+  [
+   "Slime Rancher Duel",
+   "Throw slimes at a rival's farm; slimes merge into bigger ones.",
+   [
+    3,
+    1,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Too close to Slime Rancher."
+  ],
+  [
+   "Monster Under the Bed",
+   "A shy monster under the bed must catch dropped socks without being seen by the child.",
+   [
+    4,
+    4,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "20/30. Lovely, original premise, but a catch-and-hide loop with thin depth."
+  ],
+  [
+   "Space Whale Song",
+   "A whale swims through space, singing to wake sleeping stars into a path.",
+   [
+    3,
+    3,
+    2,
+    4,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Pretty, but a slow drifter."
+  ],
+  [
+   "Comet Kite",
+   "Fly a kite tied to a comet across the night sky.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Kite themes repeat."
+  ],
+  [
+   "Moon Base Mole",
+   "A mole digs under the moon base to steal snacks from astronauts.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Mole themes repeat."
+  ],
+  [
+   "Asteroid Miner Cat",
+   "A cat in a tiny ship nudges asteroids into its basket.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Space shooter feel."
+  ],
+  [
+   "Satellite Juggler",
+   "Keep satellites in orbit by nudging them past each other.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Orbit themes overlap Comet Kip."
+  ],
+  [
+   "Mars Rover Delay",
+   "Drive a Mars rover with a 3-second command delay.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "18/30. Original input delay, but frustrating for mass play."
+  ],
+  [
+   "Robot Choir",
+   "Line up robots so their beeps play the right melody.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Music toy."
+  ],
+  [
+   "Mecha Origami",
+   "Fold paper into a mech that fights paper dragons.",
+   [
+    3,
+    3,
+    2,
+    4,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Folding is costly to build well."
+  ],
+  [
+   "Soccer Snake",
+   "A snake that dribbles a ball with its body.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Snake variant."
+  ],
+  [
+   "Hockey Penguins",
+   "Penguins play ice hockey with a fish.",
+   [
+    3,
+    1,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Penguin sports repeat."
+  ],
+  [
+   "Bowling Bear",
+   "A bear rolls itself down a lane to knock over hunters' tents.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Bowling skins repeat."
+  ],
+  [
+   "Skateboard Ghost",
+   "A ghost skateboards through a haunted mall; tricks scare shoppers.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Trick skater genre."
+  ],
+  [
+   "Scooter Delivery Rain",
+   "Deliver on a scooter in rain; puddles hide potholes.",
+   [
+    2,
+    2,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Delivery runner."
+  ],
+  [
+   "Pendulum Thief",
+   "Swing on a giant clock pendulum to grab jewels from a tower.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Swing genre."
+  ],
+  [
+   "Magnet Kaiju",
+   "A kaiju with magnet hands pulls cars to throw.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Same as Baby Kaiju, weaker."
+  ],
+  [
+   "Alien Dentist",
+   "Fix an alien's teeth; each tooth reacts differently.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Dentist toys are common."
+  ],
+  [
+   "Robot Gardener",
+   "A robot trims hedges into animal shapes before the owner returns.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Hedge themes repeat."
+  ],
+  [
+   "Kaiju Babysitter",
+   "Keep a baby kaiju asleep by rocking the city's skyline as a cradle.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Cute, but a meter toy."
+  ],
+  [
+   "Meteor Goalkeeper",
+   "Save meteors with a giant glove to protect a tiny planet.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Dome Defender came before."
+  ],
+  [
+   "Gravity Ball Pool",
+   "Pool where each ball pulls the others.",
+   [
+    3,
+    3,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Physics pool variant."
+  ],
+  [
+   "Rocket Pigeon",
+   "A pigeon straps on a firework rocket to win a race.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Rocket flyers are common."
+  ],
+  [
+   "Jelly Robot",
+   "A wobbly jelly robot walks by jiggling.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Wobble-walk."
+  ],
+  [
+   "Alien Zoo Keeper",
+   "Feed aliens in a zoo; each eats something odd.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Management toy."
+  ],
+  [
+   "Ufo Parking",
+   "Park a UFO in tight crop-circle spots.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Parking puzzle."
+  ],
+  [
+   "Mini Golf Planet",
+   "Mini golf on tiny planets with their own gravity.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Gravity Golf came before."
+  ],
+  [
+   "Kaiju Chef",
+   "A kaiju cooks a city-sized meal using buildings as pots.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Joke over a cooking game."
+  ],
+  [
+   "Rocket Sled",
+   "Ride a rocket sled down a frozen lake; ice cracks behind you.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Runner."
+  ],
+  [
+   "Space Mailman",
+   "Toss parcels between space stations orbiting at different speeds.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Overlaps Comet Kip's orbit feel."
+  ],
+  [
+   "Bubble Soccer",
+   "Players in bubbles bounce each other off the pitch.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Bumper brawl overlaps Blob Bump."
+  ],
+  [
+   "Sumo Robots",
+   "Program sumo robots' first move, then watch.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Auto-battler with little control."
+  ],
+  [
+   "Firefly Robot",
+   "A tiny robot lights the way for lost kittens.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Lighting escort repeats."
+  ],
+  [
+   "Alien Fishing",
+   "An alien fishes humans' lost things out of a lake.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Fishing genre."
+  ],
+  [
+   "Mech Duel Elements",
+   "Two mechs fight with element cores you swap mid-fight.",
+   [
+    3,
+    2,
+    3,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Overlaps our own Fourstorm Roblox fighter."
+  ],
+  [
+   "Rugby Rhino",
+   "A rhino charges through a rugby line; each tackle slows it, so pick gaps.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Charge runner."
+  ],
+  [
+   "Unicycle Waiter",
+   "Ride a unicycle through a caf\u00e9 carrying drinks.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Balance-carry repeats."
+  ],
+  [
+   "Cricket Chirp Duel",
+   "Two crickets out-chirp each other in rhythm to win a mate.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Rhythm toy."
+  ],
+  [
+   "Badminton Bats",
+   "Bats play badminton with a moth as the shuttle.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Bats overlap Echo Pip; rally games are thin."
+  ],
+  [
+   "Darts Dragon",
+   "Throw darts at a dragon's scales to find the soft one.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Thin."
+  ],
+  [
+   "Lacrosse Lizard",
+   "A lizard catches and flings balls with its tongue.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Tongue-fling genre."
+  ]
+ ],
+ "apps": []
+}
