@@ -11,6 +11,7 @@ local Brain = require("../../src/shared/rules/Brain")
 local Guess = require("../../src/shared/rules/Guess")
 local H = require("./harness")
 local Lesson = require("../../src/shared/rules/Lesson")
+local Arenas = require("../../src/shared/content/Arenas")
 
 local fails, passes = 0, 0
 local function check(name: string, ok: boolean, detail: any?)
@@ -378,7 +379,7 @@ end
 
 -- The first-fight lesson, played by a pretend beginner with each element
 do
-	local function learner(e: string, act: boolean, seed: number, timid: boolean?, picks: { string }?)
+	local function learner(e: string, act: boolean, seed: number, timid: boolean?, picks: { string }?, place: any?)
 		local rng = H.rng(seed)
 		local teacher = Brain.new(1, rng)
 		teacher.p, teacher.drill = Brain.Gentle, "stand"
@@ -409,7 +410,7 @@ do
 			local new = lesson:step(fight, ev, { moveX = if act then 1 else 0, moveZ = 0 }, 1 / 60)
 			if new and new.step ~= "done" and new.step ~= now then said = new; now = new.step; table.insert(log, now); if now == "end" then ended = t end end
 			if not lesson.over then low = math.min(low, fight.fighters[1].hp) end
-		end)
+		end, place)
 		local a, b = fight.fighters[1], fight.fighters[2]
 		return { winner = if a.hp > b.hp then 1 else 2, b = b }, table.concat(log, " "), ended, low
 	end
@@ -436,6 +437,24 @@ do
 	local stood = 0
 	for _, e in ALL do for seed = 1, 25 do if learner(e, true, seed * 91, true).winner == 1 then stood += 1 end end end
 	check("someone who stands still and taps once a second wins at least half", stood >= 50, stood .. "/100")
+	-- On the real floor of every arena a first battle can open in: nobody gets stuck.
+	for _, place in Arenas do
+		if not table.find(place.modes, "duel") then continue end
+		for _, e in ALL do
+			local late, seen, stuck = 0, {}, 0
+			for seed = 1, 10 do
+				local _, log, ended = learner(e, true, seed * 53, false, nil, place)
+				if not ended then stuck += 1 end
+				late = math.max(late, ended or 999)
+				seen[string.find(log, "react") and "with the reaction" or "without it"] = true
+			end
+			local step = seen["with the reaction"] == true and not seen["without it"]
+			check("lesson on " .. place.id .. " with " .. e, stuck == 0 and late < 60 and (step or place.id == "StonereachQuarry"), string.format("%d stuck, slowest %.0f s, %s", stuck, late, table.concat((function() local o = {}; for k in seen do table.insert(o, k) end; return o end)(), " and ")))
+		end
+	end
+	-- A floor good enough on the whole, but stone where they stand: the step gives up by itself.
+	local _, half, gave = learner("Water", true, 3, false, nil, { grid = 30, ground = function(_, z) return if z <= 10 then "Grass" else "Stone" end })
+	check("a reaction that cannot happen ends by itself", string.find(half, "react") ~= nil and gave ~= nil and gave < 45, gave)
 	local idle, log, _, low = learner("Fire", false, 5)
 	check("an idle player is never knocked out in a lesson", log == "move" and low >= 45 and idle.b.hp > 0, log)
 	local set, swap = {}, { fight = true, swap = true }

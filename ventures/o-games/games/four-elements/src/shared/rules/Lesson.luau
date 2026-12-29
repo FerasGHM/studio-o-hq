@@ -15,6 +15,7 @@ Lesson.NoReaction = { "move", "strike", "guard", "dash", "skill" }
 Lesson.WALK = 14 -- studs to walk
 Lesson.COMBO = 3 -- hits in a row
 local FLOOR = 45 -- nobody can be knocked out during a lesson
+local PATIENCE = 20 -- seconds after which the reaction step ends by itself: nobody may be stuck in a lesson
 local GAP = 0.9 -- a breath between steps, so each success is seen
 -- What the reaction step puts under the opponent, and what counts as answering it.
 local GROUND: { [string]: { lay: string?, want: { string } } } = {
@@ -33,7 +34,7 @@ function Lesson.due(d: any): string?
 end
 
 function Lesson.new(kind: string, me: number, brain: any)
-	return setmetatable({ kind = kind, me = me, brain = brain, steps = Lesson.Steps[kind], at = 0, got = 0, wait = 1, over = false, skipped = false, lay = 0, x = nil :: number?, z = nil :: number? }, Lesson)
+	return setmetatable({ kind = kind, me = me, brain = brain, steps = Lesson.Steps[kind], at = 0, got = 0, wait = 1, over = false, skipped = false, lay = 0, tried = 0, x = nil :: number?, z = nil :: number? }, Lesson)
 end
 export type Lesson = typeof(Lesson.new("fight", 1, nil))
 
@@ -45,6 +46,13 @@ local function slot(f: any): number?
 		if m and m.react and not m.defend then return n end
 	end
 	return nil
+end
+-- Whether the arena's floor can carry the reaction at all: stone and pools hold no fire, water or mud.
+local function floor(fight: any, element: string): boolean
+	if not GROUND[element].lay then return true end
+	local good = 0
+	for _, c in fight.arena.cells do if c.base ~= "Pool" and c.base ~= "Stone" then good += 1 end end
+	return good >= #fight.arena.cells * 0.25
 end
 local function skillAt(f: any, n: number): Moves.Move return Moves.ById[f.sets[f.set].skills[n]] end
 
@@ -100,13 +108,16 @@ function Lesson.step(self: Lesson, fight: any, events: { any }, input: any, dt: 
 	if self.wait > 0 then
 		self.wait -= dt
 		if self.wait > 0 then return nil end
-		if self.at == 0 and self.kind == "fight" and not slot(me) then self.steps = Lesson.NoReaction end
+		if self.at == 0 and self.kind == "fight" then
+			local k = slot(me)
+			if not k or not floor(fight, skillAt(me, k).element) then self.steps = Lesson.NoReaction end
+		end
 		self.at += 1
 		self.got = 0
 		local step = self.steps[self.at]
 		if not step then return finish(self, fight) end
 		self.brain.drill = if step == "guard" then "jab" elseif step == "escape" then "combo" else "stand"
-		self.lay = 0
+		self.lay, self.tried = 0, 0
 		self.x, self.z = me.x, me.z
 		me.energy = 100
 		if step == "dash" then me.dashCd = 0 end
@@ -126,6 +137,8 @@ function Lesson.step(self: Lesson, fight: any, events: { any }, input: any, dt: 
 		done = true
 	elseif step == "react" then
 		self.lay -= dt
+		self.tried += dt
+		if self.tried > PATIENCE then done = true end
 		if self.lay <= 0 and me.state == "idle" then
 			self.lay = 7
 			-- Under the opponent, and where the skill lands when they stand close.

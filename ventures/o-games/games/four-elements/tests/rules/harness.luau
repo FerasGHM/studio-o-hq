@@ -54,7 +54,9 @@ function H.one(skills: { string }, ult: string?, lead: string?): { Fight.Set }
 	return { { skills = skills, ult = ult or "", lead = lead or Moves.ById[skills[1]].element } }
 end
 
-function H.world(rng: () -> number, cells: number?): any
+-- place: one of content/Arenas, for its real size and floor.
+function H.world(rng: () -> number, cells: number?, place: any?): any
+	if place then return Fight.new(Arena.new(place.grid, place.grid, place.ground), rng) end
 	local n = cells or Map.SIZE
 	return Fight.new(Arena.new(n, n, function(x, z) return Map.baseAt((x - 1) % Map.SIZE + 1, (z - 1) % Map.SIZE + 1) end), rng)
 end
@@ -98,8 +100,8 @@ end
 export type Seat = { team: number?, level: number, style: string?, sets: { Fight.Set }, brain: any? }
 export type Watch = (fight: any, events: { any }, t: number) -> ()
 -- One round. Returns the winning team (0 = draw), its length and the fight.
-function H.round(seats: { Seat }, rng: () -> number, limit: number, watch: Watch?): (number, number, any)
-	local fight = H.world(rng)
+function H.round(seats: { Seat }, rng: () -> number, limit: number, watch: Watch?, place: any?): (number, number, any)
+	local fight = H.world(rng, nil, place)
 	local brains, count = {}, {}
 	for i, s in seats do
 		local team = s.team or i
