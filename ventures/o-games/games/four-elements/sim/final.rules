@@ -1,0 +1,8 @@
+ENERGY_REGEN=3 PERFECT_STAGGER=0.8 DEFLECT_PUSH=36
+EmberRush.startup=0.35 CometDrive.startup=0.38 Quake.startup=0.4 Undertow.startup=0.35 Downburst.startup=0.35 FlareBurst.startup=0.35 Geyser.startup=0.35
+Slipstream.startup=0.12 Slipstream.recovery=0.25 Skystep.recovery=0.25
+EmberRush.cooldown=9 EmberRush.damage=8 FlareBurst.cooldown=7 FlareBurst.damage=12 Backdraft.cooldown=5 Backdraft.damage=13 CinderKick.cooldown=12 CinderKick.damage=5 CinderKick.recovery=0.42 CometDrive.cooldown=9 CometDrive.damage=16
+TideWhip.cooldown=12 TideWhip.damage=4.5 Geyser.cooldown=6 Geyser.damage=11 TideShell.cooldown=5 Slipstream.cooldown=12 Slipstream.damage=3 Undertow.cooldown=7 Undertow.damage=16
+StoneShot.cooldown=9 StoneShot.damage=6 Pillar.cooldown=12 Pillar.damage=7.5 Bulwark.cooldown=8 Bulwark.damage=6.5 Quake.cooldown=9 Quake.damage=17 FaultLine.cooldown=12 FaultLine.damage=8.5
+GustPalm.cooldown=8 GustPalm.damage=5.5 Skystep.cooldown=11 Skystep.damage=4 Crescent.cooldown=12 Crescent.damage=5 Downburst.cooldown=6 Downburst.damage=15 Deflect.cooldown=4
+EarthStrike1.damage=4.6 EarthStrike2.damage=4.6 EarthStrike3.damage=4.6 EarthStrike4.damage=7.4 WaterStrike1.damage=4 WaterStrike2.damage=4 WaterStrike3.damage=4 WaterStrike4.damage=6.4 Deflect.recovery=0.05
