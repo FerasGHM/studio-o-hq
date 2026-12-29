@@ -27,7 +27,8 @@ local CASES = {
 	{ item = "slot:2", cost = 3000, open = function() me:open("Menu", "Door_sets") end, button = "BUY 3,000", sure = "Sure?", has = function(d) return d.slots == 2 end },
 }
 me:join(); net:run(1)
-me:ask("choose", "Water", { "Geyser", "TideShell" }, "Abyss")
+me:travel("match", function() me:ask("choose", "Water", { "Geyser", "TideShell" }, "Abyss") end) -- on to the first battle, and out of it
+me:travel("lobby", function() me:direct("home") end)
 net:run(12); me:settle()
 for _, c in CASES do
 	-- Not enough battles yet: the button says so.

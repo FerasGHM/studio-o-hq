@@ -19,6 +19,8 @@ local function first(who, e, two, ult)
 	who:check(who.net:till(40, function() return who:sees("Step 1 of 6") end), "the first battle teaches nothing")
 	local b = who.who.at.battle
 	who:check(b ~= nil and b.mode.id == "duel" and #b.seats == 2 and b.seats[2].player == nil and b.seats[2].level == 1, "the first battle is not against one gentle Trainee")
+	who.net:run(40)
+	who:check(who.who.at.battle == b and b:has(who.who.p) and who:sees("Step 1 of 6"), "a new player who reads for 40 s is taken out of the lesson")
 	who:tap("SKIP")
 	who:check(who.net:till(10, function() return not who:sees("Step 1 of 6") and who:save().learned.fight == true end), "the lesson cannot be skipped")
 	return b

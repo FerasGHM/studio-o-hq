@@ -374,7 +374,8 @@ function Battle.away(self: any)
 	for _, s in self.seats do
 		local f = s.id and self.session.fight.fighters[s.id]
 		if s.player and f then
-			if f.state == "dead" then self.session.entries[s.id].active = os.clock()
+			-- Nor is a new player who takes their time over the lesson.
+			if f.state == "dead" or self.session.lesson then self.session.entries[s.id].active = os.clock()
 			elseif self.session:idle(s.id) > Battle.AWAY then
 				local p = s.player
 				self:leave(p)
