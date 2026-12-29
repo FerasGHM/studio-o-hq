@@ -14,7 +14,7 @@ local PARENT: { [string]: string } = {
 	ScreenGui = "LayerCollector", BillboardGui = "LayerCollector", SurfaceGui = "LayerCollector", LayerCollector = "GuiBase2d", GuiBase2d = "Instance",
 }
 local SIGNALS: { [string]: boolean } = {}
-for _, n in { "Activated", "InputBegan", "InputEnded", "InputChanged", "MouseButton1Click", "Changed", "Heartbeat", "RenderStepped", "PreRender", "PreSimulation", "PreAnimation", "Stepped", "Destroying", "ChildAdded", "DescendantAdded", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "CharacterRemoving", "OnClientEvent", "OnServerEvent", "Completed", "Died", "Jumping", "Triggered", "MouseEnter", "MouseLeave", "Touched", "AncestryChanged", "ChildRemoved", "PromptShown", "PromptHidden", "TouchTap", "Ended", "StateChanged" } do SIGNALS[n] = true end
+for _, n in { "Activated", "InputBegan", "InputEnded", "InputChanged", "MouseButton1Click", "Changed", "Heartbeat", "RenderStepped", "PreRender", "PreSimulation", "PreAnimation", "Stepped", "Destroying", "ChildAdded", "DescendantAdded", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "CharacterRemoving", "OnTeleport", "OnClientEvent", "OnServerEvent", "Completed", "Died", "Jumping", "Triggered", "MouseEnter", "MouseLeave", "Touched", "AncestryChanged", "ChildRemoved", "PromptShown", "PromptHidden", "TouchTap", "Ended", "StateChanged" } do SIGNALS[n] = true end
 
 local function signal()
 	local s = { list = {} }

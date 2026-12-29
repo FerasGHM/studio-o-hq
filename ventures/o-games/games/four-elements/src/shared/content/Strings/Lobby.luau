@@ -1,7 +1,7 @@
 --!strict
 -- Words shown to players by this stream. Key without the stream name -> English text.
 return {
-	title = "FOUR ELEMENTS", loading = "Getting your progress", loadRoom = "Opening the Choice Room", loadLobby = "Raising the temples", toPrologue = "Walking to your temple",
+	title = "FOUR ELEMENTS", loading = "Getting your progress", loadRoom = "Opening the Choice Room", loadLobby = "Raising the temples", toPrologue = "Walking to your temple", toBattle = "Your first battle is starting",
 	lost = "Roblox couldn't load your progress. What you saved before is safe: leave and rejoin to get it back. Nothing from this visit is saved.",
 	tryAgain = "That did not work. Please try again.", notOpen = "This is not open yet.",
 

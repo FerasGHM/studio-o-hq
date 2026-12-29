@@ -13,9 +13,20 @@ local function noStory(where)
 end
 
 me:join(); net:run(1)
-me:ask("choose", "Water", { "Geyser", "TideShell" }, "Abyss")
-net:run(12)
+-- Two new players: the choice leads straight to a first battle that teaches. This one skips the lesson and leaves.
+local function first(who, e, two, ult)
+	if not who:travel("match", function() who:ask("choose", e, two, ult) end) then return nil end
+	who:check(who.net:till(40, function() return who:sees("Step 1 of 6") end), "the first battle teaches nothing")
+	local b = who.who.at.battle
+	who:check(b ~= nil and b.mode.id == "duel" and #b.seats == 2 and b.seats[2].player == nil and b.seats[2].level == 1, "the first battle is not against one gentle Trainee")
+	who:tap("SKIP")
+	who:check(who.net:till(10, function() return not who:sees("Step 1 of 6") and who:save().learned.fight == true end), "the lesson cannot be skipped")
+	return b
+end
+first(me, "Water", { "Geyser", "TideShell" }, "Abyss")
+me:travel("lobby", function() me:direct("home") end)
 local d = me:save()
+me:same(d.fights, 0, "a battle left early is not played")
 me:check(d ~= nil and d.start == "Water", "the choice is not in the save")
 me:same(d.essence, 150, "Essence at the start")
 noStory("after the choice")
@@ -80,5 +91,20 @@ me:quit("the last evening"); me:join()
 me:same(#me:save().elements, 4, "elements after coming back")
 noStory("back again")
 noTesting("back again")
+do -- the other one plays it to the end; the second battle teaches no more
+	local you = Hand.new({ seed = 78, name = "Winner", released = true })
+	you:join(); you.net:run(1)
+	first(you, "Fire", { "EmberRush", "Backdraft" }, "Inferno")
+	you:fight({ win = true })
+	you.net:run(0.5)
+	you:same(you:save().fights, 1, "the first battle: battles played")
+	you:check(you:save().essence >= 350, "the first battle pays nothing")
+	you:home()
+	you:travel("match", function() you:ask("play", "duel") end, 90)
+	you.net:run(12)
+	you:check(not you:sees("Step 1 of"), "the second battle teaches again")
+	me.checks += you.checks
+	for _, x in you.failed do table.insert(me.failed, x) end
+end
 print(string.format("%d checks, %d failed", me.checks, #me.failed))
 if #me.failed > 0 then process.exit(1) end

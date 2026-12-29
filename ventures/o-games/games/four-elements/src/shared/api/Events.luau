@@ -50,7 +50,7 @@ Events.SCREENS = {
 }
 -- Analytics: Analytics.log(player, name, fields).
 Events.ANALYTICS = {
-	"joined", "element_chosen", "prologue_done", "first_purchase", "first_match", "returned",
+	"joined", "element_chosen", "prologue_done", "first_purchase", "first_match", "returned", "room_open", "first_battle",
 	"match", "pick", "essence_in", "essence_out",
 	"chapter_start", "chapter_clear", "chapter_fail", "guardian_start", "guardian_clear", "guardian_fail",
 	"shop_view", "shop_buy", "performance", "input_dropped", "queue_wait",

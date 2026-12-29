@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
 local Shared = game:GetService("ReplicatedStorage").Shared
+local Net = require(Shared.api.Net)
 local Text = require(Shared.api.Text)
 local Flags = require(Shared.content.Flags)
 local Client = script.Parent.Parent
@@ -26,6 +27,7 @@ local Pick = require(screens.Pick)
 local Menu = require(screens.Menu)
 local Play = require(screens.Play)
 local Lobby = {}
+local BATTLE = 25 -- the same for the move to the first battle, which needs a new server
 local WAIT = 12 -- seconds to wait for the move to the prologue before opening the lobby instead
 
 Lobby.Screens = {
@@ -33,6 +35,19 @@ Lobby.Screens = {
 	guardians = require(screens.Guardians), quests = require(screens.Quests), profile = require(screens.Profile), settings = Settings,
 	party = require(screens.Party), emotes = Emotes, book = Book, pick = Pick,
 } :: { [string]: any }
+
+-- Asks for a journey and waits for it behind the title screen. Comes back only when it does not happen.
+local function go(text: string, wait: number, ...: string)
+	World.veil(Text.get(text))
+	if Save.call(...) ~= true then return end
+	local failed = false
+	local teleport = Players.LocalPlayer.OnTeleport:Connect(function(state) if state == Enum.TeleportState.Failed then failed = true end end)
+	local queue = Net.Queue.OnClientEvent:Connect(function(kind) if kind == "cancelled" then failed = true end end)
+	local from = os.clock()
+	while not failed and os.clock() - from < wait do task.wait(0.25) end
+	teleport:Disconnect()
+	queue:Disconnect()
+end
 
 function Lobby.start()
 	World.veil(Text.get("lobby.loading"))
@@ -46,18 +61,15 @@ function Lobby.start()
 	Settings.apply()
 	Market.start(Panel)
 	Emotes.start()
-	if not Save.data() then Choice.run() end
-	-- With the story on, the prologue comes first. When it cannot open, the lobby does, and the mentor offers it there.
+	local new = not Save.data()
+	if new then Choice.run() end
 	local d = Save.data()
-	if Flags.modes.story and not d.story.done.Prologue and d.fights == 0 and not Save.lost() then
-		World.veil(Text.get("lobby.toPrologue"))
-		if Save.call("chapter", "Prologue") == true then
-			local left = false
-			local con = Players.LocalPlayer.OnTeleport:Connect(function(state) if state == Enum.TeleportState.Failed then left = true end end)
-			local from = os.clock()
-			while not left and os.clock() - from < WAIT do task.wait(0.25) end
-			con:Disconnect()
-		end
+	-- Straight on to the first fight: the prologue, or without the story a first battle against a gentle Trainee,
+	-- which teaches while they fight (server/match/Room). When that cannot open, the lobby does.
+	if not Save.lost() then
+		if Flags.modes.story then
+			if not d.story.done.Prologue and d.fights == 0 then go("lobby.toPrologue", WAIT, "chapter", "Prologue") end
+		elseif new and Flags.modes.duel then go("lobby.toBattle", BATTLE, "play", "duel") end
 	end
 	World.show("lobby", Guide.spawn(d))
 	World.spawn = Plaza.arrive(Players.LocalPlayer.UserId) -- from now on, also after a fall

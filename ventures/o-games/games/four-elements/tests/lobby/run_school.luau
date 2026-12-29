@@ -69,7 +69,7 @@ do
 	v.answers.choose = function(...) choose(...); v.save.essence = 150; return v.answers.hello() end -- as common/Saves gives it
 	v.start(); v.pass(2)
 	v.tap("Go_Earth"); v.pass(0.5); v.tap("Choose"); v.pass(0.5)
-	v.tap("Pillar"); v.pass(4); v.tap("Bulwark"); v.pass(4); v.tap("Next"); v.pass(0.5); v.tap("Upheaval"); v.pass(6); v.tap("Next"); v.pass(8)
+	v.tap("Pillar"); v.pass(4); v.tap("Bulwark"); v.pass(4); v.tap("Next"); v.pass(0.5); v.tap("Upheaval"); v.pass(6); v.tap("Next"); v.pass(35) -- the first battle does not open here
 	C.that("first visit: from the choice into the lobby, with the guide on offer", v.world.showing == "lobby" and v.called.chapter == nil and v.find("Reply1") ~= nil and v.find("Reply1").Text == "SHOW ME")
 	v.tap("Reply1"); v.pass(2)
 	-- Roblox shows its jump arrow again by itself, on top of STRIKE.
@@ -90,7 +90,7 @@ do
 	C.that("first visit: which the player can pay", #v.save.sets[1].skills == 3 and v.save.essence == 0)
 	C.that("first visit: and to PLAY", v.find("Reply1") ~= nil and v.find("Reply1").Text == "PLAY")
 	v.tap("Reply1"); v.pass(0.3); v.tap("Mode_duel"); v.pass(0.3)
-	C.that("first visit: which looks for a battle", v.called.play == 1 and v.last[2] == "duel")
+	C.that("first visit: which looks for a battle", v.called.play == 2 and v.last[2] == "duel")
 	C.that("first visit: no warnings", #v.warnings == 0, v.warnings[1])
 end
 

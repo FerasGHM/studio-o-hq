@@ -7,8 +7,11 @@ local Arenas = require(Shared.content.Arenas)
 local Modes = require(Shared.content.Modes)
 local Profile = require(Shared.economy.Profile)
 local Types = require(Shared.api.Types)
+local Brain = require(Shared.rules.Brain)
+local Lesson = require(Shared.rules.Lesson)
 local Server = script.Parent.Parent
 local Actions = require(Server.common.Actions)
+local Analytics = require(Server.common.Analytics)
 local Data = require(Server.common.Data)
 local Travel = require(Server.common.Travel)
 local World = require(Server.fight.World)
@@ -25,6 +28,20 @@ function Room.arena(id: string?, mode: string, rng: Random): any
 		if a.ready and table.find(a.modes, mode) then table.insert(fit, a) end
 	end
 	return fit[rng:NextInteger(1, #fit)]
+end
+
+-- A new player's very first battle, alone against a Trainee, teaches: the opponent stands and waits until the
+-- lesson is done or skipped. Nothing in every other battle.
+function Room.lesson(mode: string, seats: { any }): ((any, any) -> ())?
+	local p = seats[1] and seats[1].player
+	local d = p and Data.get(p)
+	if not d or mode ~= "duel" and mode ~= "pc" or #seats ~= 2 or seats[2].player or seats[2].level == 0 then return nil end
+	if Lesson.due(d) ~= "fight" then return nil end
+	return function(session, brain)
+		brain.p, brain.drill, session.practice = Brain.Gentle, "stand", true
+		session.lesson = Lesson.new("fight", 1, brain)
+		session.onLearned = function(kind) if p.Parent then Data.change(p, function(x) x.learned[kind] = true end) end end
+	end
 end
 
 function Room.start(ticket: Types.Ticket): { [string]: any }
@@ -64,10 +81,15 @@ function Room.start(ticket: Types.Ticket): { [string]: any }
 		battle = Battle.new({
 			mode = mode, arena = arena, origin = origin, source = ticket.source, seats = seats, setCount = ticket.setCount, level = if n > 0 then math.floor(level / n + 0.5) else nil,
 			home = Room.HOME, least = if ticket.source == "pad" then Modes.Brawl.padBots else Modes.Brawl.bots, -- friends on a battle spot asked for a small Brawl
+			lesson = Room.lesson(mode.id, seats),
 			onOver = function(b) task.delay(Room.HOME, function() sendHome(b:humans()); sendHome(Players:GetPlayers()) end) end,
 			onAway = function(p) sendHome({ p }) end,
 		})
 		battle:open()
+		for _, s in seats do
+			local d = s.player and Data.get(s.player)
+			if d and d.fights == 0 then Analytics.log(s.player, "first_battle") end
+		end
 		for p in here do if not battle:has(p) then task.spawn(Room.late, battle, p, sendHome) end end
 	end
 	local function full(): boolean

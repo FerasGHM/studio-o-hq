@@ -67,7 +67,9 @@ local function walk()
 	local e = element :: string
 	-- One button and nothing more, so the player's own fighter stays in sight.
 	local f = Panel.button(gui, say("chooseThis", { element = e }), Panel.GO, 330, 58, function()
-		stage, picked, ult = "skills", {}, nil
+		-- The first two skills and the first ultimate are chosen already, so NEXT works at once; a tap changes them.
+		local first = Skills.of("skill", e, "basic")
+		stage, picked, ult = "skills", { first[1], first[2] }, Skills.of("ult", e, "basic")[1]
 		draw()
 	end)
 	f.Name, f.AnchorPoint, f.Position, f.TextSize = "Choose", Vector2.new(0.5, 1), UDim2.new(0.42, 0, 1, -14), 23
@@ -119,10 +121,9 @@ function draw()
 		for _, id in Skills.of("skill", e, "basic") do table.insert(list, Skills.ById[id]) end
 		pick(list, function(id) return table.find(picked, id) ~= nil end, function(id)
 			local at = table.find(picked, id)
-			if at then table.remove(picked, at) else
-				if #picked == 2 then table.remove(picked, 1) end
-				table.insert(picked, id)
-			end
+			-- The last two tapped are kept, so there are always two.
+			table.remove(picked, at or 1)
+			table.insert(picked, id)
 		end, #picked == 2, say("pickSkills", { n = #picked }), say("next"), function()
 			stage = "ult"
 			draw()
@@ -153,6 +154,7 @@ end
 
 function Choice.run()
 	World.show("room", Room.SPAWN)
+	task.spawn(Save.call, "roomOpen") -- only counted: how many new players get this far
 	gui = Ui.make("ScreenGui", Players.LocalPlayer.PlayerGui, { Name = "Choice", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, DisplayOrder = 4 })
 	stage, element, picked, ult = "walk", nil, {}, nil
 	draw()

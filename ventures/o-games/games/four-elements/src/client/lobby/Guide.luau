@@ -20,9 +20,9 @@ local Guide = {}
 local say = Panel.say
 local Y = Layout.COURT.floor
 
--- The third basic skill of the first element, while it is the next thing to do.
+-- The third basic skill of the first element, while it is the next thing to do: before or right after the first battle.
 function Guide.third(d: any): string?
-	if not d or d.fights > 0 or Flags.modes.story and not d.story.done.Prologue then return nil end
+	if not d or d.fights > 1 or Flags.modes.story and not d.story.done.Prologue then return nil end
 	for _, id in Skills.of("skill", d.start, "basic") do
 		local cost = Economy.price(d, "skill:" .. id)
 		if cost and d.essence >= cost then return id end
@@ -38,7 +38,7 @@ end
 -- First the guide, for everyone who has not seen it; then the third skill.
 function Guide.start()
 	local d = Save.data()
-	if d.settings.guided or d.fights >= Home.NEW then Guide.skill(); return end
+	if d.settings.guided or d.learned.fight and not Flags.modes.story or d.fights >= Home.NEW then Guide.skill(); return end
 	Home.speak(Layout.Temples[d.start].mentor, Ui.TINT[d.start], say("schoolOffer"), {
 		{ text = say("showMe"), main = true, fn = function() School.start(if d.learned.fight or d.story.done.Prologue then "short" else "full", Guide.skill) end },
 		{ text = say("skip"), fn = function() Home.hush(); School.seen(); Guide.skill() end },

@@ -25,6 +25,7 @@ Measure.Events = {
 	joined = { kind = "start", rank = 1, fromSave = true },
 	element_chosen = { kind = "step", rank = 1, fromSave = true }, prologue_done = { kind = "step", rank = 1, fromSave = true },
 	first_purchase = { kind = "step", rank = 1, fromSave = true }, first_match = { kind = "step", rank = 1, fromSave = true },
+	room_open = { kind = "step", rank = 1 }, first_battle = { kind = "step", rank = 1 },
 	returned = { kind = "none", rank = 9 }, -- Roblox's retention charts have it
 	essence_in = { kind = "in", rank = 1, fromSave = true, value = "amount", text = { "source", "item" }, optional = opt("item", "balance") },
 	essence_out = { kind = "out", rank = 1, fromSave = true, value = "amount", text = { "source", "item" }, optional = opt("item", "balance") },
@@ -44,7 +45,8 @@ Measure.Events = {
 
 -- The first-visit milestones. Each is a funnel of its own from "Joined": in one long funnel Roblox
 -- counts every earlier step as done, so a player who fights before buying would count as a buyer.
-Measure.Milestones = { element_chosen = "Chose an element", prologue_done = "Finished the prologue", first_purchase = "Bought at the Altar", first_match = "Played a public match" } :: { [string]: string }
+Measure.Milestones = { element_chosen = "Chose an element", prologue_done = "Finished the prologue", first_purchase = "Bought at the Altar", first_match = "Played a public match",
+	room_open = "Saw the Choice Room", first_battle = "Started a battle" } :: { [string]: string }
 
 -- One event, ready to send, and what was wrong with its fields. A name or number that would make
 -- too many different values is never passed on: text is cut at 40 letters.

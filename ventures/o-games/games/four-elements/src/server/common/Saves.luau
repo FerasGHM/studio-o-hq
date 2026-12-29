@@ -8,6 +8,7 @@ local Profile = require(Shared.economy.Profile)
 local Pay = require(Shared.content.Pay)
 local Picks = require(Shared.story.Picks)
 local Actions = require(script.Parent.Actions)
+local Analytics = require(script.Parent.Analytics)
 local Config = require(script.Parent.Config)
 local Data = require(script.Parent.Data)
 local Saves = {}
@@ -19,6 +20,10 @@ function Saves.start(inFight: (Player) -> boolean)
 		local until_ = os.clock() + 55
 		while not Data.loaded(p) and p.Parent and os.clock() < until_ do task.wait(0.1) end
 		return if Data.loaded(p) then Data.view(p) else false
+	end)
+	Actions.on("roomOpen", function(p)
+		if Data.loaded(p) and not Data.get(p) then Analytics.log(p, "room_open") end
+		return true
 	end)
 	Actions.on("choose", function(p, element, picks, ult)
 		local new = if Data.loaded(p) and not Data.get(p) then Profile.new(element, picks, ult) else nil

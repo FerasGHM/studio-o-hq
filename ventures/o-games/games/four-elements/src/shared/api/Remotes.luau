@@ -46,6 +46,7 @@ Remotes.Actions = {
 	startOver = { owner = "economy", args = {}, says = "private test version: clears the player's own save and sends them out; the next visit is a first one -> false when it could not" },
 	setting = { owner = "economy", args = { Check.text(24), Check.any(Check.bool, Check.number(0, 10)) }, says = "key, value -> true" },
 	play = { owner = "queue", args = { MODE }, says = "join Quick Match -> true" },
+	roomOpen = { owner = "economy", args = {}, says = "a new player's device shows the Choice Room; only counted -> true" },
 	cancel = { owner = "queue", args = {}, says = "leave the queue -> true" },
 	pad = { owner = "queue", args = { Check.one("fill", "quick") }, says = "answer of a player waiting on a challenge pad -> true" },
 	pc = { owner = "queue", args = { Check.whole(0, 8), Check.maybe(ID) }, says = "Versus PC: bot level (0 = the still dummy, which counts for nothing), arena -> true" },
