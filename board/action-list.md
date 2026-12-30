@@ -8,3 +8,5 @@ Bring ONE item per daily report, in this order (queued 2026-12-07):
 Remove an item once Feras answers it.
 
 5. NEXT ASK (26 Dec; blocks the Echo Pip draft): Feras logs in to CrazyGames once in the Claude app's browser pane. It doesn't share the sign-in from his normal browser. After that, the Echo thread fills in the whole draft for 10 Jan. Cost: $0, about 1 minute.
+
+6. NEXT ASK (30 Dec; blocks Fourstorm fix attempt 1 before the 10 Jan decision): Feras uploads the checked first-visit fix, with Lobby and Match together. The files are in the project folder four-elements-build/public, which passed its second Studio look on 29 Dec. He also puts the new page text (page-text-30-dec.txt) and the first picture (first-picture/3-big-hit.jpg) on the Roblox page. Cost: $0, about 10 minutes. Item 5 (the CrazyGames login) stays open.
