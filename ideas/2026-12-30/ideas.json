@@ -1,0 +1,709 @@
+{
+ "date": "2026-12-30",
+ "trend_note": "The 29 Dec scan found the CrazyGames FAQ unchanged and no new trend. Games only, apps paused. Today's seed was places and performers not yet used: stage magic, theatre, carnivals, transit, and old machines. Ideas were checked against all earlier names, pitches and the queue's mechanics.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3. Taste test (from 27 Dec): every pass also says whether Feras would pick it over a game he likes (Echo Pip, or his four-element Roblox fighter). A pass that fails it is marked 'craft pass, taste doubt' and stays off the build shortlist.",
+ "app_rule": "App ideas are paused while the games-only focus holds (GM filter review, 26 Dec).",
+ "games": [
+  [
+   "Marionette Escape",
+   "A wooden puppet escapes the theatre by cutting its own strings one at a time; each cut frees it but costs control of a limb.",
+   [
+    4,
+    4,
+    3,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "20/30. Original, poignant rule with a striking cover, but string physics in portrait is costly and the puzzle runs out fast."
+  ],
+  [
+   "Hat Trick Rabbit",
+   "You are the rabbit inside a magician's hats. Hats get shuffled; hop between them through the hidden tunnel when the magician isn't reaching in.",
+   [
+    4,
+    4,
+    2,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "20/30. Cute, stage-lit, one-touch and blind (three Echo Pip traits), but the shuffle-and-hop loop is thin after a few shows."
+  ],
+  [
+   "Ventriloquist Swap",
+   "A ventriloquist and dummy swap who's talking; answer hecklers with the right voice.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Dialogue toy."
+  ],
+  [
+   "Subway Mole Driver",
+   "Drive a night subway train; brake to stop exactly at each platform.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Stop-on-mark toy."
+  ],
+  [
+   "Zoom Crowd Detective",
+   "Pinch-zoom into a giant crowd painting to find the culprit.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Hidden-object genre."
+  ],
+  [
+   "Clown Car",
+   "Fit as many clowns into a tiny car as possible; each clown has a shape.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Packing puzzle."
+  ],
+  [
+   "Mime Wall",
+   "A mime builds invisible walls that are real to everyone else.",
+   [
+    3,
+    4,
+    3,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "17/30. Original, but invisible walls are hard to read by design."
+  ],
+  [
+   "Juggling Fire",
+   "Juggle torches that burn down; swap burnt ones for fresh ones mid-air.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Juggling genre."
+  ],
+  [
+   "Acrobat Catch",
+   "Catch an acrobat flying off a trapeze with a moving net.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Catcher genre."
+  ],
+  [
+   "Haunted Ticket Booth",
+   "Sell tickets to ghosts; spot the living sneaking in.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Papers-please-lite."
+  ],
+  [
+   "Theatre Stagehand",
+   "Raise and lower scenery at the right cue so the actors never fall.",
+   [
+    3,
+    3,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Cue-timing toy."
+  ],
+  [
+   "Ferris Ghost",
+   "A ghost rides a Ferris wheel scaring riders at the top.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Ferris themes repeat."
+  ],
+  [
+   "Hall of Mirrors",
+   "Find the real you in a hall of mirrors by moving and watching which reflection lags.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Clever, but one trick."
+  ],
+  [
+   "Ring Toss Bottles",
+   "Toss rings onto bottles at a fair.",
+   [
+    2,
+    1,
+    2,
+    2,
+    5,
+    1
+   ],
+   "cut",
+   "13/30. Fair-game classic."
+  ],
+  [
+   "Popcorn Usher",
+   "Usher latecomers to seats in a dark cinema without blocking views.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Seating puzzle."
+  ],
+  [
+   "Snow Cone Stack",
+   "Stack syrup flavours on a snow cone in the right order.",
+   [
+    2,
+    1,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Stacker."
+  ],
+  [
+   "Tightwire Cat",
+   "A circus cat crosses a wire; tilt to balance while fish are thrown.",
+   [
+    3,
+    1,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Balance repeats."
+  ],
+  [
+   "Escape Artist",
+   "Wriggle out of chains underwater before your air runs out.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Breath-meter puzzle."
+  ],
+  [
+   "Puppet Show Duel",
+   "Two puppets fight on a tiny stage; the kids' cheers power your moves.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Duel with a skin."
+  ],
+  [
+   "Magic Box Saw",
+   "Saw the magician's box in half without hurting the assistant's moving feet.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Timing toy with a tone risk."
+  ],
+  [
+   "Flea Circus",
+   "Train fleas to jump through tiny hoops.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Thin."
+  ],
+  [
+   "Shadow Theatre Hands",
+   "Make hand shadows that match animals the audience shouts.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Shadow puppets repeat."
+  ],
+  [
+   "Cotton Candy Cloud",
+   "Spin cotton candy into a cloud big enough to float a kid.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Grow-meter toy."
+  ],
+  [
+   "Funhouse Floor",
+   "Cross a funhouse floor that tilts and spins.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Obstacle course."
+  ],
+  [
+   "Opera Glass Shatter",
+   "Sing high notes to shatter only the villain's glasses.",
+   [
+    2,
+    3,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "14/30. Pitch control fails on portals."
+  ],
+  [
+   "Mind Reader Cards",
+   "Guess the card from tiny tells in a stranger's face.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Thin."
+  ],
+  [
+   "Lost Child Fair",
+   "Help a lost child find a parent across a crowded fair by height and coat colour.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Hidden object."
+  ],
+  [
+   "Stilt Clown Parade",
+   "Clowns on stilts in a parade; keep each upright.",
+   [
+    2,
+    1,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Stilts repeat."
+  ],
+  [
+   "Wax Museum Freeze",
+   "Pose as a wax figure when the guard looks; move when he doesn't.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Red-light-green-light."
+  ],
+  [
+   "Airport Bag Belt",
+   "Grab your bag from the belt before it vanishes into the wall.",
+   [
+    2,
+    1,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Baggage themes repeat."
+  ],
+  [
+   "Subway Busker",
+   "Busk in a subway; play the tune each passer-by likes.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Music toy."
+  ],
+  [
+   "Magician's Dove",
+   "A dove escapes a magician's sleeve and flies out of the theatre past ushers.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Flyer genre."
+  ],
+  [
+   "Fortune Teller Ball",
+   "Steer a crystal ball's mist to show a customer's future.",
+   [
+    2,
+    3,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Fortune telling is an Apple-named saturated theme; thin play."
+  ],
+  [
+   "Puppet Cat Strings",
+   "Control a cat marionette with two strings to catch a mouse puppet.",
+   [
+    3,
+    3,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "15/30. Same strings idea as Marionette Escape, weaker."
+  ],
+  [
+   "Box Office Rush",
+   "Sell tickets fast as the queue grows.",
+   [
+    2,
+    1,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Rush management."
+  ],
+  [
+   "Trap Door Stage",
+   "Drop the villain through the right trap door during a play.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Trap-door games repeat."
+  ],
+  [
+   "Arcade Ghost",
+   "A ghost lives in an old arcade cabinet and must beat each game to be free.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Mini-game collection is costly."
+  ],
+  [
+   "Ice Show Spin",
+   "Spin an ice skater; pull arms in to spin faster.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Spin toy."
+  ],
+  [
+   "Night Gargoyle",
+   "A baby gargoyle flies over a city at night but must be back on its perch, frozen in stone, whenever the bell tower's lamp sweeps past.",
+   [
+    4,
+    3,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "20/30. Cute creature in an atmospheric gothic night with one-touch flight, but the 'freeze when watched' rule is a known stealth pattern."
+  ],
+  [
+   "Windmill Miller",
+   "Turn a windmill's sails into the wind to grind flour before the bakers wake.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Weak tension."
+  ],
+  [
+   "Waterwheel Village",
+   "Divert a stream so the waterwheels power each house in turn.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Flow puzzle."
+  ],
+  [
+   "Totem Stack",
+   "Stack carved totem heads so each face looks at the right animal.",
+   [
+    2,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Stacker."
+  ],
+  [
+   "Houseboat Drift",
+   "Steer a houseboat down a river; the family's chores shift its balance.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Thin."
+  ],
+  [
+   "Cable Car Rescue",
+   "Stop cable cars at the right height to pick up stranded skiers.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Stop-on-mark."
+  ],
+  [
+   "Chairlift Chat",
+   "Fill chairlift seats so friends ride together.",
+   [
+    2,
+    2,
+    1,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "12/30. Thin."
+  ],
+  [
+   "Dumbwaiter Chef",
+   "Send dishes up a hotel dumbwaiter to the right floor before they cool.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Sorting rush."
+  ],
+  [
+   "Pneumatic Post",
+   "Route capsules through an office's pneumatic tubes.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Pipe routing."
+  ],
+  [
+   "Jukebox Mood",
+   "Pick songs on a diner jukebox to keep every table dancing.",
+   [
+    2,
+    3,
+    1,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Thin."
+  ],
+  [
+   "Igloo Architect",
+   "Cut snow blocks to finish an igloo before a blizzard.",
+   [
+    2,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Snow themes saturated."
+  ],
+  [
+   "Pinball Wizard Cat",
+   "A cat is the pinball; flail paws to steer between flippers.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Pinball variant."
+  ]
+ ],
+ "apps": []
+}
