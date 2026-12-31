@@ -1,0 +1,709 @@
+{
+ "date": "2026-12-31",
+ "trend_note": "The 30 Dec scan was about Fourstorm on Roblox (click-to-play drop, empty-server hypothesis) and found no web-portal change. Games only, apps paused. Today tried a new seed: verbs first, not themes. Each idea starts from a new core input or rule, because the last 4 theme-seeded runs passed nothing. The best ideas were web-checked for originality. Ideas were checked against all earlier names, pitches and the queue's mechanics.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3. Taste test (from 27 Dec): every pass also says whether Feras would pick it over a game he likes (Echo Pip, or his four-element Roblox fighter). A pass that fails it is marked 'craft pass, taste doubt' and stays off the build shortlist.",
+ "app_rule": "App ideas are paused while the games-only focus holds (GM filter review, 26 Dec).",
+ "games": [
+  [
+   "Borrowed Eyes",
+   "A mouse sneaks through a dark house at night, but it can only see what the cats see: their gaze lights up the rooms. You need them to look around, just never at you.",
+   [
+    4,
+    4,
+    3,
+    4,
+    4,
+    2
+   ],
+   "cut",
+   "21/30. New verb (the enemies' sight is your only light), cute and atmospheric with one-tap dashes. A web check found jam-level ideas only. Cut on trend: stealth isn't a portal leader, and the dark look sits near Echo Pip's. The strongest re-angle candidate today."
+  ],
+  [
+   "Year Tap",
+   "Each tap moves the world forward ten years: trees grow, rocks wear away and rivers move. Get an old tortoise to the sea in as few taps as you can.",
+   [
+    4,
+    4,
+    3,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "20/30. A time-lapse verb with a beautiful clip, but every age needs its own art, and time-skip puzzles exist (Timelie, Braid-likes)."
+  ],
+  [
+   "Echo Platforms",
+   "Your last three jumps are replayed as solid ghosts you can stand on.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Self-replay platforming is a known jam idea."
+  ],
+  [
+   "Score Is Health",
+   "Your score is your health bar: spending points buys power-ups, but you die at zero.",
+   [
+    3,
+    3,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. A rule, not a game."
+  ],
+  [
+   "Heavy Words",
+   "Type a word and it drops into the level as a physical object of that weight.",
+   [
+    3,
+    4,
+    3,
+    3,
+    2,
+    1
+   ],
+   "cut",
+   "16/30. Needs a big word library and physics; Scribblenauts-like."
+  ],
+  [
+   "Swap With Enemy",
+   "Tap an enemy to swap places with it; their position is your move.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Swap-teleport is a known mechanic (Swapper-likes)."
+  ],
+  [
+   "One Breath Level",
+   "The whole level plays while you hold one press; release and it resets.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Hold-to-play overlaps Puff."
+  ],
+  [
+   "Colour Costs Time",
+   "Slowing time drains the colour from your hero; at grey you stop.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. A modifier on an action game."
+  ],
+  [
+   "Reverse Gravity Bubble",
+   "Pop a bubble around any object to flip its gravity for three seconds.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Gravity tools repeat."
+  ],
+  [
+   "Paint the Wind",
+   "Swipe to paint wind lines; leaves and birds follow them.",
+   [
+    3,
+    3,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Draw-path genre."
+  ],
+  [
+   "Shrinking Map",
+   "The map shrinks every time you look at it.",
+   [
+    2,
+    4,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Original but punishing."
+  ],
+  [
+   "Lend a Hand",
+   "Two characters share one hand; tap to pass it between them mid-climb.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Fun, but thin."
+  ],
+  [
+   "Say It Backwards",
+   "Every action plays in reverse after you release.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Confusing."
+  ],
+  [
+   "Rope of Light",
+   "Your torch beam is solid rope; swing on light.",
+   [
+    3,
+    3,
+    3,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "18/30. Pretty, but a swing game."
+  ],
+  [
+   "Weight of Coins",
+   "Every coin you collect makes you heavier and slower.",
+   [
+    3,
+    2,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Greed-weight is common."
+  ],
+  [
+   "Push the Sun",
+   "Drag the sun across the sky; shadows move and become platforms.",
+   [
+    3,
+    3,
+    3,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "18/30. Shadow-platform games exist."
+  ],
+  [
+   "Frozen Moments",
+   "Tap to freeze one moving thing at a time; only one can stay frozen.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. One-freeze puzzles exist."
+  ],
+  [
+   "Two-Faced Coin",
+   "Flip a coin hero; heads walks on floors, tails on ceilings.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Gravity-flip variant."
+  ],
+  [
+   "Loud Steps",
+   "Every step makes a ring of noise; enemies come to where they heard it.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Noise-stealth is standard."
+  ],
+  [
+   "Tilt the Moon",
+   "Tilt a tiny moon so its tides carry a boat to harbour.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Tilt-maze variant."
+  ],
+  [
+   "Mirror Self",
+   "Your mirror self moves opposite you in another room; both must reach the exit.",
+   [
+    3,
+    2,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Mirror-twin puzzles exist."
+  ],
+  [
+   "Hold Your Fire",
+   "Every shot you don't fire charges one giant final shot.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Charge-shot variant."
+  ],
+  [
+   "Lantern Leash",
+   "Your light is on a leash held by a companion who wanders.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Confusing control."
+  ],
+  [
+   "Inflate the World",
+   "Pump air into the level; walls swell and gaps close.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Overlaps Puff's swelling."
+  ],
+  [
+   "Count the Echoes",
+   "Clap once; count the echoes to judge how far the walls are.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Audio-led and overlaps Echo Pip."
+  ],
+  [
+   "Pick a Path Later",
+   "Run along both forks at once until you tap to choose which one was real.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Fun quantum idea, hard to read."
+  ],
+  [
+   "Magnet Personality",
+   "Each villager attracts or repels others; place them to fill a square.",
+   [
+    2,
+    3,
+    3,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Placement puzzle."
+  ],
+  [
+   "Late Echo",
+   "Everything you do also happens again 3 seconds later; use your past self to hold doors.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Delayed-clone puzzles exist."
+  ],
+  [
+   "Heavy Thoughts",
+   "A thought bubble over your head weighs you down; think happy thoughts to float.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Float-meter overlaps Puff."
+  ],
+  [
+   "Bounce Budget",
+   "You have exactly seven bounces to finish; plan every one.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Shot-limit puzzles."
+  ],
+  [
+   "Sing the Bridge",
+   "Hold a note and a bridge grows; pitch sets its height.",
+   [
+    3,
+    3,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "15/30. Voice input fails on portals."
+  ],
+  [
+   "Fold the Map",
+   "Fold the paper map so two places touch, then walk across.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Fold-space puzzles exist (Paper Fold games)."
+  ],
+  [
+   "Echo Footprints",
+   "Your footprints from the last run show where traps were.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Death-marker trope."
+  ],
+  [
+   "Steal a Colour",
+   "Touch an object to steal its colour; coloured things become solid.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Colour-switch platformers exist."
+  ],
+  [
+   "Lifeline Swap",
+   "Tap to move your heart between two bodies; the empty one is a statue.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "18/30. Original split-control rule, but slow to grasp."
+  ],
+  [
+   "Weather Remote",
+   "A TV remote changes the weather channel, and the sky follows.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Weather switching repeats."
+  ],
+  [
+   "Gravity by Sound",
+   "Loud makes things fall, quiet makes them float.",
+   [
+    2,
+    3,
+    2,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "13/30. Mic input fails on portals."
+  ],
+  [
+   "Only Left Turns",
+   "A car that can only turn left; plan around a city.",
+   [
+    3,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Known challenge game."
+  ],
+  [
+   "Hide in Plain Sight",
+   "Stand still and you become part of the painting behind you.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Camouflage stealth repeats."
+  ],
+  [
+   "Slow Arrow Ride",
+   "Fire an arrow and ride it; steer by leaning.",
+   [
+    3,
+    2,
+    2,
+    4,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Ride-the-projectile exists."
+  ],
+  [
+   "Borrowed Legs",
+   "Take the legs of any animal you touch: frog legs jump, cheetah legs run.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Ability-swap platformers are common."
+  ],
+  [
+   "Light Switch World",
+   "Lights on shows walls; lights off shows doors.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Two-world switching (dimension swap) is common."
+  ],
+  [
+   "Ticking Hero",
+   "You have 10 seconds; every pickup adds 2.",
+   [
+    3,
+    1,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Time-attack trope."
+  ],
+  [
+   "Shout Shield",
+   "Your shield is the size of your last combo.",
+   [
+    3,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Modifier."
+  ],
+  [
+   "Living Ladder",
+   "Your followers stack into a ladder; each one used stays behind.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Crowd-ladder runners exist."
+  ],
+  [
+   "Blink to Move",
+   "You move only when you blink, which is a button that also blacks out the screen.",
+   [
+    3,
+    4,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Original, but frustrating by design."
+  ],
+  [
+   "Plant Your Path",
+   "Throw seeds; whatever grows becomes your path a second later.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Overlaps Seed Spitter and Rootbound."
+  ],
+  [
+   "Push Pull Crowd",
+   "Your hero pushes the crowd away or pulls it in; the crowd is the puzzle.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Crowd physics is costly."
+  ],
+  [
+   "Silent Bell",
+   "Ring a bell that only animals hear; they flee or come.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Lure genre."
+  ],
+  [
+   "Echo of Tomorrow",
+   "See a ghost of yourself one second in the future; avoid where it dies.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "18/30. Original preview mechanic, but it reduces challenge."
+  ]
+ ],
+ "apps": []
+}
