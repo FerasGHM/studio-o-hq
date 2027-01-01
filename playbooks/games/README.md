@@ -56,3 +56,25 @@ Verified lessons only, each dated with its evidence. Lessons are added by pull r
 ## Lessons (distilled 2026-12-25 from the week's results)
 - **Check the owner's taste before a full build, not after.** We built 4 games through the quality gate. Comet Kip, Douse and Echo Pip reached SHIP, and Wrecking Crane stopped at FIX-THEN-SHIP, waiting on a real-device check. The owner liked only Echo Pip, so the other 3 builds are on hold with no date. Their commits ran from 7 to 17 Dec, 69 commits in all. Our 30-point idea score and the Auditor's bar both measure craft, not whether the owner would play it. From now on, before a gated build, show the owner the short list of passed concepts with their previews once, and build the one he picks. If he hasn't answered within 2 days, build the one closest to his reference game (currently Echo Pip: a cute creature, an atmospheric world, one-touch control, acting on what you can't see). Evidence: board/decisions/2026-12-24-feras-games-focus.md, board/decisions/2026-12-25-gm-planning.md.
 - **A doc check needs a dated quote, not a "no change" verdict.** The 19 Dec scan said the CrazyGames FAQ hadn't changed. The FAQ already held the new-developer limits. Record the exact rule text you checked and its date, so the next scan can compare text with text. Evidence: research/2026-12-25-scan.md.
+
+## Lessons (distilled 2027-01-01 from Fourstorm's first week on Roblox, and the Borrowed Eyes preview)
+Evidence: the Roblox analytics API readings of 28–30 Dec (summarised in board/reports/2026-12-29..31), and audits/2026-12-28..31.
+1. **Count the taps to the first fight, and cap it at about 4.**
+   - The launch build asked for about 7 taps to choose, then a second loading screen, two mentor cards, PLAY, a mode and a server change.
+   - Only 6 of 29 new players finished a battle.
+   - New players dropped steadily, with no single cliff: 23 of 29 were still in at 30 s and 6 at 180 s.
+   - Walk a fresh account from join to first fight before launch, and film it.
+2. **Check the store page before you pay for ads.**
+   - 353 ad clickers opened the page, but only 27 played (8%).
+   - Phones did worst: 9 of 207 played, and Android 1 of 83. They left on Roblox's page, before the game loaded.
+   - Start with a $10 ad test, and read plays per click before spending more.
+3. **A PvP game with "0 playing" on its page needs a promise of computer opponents.** Put "fight right away, no waiting" in the first line of the page text. This is still a guess from forum posts, not proven.
+4. **Read return rates by where players came from.**
+   - Testers and friends push the overall next-day return up: 6.9% overall, against 3.7% for ad players only.
+   - Judge the game on the ads-only number.
+5. **Test tutorials on every real arena floor.** The lesson's reaction step got stuck on Stonereach's stone floor. tests/rules/run.luau now runs the lessons on every arena.
+6. **Know who counts as a Roblox ad player before judging the price.**
+   - Kids and Select only counts players who are age-checked 16+, have an old enough account, spend enough time in the game, and bought something on Roblox in the last 60 days.
+   - Cost per play against that goal isn't comparable to "All plays" campaigns.
+7. **Time a perfect run in every preview.** Bots cleared Borrowed Eyes' rooms in 9–12 s. That's too short for a real game, so the level size must be planned before the build, not found after it.
+8. **Reports must read other threads' notes, not only the repo.** The 27 and 28 Dec reports missed a live build and live ads that other threads owned. That's now the REPORT RULE in the charter memory.
