@@ -15,8 +15,8 @@
     4,
     2
    ],
-   "cut",
-   "21/30. New verb (the enemies' sight is your only light), cute and atmospheric with one-tap dashes. A web check found jam-level ideas only. Cut on trend: stealth isn't a portal leader, and the dark look sits near Echo Pip's. The strongest re-angle candidate today."
+   "pass",
+   "21/30. Passes under the GM's 31 Dec new-mechanic rule (21 with Originality 4). Taste test: passes. It has all four Echo Pip traits: a cute mouse, a dark house at night, one-tap control, and acting on what you can't see (only the cats' gaze lights the room). It is not Echo Pip's loop, because here you want the enemies to look around, just never at you. A web check found jam-level ideas only. Preview built and tested on 1 Jan (ideas/2027-01-01/previews/borrowed-eyes.html): a search bot wins all 3 rooms; idle always runs out of time; random tapping is caught 40/40. Over 40 runs a room, a player-like bot that watches the cones and checks a few cells ahead wins 40, 40 and 39 when sharp, 40, 32 and 31 when average, and 39, 21 and 26 when slow. Weak points: Trend 2, and rooms take only 9-12 s at best, so a build needs longer houses and more cat behaviours."
   ],
   [
    "Year Tap",
