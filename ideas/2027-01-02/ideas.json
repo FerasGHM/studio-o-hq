@@ -1,0 +1,709 @@
+{
+ "date": "2027-01-02",
+ "trend_note": "The 1 Jan scan found the CrazyGames FAQ unchanged, with Echo Pip still planned for 10 Jan. Fourstorm is static while its fix waits. Games only, apps paused. Today's seed was social verbs (gossip, bluff, promise, trust) and rare jobs (bell ringer, perfumer, cartographer, jester). About 35 of the first 70 drafts repeated older ideas and were replaced before scoring. No idea passed, and none qualifies for the new-mechanic preview (best 20, Time Echo Fighter). The GM's filter review is due today.",
+ "game_rule": "Scores 1-5 on Hook (first 10 s), Originality (not a clone), Depth (a 10+ minute session, reason to return), Clip (cover thumbnail click-through first, short-video appeal second), Feasibility (code-drawn art, one builder, ~10 days to the bar, works in portrait 390x844), Trend (evidence from portal and video scans). Pass = total >= 22 with Originality >= 3 and Feasibility >= 3. Taste test (from 27 Dec): every pass also says whether Feras would pick it over a game he likes (Echo Pip, or his four-element Roblox fighter). A pass that fails it is marked 'craft pass, taste doubt' and stays off the build shortlist. From 1 Jan (GM, 31 Dec): a 21 with Originality 4 or more and Build 3 or more also goes to a preview if it passes the taste test.",
+ "app_rule": "App ideas are paused while the games-only focus holds (GM filter review, 26 Dec).",
+ "games": [
+  [
+   "Magnet Moth",
+   "A moth is pulled to every lamp; tap lamps off to steer it through a night garden past bats.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Steer-by-removing is neat, but it plays like a slow one-button maze."
+  ],
+  [
+   "Sieve Sorter",
+   "Shake a sieve to let the gold dust through and keep the beetles out.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. A sorting toy, thin and close to sort puzzles."
+  ],
+  [
+   "Rubber Stamp Town",
+   "Stamp houses onto a map; each stamp must touch a road or it fades.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. City stamping is a known placement loop with no tension."
+  ],
+  [
+   "Zip Line Courier",
+   "Draw zip lines between rooftops; parcels slide down them, faster on steeper lines.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Draw-a-line delivery is crowded (line-draw physics games)."
+  ],
+  [
+   "Lens Burn",
+   "Tilt a magnifying lens to focus sunlight and melt ice around a trapped penguin before the cloud passes.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. A good moment, not a loop: one aim per level."
+  ],
+  [
+   "Tape Measure Hero",
+   "Extend a tape measure to poke, bridge and vault; it snaps back if it bends too far.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Fun tool, but stick-extend games (Stick Hero) own the verb."
+  ],
+  [
+   "Echo Thief",
+   "Steal the echo of a sound and play it back somewhere else to lure guards away.",
+   [
+    3,
+    4,
+    3,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "17/30 and too close to Echo Pip in name and sound theme."
+  ],
+  [
+   "Ghost Lantern Ferry",
+   "Ferry ghosts across a river; each ghost only rides if its lantern colour matches the boat.",
+   [
+    2,
+    2,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "13/30. Colour-matching transport puzzle, a known type."
+  ],
+  [
+   "Cold Breath",
+   "Breathe on a window to fog it, then draw paths with your finger for a ladybird to walk.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Draw-a-path with a fog skin."
+  ],
+  [
+   "Elemental Chef",
+   "Cook with fire, water, earth and air powers; each dish needs the right combo in time.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Cooking-combo games are crowded; elements only reskin."
+  ],
+  [
+   "Volcano Keeper",
+   "Cap and uncap vents so lava flows into the moulds and never into the village.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Flow-routing repeats Sandflow."
+  ],
+  [
+   "Dragon Sneeze",
+   "Tickle a sleeping dragon to sneeze fire at the right wall; too much and it wakes.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Funny, but one aim per level."
+  ],
+  [
+   "Lightning Rod Run",
+   "Plant lightning rods as you run so strikes hit the rods and not you.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Runner with a placement twist; the Fourstorm feel is weak."
+  ],
+  [
+   "Titan Step",
+   "You are a giant; every step shakes the city and you must walk home without crushing anyone.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Giant-walk overlaps Baby Kaiju and Sleeping Giant."
+  ],
+  [
+   "Fire Dancer",
+   "Swipe patterns to spin fire staffs; each pattern is a spell that clears a wave.",
+   [
+    3,
+    2,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "16/30. Gesture-spell games exist (Magic Touch)."
+  ],
+  [
+   "Time Echo Fighter",
+   "Each round, your last round fights beside you as a ghost.",
+   [
+    4,
+    4,
+    3,
+    4,
+    3,
+    2
+   ],
+   "cut",
+   "20/30. A strong hook, but ghost-replay co-op (e.g. The Clone puzzle games) has precedent and Trend is low."
+  ],
+  [
+   "Wind Sword",
+   "Swing a sword made of wind; it grows longer the longer you hold still.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "18/30. Nice idea, but a hold-charge melee is a known pattern."
+  ],
+  [
+   "Roar Rings",
+   "A little lion roars; the roar ring pushes things away, but every roar costs voice.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Push-ring is the Echo ping as a weapon; too close."
+  ],
+  [
+   "Mirror Twin",
+   "Your twin in the mirror copies you backwards; get both to their doors at once.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Mirror-twin puzzles are a known type."
+  ],
+  [
+   "Lost Tooth Fairy",
+   "Swap a tooth for a coin under pillows while kids half-wake; tap to freeze.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Red-light stealth, thin."
+  ],
+  [
+   "Soap Bubble City",
+   "Blow bubbles around falling townsfolk to carry them to safety; bubbles pop on spikes.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Bubble-carry repeats earlier bubble ideas."
+  ],
+  [
+   "Storm Surfer",
+   "Surf on a thunderbolt between clouds; land on a cloud of your element to keep the charge.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "cut",
+   "17/30. Element-matching runner; spectacle is there but the loop is a colour-switch."
+  ],
+  [
+   "Ink Kraken",
+   "A baby kraken hides in its own ink clouds from fishing boats; ink fades, and ink is limited.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. A cute stealth loop, but ink-hiding echoes Borrowed Eyes and earlier squid ideas."
+  ],
+  [
+   "Promise Keeper",
+   "Every promise you make to a villager becomes a timer ring around you; break one and it shatters.",
+   [
+    2,
+    4,
+    2,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "14/30. Abstract; the player cannot picture the game from the pitch."
+  ],
+  [
+   "Forget-Me-Not",
+   "A goldfish forgets the maze every 10 seconds; you leave bubble marks to remind it.",
+   [
+    3,
+    4,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "18/30. A lovely verb, but the fish-memory joke is old and Trend is low."
+  ],
+  [
+   "Name the Beast",
+   "Whatever name you give a monster changes what it is: call it \"Tiny\" and it shrinks.",
+   [
+    3,
+    4,
+    2,
+    3,
+    2,
+    1
+   ],
+   "cut",
+   "15/30. Name input is text-based and hard to build well."
+  ],
+  [
+   "Trust Fall",
+   "Fall backward off ledges; your friends catch you only if you helped them earlier in the level.",
+   [
+    3,
+    4,
+    2,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Funny, but the helping half is a chore."
+  ],
+  [
+   "Copycat Crow",
+   "A crow copies the last three moves you made; use it to press switches you cannot reach.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Record-replay helper puzzles exist."
+  ],
+  [
+   "Applause Meter",
+   "Perform on stage and steer the crowd mood; too much applause brings the curtain down early.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Thin meter management."
+  ],
+  [
+   "Understudy",
+   "You are the understudy: learn the star's moves by watching, then perform them in the dark.",
+   [
+    3,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "15/30. Simon Says with a story."
+  ],
+  [
+   "Smuggle the Snack",
+   "Sneak a snack into class past the teacher by passing it desk to desk while her back is turned.",
+   [
+    3,
+    2,
+    2,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Red-light stealth; known formula."
+  ],
+  [
+   "Whisper Wolf",
+   "A wolf pup must sneak through a sheep camp by howling softly enough that only pups hear it.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Volume-as-stealth, but mostly a timing toy."
+  ],
+  [
+   "Lost Sock Dimension",
+   "Chase lost socks through the washing machine into a spinning sock world.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Cute world, no core verb."
+  ],
+  [
+   "Mood Ring Knight",
+   "A knight whose armour colour is his mood; stay calm to sneak, get angry to smash.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Two-mode switching is a known pattern."
+  ],
+  [
+   "Sketch Summon",
+   "Sketch a crude shape and it comes alive as a fighter with your drawing's proportions.",
+   [
+    4,
+    3,
+    3,
+    4,
+    2,
+    2
+   ],
+   "cut",
+   "18/30. Draw-to-summon exists (Draw a Stickman, Scribblenauts) and it is hard to build well."
+  ],
+  [
+   "Tiny Tax Office",
+   "Stamp paperwork for fairies fast while goblins slip fake forms into the pile.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. A Papers-Please skin."
+  ],
+  [
+   "Thermometer Dash",
+   "A drop of mercury races up and down a thermometer as weather changes.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. Thin."
+  ],
+  [
+   "Pocket Volcano Pet",
+   "Raise a tiny volcano pet; feed it rocks and it erupts on enemies in auto-battles.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "17/30. Pet-battler with a skin."
+  ],
+  [
+   "Bell Ringer Bat",
+   "A bell tower bat rings bells whose chimes shake dust off hidden ledges to reveal the path up.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Sound-reveals-path sits too close to Echo Pip."
+  ],
+  [
+   "Perfumer Fox",
+   "Mix scents to lure forest animals into a photo; each animal loves one smell and hates another.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. A recipe puzzle, thin on a phone."
+  ],
+  [
+   "Cartographer Mole",
+   "A mole maps tunnels by digging; the map you draw is the only view of the level.",
+   [
+    3,
+    4,
+    3,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Fresh idea, but a self-drawn map is slow and clips badly."
+  ],
+  [
+   "Jester Duel",
+   "Make a grumpy king laugh by chaining juggling, pratfalls and puns before his frown bar fills.",
+   [
+    2,
+    3,
+    2,
+    2,
+    4,
+    1
+   ],
+   "cut",
+   "14/30. A meter toy; the jokes carry it, not the play."
+  ],
+  [
+   "Scarecrow Shift",
+   "A scarecrow can only move while no crow is looking at it.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Red-light/green-light stealth; known formula."
+  ],
+  [
+   "Glacier Guide",
+   "Lead hikers over a glacier where cracks open under the heaviest; shuffle the line order.",
+   [
+    2,
+    4,
+    2,
+    2,
+    3,
+    1
+   ],
+   "cut",
+   "14/30. Original but slow and hard to read."
+  ],
+  [
+   "Sommelier Slime",
+   "A slime tastes each potion and becomes that colour's power for one room.",
+   [
+    3,
+    2,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Absorb-power is Kirby's verb."
+  ],
+  [
+   "Tailwind Hawk",
+   "A hawk dives to steal other birds' tailwinds; each steal adds speed, missing one stalls you.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. A speed-chain runner; competent, not catchy."
+  ],
+  [
+   "Moonlit Statue",
+   "You are a statue that moves only in moonlight; clouds freeze you mid-step in a garden of thieves.",
+   [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "17/30. Only-move-when-lit overlaps Scarecrow Shift and earlier freeze ideas."
+  ],
+  [
+   "Locket Time",
+   "Open a locket to see the room as it was ten years ago and walk through doors that existed then.",
+   [
+    3,
+    3,
+    3,
+    3,
+    3,
+    1
+   ],
+   "cut",
+   "16/30. Two-era switching exists (Titanfall 2, Timelie-style puzzles)."
+  ],
+  [
+   "Orchard Thunder",
+   "Call lightning to split falling apples so both halves land in baskets on either side.",
+   [
+    3,
+    3,
+    2,
+    3,
+    4,
+    1
+   ],
+   "cut",
+   "16/30. Slicing with a storm skin (Fruit Ninja feel)."
+  ],
+  [
+   "Comet Tail Tag",
+   "Tag game where your comet tail is a wall; others crash into it, you crash into theirs.",
+   [
+    3,
+    1,
+    3,
+    3,
+    4,
+    2
+   ],
+   "cut",
+   "16/30. Tron/snake io; a crowded genre."
+  ]
+ ],
+ "apps": []
+}
